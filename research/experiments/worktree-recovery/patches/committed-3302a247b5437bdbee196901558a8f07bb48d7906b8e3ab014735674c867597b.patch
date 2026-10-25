@@ -1,0 +1,272 @@
+diff --git a/ver1/crates/cdk-rsx-stable/src/arena.rs b/ver1/crates/cdk-rsx-stable/src/arena.rs
+index 0981af1ca3eb66eb406506d9df0a74655ef958bc..e9bce36c9b0625331e388de8b816400cf9cd0f22 100644
+--- a/ver1/crates/cdk-rsx-stable/src/arena.rs
++++ b/ver1/crates/cdk-rsx-stable/src/arena.rs
+@@ -290,9 +290,18 @@ impl<M: Memory> Arena<M> {
+     ) -> Result<()> {
+         Self::address(block)?;
+         let total = HEADER_BYTES as usize + at as usize + len;
+-        let mut bytes = [0; N];
++        assert!(total <= N);
++        let mut workspace = core::mem::MaybeUninit::<[u8; N]>::uninit();
++        // SAFETY: the bound above proves this allocation contains `total`
++        // bytes. Initialize that exact prefix before lending an initialized
++        // slice to Memory::read. The unused tail is never referenced or read.
++        let bytes = unsafe {
++            let pointer = workspace.as_mut_ptr().cast::<u8>();
++            pointer.write_bytes(0, total);
++            core::slice::from_raw_parts_mut(pointer, total)
++        };
+         self.memory
+-            .read(block.offset - HEADER_BYTES, &mut bytes[..total])?;
++            .read(block.offset - HEADER_BYTES, bytes)?;
+         let header = self.decode_header(block, &bytes[..HEADER_BYTES as usize])?;
+         if at + len as u64 > header.len {
+             return Err(Error::Bounds);
+diff --git a/ver1/crates/cdk-rsx-stable/tests/arena_prefix.rs b/ver1/crates/cdk-rsx-stable/tests/arena_prefix.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b241693608090c657a5d9e6410e5f4364c85cd5
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-stable/tests/arena_prefix.rs
+@@ -0,0 +1,241 @@
++use cdk_rsx_platform::memory::{Memory, MemoryResult, VecMemory};
++use cdk_rsx_stable::{Arena, Block, Error, Storage};
++use std::{
++    cell::{Cell, RefCell},
++    rc::Rc,
++};
++
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++struct Read {
++    at: u64,
++    len: usize,
++    zeroed: bool,
++}
++#[derive(Clone, Default)]
++struct Trace {
++    reads: Rc<RefCell<Vec<Read>>>,
++    writes: Rc<RefCell<Vec<(u64, usize)>>>,
++    fail: Rc<Cell<bool>>,
++}
++impl Trace {
++    fn reset(&self) {
++        self.reads.borrow_mut().clear();
++        self.writes.borrow_mut().clear();
++    }
++}
++struct Checked {
++    memory: VecMemory,
++    trace: Trace,
++}
++// SAFETY: the exclusively owned VecMemory is forwarded unchanged. The shared
++// controls can inspect counters or fail a read, but cannot mutate saved bytes.
++unsafe impl Memory for Checked {
++    fn len(&self) -> u64 {
++        self.memory.len()
++    }
++    fn grow_to(&mut self, len: u64) -> MemoryResult<()> {
++        self.memory.grow_to(len)
++    }
++    fn read(&self, at: u64, out: &mut [u8]) -> MemoryResult<()> {
++        // A Memory implementation may inspect the entire initialized input
++        // slice even before it copies the backing bytes into it.
++        self.trace.reads.borrow_mut().push(Read {
++            at,
++            len: out.len(),
++            zeroed: out.iter().all(|byte| *byte == 0),
++        });
++        if self.trace.fail.replace(false) {
++            return Err(Error::Capacity);
++        }
++        self.memory.read(at, out)
++    }
++    fn write(&mut self, at: u64, bytes: &[u8]) -> MemoryResult<()> {
++        self.trace.writes.borrow_mut().push((at, bytes.len()));
++        self.memory.write(at, bytes)
++    }
++}
++fn fresh() -> (Arena<Checked>, Trace) {
++    let trace = Trace::default();
++    (
++        Arena::format(
++            Checked {
++                memory: VecMemory::new(),
++                trace: trace.clone(),
++            },
++            [53; 32],
++        )
++        .unwrap(),
++        trace,
++    )
++}
++
++#[test]
++fn every_workspace_class_lends_only_the_initialized_exact_prefix() {
++    let (mut arena, trace) = fresh();
++    let block = arena.allocate(8_192).unwrap();
++    let expected: Vec<_> = (0..8_192).map(|n| (n % 251) as u8).collect();
++    arena.write(block, 0, &expected).unwrap();
++    // Straddle the 256/1024/4096 backing choices, including the final byte.
++    for (at, len) in [
++        (0, 1),
++        (239, 1),
++        (240, 1),
++        (1007, 1),
++        (1008, 1),
++        (4063, 1),
++        (4079, 1),
++        (7, 993),
++    ] {
++        trace.reset();
++        let mut calls = 0;
++        arena
++            .read_with(block, at, len, &mut |bytes| {
++                calls += 1;
++                assert_eq!(bytes, &expected[at as usize..at as usize + len]);
++                Ok(())
++            })
++            .unwrap();
++        assert_eq!(calls, 1);
++        let wanted = [Read {
++            at: block.offset() - 16,
++            len: 16 + at as usize + len,
++            zeroed: true,
++        }];
++        assert_eq!(&*trace.reads.borrow(), &wanted);
++        assert!(trace.writes.borrow().is_empty());
++        trace.reset();
++        let mut copied = vec![77; len + 4];
++        arena.read(block, at, &mut copied[2..2 + len]).unwrap();
++        assert_eq!(&copied[..2], &[77; 2]);
++        assert_eq!(
++            &copied[2..2 + len],
++            &expected[at as usize..at as usize + len]
++        );
++        assert_eq!(&copied[2 + len..], &[77; 2]);
++        assert_eq!(&*trace.reads.borrow(), &wanted);
++        assert!(trace.writes.borrow().is_empty());
++    }
++}
++
++#[test]
++fn nested_visitors_and_read_failures_preserve_outer_bytes_and_errors() {
++    let (mut arena, trace) = fresh();
++    let block = arena.allocate(8_192).unwrap();
++    arena.write(block, 0, &[91; 8_192]).unwrap();
++    trace.reset();
++    assert_eq!(
++        arena.read_with(block, 8, 300, &mut |outer| {
++            assert_eq!(outer, &[91; 300]);
++            assert_eq!(
++                arena.read_with(block, 1008, 1, &mut |inner| {
++                    assert_eq!(inner, &[91]);
++                    Err(Error::InvalidInput("inner"))
++                }),
++                Err(Error::InvalidInput("inner"))
++            );
++            assert_eq!(outer, &[91; 300], "nested scratch cannot alias its parent");
++            Err(Error::InvalidInput("outer"))
++        }),
++        Err(Error::InvalidInput("outer"))
++    );
++    assert_eq!(
++        &*trace.reads.borrow(),
++        &[
++            Read {
++                at: block.offset() - 16,
++                len: 324,
++                zeroed: true
++            },
++            Read {
++                at: block.offset() - 16,
++                len: 1025,
++                zeroed: true
++            },
++        ]
++    );
++    assert!(trace.writes.borrow().is_empty());
++    trace.fail.set(true);
++    let mut called = false;
++    assert_eq!(
++        arena.read_with(block, 0, 8, &mut |_| {
++            called = true;
++            Ok(())
++        }),
++        Err(Error::Capacity)
++    );
++    assert!(!called);
++    arena
++        .read_with(block, 0, 8, &mut |bytes| {
++            assert_eq!(bytes, &[91; 8]);
++            Ok(())
++        })
++        .unwrap();
++    assert!(trace.writes.borrow().is_empty());
++}
++
++#[test]
++fn exact_bounds_empty_reads_and_stale_reuse_still_validate_before_visiting() {
++    let (mut arena, trace) = fresh();
++    let block = arena.allocate(11).unwrap();
++    arena.write(block, 0, &[3; 11]).unwrap();
++    trace.reset();
++    for (at, len) in [(10, 2), (u64::MAX, 1), (0, usize::MAX)] {
++        let mut called = false;
++        assert!(
++            arena
++                .read_with(block, at, len, &mut |_| {
++                    called = true;
++                    Ok(())
++                })
++                .is_err()
++        );
++        assert!(!called);
++    }
++    assert_eq!(arena.write(block, 10, &[2; 2]), Err(Error::Bounds));
++    assert!(trace.writes.borrow().is_empty());
++    trace.reset();
++    arena
++        .read_with(Block::NULL, 0, 0, &mut |bytes| {
++            assert!(bytes.is_empty());
++            Ok(())
++        })
++        .unwrap();
++    arena.read(Block::NULL, 0, &mut []).unwrap();
++    assert!(trace.reads.borrow().is_empty());
++    arena
++        .read_with(block, 11, 0, &mut |bytes| {
++            assert!(bytes.is_empty());
++            Ok(())
++        })
++        .unwrap();
++    assert_eq!(
++        &*trace.reads.borrow(),
++        &[Read {
++            at: block.offset() - 16,
++            len: 16,
++            zeroed: true
++        }]
++    );
++    arena.deallocate(block).unwrap();
++    let replacement = arena.allocate(11).unwrap();
++    assert_eq!(block.offset(), replacement.offset());
++    assert_ne!(block.generation(), replacement.generation());
++    arena.write(replacement, 0, &[7; 11]).unwrap();
++    for len in [0, 1, 11] {
++        let mut called = false;
++        assert!(
++            arena
++                .read_with(block, 0, len, &mut |_| {
++                    called = true;
++                    Ok(())
++                })
++                .is_err()
++        );
++        assert!(!called);
++    }
++    let mut output = [77; 11];
++    assert!(arena.read(block, 0, &mut output).is_err());
++    assert_eq!(output, [77; 11]);
++    arena.read(replacement, 0, &mut output).unwrap();
++    assert_eq!(output, [7; 11]);
++}

@@ -1,0 +1,296 @@
+{
+  "created_utc": "2026-10-19T01:03:52.432883+00:00",
+  "candidate_head": "37f90357d440889d4ec39ecfea51d74a2d8dabb8",
+  "runtime_candidate_commit": "2325730660cc2992ce0a5a8833ddd58a53f1a828",
+  "base_main": "e44b8efd0db109258149be613454cd68f2e127ad",
+  "control_source": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "qualification": "Explicit provisional short screen only; fresh canonical native DID equality, full workload and selected lifecycle/rollback/KEEP remain required before selection. No canonical marker manufactured.",
+  "selection": "Unselected: short-screen instruction gain with slower drain; pending bounded investigation, no full gate launched by this lane.",
+  "comparison": {
+    "exact_work": {
+      "rootWorkflows": 1800,
+      "childWorkflows": 120,
+      "totalWorkflows": 1920,
+      "workflowSteps": 59400,
+      "processedEndpointMessages": "18000",
+      "dispatches": 2760,
+      "wireItems": "36000",
+      "ingressSubmitted": 1800,
+      "ingressRejected": 0,
+      "traps": 0
+    },
+    "configuration": {
+      "canisters": 8,
+      "workloadName": "heavy",
+      "roundMillis": 600,
+      "budget": "500000000",
+      "concurrency": 4096,
+      "batchBytes": 1900000,
+      "callbacks": 40,
+      "rates": [
+        1000
+      ],
+      "arrivalRounds": 3,
+      "maxRounds": 1000,
+      "batchSizes": [
+        1024
+      ],
+      "crossSubnet": false
+    },
+    "all_work_matches": true,
+    "all_tails_zero": true,
+    "all_traps_failures_rejections_zero": true,
+    "control_ordinary": {
+      "rounds": 20,
+      "simulatedMillis": 12000,
+      "physicalCalls": "525",
+      "cyclesCharged": 243800592020,
+      "wallMillis": 12016.712640999998,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 1920,
+        "totalExecutions": 1920,
+        "p50": 9600,
+        "p95": 10800,
+        "maximum": 10800
+      },
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase4-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-7008dad6.json",
+      "sha256": "c5738db1c160c278068035ed70b4ad49c3bb62bb8adcf6c869e672a0994d4e03"
+    },
+    "candidate_ordinary": {
+      "rounds": 25,
+      "simulatedMillis": 15000,
+      "physicalCalls": "502",
+      "cyclesCharged": 235026573865,
+      "wallMillis": 13163.061554,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 1920,
+        "totalExecutions": 1920,
+        "p50": 10800,
+        "p95": 12000,
+        "maximum": 13800
+      },
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase6-cell-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-2896319a.json",
+      "sha256": "e64a9da2bdb56c0cd9efcd2e85d0f8782983a0fd2f07bfedcc4a09600fa30f02"
+    },
+    "control_observer": {
+      "rounds": 20,
+      "simulatedMillis": 12000,
+      "physicalCalls": "525",
+      "cyclesCharged": 243802151072,
+      "wallMillis": 11976.238274000001,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 1920,
+        "totalExecutions": 1920,
+        "p50": 9600,
+        "p95": 10800,
+        "maximum": 10800
+      },
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/screen-phase4/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-11a5c0eb.json",
+      "sha256": "c371f65dc0a71843592cc6ed2b9eafc89a82e4f9f551bf82721c1e92f9d06d7c",
+      "instructions": "109746636650",
+      "returningEntries": "3324"
+    },
+    "candidate_observer": {
+      "rounds": 25,
+      "simulatedMillis": 15000,
+      "physicalCalls": "502",
+      "cyclesCharged": 235091527248,
+      "wallMillis": 13477.737453,
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 1920,
+        "totalExecutions": 1920,
+        "p50": 10800,
+        "p95": 12000,
+        "maximum": 13200
+      },
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase6-cell-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-329ef6c6.json",
+      "sha256": "14561a4a7c432f39e706305f2b0dfc991f899f49ea247aae148c586438805fb8",
+      "instructions": "105453059981",
+      "returningEntries": "3302"
+    },
+    "instruction_change_percent": -3.912262644269382,
+    "ordinary_cycle_charge_change_percent": -3.598850225220218,
+    "scope": "Whole returning-entry Counter0 instructions include receive,timer,selfcall,workflow/reducer/block,ACK/callback work plus small matched observer overhead. Ordinary IC cycle debits are separate. Host times are not isolated speed measurements."
+  },
+  "work_matches": true,
+  "all_tails_zero": true,
+  "all_traps_failures_rejections_zero": true,
+  "frozen_input_files": 328,
+  "guarded_candidate_source_files": 334,
+  "source_unchanged_during_build": true,
+  "diagnostic_harness_files_match_control": 12,
+  "observer_source_files_match_control": 4,
+  "same_instrumenter_reproduces_saved_control_observer_bytes": true,
+  "original_function_bodies_and_data_memory_tables_imports_preserved": true,
+  "cache": {
+    "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
+    "exclusive_owner": true,
+    "jobs": 16,
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "kept_warm": true
+  },
+  "artifacts": {
+    "provisional": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase6-fourcans-cell/rrt-fourcans-canister.wasm",
+      "bytes": 6042463,
+      "sha256": "2896319a6e252a1a863e4448c3cd36ed55cccc0fb5174bf0e97383ef76a11b1b"
+    },
+    "observer": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase6-fourcans-cell-outer/reactor_cell.wasm",
+      "bytes": 6044046,
+      "sha256": "329ef6c6f072e4f3bed6e521a21f60969d0c95f2501f96827b71917378563cda"
+    },
+    "frozen_did": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase6-fourcans-cell/rrt-fourcans-canister.did",
+      "bytes": 14927,
+      "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+    },
+    "screen_marker": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase6-fourcans-cell/rrt-fourcans-canister.SCREEN_SHA256SUMS",
+      "bytes": 587,
+      "sha256": "65563a42c8e1b961ad4df75cdcf6d737995bbd9d693ac71e5ef81e19891fe332"
+    }
+  },
+  "build_wall_seconds": 349.44649128301535,
+  "failed_sparse_preflight_wall_seconds": 0.1643393540289253,
+  "execution_process_wall_seconds": {
+    "ordinary_control": 16.628337705973536,
+    "ordinary_candidate": 17.732515386946034,
+    "observer_candidate": 18.257765178976115
+  },
+  "files": {
+    "SCREEN_SHA256SUMS": {
+      "bytes": 587,
+      "sha256": "65563a42c8e1b961ad4df75cdcf6d737995bbd9d693ac71e5ef81e19891fe332"
+    },
+    "audit-screen.py": {
+      "bytes": 3585,
+      "sha256": "106331a071b8f7eea955e944d338ad5b25e3125887dd0a50b31d9fb3653e6217"
+    },
+    "build-launch.json": {
+      "bytes": 1115,
+      "sha256": "3ee3212b45b4f6add885743075dab03e7d1686302d6ea84835b11fa8db868509"
+    },
+    "build-wall-receipt.json": {
+      "bytes": 164,
+      "sha256": "ede72c2d44362ac2c53b53eb4d00f998f30f7db6255f4608400fc8f377f8a6bf"
+    },
+    "candidate-observer-process.json": {
+      "bytes": 632,
+      "sha256": "f2b8a743aa5884861855ea711faf534ea00d6e8e26603d2993a677e55c964b79"
+    },
+    "candidate-observer.json.gz": {
+      "bytes": 37774,
+      "sha256": "2ea7e56e78ee64ae38b6a471b3e1a1e15deff20aeedb6f3bdcb23edd1a083e38"
+    },
+    "candidate-ordinary-process.json": {
+      "bytes": 695,
+      "sha256": "417b17e1022f27b785c607f11c388c16a22b2d807ad2543fd2ecda63c5d6c10c"
+    },
+    "candidate-ordinary.json.gz": {
+      "bytes": 42477,
+      "sha256": "ddeb956378f10dbd5e3850cd9efc305f1ee7b74a62dfcb3ab8a0e4cb9d91b873"
+    },
+    "candidate-screen-receipt.json": {
+      "bytes": 3992,
+      "sha256": "f9c0c0553dfddd833cf84a57f1b3c1b8e6547b61453b1e99a751756f910319df"
+    },
+    "comparison.json": {
+      "bytes": 3910,
+      "sha256": "f1f28ea66b2572bc27275de4acef30aa71c403bf897bfca6367b25989ffb93fa"
+    },
+    "control-observer-reproduction.json": {
+      "bytes": 558,
+      "sha256": "7ff41ff465538619a6d6ea7cbc31ca96d19325218ca76d47a3b0da48fee4f041"
+    },
+    "control-observer.json.gz": {
+      "bytes": 38232,
+      "sha256": "45d4103055d12e16fe791735b623259f1e4b481cb9bd7aaa18666dd86a473ddb"
+    },
+    "control-ordinary-process.json": {
+      "bytes": 668,
+      "sha256": "20f735ed2c488b22303ac5ffe95137191107ad331ea45758b1e009136f182c06"
+    },
+    "control-ordinary.json.gz": {
+      "bytes": 26149,
+      "sha256": "d3cf11fd10824e3d65f0e7aebf9229f6d521941ff693b74b2fe80256b92100a1"
+    },
+    "entry-round-comparison.json.gz": {
+      "bytes": 4112,
+      "sha256": "1e72176beff654228be66fbdac2e26d5df48d85e2f732b7861c449dd23888c3f"
+    },
+    "failed-sparse-preflight-receipt.json": {
+      "bytes": 164,
+      "sha256": "6c9c491dfca88ad3e360b25b929116704def32a0a93ecc8ec7aef09f3f776257"
+    },
+    "failed-sparse-preflight.log.gz": {
+      "bytes": 438,
+      "sha256": "e39a9d85c2eb49eb20219313b0679e4220f999b62dd60993674a48507627cac7"
+    },
+    "frozen-interface.json.gz": {
+      "bytes": 15163,
+      "sha256": "b612dd20f5e8abc3dda98b4b323ff2f0333c1c0395cd6e3d789d4bae8f63ca13"
+    },
+    "harness-source-review.json": {
+      "bytes": 3391,
+      "sha256": "5a821a78e4553fc8cf23798aaffa96d2e4e0f749cba0cdc0894ccb26a1eab580"
+    },
+    "interface-review.json.gz": {
+      "bytes": 15887,
+      "sha256": "bba7df3d0653b55d421587833b563444f38b8278ed59524c7bc608861e39e115"
+    },
+    "observer-artifact-manifest.json.gz": {
+      "bytes": 6828,
+      "sha256": "3e255dde38b87e34863141294351d5592f050cea0640cf288eedf96d1c56e763"
+    },
+    "observer-receipt.json.gz": {
+      "bytes": 5609,
+      "sha256": "0629a043d47247d0c87f12ded92b51004a43fc7df82da44d64fcd058509c2d08"
+    },
+    "observer-run.log.gz": {
+      "bytes": 696,
+      "sha256": "7adf2fc4486ed108ebefd1aa4cebf6e7067747ae2154da537e58c895fe85f2b1"
+    },
+    "ordinary-artifact-manifest.json.gz": {
+      "bytes": 17140,
+      "sha256": "32be26245004e8894ef23c4b6da5d1d53528f4bea7c7568be64d44ab5aa85356"
+    },
+    "ordinary-run.log.gz": {
+      "bytes": 378,
+      "sha256": "9a172da6f9b2bcd90b7ccb60a24d8bd793c66d8a89d6458c83a843e50a0ac432"
+    },
+    "package-screen.py": {
+      "bytes": 5400,
+      "sha256": "04cffcfdc3087711ea85a646409a1fedace27239d379c500b3d9efa0bfe1b2b8"
+    },
+    "phase4-screen-receipt.json": {
+      "bytes": 3963,
+      "sha256": "e26d3939d16448f6cd61cd569efc55fbc50420fc9b4c61f3520d723be259f497"
+    },
+    "provisional-build-receipt.json.gz": {
+      "bytes": 16099,
+      "sha256": "844e9c3626cd6fa72b8a94dea2c6c194f23d0cd624bda6f3b93eadffc50f8c27"
+    },
+    "provisional-build.log.gz": {
+      "bytes": 9738,
+      "sha256": "5e44a9089a03f4ab35aa1840b1e073bfa97df4de1df19f828cbad900c2a66166"
+    },
+    "reviewed-source-diff.patch.gz": {
+      "bytes": 6298,
+      "sha256": "ecaf5a181bbc3dab88f737f1a67923ad19dc8163581fc3048ceeb8397bbf53b2"
+    },
+    "run-build.py": {
+      "bytes": 1551,
+      "sha256": "1f76f43ba8599588cbda1c21c389cad658e477cb7fb6e2d61403edb6d67eef86"
+    },
+    "run-screen.py": {
+      "bytes": 1574,
+      "sha256": "f6520b7353f2fa6d68d940f7eda99ffaf118076d564bcb4479cfdf78d8414700"
+    }
+  }
+}

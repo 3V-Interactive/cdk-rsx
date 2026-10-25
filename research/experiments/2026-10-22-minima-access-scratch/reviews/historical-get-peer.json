@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "createdUtc": "2026-10-22T09:31:54.679035+00:00",
+  "scope": "Independent read-only peer check of10 saved native first-fault origins, exact original operator/range/raw-PC arithmetic, frame source hashes+lines, paired unprofiled total and complete ledger. DWARF frames are existing peer-generated official llvm-symbolizer output; no new build, guest run or Wasm parser.",
+  "mappingPin": {
+    "path": "playground/minima-access-r3-20261022/results/papers/core-sorted-page-origins.json",
+    "sha256": "06191785ddf1f31ff8cbd5de1afbc245fad4be8ff02f2462914868148833e65d"
+  },
+  "tracePin": {
+    "path": "playground/minima-writes-r2-20261022/results/final-main-v2/core-run/traces/profile-frozen-sorted-distant-1-scalar/trace.json.gz",
+    "gzipSha256": "a18e91e1c6c7a279e48492df2d85b6fc56db829fe9efda246347fd57a16de5e4",
+    "rawSha256": "54df6841c6848a1bd17f6a847fc48718abaf6251dd907bce1a5c929c231b3799"
+  },
+  "artifactPins": [
+    {
+      "path": "playground/minima-writes-r2-20261022/results/final-main-v2/core/minima-bench-canister.origin.json",
+      "sha256": "0c1fc9dd9eeb3a36a7e3f03d9660b84434336f24d6a3bca68f92e558457792f3",
+      "bytes": 369775
+    },
+    {
+      "path": "playground/minima-writes-r2-20261022/results/final-main-v2/core/minima-bench-canister.debug-sources.json.gz",
+      "sha256": "b4fca7c860df3ee4fbfe0159c0a94e9959d553ff362831cb7a1f71c2053e3f8a",
+      "bytes": 30151064
+    }
+  ],
+  "sequence": "4933",
+  "instructions": 830592,
+  "heapPageInstructions": 800000,
+  "pageEvents": [
+    {
+      "region": 17,
+      "kind": "access",
+      "instructions": 80000,
+      "originId": 193220,
+      "rawDwarfPc": 479997,
+      "firstFrame": {
+        "function": "get<std::sys::sync::once::no_threads::State>",
+        "file": "/rust-src/library/core/src/cell.rs",
+        "line": 558,
+        "source": "        unsafe { *self.value.get() }"
+      }
+    },
+    {
+      "region": 17,
+      "kind": "dirty",
+      "instructions": 80000,
+      "originId": 157537,
+      "rawDwarfPc": 379200,
+      "firstFrame": {
+        "function": "replace<isize>",
+        "file": "/rust-src/library/core/src/mem/mod.rs",
+        "line": 978,
+        "source": "        crate::intrinsics::write_via_move(dest, src);"
+      }
+    },
+    {
+      "region": 33,
+      "kind": "access",
+      "instructions": 80000,
+      "originId": 157659,
+      "rawDwarfPc": 379648,
+      "firstFrame": {
+        "function": "try_insert_with_key<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext, slotmap::basic::{impl#5}::insert::{closure_env#0}<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, slotmap::util::Never>",
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slotmap-1.1.1/src/basic.rs",
+        "line": 406,
+        "source": "                slot.u.value = ManuallyDrop::new(value);"
+      }
+    },
+    {
+      "region": 33,
+      "kind": "dirty",
+      "instructions": 80000,
+      "originId": 157659,
+      "rawDwarfPc": 379648,
+      "firstFrame": {
+        "function": "try_insert_with_key<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext, slotmap::basic::{impl#5}::insert::{closure_env#0}<cdk_rsx_executor::machinery::MethodId, cdk_rsx_executor::machinery::MethodContext>, slotmap::util::Never>",
+        "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/slotmap-1.1.1/src/basic.rs",
+        "line": 406,
+        "source": "                slot.u.value = ManuallyDrop::new(value);"
+      }
+    },
+    {
+      "region": 15,
+      "kind": "access",
+      "instructions": 80000,
+      "originId": 192546,
+      "rawDwarfPc": 478041,
+      "firstFrame": {
+        "function": "for_method",
+        "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+        "line": 336,
+        "source": "    }"
+      }
+    },
+    {
+      "region": 15,
+      "kind": "dirty",
+      "instructions": 80000,
+      "originId": 192546,
+      "rawDwarfPc": 478041,
+      "firstFrame": {
+        "function": "for_method",
+        "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+        "line": 336,
+        "source": "    }"
+      }
+    },
+    {
+      "region": 16,
+      "kind": "access",
+      "instructions": 80000,
+      "originId": 158108,
+      "rawDwarfPc": 380864,
+      "firstFrame": {
+        "function": "using_read<core::result::Result<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::Error>, cdk_rsx_store::backend::{impl#3}::hylix_read::{closure_env#1}<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::backend::{impl#3}::read::{closure_env#0}<core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, cdk_rsx_store::{impl#12}::read::{closure_env#0}<minima_bench_canister::root::memory::v1::Memory, core::result::Result<minima_bench_canister::api::Measurement, cdk_rsx_store::Error>, minima_bench_canister::root::{impl#1}::read::{closure_env#0}<minima_bench_canister::api::Measurement, minima_bench_canister::lookup::{closure_env#0}>>>>>",
+        "file": "/icrustmem/ver1/crates/cdk-rsx-engine-hylix/src/context.rs",
+        "line": 171,
+        "source": "    storage.frame_begin(false)?;"
+      }
+    },
+    {
+      "region": 34,
+      "kind": "access",
+      "instructions": 80000,
+      "originId": 66752,
+      "rawDwarfPc": 148495,
+      "firstFrame": {
+        "function": "{closure#0}",
+        "file": "/icrustmem/ver1/crates/cdk-rsx-store/src/backend.rs",
+        "line": 266,
+        "source": "            if id.namespace != d.namespace {"
+      }
+    },
+    {
+      "region": 34,
+      "kind": "dirty",
+      "instructions": 80000,
+      "originId": 66824,
+      "rawDwarfPc": 148652,
+      "firstFrame": {
+        "function": "replace<isize>",
+        "file": "/rust-src/library/core/src/mem/mod.rs",
+        "line": 978,
+        "source": "        crate::intrinsics::write_via_move(dest, src);"
+      }
+    },
+    {
+      "region": 120,
+      "kind": "access",
+      "instructions": 80000,
+      "originId": 66268,
+      "rawDwarfPc": 147371,
+      "firstFrame": {
+        "function": "seek<u64, u64>",
+        "file": "/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs",
+        "line": 378,
+        "source": "        if self.len == 0 {"
+      }
+    }
+  ],
+  "archivedSourceFilesVerified": 19,
+  "profileObserverDelta": 0,
+  "directStableReads": 3,
+  "stableReadApiDebit": 12348,
+  "stablePageDebit": 0,
+  "fixedVecFirstNineOriginsExactlyEqual": true,
+  "permanentEvidenceCopiesByteEqual": {
+    "core-sorted-page-origins.json": true,
+    "core-fixedvec-page-origins.json": true,
+    "core-sorted-source-profile.json": true,
+    "pocket-ic-explain-compact.json": true
+  },
+  "sourcePhaseReview": "PASS: generated sync endpoint wraps decode/call/encode/reply in tracking context; f returns then poll_all runs, then enter_current_method drops handle, clears context, cancels attached work and removes method when handles0. Counter/body interval and no new later region openings remain explicit.",
+  "interpretationLimits": [
+    "Events record first access/dirty per64KiB region; not all memory accesses or an exclusive ownership map.",
+    "First write can emit access+dirty from one instruction, as region33 shows.",
+    "Region120 firstfault is boxed descriptor len; no overflow-directory fee attribution follows.",
+    "A region may still be touched later if firstfault source is removed, so marginal fee savings require actual complete region-union measurements.",
+    "Reference16,169.3125 is an amortized10-lookup remainder after subtracting160k shared heap charges; complete mean perlookup is32,169.3125."
+  ],
+  "fixedVecComparisonScope": "All8 original raw page-event fields equal; sorted-only enrichment fields operator/rawDwarfPc/regionBase are excluded from shape comparison.",
+  "reportPin": {
+    "path": "research/experiments/2026-10-22-minima-access-scratch/profile/README.md",
+    "sha256": "81cfd1e217f0517a563d076886893622851b9ecc82c52786c34842e4ceb3eee4"
+  },
+  "navigationNote": "AcceptedMain614c shifts current seek self.len to385; archived profile/source378 remains correct. Live code anchors may need updating without changing historical evidence."
+}

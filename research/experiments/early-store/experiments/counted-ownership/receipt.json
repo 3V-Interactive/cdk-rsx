@@ -1,0 +1,597 @@
+{
+  "scope": "Isolated counted owning-edge publication prototype; native correctness/mechanism evidence only; unselected.",
+  "runtime_revision": "a88936bb09381b041c1ee86312a5c6eaab9356ce",
+  "baseline_revision": "dadc33aa8e64eb7b8129dde875eaae5f53871df6",
+  "absent_candidates": [
+    "descriptor cache",
+    "new terminal-node layout",
+    "Candid/compiler changes"
+  ],
+  "native_tests": {
+    "Store_Collections_passed": 888,
+    "result_groups": 125,
+    "new_constructor_focused_passed": 1,
+    "final_serial_reuse_focused_passed": 5,
+    "ignored": 0,
+    "failed": 0,
+    "note": "The five-case rerun overlaps the broad gate; do not sum overlapping runs as unique tests."
+  },
+  "long_screen": {
+    "trials": 5,
+    "updates": 8192,
+    "execution_wall_seconds": 6.490724831004627,
+    "comparisons": [
+      {
+        "case": "new",
+        "multiplicity": 1,
+        "trials": 5,
+        "complete_sequence_median_paired_ratio": 0.9851963289773179,
+        "update_median_paired_ratio": 0.985445800438629,
+        "update_read_bytes": {
+          "baseline": [
+            11649128,
+            11649128,
+            11649128,
+            11649128,
+            11649128
+          ],
+          "candidate": [
+            11649128,
+            11649128,
+            11649128,
+            11649128,
+            11649128
+          ]
+        },
+        "update_write_bytes": {
+          "baseline": [
+            21397496,
+            21397496,
+            21397496,
+            21397496,
+            21397496
+          ],
+          "candidate": [
+            21397496,
+            21397496,
+            21397496,
+            21397496,
+            21397496
+          ]
+        },
+        "reclaim_units": 7
+      },
+      {
+        "case": "new",
+        "multiplicity": 3,
+        "trials": 5,
+        "complete_sequence_median_paired_ratio": 0.6045885647915739,
+        "update_median_paired_ratio": 0.6044053335482582,
+        "update_read_bytes": {
+          "baseline": [
+            26493096,
+            26493096,
+            26493096,
+            26493096,
+            26493096
+          ],
+          "candidate": [
+            12173480,
+            12173480,
+            12173480,
+            12173480,
+            12173480
+          ]
+        },
+        "update_write_bytes": {
+          "baseline": [
+            39223288,
+            39223288,
+            39223288,
+            39223288,
+            39223288
+          ],
+          "candidate": [
+            21397496,
+            21397496,
+            21397496,
+            21397496,
+            21397496
+          ]
+        },
+        "reclaim_units": 7
+      },
+      {
+        "case": "new",
+        "multiplicity": 8,
+        "trials": 5,
+        "complete_sequence_median_paired_ratio": 0.31604449781577565,
+        "update_median_paired_ratio": 0.3155171597069994,
+        "update_read_bytes": {
+          "baseline": [
+            63660360,
+            63660360,
+            63660360,
+            63660360,
+            63660360
+          ],
+          "candidate": [
+            13541704,
+            13541704,
+            13541704,
+            13541704,
+            13541704
+          ]
+        },
+        "update_write_bytes": {
+          "baseline": [
+            83148792,
+            83148792,
+            83148792,
+            83148792,
+            83148792
+          ],
+          "candidate": [
+            20758520,
+            20758520,
+            20758520,
+            20758520,
+            20758520
+          ]
+        },
+        "reclaim_units": 7
+      },
+      {
+        "case": "new",
+        "multiplicity": 32,
+        "trials": 5,
+        "complete_sequence_median_paired_ratio": 0.10748504604969931,
+        "update_median_paired_ratio": 0.1073999034571983,
+        "update_read_bytes": {
+          "baseline": [
+            241685576,
+            241685576,
+            241685576,
+            241685576,
+            241685576
+          ],
+          "candidate": [
+            19731528,
+            19731528,
+            19731528,
+            19731528,
+            19731528
+          ]
+        },
+        "update_write_bytes": {
+          "baseline": [
+            296706040,
+            296706040,
+            296706040,
+            296706040,
+            296706040
+          ],
+          "candidate": [
+            20406264,
+            20406264,
+            20406264,
+            20406264,
+            20406264
+          ]
+        },
+        "reclaim_units": 7
+      },
+      {
+        "case": "existing",
+        "multiplicity": 1,
+        "trials": 5,
+        "complete_sequence_median_paired_ratio": 0.9466261495610356,
+        "update_median_paired_ratio": 0.9468589499232549,
+        "update_read_bytes": {
+          "baseline": [
+            8929448,
+            8929448,
+            8929448,
+            8929448,
+            8929448
+          ],
+          "candidate": [
+            8929448,
+            8929448,
+            8929448,
+            8929448,
+            8929448
+          ]
+        },
+        "update_write_bytes": {
+          "baseline": [
+            8978432,
+            8978432,
+            8978432,
+            8978432,
+            8978432
+          ],
+          "candidate": [
+            589824,
+            589824,
+            589824,
+            589824,
+            589824
+          ]
+        },
+        "reclaim_units": 8
+      },
+      {
+        "case": "existing",
+        "multiplicity": 3,
+        "trials": 5,
+        "complete_sequence_median_paired_ratio": 0.4728387095952501,
+        "update_median_paired_ratio": 0.47237627205860167,
+        "update_read_bytes": {
+          "baseline": [
+            23773416,
+            23773416,
+            23773416,
+            23773416,
+            23773416
+          ],
+          "candidate": [
+            9453800,
+            9453800,
+            9453800,
+            9453800,
+            9453800
+          ]
+        },
+        "update_write_bytes": {
+          "baseline": [
+            26804224,
+            26804224,
+            26804224,
+            26804224,
+            26804224
+          ],
+          "candidate": [
+            589824,
+            589824,
+            589824,
+            589824,
+            589824
+          ]
+        },
+        "reclaim_units": 8
+      },
+      {
+        "case": "existing",
+        "multiplicity": 8,
+        "trials": 5,
+        "complete_sequence_median_paired_ratio": 0.2254260788952642,
+        "update_median_paired_ratio": 0.22499265893599893,
+        "update_read_bytes": {
+          "baseline": [
+            60883336,
+            60883336,
+            60883336,
+            60883336,
+            60883336
+          ],
+          "candidate": [
+            10764680,
+            10764680,
+            10764680,
+            10764680,
+            10764680
+          ]
+        },
+        "update_write_bytes": {
+          "baseline": [
+            71368704,
+            71368704,
+            71368704,
+            71368704,
+            71368704
+          ],
+          "candidate": [
+            589824,
+            589824,
+            589824,
+            589824,
+            589824
+          ]
+        },
+        "reclaim_units": 8
+      },
+      {
+        "case": "existing",
+        "multiplicity": 32,
+        "trials": 5,
+        "complete_sequence_median_paired_ratio": 0.081066804112521,
+        "update_median_paired_ratio": 0.08094785718147805,
+        "update_read_bytes": {
+          "baseline": [
+            239010952,
+            239010952,
+            239010952,
+            239010952,
+            239010952
+          ],
+          "candidate": [
+            17056904,
+            17056904,
+            17056904,
+            17056904,
+            17056904
+          ]
+        },
+        "update_write_bytes": {
+          "baseline": [
+            285278208,
+            285278208,
+            285278208,
+            285278208,
+            285278208
+          ],
+          "candidate": [
+            589824,
+            589824,
+            589824,
+            589824,
+            589824
+          ]
+        },
+        "reclaim_units": 8
+      },
+      {
+        "case": "unchanged",
+        "multiplicity": 32,
+        "trials": 5,
+        "complete_sequence_median_paired_ratio": 0.9876213685309739,
+        "update_median_paired_ratio": 0.9905561311233912,
+        "update_read_bytes": {
+          "baseline": [
+            9372744,
+            9372744,
+            9372744,
+            9372744,
+            9372744
+          ],
+          "candidate": [
+            9372744,
+            9372744,
+            9372744,
+            9372744,
+            9372744
+          ]
+        },
+        "update_write_bytes": {
+          "baseline": [
+            65536,
+            65536,
+            65536,
+            65536,
+            65536
+          ],
+          "candidate": [
+            65536,
+            65536,
+            65536,
+            65536,
+            65536
+          ]
+        },
+        "reclaim_units": 7
+      }
+    ]
+  },
+  "pilot_execution_seconds": 0.7095875099767,
+  "builds": {
+    "baseline": {
+      "root": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership-control",
+      "revision": "dadc33aa8e64eb7b8129dde875eaae5f53871df6",
+      "command": [
+        "cargo",
+        "build",
+        "--manifest-path",
+        "ver1/research/experiments/counted-ownership/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline",
+        "--message-format=json"
+      ],
+      "wall_seconds": 0.03064759698463604,
+      "source_files": 89,
+      "source_sha256": "6ffb18ff9e23f0f36e269b02ac3333410b414a063b45839f83a8cdb0c8a4b233",
+      "binary_sha256": "ce5a907e6c335a1747cb1d1a96da5fe64e6ca515c7685c93a656e1d4721b5c46",
+      "binary_bytes": 942504,
+      "sources_unchanged": true,
+      "cache_wait_messages": 0,
+      "cargo_artifact_fresh": true
+    },
+    "candidate": {
+      "root": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership",
+      "revision": "a88936bb09381b041c1ee86312a5c6eaab9356ce",
+      "command": [
+        "cargo",
+        "build",
+        "--manifest-path",
+        "ver1/research/experiments/counted-ownership/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline",
+        "--message-format=json"
+      ],
+      "wall_seconds": 0.030488898046314716,
+      "source_files": 90,
+      "source_sha256": "083eccf95a78438f54b60d58c77d167dacdc93df6b0b2cef9951cb99df5562e7",
+      "binary_sha256": "11d2ec6534208459c9799502586c4d07864a1983a0c3902bf36ff3875ec31bb7",
+      "binary_bytes": 944880,
+      "sources_unchanged": true,
+      "cache_wait_messages": 0,
+      "cargo_artifact_fresh": true
+    }
+  },
+  "diagnostic": {
+    "scope": "Native RRT net-delta frequency diagnostic; instrumented time is not performance.",
+    "baseline_revision": "dadc33aa8e64eb7b8129dde875eaae5f53871df6",
+    "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-inline-native-target",
+    "runs": [
+      {
+        "fixture": "workflows",
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/counted-ownership-rrt-deltas/workflows",
+          "16",
+          "8",
+          "1"
+        ],
+        "exit_code": 0,
+        "binary_sha256": "806e07e79a074c45d46c2944b23b1e80c9f01d6de58e4ccc245356bcb3bcefe1",
+        "raw_reference_occurrences": 1920,
+        "batches": 1912,
+        "net_entries_including_zero": 1856,
+        "signed_net_delta_histogram": {
+          "-1": 896,
+          "0": 64,
+          "1": 896
+        },
+        "nonzero_entries": 1792,
+        "entries_abs_gt_one": 0
+      },
+      {
+        "fixture": "parallel",
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/counted-ownership-rrt-deltas/parallel"
+        ],
+        "exit_code": 0,
+        "binary_sha256": "533be8edf2c6efd11b85819541b2c30f28ec74e4cdb6f1c2e78c225ee280d339",
+        "raw_reference_occurrences": 360,
+        "batches": 488,
+        "net_entries_including_zero": 344,
+        "signed_net_delta_histogram": {
+          "-1": 116,
+          "0": 16,
+          "1": 212
+        },
+        "nonzero_entries": 328,
+        "entries_abs_gt_one": 0
+      },
+      {
+        "fixture": "reactor",
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/counted-ownership-rrt-deltas/reactor"
+        ],
+        "exit_code": 0,
+        "binary_sha256": "3b930234b6ce5cda8635e2e7dd0e535d1ad1e998fa3b7fadadeb265d1424ef65",
+        "raw_reference_occurrences": 260,
+        "batches": 232,
+        "net_entries_including_zero": 196,
+        "signed_net_delta_histogram": {
+          "-2": 8,
+          "-1": 64,
+          "0": 24,
+          "1": 100
+        },
+        "nonzero_entries": 172,
+        "entries_abs_gt_one": 8
+      }
+    ],
+    "boundaries": [
+      "Source-derived native RRT domain fixtures, not the Fourcans workload frequency.",
+      "ReferenceChanges native publication only; direct Store/Object edges are excluded.",
+      "Elapsed values printed by instrumented fixtures are not performance results.",
+      "No mutation, extra Store metadata reads, or production diagnostic API added."
+    ],
+    "build_seconds": 61.01675878203241,
+    "build_command": [
+      "cargo",
+      "build",
+      "--manifest-path",
+      "rrt/research/experiments/owning-degree-probe/Cargo.toml",
+      "--bins",
+      "--locked",
+      "--offline",
+      "--message-format=json"
+    ],
+    "instrumented_sources_unchanged": true,
+    "passed": true,
+    "baseline_sources_restored": true
+  },
+  "negative_findings": [
+    "New/last pair at count1 has exactly unchanged backend requested traffic and native time near noise.",
+    "Unchanged-reference fast path has exactly unchanged traffic; small host elapsed changes are not established gains.",
+    "Only8 of2292 nonzero native RRT net deltas exceed magnitude1; all are minus2. Larger alias probe gains are not assumed representative.",
+    "Native RRT fixtures exclude direct Object/Store paths and do not estimate Fourcans heavy-workload frequencies.",
+    "Full images may differ only in unreachable freed leaf former-count bytes after unlink; live metadata/count/revision/allocator oracle agrees. No extra free-byte zeroing added.",
+    "First diagnostic fixture build lacked its optional graph observer; final adaptation changes only diagnostic calls, not domain operations/assertions.",
+    "Actual IC rollback/KEEP, shared SDK app regressions and canonical/matched RRT IC remain unqualified."
+  ],
+  "next_gate": "Small populated SDK regression screen before any heavy IC build; future cache composition must retain c124 coherent cache helper.",
+  "measurement_boundaries": [
+    "Host times only; not metered IC instructions/cycles/throughput.",
+    "Backend requested bytes exclude native arena direct traffic and are not IC first-access/dirty-region charges.",
+    "Complete native probe sequence includes committed population, per-update normal maintenance, final detach and complete budget1 drain.",
+    "Native test abort restoration simulates the host; actual IC rollback is not inferred."
+  ],
+  "archive_sha256": "055d00e7dda00b943fd251b96f084fde7caa7bb5ce711136208b340d41232878",
+  "archive_bytes": 10700544,
+  "members": {
+    "drivers/rrt-deltas.py": "35d11bea8f5c09ef8e83bb66323259223e581600e857d62441d30f144bb26262",
+    "drivers/run-native.py": "ece29cb86c1b791f9b16c095a32e6144142aaddcbf29907cd15221773c865152",
+    "launch/counted-ownership-native-long.log": "7acbc631166bc95f4d8a1d24c46a65e69cef0ed6a9684cbd2e45daf1066191ad",
+    "launch/counted-ownership-native.log": "cc68e2ae1c9c65d9e964d583b54313a5424bab06aa561adc41e4ca419d9d5072",
+    "launch/counted-ownership-rrt-deltas-final.log": "2a6279ad82e7c5d56c45430c9c0db8773c4d9653e36c571c16e0e26fd8102f46",
+    "launch/counted-ownership-rrt-deltas.log": "edaf27774ed45382d582585fabc7a29a190c150e0f72185ffa07e337e899ce27",
+    "native-long/baseline-build.jsonl": "766627ac17238e174a3eea03ee9a65c6d58df5c998daa2c4b9739f1efe5d1600",
+    "native-long/baseline-build.log": "222a02ed477d249a21359df8cae975864a62d848f4739cadc5b00b6190a963c6",
+    "native-long/baseline-probe": "ce5a907e6c335a1747cb1d1a96da5fe64e6ca515c7685c93a656e1d4721b5c46",
+    "native-long/baseline-source.json.gz": "6ffb18ff9e23f0f36e269b02ac3333410b414a063b45839f83a8cdb0c8a4b233",
+    "native-long/candidate-build.jsonl": "47c4c96c9dcf23427094b26798a7e5dbeb91a06038eaea06f89f0341a8378eda",
+    "native-long/candidate-build.log": "222a02ed477d249a21359df8cae975864a62d848f4739cadc5b00b6190a963c6",
+    "native-long/candidate-probe": "11d2ec6534208459c9799502586c4d07864a1983a0c3902bf36ff3875ec31bb7",
+    "native-long/candidate-source.json.gz": "083eccf95a78438f54b60d58c77d167dacdc93df6b0b2cef9951cb99df5562e7",
+    "native-long/comparison.json": "8c01b37d63f0e24eca6f1b06312464d1edd474d2bec35bd827c4d4f8943eb97d",
+    "native-long/receipt.json": "0df62ecc6699d6731297402b2dabc2944c5e720d79709daf85c99eedc8e2ca8f",
+    "native-pilot/baseline-build.jsonl": "2c39c4aefb9f57f9a125843435c0db61c23ee62344f75b1c9899f81102256582",
+    "native-pilot/baseline-build.log": "c7fcff55fc4701f562a7ff62865f825b2efaaa0f36f42f6dd0c782d3512b007b",
+    "native-pilot/baseline-probe": "ce5a907e6c335a1747cb1d1a96da5fe64e6ca515c7685c93a656e1d4721b5c46",
+    "native-pilot/baseline-source.json.gz": "6ffb18ff9e23f0f36e269b02ac3333410b414a063b45839f83a8cdb0c8a4b233",
+    "native-pilot/candidate-build.jsonl": "ac902b2c2e972c2d4835e1ac22ff7b174a344ca313946c050e19eaa9af337e99",
+    "native-pilot/candidate-build.log": "0b5fe2277fd2b29cc111b76604c482f8ec516047dbc0954657203c5614f4e4db",
+    "native-pilot/candidate-probe": "11d2ec6534208459c9799502586c4d07864a1983a0c3902bf36ff3875ec31bb7",
+    "native-pilot/candidate-source.json.gz": "083eccf95a78438f54b60d58c77d167dacdc93df6b0b2cef9951cb99df5562e7",
+    "native-pilot/comparison.json": "feece82fd23a2499a543ec32fb88e799d71b37c6f69d2d74c783abb79e256382",
+    "native-pilot/receipt.json": "2a20141b3045fae3e98d3ce24c29f3b1fa4359ea4de8f26806174fe6730451f3",
+    "native-tests/count-birth-final.log": "612e0bb996a7a479c83deedcd25cce3903ec637e5f0d31f49e6d4603e6e9fe80",
+    "native-tests/count-birth.log": "30ab4efa5f8bf458592fe4207e4de6f297c6c14b4e4eda2bea64b394e604ca86",
+    "native-tests/count-first-native.log": "c350f68cd87affc18e2529164b9ae1aa0cb66c9ef4d465dd217ab51ad4f5bb31",
+    "native-tests/count-focused-final.log": "40a5748007f324128c57c235a4ebb10b0495a20b4eb259e7c786c13b53c87e7d",
+    "native-tests/count-focused-reuse.log": "7e6230be125a453f124d2bca46484efc96ae88175eaf80d56c236e98d8c20cae",
+    "native-tests/count-focused.log": "e81d2d6729a3d801a91877458b24b9a7d457cd98db3b99f50dcdb523df5c4ad0",
+    "native-tests/count-format-before.log": "089cfd9d4ff692d341488e382be878c661b84bfdfb0feae67c74f6dd7702bb25",
+    "native-tests/count-image-diff.log": "df0e461e85ceb6e1041eeb246355a6f495a0f12e7e0fa302b7d881d5f1c671e4",
+    "native-tests/count-probe-build.log": "687381b966607dc37de32452704bae5173b11fb2181196bf47fcf0347047c287",
+    "native-tests/count-probe-preflight.log": "bbbe894cf6fbc399210bc7c6d47c19a728e71a32929319f2df2d1e083fe163c7",
+    "native-tests/count-probe-smoke.json": "a62a2a18e2b9412fdb452b94ada90187f674e7659399a529be65dae5c09b521f",
+    "native-tests/count-store-collections.log": "994f99de88714090d810884b6ca3635bc3df4c9542c438eddf84049b876c7df4",
+    "rrt-deltas-preflight/build.jsonl": "ddf5aee6bc1c7682f2a1eb7bc11a2e9f4397c770d3f47ddccf67701b19d38285",
+    "rrt-deltas-preflight/build.log": "4dbf96b3418c74bed32059ed6fa2a72db7c344ce86b3986bb09cfefbcb84733a",
+    "rrt-deltas-preflight/instrumentation.patch": "71d77e009615d3cced7b3b03dbfe2146b7a8a7b8a0c557495198e29a6dfc9335",
+    "rrt-deltas-preflight/receipt.json": "700f7ddedfbcafb3e22cb8b5037b765847222ccbb45b93246ca191ba2a0d3603",
+    "rrt-deltas-preflight/source-before.json.gz": "7c09d8ffe2aed7cb712b1a4b298c7fb6460389f23681ae72b2ff295bd400637d",
+    "rrt-deltas-preflight/source-instrumented.json.gz": "b59e662db2f61bcd0aab46ee8121a9ed53a107510821ec9357deea3f65e41c5d",
+    "rrt-deltas/build.jsonl": "435370378bd9ba08d2325f907211a10e500b5cde50ca79d296312a5ee79ecb5a",
+    "rrt-deltas/build.log": "42ae8d0910853e4e05b05bfe026e368790d1f125ea6bc21823f1a703715ca00e",
+    "rrt-deltas/instrumentation.patch": "b25402552316f65203ebdb123dafaf8337d40e785e0f0378db2ec97e0c68ab9a",
+    "rrt-deltas/parallel": "533be8edf2c6efd11b85819541b2c30f28ec74e4cdb6f1c2e78c225ee280d339",
+    "rrt-deltas/parallel.stdout": "52225fb32f35f52d50ae095900c4b7196fa084c8d38c8eb5c237bdb62deb38b6",
+    "rrt-deltas/parallel.tsv": "aae3538574895a630330d925e74d54c23f41f60c9d8aba90894f2d3665d4488d",
+    "rrt-deltas/reactor": "3b930234b6ce5cda8635e2e7dd0e535d1ad1e998fa3b7fadadeb265d1424ef65",
+    "rrt-deltas/reactor.stdout": "86fdb7044382a0bcf7082cddf9eb0e8e9813c564850cba4d0ae6b388029927bd",
+    "rrt-deltas/reactor.tsv": "270ffb04765c61c54f606ec75fc03d8aa09f4f41599fb011cdfd8cd5db2fd712",
+    "rrt-deltas/receipt.json": "2a6279ad82e7c5d56c45430c9c0db8773c4d9653e36c571c16e0e26fd8102f46",
+    "rrt-deltas/source-before.json.gz": "7c09d8ffe2aed7cb712b1a4b298c7fb6460389f23681ae72b2ff295bd400637d",
+    "rrt-deltas/source-instrumented.json.gz": "85f1f491c97b4b7af27463fcb767b171f7b498498f82aef8c95204385ed02149",
+    "rrt-deltas/workflows": "806e07e79a074c45d46c2944b23b1e80c9f01d6de58e4ccc245356bcb3bcefe1",
+    "rrt-deltas/workflows.stdout": "911de2a93309bf4ddd1db3edc0c9de1fee6810c7ad59d2a8f43aaebb96eb1c50",
+    "rrt-deltas/workflows.tsv": "160728e6798f407e5679b966a5815e81ac74cff6fb0d5773d03098e3fa8045a3"
+  }
+}

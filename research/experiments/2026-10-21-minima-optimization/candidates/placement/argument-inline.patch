@@ -1,0 +1,12 @@
+diff --git a/ver1/crates/cdk-rsx/src/wasm.rs b/ver1/crates/cdk-rsx/src/wasm.rs
+index adaaaa9f..9a347aa5 100644
+--- a/ver1/crates/cdk-rsx/src/wasm.rs
++++ b/ver1/crates/cdk-rsx/src/wasm.rs
+@@ -14,6 +14,7 @@ pub fn argument_bytes_with_limit(max: usize) -> Vec<u8> {
+ pub fn argument<T: serde::de::DeserializeOwned>() -> T {
+     argument_with_limits(crate::wire::DEFAULT_LIMITS)
+ }
++#[inline(always)]
+ pub fn argument_with_limits<T: serde::de::DeserializeOwned>(limits: crate::wire::Limits) -> T {
+     let len = cdk_rsx_sys::msg_arg_data_size();
+     if len > limits.bytes {

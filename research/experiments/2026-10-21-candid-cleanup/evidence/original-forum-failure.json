@@ -1,0 +1,326 @@
+{
+  "arm": "rsx",
+  "mode": "conformance",
+  "fixture": "small",
+  "config": {
+    "users": "100",
+    "categories": "16",
+    "topics": "200",
+    "posts": "2000",
+    "likes": "6000"
+  },
+  "samples": 64,
+  "wasmPath": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/rsx/canister.wasm",
+  "wasmSha256": "65c193b380560e813e2c9a320546089b935746fe94292fce0f64bebf6aa50fc8",
+  "wasmBytes": 1001284,
+  "gzipBytes": 246865,
+  "started": "2026-10-21T13:48:33.280Z",
+  "session": {
+    "started": "2026-10-21T13:48:36.938Z",
+    "serverUrl": "http://127.0.0.1:43563",
+    "instanceId": 0,
+    "serverPid": 3073381,
+    "binaryPath": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/rsx-conformance-02/session/pocket-ic",
+    "originalBinaryPath": "/home/devbox/.local/bin/pocket-ic",
+    "binarySha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+    "binaryVersion": "pocket-ic-server 16.1.0",
+    "catalogSha256": "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b",
+    "temporaryDirectory": "/srv/shared/code/icrustmem/playground/.pic-j6kPdB",
+    "settings": {
+      "application": [
+        {
+          "state": {
+            "type": "new"
+          },
+          "enableDeterministicTimeSlicing": true,
+          "enableBenchmarkingInstructionLimits": false
+        }
+      ],
+      "processingTimeoutMs": 900000
+    },
+    "node": "v24.11.1",
+    "picPackage": {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json",
+      "version": "0.16.1",
+      "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+    },
+    "topology": [
+      {
+        "id": {
+          "__principal__": "33efl-jozzk-xzkcy-u2sk2-qqgeb-j4p4n-duv3f-qarrd-ds6oa-h6bd4-zqe"
+        },
+        "type": "Application",
+        "canisterRanges": [
+          {
+            "start": {
+              "__principal__": "xp3jw-ot777-77777-aaaaa-cai"
+            },
+            "end": {
+              "__principal__": "le5t5-53777-77777-p777q-cai"
+            }
+          }
+        ]
+      }
+    ],
+    "scope": "Owned server and instance. No viewer. Private pic-js HTTP methods replaced by single-submission polling."
+  },
+  "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+  "installed": {
+    "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+    "cyclesBeforeStatus": "99999997188784174",
+    "status": {
+      "memory_metrics": {
+        "wasm_binary_size": "246865",
+        "log_memory_store_size": "12288",
+        "wasm_chunk_store_size": "0",
+        "canister_history_size": "414",
+        "stable_memory_size": "0",
+        "snapshots_size": "0",
+        "wasm_memory_size": "16842752",
+        "global_memory_size": "128",
+        "custom_sections_size": "1691"
+      },
+      "memory_size": "17104138",
+      "cycles": "99999997187268174",
+      "settings": {
+        "freezing_threshold": "2592000",
+        "wasm_memory_limit": "3221225472",
+        "memory_allocation": "0",
+        "compute_allocation": "0"
+      },
+      "query_stats": {
+        "response_payload_bytes_total": "0",
+        "num_instructions_total": "0",
+        "num_calls_total": "0",
+        "request_payload_bytes_total": "0"
+      },
+      "module_hash": [
+        {
+          "0": 175,
+          "1": 198,
+          "2": 88,
+          "3": 139,
+          "4": 132,
+          "5": 249,
+          "6": 216,
+          "7": 123,
+          "8": 84,
+          "9": 76,
+          "10": 0,
+          "11": 204,
+          "12": 49,
+          "13": 223,
+          "14": 112,
+          "15": 238,
+          "16": 129,
+          "17": 67,
+          "18": 176,
+          "19": 4,
+          "20": 104,
+          "21": 88,
+          "22": 193,
+          "23": 117,
+          "24": 54,
+          "25": 224,
+          "26": 82,
+          "27": 47,
+          "28": 91,
+          "29": 184,
+          "30": 173,
+          "31": 211
+        }
+      ],
+      "reserved_cycles": "0"
+    },
+    "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA0YgPgGAAngMAAICAhAiAAZsNAQVdKU0DAQKAmp4BAQEAzryMr/uu0bEBivqTCAABAAAAAAAAAM68jK/7rtGxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAMAAAAAAAAAMCsrewEASCvxliLhPnYe1RMAMwx33DugUOwBGhYwXU24FIvW7it0wA=",
+    "rawStatusSha256": "0132305793dcb33da029d75869c4794c793e0ff96f4c06d1f816d5033f72d71e",
+    "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+  },
+  "population": {
+    "batches": 19,
+    "stats": {
+      "categories": "16",
+      "next_post": "2001",
+      "next_user": "101",
+      "watches": "0",
+      "next_category": "17",
+      "likes": "6000",
+      "next_topic": "201",
+      "topics": "200",
+      "read_positions": "0",
+      "users": "100",
+      "posts": "2000",
+      "sequence": "0"
+    },
+    "hostMillis": 509.06602199999907
+  },
+  "populated": {
+    "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+    "cyclesBeforeStatus": "99999996848149698",
+    "status": {
+      "memory_metrics": {
+        "wasm_binary_size": "246865",
+        "log_memory_store_size": "12288",
+        "wasm_chunk_store_size": "0",
+        "canister_history_size": "414",
+        "stable_memory_size": "0",
+        "snapshots_size": "0",
+        "wasm_memory_size": "16842752",
+        "global_memory_size": "128",
+        "custom_sections_size": "1691"
+      },
+      "memory_size": "17104138",
+      "cycles": "99999996846633698",
+      "settings": {
+        "freezing_threshold": "2592000",
+        "wasm_memory_limit": "3221225472",
+        "memory_allocation": "0",
+        "compute_allocation": "0"
+      },
+      "query_stats": {
+        "response_payload_bytes_total": "0",
+        "num_instructions_total": "0",
+        "num_calls_total": "0",
+        "request_payload_bytes_total": "0"
+      },
+      "module_hash": [
+        {
+          "0": 175,
+          "1": 198,
+          "2": 88,
+          "3": 139,
+          "4": 132,
+          "5": 249,
+          "6": 216,
+          "7": 123,
+          "8": 84,
+          "9": 76,
+          "10": 0,
+          "11": 204,
+          "12": 49,
+          "13": 223,
+          "14": 112,
+          "15": 238,
+          "16": 129,
+          "17": 67,
+          "18": 176,
+          "19": 4,
+          "20": 104,
+          "21": 88,
+          "22": 193,
+          "23": 117,
+          "24": 54,
+          "25": 224,
+          "26": 82,
+          "27": 47,
+          "28": 91,
+          "29": 184,
+          "30": 173,
+          "31": 211
+        }
+      ],
+      "reserved_cycles": "0"
+    },
+    "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA0YgPgGAAngMAAICAhAiAAZsNAQVdKU0DAQKAmp4BAQEA4uXVjPqu0bEBivqTCAAUAAAAAAAAAOLl1Yz6rtGxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAMAAAAAAAAAMCsrewEASCvxliLhPnYe1RMAMwx33DugUOwBGhYwXU24FIvW7it0wA=",
+    "rawStatusSha256": "4ccf1bb350ddfb5d2931fe60509f2c23dd79ec25386710b95f3a495618636a36",
+    "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+  },
+  "populationVerification": {
+    "usersChecked": 100,
+    "topicsChecked": 200,
+    "postsChecked": 2000,
+    "identityHash": "a63f37a41594e980a6e1e6b32586b9c0321140556db848b71b37ffb18766c32a"
+  },
+  "behavior": {
+    "passed": true,
+    "stats": {
+      "categories": "17",
+      "next_post": "2003",
+      "next_user": "102",
+      "watches": "0",
+      "next_category": "18",
+      "likes": "6000",
+      "next_topic": "202",
+      "topics": "201",
+      "read_positions": "1",
+      "users": "101",
+      "posts": "2002",
+      "sequence": "15"
+    },
+    "stateDigest": "458bb3b7c64f135c36f43f4c1e6de3761c5fa30088b130ac20769581994cf982"
+  },
+  "beforeUpgrade": {
+    "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+    "cyclesBeforeStatus": "99999996564476456",
+    "status": {
+      "memory_metrics": {
+        "wasm_binary_size": "246865",
+        "log_memory_store_size": "12288",
+        "wasm_chunk_store_size": "0",
+        "canister_history_size": "414",
+        "stable_memory_size": "0",
+        "snapshots_size": "0",
+        "wasm_memory_size": "16842752",
+        "global_memory_size": "128",
+        "custom_sections_size": "1691"
+      },
+      "memory_size": "17104138",
+      "cycles": "99999996562960456",
+      "settings": {
+        "freezing_threshold": "2592000",
+        "wasm_memory_limit": "3221225472",
+        "memory_allocation": "0",
+        "compute_allocation": "0"
+      },
+      "query_stats": {
+        "response_payload_bytes_total": "0",
+        "num_instructions_total": "0",
+        "num_calls_total": "0",
+        "request_payload_bytes_total": "0"
+      },
+      "module_hash": [
+        {
+          "0": 175,
+          "1": 198,
+          "2": 88,
+          "3": 139,
+          "4": 132,
+          "5": 249,
+          "6": 216,
+          "7": 123,
+          "8": 84,
+          "9": 76,
+          "10": 0,
+          "11": 204,
+          "12": 49,
+          "13": 223,
+          "14": 112,
+          "15": 238,
+          "16": 129,
+          "17": 67,
+          "18": 176,
+          "19": 4,
+          "20": 104,
+          "21": 88,
+          "22": 193,
+          "23": 117,
+          "24": 54,
+          "25": 224,
+          "26": 82,
+          "27": 47,
+          "28": 91,
+          "29": 184,
+          "30": 173,
+          "31": 211
+        }
+      ],
+      "reserved_cycles": "0"
+    },
+    "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEA0YgPgGAAngMAAICAhAiAAZsNAQVdKU0DAQKAmp4BAQEAyOCzhfmu0bEBivqTCAAzAAAAAAAAAMjgs4X5rtGxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAMAAAAAAAAAMCsrewEASCvxliLhPnYe1RMAMwx33DugUOwBGhYwXU24FIvW7it0wA=",
+    "rawStatusSha256": "91689324ccf25f74905f264e94b2fdd9a051bcce5c641ff352dd53530a9cf11a",
+    "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+  },
+  "status": "FAIL",
+  "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'assertion `left == right` failed: transient allocations remain at upgrade\n  left: 491\n right: 0', /srv/shared/code/icrustmem/ver1/crates/cdk-rsx/src/transient.rs:66:5'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncore::panicking::assert_failed_inner\ncore::panicking::assert_failed::<usize, usize>\ncdk_rsx::transient::finish_shutdown\ncanister_pre_upgrade\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true\n    at decodeResultResponse (/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/pocket-ic-client-types.js:444:15)\n    at decodeCanisterCallResponse (/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/pocket-ic-client-types.js:437:19)\n    at decodeIngressStatusResponse (/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/pocket-ic-client-types.js:469:16)\n    at PocketIcClient.ingressStatus (/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/pocket-ic-client.js:134:73)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async PocketIcClient.awaitCall (/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/pocket-ic-client.js:146:28)\n    at async PocketIcClient.updateCall (/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/pocket-ic-client.js:119:16)\n    at async PocketIc.upgradeCanister (/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/pocket-ic.js:403:9)\n    at async traceCall (file:///srv/shared/code/icrustmem/playground/forum-comparison-20261021/measurement/client.mjs:240:18)\n    at async file:///srv/shared/code/icrustmem/playground/forum-comparison-20261021/run.mjs:47:17",
+  "hostMillis": 34923.893977
+}

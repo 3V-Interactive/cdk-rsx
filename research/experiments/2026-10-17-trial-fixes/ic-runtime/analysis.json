@@ -1,0 +1,78 @@
+{
+  "status": "passed",
+  "provenance": {
+    "final_current_samples": 366,
+    "unchanged_control_samples_reused": 366,
+    "current_receipt": "final-current-results.json",
+    "control_receipt": "results.json (control rows only)",
+    "candidate_receipt": "candidate-full-class/results.json"
+  },
+  "samples": 732,
+  "groups": 244,
+  "exact_three_trial_repeats": true,
+  "ledgers_reconcile": true,
+  "semantic_checks": 21,
+  "server_reaped": true,
+  "sequence_comparisons": [
+    {
+      "placement": "retained",
+      "kind": 1,
+      "messages": 5,
+      "control_scope_instructions": 1016374,
+      "current_scope_instructions": 1002314,
+      "percent": -1.3833490427736246,
+      "control_allocations": 3,
+      "current_allocations": 2
+    },
+    {
+      "placement": "retained",
+      "kind": 2,
+      "messages": 5,
+      "control_scope_instructions": 938352,
+      "current_scope_instructions": 922461,
+      "percent": -1.6935009463399662,
+      "control_allocations": 3,
+      "current_allocations": 2
+    },
+    {
+      "placement": "retained",
+      "kind": 3,
+      "messages": 10,
+      "control_scope_instructions": 2234219,
+      "current_scope_instructions": 2060105,
+      "percent": -7.793058782509682,
+      "control_allocations": 6,
+      "current_allocations": 5
+    },
+    {
+      "placement": "stable",
+      "kind": 1,
+      "messages": 5,
+      "control_scope_instructions": 1833716,
+      "current_scope_instructions": 1819449,
+      "percent": -0.7780376023331858,
+      "control_allocations": 3,
+      "current_allocations": 2
+    },
+    {
+      "placement": "stable",
+      "kind": 2,
+      "messages": 5,
+      "control_scope_instructions": 1750244,
+      "current_scope_instructions": 1733142,
+      "percent": -0.9771209042853454,
+      "control_allocations": 3,
+      "current_allocations": 2
+    },
+    {
+      "placement": "stable",
+      "kind": 3,
+      "messages": 10,
+      "control_scope_instructions": 3500622,
+      "current_scope_instructions": 3486944,
+      "percent": -0.390730561597339,
+      "control_allocations": 6,
+      "current_allocations": 5
+    }
+  ]
+}

@@ -1,0 +1,986 @@
+diff --git a/rrt/tools/build.py b/rrt/tools/build.py
+index a478ef30894bacd714daf2e3eda894909fe26f63..42fd594f572d527108aa354ba45a07ae00068332 100644
+--- a/rrt/tools/build.py
++++ b/rrt/tools/build.py
+@@ -26,6 +26,7 @@ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--app", choices=APPS, default="fourcans")
+     parser.add_argument("--features", default="")
++    parser.add_argument("--debug-artifacts", action="store_true")
+     parser.add_argument("--jobs", type=int, default=16)
+     parser.add_argument("--output", type=Path, required=True)
+     parser.add_argument("--target-dir", type=Path, default=SDK / "target")
+@@ -57,6 +58,8 @@ def main():
+                "--source-file", str(Path(__file__).resolve())]
+     if args.features:
+         command.extend(["--features", args.features])
++    if args.debug_artifacts:
++        command.append("--debug-artifacts")
+     subprocess.run(command, cwd=ROOT, env=env, check=True)
+     publish(args, builder, env, command, server_before, reference, reference_before)
+ 
+diff --git a/rrts/tools/build.py b/rrts/tools/build.py
+index 3f9f1237cfb10c2928c4ee12668a2c3cbd5fe3b4..ef799079831cfcc9dbd4bb1cde850d22a624c52f 100644
+--- a/rrts/tools/build.py
++++ b/rrts/tools/build.py
+@@ -24,6 +24,7 @@ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--app", choices=APPS, default="fourcans")
+     parser.add_argument("--features", default="")
++    parser.add_argument("--debug-artifacts", action="store_true")
+     parser.add_argument("--jobs", type=int, default=16)
+     parser.add_argument("--output", type=Path, required=True)
+     parser.add_argument("--target-dir", type=Path, default=SDK / "target")
+@@ -55,6 +56,8 @@ def main():
+                "--source-file", str(Path(__file__).resolve())]
+     if args.features:
+         command.extend(["--features", args.features])
++    if args.debug_artifacts:
++        command.append("--debug-artifacts")
+     subprocess.run(command, cwd=ROOT, env=env, check=True)
+     publish(args, builder, env, command, server_before, reference, reference_before)
+ 
+diff --git a/ver1/crates/cdk-rsx-wasm/src/lib.rs b/ver1/crates/cdk-rsx-wasm/src/lib.rs
+index 282a16186b493e711daa9ba77b5b837c188bf489..972365b0b0d6ae5c6b8e8fdfeaa8d53ee59d9d17 100644
+--- a/ver1/crates/cdk-rsx-wasm/src/lib.rs
++++ b/ver1/crates/cdk-rsx-wasm/src/lib.rs
+@@ -8,6 +8,8 @@ use wasmparser::{
+     WasmFeatures,
+ };
+ 
++pub mod origin;
++
+ pub const STACK_SIZE: u64 = profile::STACK_SIZE as u64;
+ pub const STATIC_LIMIT: u64 = profile::STATIC_LIMIT as u64;
+ pub const EOP_NAME: &str = "icp:private enhanced-orthogonal-persistence";
+diff --git a/ver1/crates/cdk-rsx-wasm/src/main.rs b/ver1/crates/cdk-rsx-wasm/src/main.rs
+index 41e25f3c693e40a86c39d4a3635d17d74de3dd71..6f90072aad8899d00bb5eeea9a5c96a01b073900 100644
+--- a/ver1/crates/cdk-rsx-wasm/src/main.rs
++++ b/ver1/crates/cdk-rsx-wasm/src/main.rs
+@@ -78,8 +78,16 @@ fn main() -> Result<()> {
+         Some("inspect") if args.len() == 2 => {
+             println!("{}", cdk_rsx_wasm::inspect(&fs::read(&args[1])?)?)
+         }
++        Some("origin-map") if args.len() == 4 => {
++            let map =
++                cdk_rsx_wasm::origin::sdk_origin_map(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
++            fs::write(&args[3], serde_json::to_string_pretty(&map)? + "\n")?;
++        }
++        Some("check-debug-strip") if args.len() == 3 => {
++            cdk_rsx_wasm::origin::verify_debug_strip(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
++        }
+         _ => bail!(
+-            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | inspect <wasm>"
++            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | inspect <wasm> | origin-map <raw-debug.wasm> <installed.wasm> <output.json> | check-debug-strip <raw-debug.wasm> <stripped.wasm>"
+         ),
+     }
+     Ok(())
+diff --git a/ver1/crates/cdk-rsx-wasm/src/origin.rs b/ver1/crates/cdk-rsx-wasm/src/origin.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f40febaab18c3c643d48aca5ca2cb979044a9d0
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-wasm/src/origin.rs
+@@ -0,0 +1,126 @@
++//! Exact coordinates between compiler DWARF and the installed SDK artifact.
++use anyhow::{Context, Result, ensure};
++use serde_json::{Value, json};
++use sha2::{Digest, Sha256};
++use std::ops::Range;
++use wasmparser::{Parser, Payload, TypeRef};
++
++fn hash(bytes: &[u8]) -> String {
++    format!("{:x}", Sha256::digest(bytes))
++}
++
++struct Layout {
++    imports: u32,
++    code: usize,
++    bodies: Vec<Range<usize>>,
++}
++
++fn layout(bytes: &[u8]) -> Result<Layout> {
++    let mut result = Layout {
++        imports: 0,
++        code: 0,
++        bodies: Vec::new(),
++    };
++    for payload in Parser::new(0).parse_all(bytes) {
++        match payload? {
++            Payload::ImportSection(reader) => {
++                for import in reader.into_imports() {
++                    if matches!(import?.ty, TypeRef::Func(_)) {
++                        result.imports += 1;
++                    }
++                }
++            }
++            Payload::CodeSectionStart {
++                unchecked_range, ..
++            } => result.code = unchecked_range.start as usize,
++            Payload::CodeSectionEntry(body) => {
++                let range = body.range();
++                result.bodies.push(range.start as usize..range.end as usize);
++            }
++            _ => {}
++        }
++    }
++    ensure!(result.code != 0, "missing Code section");
++    Ok(result)
++}
++
++/// Verify that objcopy removed only DWARF custom sections. In particular, the
++/// name section, IC metadata, data and every executable byte must survive.
++pub fn verify_debug_strip(raw: &[u8], stripped: &[u8]) -> Result<()> {
++    let mut expected = raw.get(..8).context("Wasm header")?.to_vec();
++    let mut previous = 8;
++    let mut debug = 0;
++    for payload in Parser::new(0).parse_all(raw) {
++        let payload = payload?;
++        if let Some((_, range)) = payload.as_section() {
++            let is_debug = matches!(&payload, Payload::CustomSection(reader)
++                if reader.name().starts_with(".debug_") || reader.name().starts_with(".zdebug_"));
++            if is_debug {
++                debug += 1;
++            } else {
++                expected.extend_from_slice(&raw[previous..range.end as usize]);
++            }
++            previous = range.end as usize;
++        }
++    }
++    ensure!(debug != 0, "debug artifact contains no DWARF sections");
++    ensure!(
++        expected == stripped,
++        "strip-debug changed non-DWARF section bytes"
++    );
++    Ok(())
++}
++
++/// Existing function indices and body bytes are invariant under `transform`.
++/// Body starts and Code payload starts are not: appending three functions can
++/// grow the function-count LEB, including at the 127/128 boundary.
++pub fn sdk_origin_map(raw: &[u8], installed: &[u8]) -> Result<Value> {
++    let source = layout(raw)?;
++    let target = layout(installed)?;
++    ensure!(source.imports == target.imports, "function imports changed");
++    ensure!(
++        target.bodies.len() == source.bodies.len() + 3,
++        "SDK prepare must append exactly three functions"
++    );
++    let mut functions = Vec::new();
++    for (index, body) in target.bodies.iter().enumerate() {
++        let mut row = json!({
++            "function_index": target.imports + u32::try_from(index)?,
++            "installed_body_start": body.start.to_string(),
++            "installed_body_end": body.end.to_string(),
++            "installed_code_relative_start": (body.start - target.code).to_string(),
++            "body_sha256": hash(&installed[body.clone()]),
++        });
++        if let Some(original) = source.bodies.get(index) {
++            ensure!(
++                raw[original.clone()] == installed[body.clone()],
++                "SDK changed original function body {}",
++                target.imports + u32::try_from(index)?
++            );
++            row["kind"] = json!("rust");
++            row["raw_body_start"] = json!(original.start.to_string());
++            row["raw_body_end"] = json!(original.end.to_string());
++            row["raw_code_relative_start"] = json!((original.start - source.code).to_string());
++        } else {
++            row["kind"] = json!("sdk-generated");
++            row["name"] = json!(
++                [
++                    "reset-and-replay-statics",
++                    "canister-init",
++                    "canister-post-upgrade"
++                ][index - source.bodies.len()]
++            );
++        }
++        functions.push(row);
++    }
++    Ok(json!({
++        "format": "cdk-rsx-sdk-origin-v1",
++        "raw_sha256": hash(raw),
++        "installed_sha256": hash(installed),
++        "raw_code_section_offset": source.code.to_string(),
++        "installed_code_section_offset": target.code.to_string(),
++        "body_offset_base": "FunctionBody.range().start (includes local declarations)",
++        "dwarf_pc_base": "Code section payload start (includes function-count LEB)",
++        "functions": functions,
++    }))
++}
+diff --git a/ver1/crates/cdk-rsx-wasm/tests/origin.rs b/ver1/crates/cdk-rsx-wasm/tests/origin.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..cccc928854ed4c976446b48b883854d374fc9c67
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-wasm/tests/origin.rs
+@@ -0,0 +1,111 @@
++use cdk_rsx_wasm::{
++    origin::{sdk_origin_map, verify_debug_strip},
++    transform,
++};
++use serde_json::Value;
++use wasm_encoder::{CustomSection, Module};
++use wasmparser::{Parser, Payload};
++
++fn module(functions: usize) -> Vec<u8> {
++    assert!(functions >= 4);
++    wat::parse_str(format!(
++        r#"(module
++        (import "ic0" "time" (func (result i64)))
++        (memory i64 257 98304)
++        (global (export "__stack_pointer") (mut i64) (i64.const 1048576))
++        (global (export "__heap_base") i64 (i64.const 1048704))
++        (global (export "__data_end") i64 (i64.const 1048592))
++        (func (export "canister_init") (local i64) i64.const 1 local.set 0)
++        (func (export "canister_post_upgrade"))
++        (func (export "canister_pre_upgrade"))
++        (func (export "__cdk_rsx_memory_abi_admit") (param i32) (result i32) i32.const 1)
++        {})"#,
++        "(func)".repeat(functions - 4)
++    ))
++    .unwrap()
++}
++
++fn number(value: &Value) -> usize {
++    value.as_str().unwrap().parse().unwrap()
++}
++
++#[test]
++fn body_relative_coordinates_survive_count_leb_growth_and_imports() {
++    let raw = module(125);
++    let (installed, _) = transform(&raw, None).unwrap();
++    let map = sdk_origin_map(&raw, &installed).unwrap();
++    let first = &map["functions"][0];
++    assert_eq!(first["function_index"], 1);
++    // Raw has 125 bodies, installed has 128: only the vector-count LEB grew.
++    assert_eq!(number(&first["raw_code_relative_start"]), 2);
++    assert_eq!(number(&first["installed_code_relative_start"]), 3);
++    let original_operator = Parser::new(0)
++        .parse_all(&raw)
++        .find_map(|p| match p.unwrap() {
++            Payload::CodeSectionEntry(body) => Some((
++                body.range().start as usize,
++                body.get_operators_reader().unwrap().original_position() as usize,
++            )),
++            _ => None,
++        })
++        .unwrap();
++    let body_offset = original_operator.1 - original_operator.0;
++    assert!(
++        body_offset > 1,
++        "offset must include the local declarations"
++    );
++    let dwarf_pc = number(&first["raw_code_relative_start"]) + body_offset;
++    let installed_file_pc = number(&first["installed_body_start"]) + body_offset;
++    assert_eq!(
++        raw[dwarf_pc + number(&map["raw_code_section_offset"])],
++        installed[installed_file_pc]
++    );
++    assert_eq!(
++        map["functions"]
++            .as_array()
++            .unwrap()
++            .iter()
++            .filter(|f| f["kind"] == "sdk-generated")
++            .count(),
++        3
++    );
++}
++
++#[test]
++fn mismatched_bodies_cannot_borrow_dwarf() {
++    let raw = module(4);
++    let (mut installed, _) = transform(&raw, None).unwrap();
++    let map = sdk_origin_map(&raw, &installed).unwrap();
++    let start = number(&map["functions"][0]["installed_body_start"]);
++    installed[start + 4] ^= 1;
++    assert!(
++        sdk_origin_map(&raw, &installed)
++            .unwrap_err()
++            .to_string()
++            .contains("changed original function body")
++    );
++}
++
++fn custom(name: &str, data: &[u8]) -> Vec<u8> {
++    let mut module = Module::new();
++    module.section(&CustomSection {
++        name: name.into(),
++        data: data.into(),
++    });
++    module.finish()[8..].to_vec()
++}
++
++#[test]
++fn debug_strip_preserves_all_non_debug_custom_sections_and_code() {
++    let mut stripped = module(4);
++    stripped.extend(custom("icp:public test-contract", b"permanent metadata"));
++    stripped.extend(custom("name", &[0, 2, 1, b'x']));
++    let mut raw = stripped.clone();
++    raw.extend(custom(".debug_info", &[1, 2, 3]));
++    raw.extend(custom(".debug_line", &[4, 5]));
++    verify_debug_strip(&raw, &stripped).unwrap();
++    let mut wrong = stripped.clone();
++    wrong.pop();
++    assert!(verify_debug_strip(&raw, &wrong).is_err());
++    assert!(verify_debug_strip(&stripped, &stripped).is_err());
++}
+diff --git a/ver1/tools/build-app.py b/ver1/tools/build-app.py
+index ceb4a26b5db38704d6a9c5c9fffaabe721f6ccf3..596e4eb2d6d21384277c5277216272a661e16350 100755
+--- a/ver1/tools/build-app.py
++++ b/ver1/tools/build-app.py
+@@ -172,7 +172,12 @@ def native_interface(cargo, common, host, manifest, native_env, pass_fds, packag
+ def wasm_application(cargo, common, manifest, env, pass_fds, package, library):
+     messages = cargo_build(cargo, [*common, "--target", WASM_TARGET, "-Zbuild-std=std,panic_abort"],
+                            cwd=manifest.parent, env=env, pass_fds=pass_fds)
+-    return artifact(messages, package["id"], library["name"], ".wasm")
++    path, application = artifact(messages, package["id"], library["name"], ".wasm")
++    application = dict(application, generated_source_directories=sorted({
++        message["out_dir"] for message in messages
++        if message.get("reason") == "build-script-executed" and message.get("out_dir")
++    }))
++    return path, application
+ 
+ 
+ def record(path, *, published=None):
+@@ -182,14 +187,17 @@ def record(path, *, published=None):
+             "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+ 
+ 
+-def source_snapshot(metadata, *, output, target, cargo_home, extra_files=()):
++def source_snapshot(metadata, *, output, target, cargo_home, extra_files=(), debug_sources=False,
++                    rust_sources=None):
+     """Pin local Cargo packages, workspace manifests and effective configuration.
+ 
+-    Registry packages and the standard library are pinned by lockfiles/compiler.
+-    Build outputs and shared compiler/package caches are never source inputs.
++    Debug bundles additionally pin dependency and standard-library sources.
++    Generated OUT_DIR Rust is captured separately from the exact Wasm build.
+     """
+     excluded = [Path(path).resolve() for path in
+-                (output, target, cargo_home, SDK / ".rustup", SDK / "tmp")]
++                (output, target, SDK / ".rustup", SDK / "tmp")]
++    if not debug_sources:
++        excluded.append(Path(cargo_home).resolve())
+     files = {Path(__file__).resolve()}
+     files.update(Path(path).resolve(strict=True) for path in extra_files)
+     workspaces = {SDK.resolve()}
+@@ -197,7 +205,7 @@ def source_snapshot(metadata, *, output, target, cargo_home, extra_files=()):
+         if document.get("workspace_root"):
+             workspaces.add(Path(document["workspace_root"]).resolve())
+         for package in document["packages"]:
+-            if package.get("source") is not None:
++            if package.get("source") is not None and not debug_sources:
+                 continue
+             root = Path(package["manifest_path"]).resolve().parent
+             for current, directories, names in os.walk(root):
+@@ -215,6 +223,8 @@ def source_snapshot(metadata, *, output, target, cargo_home, extra_files=()):
+                          if path.is_file())
+     files.update(path for path in (Path(cargo_home) / "config", Path(cargo_home) / "config.toml",
+                                   SDK / "tools/env.sh") if path.is_file())
++    if debug_sources and rust_sources:
++        files.update((Path(rust_sources) / "library").rglob("*.rs"))
+     return [record(path) for path in sorted(files)]
+ 
+ 
+@@ -235,6 +245,31 @@ def archive_sources(sources):
+     return {"format": "cdk-rsx-exact-source-v1", "recorded_build_root": str(root) + "/", "files": files}
+ 
+ 
++def debug_source_archive(sources, generated_directories, remappings, installed_sha256):
++    """Archive compiled inputs and exact OUT_DIR Rust, never browse live files."""
++    rows = {row["path"]: row for row in sources}
++    for directory in generated_directories:
++        for path in Path(directory).rglob("*"):
++            if path.is_file() and (path.suffix == ".rs" or path.name.endswith(".rs.map.json")):
++                rows[str(path.resolve())] = record(path)
++    files = []
++    for row in sorted(rows.values(), key=lambda row: row["path"]):
++        path = Path(row["path"])
++        data = path.read_bytes()
++        if len(data) != row["bytes"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
++            raise ValueError(f"source changed before debug archive: {path}")
++        logical = str(path)
++        for physical, prefix in sorted(remappings, key=lambda pair: len(pair[0]), reverse=True):
++            if path.is_relative_to(physical):
++                logical = str(Path(prefix) / path.relative_to(physical))
++                break
++        files.append({"path": logical, "physical_path": str(path), "bytes": len(data),
++                      "sha256": row["sha256"], "contents_base64": base64.b64encode(data).decode()})
++    return {"format": "cdk-rsx-debug-sources-v1", "installed_sha256": installed_sha256,
++            "path_remappings": [{"physical": physical, "logical": logical}
++                                for physical, logical in remappings], "files": files}
++
++
+ def build(args):
+     if not args.offline or not args.locked:
+         raise ValueError("canonical builds require --offline --locked")
+@@ -297,7 +332,18 @@ def build(args):
+         *feature_options, *cargo_options,
+     ]
+     profile = tomllib.loads((SDK / ".cargo/config.toml").read_text())["target"][WASM_TARGET]["rustflags"]
++    rust_sources = compiler_dir.parent / "lib/rustlib/src/rust"
++    remappings = sorted({
++        (str(SDK.parent.resolve()), "/icrustmem"), (env["CARGO_HOME"], "/cargo"),
++        (env["CARGO_TARGET_DIR"], "/build"), (str(rust_sources), "/rust-src"),
++    }, key=lambda pair: len(pair[0]))
++    debug_artifacts = getattr(args, "debug_artifacts", False)
++    if debug_artifacts:
++        profile = [*profile, "-Cdebuginfo=2", "-Cstrip=none",
++                   *(f"--remap-path-prefix={physical}={logical}" for physical, logical in remappings)]
+     wasm_env = dict(env, CARGO_BUILD_TARGET=WASM_TARGET, CARGO_ENCODED_RUSTFLAGS="\x1f".join(profile))
++    if debug_artifacts:
++        wasm_env["CARGO_PROFILE_RELEASE_DEBUG"] = "2"
+     # These settings apply even when the application is outside the SDK workspace.
+     wasm_env["CARGO_PROFILE_RELEASE_PANIC"] = "abort"
+     output.mkdir(parents=True, exist_ok=True)
+@@ -316,7 +362,8 @@ def build(args):
+             ))
+             documents = [metadata, tool_metadata]
+             before = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
+-                                     cargo_home=env["CARGO_HOME"], extra_files=args.source_file)
++                                     cargo_home=env["CARGO_HOME"], extra_files=args.source_file,
++                                     debug_sources=debug_artifacts, rust_sources=rust_sources)
+             write_gzip(stage / f"{name}.metadata.json.gz", documents)
+             (stage / f"{name}.source-before.json").write_text(json.dumps(before, indent=2) + "\n")
+             tool_package, gates = tool_outputs(tool_metadata, env["CARGO_TARGET_DIR"], host)
+@@ -352,9 +399,20 @@ def build(args):
+                     raise ValueError("native descriptor and Wasm application feature sets differ")
+                 raw_sha256 = hashlib.sha256(raw_wasm.read_bytes()).hexdigest()
+                 shutil.copy2(raw_wasm, stage / f"{name}.raw.wasm")
++                prepare_input = raw_wasm
++                if debug_artifacts:
++                    objcopy = compiler_dir.parent / f"lib/rustlib/{host}/bin/rust-objcopy"
++                    prepare_input = stage / f"{name}.stripped.raw.wasm"
++                    run([objcopy, "--strip-debug", raw_wasm, prepare_input], cwd=manifest.parent,
++                        env=native_env, pass_fds=pass_fds)
++                    run([wasm_tool, "check-debug-strip", raw_wasm, prepare_input], cwd=manifest.parent,
++                        env=native_env, pass_fds=pass_fds)
+                 # prepare has one production runtime: the compiled typed root.
+-                run([wasm_tool, "prepare", raw_wasm, wasm_path, "--wire-interface", did_path],
++                run([wasm_tool, "prepare", prepare_input, wasm_path, "--wire-interface", did_path],
+                     cwd=manifest.parent, env=native_env, pass_fds=pass_fds)
++                if debug_artifacts:
++                    run([wasm_tool, "origin-map", raw_wasm, wasm_path, stage / f"{name}.origin.json"],
++                        cwd=manifest.parent, env=native_env, pass_fds=pass_fds)
+             inspection = run([wasm_tool, "inspect", wasm_path], cwd=manifest.parent, env=native_env,
+                              capture=True, pass_fds=destination_fds)
+             (stage / f"{name}.inspect.json").write_text(inspection)
+@@ -364,7 +422,8 @@ def build(args):
+                 pass_fds=destination_fds)
+             (stage / f"{name}.toolchain.txt").write_text(compiler)
+             after = source_snapshot(documents, output=output, target=env["CARGO_TARGET_DIR"],
+-                                    cargo_home=env["CARGO_HOME"], extra_files=args.source_file)
++                                    cargo_home=env["CARGO_HOME"], extra_files=args.source_file,
++                                    debug_sources=debug_artifacts, rust_sources=rust_sources)
+             if before != after:
+                 raise ValueError("source inputs changed during build; freeze inputs and rebuild")
+             try:
+@@ -375,6 +434,9 @@ def build(args):
+             archive = archive_sources(before)
+             archive["commit"] = commit
+             write_gzip(stage / f"{name}.source-archive.json.gz", archive)
++            if debug_artifacts:
++                write_gzip(stage / f"{name}.debug-sources.json.gz", debug_source_archive(
++                    before, wasm_app["generated_source_directories"], remappings, record(wasm_path)["sha256"]))
+             receipt = {
+                 "manifest_path": str(manifest), "package": package["name"], "library": library["name"],
+                 "features": wasm_app["features"], "feature_options": feature_options,
+@@ -387,13 +449,24 @@ def build(args):
+                 "cargo_fingerprint": "content",
+                 "runtime": "typed-root", "source_unchanged_during_build": True,
+                 "source_files": len(before), "build_seconds": time.monotonic() - started,
++                "debug_artifacts": debug_artifacts,
+             }
++            if debug_artifacts:
++                receipt["debug"] = {"debuginfo": 2, "strip": "none", "deployed_debug": False,
++                                    "objcopy": record(objcopy),
++                                    "objcopy_version": run([objcopy, "--version"], cwd=SDK, env=native_env,
++                                                           capture=True, pass_fds=destination_fds),
++                                    "path_remappings": remappings,
++                                    "installed_sha256": record(wasm_path)["sha256"]}
+             (stage / f"{name}.build.json").write_text(json.dumps(receipt, indent=2) + "\n")
+             artifacts = [stage / f"{name}.{suffix}" for suffix in (
+                 "wasm", "raw.wasm", "wire.json", "wire.ts", "memory.json", "inspect.json", "toolchain.txt", "build.json",
+                 "metadata.json.gz", "source-before.json", "source-archive.json.gz", "wasm-tool",
+             )]
+             artifacts.extend([stage / f"{name}.wire.runtime.ts", stage / f"{name}.wire.runtime.mjs"])
++            if debug_artifacts:
++                artifacts.extend(stage / f"{name}.{suffix}" for suffix in
++                                 ("stripped.raw.wasm", "origin.json", "debug-sources.json.gz"))
+             manifest_path = stage / f"{name}.manifest.json"
+             manifest_path.write_text(json.dumps({
+                 "format": "cdk-rsx-typed-root-artifacts-v1", "implementation": "cdk-rsx",
+@@ -424,6 +497,8 @@ def argument_parser():
+     parser.add_argument("--out-dir", required=True, help="directory for checked final artifacts")
+     parser.add_argument("--name", help="artifact filename stem (default: Cargo package name)")
+     parser.add_argument("--source-file", action="append", default=[], help="additional build input outside local Cargo packages")
++    parser.add_argument("--debug-artifacts", action="store_true",
++                        help="keep optimized DWARF/source sidecars; strip DWARF before SDK prepare")
+     parser.add_argument("--offline", action="store_true", required=True, help="use only cached Cargo dependencies")
+     parser.add_argument("--locked", action="store_true", required=True, help="require existing, unchanged Cargo lockfiles")
+     return parser
+diff --git a/ver1/tools/test-build-app.py b/ver1/tools/test-build-app.py
+index 40ee8e5dc47d833b6705f6d9d83de21ba5ed27e0..cd331c87f7c1a3fa0e81e6d3dc28a4abd0c56032 100644
+--- a/ver1/tools/test-build-app.py
++++ b/ver1/tools/test-build-app.py
+@@ -203,6 +203,7 @@ class BuildTests(unittest.TestCase):
+             manifest_path=str(self.manifest), out_dir=str(self.output), package=None,
+             name="named artifact ; $literal", features=["alpha,beta", "gamma delta"],
+             all_features=True, no_default_features=True, offline=True, locked=True, source_file=[],
++            debug_artifacts=False,
+         )
+         self.environment = {
+             "PATH": os.environ.get("PATH", ""),
+@@ -292,7 +293,8 @@ class BuildTests(unittest.TestCase):
+             if argv[1] == self.fail_tool_action:
+                 raise subprocess.CalledProcessError(1, argv)
+             if argv[1] == "prepare":
+-                self.assertEqual(argv[2], str(self.raw_wasm))
++                self.assertEqual(Path(argv[2]).name,
++                                 f"{self.args.name}.stripped.raw.wasm" if self.args.debug_artifacts else self.raw_wasm.name)
+                 final = Path(argv[3])
+                 final.write_bytes(b"checked wasm fixture")
+                 final.with_suffix(".memory.json").write_text('{"memory64": true}\n')
+@@ -312,6 +314,17 @@ class BuildTests(unittest.TestCase):
+                 return None
+             if argv[1] == "check-wire":
+                 return None
++            if argv[1] == "check-debug-strip":
++                return None
++            if argv[1] == "origin-map":
++                Path(argv[4]).write_text('{"format":"cdk-rsx-sdk-origin-v1"}\n')
++                return None
++        if Path(argv[0]).name == "rust-objcopy":
++            if argv[1] == "--version":
++                return "LLVM 23 fixture\n"
++            self.assertEqual(argv[1], "--strip-debug")
++            Path(argv[3]).write_bytes(b"stripped raw wasm fixture")
++            return None
+         if self.drivers and Path(argv[0]).parent == self.drivers[-1].parent:
+             return "service : { hello : () -> (text) query }\n"
+         self.fail(f"unexpected process: {argv}")
+@@ -395,6 +408,43 @@ class BuildTests(unittest.TestCase):
+             self.assertEqual(hashlib.sha256(base64.b64decode(row["contents_base64"])).hexdigest(), row["sha256"])
+         self.assertEqual((self.output / f"{self.args.name}.raw.wasm").read_bytes(), self.raw_wasm.read_bytes())
+ 
++    def test_debug_bundle_keeps_release_flags_strips_before_prepare_and_archives_generated_source(self):
++        self.args.debug_artifacts = True
++        objcopy = Path(self.rustc).parent.parent / f"lib/rustlib/{self.host}/bin/rust-objcopy"
++        objcopy.parent.mkdir(parents=True)
++        objcopy.write_bytes(b"pinned objcopy fixture")
++        generated = Path(self.environment["CARGO_TARGET_DIR"]) / "generated/workflow"
++        generated.mkdir(parents=True)
++        (generated / "flow.rs").write_text("pub fn generated() {}\n")
++        (generated / "flow.rs.map.json").write_text('{"line":1,"pointer":"/nodes/start"}\n')
++        original_build = self.cargo_build
++
++        def build(cargo, arguments, **kwargs):
++            messages = original_build(cargo, arguments, **kwargs)
++            if builder.WASM_TARGET in list(map(str, arguments)):
++                messages.append({"reason": "build-script-executed", "out_dir": str(generated)})
++            return messages
++
++        with patch.object(builder, "cargo_build", side_effect=build):
++            builder.build(self.args)
++        native, wasm = self.builds[1:]
++        self.assertEqual(native[2]["CARGO_PROFILE_RELEASE_DEBUG"], "0")
++        self.assertEqual(wasm[2]["CARGO_PROFILE_RELEASE_DEBUG"], "2")
++        flags = wasm[2]["CARGO_ENCODED_RUSTFLAGS"].split("\x1f")
++        self.assertEqual(flags[:len(self.profile)], self.profile)
++        self.assertIn("-Cdebuginfo=2", flags)
++        self.assertIn("-Cstrip=none", flags)
++        self.assertEqual(wasm[2]["CARGO_PROFILE_RELEASE_OPT_LEVEL"], "3")
++        self.assertEqual(wasm[2]["CARGO_PROFILE_RELEASE_LTO"], "thin")
++        actions = [argv[1] for argv, _, _ in self.processes if Path(argv[0]).name.endswith(".wasm-tool")]
++        self.assertLess(actions.index("check-debug-strip"), actions.index("prepare"))
++        self.assertLess(actions.index("prepare"), actions.index("origin-map"))
++        archive = json.loads(gzip.decompress((self.output / f"{self.args.name}.debug-sources.json.gz").read_bytes()))
++        names = {row["path"] for row in archive["files"]}
++        self.assertIn("/build/generated/workflow/flow.rs", names)
++        self.assertIn("/build/generated/workflow/flow.rs.map.json", names)
++        self.assertEqual(archive["installed_sha256"], builder.record(self.output / f"{self.args.name}.wasm")["sha256"])
++
+     def test_source_change_prevents_publication_and_preserves_prior_artifact(self):
+         builder.build(self.args)
+         previous = (self.output / f"{self.args.name}.wasm").read_bytes()
+diff --git a/ver1/tools/test-wasm-symbolize.py b/ver1/tools/test-wasm-symbolize.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f4c7d2f14ffb84d343603004de39597c4a68c41
+--- /dev/null
++++ b/ver1/tools/test-wasm-symbolize.py
+@@ -0,0 +1,88 @@
++#!/usr/bin/env python3
++"""Source identity and coordinate guards; no compilation or network access."""
++import base64
++import hashlib
++import importlib.util
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++SPEC = importlib.util.spec_from_file_location("symbolize", Path(__file__).with_name("wasm-symbolize.py"))
++symbolize = importlib.util.module_from_spec(SPEC)
++SPEC.loader.exec_module(symbolize)
++
++
++class SymbolizeTests(unittest.TestCase):
++    def test_symbolizer_uses_dwarf_short_names_instead_of_inexact_linkage_lookup(self):
++        from subprocess import CompletedProcess
++        result = {"Address": "0x20", "Symbol": [{"FunctionName": "exact_function", "Line": 0}]}
++        with patch.object(symbolize.subprocess, "run", return_value=CompletedProcess([], 0, json.dumps(result) + "\n")) as run:
++            output = symbolize.symbolize_points("raw.wasm", [32], "llvm-symbolizer", {}, "")
++        self.assertIn("--functions=short", run.call_args.args[0])
++        self.assertEqual(output[32][0]["function"], "exact_function")
++
++    def test_body_offsets_use_each_raw_body_not_installed_code_offset(self):
++        origin = {"functions": [{"function_index": 7, "installed_body_start": "200",
++            "installed_body_end": "210", "raw_code_relative_start": "42", "kind": "rust"}]}
++        self.assertEqual(symbolize.raw_pc(origin, 7, "3"), 45)
++        self.assertIsNone(symbolize.raw_pc(origin, 7, "10", allow_end=True))
++        for index, offset in ((7, "10"), (7, "-1"), (8, "0")):
++            with self.subTest(index=index, offset=offset), self.assertRaises(ValueError):
++                symbolize.raw_pc(origin, index, offset)
++
++    def test_line_zero_and_unknown_compiler_sources_stay_unmapped(self):
++        source = {"/rust-src/library/core/src/lib.rs": {"contents": b"exact source\n", "sha256": "pinned"}}
++        frame = {"FileName": "/rustc/abc/library/core/src/lib.rs", "Line": 1,
++                 "FunctionName": "core::example", "Column": 4, "Discriminator": 2}
++        matched = symbolize.source_frame(frame, source, "commit-hash: abc\n")
++        self.assertEqual(matched["source"], "exact source")
++        self.assertEqual(matched["source_sha256"], "pinned")
++        self.assertEqual(matched["discriminator"], 2)
++        self.assertIsNone(symbolize.source_frame(frame, source, "commit-hash: different\n")["source_sha256"])
++        self.assertIsNone(symbolize.source_frame(dict(frame, Line=0), source, "commit-hash: abc\n")["line"])
++
++    def test_wrong_execution_module_is_rejected_before_symbolization(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            trace = Path(temporary) / "trace.json"
++            trace.write_text(json.dumps({"executions": [{"module_hash": "wrong",
++                "module_hash_kind": "installed_uncompressed_sha256", "instruction_profile": {}}]}))
++            # An empty dictionary is not a captured profile; use a nonempty one.
++            data = json.loads(trace.read_text())
++            data["executions"][0]["instruction_profile"] = {"version": 1}
++            trace.write_text(json.dumps(data))
++            with patch.object(symbolize, "load_bundle", return_value=({}, None, {"installed_sha256": "exact"}, {})):
++                with self.assertRaisesRegex(ValueError, "trace module hash mismatch"):
++                    symbolize.analyze("unused", trace, "unused")
++
++    def test_source_archive_contents_are_hash_checked(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            root = Path(temporary)
++            raw, installed = root / "app.raw.wasm", root / "app.wasm"
++            raw.write_bytes(b"raw exact module")
++            installed.write_bytes(b"installed exact module")
++            origin = {"format": "cdk-rsx-sdk-origin-v1", "raw_sha256": symbolize.digest(raw),
++                      "installed_sha256": symbolize.digest(installed)}
++            (root / "app.origin.json").write_text(json.dumps(origin))
++            (root / "app.wasm-tool").write_bytes(b"exact tool")
++            (root / "app.debug-sources.json.gz").write_text(json.dumps({"format": "cdk-rsx-debug-sources-v1",
++                "installed_sha256": symbolize.digest(installed), "files": [{"path": "/icrustmem/src.rs",
++                "bytes": 5, "sha256": hashlib.sha256(b"right").hexdigest(),
++                "contents_base64": base64.b64encode(b"wrong").decode()}]}))
++            outputs = [{"path": str(path), "bytes": path.stat().st_size, "sha256": symbolize.digest(path)}
++                       for path in root.iterdir()]
++            manifest = root / "app.manifest.json"
++            manifest.write_text(json.dumps({"canonicalBuild": {"debug_artifacts": True},
++                "wasmSha256": symbolize.digest(installed), "outputs": outputs}))
++
++            def run(arguments, **_):
++                Path(arguments[-1]).write_text(json.dumps(origin))
++
++            with patch.object(symbolize.subprocess, "run", side_effect=run):
++                with self.assertRaisesRegex(ValueError, "source hash mismatch"):
++                    symbolize.load_bundle(manifest)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/ver1/tools/wasm-symbolize.py b/ver1/tools/wasm-symbolize.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..875123abe48633ffb34f7d2f0de850d2a323b75c
+--- /dev/null
++++ b/ver1/tools/wasm-symbolize.py
+@@ -0,0 +1,281 @@
++#!/usr/bin/env python3
++"""Resolve recorded IC charge blocks against an exact canonical DWARF bundle.
++
++Source points describe block boundaries, not an allocation of the entire prepaid
++block to a source line. Flat profiles do not establish dynamic caller stacks.
++"""
++import argparse
++import base64
++from collections import defaultdict
++import gzip
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import shutil
++import subprocess
++import tempfile
++
++
++def read_json(path):
++    data = Path(path).read_bytes()
++    return json.loads(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data)
++
++
++def digest(path):
++    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def load_bundle(manifest_path):
++    manifest_path = Path(manifest_path).resolve()
++    manifest = read_json(manifest_path)
++    require(manifest.get("canonicalBuild", {}).get("debug_artifacts"), "artifact has no optimized DWARF bundle")
++    paths = {}
++    for row in manifest["outputs"]:
++        path = manifest_path.parent / Path(row["path"]).name
++        require(path.stat().st_size == row["bytes"] and digest(path) == row["sha256"],
++                f"artifact hash mismatch: {path.name}")
++        paths[path.name] = path
++    stem = manifest_path.name.removesuffix(".manifest.json")
++    raw, installed = paths[f"{stem}.raw.wasm"], paths[f"{stem}.wasm"]
++    origin = read_json(paths[f"{stem}.origin.json"])
++    require(origin.get("format") == "cdk-rsx-sdk-origin-v1", "unsupported SDK origin map")
++    require(origin["raw_sha256"] == digest(raw), "raw DWARF module hash mismatch")
++    require(origin["installed_sha256"] == digest(installed) == manifest["wasmSha256"],
++            "installed module hash mismatch")
++    with tempfile.TemporaryDirectory(prefix="rsx-check-origins-") as temporary:
++        check = Path(temporary) / "origin.json"
++        subprocess.run([paths[f"{stem}.wasm-tool"], "origin-map", raw, installed, check], check=True)
++        require(read_json(check) == origin, "SDK origin map differs from exact function bodies")
++    archive = read_json(paths[f"{stem}.debug-sources.json.gz"])
++    require(archive.get("format") == "cdk-rsx-debug-sources-v1", "unsupported debug source archive")
++    require(archive["installed_sha256"] == origin["installed_sha256"], "source bundle module hash mismatch")
++    sources = {}
++    for row in archive["files"]:
++        contents = base64.b64decode(row["contents_base64"], validate=True)
++        require(len(contents) == row["bytes"] and hashlib.sha256(contents).hexdigest() == row["sha256"],
++                f"source hash mismatch: {row['path']}")
++        name = os.path.normpath(row["path"])
++        require(name not in sources or sources[name]["sha256"] == row["sha256"],
++                f"ambiguous source path: {name}")
++        sources[name] = dict(row, contents=contents)
++    return manifest, raw, origin, sources
++
++
++def raw_pc(origin, function_index, body_offset, *, allow_end=False):
++    if "_functions_by_index" not in origin:
++        origin["_functions_by_index"] = {row["function_index"]: row for row in origin["functions"]}
++    row = origin["_functions_by_index"].get(function_index)
++    require(row is not None, f"unknown installed function index {function_index}")
++    offset = int(body_offset)
++    length = int(row["installed_body_end"]) - int(row["installed_body_start"])
++    require(0 <= offset < length or (allow_end and offset == length),
++            f"body offset outside installed function {function_index}: {offset}")
++    if offset == length:
++        return None  # An empty end meter has no operator; never borrow the next body.
++    return int(row["raw_code_relative_start"]) + offset if row["kind"] == "rust" else None
++
++
++def source_frame(frame, sources, compiler):
++    name = os.path.normpath(frame.get("FileName") or "")
++    # rustc's standard-library virtual root is tied to this exact compiler.
++    commit = next((line.removeprefix("commit-hash: ") for line in compiler.splitlines()
++                   if line.startswith("commit-hash: ")), None)
++    if commit and name.startswith(f"/rustc/{commit}/"):
++        name = "/rust-src/" + name.removeprefix(f"/rustc/{commit}/")
++    line = int(frame.get("Line", 0))
++    source = sources.get(name) if line else None
++    result = {"function": frame.get("FunctionName") or None, "file": name if line else None,
++              "line": line or None, "column": frame.get("Column"),
++              "discriminator": frame.get("Discriminator"), "source_sha256": None}
++    if source:
++        result["source_sha256"] = source["sha256"]
++        if "lines" not in source:
++            source["lines"] = source["contents"].decode("utf-8", errors="replace").splitlines()
++        lines = source["lines"]
++        if line <= len(lines):
++            result["source"] = lines[line - 1]
++    return result
++
++
++def symbolize_points(raw, pcs, symbolizer, sources, compiler):
++    pcs = sorted(set(pcs))
++    if not pcs:
++        return {}
++    process = subprocess.run([symbolizer, f"--obj={raw}", "--output-style=JSON", "--inlines",
++                              "--functions=short", "--demangle", "--no-debuginfod"],
++                             input="".join(f"0x{pc:x}\n" for pc in pcs),
++                             text=True, capture_output=True, check=True)
++    rows = [json.loads(line) for line in process.stdout.splitlines() if line.strip()]
++    require(len(rows) == len(pcs), "symbolizer returned an unexpected address count")
++    result = {}
++    for pc, row in zip(pcs, rows):
++        require("Error" not in row, f"symbolizer error: {row}")
++        require(int(row["Address"], 0) == pc, "symbolizer address mismatch")
++        result[pc] = [source_frame(frame, sources, compiler) for frame in row.get("Symbol", [])]
++    return result
++
++
++def physical_function_names(raw):
++    """Use the exact Wasm index; LLVM 19's linkage-PC lookup can choose a neighbor."""
++    reader, demangler = shutil.which("llvm-readobj"), shutil.which("c++filt")
++    if not reader or not demangler:
++        return {}, None
++    output = subprocess.check_output([reader, "--symbols", raw], text=True)
++    indexed = []
++    for record in output.split("  Symbol {")[1:]:
++        if not re.search(r"^    Type: FUNCTION\b", record, re.M):
++            continue
++        name = re.search(r"^    Name: (.*)$", record, re.M)
++        index = re.search(r"^    ElementIndex: (0x[0-9a-fA-F]+)$", record, re.M)
++        if name and index:
++            indexed.append((int(index[1], 16), name[1]))
++    names = subprocess.check_output([demangler, "--format=rust"],
++                                    input="".join(name + "\n" for _, name in indexed), text=True).splitlines()
++    require(len(names) == len(indexed), "physical function demangler count mismatch")
++    tools = [{"path": str(Path(path).resolve()), "sha256": digest(path),
++              "version": subprocess.check_output([path, "--version"], text=True)}
++             for path in (reader, demangler)]
++    return {index: name for (index, _), name in zip(indexed, names)}, tools
++
++
++def analyze(manifest_path, trace_path, symbolizer, top_blocks=200):
++    manifest, raw, origin, sources = load_bundle(manifest_path)
++    trace = read_json(trace_path)
++    blocks = {}
++    dynamic_sites = {}
++    functions = defaultdict(lambda: {"static_instructions": 0, "dynamic_instructions": 0})
++    executions = []
++    for execution in trace["executions"]:
++        profile = execution.get("instruction_profile")
++        if not profile:
++            continue
++        require(execution.get("module_hash_kind") == "installed_uncompressed_sha256",
++                "trace module hash does not identify installed uncompressed bytes")
++        require(execution.get("module_hash") == origin["installed_sha256"],
++                f"trace module hash mismatch at execution {execution.get('sequence_number')}")
++        static_total = dynamic_total = 0
++        for block in profile["blocks"]:
++            function = block["function_index"]
++            start, end = int(block["body_offset"]), int(block["end_body_offset"])
++            require(end >= start, "reversed block offsets")
++            raw_pc(origin, function, start, allow_end=end == start)
++            if end > start:
++                raw_pc(origin, function, end - 1)
++            key = function, start, end
++            if key not in blocks:
++                blocks[key] = {"function_index": function, "body_offset": str(start),
++                               "end_body_offset": str(end), "instructions": 0, "hits": 0,
++                               "weight": block["weight"], "entry_weight": block["entry_weight"]}
++            amount = int(block["instructions"])
++            blocks[key]["instructions"] += amount
++            blocks[key]["hits"] += int(block["hits"])
++            functions[function]["static_instructions"] += amount
++            static_total += amount
++        for charge in profile["dynamic_charges"]:
++            amount = int(charge["instructions"])
++            dynamic_total += amount
++            if charge.get("function_index") is not None:
++                function = charge["function_index"]
++                if charge.get("body_offset") is not None:
++                    raw_pc(origin, function, charge["body_offset"])
++                    key = function, int(charge["body_offset"]), charge["category"]
++                    if key not in dynamic_sites:
++                        dynamic_sites[key] = {"function_index": function, "body_offset": charge["body_offset"],
++                                              "category": charge["category"], "instructions": 0, "events": 0}
++                    dynamic_sites[key]["instructions"] += amount
++                    dynamic_sites[key]["events"] += int(charge["events"])
++                functions[function]["dynamic_instructions"] += amount
++        executions.append({key: execution.get(key) for key in
++                           ("sequence_number", "api_type", "function", "instructions", "outcome",
++                            "detail_truncated", "attempt", "disposition")})
++        executions[-1].update(ledger=profile["ledger"], profile_truncated=profile["truncated"],
++                              limitations=profile["limitations"],
++                              recorded_static_instructions=str(static_total),
++                              recorded_dynamic_instructions=str(dynamic_total))
++    require(executions, "trace contains no instruction profiles")
++    ranked = sorted(blocks.values(), key=lambda row: row["instructions"], reverse=True)[:top_blocks]
++    ranked_dynamic = sorted(dynamic_sites.values(), key=lambda row: row["instructions"], reverse=True)[:top_blocks]
++    pcs = []
++    for block in ranked:
++        function, start, end = block["function_index"], int(block["body_offset"]), int(block["end_body_offset"])
++        block["source_points"] = []
++        if start == end:
++            continue
++        for label, offset in dict(start=start, last_byte=max(start, end - 1)).items():
++            pc = raw_pc(origin, function, offset)
++            if pc is not None:
++                pcs.append(pc)
++                block["source_points"].append({"boundary": label, "raw_dwarf_pc": str(pc)})
++    for site in ranked_dynamic:
++        pc = raw_pc(origin, site["function_index"], site["body_offset"])
++        site["source_points"] = []
++        if pc is not None:
++            pcs.append(pc)
++            site["source_points"].append({"boundary": "original-operation", "raw_dwarf_pc": str(pc)})
++    frames = symbolize_points(raw, pcs, symbolizer, sources, manifest["compiler"])
++    physical_names, name_tools = physical_function_names(raw)
++    for block in [*ranked, *ranked_dynamic]:
++        for point in block["source_points"]:
++            point["inline_frames"] = frames[int(point["raw_dwarf_pc"])]
++        block["instructions"] = str(block["instructions"])
++        count = "hits" if "hits" in block else "events"
++        block[count] = str(block[count])
++    function_rows = []
++    for index, costs in functions.items():
++        points = [point for block in [*ranked, *ranked_dynamic]
++                  if block["function_index"] == index for point in block["source_points"]]
++        names = sorted({point["inline_frames"][-1]["function"] for point in points
++                        if point["inline_frames"] and point["inline_frames"][-1]["function"]})
++        function_rows.append({"function_index": index, "names": names,
++                              "physical_name": physical_names.get(index),
++                              **{key: str(value) for key, value in costs.items()},
++                              "attributed_instructions": str(sum(costs.values()))})
++    function_rows.sort(key=lambda row: int(row["attributed_instructions"]), reverse=True)
++    symbolizer = Path(symbolizer).resolve()
++    all_points = [point for block in [*ranked, *ranked_dynamic] for point in block["source_points"]]
++    return {"format": "cdk-rsx-symbolized-charge-blocks-v1", "installed_sha256": origin["installed_sha256"],
++            "raw_sha256": origin["raw_sha256"], "server_generation": trace.get("server_generation"),
++            "server_binary_hash": trace.get("server_binary_hash"),
++            "trace_sha256": digest(trace_path), "trace_truncated": trace.get("truncated"),
++            "analyzer_sha256": digest(__file__),
++            "physical_name_tools": name_tools,
++            "dwarf_function_names": "short names; physical_name uses the exact Wasm ElementIndex",
++            "symbolizer": {"path": str(symbolizer), "sha256": digest(symbolizer),
++                           "version": subprocess.check_output([symbolizer, "--version"], text=True)},
++            "source_attribution": "Block boundary locations only. Prepaid block charges are not assigned to individual source lines; inline frames are compiler frames, not dynamic caller stacks. API/page/unknown charges remain in the complete execution ledgers.",
++            "symbolized_blocks": len(ranked), "recorded_blocks": len(blocks),
++            "source_coverage": {"queried_points": len(all_points),
++                                "points_with_source_line": sum(any(frame["line"] for frame in point["inline_frames"])
++                                                              for point in all_points),
++                                "points_with_archived_source": sum(any(frame["source_sha256"] for frame in point["inline_frames"])
++                                                                  for point in all_points)},
++            "executions": executions, "functions": function_rows, "blocks": ranked,
++            "dynamic_sites": ranked_dynamic, "recorded_dynamic_sites": len(dynamic_sites)}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--artifact", type=Path, required=True, help="canonical <name>.manifest.json")
++    parser.add_argument("--trace", type=Path, required=True)
++    parser.add_argument("--llvm-symbolizer", default=shutil.which("llvm-symbolizer"))
++    parser.add_argument("--top-blocks", type=int, default=200)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    try:
++        require(args.llvm_symbolizer, "llvm-symbolizer is required; pass --llvm-symbolizer")
++        require(args.top_blocks > 0, "--top-blocks must be positive")
++        report = analyze(args.artifact, args.trace, args.llvm_symbolizer, args.top_blocks)
++        args.output.write_text(json.dumps(report, indent=2) + "\n")
++    except (ValueError, OSError, subprocess.CalledProcessError) as error:
++        parser.exit(1, f"wasm-symbolize: {error}\n")
++
++
++if __name__ == "__main__":
++    main()

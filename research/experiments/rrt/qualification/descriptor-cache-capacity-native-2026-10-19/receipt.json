@@ -1,0 +1,61 @@
+{
+  "created_utc": "2026-10-19T01:59:49.748599+00:00",
+  "status": "Native fixed-capacity diagnostic, not selected runtime or IC evidence. Allfixedsizes still have separately reported SDKheapregressions.",
+  "base": "e44b8efd0db109258149be613454cd68f2e127ad",
+  "runtime64": "5388e6d2fa06e0b8d96e30b5f869261abbf8d427",
+  "capacity16": "8da9a43612c458e074b3180ac4434ca657b57469",
+  "capacity32": "39824f0725cbd598edeeaab7e00a42beb9f5e226",
+  "native_processes": 216,
+  "focused_tests": 4,
+  "source_restored": true,
+  "files": {
+    "build-receipt.json.gz": {
+      "bytes": 3929,
+      "sha256": "c335a1e9ec3fcba9166e1add0e3fae49cc735d3ed54d07d4ee69938645774469"
+    },
+    "capacity16-counts.log.gz": {
+      "bytes": 209,
+      "sha256": "071447fea10c308e16f2f891e748674b47772dca7aaf0ae59b82708bdf24bd65"
+    },
+    "capacity16-focused.log.gz": {
+      "bytes": 612,
+      "sha256": "230a2af8c45ae767ea1c21dd926552a7551f228ae9f77d0adb7c4245df0736d8"
+    },
+    "capacity16-timing.log.gz": {
+      "bytes": 209,
+      "sha256": "846731f730c824912d5f3e5d6ea0c25e36a2cc32d882c2222c72c8790e213fa8"
+    },
+    "capacity32-counts.log.gz": {
+      "bytes": 209,
+      "sha256": "071447fea10c308e16f2f891e748674b47772dca7aaf0ae59b82708bdf24bd65"
+    },
+    "capacity32-focused.log.gz": {
+      "bytes": 417,
+      "sha256": "397e387578c3675ef1d65e5457db7b415d6ef663cd67cfc3c1fef13724bc1b47"
+    },
+    "capacity32-timing.log.gz": {
+      "bytes": 209,
+      "sha256": "846731f730c824912d5f3e5d6ea0c25e36a2cc32d882c2222c72c8790e213fa8"
+    },
+    "capacity64-counts.log.gz": {
+      "bytes": 259,
+      "sha256": "98f0134620bd59c0e3150e190f12aca8357df765701eabd1040693077376c7f5"
+    },
+    "capacity64-timing.log.gz": {
+      "bytes": 258,
+      "sha256": "3904ba8fc7eaea676a16295c44d09d3a977ad518874c0423aa6126be8a6320ea"
+    },
+    "focused-gates.json.gz": {
+      "bytes": 533,
+      "sha256": "b6684330e69010998ffe5fea0dfe8032a7d68e4a204ea85f86fb6b0401326827"
+    },
+    "rows.json.gz": {
+      "bytes": 2803,
+      "sha256": "3bb6c0d5c3e4fdb8e9442e768851d6c4033ec94530376925c64885cda28152df"
+    },
+    "summary.json.gz": {
+      "bytes": 2435,
+      "sha256": "fe2ef3e420fe1e832adcf5680b8356deb8248693ec24939e19552b3b49494115"
+    }
+  }
+}

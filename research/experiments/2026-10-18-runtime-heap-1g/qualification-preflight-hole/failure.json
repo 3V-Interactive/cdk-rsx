@@ -1,0 +1,5 @@
+{
+  "status": "rejected fixture preflight; superseded SDK candidate",
+  "reason": "Expected transformed bootstrap unreachable, but preserved old memory was below the new module minimum and IC rejected before module startup. Final fixture pins this separate IC rejection and adds a sparsely grown exact old image to reach the SDK guard. SDK later switched from permanent-hole allocation to split arenas; this packet is not final qualification.",
+  "accepted_receipt": "../qualification-final/qualification.json"
+}

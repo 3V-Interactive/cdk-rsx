@@ -1,0 +1,20 @@
+{
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/Cargo.toml": "2ae345c3d7ceca5ea1918f567b77d3265575e28206636c64ba958b87dd78eed1",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/README.md": "d80e7dfa06f1e2e1968b2f9c5a5057f42adbe150e5b50c50eaf1bf80bbfec3f1",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/build.sh": "9b5da720c164ca796397bd09918633a2f83c5dd7f902d7311bb8b6099a52197b",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/bin/candid.rs": "a0198fc753038618d5703243b631531dee1092244724e471a6af8f19ca296152",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/client.rs": "9c26545fdd11dea5d1a6e6aab56b7cc2a277c007440dfee76aa9b31632d27353",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/fields/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/fields/memory/v1.rs": "043ea0737013117a6ed7c041f94ef0775bb1761125fbedc7f5f5c464cb540976",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/fields/mod.rs": "19126658a26fd5527d08c7b5fe4ab61e20374c7bfa9fa8e3b6cd868f4a2b5169",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/lib.rs": "6c822b62935f3b36ae8c59a5246e7711ae04cdc6e318bfe1a2904770b687c5c8",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/protocol.rs": "c7ae463f084a96905d1d013fb6c101e67b508b43e5471d3bf4aa8e529f8dbb52",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/root/memory/v1.rs": "04967a9d164d373dcd40d5c2990e4cf077b95ba2085c96ac50f238a4f7eb9d1b",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/final-app/src/root/mod.rs": "5ba40cab6bd409c33396b27f68eaee075883aba6d9cb7a001e0347395966730e",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/runner/Cargo.lock": "8a8619d8850ee0bff10fcc5b41b5badf8e0e523ce67c06a4828b036f4e31899c",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/runner/Cargo.toml": "7f351335ffd125d3a109426c1eec94fec4b67b2e53966552fdbb9ba3e5a73356",
+  "research/artifacts/2026-10-16-typed-rooted-production/module-fields/runner/src/main.rs": "06d14cae7c7f16b90dc0e45b418f8610473c1385ad8c764787c7bd2aec00643d",
+  "research/artifacts/2026-10-16-typed-rooted-production/source-frozen.json": "0e2d5fabf9617e84a42cd6c67e069d66c68047e3b17a9aa345229fc39d100282",
+  "research/artifacts/2026-10-16-typed-rooted-production/source-frozen.tar.gz": "811051aac725cbfb88835b0b531a99e792d56cd613308ccd3b4ba8aa019b2157"
+}

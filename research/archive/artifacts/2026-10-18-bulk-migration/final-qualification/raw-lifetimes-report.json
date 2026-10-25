@@ -1,0 +1,25 @@
+{
+  "both_placements_restored": true,
+  "constructor_reclaim_scopes": 3,
+  "duplicate_anchor_edges_released": 2,
+  "explicit_anchor_retirement_traps": 1,
+  "final_state": [
+    2,
+    2,
+    2,
+    2,
+    77,
+    0,
+    0
+  ],
+  "fixture_sha256": "37bd7a4de5491177cb7dfb465bcffd4e7ed2f21cddf860191539d38ec5f482cf",
+  "instructions_measured": false,
+  "metadata_only_constructor_controls": 2,
+  "one_unit_reclaim_scopes": 2,
+  "pocket_ic": "16.0.0",
+  "post_cleanup_root_and_child_update": true,
+  "stale_child_traps": 2,
+  "stale_root_traps": 2,
+  "target": "wasm64-unknown-unknown",
+  "unchanged_snapshot_controls": 2
+}

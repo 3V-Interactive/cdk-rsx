@@ -1,0 +1,6 @@
+{
+  "status": "rejected",
+  "decision": "Root rejected predecessor stripes: single-removal improvement does not justify batch/insert regressions and extra committed capacity; format10 geometry and tests removed",
+  "evidence": "report.md",
+  "baseline": "../baseline.json"
+}

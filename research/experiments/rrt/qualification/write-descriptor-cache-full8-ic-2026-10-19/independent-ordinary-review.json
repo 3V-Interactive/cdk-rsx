@@ -1,0 +1,37 @@
+{
+  "scope": "Independent read-only ordinary full8 audit; no build/benchmark repeated. Same provisional5388 artifact; cycle debits are not metered instructions.",
+  "passed": true,
+  "source": "5388e6d2fa06e0b8d96e30b5f869261abbf8d427",
+  "work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "traps": 0
+  },
+  "checks": [
+    "Exact entire configuration and selected work/mix/budgets/timing/topology",
+    "Exact work and202800attempts both runs",
+    "All per-canister workflow/transport/scheduler/physical/callback tails zero",
+    "No traps, failures or rejections",
+    "512canonicalblock observations each; existing retained-prefix certificate boundary kept",
+    "No messageInstructions present in either ordinary result",
+    "Reported totals/latency/turns/batches independently match raw"
+  ],
+  "rounds": [
+    217,
+    195
+  ],
+  "batches": [
+    "4610",
+    "3996"
+  ],
+  "drainThroughputChangePercent": 11.282051282051286,
+  "ordinaryCycleDebitChangePercent": -10.897031755229204,
+  "limits": "Ordinary full8 confirms aligned cost/drain trend but supplies no full metered instruction total; full observer and SDK nonregression remain separate. No claim all final certificate hashes were flushed/verified."
+}

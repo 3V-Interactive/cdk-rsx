@@ -1,0 +1,350 @@
+{
+  "status": "passed",
+  "baseline": "tmp/2026-10-18-candid-allocation/long-baseline",
+  "candidate": "tmp/2026-10-18-candid-allocation/long-codec32",
+  "same_actions_outcomes_and_state": true,
+  "rows": [
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "checkout-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 8963960.739257812,
+      "candidate_whole_mean": 2552194.71484375,
+      "change_percent": -71.52826982311099,
+      "baseline_cycles_mean": 24491921.478515625,
+      "candidate_cycles_mean": 11668389.4296875,
+      "baseline_whole_totals": [
+        9179095797
+      ],
+      "candidate_whole_totals": [
+        2613447388
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "preview-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 7211185.208984375,
+      "candidate_whole_mean": 2196552.91015625,
+      "change_percent": -69.53964089814838,
+      "baseline_cycles_mean": 20984370.41796875,
+      "candidate_cycles_mean": 10955105.8203125,
+      "baseline_whole_totals": [
+        7384253654
+      ],
+      "candidate_whole_totals": [
+        2249270180
+      ]
+    },
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "case": "transfer-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 8639189.681640625,
+      "candidate_whole_mean": 1720667.1640625,
+      "change_percent": -80.08300283394476,
+      "baseline_cycles_mean": 23822379.36328125,
+      "candidate_cycles_mean": 9985334.328125,
+      "baseline_whole_totals": [
+        8846530234
+      ],
+      "candidate_whole_totals": [
+        1761963176
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 2376846.1103515625,
+      "candidate_whole_mean": 2378555.3515625,
+      "change_percent": 0.07191215297841502,
+      "baseline_cycles_mean": 11317692.220703125,
+      "candidate_cycles_mean": 11321110.703125,
+      "baseline_whole_totals": [
+        2433890417
+      ],
+      "candidate_whole_totals": [
+        2435640680
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 1672882.6484375,
+      "candidate_whole_mean": 1675803.2392578125,
+      "change_percent": 0.1745843214430165,
+      "baseline_cycles_mean": 9907765.296875,
+      "candidate_cycles_mean": 9913606.478515625,
+      "baseline_whole_totals": [
+        1713031832
+      ],
+      "candidate_whole_totals": [
+        1716022517
+      ]
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 1784364.189453125,
+      "candidate_whole_mean": 1785151.080078125,
+      "change_percent": 0.04409921638481862,
+      "baseline_cycles_mean": 10112728.37890625,
+      "candidate_cycles_mean": 10114302.16015625,
+      "baseline_whole_totals": [
+        1827188930
+      ],
+      "candidate_whole_totals": [
+        1827994706
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "checkout-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 3195906.513671875,
+      "candidate_whole_mean": 3214894.619140625,
+      "change_percent": 0.5941383262470401,
+      "baseline_cycles_mean": 12955813.02734375,
+      "candidate_cycles_mean": 12993789.23828125,
+      "baseline_whole_totals": [
+        3272608270
+      ],
+      "candidate_whole_totals": [
+        3292052090
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "preview-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 838398.3515625,
+      "candidate_whole_mean": 853735.7646484375,
+      "change_percent": 1.829370615692838,
+      "baseline_cycles_mean": 8238796.703125,
+      "candidate_cycles_mean": 8269471.529296875,
+      "baseline_whole_totals": [
+        858519912
+      ],
+      "candidate_whole_totals": [
+        874225423
+      ]
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "case": "transfer-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 2278756.90234375,
+      "candidate_whole_mean": 2293611.55859375,
+      "change_percent": 0.6518754253567627,
+      "baseline_cycles_mean": 11101513.8046875,
+      "candidate_cycles_mean": 11131223.1171875,
+      "baseline_whole_totals": [
+        2333447068
+      ],
+      "candidate_whole_totals": [
+        2348658236
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "checkout-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 3413633.7197265625,
+      "candidate_whole_mean": 3413633.7197265625,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 9977633.719726562,
+      "candidate_cycles_mean": 9977633.719726562,
+      "baseline_whole_totals": [
+        3495560929
+      ],
+      "candidate_whole_totals": [
+        3495560929
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "preview-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 2684006.8271484375,
+      "candidate_whole_mean": 2684006.8271484375,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 9246006.827148438,
+      "candidate_cycles_mean": 9246006.827148438,
+      "baseline_whole_totals": [
+        2748422991
+      ],
+      "candidate_whole_totals": [
+        2748422991
+      ]
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "case": "transfer-distributed1024",
+      "trials": 1,
+      "calls": 1024,
+      "baseline_whole_mean": 2297945.7333984375,
+      "candidate_whole_mean": 2297945.7333984375,
+      "change_percent": 0.0,
+      "baseline_cycles_mean": 8841945.733398438,
+      "candidate_cycles_mean": 8841945.733398438,
+      "baseline_whole_totals": [
+        2353096431
+      ],
+      "candidate_whole_totals": [
+        2353096431
+      ]
+    }
+  ],
+  "memory_and_population": [
+    {
+      "control": "rsx-heap",
+      "size": 100000,
+      "population_counts": [
+        100000,
+        100000,
+        10000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 65536
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "7361089916",
+        "wall_seconds": 2.43087228
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "7084460854",
+        "wall_seconds": 2.568670864
+      }
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "population_counts": [
+        100000,
+        100000,
+        10000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 26542080,
+        "stable_bytes": 65536
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 26542080,
+        "stable_bytes": 65536
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "7444154130",
+        "wall_seconds": 2.435590244
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "7444131546",
+        "wall_seconds": 2.636249049
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "size": 100000,
+      "population_counts": [
+        100000,
+        100000,
+        10000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 16056320
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 18153472,
+        "stable_bytes": 16056320
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "21031403508",
+        "wall_seconds": 4.137844959
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "21015402186",
+        "wall_seconds": 4.27464053
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "size": 100000,
+      "population_counts": [
+        100000,
+        100000,
+        10000
+      ],
+      "baseline": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "candidate": {
+        "configured_wasm_memory_limit_bytes": 3221225472,
+        "main_bytes": 1245184,
+        "stable_bytes": 25231360
+      },
+      "baseline_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "17383137317",
+        "wall_seconds": 5.548105581
+      },
+      "candidate_population": {
+        "all_populated_records_verified": true,
+        "calls": 206,
+        "observed_cycle_debit": "17383137317",
+        "wall_seconds": 5.729170063
+      }
+    }
+  ]
+}

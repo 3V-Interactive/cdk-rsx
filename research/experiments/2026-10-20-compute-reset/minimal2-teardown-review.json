@@ -1,0 +1,66 @@
+{
+  "status": "source review complete; no blocker found in frozen teardown slice; actual IC integration pending",
+  "checked_utc": "2026-10-20T03:41:37.104905+00:00",
+  "source_commit": "b975f745d7761cf3abeae4ef34e77a1b693fea6f",
+  "sdk_dependency_commit": "44afb8c8",
+  "receipt": {
+    "path": "research/experiments/2026-10-20-minimal-upgrades/teardown/native-receipt.json",
+    "sha256": "4a9e52a86d04788b8e4fc70b883d9e98dca2ba219100641baa1639fce8b9434b"
+  },
+  "source_pins": {
+    "path": "research/experiments/2026-10-20-minimal-upgrades/teardown/source-pins.json.gz",
+    "compressed_sha256": "c79a3e9978cf7bad98d2bfc65c24bb75beae89f09204fbf55cb222efe8ddf66b",
+    "raw_sha256": "95163f8b402139243268b32d8f07f9f75a6fc4fe517f947dc1cefe11360093d6",
+    "file_count": 539,
+    "all_match_frozen_commit": true
+  },
+  "native_evidence": [
+    {
+      "path": "research/experiments/2026-10-20-minimal-upgrades/teardown/sdk-native.log.gz",
+      "compressed_sha256": "58bf0513f05d6bff4a4680dff7c2e88cd48cae09c9cb8215cd3e4123ea1ccb46",
+      "raw_sha256": "446383283483a6143d55a8c198b216ef91d2614bb560d1d015d3b359a850ff4a",
+      "passed_by_test_binary": [
+        3,
+        4,
+        2,
+        5
+      ],
+      "passed_total": 14
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-upgrades/teardown/runtime-native.log.gz",
+      "compressed_sha256": "1679f8c6b546a5cf1dd992d133a1e000c151beffe1a02b3184077e64eef8ecd2",
+      "raw_sha256": "366f916e3666abeaff87fafc08f8dd91fe08c6b6b1077fb7ae9471e7096dd0bf",
+      "passed_by_test_binary": [
+        7,
+        32,
+        17,
+        4,
+        1,
+        9,
+        3,
+        34,
+        9,
+        1,
+        2,
+        1,
+        0
+      ],
+      "passed_total": 120
+    }
+  ],
+  "native_pass_total": 134,
+  "reviewer_rebuilt_or_reran_tests": false,
+  "scope": [
+    "full business and physical drain",
+    "explicit registered owning-static inventory",
+    "zero transient blocks as additional sentinel, not retained-Rc alias census",
+    "no generic cycle collection or native rollback journal"
+  ],
+  "pending": [
+    "actual allocator-typed retained-Rc repeated KEEP fixture",
+    "fresh clean-marker/ABI early guard before retained interpretation",
+    "changed-Wasm positive/rejection coverage and old-service calls after rejected upgrade"
+  ],
+  "report": "minimal2-teardown-review.md"
+}

@@ -1,0 +1,45 @@
+{
+  "archives": [
+    {
+      "canister": "dmkut-c3777-77776-qaaaq-cai",
+      "installed_transport_sha256": "2c5d8240975e0866fb179c375d57fed2b475771aa35a868d20743dc641b61e2a",
+      "version_after": 4,
+      "version_before": 3
+    },
+    {
+      "canister": "dfj7p-ut777-77776-qaaba-cai",
+      "installed_transport_sha256": "2c5d8240975e0866fb179c375d57fed2b475771aa35a868d20743dc641b61e2a",
+      "version_after": 4,
+      "version_before": 3
+    },
+    {
+      "canister": "dciz3-zl777-77776-qaabq-cai",
+      "installed_transport_sha256": "2c5d8240975e0866fb179c375d57fed2b475771aa35a868d20743dc641b61e2a",
+      "version_after": 3,
+      "version_before": 2
+    }
+  ],
+  "blocks_after_upgrade": 13,
+  "blocks_before_upgrade": 12,
+  "checks": [
+    "business rejection before mutation",
+    "IC trap rollback of history, reducer and certificate",
+    "automatic archive create and install",
+    "partial destination rollover",
+    "hash chain across local and archive ranges",
+    "source-bound reader redirects",
+    "BLS certificate and witness verification",
+    "ledger KEEP and automatic fleet KEEP with version evidence",
+    "reader cursor and projection recovery"
+  ],
+  "reader_value": 91,
+  "recorded_value": 91,
+  "server": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+  "wasm_bytes": 3572194,
+  "wasm_sha256": "2ffb74f85abe19dda146c03ed7017a6c11c7df53fe1ed91b27a6fc9489b2fb2c",
+  "representation": "native retained collections",
+  "sdk_source_note": "Canonical ledger/archive artifacts completed before the ModuleRef::SCHEMA compile-only constant-reuse fix. Runtime and contract semantics unchanged; final fixed-source rebuild is qualified separately.",
+  "runner_sha256": "c4933ac830216039942206c9be94b7f0d3eeaaacf689ae65744c6c98af490b9c",
+  "server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "archive_raw_sha256": "db7465e68fd8e0f8715259457ed9ad094115590ac6ea17a9d0acff139cf437fd"
+}

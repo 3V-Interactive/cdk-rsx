@@ -1,0 +1,39 @@
+{
+  "label": "hash-structural-clear",
+  "base_commit": "a86104512464a5c1f25e7bf1491f4347144469ce",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round5/baseline.json",
+    "sha256": "8003f39865cafd2ae2f45aeee2846f538bee6fc6f199a70e5b74e3dcec5a260f"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round5/hash-clear/candidate.patch": "7a6e5fb4f7ef271589744fe55076f0548bc780c78c6cc30e191c378959db4a86"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "be4dd0532e35ab187729ecdbc2dd63356f0f9ee8f54eced75f9e096f5ffd8ff3",
+    "ver1/crates/cdk-rsx-collections/tests/hash_clear.rs": "115320c2c8665761f4229a2d238b049b37340b78d935ff16f9c0ed5657846164"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round5/profiles/hash.json",
+  "trials": 1,
+  "benchmark_contract_preflight": "Exact414 baseline inputs verified after prior source reversal; only released Hash clear source/test patch applied.",
+  "native": {
+    "exit_code": 0,
+    "passed_executions": 52,
+    "test_binary_counts": [
+      21,
+      6,
+      5,
+      14,
+      2,
+      4
+    ],
+    "log_sha256": "af5be6d5de5cbd8752e1aebc3244f820e8036a0f460971b63b99d47e0c2962b7"
+  },
+  "diagnostic": {
+    "source": "research/experiments/2026-10-17-round5/hash-clear/diagnostic/hash_clear_diagnostic.rs",
+    "sha256": "0b59817da49e2489abb3015935668df0e01db543505a0ae2de1a55cab2b2c99e",
+    "control": "research/artifacts/2026-10-17-round5/hash-clear-diagnostic/baseline-execution.json",
+    "candidate_log": "research/artifacts/2026-10-17-round5/hash-clear/native.log",
+    "scope": "Same native key-codec/hash/equality counters and CountingMemory; no IC or physical page claim."
+  }
+}

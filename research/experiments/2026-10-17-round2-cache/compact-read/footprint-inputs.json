@@ -1,0 +1,17 @@
+{
+  "baseline_commit": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "45915d1876048c542068e0abc2e3df5f65d7751cf4ade414372806ce7d9188be",
+    "ver1/crates/cdk-rsx-store/src/storage/placement.rs": "19ef912219d6928a28b11b126f16e1c1a9fe355611e0e5d4b998e6d5f3d8b7de",
+    "ver1/crates/cdk-rsx-store/src/identity.rs": "aaac7784db73e76c35c33b0400374cdcbf9f3a93e65d226db24642a61d959427",
+    "ver1/crates/cdk-rsx-store/src/memory.rs": "96414e78ce37557ed47c81f533e1ca8ea054060333334b26c644722ea4536304"
+  },
+  "scope": "Native-only size_of probe. Exact field definitions; traits/methods irrelevant to layout omitted. Not a Wasm layout or instruction measurement.",
+  "footprint.csv_sha256": "1041f13a4fb049231ffee6729707f09b52cfec34cca2ca2d79a0a1d10231fbc8",
+  "footprint-compiler.txt_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+  "footprint.bin_sha256": "442f42b72a2d8cfdb23ca608cd010cfacaf3cac15ffecb64a0b0f25d33265abb",
+  "parent_probe_sha256": "f778105c1035504024c5a0afaf8e4227c8cda1378570e0fea01ed39cff598efb",
+  "footprint.rs_sha256": "13c7d783768feff08d8afc26231c5ef11d2b9488dd6f5550a4f2eef240486959",
+  "compact-read.patch_sha256": "021ba7bbd704005defe0e95ec198a307ae28fae7b57942171aa52cd37b5eade1",
+  "command": "source ver1/tools/env.sh; rustc --edition 2024 <experiment>/footprint.rs -o <experiment>/footprint.bin"
+}

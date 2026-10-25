@@ -1,0 +1,1889 @@
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock b/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock
+index dc41ac05a0075f8a744676993f9e3b7e1cfb1532..5e2cfe803b244012bb0a34ed13eaa8a91a6f6b4e 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock
+@@ -964,6 +964,25 @@ version = "1.16.3"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b"
+ 
++[[package]]
++name = "srrt-abi"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-const-sha256",
++ "sha2",
++ "srrt-abi-derive",
++]
++
++[[package]]
++name = "srrt-abi-derive"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++ "unicode-ident",
++]
++
+ [[package]]
+ name = "srrt-arena-probe-canister"
+ version = "0.1.0"
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi-derive/Cargo.toml b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi-derive/Cargo.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..aecd3695cfbc1ca8798afa5cc239547f463c0cc7
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi-derive/Cargo.toml
+@@ -0,0 +1,16 @@
++[package]
++name = "srrt-abi-derive"
++version.workspace = true
++edition.workspace = true
++license.workspace = true
++publish = false
++
++[lib]
++proc-macro = true
++
++[dependencies]
++proc-macro2 = "=1.0.107"
++quote = "=1.0.47"
++syn = { version = "=2.0.119", features = ["full"] }
++# Freeze the parser's transitive identifier grammar as part of the recipe.
++unicode-ident = "=1.0.27"
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi-derive/src/lib.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi-derive/src/lib.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e07f65c69b0b543c80ffa826f9043c92116a8af9
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi-derive/src/lib.rs
+@@ -0,0 +1,140 @@
++//! A deliberately closed, source-controlled unsigned-byte enum recipe.
++use proc_macro::TokenStream;
++use quote::quote;
++use syn::{Data, DeriveInput, Expr, Fields, Lit, ext::IdentExt, parse_macro_input};
++
++#[proc_macro_derive(Tagged)]
++pub fn tagged(input: TokenStream) -> TokenStream {
++    match derive(parse_macro_input!(input as DeriveInput)) {
++        Ok(tokens) => tokens.into(),
++        Err(error) => error.to_compile_error().into(),
++    }
++}
++
++fn derive(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
++    let mut c = false;
++    let mut byte = false;
++    for attribute in &input.attrs {
++        if attribute.path().is_ident("cfg") || attribute.path().is_ident("cfg_attr") {
++            return Err(syn::Error::new_spanned(
++                attribute,
++                "Tagged declarations cannot select representation with cfg",
++            ));
++        }
++        if attribute.path().is_ident("repr") {
++            attribute.parse_nested_meta(|meta| {
++                if meta.path.is_ident("C") && !c {
++                    c = true;
++                    Ok(())
++                } else if meta.path.is_ident("u8") && !byte {
++                    byte = true;
++                    Ok(())
++                } else {
++                    Err(meta.error("Tagged admits only repr(C, u8) or nullary repr(u8)"))
++                }
++            })?;
++        }
++    }
++    let Data::Enum(data) = &input.data else {
++        return Err(syn::Error::new_spanned(
++            &input.ident,
++            "Tagged requires an enum",
++        ));
++    };
++    if !byte || data.variants.is_empty() || data.variants.len() > 256 {
++        return Err(syn::Error::new_spanned(
++            &input.ident,
++            "Tagged requires 1..=256 variants and an explicit u8 representation",
++        ));
++    }
++    let mut names = Vec::new();
++    let mut values = Vec::new();
++    let mut used = [false; 256];
++    for variant in &data.variants {
++        for attribute in &variant.attrs {
++            if attribute.path().is_ident("cfg") || attribute.path().is_ident("cfg_attr") {
++                return Err(syn::Error::new_spanned(
++                    attribute,
++                    "Tagged cases cannot be conditional",
++                ));
++            }
++        }
++        if !c && !matches!(variant.fields, Fields::Unit) {
++            return Err(syn::Error::new_spanned(
++                &variant.fields,
++                "Tagged payload enums require repr(C, u8)",
++            ));
++        }
++        let Some((_, Expr::Lit(value))) = &variant.discriminant else {
++            return Err(syn::Error::new_spanned(
++                &variant.ident,
++                "Tagged cases require explicit unsigned-byte integer literals",
++            ));
++        };
++        let Lit::Int(value) = &value.lit else {
++            return Err(syn::Error::new_spanned(
++                value,
++                "Tagged discriminants must be u8 integer literals",
++            ));
++        };
++        if !value.suffix().is_empty() && value.suffix() != "u8" {
++            return Err(syn::Error::new_spanned(
++                value,
++                "Tagged discriminants must be u8 integer literals",
++            ));
++        }
++        let number = value.base10_parse::<u8>()?;
++        if used[number as usize] {
++            return Err(syn::Error::new_spanned(
++                value,
++                "duplicate Tagged discriminant",
++            ));
++        }
++        used[number as usize] = true;
++        names.push(variant.ident.unraw().to_string());
++        values.push(number);
++    }
++    let name = &input.ident;
++    let (implementation, types, predicates) = input.generics.split_for_impl();
++    let representation = if c { quote!(CWithU8) } else { quote!(U8) };
++    Ok(quote! {
++        // SAFETY: the derive admits only the documented fixed tag repr and
++        // literal mapping. This method ignores the raw receiver completely.
++        unsafe impl #implementation ::srrt_abi::Tagged for #name #types #predicates {
++            fn __srrt_tag_recipe(self: *const Self) -> ::srrt_abi::TagRecipe {
++                ::srrt_abi::TagRecipe {
++                    representation: ::srrt_abi::TagRepresentation::#representation,
++                    variants: &[#(::srrt_abi::TagVariant { name: #names, value: #values }),*],
++                }
++            }
++        }
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn accepts_only_explicit_supported_tag_carriers() {
++        for source in [
++            "#[repr(C,u8)] enum E<T> { None=0, Some(T)=1 }",
++            "#[repr(u8)] enum E { A=3, B=19 }",
++        ] {
++            assert!(derive(syn::parse_str(source).unwrap()).is_ok(), "{source}");
++        }
++        for source in [
++            "enum E { A, B }",
++            "#[repr(u8)] enum E { A, B=1 }",
++            "#[repr(u8)] enum E { A(u64)=0 }",
++            "#[repr(C,u16)] enum E { A=0 }",
++            "#[repr(u8)] enum E { A=0, B=0 }",
++            "#[repr(u8)] enum E { A=256 }",
++            "#[repr(u8)] enum E { A=1+1 }",
++            "#[repr(u8)] enum E {}",
++            "#[repr(u8)] struct E(u8);",
++            "#[repr(C,u8)] enum E { #[cfg(any())] A=0 }",
++        ] {
++            assert!(derive(syn::parse_str(source).unwrap()).is_err(), "{source}");
++        }
++    }
++}
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/Cargo.toml b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/Cargo.toml
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ced796750bf3734cc448ce8fa6836abee0b9c89
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/Cargo.toml
+@@ -0,0 +1,24 @@
++[package]
++name = "srrt-abi"
++version.workspace = true
++edition.workspace = true
++license.workspace = true
++publish = false
++
++[dependencies]
++sha2.workspace = true
++cdk-rsx-const-sha256 = { path = "../../../../../../ver1/crates/cdk-rsx-const-sha256" }
++srrt-abi-derive = { path = "../srrt-abi-derive" }
++
++[build-dependencies]
++sha2.workspace = true
++
++[features]
++business-two = []
++changed-layout = []
++
++[[example]]
++name = "abi-probe"
++path = "examples/abi_probe.rs"
++crate-type = ["cdylib"]
++
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/build.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/build.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a40930554fa63335994171170c82ee7b1307383
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/build.rs
+@@ -0,0 +1,156 @@
++//! Source qualification complements, and never replaces, physical reflection.
++use sha2::{Digest, Sha256};
++use std::{
++    env, fs,
++    io::{self, Read},
++    path::{Path, PathBuf},
++    process::Command,
++};
++
++fn word(hash: &mut Sha256, value: &[u8]) {
++    hash.update((value.len() as u64).to_le_bytes());
++    hash.update(value);
++}
++fn file(hash: &mut Sha256, label: &str, path: &Path) {
++    word(hash, label.as_bytes());
++    let mut input =
++        fs::File::open(path).unwrap_or_else(|e| panic!("ABI source {}: {e}", path.display()));
++    hash.update(input.metadata().unwrap().len().to_le_bytes());
++    let mut buffer = [0u8; 65536];
++    loop {
++        let count = input.read(&mut buffer).expect("ABI source read");
++        if count == 0 {
++            break;
++        }
++        hash.update(&buffer[..count]);
++    }
++    println!("cargo:rerun-if-changed={}", path.display());
++}
++fn source_files(path: &Path, files: &mut Vec<PathBuf>) -> io::Result<()> {
++    for entry in fs::read_dir(path)? {
++        let entry = entry?;
++        let kind = entry.file_type()?;
++        assert!(!kind.is_symlink(), "unqualified source symlink");
++        if kind.is_dir() {
++            source_files(&entry.path(), files)?;
++        } else if kind.is_file() {
++            files.push(entry.path());
++        }
++    }
++    Ok(())
++}
++fn rustc(argument: &str) -> String {
++    let compiler = env::var_os("RUSTC").expect("qualified Cargo RUSTC");
++    let result = Command::new(compiler)
++        .arg(argument)
++        .output()
++        .expect("qualified compiler facts");
++    assert!(result.status.success(), "qualified compiler query failed");
++    String::from_utf8(result.stdout).expect("compiler facts UTF-8")
++}
++fn main() {
++    let compiler = PathBuf::from(env::var_os("RUSTC").expect("qualified Cargo RUSTC"));
++    let sysroot = PathBuf::from(rustc("--print=sysroot").trim());
++    let library = sysroot.join("lib/rustlib/src/rust/library");
++    assert!(
++        library.is_dir(),
++        "ABI qualification requires the pinned rust-src used by -Zbuild-std"
++    );
++    let version = rustc("-vV");
++    println!("cargo:rerun-if-changed={}", library.display());
++    println!("cargo:rerun-if-changed={}", sysroot.join("lib").display());
++    let mut hash = Sha256::new();
++    word(&mut hash, b"srrt-compiler-source-class-v1");
++    word(&mut hash, version.as_bytes());
++    file(&mut hash, "rustc", &compiler);
++    let mut drivers: Vec<_> = fs::read_dir(sysroot.join("lib"))
++        .expect("compiler library directory")
++        .map(|entry| entry.unwrap().path())
++        .filter(|path| {
++            path.file_name()
++                .unwrap()
++                .to_string_lossy()
++                .starts_with("librustc_driver-")
++                && path.extension().is_some_and(|ext| ext == "so")
++        })
++        .collect();
++    drivers.sort();
++    assert_eq!(
++        drivers.len(),
++        1,
++        "ABI qualification requires one exact compiler driver"
++    );
++    file(&mut hash, "rustc-driver", &drivers[0]);
++    // The pinned driver dynamically loads LLVM. Qualify that backend too,
++    // including its linker script; paths themselves never enter the class.
++    let mut backends: Vec<_> = fs::read_dir(sysroot.join("lib"))
++        .unwrap()
++        .map(|entry| entry.unwrap().path())
++        .filter(|path| {
++            path.file_name()
++                .unwrap()
++                .to_string_lossy()
++                .starts_with("libLLVM")
++        })
++        .collect();
++    backends.sort();
++    assert!(!backends.is_empty(), "missing qualified LLVM backend");
++    hash.update((backends.len() as u64).to_le_bytes());
++    for path in backends {
++        file(
++            &mut hash,
++            &path.file_name().unwrap().to_string_lossy(),
++            &path,
++        );
++    }
++    let mut sources = Vec::new();
++    source_files(&library, &mut sources).expect("complete pinned standard-library source");
++    sources.sort();
++    assert!(
++        !sources.is_empty(),
++        "empty standard-library source qualification"
++    );
++    hash.update((sources.len() as u64).to_le_bytes());
++    for path in sources {
++        file(
++            &mut hash,
++            &path.strip_prefix(&library).unwrap().to_string_lossy(),
++            &path,
++        );
++    }
++    for name in [
++        "TARGET",
++        "CARGO_CFG_TARGET_ARCH",
++        "CARGO_CFG_TARGET_POINTER_WIDTH",
++        "CARGO_CFG_TARGET_ENDIAN",
++        "CARGO_CFG_TARGET_FEATURE",
++        "CARGO_CFG_TARGET_HAS_ATOMIC",
++        "CARGO_CFG_PANIC",
++        "CARGO_ENCODED_RUSTFLAGS",
++    ] {
++        println!("cargo:rerun-if-env-changed={name}");
++        word(&mut hash, name.as_bytes());
++        word(&mut hash, env::var(name).unwrap_or_default().as_bytes());
++    }
++    // Exact SDK qualification recipes, never the application executable/source.
++    for name in [
++        "Cargo.toml",
++        "src/lib.rs",
++        "src/catalog.rs",
++        "src/tagged.rs",
++        "build.rs",
++        "../srrt-abi-derive/Cargo.toml",
++        "../srrt-abi-derive/src/lib.rs",
++    ] {
++        file(&mut hash, name, Path::new(name));
++    }
++    let digest: [u8; 32] = hash.finalize().into();
++    let generated = format!(
++        "pub const COMPILER_SOURCE_CLASS: [u8;32] = {digest:?};\npub const COMPILER_VERSION: &str = {version:?};\n"
++    );
++    fs::write(
++        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("compiler_class.rs"),
++        generated,
++    )
++    .expect("compiled ABI qualification constants");
++}
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/examples/abi_probe.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/examples/abi_probe.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..31df2731c9c174fb7f0d9d4a7399999407e6189b
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/examples/abi_probe.rs
+@@ -0,0 +1,122 @@
++//! Actual-target mechanism fixture. No persistent heap or upgrade claim.
++#![cfg_attr(target_family = "wasm", feature(simd_wasm64))]
++#![feature(arbitrary_self_types_pointers)]
++use srrt_abi::{Physical, physical};
++use std::{
++    collections::{BTreeMap, BTreeSet},
++    rc::Rc,
++};
++
++#[cfg(feature = "changed-layout")]
++type Element = u32;
++#[cfg(not(feature = "changed-layout"))]
++type Element = u64;
++#[allow(dead_code)]
++struct Root {
++    vector: Vec<Element>,
++    map: BTreeMap<u64, u64>,
++    shared: Rc<u64>,
++    set: BTreeSet<u64>,
++    aligned: Vec<Aligned>,
++}
++#[allow(dead_code)]
++#[repr(align(64))]
++struct Aligned(u64);
++#[allow(dead_code)]
++const ABI: Physical = physical::<Root>();
++
++#[allow(dead_code)]
++#[repr(C, u8)]
++#[derive(srrt_abi::Tagged)]
++enum Packet<T> {
++    None = 0,
++    Some(T) = 1,
++}
++#[allow(dead_code)]
++#[repr(C, u8)]
++#[derive(srrt_abi::Tagged)]
++enum ChangedPacket<T> {
++    None = 0,
++    Some(T) = 7,
++}
++#[allow(dead_code)]
++#[repr(u8)]
++#[derive(srrt_abi::Tagged)]
++enum Signal {
++    Running = 3,
++    Done = 19,
++}
++
++#[cfg(target_family = "wasm")]
++mod wasm {
++    use super::*;
++    use core::alloc::{GlobalAlloc, Layout};
++    struct NoAllocation;
++    // Any accidental allocation fails this fixture. The digest must only use
++    // new compiled statics and its bounded stack, before any retained open.
++    unsafe impl GlobalAlloc for NoAllocation {
++        unsafe fn alloc(&self, _: Layout) -> *mut u8 {
++            core::arch::wasm64::unreachable()
++        }
++        unsafe fn dealloc(&self, _: *mut u8, _: Layout) {
++            core::arch::wasm64::unreachable()
++        }
++    }
++    #[global_allocator]
++    static ALLOCATOR: NoAllocation = NoAllocation;
++    #[link(wasm_import_module = "ic0")]
++    unsafe extern "C" {
++        fn msg_reply_data_append(pointer: u64, len: u64);
++        fn msg_reply();
++    }
++    fn append(bytes: &[u8]) {
++        unsafe {
++            msg_reply_data_append(bytes.as_ptr() as u64, bytes.len() as u64);
++        }
++    }
++    #[unsafe(export_name = "canister_query tagged")]
++    pub extern "C" fn tagged() {
++        const FIRST: Physical = physical::<Packet<u64>>();
++        const CHANGED: Physical = physical::<ChangedPacket<u64>>();
++        const SIGNAL: Physical = physical::<Signal>();
++        append(&FIRST.digest());
++        append(&CHANGED.digest());
++        append(&SIGNAL.digest());
++        let first = Packet::Some(91u64);
++        let changed = ChangedPacket::Some(91u64);
++        // Read only each initialized repr(C,u8) tag, never inactive payloads.
++        append(&[
++            unsafe { (&raw const first).cast::<u8>().read() },
++            unsafe { (&raw const changed).cast::<u8>().read() },
++            Signal::Done as u8,
++        ]);
++        append(&(core::mem::size_of::<Packet<u64>>() as u64).to_le_bytes());
++        append(&(core::mem::align_of::<Packet<u64>>() as u64).to_le_bytes());
++        append(&(core::mem::size_of::<Signal>() as u64).to_le_bytes());
++        unsafe {
++            msg_reply();
++        }
++    }
++    #[unsafe(export_name = "canister_query probe")]
++    pub extern "C" fn probe() {
++        append(&ABI.digest());
++        append(&(ABI.node_count() as u64).to_le_bytes());
++        ABI.visit(|name, size, align| {
++            append(&(size as u64).to_le_bytes());
++            append(&(align as u64).to_le_bytes());
++            append(&(name.len() as u64).to_le_bytes());
++            append(name.as_bytes());
++        });
++        append(
++            &if cfg!(feature = "business-two") {
++                2u64
++            } else {
++                1u64
++            }
++            .to_le_bytes(),
++        );
++        unsafe {
++            msg_reply();
++        }
++    }
++}
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/src/catalog.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/src/catalog.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1cc2fda401a10e7fbd59d822b17b1fe9d4896df0
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/src/catalog.rs
+@@ -0,0 +1,95 @@
++//! Closed source/target catalogs checked before native-pointer interpretation.
++use crate::Physical;
++use sha2::{Digest, Sha256};
++
++include!(concat!(env!("OUT_DIR"), "/compiler_class.rs"));
++
++pub const BOOTSTRAP_BASE: usize = 16 * 1024 * 1024;
++pub const DIGEST_OFFSET: usize = 128;
++
++/// Source qualification and physical compatibility are independent inputs.
++///
++/// List the actual allocator roots (including arithmetic-only headers), physical
++/// directory and every module cell that this root version may admit. Semantic
++/// entries freeze each memory version/interpretation contract. Policy entries
++/// const-hash allocator/provider arithmetic and configuration sources. Ordering
++/// is part of this compiled catalog; no runtime registration/discovery occurs.
++///
++/// This routine allocates nothing. Invoke only after new static replay, before
++/// opening the retained allocator/directory or casting module state pointers.
++pub fn catalog_digest(
++    physical: &[&Physical],
++    semantic: &[[u8; 32]],
++    policy: &[[u8; 32]],
++) -> [u8; 32] {
++    let mut hash = Sha256::new();
++    hash.update(b"srrt-closed-catalog\0");
++    hash.update(COMPILER_SOURCE_CLASS);
++    hash.update((physical.len() as u64).to_le_bytes());
++    for layout in physical {
++        hash.update(layout.digest());
++    }
++    hash.update((semantic.len() as u64).to_le_bytes());
++    for contract in semantic {
++        hash.update(contract);
++    }
++    hash.update((policy.len() as u64).to_le_bytes());
++    for source in policy {
++        hash.update(source);
++    }
++    hash.finalize().into()
++}
++
++/// Read only the fixed raw anchor, not an allocator/module pointer.
++///
++/// # Safety
++/// The canonical wasm64 bootstrap guard has validated the fixed profile and
++/// retained memory bounds before static replay and this call.
++#[cfg(target_arch = "wasm64")]
++pub unsafe fn read_saved_digest() -> [u8; 32] {
++    let mut digest = [0u8; 32];
++    unsafe {
++        core::ptr::copy_nonoverlapping(
++            (BOOTSTRAP_BASE + DIGEST_OFFSET) as *const u8,
++            digest.as_mut_ptr(),
++            32,
++        );
++    }
++    digest
++}
++
++/// Publish the activated root's catalog only after successful conversion.
++///
++/// # Safety
++/// Own the root lifecycle. The fixed bootstrap profile is validated, and all
++/// native state now satisfies this catalog. IC rollback covers a later failure.
++#[cfg(target_arch = "wasm64")]
++pub unsafe fn write_saved_digest(digest: [u8; 32]) {
++    unsafe {
++        core::ptr::copy_nonoverlapping(
++            digest.as_ptr(),
++            (BOOTSTRAP_BASE + DIGEST_OFFSET) as *mut u8,
++            32,
++        );
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::{physical, semantic_source};
++    const LAYOUT: Physical = physical::<std::vec::Vec<u64>>();
++    #[test]
++    fn each_catalog_dimension_is_framed_and_checked() {
++        let schema = semantic_source("owner::memory::v1", &["Key(u64)"]);
++        let changed = semantic_source("owner::memory::v1", &["Key(u64); reversed Ord"]);
++        let a = catalog_digest(&[&LAYOUT], &[schema], &[[1; 32]]);
++        assert_ne!(a, catalog_digest(&[&LAYOUT], &[changed], &[[1; 32]]));
++        assert_ne!(a, catalog_digest(&[&LAYOUT], &[schema], &[[2; 32]]));
++        assert_ne!(
++            a,
++            catalog_digest(&[&LAYOUT, &LAYOUT], &[schema], &[[1; 32]])
++        );
++        assert_ne!(COMPILER_SOURCE_CLASS, [0; 32]);
++    }
++}
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/src/lib.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/src/lib.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..77884e088304101a7f39c75e4cdb23d50fa6bc1c
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/src/lib.rs
+@@ -0,0 +1,868 @@
++//! Target-specific native-layout certificates, computed before retained access.
++//!
++//! Reflection runs in const evaluation, including private standard-library fields.
++//! The cold digest adds actual target alignments from fresh compiler metadata.
++//! Metadata/vtables/TypeIds are never written into the retained image. This is a
++//! deliberately closed, source-qualified contract, not a general Rust ABI.
++#![feature(
++    type_info,
++    ptr_metadata,
++    arbitrary_self_types_pointers,
++    core_intrinsics,
++    const_heap,
++    rustc_attrs,
++    allocator_ext,
++    temporary_niche_types
++)]
++#![allow(internal_features)]
++#![deny(unsafe_op_in_unsafe_fn)]
++
++use core::{
++    any::TypeId,
++    mem::type_info::{Generic, TypeKind},
++    ptr::{DynMetadata, NonNull},
++};
++use sha2::{Digest, Sha256};
++
++mod catalog;
++pub use catalog::*;
++mod tagged;
++pub use tagged::*;
++extern crate self as srrt_abi;
++
++// Const scratch only: a complete Takt workflow exceeds 192 private types. Freeze
++// emits only visited records, never these unused capacities into Wasm statics.
++const MAX_TYPES: usize = 512;
++const MAX_EDGES: usize = 4096;
++const MAX_DEPTH: usize = 32;
++
++/// Source-qualified recipe revision. Bump when traversal, initialization or
++/// allocation policy changes, even when individual field layouts stay equal.
++pub const RECIPE_VERSION: u64 = 1;
++
++/// Freeze a version's declarations and its interpretation dependencies.
++///
++/// Pass `include_str!` inputs from the frozen memory version plus custom key
++/// Ord/Eq/Hash, Drop and collection interpretation sources. Ordinary service
++/// business code is outside this set. This explicit authoring policy is separate
++/// from physical ABI reflection; reflection cannot establish semantic equality.
++/// Include any active configuration that changes those declarations or semantics;
++/// hashing an unchanged `cfg` expression does not freeze the selected branch.
++pub const fn semantic_source(version: &str, inputs: &[&str]) -> [u8; 32] {
++    let mut hash = cdk_rsx_const_sha256::Sha256::new().update(b"srrt-semantic-source\0");
++    hash = hash
++        .update(&(version.len() as u64).to_le_bytes())
++        .update(version.as_bytes());
++    hash = hash.update(&(inputs.len() as u64).to_le_bytes());
++    let mut i = 0;
++    while i < inputs.len() {
++        hash = hash
++            .update(&(inputs[i].len() as u64).to_le_bytes())
++            .update(inputs[i].as_bytes());
++        i += 1;
++    }
++    hash.finalize()
++}
++
++/// Combine a frozen declaration with exact selected generic/child contracts.
++/// Dependencies are ordered and framed; business implementations are separate.
++pub const fn semantic_contract(
++    version: &str,
++    inputs: &[&str],
++    dependencies: &[[u8; 32]],
++) -> [u8; 32] {
++    let mut hash = cdk_rsx_const_sha256::Sha256::new()
++        .update(b"srrt-semantic-dependencies\0")
++        .update(&semantic_source(version, inputs))
++        .update(&(dependencies.len() as u64).to_le_bytes());
++    let mut i = 0;
++    while i < dependencies.len() {
++        hash = hash.update(&dependencies[i]);
++        i += 1;
++    }
++    hash.finalize()
++}
++
++trait Meta {
++    fn name(self: *const Self) -> &'static str;
++}
++impl<T> Meta for T {
++    fn name(self: *const Self) -> &'static str {
++        core::any::type_name::<T>()
++    }
++}
++trait NullNiche {}
++impl<T: ?Sized> NullNiche for NonNull<T> {}
++trait Uninit {}
++impl<T> Uninit for core::mem::MaybeUninit<T> {}
++trait Phantom {}
++impl<T: ?Sized> Phantom for core::marker::PhantomData<T> {}
++trait ErasedElements {}
++impl<T, A: core::alloc::Allocator> ErasedElements for std::vec::Vec<T, A> {}
++impl<T, A: core::alloc::Allocator> ErasedElements for std::collections::VecDeque<T, A> {}
++trait ArrayFacts {
++    fn len(self: *const Self) -> usize;
++}
++impl<T, const N: usize> ArrayFacts for [T; N] {
++    fn len(self: *const Self) -> usize {
++        N
++    }
++}
++trait Reference {}
++impl<T: ?Sized> Reference for &T {}
++impl<T: ?Sized> Reference for &mut T {}
++trait Tuple {}
++impl Tuple for () {}
++macro_rules! tuples { ($($p:ident),+) => { impl<$($p),+> Tuple for ($($p,)+) {} }; }
++tuples!(A);
++tuples!(A, B);
++tuples!(A, B, C);
++tuples!(A, B, C, D);
++tuples!(A, B, C, D, E);
++tuples!(A, B, C, D, E, F);
++tuples!(A, B, C, D, E, F, G);
++tuples!(A, B, C, D, E, F, G, H);
++
++#[rustc_comptime]
++fn type_kind(id: TypeId) -> TypeKind {
++    // The reflection MVP's Type::info writer ICEs even on the unit tuple.
++    // Its separate fields/size intrinsics work, and tuple identity is exact.
++    if id.trait_info_of::<dyn Tuple>().is_some() {
++        TypeKind::Tuple
++    } else {
++        id.info().kind
++    }
++}
++
++#[derive(Clone, Copy)]
++struct Node {
++    metadata: DynMetadata<dyn Meta>,
++    kind: u8,
++    size: usize,
++    array_len: usize,
++    array: Option<DynMetadata<dyn ArrayFacts>>,
++    tagged: Option<DynMetadata<dyn Tagged>>,
++    first_edge: usize,
++    edge_count: usize,
++}
++const UNIT_META: DynMetadata<dyn Meta> = const {
++    TypeId::of::<()>()
++        .trait_info_of::<dyn Meta>()
++        .unwrap()
++        .get_vtable()
++};
++const EMPTY_NODE: Node = Node {
++    metadata: UNIT_META,
++    kind: 0,
++    size: 0,
++    array_len: 0,
++    array: None,
++    tagged: None,
++    first_edge: 0,
++    edge_count: 0,
++};
++
++#[derive(Clone, Copy)]
++struct Edge {
++    name: &'static str,
++    role: u8,
++    variant: usize,
++    offset: usize,
++    target: usize,
++}
++const EMPTY_EDGE: Edge = Edge {
++    name: "",
++    role: 0,
++    variant: 0,
++    offset: 0,
++    target: 0,
++};
++
++/// Contains only newly compiled metadata. Keep this outside persistent memory.
++/// Construction is mandatory const evaluation; unsupported contracts fail builds.
++pub struct Physical {
++    nodes: &'static [Node],
++    edges: &'static [Edge],
++}
++struct Builder {
++    nodes: [Node; MAX_TYPES],
++    edges: [Edge; MAX_EDGES],
++    edge_count: usize,
++}
++impl Physical {
++    /// Hash only physical facts and structural labels, never addresses/TypeIds.
++    ///
++    /// Call after passive-segment replay, before opening any retained allocator
++    /// or module. This method allocates nothing and reads no retained pointer.
++    pub fn digest(&self) -> [u8; 32] {
++        let mut hash = Sha256::new();
++        hash.update(b"srrt-physical-layout\0");
++        hash.update(RECIPE_VERSION.to_le_bytes());
++        hash.update((self.nodes.len() as u64).to_le_bytes());
++        for node in self.nodes {
++            hash.update([node.kind]);
++            hash.update((node.size as u64).to_le_bytes());
++            hash.update((node.metadata.align_of() as u64).to_le_bytes());
++            let array_len = if let Some(metadata) = node.array {
++                let pointer =
++                    core::ptr::from_raw_parts::<dyn ArrayFacts>(core::ptr::null::<()>(), metadata);
++                pointer.len()
++            } else {
++                node.array_len
++            };
++            hash.update((array_len as u64).to_le_bytes());
++            if let Some(metadata) = node.tagged {
++                let pointer =
++                    core::ptr::from_raw_parts::<dyn Tagged>(core::ptr::null::<()>(), metadata);
++                let recipe = pointer.__srrt_tag_recipe();
++                hash.update([recipe.representation as u8, 8, 0]); // width, unsigned
++                hash.update((recipe.variants.len() as u64).to_le_bytes());
++                assert!(
++                    !recipe.variants.is_empty() && recipe.variants.len() <= 256,
++                    "tag recipe case count"
++                );
++                let mut variants = 0;
++                let mut used = [false; 256];
++                for edge in &self.edges[node.first_edge..node.first_edge + node.edge_count] {
++                    if edge.role == 4 {
++                        let case = &recipe.variants[variants];
++                        assert!(
++                            edge.variant == variants && edge.name == case.name,
++                            "tag recipe case mismatch"
++                        );
++                        assert!(!used[case.value as usize], "tag recipe duplicate value");
++                        used[case.value as usize] = true;
++                        hash.update([case.value]);
++                        hash.update((case.name.len() as u64).to_le_bytes());
++                        hash.update(case.name.as_bytes());
++                        variants += 1;
++                    } else {
++                        assert!(
++                            !matches!(recipe.representation, TagRepresentation::U8),
++                            "nullary tag recipe has data fields"
++                        );
++                        assert!(edge.offset >= 1, "tagged payload overlaps byte tag");
++                    }
++                }
++                assert!(
++                    variants == recipe.variants.len(),
++                    "tag recipe variant count mismatch"
++                );
++                if matches!(recipe.representation, TagRepresentation::U8) {
++                    assert!(
++                        node.size == 1 && node.metadata.align_of() == 1,
++                        "nullary byte tag layout mismatch"
++                    );
++                }
++            }
++            hash.update((node.edge_count as u64).to_le_bytes());
++            for edge in &self.edges[node.first_edge..node.first_edge + node.edge_count] {
++                hash.update([edge.role]);
++                hash.update((edge.variant as u64).to_le_bytes());
++                hash.update((edge.offset as u64).to_le_bytes());
++                hash.update((edge.target as u64).to_le_bytes());
++                hash.update((edge.name.len() as u64).to_le_bytes());
++                hash.update(edge.name.as_bytes());
++            }
++        }
++        hash.finalize().into()
++    }
++    pub fn node_count(&self) -> usize {
++        self.nodes.len()
++    }
++    /// Diagnostic visitor; no type names contribute identity or the digest.
++    pub fn visit(&self, mut f: impl FnMut(&str, usize, usize)) {
++        for node in self.nodes {
++            let pointer =
++                core::ptr::from_raw_parts::<dyn Meta>(core::ptr::null::<()>(), node.metadata);
++            // The raw receiver is never dereferenced by our sole Meta impl.
++            f(pointer.name(), node.size, node.metadata.align_of());
++        }
++    }
++}
++
++const fn same(a: TypeId, b: TypeId) -> bool {
++    core::intrinsics::reflection::type_id_eq(a, b)
++}
++const fn text_eq(a: &str, b: &str) -> bool {
++    let a = a.as_bytes();
++    let b = b.as_bytes();
++    if a.len() != b.len() {
++        return false;
++    }
++    let mut i = 0;
++    while i < a.len() {
++        if a[i] != b[i] {
++            return false;
++        }
++        i += 1;
++    }
++    true
++}
++#[rustc_comptime]
++fn unrestricted_zst(id: TypeId, depth: usize) -> bool {
++    assert!(depth < MAX_DEPTH, "ABI ZST recursion limit");
++    if !matches!(id.size(), Some(0)) {
++        return false;
++    }
++    if id.trait_info_of::<dyn Phantom>().is_some() {
++        return true;
++    }
++    if !matches!(type_kind(id), TypeKind::Struct | TypeKind::Tuple) {
++        return false;
++    }
++    let mut field = 0;
++    while field < id.fields(0) {
++        if !unrestricted_zst(id.field(0, field).type_id(), depth + 1) {
++            return false;
++        }
++        field += 1;
++    }
++    true
++}
++
++#[rustc_comptime]
++fn has_null_niche(id: TypeId, depth: usize) -> bool {
++    assert!(depth < MAX_DEPTH, "ABI niche recursion limit");
++    if id.trait_info_of::<dyn NullNiche>().is_some() {
++        // Wide pointers have metadata and are outside the initial contract.
++        return matches!(id.size(), Some(size) if size == core::mem::size_of::<NonNull<()>>());
++    }
++    if !matches!(type_kind(id), TypeKind::Struct | TypeKind::Tuple) {
++        return false;
++    }
++    let Some(size) = id.size() else {
++        return false;
++    };
++    let mut occupied = 0;
++    let mut niches = 0;
++    let mut field = 0;
++    while field < id.fields(0) {
++        let child = id.field(0, field).type_id();
++        let Some(child_size) = child.size() else {
++            return false;
++        };
++        occupied += child_size;
++        if child_size != 0 {
++            if has_null_niche(child, depth + 1) {
++                niches += 1;
++            } else if !matches!(type_kind(child), TypeKind::Int | TypeKind::Float) {
++                return false;
++            }
++        } else if !unrestricted_zst(child, depth + 1) {
++            return false;
++        }
++        field += 1;
++    }
++    // Rust structs have disjoint nonzero fields. Equal occupied size proves
++    // there is no padding available for an additional discriminator.
++    occupied == size && niches == 1
++}
++#[rustc_comptime]
++fn null_option(id: TypeId) -> bool {
++    if id.variants() != 2 || id.fields(0) != 0 || id.fields(1) != 1 {
++        return false;
++    }
++    if !text_eq(id.variant(0).name(), "None") || !text_eq(id.variant(1).name(), "Some") {
++        return false;
++    }
++    let value = id.field(1, 0);
++    value.offset() == 0 && size_equal(id, value.type_id()) && has_null_niche(value.type_id(), 0)
++}
++#[rustc_comptime]
++fn size_equal(a: TypeId, b: TypeId) -> bool {
++    match (a.size(), b.size()) {
++        (Some(a), Some(b)) => a == b,
++        _ => false,
++    }
++}
++const fn intern(types: &mut [TypeId; MAX_TYPES], count: &mut usize, id: TypeId) -> usize {
++    let mut i = 0;
++    while i < *count {
++        if same(types[i], id) {
++            return i;
++        }
++        i += 1;
++    }
++    assert!(*count < MAX_TYPES, "ABI type graph exceeds capacity");
++    let index = *count;
++    types[index] = id;
++    *count += 1;
++    index
++}
++const fn edge(
++    graph: &mut Builder,
++    types: &mut [TypeId; MAX_TYPES],
++    count: &mut usize,
++    id: TypeId,
++    name: &'static str,
++    role: u8,
++    variant: usize,
++    offset: usize,
++) {
++    assert!(
++        graph.edge_count < MAX_EDGES,
++        "ABI field graph exceeds capacity"
++    );
++    let target = intern(types, count, id);
++    graph.edges[graph.edge_count] = Edge {
++        name,
++        role,
++        variant,
++        offset,
++        target,
++    };
++    graph.edge_count += 1;
++}
++
++/// Compile the complete field/pointee/generic-element graph of a concrete root.
++///
++/// Use `const ABI: Physical = physical::<ConcreteRoot>();`. The initial recipe
++/// supports sized data, Vec/Rc/BTreeMap internals and their sole-null Option
++/// layouts, plus explicit enums carrying the `Tagged` derive. Other enums,
++/// references, code, trait objects and unsized allocations fail const evaluation.
++///
++/// ```compile_fail
++/// const BAD: srrt_abi::Physical = srrt_abi::physical::<Option<u64>>();
++/// ```
++/// ```compile_fail
++/// const BAD: srrt_abi::Physical = srrt_abi::physical::<&'static str>();
++/// ```
++/// ```compile_fail
++/// #[repr(C,u8)] enum Uncertified { No=0, Yes(u64)=1 }
++/// const BAD: srrt_abi::Physical = srrt_abi::physical::<Uncertified>();
++/// ```
++#[rustc_comptime]
++pub fn physical<T: 'static>() -> Physical {
++    physical_type(TypeId::of::<T>())
++}
++
++/// Reflect an explicitly supplied private layout root, such as allocator
++/// PageHeader metadata reached by arithmetic rather than by a saved pointer.
++#[rustc_comptime]
++pub fn physical_type(root: TypeId) -> Physical {
++    let mut types = [TypeId::of::<()>(); MAX_TYPES];
++    let mut count = 1;
++    types[0] = root;
++    let mut result = Builder {
++        nodes: [EMPTY_NODE; MAX_TYPES],
++        edges: [EMPTY_EDGE; MAX_EDGES],
++        edge_count: 0,
++    };
++    let mut index = 0;
++    while index < count {
++        let id = types[index];
++        assert!(
++            id.trait_info_of::<dyn Reference>().is_none(),
++            "borrowed/static references are not native data"
++        );
++        let Some(size) = id.size() else {
++            panic!("unsized native ABI is not admitted");
++        };
++        let Some(meta) = id.trait_info_of::<dyn Meta>() else {
++            panic!("native ABI alignment is unavailable");
++        };
++        let nonnull = id.trait_info_of::<dyn NullNiche>().is_some();
++        let tagged = if let Some(recipe) = id.trait_info_of::<dyn Tagged>() {
++            assert!(
++                matches!(type_kind(id), TypeKind::Enum),
++                "Tagged recipe requires an enum"
++            );
++            Some(recipe.get_vtable())
++        } else {
++            None
++        };
++        let capacity = same(id, TypeId::of::<core::num::niche_types::UsizeNoHighBit>());
++        let kind = if nonnull {
++            12
++        } else if capacity {
++            11
++        } else {
++            match type_kind(id) {
++                TypeKind::Tuple => 1,
++                TypeKind::Array => 2,
++                TypeKind::Struct => 3,
++                TypeKind::Enum => {
++                    if tagged.is_some() {
++                        13
++                    } else {
++                        assert!(
++                            null_option(id),
++                            "native enum requires an explicit tagged representation"
++                        );
++                        4
++                    }
++                }
++                TypeKind::Union => {
++                    assert!(
++                        id.trait_info_of::<dyn Uninit>().is_some(),
++                        "native unions are not admitted"
++                    );
++                    5
++                }
++                TypeKind::Bool => 6,
++                TypeKind::Char => 7,
++                TypeKind::Int => 8,
++                TypeKind::Float => 9,
++                TypeKind::Pointer => 10,
++                _ => panic!("references, code and unsupported native types are not admitted"),
++            }
++        };
++        let first = result.edge_count;
++        let phantom = id.trait_info_of::<dyn Phantom>().is_some();
++        let mut array_len = 0;
++        let mut array = None;
++        if nonnull {
++            assert!(
++                size == core::mem::size_of::<NonNull<()>>(),
++                "wide NonNull is not admitted"
++            );
++            assert!(
++                id.fields(0) == 1 && id.field(0, 0).offset() == 0,
++                "NonNull recipe mismatch"
++            );
++            assert!(
++                size_equal(id, id.field(0, 0).type_id()),
++                "NonNull field width mismatch"
++            );
++            let arguments = id.generics();
++            assert!(arguments.len() == 1, "NonNull generic recipe mismatch");
++            let Generic::Type(t) = &arguments[0] else {
++                panic!("NonNull pointee type missing");
++            };
++            edge(
++                &mut result,
++                &mut types,
++                &mut count,
++                t.ty,
++                "pointee",
++                3,
++                0,
++                0,
++            );
++        } else if capacity {
++            assert!(
++                size == core::mem::size_of::<usize>(),
++                "RawVec capacity width mismatch"
++            );
++            assert!(
++                id.fields(0) == 1 && id.field(0, 0).offset() == 0,
++                "RawVec capacity recipe mismatch"
++            );
++            assert!(
++                size_equal(id, id.field(0, 0).type_id()),
++                "RawVec capacity field width mismatch"
++            );
++            // Source-qualified validity range: 0..=isize::MAX. The private
++            // pattern type is not yet exposed by the reflection MVP.
++            array_len = isize::MAX as usize;
++        } else if !phantom {
++            match type_kind(id) {
++                TypeKind::Tuple | TypeKind::Struct | TypeKind::Enum | TypeKind::Union => {
++                    let mut variant = 0;
++                    while variant < id.variants() {
++                        if tagged.is_some() {
++                            edge(
++                                &mut result,
++                                &mut types,
++                                &mut count,
++                                id,
++                                id.variant(variant).name(),
++                                4,
++                                variant,
++                                0,
++                            );
++                        }
++                        let mut field = 0;
++                        while field < id.fields(variant) {
++                            let f = id.field(variant, field);
++                            edge(
++                                &mut result,
++                                &mut types,
++                                &mut count,
++                                f.type_id(),
++                                f.name(),
++                                0,
++                                variant,
++                                f.offset(),
++                            );
++                            field += 1;
++                        }
++                        variant += 1;
++                    }
++                    // Vec's backing pointer is erased to u8; generic arguments
++                    // are required to include its actual allocation element ABI.
++                    if id.trait_info_of::<dyn ErasedElements>().is_some() {
++                        let arguments = id.generics();
++                        let mut argument = 0;
++                        while argument < arguments.len() {
++                            if let Generic::Type(t) = &arguments[argument] {
++                                edge(
++                                    &mut result,
++                                    &mut types,
++                                    &mut count,
++                                    t.ty,
++                                    "generic",
++                                    1,
++                                    argument,
++                                    0,
++                                );
++                            }
++                            argument += 1;
++                        }
++                    }
++                }
++                TypeKind::Array => {
++                    let element = id.element_ty().unwrap();
++                    // The reflection MVP's array_len intrinsic ICEs on private
++                    // std array lengths expressed by an associated constant.
++                    // A sealed generic impl materializes the exact N instead;
++                    // the raw-pointer receiver forms no value or reference.
++                    let Some(facts) = id.trait_info_of::<dyn ArrayFacts>() else {
++                        panic!("array length unavailable");
++                    };
++                    array = Some(facts.get_vtable());
++                    edge(
++                        &mut result,
++                        &mut types,
++                        &mut count,
++                        element,
++                        "element",
++                        2,
++                        0,
++                        0,
++                    );
++                }
++                TypeKind::Pointer => {
++                    assert!(
++                        size == core::mem::size_of::<usize>(),
++                        "wide native pointers are not admitted"
++                    );
++                    edge(
++                        &mut result,
++                        &mut types,
++                        &mut count,
++                        id.points_to().unwrap(),
++                        "pointee",
++                        3,
++                        0,
++                        0,
++                    );
++                }
++                _ => {}
++            }
++        }
++        result.nodes[index] = Node {
++            metadata: meta.get_vtable(),
++            kind,
++            size,
++            array_len,
++            array,
++            tagged,
++            first_edge: first,
++            edge_count: result.edge_count - first,
++        };
++        index += 1;
++    }
++    Physical {
++        nodes: freeze(&result.nodes, count),
++        edges: freeze(&result.edges, result.edge_count),
++    }
++}
++
++#[rustc_comptime]
++fn freeze<T: Copy>(values: &[T], used: usize) -> &'static [T] {
++    assert!(used <= values.len(), "ABI emitted record count");
++    if used == 0 {
++        return &[];
++    }
++    let bytes = core::mem::size_of::<T>() * used;
++    assert!(bytes != 0, "ABI emitted records must have nonzero size");
++    // SAFETY: this allocation exists only in const evaluation. Copy each live
++    // initialized record once, then permanently freeze the allocation. There is
++    // no mutable alias after const_make_global; nested references point only to
++    // immutable compiler statics/vtables. No runtime allocator is invoked.
++    unsafe {
++        let pointer =
++            core::intrinsics::const_allocate(bytes, core::mem::align_of::<T>()).cast::<T>();
++        let mut i = 0;
++        while i < used {
++            pointer.add(i).write(values[i]);
++            i += 1;
++        }
++        let frozen = core::intrinsics::const_make_global(pointer.cast::<u8>()).cast::<T>();
++        core::slice::from_raw_parts(frozen, used)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use std::{
++        collections::{BTreeMap, BTreeSet},
++        rc::Rc,
++    };
++    #[allow(dead_code)]
++    struct Root {
++        vector: Vec<u64>,
++        map: BTreeMap<u64, u64>,
++        shared: Rc<u64>,
++    }
++    const ROOT: Physical = physical::<Root>();
++    #[test]
++    fn reaches_private_allocation_layouts_and_alignments() {
++        let mut saw = [false; 4];
++        ROOT.visit(|name, size, align| {
++            assert!(align.is_power_of_two());
++            assert!(size.is_multiple_of(align));
++            saw[0] |= name.contains("RawVecInner");
++            saw[1] |= name.contains("RcInner<u64>");
++            saw[2] |= name.contains("LeafNode<u64, u64>");
++            saw[3] |= name.contains("InternalNode<u64, u64>");
++        });
++        assert_eq!(saw, [true; 4]);
++        assert_eq!(ROOT.digest(), ROOT.digest());
++    }
++    #[test]
++    fn field_order_and_element_shape_change_digest() {
++        #[allow(dead_code)]
++        #[repr(C)]
++        struct A {
++            first: u64,
++            second: u32,
++        }
++        #[allow(dead_code)]
++        #[repr(C)]
++        struct B {
++            second: u32,
++            first: u64,
++        }
++        const A: Physical = physical::<A>();
++        const B: Physical = physical::<B>();
++        const X: Physical = physical::<Vec<u64>>();
++        const Y: Physical = physical::<Vec<u32>>();
++        assert_ne!(A.digest(), B.digest());
++        assert_ne!(X.digest(), Y.digest());
++    }
++    #[test]
++    fn actual_private_alignment_is_included() {
++        #[allow(dead_code)]
++        #[repr(align(32))]
++        struct Aligned(u64);
++        const A: Physical = physical::<Vec<Aligned>>();
++        let mut saw = false;
++        A.visit(|name, _, align| {
++            if name.ends_with("::Aligned") {
++                assert_eq!(align, 32);
++                saw = true;
++            }
++        });
++        assert!(saw);
++    }
++    #[test]
++    fn zero_sized_set_values_and_array_lengths_are_certified() {
++        const SET: Physical = physical::<BTreeSet<u64>>();
++        const A: Physical = physical::<[(); 11]>();
++        const B: Physical = physical::<[(); 12]>();
++        assert_ne!(A.digest(), B.digest());
++        assert!(SET.nodes.iter().any(|node| {
++            node.size == 0
++                && node.array.is_some_and(|metadata| {
++                    core::ptr::from_raw_parts::<dyn ArrayFacts>(core::ptr::null::<()>(), metadata)
++                        .len()
++                        == 11
++                })
++        }));
++    }
++    #[test]
++    fn refcell_infrastructure_is_part_of_the_measured_graph() {
++        const CELL: Physical = physical::<core::cell::RefCell<(u64, Vec<u64>)>>();
++        let mut cell = false;
++        let mut inner = false;
++        CELL.visit(|name, _, _| {
++            cell |= name.starts_with("core::cell::RefCell<");
++            inner |= name.starts_with("core::cell::UnsafeCell<");
++        });
++        assert!(cell && inner);
++    }
++    #[test]
++    fn semantic_dependencies_change_independently_of_layout() {
++        const FIRST: [u8; 32] = semantic_source(
++            "owner::memory::v1",
++            &["struct Key(u64);", "self.0.cmp(&other.0)"],
++        );
++        const REVERSED: [u8; 32] = semantic_source(
++            "owner::memory::v1",
++            &["struct Key(u64);", "other.0.cmp(&self.0)"],
++        );
++        assert_ne!(FIRST, REVERSED);
++        const PARENT: [u8; 32] = semantic_contract("tree::v1", &["tree"], &[FIRST]);
++        const CHANGED: [u8; 32] = semantic_contract("tree::v1", &["tree"], &[REVERSED]);
++        const DOUBLED: [u8; 32] = semantic_contract("tree::v1", &["tree"], &[FIRST, FIRST]);
++        assert_ne!(PARENT, CHANGED);
++        assert_ne!(PARENT, DOUBLED);
++    }
++    #[test]
++    fn uninhabited_zst_wrappers_do_not_prove_a_sole_null_niche() {
++        #[allow(dead_code)]
++        enum Never {}
++        #[allow(dead_code)]
++        struct Wrapped(Never);
++        const SAFE: bool = unrestricted_zst(TypeId::of::<core::marker::PhantomData<Never>>(), 0);
++        const BAD: bool = unrestricted_zst(TypeId::of::<Wrapped>(), 0);
++        assert!(SAFE);
++        assert!(!BAD);
++    }
++    #[test]
++    fn explicit_tags_and_generic_payload_layouts_are_checked() {
++        #[allow(dead_code)]
++        #[repr(C, u8)]
++        #[derive(Tagged)]
++        enum Packet<T> {
++            None = 0,
++            Some(T) = 1,
++        }
++        #[allow(dead_code)]
++        #[repr(C, u8)]
++        #[derive(Tagged)]
++        enum Changed<T> {
++            None = 0,
++            Some(T) = 7,
++        }
++        const WIDE: Physical = physical::<Packet<u64>>();
++        const NARROW: Physical = physical::<Packet<u32>>();
++        const CHANGED: Physical = physical::<Changed<u64>>();
++        assert_ne!(WIDE.digest(), NARROW.digest());
++        assert_ne!(WIDE.digest(), CHANGED.digest());
++        let payload = Packet::Some(91u64);
++        // Only the initialized source-controlled tag byte is read, no padding.
++        assert_eq!(unsafe { (&raw const payload).cast::<u8>().read() }, 1);
++        assert!(
++            WIDE.edges
++                .iter()
++                .any(|e| e.role == 0 && e.variant == 1 && e.offset >= 1)
++        );
++    }
++    #[test]
++    fn nullary_byte_tags_have_no_unmeasured_discriminator() {
++        #[allow(dead_code)]
++        #[repr(u8)]
++        #[derive(Tagged)]
++        enum First {
++            Running = 3,
++            Done = 19,
++        }
++        #[allow(dead_code)]
++        #[repr(u8)]
++        #[derive(Tagged)]
++        enum Second {
++            Running = 3,
++            Done = 20,
++        }
++        const FIRST: Physical = physical::<First>();
++        const SECOND: Physical = physical::<Second>();
++        assert_eq!(core::mem::size_of::<First>(), 1);
++        assert_eq!(First::Done as u8, 19);
++        assert_ne!(FIRST.digest(), SECOND.digest());
++    }
++}
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/src/tagged.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/src/tagged.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..50f81df2c2648a00700ddb959096fcba1e404b70
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-abi/src/tagged.rs
+@@ -0,0 +1,31 @@
++//! Fresh metadata for explicitly represented application enums.
++pub use srrt_abi_derive::Tagged;
++
++#[derive(Clone, Copy)]
++pub enum TagRepresentation {
++    /// C union-of-variant-structs, with an unsigned byte tag at offset zero.
++    CWithU8 = 1,
++    /// A nullary enum represented by one unsigned byte.
++    U8 = 2,
++}
++pub struct TagVariant {
++    pub name: &'static str,
++    pub value: u8,
++}
++pub struct TagRecipe {
++    pub representation: TagRepresentation,
++    pub variants: &'static [TagVariant],
++}
++
++/// Metadata-only recipe, normally generated by `#[derive(srrt_abi::Tagged)]`.
++/// The impl needs `#![feature(arbitrary_self_types_pointers)]` under this pin.
++///
++/// # Safety
++/// The type is exactly a `repr(C,u8)` enum, or a nullary `repr(u8)` enum. Every
++/// case has the stated literal discriminant and source name, in source order.
++/// The method must accept a null raw receiver without reading or referencing it,
++/// allocate nothing, and return only fresh immutable compiled metadata.
++/// No instance, vtable, callback or code pointer is persisted by this recipe.
++pub unsafe trait Tagged {
++    fn __srrt_tag_recipe(self: *const Self) -> TagRecipe;
++}
+diff --git a/ver1/crates/cdk-rsx-wasm/src/lib.rs b/ver1/crates/cdk-rsx-wasm/src/lib.rs
+index d48ba4fb00f2c34731b40d4c2fce56def7762328..38a7d10c2d83e9123cb000ad3b3fa1ea602cac10 100644
+--- a/ver1/crates/cdk-rsx-wasm/src/lib.rs
++++ b/ver1/crates/cdk-rsx-wasm/src/lib.rs
+@@ -15,6 +15,17 @@ pub const PROFILE_NAME: &str = "icp:public icrustmem-memory-profile";
+ pub const WIRE_NAME: &str = "icp:public cdk-rsx:wire";
+ /// Compiler-emitted controlled-protocol method names, excluded from public Wire interface.
+ pub const RAW_METHODS_NAME: &str = "cdk-rsx:raw-methods";
++/// Closed typed-root lifecycle hook, consumed by the startup transformer.
++pub const ABI_ADMIT_EXPORT: &str = "__srrt_abi_admit";
++pub const TYPED_ROOT_CLEAN_OFFSET: usize = 80;
++pub const TYPED_ROOT_CLEAN_MAGIC: u64 = 0x324e_4145_4c43_5453;
++
++#[derive(Clone, Copy)]
++enum RootGuard {
++    Ordinary,
++    Exact([u8; 32]),
++    Typed,
++}
+ 
+ /// Deliberate IC feature allowlist; new wasmparser defaults cannot broaden it.
+ pub fn features() -> WasmFeatures {
+@@ -121,7 +132,7 @@ pub mod page_profile;
+ /// the explicit diagnostic preparation path; markers alone do not count pages.
+ pub fn transform(raw: &[u8], wire: Option<&str>) -> Result<(Vec<u8>, Value)> {
+     page_profile::check_final(raw)?;
+-    transform_inner(raw, wire, false, None)
++    transform_inner(raw, wire, false, RootGuard::Ordinary)
+ }
+ 
+ /// Research static-root backend: native Rust allocation layouts are accepted
+@@ -131,13 +142,21 @@ pub fn transform_static_root(raw: &[u8], wire: Option<&str>) -> Result<(Vec<u8>,
+     use sha2::Digest;
+     page_profile::check_final(raw)?;
+     let digest: [u8; 32] = sha2::Sha256::digest(raw).into();
+-    transform_inner(raw, wire, false, Some(digest))
++    transform_inner(raw, wire, false, RootGuard::Exact(digest))
++}
++
++/// Closed typed-root backend. Require old-code teardown before static replay,
++/// then admit the compiled source/target catalog using fresh metadata before
++/// the original lifecycle may open the retained allocator or native pointers.
++pub fn transform_typed_root(raw: &[u8], wire: Option<&str>) -> Result<(Vec<u8>, Value)> {
++    page_profile::check_final(raw)?;
++    transform_inner(raw, wire, false, RootGuard::Typed)
+ }
+ 
+ /// Prepare and instrument entirely in memory, so the output cannot accidentally
+ /// contain untransformed profiling markers. The diagnostic requires a fresh install.
+ pub fn transform_profiled(raw: &[u8], wire: Option<&str>) -> Result<(Vec<u8>, Value, Value)> {
+-    let (prepared, mut manifest) = transform_inner(raw, wire, true, None)?;
++    let (prepared, mut manifest) = transform_inner(raw, wire, true, RootGuard::Ordinary)?;
+     let (out, receipt) = page_profile::instrument(&prepared)?;
+     page_profile::check_final(&out)?;
+     if let Some(did) = wire {
+@@ -154,7 +173,7 @@ fn transform_inner(
+     raw: &[u8],
+     wire: Option<&str>,
+     allow_pending_profile: bool,
+-    static_root_digest: Option<[u8; 32]>,
++    root_guard: RootGuard,
+ ) -> Result<(Vec<u8>, Value)> {
+     Validator::new_with_features(features())
+         .validate_all(raw)
+@@ -395,6 +414,29 @@ fn transform_inner(
+     };
+     let original_init = startup("canister_init")?;
+     let original_upgrade = startup("canister_post_upgrade")?;
++    ensure!(
++        matches!(root_guard, RootGuard::Typed)
++            || !exports.iter().any(|e| e.name == ABI_ADMIT_EXPORT),
++        "typed-root hook requires explicit --typed-root preparation"
++    );
++    let abi_admit = if matches!(root_guard, RootGuard::Typed) {
++        // KEEP with skip_pre_upgrade must fail the raw clean-marker check;
++        // ordinary upgrades also require an explicit old-code shutdown hook.
++        startup("canister_pre_upgrade")?;
++        let e = export(ABI_ADMIT_EXPORT)?;
++        ensure!(
++            e.kind == ExternalKind::Func && e.index as usize >= imported.len(),
++            "{ABI_ADMIT_EXPORT} must be a defined function"
++        );
++        let ty = &types[functions[e.index as usize - imported.len()] as usize];
++        ensure!(
++            ty.params() == [ValType::I32] && ty.results() == [ValType::I32],
++            "{ABI_ADMIT_EXPORT} must have signature (i32) -> i32"
++        );
++        Some(e.index)
++    } else {
++        None
++    };
+     let void_type = u32::try_from(types.len())?;
+     let initializer = u32::try_from(imported.len() + functions.len())?;
+     let mut new_types = enc::TypeSection::new();
+@@ -423,6 +465,9 @@ fn transform_inner(
+     }
+     let mut new_exports = enc::ExportSection::new();
+     for e in &exports {
++        if e.name == ABI_ADMIT_EXPORT {
++            continue;
++        }
+         let index = match e.name {
+             "canister_init" => initializer + 1,
+             "canister_post_upgrade" => initializer + 2,
+@@ -471,8 +516,11 @@ fn transform_inner(
+         let mut wrapper = enc::Function::new([]);
+         if is_upgrade {
+             guard_bootstrap(&mut wrapper, allow_pending_profile);
++            if abi_admit.is_some() {
++                guard_clean_shutdown(&mut wrapper);
++            }
+         }
+-        if let Some(digest) = static_root_digest {
++        if let RootGuard::Exact(digest) = root_guard {
+             for (index, chunk) in digest.chunks_exact(8).enumerate() {
+                 let word = u64::from_le_bytes(chunk.try_into().unwrap());
+                 wrapper.instruction(&enc::Instruction::I64Const(
+@@ -501,8 +549,18 @@ fn transform_inner(
+                 }
+             }
+         }
++        wrapper.instruction(&enc::Instruction::Call(initializer));
++        if let Some(admit) = abi_admit {
++            wrapper
++                .instruction(&enc::Instruction::I32Const(i32::from(is_upgrade)))
++                .instruction(&enc::Instruction::Call(admit))
++                .instruction(&enc::Instruction::I32Const(1))
++                .instruction(&enc::Instruction::I32Ne)
++                .instruction(&enc::Instruction::If(enc::BlockType::Empty))
++                .instruction(&enc::Instruction::Unreachable)
++                .instruction(&enc::Instruction::End);
++        }
+         wrapper
+-            .instruction(&enc::Instruction::Call(initializer))
+             .instruction(&enc::Instruction::Call(original))
+             .instruction(&enc::Instruction::End);
+         new_code.function(&wrapper);
+@@ -517,9 +575,22 @@ fn transform_inner(
+         "upgrade_option":"wasm_memory_persistence=keep", "validator":"cdk-rsx-wasm/0.1.0 wasmparser/0.262.0",
+         "raw_methods":raw_methods(raw)?});
+     let mut manifest = manifest;
+-    if let Some(digest) = static_root_digest {
++    if let RootGuard::Exact(digest) = root_guard {
+         manifest["static_root"] = json!({"same_raw_artifact_only": true, "raw_sha256": digest.iter().map(|byte| format!("{byte:02x}")).collect::<String>(), "saved_digest_address": profile::BOOTSTRAP_BASE + 128, "digest": digest});
+     }
++    if abi_admit.is_some() {
++        manifest["startup"] =
++            json!("guard-bootstrap-and-clean-then-static-replay-then-catalog-admission");
++        manifest["typed_root"] = json!({
++            "contract": "srrt-closed-catalog-v1",
++            "clean_marker_address": profile::BOOTSTRAP_BASE + TYPED_ROOT_CLEAN_OFFSET,
++            "clean_marker_magic": TYPED_ROOT_CLEAN_MAGIC,
++            "saved_catalog_address": profile::BOOTSTRAP_BASE + 128,
++            "admission_hook": ABI_ADMIT_EXPORT,
++            "digest_check": "after-new-static-replay-before-retained-pointers",
++            "target_publication": "root-lifecycle-after-successful-conversion"
++        });
++    }
+     let mut out = enc::Module::new();
+     let mut emitted_data = false;
+     for (id, range) in sections {
+@@ -582,7 +653,9 @@ fn transform_inner(
+ 
+ /// Runs without Rust statics, allocator, data segments, or runtime services.
+ /// The IC rolls back a rejected upgrade; this establishes the physical contract
+-/// before startup is allowed to write or interpret the retained image.
++/// before startup is allowed to interpret the retained image. Typed roots perform
++/// their additional compiled catalog check after new static replay, before any
++/// retained allocator/module pointer is opened.
+ fn guard_bootstrap(body: &mut enc::Function, profiled: bool) {
+     fn reject_if(body: &mut enc::Function) {
+         body.instruction(&enc::Instruction::If(enc::BlockType::Empty))
+@@ -664,6 +737,34 @@ fn guard_bootstrap(body: &mut enc::Function, profiled: bool) {
+     reject_if(body);
+ }
+ 
++/// Fixed-format check only: no Rust/global/static/allocator access before replay.
++fn guard_clean_shutdown(body: &mut enc::Function) {
++    body.instruction(&enc::Instruction::I64Const(
++        (profile::BOOTSTRAP_BASE + TYPED_ROOT_CLEAN_OFFSET) as i64,
++    ))
++    .instruction(&enc::Instruction::I64Load(enc::MemArg {
++        offset: 0,
++        align: 3,
++        memory_index: 0,
++    }))
++    .instruction(&enc::Instruction::I64Const(TYPED_ROOT_CLEAN_MAGIC as i64))
++    .instruction(&enc::Instruction::I64Ne)
++    .instruction(&enc::Instruction::If(enc::BlockType::Empty))
++    .instruction(&enc::Instruction::Unreachable)
++    .instruction(&enc::Instruction::End)
++    // A successful KEEP consumes the preparation independently of the original
++    // lifecycle's SDK macros. A rejected install restores it with IC rollback.
++    .instruction(&enc::Instruction::I64Const(
++        (profile::BOOTSTRAP_BASE + TYPED_ROOT_CLEAN_OFFSET) as i64,
++    ))
++    .instruction(&enc::Instruction::I64Const(0))
++    .instruction(&enc::Instruction::I64Store(enc::MemArg {
++        offset: 0,
++        align: 3,
++        memory_index: 0,
++    }));
++}
++
+ /// Read compiler-emitted raw endpoint metadata. Each declaration must still
+ /// match an actual callable export and must never also appear in public Wire interface.
+ pub fn raw_methods(raw: &[u8]) -> Result<std::collections::BTreeMap<String, String>> {
+diff --git a/ver1/crates/cdk-rsx-wasm/src/main.rs b/ver1/crates/cdk-rsx-wasm/src/main.rs
+index f2431c9d139e578ab58c8b2dca537cbd250d4374..995cd6ac5cfd3744a167df32b611adec7deeecc3 100644
+--- a/ver1/crates/cdk-rsx-wasm/src/main.rs
++++ b/ver1/crates/cdk-rsx-wasm/src/main.rs
+@@ -8,6 +8,7 @@ fn main() -> Result<()> {
+             let mut did = None;
+             let mut page_profile = false;
+             let mut static_root = false;
++            let mut typed_root = false;
+             let mut index = 3;
+             while index < args.len() {
+                 match args[index].as_str() {
+@@ -19,6 +20,10 @@ fn main() -> Result<()> {
+                         static_root = true;
+                         index += 1;
+                     }
++                    "--typed-root" if !typed_root => {
++                        typed_root = true;
++                        index += 1;
++                    }
+                     "--page-profile" if !page_profile => {
+                         page_profile = true;
+                         index += 1;
+@@ -30,10 +35,13 @@ fn main() -> Result<()> {
+                 }
+             }
+             anyhow::ensure!(
+-                !(static_root && page_profile),
+-                "static-root prototype has no page-instrumented KEEP profile"
++                usize::from(static_root) + usize::from(typed_root) + usize::from(page_profile) <= 1,
++                "choose at most one of --static-root, --typed-root or --page-profile"
+             );
+-            let (out, manifest, pages) = if static_root {
++            let (out, manifest, pages) = if typed_root {
++                let (out, manifest) = cdk_rsx_wasm::transform_typed_root(&input, did.as_deref())?;
++                (out, manifest, None)
++            } else if static_root {
+                 let (out, manifest) = cdk_rsx_wasm::transform_static_root(&input, did.as_deref())?;
+                 (out, manifest, None)
+             } else if page_profile {
+@@ -109,7 +117,7 @@ fn main() -> Result<()> {
+             println!("{}", cdk_rsx_wasm::inspect(&fs::read(&args[1])?)?)
+         }
+         _ => bail!(
+-            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] [--page-profile] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | inspect <wasm>"
++            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] [--page-profile | --static-root | --typed-root] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | inspect <wasm>"
+         ),
+     }
+     Ok(())
+diff --git a/ver1/crates/cdk-rsx-wasm/tests/profile.rs b/ver1/crates/cdk-rsx-wasm/tests/profile.rs
+index 9bda811a8fa7d6fee6d74e4a04392d95246cecfd..8c254d840ba05505faf0bb235abdcd27c0636d29 100644
+--- a/ver1/crates/cdk-rsx-wasm/tests/profile.rs
++++ b/ver1/crates/cdk-rsx-wasm/tests/profile.rs
+@@ -99,6 +99,98 @@ fn bodies(raw: &[u8]) -> Vec<Vec<u8>> {
+         .collect()
+ }
+ 
++fn operators(raw: &[u8]) -> Vec<Vec<Operator<'_>>> {
++    Parser::new(0)
++        .parse_all(raw)
++        .filter_map(|payload| match payload.unwrap() {
++            Payload::CodeSectionEntry(body) => Some(
++                body.get_operators_reader()
++                    .unwrap()
++                    .into_iter()
++                    .map(Result::unwrap)
++                    .collect(),
++            ),
++            _ => None,
++        })
++        .collect()
++}
++
++#[test]
++fn typed_root_requires_shutdown_then_fresh_statics_then_catalog_before_startup() {
++    use cdk_rsx_wasm::{TYPED_ROOT_CLEAN_MAGIC, transform_typed_root};
++    let raw = module(
++        r#"(func (export "canister_pre_upgrade"))
++        (func (export "__srrt_abi_admit") (param i32) (result i32) i32.const 1)"#,
++    );
++    let (out, manifest) = transform_typed_root(&raw, None).unwrap();
++    assert_eq!(manifest["typed_root"]["contract"], "srrt-closed-catalog-v1");
++    assert_eq!(manifest["typed_root"]["clean_marker_address"], 16777296);
++    assert!(manifest.get("static_root").is_none());
++    assert_eq!(&bodies(&out)[..4], bodies(&raw));
++    let funcs = operators(&out);
++    for (function, mode, original) in [(5, 0, 0), (6, 1, 1)] {
++        let calls = funcs[function]
++            .iter()
++            .filter_map(|op| match op {
++                Operator::Call { function_index } => Some(*function_index),
++                _ => None,
++            })
++            .collect::<Vec<_>>();
++        assert_eq!(calls, [4, 3, original]);
++        let reset = funcs[function]
++            .iter()
++            .position(|op| matches!(op, Operator::Call { .. }))
++            .unwrap();
++        assert!(matches!(&funcs[function][reset..], [
++            Operator::Call { function_index: 4 },
++            Operator::I32Const { value }, Operator::Call { function_index: 3 },
++            Operator::I32Const { value: 1 }, Operator::I32Ne,
++            Operator::If { .. }, Operator::Unreachable, Operator::End,
++            Operator::Call { function_index }, Operator::End,
++        ] if *value == mode && *function_index == original));
++        if mode == 1 {
++            // This fixed-format read must precede reset and every Rust call.
++            assert!(matches!(&funcs[function][reset - 10..reset], [
++                Operator::I64Const { value: 16777296 }, Operator::I64Load { .. },
++                Operator::I64Const { value }, Operator::I64Ne,
++                Operator::If { .. }, Operator::Unreachable, Operator::End,
++                Operator::I64Const { value: 16777296 }, Operator::I64Const { value: 0 },
++                Operator::I64Store { memarg },
++            ] if *value == TYPED_ROOT_CLEAN_MAGIC as i64 && memarg.memory == 0 && memarg.offset == 0));
++        } else {
++            assert_eq!(reset, 0);
++        }
++    }
++    // The hook is an internal raw compiler boundary, not a final export/API.
++    for payload in Parser::new(0).parse_all(&out) {
++        if let Payload::ExportSection(exports) = payload.unwrap() {
++            assert!(
++                exports
++                    .into_iter()
++                    .all(|e| e.unwrap().name != "__srrt_abi_admit")
++            );
++        }
++    }
++    assert!(transform(&raw, None).is_err());
++    assert!(cdk_rsx_wasm::transform_static_root(&raw, None).is_err());
++}
++
++#[test]
++fn typed_root_rejects_missing_or_mistyped_admission_and_shutdown() {
++    for extra in [
++        "",
++        r#"(func (export "__srrt_abi_admit") (param i32) (result i32) i32.const 1)"#,
++        r#"(func (export "canister_pre_upgrade"))"#,
++        r#"(func (export "canister_pre_upgrade")) (func (export "__srrt_abi_admit"))"#,
++        r#"(func (export "canister_pre_upgrade")) (func (export "__srrt_abi_admit") (param i64) (result i32) i32.const 1)"#,
++    ] {
++        assert!(
++            cdk_rsx_wasm::transform_typed_root(&module(extra), None).is_err(),
++            "accepted {extra}"
++        );
++    }
++}
++
+ #[test]
+ fn rejects_memory32_canisters() {
+     let source = String::from_utf8(wat_source())

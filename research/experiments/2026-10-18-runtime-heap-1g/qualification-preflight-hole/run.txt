@@ -1,0 +1,7 @@
+2026-10-18T17:19:38.657914Z  INFO pocket_ic_server: The PocketIC server is listening on port 36341
+
+thread 'main' (282002) panicked at src/bin/runtime_heap.rs:250:5:
+assertion `left == right` failed
+  left: CanisterContractViolation
+ right: CanisterTrapped
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

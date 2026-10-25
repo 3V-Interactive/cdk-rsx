@@ -1,0 +1,17 @@
+error[E0080]: evaluation panicked: operation and participant safety differ
+ --> tests/ui/../fixtures/contract.rs
+  |
+  | ...Y; assert!(matches!((actual,R::contract.safety),(flow::Safety::ReadOnly,flow::Safety::ReadOnly)|(flow::Safety::Idempotent,flow::Safety::Idempotent)|(flow::Safety::Reconcile,flow::Safety::Reconcile)),"operation and participant safety differ"); }
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `<generated::Workflow<operations::Operations> as cdk_rsx_takt::Definition>::step::{constant#0}` failed here
+
+note: erroneous constant encountered
+ --> tests/ui/../fixtures/contract.rs
+  |
+  | const { let actual=<Ops::OperationSend<'_> as..."operation and participant safety differ"); }
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+note: the above error was encountered while instantiating `fn <generated::Workflow<Operations> as cdk_rsx_takt::Definition>::step`
+  --> tests/ui/participant_safety.rs:99:13
+   |
+99 |     let _ = definition.step(0, &memory::Progress::Request(0), &context);
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -1,0 +1,10 @@
+{
+  "scope": "Canonical all-feature discovery before the reviewed scoped Hash API followup; final qualification reruns current source",
+  "log": "research/artifacts/2026-10-17-new-collections/discovery/native-first.log",
+  "sha256": "4468ca8e6c905ee9b56b5873e57a0daabddae732740c26d4daf5a28cb0a77a31",
+  "passing_executions": 691,
+  "failed": 0,
+  "ignored": 3,
+  "test_summaries": 126,
+  "process_exit_code": 0
+}

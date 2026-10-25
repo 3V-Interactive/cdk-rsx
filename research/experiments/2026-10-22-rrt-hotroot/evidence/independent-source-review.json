@@ -1,0 +1,48 @@
+{
+  "status": "PASS_NO_CONCRETE_SOURCE_BLOCKER_FOUND",
+  "utc": "2026-10-22T20:07:25.940574+00:00",
+  "sourceCommit": "6c6d67cf9d77409b74723d406470863fcadafbd7",
+  "hotRootOnlyCommit": "bff9a6c98b853de2166cff30d08a7fe18a8d38c1",
+  "exactSourceFiles": [
+    {
+      "path": "rrt/bench/fourcans/src/root/mod.rs",
+      "bytes": 13599,
+      "sha256": "1e8810b92d10bad8eac924a8442955d25b91ee7dbf01a3bf64c8617e16e75b67"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/scheduler.rs",
+      "bytes": 33091,
+      "sha256": "e89facaff1398d4266b056cb8f1ffe190633fde6f140cdc2d59fa6cd1d73fc7e"
+    },
+    {
+      "path": "rrt/tools/pending-local-lifecycle.mjs",
+      "bytes": 9365,
+      "sha256": "1df3f55b57560536273f31f22a1ce7eb16a00fe2a05c6b33f0db0b52d08e3fc8"
+    }
+  ],
+  "canonicalSourceRecordsChecked": 12245,
+  "canonicalOutputRecordsChecked": 21,
+  "manifestSHA256": "293d3491540a2a8cd05edf10d0ce521da826ebfc1b371e507f0313b14699ce55",
+  "preparedWasmSHA256": "976803d27a5fbe809e127b3edad5766801aa90567782f905df7c6fc88340aac0",
+  "changesFromBase": [
+    "rrt/bench/fourcans/src/root/mod.rs",
+    "rrt/crates/cdk-rsx-reactor/src/scheduler.rs",
+    "rrt/tools/pending-local-lifecycle.mjs"
+  ],
+  "checks": [
+    "Manual root attribute has no state option, so generated lifecycle emits no second HotRoot. The one manual key fixes Rc<Root>, with unique actor init/admission exports and canonical reset of the disjoint SDK interval.",
+    "Only the transient Rc header moves; Actor ownership, complete persisted schemas, service composition, allocator ownership, domain methods and Wire signatures are unchanged. Root remains attachment construction/startup wiring.",
+    "current() clones inside the RootKey read loan, then releases it. clear_app() obtains one local Rc, clears/drops the slot copy outside its storage RefCell loan, preserves every existing shutdown callback/order and finally drops the local Rc before KEEP.",
+    "Generated native path still uses Reclaimable TLS through the same RootKey operations. The SDK HotRoot inline/fallback implementation and bounds are existing unchanged machinery.",
+    "Full business/transport drain gate, quiescence checks, transient inventory and startup reopen paths are unchanged. Actual combined lifecycle result independently records five successful gates.",
+    "Combined scheduler source exactly equals the previously independently reviewed e89facaf blob; transient serial+slot identities preserve order, stale lease rejection and detached drop behavior.",
+    "Canonical manifest commit, exact two product source hashes, all recorded source/output bytes and public Wire equality verified read-only."
+  ],
+  "limits": [
+    "No build, native test or PocketIC run launched by reviewer; native/lifecycle/Heavy qualification uses recorded author receipts.",
+    "Dense scheduler vectors retain peak-concurrent capacity and DriverId/tickets are wider. Capacity measurements do not prove lower live allocation for all driver patterns.",
+    "This is HotRoot placement plus exact scheduler, with retained Nyxus history. Rejected Minima payload source/storage is absent from these product files.",
+    "Complete Heavy16 audit still pending when this source receipt was written."
+  ],
+  "findings": []
+}

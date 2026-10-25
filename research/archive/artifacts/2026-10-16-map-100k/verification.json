@@ -1,0 +1,9 @@
+{
+  "source_manifests_equal": true,
+  "samples": 552,
+  "case_groups": 184,
+  "fresh_100k_populations": 15,
+  "all_trial_intervals_identical": true,
+  "result_sha256": "bec8dea711d0a4e438bf772c7a65787b2897275f2d8717eb44465267150abcb6",
+  "runner_sha256": "91983cf498fd07fdea41510b2e065c067732883ec9c70cce485a238d66a9603f"
+}

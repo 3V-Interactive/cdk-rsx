@@ -1,0 +1,12 @@
+[workspace]
+[package]
+name = "sessions-pools-baseline-collections"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+map-bench-protocol = { path = "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/baseline/source/bench/protocol" }
+pocket-ic = "=16.0.0"
+candid = "=0.10.38"
+serde = { version = "1", features = ["derive"] }
+serde_json = "=1.0.154"
+sha2 = "=0.10.9"

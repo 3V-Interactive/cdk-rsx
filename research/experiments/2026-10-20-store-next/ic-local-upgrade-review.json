@@ -1,0 +1,102 @@
+{
+  "format": "ic-local-work-upgrade-review-v1",
+  "status": "PASS",
+  "frozen_source": "2a15f7b1f6665fed53f41b12259ca536fbaed7f7",
+  "raw_result": {
+    "path": "rrt/tmp/store-round2/ic/lifecycle-bound-1/result.json",
+    "sha256": "27042c601d4d79e0bb768b5c89c1638bd75498ad9e45d2ea2b8d8c34bc8c1981"
+  },
+  "source_after": {
+    "path": "rrt/tmp/store-round2/ic/source-after.json",
+    "sha256": "5df89d3281d1df1b73a0216e48292a80b84e46a2605d9ef975d68da7bedcefb4"
+  },
+  "native": {
+    "focused_cases": 7,
+    "existing_runtime_tests": 94,
+    "compile_fail_doctests": 2,
+    "log_sha256": "06758b9fb7abf181a6c00744c727244ae1c8581e2e24f7c53c374c4e2bd17f2a"
+  },
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+  },
+  "owned_instance": "/instances/135",
+  "client_version": "0.16.1",
+  "checks": [
+    "pending local wait has exact saved identity and deadline with zero physical work",
+    "late restore trap rolls back old-code teardown, rebound services and retained writes",
+    "exact-artifact KEEP preserves pending local work and rebuilds its controller",
+    "new executable with reordered driver registration restores the same durable workflow identities",
+    "compiled changed-definition catalog rejects before retained root interpretation",
+    "changed namespace rejects at rebind despite identical graph and source contracts",
+    "restored timer fires at or after the original absolute deadline without refreshing or duplicating work",
+    "SDK callback and executor gate still rejects a live physical handler",
+    "uncertain addressed request stays pinned and rejects KEEP after physical counts reach zero",
+    "explicit reconciliation permits KEEP without reissuing the saved remote operation"
+  ],
+  "artifacts": {
+    "v1": {
+      "commit": "2a15f7b1f6665fed53f41b12259ca536fbaed7f7",
+      "wasm_sha256": "b09e7bde5732b25f9e82c2fedca93f0f12f5d81f9052c9b8b943f6195644fe0f",
+      "files_checked": 651,
+      "manifest_sha256": "7d2a3e953ed537daed0495669030c5e1fac51a57be2214a6033dc52e9da4403d",
+      "files_checked_after_run": 651,
+      "source_unchanged_during_build": true
+    },
+    "v2": {
+      "commit": "2a15f7b1f6665fed53f41b12259ca536fbaed7f7",
+      "wasm_sha256": "06e5c42bc330b2bda7c1cb4082ce8b7cbaa29d2a884de2ad330a49701090d569",
+      "files_checked": 651,
+      "manifest_sha256": "208f9360f944551838951a1d0001dbec78c8401448198654accdbeaa5f51a073",
+      "files_checked_after_run": 651,
+      "source_unchanged_during_build": true
+    },
+    "bad-definition": {
+      "commit": "2a15f7b1f6665fed53f41b12259ca536fbaed7f7",
+      "wasm_sha256": "3c052400f5efdd58f15f227ecab49b11752c111ec43263b4e334eaf766bcb710",
+      "files_checked": 651,
+      "manifest_sha256": "a7210d2832c591c8a3b2523d2a6dea90feb3820504007ade7a8dcbaa1db33d63",
+      "files_checked_after_run": 651,
+      "source_unchanged_during_build": true
+    },
+    "bad-namespace": {
+      "commit": "2a15f7b1f6665fed53f41b12259ca536fbaed7f7",
+      "wasm_sha256": "41f38113cd1bc3001f5415505031f9d7b9120533a14dd347b20c0f47d4e63f17",
+      "files_checked": 651,
+      "manifest_sha256": "bd109ce6c2a20b6848ba5fcd30ef086fb8d6e09fe6c1c7e358a090dfc71b2685",
+      "files_checked_after_run": 651,
+      "source_unchanged_during_build": true
+    }
+  },
+  "runner_sha256": "87f87f8bb136fbe070d22b299ca54a1d401a8c5b8b533cd925ba3daa2edbbc7e",
+  "runtime_helpers": [
+    {
+      "path": "rrt/bench/chat-rsx/scripts/verify-build.mjs",
+      "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f",
+      "worktree_equals_runtime_root": true
+    },
+    {
+      "path": "rrt/bench/chat-rsx/bench/session.mjs",
+      "sha256": "b3dc4946fc216808f3af66943b943cd43998d0e37a89b74767bfa94c32ba4829",
+      "worktree_equals_runtime_root": true
+    },
+    {
+      "path": "rrt/bench/chat-rsx/bench/strict-tick.mjs",
+      "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955",
+      "worktree_equals_runtime_root": true
+    },
+    {
+      "path": "ver1/tools/wire-client.mjs",
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979",
+      "worktree_equals_runtime_root": true
+    }
+  ],
+  "scope": [
+    "native RRT opt-in unchanged local Ready/Waiting/Joining nodes only",
+    "same compiler and admitted retained anchor/schema contracts",
+    "complete source/helper/active configuration dependency declaration is manual",
+    "no unresolved physical handlers, addressed waits or uncertain requests",
+    "registration ordinals reconstructed; namespace bound independently",
+    "existing full-drain entrypoints unchanged; RRts/application policy not opted in"
+  ]
+}

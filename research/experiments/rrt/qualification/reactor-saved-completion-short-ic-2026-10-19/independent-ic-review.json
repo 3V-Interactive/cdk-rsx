@@ -1,0 +1,120 @@
+{
+  "status": "independent read-only audit PASS; short performance mixed",
+  "runtime": "1ee070bfa652af6f5b65fc507c943419a478155a",
+  "frozen_source": "db1fcc9c97a4bab63a1158abb87ee6aa795a05fa",
+  "guarded_source_files_verified": 566,
+  "canonical_marker_files_verified": 6,
+  "canonical_marker_files": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.wasm",
+      "sha256": "ed7dd20df87d406c8463fd4640a67989aadeb841e4908b011ff6f1ff1030f7ec"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.did",
+      "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.memory.json",
+      "sha256": "cb29167d083ac4e19abec31181c6a2a175e9b21ed03d1c6bf7fee642babbec52"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.inspect.json",
+      "sha256": "134a49ded1d769d0d6c7f32ad302c5df10582eafbc561a4e888799aa39c4d2d4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.build.json",
+      "sha256": "297675e558d6c6960bd448d33a34957195f31f595309cf8529e87b47568e14b8"
+    }
+  ],
+  "harness_observer_source_pins_verified": 16,
+  "raw_runs_verified": 4,
+  "exact_work": {
+    "rootWorkflows": 1800,
+    "childWorkflows": 120,
+    "totalWorkflows": 1920,
+    "workflowSteps": 59400,
+    "processedEndpointMessages": "18000",
+    "dispatches": 2760,
+    "wireItems": "36000",
+    "ingressSubmitted": 1800,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "20280",
+    "requestItems": "17880",
+    "resultItems": "17880",
+    "scheduleItems": "120",
+    "eventItems": "120",
+    "wireFramesOffered": "36000",
+    "reofferedFrames": "0",
+    "verifiedCanonicalBlocks": 512
+  },
+  "callback_closure_and_per_canister_sums_pass": true,
+  "instructions": {
+    "control": 100180282363,
+    "candidate": 97966146463,
+    "change_percent": -2.210151386853898
+  },
+  "ordinary_cycles": {
+    "control": 224321603552,
+    "candidate": 219848184546
+  },
+  "rounds": [
+    18,
+    19
+  ],
+  "batches": [
+    503,
+    493
+  ],
+  "latency_all_quantiles_delta_ms": 600,
+  "entry_composition_deltas": [
+    {
+      "label": "canister_update reactor_receive",
+      "count_control": 503,
+      "count_candidate": 493,
+      "instructions_delta": -136111674
+    },
+    {
+      "label": "canister_update reactor_turn",
+      "count_control": 152,
+      "count_candidate": 150,
+      "instructions_delta": -2211398667
+    },
+    {
+      "label": "canister_global_timer",
+      "count_control": 64,
+      "count_candidate": 70,
+      "instructions_delta": 2553454
+    },
+    {
+      "label": "canister_update <cdk-rsx internal> timer_executor",
+      "count_control": 42,
+      "count_candidate": 47,
+      "instructions_delta": 258035486
+    },
+    {
+      "label": "cdk_reply_or_reject",
+      "count_control": 655,
+      "count_candidate": 643,
+      "instructions_delta": -130423428
+    },
+    {
+      "label": "timer_scope_reply_or_reject",
+      "count_control": 42,
+      "count_candidate": 47,
+      "instructions_delta": 3208929
+    }
+  ],
+  "build_wall_seconds": 153.10348394600442,
+  "limits": [
+    "No rerun or build by reviewer.",
+    "Whole-entry saving includes changed entry composition; not isolated FrameRead or allocation attribution.",
+    "Short throughput and latency regress despite fewer metered instructions; full result cannot be projected.",
+    "Native/actual-IC lifecycle and full-throughput qualification are not supplied by this screen.",
+    "Candidate base includes qualified SHA build dependency versus historical87e control; exact source is pinned, no exclusive one-function attribution."
+  ]
+}

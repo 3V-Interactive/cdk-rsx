@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/sequence.rs": "010b3621ab6ac68110c20aea6bdd87fc92c6f5bfc39c1b162939f648197bae78",
+    "ver1/crates/cdk-rsx-collections/tests/sequence_windows.rs": "1ac2d2808a48c039f1045d96baad50dd957aadaac2110ea03205ac7837d0c8ba",
+    "ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs": "9f5472b889efb633c114bea3253deb00e881305644994c297cdfb7ac7a08e361"
+  },
+  "command": [
+    "bash",
+    "-c",
+    "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --test sequence --test sequence_windows --test scoped_sequences --test sequence_index --test sequence_header --test scalar_sequence_publication --test typed_sequence --test sequence_affinity --test log --test log_cursor"
+  ],
+  "cwd": "ver1",
+  "started_unix_ms": 1792235948335,
+  "exit_code": 0,
+  "finished_unix_ms": 1792235976105,
+  "log_sha256": "2c5773c6e05663cb8d7e687d965dd5a7fbab0934f39a9a56aed24f03fba31031",
+  "passing_executions": 57
+}

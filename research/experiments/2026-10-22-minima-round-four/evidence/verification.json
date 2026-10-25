@@ -1,0 +1,10 @@
+{
+  "status": "PASS_STORED_MEMBER_HASHES",
+  "archive": "minima-round4-2026-10-22.tar.xz",
+  "bytes": 9323788,
+  "sha256": "276f50356266c4d43b59bdf12ad638350905ef8c86b5e460ce21f8f97e22df2c",
+  "members": 5077,
+  "derivedTraces": 1164,
+  "executionRecords": 29064,
+  "scope": "New baseline-query/candidate/Main cohorts only. Traces preserve all JSON values except top-level module maps. Full raw/debug/source wrappers and server binaries remain at pinned ignored paths. This does not provide full raw-auditor or offline source reconstruction. Previous qualified17c8 controls remain in the linked round-three packet."
+}

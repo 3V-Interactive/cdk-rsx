@@ -1,0 +1,249 @@
+{
+  "created_utc": "2026-10-19T01:37:39.264929+00:00",
+  "qualification": "Matched synthetic native-head IC mechanism screen only. No Takt/RRT application throughput, complete capacity, rollback, KEEP or upgrade qualification. Candidate remains separate from production.",
+  "source": {
+    "base": "e44b8efd0db109258149be613454cd68f2e127ad",
+    "primitive": "b0cf7ebdc773a54bcd40584cfdf76c446ba0ce28",
+    "adapter": "e757e4888d525c2a10c6cbcee656bab5cf6ca0c4",
+    "composition": "7b825468f31367081266dfc5e9aeb4776e2fc61b",
+    "canonical_fixture": "091ba5f91d7824a5f648ca3a90c566b716c2a291",
+    "harness": "464ecb9fc0374d8ed4decfd23b4ae1a71e3e2f89",
+    "no_rejected_cell_patch": true,
+    "collections_files_byte_match_adapter": 6,
+    "guarded_source_files": 335,
+    "source_unchanged_during_build": true
+  },
+  "matrix": {
+    "rows": 176,
+    "pairs": 88,
+    "widths": [
+      1632,
+      968
+    ],
+    "populations": [
+      1,
+      128
+    ],
+    "body_bytes": [
+      0,
+      304
+    ],
+    "aliases_per_head": 3,
+    "paired_primary": "Complete generated endpoint sequence plus bounded cleanup; run scope/body and cycles separate.",
+    "non_clear_operations_per_sequence": 32,
+    "call_patterns": [
+      1,
+      32
+    ],
+    "operations": [
+      "head-read",
+      "scalar-edit",
+      "head-and-three-body-lifts",
+      "clone-and-insert",
+      "monotonic-key-churn",
+      "clear-live-owner"
+    ],
+    "work_updates": 2656,
+    "logical_operations": 6152,
+    "cleanup_updates": 208,
+    "explicit_cleanup_units": 1664,
+    "all_expected_checksums_states_padding_and_three_payloads_pass": true,
+    "missing_replace_leaves_population_unchanged": true,
+    "all_final_cleanup_counts_zero": true
+  },
+  "isolation": {
+    "one_binary": true,
+    "fresh_independent_canisters_per_representation_and_population": true,
+    "only_selected_map_populated": true,
+    "four_map_fields_empty_unselected_maps_add_common_setup": true,
+    "population_committed_earlier": true,
+    "restored_snapshot_before_each_sequence": true,
+    "untimed_noops_after_restore": 1,
+    "between_call_warmups_or_probes": 0,
+    "noop_subtracted": false
+  },
+  "observer": {
+    "unchanged_shared_library": "bench/four-way/instrument",
+    "measured_updates": [
+      "run",
+      "reclaim",
+      "clear"
+    ],
+    "separate_noop": "noop",
+    "counters": "six separate nat64 values; workload and cleanup intervals observed separately",
+    "original_bodies_imports_data_memory_tables_custom_sections_unchanged": true,
+    "metadata": "Ordinary canonical DID passed. Shared observer intentionally keeps it unchanged; its additional internal raw query is undeclared. Expected diagnostic check-candid mismatch recorded and approved by root.",
+    "no_timer_or_callback_claim": true,
+    "trapped_executions_not_accounted": true
+  },
+  "timing_seconds": {
+    "initial_canonical_build": 38.405715950997546,
+    "clear_followup_canonical_build": 23.9149699890404,
+    "matrix_host_wall": 35.588024788000006,
+    "shared_observer_caller_cargo_reported_build": 10.0
+  },
+  "cache": {
+    "exclusive_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
+    "jobs": 16,
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "kept_warm": true
+  },
+  "artifacts": {
+    "canonical": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/native-map-ic-clear-build/native-map-screen-canister.wasm",
+      "bytes": 1000505,
+      "sha256": "2c5590f63ad077c2f596e25924aabdef99f4d875db7cc6ac3fcab924ffe7052b"
+    },
+    "observer": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/native-map-ic-outer/reactor_cell.wasm",
+      "bytes": 1000949,
+      "sha256": "bb902036895f85c4683d92581a0d7ef3a64bc2724c8caf67ea6da0fec41615d7"
+    }
+  },
+  "limitations": [
+    "Synthetic slot widths/three shared aliases do not reproduce every Takt field or reference degree.",
+    "Singleton scalar edit regresses about 4.1% for 32 operations in one call.",
+    "Management logical memory sizes include reserved/high-water and snapshot accounting; they do not measure live private-pool slack.",
+    "Actual 2 MB fallback/alias, late-trap, KEEP, bad-contract rejection and lifecycle remain separate next gates."
+  ],
+  "independent_audit": "independent-ic-review.json",
+  "files": {
+    "SHA256SUMS": {
+      "bytes": 617,
+      "sha256": "f3f6fbe782060f73a71f06e587c94d514ec8f107c309044f070891fdb0b5e3a0"
+    },
+    "build-launch.json": {
+      "bytes": 773,
+      "sha256": "7bdf2176c5e3175a91ca4968dd885ae23ad38cf61a0f9d3678236bc5cf207591"
+    },
+    "build-receipt.json": {
+      "bytes": 444,
+      "sha256": "73debc68691a1b398610811571da626079b0f23691ae855d3056faf0d1d39922"
+    },
+    "canonical-artifact-build.json.gz": {
+      "bytes": 703,
+      "sha256": "c4f40ba1c42611af0b4616290986e6f7dd396efe036b2e600bcf2fcf8550e468"
+    },
+    "canonical-build.log.gz": {
+      "bytes": 5683,
+      "sha256": "c6bae060865f97a7d5b5ae39a9d2eb3e2c821442e438ab0b1c28e8015d733847"
+    },
+    "canonical-inspect.json": {
+      "bytes": 59,
+      "sha256": "bd6c660f9b5f9395de1ba9a442dc56a799f24984817f9c6e351f93b518f59047"
+    },
+    "canonical-manifest.json.gz": {
+      "bytes": 2060,
+      "sha256": "3eb846c55f22e4341247424405be0538a900bc21fe909a328739682c210291bd"
+    },
+    "canonical-memory.json": {
+      "bytes": 626,
+      "sha256": "bb51e2b42d13d177ce7a2eee5bdd11147bfee6365a300c10c6b3903901f09c4e"
+    },
+    "canonical.did": {
+      "bytes": 230,
+      "sha256": "c18bfae050c22f1a3f8d2a89e3377ac1d8f570dffb981e4561b3564228a65bdf"
+    },
+    "canonical.wasm.gz": {
+      "bytes": 277310,
+      "sha256": "f17f4ed76ae0a19abb1203a71425f50b27f66f9c99de3c9d743dfb74fa36e7f8"
+    },
+    "comparison.csv": {
+      "bytes": 10490,
+      "sha256": "fd8a524025ccce148b4b2db041b55c78217cddcb8f5f67bdb33a897416e9b508"
+    },
+    "comparison.json": {
+      "bytes": 53372,
+      "sha256": "e3e5c41fcb4536445d3408ec16f731eba6a0a8c36aebda8d9f46138c319d5b18"
+    },
+    "diagnostic-candid-boundary.json": {
+      "bytes": 639,
+      "sha256": "525a12d8e0016dd44f09a79575d6caa62e7a77266cead7238047a8ef6efdbdd4"
+    },
+    "failed-host-typed-array.log.gz": {
+      "bytes": 551,
+      "sha256": "9dcfc2ca047d0d4c541f44f3c5a0e0e07d6995f70da0016f7dbcf00c37477b8f"
+    },
+    "failed-native-scalar-accessor-check.log.gz": {
+      "bytes": 1308,
+      "sha256": "871bce99b2726c9df99cdc0ef3decd1628575b4c2a5f156e21118322ec7af99e"
+    },
+    "failed-rrt-observer-attempt.json": {
+      "bytes": 728,
+      "sha256": "429d74508e696397a57d5b4c1fa51f8c73e9fc3b1350b44ae7b79f1eb77025b3"
+    },
+    "final-native-check.log": {
+      "bytes": 729,
+      "sha256": "50cb7b6380c0ad2f47db91d4de9ee69e82b8d4699f27c60c4a7a9c8b43047154"
+    },
+    "guard-build.py": {
+      "bytes": 1687,
+      "sha256": "56af44b1947b07205a7a4ab895bc55d85a43233b958ee9d42c2e40ac38cefa97"
+    },
+    "independent-ic-review.json": {
+      "bytes": 1588,
+      "sha256": "9496c56499c7e7049f154d340eeaf5b83cb24d211e69630eea46ba346d3b9a6c"
+    },
+    "initial-build-receipt.json": {
+      "bytes": 446,
+      "sha256": "c347bf58e813b302240d6095a3f8238d3a305988288594955766a0ae0efbbf18"
+    },
+    "initial-build.log.gz": {
+      "bytes": 11612,
+      "sha256": "e82a1e183330207a59ef4b67366c8229593a471a62a8b723784dd5741848016e"
+    },
+    "instrument-build.log": {
+      "bytes": 1203,
+      "sha256": "ff87320182f7f9e2c17d6741ff67966fc9fa3c6a47a1e2bcde30a6105bf3acde"
+    },
+    "matrix.json.gz": {
+      "bytes": 48445,
+      "sha256": "1d076676e08b7c0b05d8a87e17740656a074e3b08805063a899c32cec47ee6e2"
+    },
+    "matrix.log.gz": {
+      "bytes": 1475,
+      "sha256": "87e30923e9672075353899c469f32fe70e15b71e21767ff38b046a96560fc1de"
+    },
+    "observer-caller.rs": {
+      "bytes": 707,
+      "sha256": "e90987b62af0b520dfdd6e41f25d0424a42387596b39813cec8dfb1f7a879792"
+    },
+    "observer-manifest.json.gz": {
+      "bytes": 3823,
+      "sha256": "816af6d3b1214e34d2b5642592ab034cf9f58e04b6ebcc1a815d599d35e7a3b3"
+    },
+    "observer-receipt.json": {
+      "bytes": 1511,
+      "sha256": "498c452c72cc518f144bae968c0694bc8eef3cac45eac8cac3ec8a15977d7603"
+    },
+    "observer.wasm.gz": {
+      "bytes": 277551,
+      "sha256": "78176aa3dfa2849b126c957847f5720a647a624df8b8bde4a8cab305c7327605"
+    },
+    "passed-smoke.log.gz": {
+      "bytes": 394,
+      "sha256": "ea3aaa4efd7bede14f73fd9698d551ad912fe43a5f54efd803dc80e6988f32c6"
+    },
+    "run.mjs": {
+      "bytes": 13387,
+      "sha256": "21aad1d0c12057020000aa58b2183f3aa86428ea3f8f777bab573735aa0faf7f"
+    },
+    "shared-observer.rs.gz": {
+      "bytes": 4216,
+      "sha256": "519bb9a760cc36aad82f8272b73a4af9b4b6e930528c1a9ede5a7cae820f9430"
+    },
+    "source-metadata.json": {
+      "bytes": 54523,
+      "sha256": "9edcd78bfbc043b3663e2770f2184f61c9d9f43084c70c4a555f5c2813739b92"
+    },
+    "source-snapshot.json.gz": {
+      "bytes": 813726,
+      "sha256": "6cd5cfaf333d619dc86ce2604af134dc6c82c5a26f8b59518515e09719179438"
+    },
+    "toolchain.txt": {
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    }
+  }
+}

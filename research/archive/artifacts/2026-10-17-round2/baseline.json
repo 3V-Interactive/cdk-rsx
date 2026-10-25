@@ -1,0 +1,46 @@
+{
+  "baseline_commit": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "baseline_api": "bench/results/2026-10-17-005041/merged/api.json",
+  "baseline_points": "research/artifacts/2026-10-17-optimized-store/points",
+  "baseline_source_inputs": 336,
+  "baseline_wasms": {
+    "artifacts/api/map-retained.wasm": "4ef2b2d9de6ff1871639ec4d5e18f66ca623d0ded118759cdc5ec94d5a83d0d2",
+    "artifacts/api/map-stable.wasm": "cd8cf14d3b36b3bf7d5302ad0c9007d76c4394e69fc604aa3b5546778ffea930",
+    "artifacts/api/set-retained.wasm": "e951486615cee5c5352ab91d560441b96310eb863209f2768aa8dbf29592ef49",
+    "artifacts/api/set-stable.wasm": "145b9dde39eddcb040d96eb6c9976fd5d1ba08dbde8ee2dbbe183969e248f082",
+    "artifacts/api/deque-retained.wasm": "c7e47dcf6dec1d21045ec68785a4a75b3412af2559698f1a5287db3743ef5622",
+    "artifacts/api/deque-stable.wasm": "9dbcf3918bb637047bc65b501d4a1ce5521faabd7f04b535a4487b59140ccb94",
+    "artifacts/api/history-ring-retained.wasm": "1705b369df57af6b88775148ac0f9b155e4e0a365bbbbd18f1ffe9f6079f54a8",
+    "artifacts/api/history-ring-stable.wasm": "ea448cbbd5b9ae2e400bbf5a37478810dfb629f77984567982c5a3ba39c4516e",
+    "artifacts/api/append-log-retained.wasm": "6d312fc5cf3c779d5c8ae6cb81ae028d0c0976e0646dc2f98bfec908961ca7e8",
+    "artifacts/api/append-log-stable.wasm": "690c7f9a4e5fc718d2abfdc5b4a0977301060cb18bf0986f83359626fa7ba2e6",
+    "artifacts/api/node-store-retained.wasm": "6c7e2a0459b626ecacc377f2c601c5d7ec583e5461f81a0d81aa2f2b4f328528",
+    "artifacts/api/node-store-stable.wasm": "9b5f2f86f758f8798b09dea43f26bc4f3ebce9b997d5de21b7d9b0f51c75d38f",
+    "artifacts/api/rtree-retained.wasm": "cc1143c34ce6534f6994ec41ac6e002fe6d5f626989412b4b972db0f8330c656",
+    "artifacts/api/rtree-stable.wasm": "d6e59191d3eb4ff2ec76b98dbeb42e5cae90e5f57c964d6a1d4a463bfc427982",
+    "artifacts/api/cell-retained.wasm": "a32640e0c552fdc1b253e100111564465d0a1f6e9f63fe2e46fe2ad33708c0b0",
+    "artifacts/api/cell-stable.wasm": "fe75c30bb2caad1d3527a32f6f2561793610ff0163b2218bdabb91ee1eaeb65e",
+    "artifacts/api/blob-retained.wasm": "c08396430ccc929202474edac5b68ea533321e7cfe099a811e0e437d163ae7b5",
+    "artifacts/api/blob-stable.wasm": "fa7b5ed862f09efe2ddbbc835825b894b779e861e6cfa230cdfde8fa14013f6f"
+  },
+  "runner": "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/api",
+  "runner_sha256": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+  "verified_clean_at_round_start": true,
+  "inputs": {
+    "bench/results/2026-10-17-005041/merged/api.json": "3728d40d1ebe26763e3862278e0d406470abe1530689836ec342c056bed256bc",
+    "bench/results/2026-10-17-005041/source-manifest.json": "546abe0786f2f4b0ed17546dbabc77f5dba6559fe2904a1fac78d9c773c524eb",
+    "bench/results/2026-10-17-005041/compiler-input-audit.json": "79e217d6536794ff234c6f1c854d68ff065dcb4a99b02976c594583480bbe9da",
+    "bench/results/2026-10-17-005041/parallel-plan.json": "ab4e13c647b978bb631c036ca6a554e1a36004040fc18299d58d15bd3a118beb",
+    "research/artifacts/2026-10-17-optimized-store/qualification/source.json": "3c2958079c5c31af2cd9348313a856bdf7eea2349098817c994bab708f8ae4ad",
+    "research/artifacts/2026-10-17-optimized-store/qualification/execution-provenance.json": "914d9882362f8514a8f295601160f785444721b6c7cbd1514d1dd0c1e1219f69",
+    "research/artifacts/2026-10-17-optimized-store/points/new-retained/results.json": "7c134ed364fb0037f72968e9f557d6a9af96ac45a3e39e4a651262956c902a05",
+    "research/artifacts/2026-10-17-optimized-store/points/new-stable/results.json": "290d8a7e49bd72abbb00101eb89500a4b68b8a5afee1a5a2c8ddbd94657edc2d",
+    "research/artifacts/2026-10-17-optimized-store/points-comparison.json": "e971e3547eb7f513589276376f9f6ec119093df90c122a2dcdf5894ecb646cea",
+    "research/artifacts/2026-10-17-optimized-store/test-only-refreeze.json": "66c499c2e15e75bbbd008a43d41ee11c2249a5845d0980572c1f173760e04095"
+  },
+  "comparison_policy": "Every round2 comparison passes this full API baseline or point directory explicitly; historical default234007 must not be used. Screens are exploratory one-trial complete selected cohorts; final combined suite requires three trials and actual IC qualification.",
+  "baseline_point_lineage": {
+    "comparison": "research/artifacts/2026-10-17-optimized-store/points-comparison.json",
+    "test_only_refreeze": "research/artifacts/2026-10-17-optimized-store/test-only-refreeze.json"
+  }
+}

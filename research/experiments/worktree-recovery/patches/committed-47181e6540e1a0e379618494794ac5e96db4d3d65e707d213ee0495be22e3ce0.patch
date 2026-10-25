@@ -1,0 +1,865 @@
+diff --git a/rrts/crates/cdk-rsx-rrts-common/Cargo.toml b/rrts/crates/cdk-rsx-rrts-common/Cargo.toml
+index 26ca6b461711e88d9931e8d08d66ec33a12eb1be..7e6d81ea521728269651c57f5307ccc087668d56 100644
+--- a/rrts/crates/cdk-rsx-rrts-common/Cargo.toml
++++ b/rrts/crates/cdk-rsx-rrts-common/Cargo.toml
+@@ -4,6 +4,9 @@ version.workspace = true
+ edition.workspace = true
+ license.workspace = true
+ 
++[features]
++stable-profile = []
++
+ [dependencies]
+ cdk-rsx-store.workspace = true
+ 
+diff --git a/rrts/crates/cdk-rsx-rrts-common/src/stable.rs b/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
+index f7aff18bd3d421fa1369a2f1255d403ad45ef779..f94e8535a99cce121db0434201f08bc927558b04 100644
+--- a/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
++++ b/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
+@@ -7,6 +7,9 @@
+ use cdk_rsx_stable::{Block, Codec, Storage};
+ use std::{cell::OnceCell, marker::PhantomData, ops::Deref};
+ 
++#[cfg(feature = "stable-profile")]
++pub mod profile;
++
+ pub use cdk_rsx_collections::stable::{Map, Queue, Set, Vec, retire, replace};
+ pub use cdk_rsx_stable::StableValue;
+ pub use cdk_rsx_collections::COLLECTIONS_POLICY;
+@@ -27,14 +30,22 @@ pub fn initialize(store: cdk_rsx_store::Store, contract: [u8;32]) -> cdk_rsx_sto
+     let memory = unsafe { cdk_rsx_platform::StableMemory::acquire() };
+     #[cfg(not(target_family="wasm"))]
+     let memory = cdk_rsx_platform::memory::VecMemory::new();
++    #[cfg(feature = "stable-profile")]
++    let memory = profile::CountedMemory(memory);
+     let arena = cdk_rsx_stable::Arena::format(memory, contract).map_err(|_| cdk_rsx_store::Error::Stable)?;
++    #[cfg(feature = "stable-profile")]
++    let arena = profile::CountedStorage(arena);
+     store.with_stable(arena)
+ }
+ 
+ #[cfg(target_family="wasm")]
+ pub unsafe fn reopen(store: cdk_rsx_store::Store, contract:[u8;32])->cdk_rsx_store::Result<cdk_rsx_store::Store> {
+     let memory=unsafe { cdk_rsx_platform::StableMemory::acquire() };
++    #[cfg(feature = "stable-profile")]
++    let memory = profile::CountedMemory(memory);
+     let arena=cdk_rsx_stable::Arena::open(memory,contract).map_err(|_|cdk_rsx_store::Error::Stable)?;
++    #[cfg(feature = "stable-profile")]
++    let arena = profile::CountedStorage(arena);
+     store.with_stable(arena)
+ }
+ 
+@@ -138,9 +149,7 @@ unsafe impl<T: StableValue> StableValue for Rc<T> {
+     fn retain(&self, storage: &mut dyn Storage) -> cdk_rsx_stable::Result<()> { self.bytes.retain(storage) }
+     fn retire(self, storage: &mut dyn Storage) -> cdk_rsx_stable::Result<()> {
+         if cdk_rsx_stable::read_value::<u64>(storage, self.bytes.block, 0)? == 1 {
+-            let mut bytes = vec![0; T::SIZE];
+-            storage.read(self.bytes.block, 8, &mut bytes)?;
+-            T::decode(&bytes)?.retire(storage)?;
++            cdk_rsx_stable::read_value::<T>(storage,self.bytes.block,8)?.retire(storage)?;
+         }
+         self.bytes.retire(storage)
+     }
+diff --git a/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs b/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..31c59496eb9837a58c9536d1f887aeb56431f5ba
+--- /dev/null
++++ b/rrts/crates/cdk-rsx-rrts-common/src/stable/profile.rs
+@@ -0,0 +1,151 @@
++//! Diagnostic provider counters. They observe only an active controller turn;
++//! no decoded data or provider metadata is retained between operations.
++use cdk_rsx_platform::memory::Memory;
++use cdk_rsx_stable::{Block, Result, Storage};
++use std::cell::{Cell, RefCell};
++
++#[derive(Default)]
++struct Counts {
++    start: u64,
++    values: [u64; 15],
++}
++thread_local! {
++    static COUNTS:RefCell<Option<Counts>>=const {RefCell::new(None)};
++    static TURNS:Cell<u32>=const {Cell::new(0)};
++}
++fn clock() -> u64 {
++    #[cfg(target_family = "wasm")]
++    {
++        cdk_rsx::api::performance_counter(0)
++    }
++    #[cfg(not(target_family = "wasm"))]
++    {
++        0
++    }
++}
++pub struct Turn;
++impl Drop for Turn {
++    fn drop(&mut self) {
++        finish();
++    }
++}
++#[inline]
++fn count(index: usize, bytes: usize) {
++    COUNTS.with_borrow_mut(|slot| {
++        if let Some(counts) = slot {
++            counts.values[index] += 1;
++            if bytes != 0 {
++                counts.values[index + 1] += bytes as u64;
++            }
++        }
++    });
++}
++pub fn begin() -> Turn {
++    COUNTS.with_borrow_mut(|slot| {
++        assert!(slot.is_none());
++        let turn = TURNS.with(|turns| {
++            let n = turns.get();
++            turns.set(n.saturating_add(1));
++            n
++        });
++        if turn < 16 {
++            *slot = Some(Counts {
++                start: clock(),
++                ..Counts::default()
++            });
++        }
++    });
++    Turn
++}
++fn finish() {
++    let Some(counts) = COUNTS.with_borrow_mut(Option::take) else {
++        return;
++    };
++    if std::thread::panicking() {
++        return;
++    }
++    let instructions = clock() - counts.start;
++    cdk_rsx::api::debug_print(format!(
++        "stable-turn instructions={} storage_reads={} storage_read_bytes={} storage_writes={} storage_write_bytes={} api_reads={} api_read_bytes={} api_writes={} api_write_bytes={} allocations={} allocated_bytes={} frees={} resizes={} lengths={} growths={} grown_pages={}",
++        instructions,
++        counts.values[0],
++        counts.values[1],
++        counts.values[2],
++        counts.values[3],
++        counts.values[4],
++        counts.values[5],
++        counts.values[6],
++        counts.values[7],
++        counts.values[8],
++        counts.values[9],
++        counts.values[10],
++        counts.values[11],
++        counts.values[12],
++        counts.values[13],
++        counts.values[14]
++    ));
++}
++
++pub struct CountedMemory<M>(pub M);
++// SAFETY: this wrapper forwards the exclusive byte capability and adds only
++// counters; it has no way to mutate backing bytes through an external alias.
++unsafe impl<M: Memory> Memory for CountedMemory<M> {
++    fn abort(&self, error: cdk_rsx_platform::memory::MemoryError) -> ! {
++        self.0.abort(error)
++    }
++    fn len(&self) -> u64 {
++        self.0.len()
++    }
++    fn grow_to(&mut self, len: u64) -> Result<()> {
++        count(
++            13,
++            len.saturating_sub(self.0.len()).div_ceil(65536) as usize,
++        );
++        self.0.grow_to(len)
++    }
++    fn read(&self, at: u64, out: &mut [u8]) -> Result<()> {
++        count(4, out.len());
++        self.0.read(at, out)
++    }
++    fn write(&mut self, at: u64, bytes: &[u8]) -> Result<()> {
++        count(6, bytes.len());
++        self.0.write(at, bytes)
++    }
++}
++pub struct CountedStorage<S>(pub S);
++impl<S: Storage> Storage for CountedStorage<S> {
++    fn allocate(&mut self, len: u64) -> Result<Block> {
++        count(8, len as usize);
++        self.0.allocate(len)
++    }
++    fn deallocate(&mut self, block: Block) -> Result<()> {
++        count(10, 0);
++        self.0.deallocate(block)
++    }
++    fn resize(&mut self, block: Block, len: u64) -> Result<Block> {
++        count(11, 0);
++        self.0.resize(block, len)
++    }
++    fn len(&self, block: Block) -> Result<u64> {
++        count(12, 0);
++        self.0.len(block)
++    }
++    fn read(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()> {
++        count(0, out.len());
++        self.0.read(block, at, out)
++    }
++    fn read_with(
++        &self,
++        block: Block,
++        at: u64,
++        len: usize,
++        visit: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<()> {
++        count(0, len);
++        self.0.read_with(block, at, len, visit)
++    }
++    fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
++        count(2, bytes.len());
++        self.0.write(block, at, bytes)
++    }
++}
+diff --git a/rrts/crates/cdk-rsx-rrts-reactor/Cargo.toml b/rrts/crates/cdk-rsx-rrts-reactor/Cargo.toml
+index a3e26ab0f175c45bd9ae4b14e94d1dca599b844b..acdba018a4c7ca40cae4e76c4ee93cec2e44419c 100644
+--- a/rrts/crates/cdk-rsx-rrts-reactor/Cargo.toml
++++ b/rrts/crates/cdk-rsx-rrts-reactor/Cargo.toml
+@@ -6,7 +6,7 @@ license.workspace = true
+ 
+ [features]
+ page-profile = ["cdk-rsx/page-profile"]
+-instruction-profile = []
++instruction-profile = ["cdk-rsx-common/stable-profile"]
+ 
+ [dependencies]
+ cdk-rsx-stable.workspace = true
+diff --git a/rrts/crates/cdk-rsx-rrts-reactor/src/ic.rs b/rrts/crates/cdk-rsx-rrts-reactor/src/ic.rs
+index 017cb1cf74051c5e9c97e8ea7ca686eb2fe725b6..90105958ebfd8dddf458f30daafab4c55920a8c9 100644
+--- a/rrts/crates/cdk-rsx-rrts-reactor/src/ic.rs
++++ b/rrts/crates/cdk-rsx-rrts-reactor/src/ic.rs
+@@ -225,6 +225,8 @@ impl Controller {
+         if self.pumping.replace(true) {
+             return false;
+         }
++        #[cfg(feature = "instruction-profile")]
++        let stable_profile=cdk_rsx_common::stable::profile::begin();
+         let plan = checked(crate::profile::measure(
+             crate::profile::Phase::ControllerTurn,
+             || {
+@@ -235,6 +237,8 @@ impl Controller {
+                 })
+             },
+         ));
++        #[cfg(feature = "instruction-profile")]
++        drop(stable_profile);
+         self.pumping.set(false);
+         self.arm(plan);
+         plan.immediate
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/map.rs b/ver1/crates/cdk-rsx-collections/src/stable/map.rs
+index 6852235a16e7c9708fcf39a18370b14af98b5237..09ff468b138c79ab6133a521ccae873d84dd347a 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/map.rs
+@@ -36,6 +36,11 @@ pub struct Map<K: StableValue, V: StableValue> {
+     len: u64,
+     marker: PhantomData<fn() -> (K, V)>,
+ }
++struct EncodedNode {
++    bytes: std::vec::Vec<u8>,
++    count: usize,
++    leaf: bool,
++}
+ struct Node<K, V> {
+     entries: std::vec::Vec<(K, V)>,
+     children: std::vec::Vec<Block>,
+@@ -103,29 +108,88 @@ impl<K: StableValue, V: StableValue> Map<K, V> {
+         Self::CAPACITY
+     }
+ 
+-    fn read_node(storage: &dyn Storage, block: Block) -> Result<Node<K, V>> {
++    fn read_encoded(storage: &dyn Storage, block: Block) -> Result<EncodedNode> {
+         let mut bytes = std::vec![0; Self::NODE_SIZE];
+         storage.read(block, 0, &mut bytes)?;
++        let (count, leaf) = Self::header(&bytes)?;
++        Ok(EncodedNode { bytes, count, leaf })
++    }
++    fn header(bytes: &[u8]) -> Result<(usize, bool)> {
+         let count = u16::from_le_bytes(bytes[..2].try_into().unwrap()) as usize;
+         if count > Self::CAPACITY || bytes[2] > 1 {
+             return Err(Error::Corrupt("stable map node"));
+         }
++        Ok((count, bytes[2] == 1))
++    }
++    fn entry_at(index: usize) -> usize {
++        Self::ENTRIES_AT + index * (K::SIZE + V::SIZE)
++    }
++    fn key_in(bytes: &[u8], index: usize) -> Result<K> {
++        let at = Self::entry_at(index);
++        K::decode(&bytes[at..at + K::SIZE])
++    }
++    fn key_at(node: &EncodedNode, index: usize) -> Result<K> {
++        Self::key_in(&node.bytes, index)
++    }
++    fn value_in(bytes: &[u8], index: usize) -> Result<V> {
++        let at = Self::entry_at(index) + K::SIZE;
++        V::decode(&bytes[at..at + V::SIZE])
++    }
++    fn value_at(node: &EncodedNode, index: usize) -> Result<V> {
++        Self::value_in(&node.bytes, index)
++    }
++    fn child_in(bytes: &[u8], leaf: bool, index: usize) -> Result<Option<Block>> {
++        if leaf {
++            return Ok(None);
++        }
++        let at = NODE_HEADER + index * Block::SIZE;
++        let child = Block::decode(&bytes[at..at + Block::SIZE])?;
++        if child.is_null() {
++            return Err(Error::Corrupt("stable map child"));
++        }
++        Ok(Some(child))
++    }
++    fn child_at(node: &EncodedNode, index: usize) -> Result<Option<Block>> {
++        Self::child_in(&node.bytes, node.leaf, index)
++    }
++    fn search_in(
++        bytes: &[u8],
++        count: usize,
++        compare: &impl Fn(&K) -> Ordering,
++    ) -> Result<core::result::Result<usize, usize>> {
++        let (mut low, mut high) = (0, count);
++        while low < high {
++            let middle = low + (high - low) / 2;
++            match compare(&Self::key_in(bytes, middle)?) {
++                Ordering::Less => low = middle + 1,
++                Ordering::Greater => high = middle,
++                Ordering::Equal => return Ok(Ok(middle)),
++            }
++        }
++        Ok(Err(low))
++    }
++    fn search(
++        node: &EncodedNode,
++        compare: &impl Fn(&K) -> Ordering,
++    ) -> Result<core::result::Result<usize, usize>> {
++        Self::search_in(&node.bytes, node.count, compare)
++    }
++    fn read_node(storage: &dyn Storage, block: Block) -> Result<Node<K, V>> {
++        let encoded = Self::read_encoded(storage, block)?;
++        Self::decode_node(&encoded)
++    }
++    fn decode_node(encoded: &EncodedNode) -> Result<Node<K, V>> {
+         let mut node = Node::leaf();
+-        if bytes[2] == 0 {
+-            for i in 0..=count {
+-                let at = NODE_HEADER + i * Block::SIZE;
+-                let child = Block::decode(&bytes[at..at + Block::SIZE])?;
+-                if child.is_null() {
+-                    return Err(Error::Corrupt("stable map child"));
+-                }
+-                node.children.push(child);
++        if !encoded.leaf {
++            for index in 0..=encoded.count {
++                node.children
++                    .push(Self::child_at(&encoded, index)?.unwrap());
+             }
+         }
+-        for i in 0..count {
+-            let at = Self::ENTRIES_AT + i * (K::SIZE + V::SIZE);
++        for index in 0..encoded.count {
+             node.entries.push((
+-                K::decode(&bytes[at..at + K::SIZE])?,
+-                V::decode(&bytes[at + K::SIZE..at + K::SIZE + V::SIZE])?,
++                Self::key_at(&encoded, index)?,
++                Self::value_at(&encoded, index)?,
+             ));
+         }
+         Ok(node)
+@@ -157,21 +221,34 @@ impl<K: StableValue, V: StableValue> Map<K, V> {
+         storage: &dyn Storage,
+         compare: &impl Fn(&K) -> Ordering,
+     ) -> Result<Option<(V, Block, u64)>> {
+-        let mut block = self.root;
++        Self::locate_from(storage, self.root, compare)
++    }
++    fn locate_from(
++        storage: &dyn Storage,
++        mut block: Block,
++        compare: &impl Fn(&K) -> Ordering,
++    ) -> Result<Option<(V, Block, u64)>> {
+         while !block.is_null() {
+-            let node = Self::read_node(storage, block)?;
+-            match node.entries.binary_search_by(|(key, _)| compare(key)) {
+-                Ok(index) => {
+-                    let at = Self::ENTRIES_AT + index * (K::SIZE + V::SIZE) + K::SIZE;
+-                    return Ok(Some((
+-                        node.entries.into_iter().nth(index).unwrap().1,
+-                        block,
+-                        at as u64,
+-                    )));
++            let mut found = None;
++            let mut next = Block::NULL;
++            storage.read_with(block, 0, Self::NODE_SIZE, &mut |bytes| {
++                let (count, leaf) = Self::header(bytes)?;
++                match Self::search_in(bytes, count, compare)? {
++                    Ok(index) => {
++                        found = Some((
++                            Self::value_in(bytes, index)?,
++                            block,
++                            (Self::entry_at(index) + K::SIZE) as u64,
++                        ))
++                    }
++                    Err(index) => next = Self::child_in(bytes, leaf, index)?.unwrap_or(Block::NULL),
+                 }
+-                Err(index) if !node.is_leaf() => block = node.children[index],
+-                Err(_) => return Ok(None),
++                Ok(())
++            })?;
++            if found.is_some() {
++                return Ok(found);
+             }
++            block = next;
+         }
+         Ok(None)
+     }
+@@ -257,7 +334,39 @@ impl<K: Key<K>, V: StableValue> Map<K, V> {
+             self.len = 1;
+             return Ok(None);
+         }
+-        let root = Self::read_node(storage, self.root)?;
++        // Reuse the encoded root for both replacement and structural insert.
++        // Existing values never decode or rewrite unrelated rows.
++        let compare = |saved: &K| saved.compare(&key, storage);
++        let mut encoded = None;
++        let mut existing = None;
++        storage.read_with(self.root, 0, Self::NODE_SIZE, &mut |bytes| {
++            let (count, leaf) = Self::header(bytes)?;
++            existing = match Self::search_in(bytes, count, &compare)? {
++                Ok(index) => Some((
++                    Self::value_in(bytes, index)?,
++                    self.root,
++                    (Self::entry_at(index) + K::SIZE) as u64,
++                )),
++                Err(index) => match Self::child_in(bytes, leaf, index)? {
++                    Some(child) => Self::locate_from(storage, child, &compare)?,
++                    None => None,
++                },
++            };
++            if existing.is_none() {
++                encoded = Some(EncodedNode {
++                    bytes: bytes.to_vec(),
++                    count,
++                    leaf,
++                });
++            }
++            Ok(())
++        })?;
++        if let Some((old, block, at)) = existing {
++            key.retire(storage)?;
++            cdk_rsx_stable::write_value(storage, block, at, &value)?;
++            return Ok(Some(old));
++        }
++        let root = Self::decode_node(&encoded.expect("missing row keeps its root snapshot"))?;
+         let old = if root.entries.len() == Self::CAPACITY {
+             let mut parent = Node {
+                 entries: std::vec::Vec::new(),
+@@ -610,13 +719,14 @@ impl<K: Key<K>, V: StableValue> FromIterator<(K, V)> for Map<K, V> {
+     }
+ }
+ 
+-struct Frame<K, V> {
+-    entries: std::vec::IntoIter<(K, V)>,
+-    children: std::vec::IntoIter<Block>,
++struct Frame {
++    node: EncodedNode,
++    next: usize,
+ }
+-/// Streaming traversal retains at most one decoded node per tree level.
++/// Streaming traversal retains bounded encoded bytes per tree level. Values
++/// are decoded only when yielded, including early-stop and lower-bound ranges.
+ pub struct Iter<'a, K: StableValue, V: StableValue> {
+-    frames: std::vec::Vec<Frame<K, V>>,
++    frames: std::vec::Vec<Frame>,
+     remaining: usize,
+     borrowed: PhantomData<&'a Map<K, V>>,
+ }
+@@ -635,14 +745,10 @@ impl<'a, K: StableValue, V: StableValue> Iter<'a, K, V> {
+     fn descend(&mut self, mut block: Block) {
+         loop {
+             let node = must(with_storage_read(|storage| {
+-                Map::<K, V>::read_node(storage, block)
++                Map::<K, V>::read_encoded(storage, block)
+             }));
+-            let mut children = node.children.into_iter();
+-            let next = children.next();
+-            self.frames.push(Frame {
+-                entries: node.entries.into_iter(),
+-                children,
+-            });
++            let next = must(Map::<K, V>::child_at(&node, 0));
++            self.frames.push(Frame { node, next: 0 });
+             match next {
+                 Some(child) => block = child,
+                 None => return,
+@@ -663,21 +769,19 @@ impl<'a, K: Key<K>, V: StableValue> Iter<'a, K, V> {
+         let mut block = map.root;
+         while !block.is_null() {
+             let (node, index) = must(with_storage_read(|storage| {
+-                let node = Map::<K, V>::read_node(storage, block)?;
+-                let index = node.entries.partition_point(|(key, _)| match start {
+-                    Bound::Included(start) => key.compare(start, storage) == Ordering::Less,
+-                    Bound::Excluded(start) => key.compare(start, storage) != Ordering::Greater,
+-                    Bound::Unbounded => false,
+-                });
++                let node = Map::<K, V>::read_encoded(storage, block)?;
++                let (Bound::Included(start_key) | Bound::Excluded(start_key)) = start else {
++                    unreachable!()
++                };
++                let index =
++                    match Map::<K, V>::search(&node, &|key| key.compare(start_key, storage))? {
++                        Ok(index) => index + usize::from(matches!(start, Bound::Excluded(_))),
++                        Err(index) => index,
++                    };
+                 Ok((node, index))
+             }));
+-            let mut entries = node.entries.into_iter();
+-            for _ in 0..index {
+-                entries.next();
+-            }
+-            let mut children = node.children.into_iter();
+-            let next = children.nth(index);
+-            result.frames.push(Frame { entries, children });
++            let next = must(Map::<K, V>::child_at(&node, index));
++            result.frames.push(Frame { node, next: index });
+             block = next.unwrap_or(Block::NULL);
+         }
+         result
+@@ -688,9 +792,13 @@ impl<'a, K: StableValue, V: StableValue> Iterator for Iter<'a, K, V> {
+     fn next(&mut self) -> Option<Self::Item> {
+         loop {
+             let top = self.frames.last_mut()?;
+-            if let Some((key, value)) = top.entries.next() {
+-                let next_child = top.children.next();
+-                if let Some(child) = next_child {
++            if top.next < top.node.count {
++                let index = top.next;
++                let key = must(Map::<K, V>::key_at(&top.node, index));
++                let value = must(Map::<K, V>::value_at(&top.node, index));
++                top.next += 1;
++                let child = must(Map::<K, V>::child_at(&top.node, top.next));
++                if let Some(child) = child {
+                     self.descend(child);
+                 }
+                 self.remaining -= 1;
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/mod.rs b/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
+index 138b4efd0b7523ec2e156cb45a04baa7afcca35f..62291013c86ccef9c647813f343c6df640ed7d84 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
+@@ -148,8 +148,6 @@ impl<T: Codec> Drop for Edit<'_, T> {
+ 
+ fn read_value<T: Codec>(block: Block, at: u64) -> T {
+     must(with_storage_read(|storage| {
+-        let mut bytes = std::vec![0; T::SIZE];
+-        storage.read(block, at, &mut bytes)?;
+-        T::decode(&bytes)
++        cdk_rsx_stable::read_value(storage,block,at)
+     }))
+ }
+diff --git a/ver1/crates/cdk-rsx-collections/tests/stable.rs b/ver1/crates/cdk-rsx-collections/tests/stable.rs
+index 015ebd03890c17393b202ddabd63032988e13582..a0580a2f9e4431320f8830b0bf2862ff9d8ec4c4 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/stable.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/stable.rs
+@@ -446,3 +446,99 @@ fn escaped_map_edit_cannot_publish_into_another_arena_with_matching_blocks() {
+     })
+     .unwrap();
+ }
++
++#[test]
++fn map_reads_decode_only_selected_values_and_replacements_write_one_row() {
++    use cdk_rsx_stable::{Codec, StableValue};
++    use std::{cell::Cell as Counter, rc::Rc};
++    thread_local! {
++        static DECODES:Counter<usize>=const {Counter::new(0)};
++        static ENCODES:Counter<usize>=const {Counter::new(0)};
++    }
++    struct Value([u64; 32]);
++    impl Codec for Value {
++        const SIZE: usize = 256;
++        fn encode(&self, out: &mut [u8]) {
++            ENCODES.set(ENCODES.get() + 1);
++            self.0.encode(out);
++        }
++        fn decode(bytes: &[u8]) -> Result<Self> {
++            DECODES.set(DECODES.get() + 1);
++            Ok(Self(<[u64; 32]>::decode(bytes)?))
++        }
++    }
++    // SAFETY: the value consists only of nonowning scalar integers.
++    unsafe impl StableValue for Value {
++        fn retire(self, _: &mut dyn Storage) -> Result<()> {
++            Ok(())
++        }
++    }
++    struct Writes {
++        arena: Arena<VecMemory>,
++        bytes: Rc<Counter<usize>>,
++    }
++    impl Storage for Writes {
++        fn allocate(&mut self, n: u64) -> Result<Block> {
++            self.arena.allocate(n)
++        }
++        fn deallocate(&mut self, b: Block) -> Result<()> {
++            self.arena.deallocate(b)
++        }
++        fn resize(&mut self, b: Block, n: u64) -> Result<Block> {
++            self.arena.resize(b, n)
++        }
++        fn len(&self, b: Block) -> Result<u64> {
++            self.arena.len(b)
++        }
++        fn read(&self, b: Block, a: u64, out: &mut [u8]) -> Result<()> {
++            self.arena.read(b, a, out)
++        }
++        fn write(&mut self, b: Block, a: u64, bytes: &[u8]) -> Result<()> {
++            self.bytes.set(self.bytes.get() + bytes.len());
++            self.arena.write(b, a, bytes)
++        }
++    }
++    let bytes = Rc::new(Counter::new(0));
++    let mut arena = Writes {
++        arena: fresh(),
++        bytes: bytes.clone(),
++    };
++    let mut map = Map::<u64, Value>::new();
++    using(&mut arena, || {
++        for id in 0..1024 {
++            map.insert(id, Value([id; 32]));
++        }
++        DECODES.set(0);
++        ENCODES.set(0);
++        bytes.set(0);
++        assert_eq!(map.get(&900).unwrap().0, [900; 32]);
++        assert!(map.get(&2048).is_none());
++        assert_eq!(
++            DECODES.get(),
++            1,
++            "a lookup must not decode unrelated values"
++        );
++        DECODES.set(0);
++        assert_eq!(map.insert(900, Value([901; 32])).unwrap().0, [900; 32]);
++        assert_eq!(DECODES.get(), 1);
++        assert_eq!(ENCODES.get(), 1);
++        assert_eq!(
++            bytes.get(),
++            Value::SIZE,
++            "overwrite must publish only its value span"
++        );
++        DECODES.set(0);
++        assert_eq!(map.iter().take(1).count(), 1);
++        assert_eq!(DECODES.get(), 1, "early-stop iteration is lazy");
++        DECODES.set(0);
++        assert_eq!(map.range(900..).take(3).count(), 3);
++        assert_eq!(
++            DECODES.get(),
++            3,
++            "range seeking does not decode the skipped prefix"
++        );
++        stable::retire(map);
++        Ok(())
++    })
++    .unwrap();
++}
+diff --git a/ver1/crates/cdk-rsx-stable/src/arena.rs b/ver1/crates/cdk-rsx-stable/src/arena.rs
+index 7deb2c9ced0c3cac7089a410c2c801658698fab6..0981af1ca3eb66eb406506d9df0a74655ef958bc 100644
+--- a/ver1/crates/cdk-rsx-stable/src/arena.rs
++++ b/ver1/crates/cdk-rsx-stable/src/arena.rs
+@@ -61,6 +61,29 @@ pub trait Storage {
+     fn len(&self, block: Block) -> Result<u64>;
+     fn read(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()>;
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()>;
++    /// Read initialized bytes and synchronously visit them exactly once after
++    /// validation. The slice belongs to this call and cannot escape it.
++    /// Providers may override this to lend their read workspace without copying.
++    ///
++    /// ```compile_fail
++    /// use cdk_rsx_stable::{Block,Storage};
++    /// fn escape(storage:&dyn Storage,block:Block)->Option<&[u8]> {
++    ///     let mut saved=None;
++    ///     storage.read_with(block,0,8,&mut |bytes| {saved=Some(bytes);Ok(())}).unwrap();
++    ///     saved
++    /// }
++    /// ```
++    fn read_with(
++        &self,
++        block: Block,
++        at: u64,
++        len: usize,
++        visit: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<()> {
++        let mut bytes = vec![0; len];
++        self.read(block, at, &mut bytes)?;
++        visit(&bytes)
++    }
+ }
+ 
+ /// One exclusive stable address-space owner. Opening is constant work: a fixed
+@@ -258,18 +281,29 @@ impl<M: Memory> Arena<M> {
+         }
+         block.offset.checked_add(at).ok_or(Error::Bounds)
+     }
+-    fn read_combined<const N: usize>(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()> {
++    fn visit_combined<const N: usize>(
++        &self,
++        block: Block,
++        at: u64,
++        len: usize,
++        visit: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<()> {
+         Self::address(block)?;
+-        let total = HEADER_BYTES as usize + at as usize + out.len();
++        let total = HEADER_BYTES as usize + at as usize + len;
+         let mut bytes = [0; N];
+         self.memory
+             .read(block.offset - HEADER_BYTES, &mut bytes[..total])?;
+         let header = self.decode_header(block, &bytes[..HEADER_BYTES as usize])?;
+-        if at + out.len() as u64 > header.len {
++        if at + len as u64 > header.len {
+             return Err(Error::Bounds);
+         }
+-        out.copy_from_slice(&bytes[HEADER_BYTES as usize + at as usize..total]);
+-        Ok(())
++        visit(&bytes[HEADER_BYTES as usize + at as usize..total])
++    }
++    fn read_combined<const N: usize>(&self, block: Block, at: u64, out: &mut [u8]) -> Result<()> {
++        self.visit_combined::<N>(block, at, out.len(), &mut |bytes| {
++            out.copy_from_slice(bytes);
++            Ok(())
++        })
+     }
+ }
+ 
+@@ -394,6 +428,34 @@ impl<M: Memory> Storage for Arena<M> {
+         }
+         self.memory.read(offset, out)
+     }
++    fn read_with(
++        &self,
++        block: Block,
++        at: u64,
++        len: usize,
++        visit: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<()> {
++        if len != 0
++            && at
++                .checked_add(len as u64)
++                .is_some_and(|end| end <= 4096 - HEADER_BYTES)
++        {
++            let total = HEADER_BYTES as usize + at as usize + len;
++            return if total <= 256 {
++                self.visit_combined::<256>(block, at, len, visit)
++            } else if total <= 1024 {
++                self.visit_combined::<1024>(block, at, len, visit)
++            } else {
++                self.visit_combined::<4096>(block, at, len, visit)
++            };
++        }
++        let offset = self.bounds(block, at, len)?;
++        let mut bytes = vec![0; len];
++        if len != 0 {
++            self.memory.read(offset, &mut bytes)?;
++        }
++        visit(&bytes)
++    }
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
+         let offset = self.bounds(block, at, bytes.len())?;
+         if !bytes.is_empty() {
+diff --git a/ver1/crates/cdk-rsx-stable/src/codec.rs b/ver1/crates/cdk-rsx-stable/src/codec.rs
+index 0207d6c6c552f90726083db37a9ec1ec060535c9..d02efaea25cdc3d0a603067ac9215549da124358 100644
+--- a/ver1/crates/cdk-rsx-stable/src/codec.rs
++++ b/ver1/crates/cdk-rsx-stable/src/codec.rs
+@@ -68,7 +68,12 @@ pub fn decode<T: Codec>(bytes: &[u8]) -> Result<T> {
+     T::decode(bytes)
+ }
+ pub fn read_value<T: Codec>(storage: &dyn Storage, block: Block, at: u64) -> Result<T> {
+-    Buffer::new().read(storage, block, at)
++    let mut value = None;
++    storage.read_with(block, at, T::SIZE, &mut |bytes| {
++        value = Some(T::decode(bytes)?);
++        Ok(())
++    })?;
++    Ok(value.expect("Storage::read_with must call its visitor"))
+ }
+ pub fn write_value<T: Codec>(
+     storage: &mut dyn Storage,
+diff --git a/ver1/crates/cdk-rsx-stable/tests/arena.rs b/ver1/crates/cdk-rsx-stable/tests/arena.rs
+index a81ac4ee91e27b7d96380873462b6e91b37377de..c659102cd770dc702f378af26dcd6bd3ee5a23a1 100644
+--- a/ver1/crates/cdk-rsx-stable/tests/arena.rs
++++ b/ver1/crates/cdk-rsx-stable/tests/arena.rs
+@@ -316,3 +316,57 @@ fn partial_mutation_aborts_instead_of_returning_an_error_and_host_restores() {
+     assert_eq!(bytes, [11; 13]);
+     arena.allocate(20).unwrap();
+ }
++
++#[test]
++fn scoped_read_checks_bounds_before_visiting_and_allows_nested_reads() {
++    let mut arena = Arena::format(Counted::default(), CONTRACT).unwrap();
++    let block = arena.allocate(8192).unwrap();
++    let bytes: Vec<_> = (0..8192).map(|i| (i % 251) as u8).collect();
++    arena.write(block, 0, &bytes).unwrap();
++    for (at, len) in [
++        (0, 0),
++        (8, 120),
++        (0, 500),
++        (20, 4050),
++        (4000, 200),
++        (0, 8192),
++    ] {
++        let mut calls = 0;
++        arena
++            .read_with(block, at, len, &mut |actual| {
++                calls += 1;
++                assert_eq!(actual, &bytes[at as usize..at as usize + len]);
++                assert_eq!(cdk_rsx_stable::read_value::<u8>(&arena, block, 3)?, 3);
++                Ok(())
++            })
++            .unwrap();
++        assert_eq!(calls, 1);
++    }
++    for (at, len) in [(8190, 3), (u64::MAX, 1), (0, usize::MAX)] {
++        let mut called = false;
++        assert!(
++            arena
++                .read_with(block, at, len, &mut |_| {
++                    called = true;
++                    Ok(())
++                })
++                .is_err()
++        );
++        assert!(!called);
++    }
++    assert_eq!(
++        arena.read_with(block, 0, 8, &mut |_| Err(Error::InvalidInput("visitor"))),
++        Err(Error::InvalidInput("visitor"))
++    );
++    arena.deallocate(block).unwrap();
++    let mut called = false;
++    assert!(
++        arena
++            .read_with(block, 0, 8, &mut |_| {
++                called = true;
++                Ok(())
++            })
++            .is_err()
++    );
++    assert!(!called);
++}
+diff --git a/ver1/crates/cdk-rsx-store/src/stable.rs b/ver1/crates/cdk-rsx-store/src/stable.rs
+index c1580eb70bc760f27359b7beff7a6c1538faa796..09215c74d3fcd5902a578635108a6dbf2661c7ab 100644
+--- a/ver1/crates/cdk-rsx-store/src/stable.rs
++++ b/ver1/crates/cdk-rsx-store/src/stable.rs
+@@ -70,9 +70,7 @@ impl<T: StableValue> Drop for Record<T> {
+ }
+ 
+ fn load<T: Codec>(storage: &dyn Storage, block: Block) -> cdk_rsx_stable::Result<T> {
+-    let mut bytes = vec![0; T::SIZE];
+-    storage.read(block, 0, &mut bytes)?;
+-    T::decode(&bytes)
++    cdk_rsx_stable::read_value(storage,block,0)
+ }
+ 
+ /// A statically selected stable module. Its ordinary native ModuleMemory

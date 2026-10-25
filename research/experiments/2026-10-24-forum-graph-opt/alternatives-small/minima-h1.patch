@@ -1,0 +1,547 @@
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/graph/pages.rs b/ver1/crates/cdk-rsx-collections-minima/src/graph/pages.rs
+index 8bc692a3..8999d104 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/graph/pages.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/graph/pages.rs
+@@ -16 +16 @@ const RADIX_SHIFT: u32 = 9;
+-const TAG_MASK: u64 = 63;
++const TAG_MASK: u64 = 7;
+@@ -17,0 +18 @@ const TREE_TAG: u64 = 7;
++const TREE_DEPTH_SHIFT: u32 = 3;
+@@ -32 +33 @@ pub const CONTRACT: [u8; 32] = crate::contract(
+-        "directory32-radix128x512-inline1;slabs64..2048;header32-leaf254-child20x203;numeric-relation-target;quarter-merge-demote96",
++        "directory32-radix128x512-inline1-enclosing-key-relation-bounds;slabs64..2048;tree-root-depth-low9;header32-leaf254-child20x203;numeric-relation-target;quarter-merge-demote96",
+@@ -59,0 +61,3 @@ struct Directory {
++    // An inline edge when root==0. Otherwise target/relation enclose the
++    // maximum key and weight is a lower bound on every edge's relation.
++    // Removal may leave these conservative bounds wider than the live set.
+@@ -63,0 +68,17 @@ struct Directory {
++impl Directory {
++    fn excludes_key(&self, key: EdgeKey) -> bool {
++        self.root != 0 && (key.relation < self.inline.weight || key > self.inline.key())
++    }
++
++    fn selects_prefix(&self, relation: Option<u32>, after: Option<EdgeKey>) -> bool {
++        let lower = EdgeKey {
++            relation: self.inline.weight,
++            target: 0,
++        };
++        self.root != 0
++            && after.is_none_or(|anchor| anchor < lower)
++            && relation
++                .is_none_or(|wanted| self.inline.weight == wanted && self.inline.relation == wanted)
++    }
++}
++
+@@ -135,0 +157,3 @@ enum Edit {
++/// Non-inline entries keep enclosing key/relation bounds, and tree roots carry
++/// their depth in alignment bits. Proven prefix queries fetch only their bounded
++/// edge spans, without first rereading a header in the same source granule.
+@@ -396 +420 @@ impl PagedGraph {
+-            self.address(entry.root & !TAG_MASK, slab_bytes(class))?;
++            self.address(root_address(entry.root), slab_bytes(class))?;
+@@ -401 +425,4 @@ impl PagedGraph {
+-            self.address(entry.root & !TAG_MASK, NODE_BYTES)?;
++            if root_depth(entry.root) > MAX_HEIGHT {
++                return Err(Error::Corrupt("paged graph root depth"));
++            }
++            self.address(root_address(entry.root), NODE_BYTES)?;
+@@ -404,0 +432,3 @@ impl PagedGraph {
++        if entry.root != 0 && entry.inline.weight > entry.inline.relation {
++            return Err(Error::Corrupt("paged graph relation bounds"));
++        }
+@@ -485,0 +516,12 @@ impl PagedGraph {
++    ) -> Result<Cursor> {
++        let directory = self.read_directory(storage, vertex, direction)?;
++        self.find_in_directory(storage, directory, key, path, workspace)
++    }
++
++    fn find_in_directory<const N: usize>(
++        &self,
++        storage: &dyn Storage,
++        directory: Directory,
++        key: EdgeKey,
++        path: &mut [Path; N],
++        workspace: &mut Workspace<'_>,
+@@ -490 +531,0 @@ impl PagedGraph {
+-        let directory = self.read_directory(storage, vertex, direction)?;
+@@ -507 +548 @@ impl PagedGraph {
+-        let at = directory.root & !TAG_MASK;
++        let at = root_address(directory.root);
+@@ -522,0 +564,3 @@ impl PagedGraph {
++        // read_directory admitted this exact depth through MAX_HEIGHT. It is
++        // also the bound on path stores, so no second height cap is necessary.
++        let tree_depth = root_depth(directory.root);
+@@ -525,0 +570,3 @@ impl PagedGraph {
++                if cursor.depth != tree_depth {
++                    return Err(Error::Corrupt("paged graph root depth"));
++                }
+@@ -536 +583 @@ impl PagedGraph {
+-            if cursor.depth == MAX_HEIGHT {
++            if cursor.depth >= tree_depth {
+@@ -548,0 +596,75 @@ impl PagedGraph {
++    /// Directory bounds prove that every edge matches and the anchor precedes
++    /// the entire adjacency. Fetch each visited node once: headers are part of
++    /// the same prefix request, never a separate read of its source granule.
++    fn prefix_into(
++        &self,
++        storage: &dyn Storage,
++        entry: &Directory,
++        output: &mut [GraphEdge],
++        workspace: &mut Workspace<'_>,
++    ) -> Result<NeighborPage> {
++        if output.is_empty() {
++            return Ok(NeighborPage {
++                written: 0,
++                has_more: true,
++            });
++        }
++        let mut at = root_address(entry.root);
++        if entry.root & TAG_MASK != TREE_TAG {
++            let take = output.len().min(entry.len as usize);
++            let bytes = take * GraphEdge::WIDTH;
++            self.collection
++                .read_at(storage, at, &mut workspace.bytes_mut()[..bytes])?;
++            for (index, edge) in output[..take].iter_mut().enumerate() {
++                *edge = edge_at(workspace.bytes(), index);
++            }
++            return Ok(NeighborPage {
++                written: take,
++                has_more: entry.len > take as u64,
++            });
++        }
++        for _ in 0..root_depth(entry.root) {
++            self.address(at, NODE_BYTES)?;
++            let span = HEADER + CHILD_WIDTH;
++            self.collection
++                .read_at(storage, at, &mut workspace.bytes_mut()[..span])?;
++            let (kind, _) = tree_header(&workspace.bytes()[..span])?;
++            if kind != BRANCH {
++                return Err(Error::Corrupt("paged graph prefix branch"));
++            }
++            at = child_at(&workspace.bytes()[..span], 0).at;
++        }
++        let mut written = 0;
++        loop {
++            self.address(at, NODE_BYTES)?;
++            // The exact leaf length is in this same fetched header. Reading
++            // beyond its occupied prefix is harmless within the admitted node;
++            // only its validated occupied records are decoded and returned.
++            let remaining = (entry.len - written as u64).min(LEAF_CAPACITY as u64) as usize;
++            let take_limit = (output.len() - written).min(remaining);
++            let span = HEADER + take_limit * GraphEdge::WIDTH;
++            self.collection
++                .read_at(storage, at, &mut workspace.bytes_mut()[..span])?;
++            let (kind, len) = tree_header(&workspace.bytes()[..span])?;
++            if kind != LEAF {
++                return Err(Error::Corrupt("paged graph prefix leaf"));
++            }
++            let take = len.min(take_limit);
++            for (index, edge) in output[written..written + take].iter_mut().enumerate() {
++                *edge = edge_at_offset(workspace.bytes(), HEADER, index);
++            }
++            written += take;
++            if written == output.len() || written as u64 >= entry.len {
++                return Ok(NeighborPage {
++                    written,
++                    has_more: entry.len > written as u64,
++                });
++            }
++            let next = read_u64(workspace.bytes(), 16);
++            if next == NONE || next == at {
++                return Err(Error::Corrupt("paged graph prefix degree or link"));
++            }
++            at = next;
++        }
++    }
++
+@@ -587,0 +710 @@ impl PagedGraph {
++        let bounds = enclosing_bounds(&entry, edge.key());
+@@ -600 +722,0 @@ impl PagedGraph {
+-            entry.inline = GraphEdge::default();
+@@ -603 +725 @@ impl PagedGraph {
+-            let old_at = entry.root & !TAG_MASK;
++            let old_at = root_address(entry.root);
+@@ -639 +761 @@ impl PagedGraph {
+-                entry.root = at | TREE_TAG;
++                entry.root = tree_root(at, 0);
+@@ -680 +802 @@ impl PagedGraph {
+-                    entry.root & !TAG_MASK,
++                    root_address(entry.root),
+@@ -687 +809 @@ impl PagedGraph {
+-                    entry.root = root | TREE_TAG;
++                    entry.root = tree_root(root, root_depth(entry.root) + 1);
+@@ -690,0 +813 @@ impl PagedGraph {
++        entry.inline = bounds;
+@@ -898 +1021 @@ impl PagedGraph {
+-            let at = entry.root & !TAG_MASK;
++            let at = root_address(entry.root);
+@@ -989 +1112 @@ impl PagedGraph {
+-                entry.root & !TAG_MASK,
++                entry.root,
+@@ -995 +1118 @@ impl PagedGraph {
+-            entry.root = root | TREE_TAG;
++            entry.root = root;
+@@ -1182 +1305 @@ impl PagedGraph {
+-                    return self.collapse_root(storage, parent.at(), workspace);
++                    return self.collapse_root(storage, root, workspace);
+@@ -1214 +1337,2 @@ impl PagedGraph {
+-            let (kind, len) = self.read_tree(storage, root, workspace)?;
++            let at = root_address(root);
++            let (kind, len) = self.read_tree(storage, at, workspace)?;
+@@ -1219,2 +1343,5 @@ impl PagedGraph {
+-            self.free_node(storage, root)?;
+-            root = child;
++            let depth = root_depth(root)
++                .checked_sub(1)
++                .ok_or(Error::Corrupt("paged graph root collapse depth"))?;
++            self.free_node(storage, at)?;
++            root = tree_root(child, depth);
+@@ -1233 +1360 @@ impl PagedGraph {
+-        let old_root = entry.root & !TAG_MASK;
++        let old_root = root_address(entry.root);
+@@ -1349,0 +1477,4 @@ impl GraphRead for PagedGraph {
++        let directory = self.read_directory(storage, source, 0)?;
++        if directory.excludes_key(key) {
++            return Ok(None);
++        }
+@@ -1351 +1482 @@ impl GraphRead for PagedGraph {
+-            .find(storage, source, 0, key, &mut [], workspace)?
++            .find_in_directory(storage, directory, key, &mut [], workspace)?
+@@ -1381 +1512,13 @@ impl GraphRead for PagedGraph {
+-        let cursor = self.find(storage, vertex, direction, key, &mut [], workspace)?;
++        let directory = self.read_directory(storage, vertex, direction)?;
++        if directory.root != 0 {
++            if relation.is_some_and(|wanted| {
++                wanted < directory.inline.weight || wanted > directory.inline.relation
++            }) || after.is_some_and(|anchor| anchor >= directory.inline.key())
++            {
++                return Ok(NeighborPage::default());
++            }
++            if directory.selects_prefix(relation, after) {
++                return self.prefix_into(storage, &directory, output, workspace);
++            }
++        }
++        let cursor = self.find_in_directory(storage, directory, key, &mut [], workspace)?;
+@@ -1565,0 +1709,31 @@ fn slab_bytes(class: usize) -> usize {
++
++fn root_address(root: u64) -> u64 {
++    if root & TAG_MASK == TREE_TAG {
++        root & !(NODE_BYTES as u64 - 1)
++    } else {
++        root & !TAG_MASK
++    }
++}
++
++fn root_depth(root: u64) -> usize {
++    ((root & (NODE_BYTES as u64 - 1)) >> TREE_DEPTH_SHIFT) as usize
++}
++
++fn tree_root(at: u64, depth: usize) -> u64 {
++    debug_assert!(at % NODE_BYTES as u64 == 0 && depth <= MAX_HEIGHT);
++    at | TREE_TAG | ((depth as u64) << TREE_DEPTH_SHIFT)
++}
++
++fn enclosing_bounds(entry: &Directory, key: EdgeKey) -> GraphEdge {
++    let maximum = entry.inline.key().max(key);
++    let lower_relation = if entry.root == 0 {
++        entry.inline.relation
++    } else {
++        entry.inline.weight
++    };
++    GraphEdge {
++        target: maximum.target,
++        relation: maximum.relation,
++        weight: lower_relation.min(key.relation),
++    }
++}
+@@ -1693,0 +1868 @@ const _: () = assert!(Path::FULL < NODE_BYTES as u64 && NODE_BYTES.is_power_of_t
++const _: () = assert!(MAX_HEIGHT as u64 <= (NODE_BYTES as u64 - 1) >> TREE_DEPTH_SHIFT);
+@@ -1718,0 +1894,23 @@ mod tests {
++
++    #[test]
++    fn tree_root_depth_preserves_all_aligned_address_bits() {
++        for at in [
++            0,
++            NODE_BYTES as u64,
++            1 << 40,
++            u64::MAX & !(NODE_BYTES as u64 - 1),
++        ] {
++            for depth in 0..=MAX_HEIGHT {
++                let encoded = tree_root(at, depth);
++                assert_eq!(encoded & TAG_MASK, TREE_TAG);
++                assert_eq!(root_address(encoded), at);
++                assert_eq!(root_depth(encoded), depth);
++            }
++        }
++        for class in 0..CLASSES {
++            let at = (1 << 40) + slab_bytes(class) as u64;
++            let encoded = at | (class as u64 + 1);
++            assert_eq!(encoded & TAG_MASK, class as u64 + 1);
++            assert_eq!(root_address(encoded), at);
++        }
++    }
+diff --git a/ver1/crates/cdk-rsx-collections-minima/tests/graph_pages.rs b/ver1/crates/cdk-rsx-collections-minima/tests/graph_pages.rs
+index 8a8ffd80..3e8ed395 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/tests/graph_pages.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/tests/graph_pages.rs
+@@ -7,0 +8 @@ use graph_support::{Oracle, neighbors, storage};
++use std::collections::BTreeSet;
+@@ -18,0 +20,225 @@ fn initial_provider_traffic_matrix() -> Result<()> {
++#[test]
++fn bounded_prefixes_preserve_records_and_read_each_source_granule_once() -> Result<()> {
++    let (mut arena, counter) = storage();
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    let outgoing = 1u64 << 60;
++    let incoming = outgoing + 1;
++    let mut graph = PagedGraph::new(&mut arena, incoming + 1, true)?;
++    let mut expected = Oracle::default();
++    for degree in 0..=520u64 {
++        if [
++            0, 1, 2, 4, 5, 8, 9, 16, 17, 32, 33, 64, 65, 96, 97, 128, 129, 254, 255, 519, 520,
++        ]
++        .contains(&degree)
++        {
++            for (vertex, direction) in [
++                (outgoing, Direction::Outgoing),
++                (incoming, Direction::Incoming),
++            ] {
++                for relation in [None, Some(7)] {
++                    for after in [
++                        None,
++                        Some(EdgeKey {
++                            relation: 6,
++                            target: u64::MAX,
++                        }),
++                    ] {
++                        let all = expected.neighbors(vertex, direction, relation, after);
++                        for limit in [0, 1, 3, 31, 32, 50, 127, 128, 254, 255, 511] {
++                            let mut output = vec![GraphEdge::default(); limit];
++                            workspace.bytes_mut().fill(0xa5);
++                            counter.reset();
++                            let page = graph.neighbors_into(
++                                &arena,
++                                vertex,
++                                direction,
++                                relation,
++                                after,
++                                &mut output,
++                                &mut workspace,
++                            )?;
++                            let take = all.len().min(limit);
++                            assert_eq!(page.written, take);
++                            assert_eq!(page.has_more, all.len() > take);
++                            assert_eq!(&output[..take], &all[..take]);
++                            let traffic = counter.counts();
++                            assert!(traffic.writes.is_empty());
++                            let mut seen = BTreeSet::new();
++                            for &(at, len) in &traffic.reads {
++                                assert!(len > 0 && len <= 4096);
++                                assert_eq!(at / 4096, (at + len as u64 - 1) / 4096);
++                                assert!(
++                                    seen.insert(at / 4096),
++                                    "a prefix read must not reread its source granule: {traffic:?}"
++                                );
++                            }
++                            if degree >= 2 && limit == 1 {
++                                assert_eq!(
++                                    traffic.reads.last().unwrap().1,
++                                    if degree <= 128 { 16 } else { 32 + 16 }
++                                );
++                            }
++                            if limit == 0 {
++                                assert!(traffic.reads.iter().all(|(_, len)| *len <= 32));
++                            }
++                        }
++                    }
++                }
++            }
++        }
++        if degree != 520 {
++            for (source, target) in [(outgoing, degree), (degree, incoming)] {
++                let value = GraphEdge {
++                    target,
++                    relation: 7,
++                    weight: (degree as u32).wrapping_mul(1_000_003),
++                };
++                assert_eq!(
++                    graph.upsert(&mut arena, source, value, &mut workspace)?,
++                    expected.upsert(source, value)
++                );
++            }
++        }
++    }
++    Ok(())
++}
++
++#[test]
++fn enclosing_bounds_remain_sound_after_extremes_are_removed_and_reinserted() -> Result<()> {
++    let (mut arena, counter) = storage();
++    let mut buffer = NodeBuffer::new();
++    let mut workspace = buffer.workspace();
++    let mut graph = PagedGraph::new(&mut arena, u64::MAX, true)?;
++    let mut expected = Oracle::default();
++    let source = 65_536;
++    let target = u64::MAX - 2;
++    for index in 0..300u64 {
++        for (from, to) in [(source, index), (index, target)] {
++            let value = GraphEdge {
++                target: to,
++                relation: 7,
++                weight: index as u32,
++            };
++            assert_eq!(
++                graph.upsert(&mut arena, from, value, &mut workspace)?,
++                expected.upsert(from, value)
++            );
++        }
++    }
++    for key in [
++        EdgeKey {
++            relation: 6,
++            target,
++        },
++        EdgeKey {
++            relation: 8,
++            target: 0,
++        },
++        EdgeKey {
++            relation: 7,
++            target: u64::MAX - 1,
++        },
++    ] {
++        counter.reset();
++        assert_eq!(graph.edge(&arena, source, key, &mut workspace)?, None);
++        assert!(counter.counts().reads.iter().all(|(_, len)| *len <= 32));
++    }
++    for round in 0..2 {
++        for (from, to) in [(source, target), (0, target)] {
++            for relation in [0, u32::MAX] {
++                let value = GraphEdge {
++                    target: to,
++                    relation,
++                    weight: 0xfefe_0101 + round,
++                };
++                assert_eq!(
++                    graph.upsert(&mut arena, from, value, &mut workspace)?,
++                    expected.upsert(from, value)
++                );
++            }
++        }
++        for (vertex, direction) in [(source, Direction::Outgoing), (target, Direction::Incoming)] {
++            for relation in [None, Some(0), Some(7), Some(u32::MAX)] {
++                for after in [
++                    None,
++                    Some(EdgeKey {
++                        relation: 0,
++                        target: 0,
++                    }),
++                    Some(EdgeKey {
++                        relation: 7,
++                        target: 149,
++                    }),
++                    Some(EdgeKey {
++                        relation: u32::MAX,
++                        target,
++                    }),
++                ] {
++                    let all = expected.neighbors(vertex, direction, relation, after);
++                    for limit in [0, 1, 31, 50, 254, 255, 509] {
++                        let mut output = vec![GraphEdge::default(); limit];
++                        let page = graph.neighbors_into(
++                            &arena,
++                            vertex,
++                            direction,
++                            relation,
++                            after,
++                            &mut output,
++                            &mut workspace,
++                        )?;
++                        let take = all.len().min(limit);
++                        assert_eq!(&output[..page.written], &all[..take]);
++                        assert_eq!(page.has_more, take < all.len());
++                    }
++                }
++            }
++        }
++        for (from, to) in [(source, target), (0, target)] {
++            for relation in [0, u32::MAX] {
++                let key = EdgeKey {
++                    target: to,
++                    relation,
++                };
++                assert_eq!(
++                    graph.remove(&mut arena, from, key, &mut workspace)?,
++                    expected.remove(from, key)
++                );
++            }
++        }
++        // The surviving same-relation set is now enclosed by stale wider
++        // bounds. Both ordinary exact fallback and unfiltered prefix stay sound.
++        for (vertex, direction) in [(source, Direction::Outgoing), (target, Direction::Incoming)] {
++            for relation in [None, Some(0), Some(7), Some(u32::MAX)] {
++                assert_eq!(
++                    neighbors(
++                        &graph,
++                        &arena,
++                        vertex,
++                        direction,
++                        relation,
++                        None,
++                        &mut workspace
++                    )?,
++                    expected.neighbors(vertex, direction, relation, None)
++                );
++            }
++        }
++        for (&(from, relation, to), &weight) in &expected.edges {
++            assert_eq!(
++                graph.edge(
++                    &arena,
++                    from,
++                    EdgeKey {
++                        relation,
++                        target: to
++                    },
++                    &mut workspace
++                )?,
++                Some(weight)
++            );
++        }
++    }
++    Ok(())
++}
++
+@@ -280,0 +507,32 @@ fn three_level_hub_has_bounded_point_work_and_survives_permuted_deletion() -> Re
++    for limit in [0, 1, 32, 254, 255, 509] {
++        let mut output = vec![GraphEdge::default(); limit];
++        counter.reset();
++        let page = graph.neighbors_into(
++            &arena,
++            0,
++            Direction::Outgoing,
++            None,
++            None,
++            &mut output,
++            &mut workspace,
++        )?;
++        assert_eq!(&output[..page.written], &full[..limit]);
++        assert!(page.has_more);
++        let traffic = counter.counts();
++        let mut seen = BTreeSet::new();
++        assert!(traffic.reads.iter().all(|(at, _)| seen.insert(at / 4096)));
++        if limit == 32 {
++            assert_eq!(
++                traffic
++                    .reads
++                    .iter()
++                    .map(|(_, len)| *len)
++                    .collect::<Vec<_>>(),
++                [32, 52, 52, 544]
++            );
++            assert_eq!(traffic.read_bytes(), 680);
++        }
++        if limit == 0 {
++            assert_eq!(traffic.read_bytes(), 32);
++        }
++    }

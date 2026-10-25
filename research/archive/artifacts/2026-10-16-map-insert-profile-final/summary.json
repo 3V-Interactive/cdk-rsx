@@ -1,0 +1,3111 @@
+{
+  "status": "passed",
+  "samples": 742,
+  "paired_samples": 648,
+  "trace_samples": 94,
+  "paired_memory_and_output_parity": true,
+  "paired_trials_exactly_repeatable": true,
+  "operation_ledger_reconciles": true,
+  "summaries": [
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "empty-scope",
+      "trials": 3,
+      "body": 256761,
+      "operation": 271,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "field-only",
+      "trials": 3,
+      "body": 263933,
+      "operation": 6696,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-rank-0",
+      "trials": 3,
+      "body": 527520,
+      "operation": 269930,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-rank-24999",
+      "trials": 3,
+      "body": 782234,
+      "operation": 524644,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-rank-49999",
+      "trials": 3,
+      "body": 1018983,
+      "operation": 761393,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-rank-50000",
+      "trials": 3,
+      "body": 1019330,
+      "operation": 761740,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-rank-6249",
+      "trials": 3,
+      "body": 616690,
+      "operation": 359100,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-rank-74999",
+      "trials": 3,
+      "body": 865779,
+      "operation": 608189,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-rank-93749",
+      "trials": 3,
+      "body": 853771,
+      "operation": 596181,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-rank-99999",
+      "trials": 3,
+      "body": 947886,
+      "operation": 690296,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-0",
+      "trials": 3,
+      "body": 568367,
+      "operation": 10970,
+      "warm_read": 269866,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-24999",
+      "trials": 3,
+      "body": 834053,
+      "operation": 21942,
+      "warm_read": 524580,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-49999",
+      "trials": 3,
+      "body": 1064778,
+      "operation": 15918,
+      "warm_read": 761329,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-50000",
+      "trials": 3,
+      "body": 1065472,
+      "operation": 16265,
+      "warm_read": 761676,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-6249",
+      "trials": 3,
+      "body": 666184,
+      "operation": 19617,
+      "warm_read": 359036,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-74999",
+      "trials": 3,
+      "body": 919867,
+      "operation": 24211,
+      "warm_read": 608125,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-93749",
+      "trials": 3,
+      "body": 897273,
+      "operation": 13625,
+      "warm_read": 596117,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-99999",
+      "trials": 3,
+      "body": 1005470,
+      "operation": 27707,
+      "warm_read": 690232,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-miss-rank-0",
+      "trials": 3,
+      "body": 524039,
+      "operation": 266449,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-miss-rank-24999",
+      "trials": 3,
+      "body": 697176,
+      "operation": 439586,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-miss-rank-49999",
+      "trials": 3,
+      "body": 853256,
+      "operation": 595666,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-miss-rank-50000",
+      "trials": 3,
+      "body": 853603,
+      "operation": 596013,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-miss-rank-6249",
+      "trials": 3,
+      "body": 613209,
+      "operation": 355619,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-miss-rank-74999",
+      "trials": 3,
+      "body": 781135,
+      "operation": 523545,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-miss-rank-93749",
+      "trials": 3,
+      "body": 769683,
+      "operation": 512093,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "get-miss-rank-99999",
+      "trials": 3,
+      "body": 863425,
+      "operation": 605835,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-batch128-append",
+      "trials": 3,
+      "body": 18439859,
+      "operation": 18181048,
+      "warm_read": 0,
+      "operations": 128
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-batch32-append-direct",
+      "trials": 3,
+      "body": 6027494,
+      "operation": 5770015,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-batch32-append-read-warm",
+      "trials": 3,
+      "body": 6872308,
+      "operation": 5190061,
+      "warm_read": 1394827,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-batch32-neighbors-direct",
+      "trials": 3,
+      "body": 6861345,
+      "operation": 6603160,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-batch32-neighbors-read-warm",
+      "trials": 3,
+      "body": 7451650,
+      "operation": 5863984,
+      "warm_read": 1299540,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-batch32-scattered-direct",
+      "trials": 3,
+      "body": 14115652,
+      "operation": 13851950,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-batch32-scattered-read-warm",
+      "trials": 3,
+      "body": 14901122,
+      "operation": 9555182,
+      "warm_read": 5052771,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-rank-0",
+      "trials": 3,
+      "body": 698796,
+      "operation": 441206,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-rank-24999",
+      "trials": 3,
+      "body": 1120342,
+      "operation": 862752,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-rank-49999",
+      "trials": 3,
+      "body": 1349008,
+      "operation": 1091418,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-rank-50000",
+      "trials": 3,
+      "body": 1348916,
+      "operation": 1091326,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-rank-6249",
+      "trials": 3,
+      "body": 868748,
+      "operation": 611158,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-rank-74999",
+      "trials": 3,
+      "body": 1204308,
+      "operation": 946718,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-rank-93749",
+      "trials": 3,
+      "body": 1194719,
+      "operation": 937129,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-rank-99999",
+      "trials": 3,
+      "body": 1264377,
+      "operation": 1006787,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-0",
+      "trials": 3,
+      "body": 738917,
+      "operation": 185001,
+      "warm_read": 266385,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-24999",
+      "trials": 3,
+      "body": 1171141,
+      "operation": 444088,
+      "warm_read": 439522,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-49999",
+      "trials": 3,
+      "body": 1393195,
+      "operation": 510062,
+      "warm_read": 595602,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-50000",
+      "trials": 3,
+      "body": 1393450,
+      "operation": 509970,
+      "warm_read": 595949,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-6249",
+      "trials": 3,
+      "body": 917516,
+      "operation": 274430,
+      "warm_read": 355555,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-74999",
+      "trials": 3,
+      "body": 1256788,
+      "operation": 445776,
+      "warm_read": 523481,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-93749",
+      "trials": 3,
+      "body": 1236613,
+      "operation": 437053,
+      "warm_read": 512029,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-99999",
+      "trials": 3,
+      "body": 1320013,
+      "operation": 426711,
+      "warm_read": 605771,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-selected-full-leaf-direct",
+      "trials": 3,
+      "body": 1834134,
+      "operation": 1576544,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-selected-full-leaf-read-warm",
+      "trials": 3,
+      "body": 1881049,
+      "operation": 1319293,
+      "warm_read": 274225,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-selected-non-full-leaf-direct",
+      "trials": 3,
+      "body": 698796,
+      "operation": 441206,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "insert-selected-non-full-leaf-read-warm",
+      "trials": 3,
+      "body": 738917,
+      "operation": 185001,
+      "warm_read": 266385,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "retained",
+      "case": "map-len",
+      "trials": 3,
+      "body": 267197,
+      "operation": 9960,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "empty-scope",
+      "trials": 3,
+      "body": 256761,
+      "operation": 271,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "field-only",
+      "trials": 3,
+      "body": 346089,
+      "operation": 88277,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-rank-0",
+      "trials": 3,
+      "body": 534778,
+      "operation": 276847,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-rank-24999",
+      "trials": 3,
+      "body": 869388,
+      "operation": 611457,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-rank-49999",
+      "trials": 3,
+      "body": 866019,
+      "operation": 608088,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-rank-50000",
+      "trials": 3,
+      "body": 866366,
+      "operation": 608435,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-rank-6249",
+      "trials": 3,
+      "body": 623948,
+      "operation": 366017,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-rank-74999",
+      "trials": 3,
+      "body": 872865,
+      "operation": 614934,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-rank-93749",
+      "trials": 3,
+      "body": 860857,
+      "operation": 602926,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-rank-99999",
+      "trials": 3,
+      "body": 874972,
+      "operation": 617041,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-0",
+      "trials": 3,
+      "body": 580828,
+      "operation": 16173,
+      "warm_read": 276783,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-24999",
+      "trials": 3,
+      "body": 926410,
+      "operation": 27145,
+      "warm_read": 611393,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-49999",
+      "trials": 3,
+      "body": 917017,
+      "operation": 21121,
+      "warm_read": 608024,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-50000",
+      "trials": 3,
+      "body": 917711,
+      "operation": 21468,
+      "warm_read": 608371,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-6249",
+      "trials": 3,
+      "body": 678645,
+      "operation": 24820,
+      "warm_read": 365953,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-74999",
+      "trials": 3,
+      "body": 932156,
+      "operation": 29414,
+      "warm_read": 614870,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-93749",
+      "trials": 3,
+      "body": 909562,
+      "operation": 18828,
+      "warm_read": 602862,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-99999",
+      "trials": 3,
+      "body": 937759,
+      "operation": 32910,
+      "warm_read": 616977,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-miss-rank-0",
+      "trials": 3,
+      "body": 531299,
+      "operation": 273368,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-miss-rank-24999",
+      "trials": 3,
+      "body": 704350,
+      "operation": 446419,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-miss-rank-49999",
+      "trials": 3,
+      "body": 780362,
+      "operation": 522431,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-miss-rank-50000",
+      "trials": 3,
+      "body": 780709,
+      "operation": 522778,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-miss-rank-6249",
+      "trials": 3,
+      "body": 620469,
+      "operation": 362538,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-miss-rank-74999",
+      "trials": 3,
+      "body": 788241,
+      "operation": 530310,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-miss-rank-93749",
+      "trials": 3,
+      "body": 696789,
+      "operation": 438858,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "get-miss-rank-99999",
+      "trials": 3,
+      "body": 790531,
+      "operation": 532600,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-batch128-append",
+      "trials": 3,
+      "body": 18933963,
+      "operation": 18674663,
+      "warm_read": 0,
+      "operations": 128
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-batch32-append-direct",
+      "trials": 3,
+      "body": 6112253,
+      "operation": 5854444,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-batch32-append-read-warm",
+      "trials": 3,
+      "body": 7113067,
+      "operation": 5351149,
+      "warm_read": 1474168,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-batch32-neighbors-direct",
+      "trials": 3,
+      "body": 6843284,
+      "operation": 6584769,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-batch32-neighbors-read-warm",
+      "trials": 3,
+      "body": 7591854,
+      "operation": 6004805,
+      "warm_read": 1298593,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-batch32-scattered-direct",
+      "trials": 3,
+      "body": 14334119,
+      "operation": 14069785,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-batch32-scattered-read-warm",
+      "trials": 3,
+      "body": 15266663,
+      "operation": 9690165,
+      "warm_read": 5282937,
+      "operations": 32
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-rank-0",
+      "trials": 3,
+      "body": 782691,
+      "operation": 524760,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-rank-24999",
+      "trials": 3,
+      "body": 1205544,
+      "operation": 947613,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-rank-49999",
+      "trials": 3,
+      "body": 1194549,
+      "operation": 936618,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-rank-50000",
+      "trials": 3,
+      "body": 1194457,
+      "operation": 936526,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-rank-6249",
+      "trials": 3,
+      "body": 873352,
+      "operation": 615421,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-rank-74999",
+      "trials": 3,
+      "body": 1210674,
+      "operation": 952743,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-rank-93749",
+      "trials": 3,
+      "body": 1199163,
+      "operation": 941232,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-rank-99999",
+      "trials": 3,
+      "body": 1188821,
+      "operation": 930890,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-0",
+      "trials": 3,
+      "body": 827756,
+      "operation": 266580,
+      "warm_read": 273304,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-24999",
+      "trials": 3,
+      "body": 1261521,
+      "operation": 527294,
+      "warm_read": 446355,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-49999",
+      "trials": 3,
+      "body": 1243910,
+      "operation": 433671,
+      "warm_read": 522367,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-50000",
+      "trials": 3,
+      "body": 1244165,
+      "operation": 433579,
+      "warm_read": 522714,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-6249",
+      "trials": 3,
+      "body": 927298,
+      "operation": 276952,
+      "warm_read": 362474,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-74999",
+      "trials": 3,
+      "body": 1268332,
+      "operation": 450214,
+      "warm_read": 530246,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-93749",
+      "trials": 3,
+      "body": 1246239,
+      "operation": 519573,
+      "warm_read": 438794,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-99999",
+      "trials": 3,
+      "body": 1249639,
+      "operation": 429231,
+      "warm_read": 532536,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-selected-full-leaf-direct",
+      "trials": 3,
+      "body": 1916065,
+      "operation": 1658134,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-selected-full-leaf-read-warm",
+      "trials": 3,
+      "body": 1968373,
+      "operation": 1399357,
+      "warm_read": 281144,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-selected-non-full-leaf-direct",
+      "trials": 3,
+      "body": 782691,
+      "operation": 524760,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "insert-selected-non-full-leaf-read-warm",
+      "trials": 3,
+      "body": 827756,
+      "operation": 266580,
+      "warm_read": 273304,
+      "operations": 1
+    },
+    {
+      "mode": "control",
+      "placement": "stable",
+      "case": "map-len",
+      "trials": 3,
+      "body": 349353,
+      "operation": 91541,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "empty-scope",
+      "trials": 3,
+      "body": 296491,
+      "operation": 936,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "field-only",
+      "trials": 3,
+      "body": 314461,
+      "operation": 16843,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-rank-0",
+      "trials": 3,
+      "body": 608762,
+      "operation": 310133,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-rank-24999",
+      "trials": 3,
+      "body": 866284,
+      "operation": 567655,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-rank-49999",
+      "trials": 3,
+      "body": 1108649,
+      "operation": 810020,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-rank-50000",
+      "trials": 3,
+      "body": 1108996,
+      "operation": 810367,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-rank-6249",
+      "trials": 3,
+      "body": 697932,
+      "operation": 399303,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-rank-74999",
+      "trials": 3,
+      "body": 952637,
+      "operation": 654008,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-rank-93749",
+      "trials": 3,
+      "body": 940629,
+      "operation": 642000,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-rank-99999",
+      "trials": 3,
+      "body": 1034744,
+      "operation": 736115,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-0",
+      "trials": 3,
+      "body": 592543,
+      "operation": 29350,
+      "warm_read": 271474,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-24999",
+      "trials": 3,
+      "body": 858417,
+      "operation": 40322,
+      "warm_read": 526376,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-49999",
+      "trials": 3,
+      "body": 1089518,
+      "operation": 34298,
+      "warm_read": 763501,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-50000",
+      "trials": 3,
+      "body": 1090212,
+      "operation": 34645,
+      "warm_read": 763848,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-6249",
+      "trials": 3,
+      "body": 690360,
+      "operation": 37997,
+      "warm_read": 360644,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-74999",
+      "trials": 3,
+      "body": 944419,
+      "operation": 42591,
+      "warm_read": 610109,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-93749",
+      "trials": 3,
+      "body": 921825,
+      "operation": 32005,
+      "warm_read": 598101,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-99999",
+      "trials": 3,
+      "body": 1030022,
+      "operation": 46087,
+      "warm_read": 692216,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-miss-rank-0",
+      "trials": 3,
+      "body": 600392,
+      "operation": 301763,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-miss-rank-24999",
+      "trials": 3,
+      "body": 776337,
+      "operation": 477708,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-miss-rank-49999",
+      "trials": 3,
+      "body": 935225,
+      "operation": 636596,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-miss-rank-50000",
+      "trials": 3,
+      "body": 935572,
+      "operation": 636943,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-miss-rank-6249",
+      "trials": 3,
+      "body": 689562,
+      "operation": 390933,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-miss-rank-74999",
+      "trials": 3,
+      "body": 863104,
+      "operation": 564475,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-miss-rank-93749",
+      "trials": 3,
+      "body": 851652,
+      "operation": 553023,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "get-miss-rank-99999",
+      "trials": 3,
+      "body": 945394,
+      "operation": 646765,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-batch128-append",
+      "trials": 3,
+      "body": 29355798,
+      "operation": 29053974,
+      "warm_read": 0,
+      "operations": 128
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-batch32-append-direct",
+      "trials": 3,
+      "body": 8792316,
+      "operation": 8493798,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-batch32-append-read-warm",
+      "trials": 3,
+      "body": 9592946,
+      "operation": 7888441,
+      "warm_read": 1412897,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-batch32-neighbors-direct",
+      "trials": 3,
+      "body": 9446763,
+      "operation": 9146223,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-batch32-neighbors-read-warm",
+      "trials": 3,
+      "body": 9986274,
+      "operation": 8374764,
+      "warm_read": 1317934,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-batch32-scattered-direct",
+      "trials": 3,
+      "body": 16718449,
+      "operation": 16403838,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-batch32-scattered-read-warm",
+      "trials": 3,
+      "body": 17307788,
+      "operation": 11924594,
+      "warm_read": 5076372,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-rank-0",
+      "trials": 3,
+      "body": 834172,
+      "operation": 535543,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-rank-24999",
+      "trials": 3,
+      "body": 1258526,
+      "operation": 959897,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-rank-49999",
+      "trials": 3,
+      "body": 1492808,
+      "operation": 1194179,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-rank-50000",
+      "trials": 3,
+      "body": 1492716,
+      "operation": 1194087,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-rank-6249",
+      "trials": 3,
+      "body": 1004124,
+      "operation": 705495,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-rank-74999",
+      "trials": 3,
+      "body": 1345300,
+      "operation": 1046671,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-rank-93749",
+      "trials": 3,
+      "body": 1335711,
+      "operation": 1037082,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-rank-99999",
+      "trials": 3,
+      "body": 1405359,
+      "operation": 1106730,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-0",
+      "trials": 3,
+      "body": 818950,
+      "operation": 259551,
+      "warm_read": 267680,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-24999",
+      "trials": 3,
+      "body": 1251362,
+      "operation": 518638,
+      "warm_read": 441005,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-49999",
+      "trials": 3,
+      "body": 1476412,
+      "operation": 587420,
+      "warm_read": 597273,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-50000",
+      "trials": 3,
+      "body": 1476667,
+      "operation": 587328,
+      "warm_read": 597620,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-6249",
+      "trials": 3,
+      "body": 997549,
+      "operation": 348980,
+      "warm_read": 356850,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-74999",
+      "trials": 3,
+      "body": 1337197,
+      "operation": 520326,
+      "warm_read": 525152,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-93749",
+      "trials": 3,
+      "body": 1317022,
+      "operation": 511603,
+      "warm_read": 513700,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-99999",
+      "trials": 3,
+      "body": 1400412,
+      "operation": 501251,
+      "warm_read": 607442,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-selected-full-leaf-direct",
+      "trials": 3,
+      "body": 2089843,
+      "operation": 1791214,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-selected-full-leaf-read-warm",
+      "trials": 3,
+      "body": 2081415,
+      "operation": 1514176,
+      "warm_read": 275520,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-selected-non-full-leaf-direct",
+      "trials": 3,
+      "body": 834172,
+      "operation": 535543,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "insert-selected-non-full-leaf-read-warm",
+      "trials": 3,
+      "body": 818950,
+      "operation": 259551,
+      "warm_read": 267680,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "retained",
+      "case": "map-len",
+      "trials": 3,
+      "body": 320427,
+      "operation": 22809,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "empty-scope",
+      "trials": 3,
+      "body": 296491,
+      "operation": 936,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "field-only",
+      "trials": 3,
+      "body": 402110,
+      "operation": 102601,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-rank-0",
+      "trials": 3,
+      "body": 620891,
+      "operation": 321263,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-rank-24999",
+      "trials": 3,
+      "body": 958309,
+      "operation": 658681,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-rank-49999",
+      "trials": 3,
+      "body": 960556,
+      "operation": 660928,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-rank-50000",
+      "trials": 3,
+      "body": 960903,
+      "operation": 661275,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-rank-6249",
+      "trials": 3,
+      "body": 710061,
+      "operation": 410433,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-rank-74999",
+      "trials": 3,
+      "body": 964594,
+      "operation": 664966,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-rank-93749",
+      "trials": 3,
+      "body": 952586,
+      "operation": 652958,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-rank-99999",
+      "trials": 3,
+      "body": 966701,
+      "operation": 667073,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-0",
+      "trials": 3,
+      "body": 605921,
+      "operation": 34598,
+      "warm_read": 278632,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-24999",
+      "trials": 3,
+      "body": 951691,
+      "operation": 45570,
+      "warm_read": 613430,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-49999",
+      "trials": 3,
+      "body": 942674,
+      "operation": 39546,
+      "warm_read": 610437,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-50000",
+      "trials": 3,
+      "body": 943368,
+      "operation": 39893,
+      "warm_read": 610784,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-6249",
+      "trials": 3,
+      "body": 703738,
+      "operation": 43245,
+      "warm_read": 367802,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-74999",
+      "trials": 3,
+      "body": 957625,
+      "operation": 47839,
+      "warm_read": 617095,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-93749",
+      "trials": 3,
+      "body": 935031,
+      "operation": 37253,
+      "warm_read": 605087,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-99999",
+      "trials": 3,
+      "body": 963228,
+      "operation": 51335,
+      "warm_read": 619202,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-miss-rank-0",
+      "trials": 3,
+      "body": 612513,
+      "operation": 312885,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-miss-rank-24999",
+      "trials": 3,
+      "body": 788372,
+      "operation": 488744,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-miss-rank-49999",
+      "trials": 3,
+      "body": 867192,
+      "operation": 567564,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-miss-rank-50000",
+      "trials": 3,
+      "body": 867539,
+      "operation": 567911,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-miss-rank-6249",
+      "trials": 3,
+      "body": 701683,
+      "operation": 402055,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-miss-rank-74999",
+      "trials": 3,
+      "body": 875071,
+      "operation": 575443,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-miss-rank-93749",
+      "trials": 3,
+      "body": 783619,
+      "operation": 483991,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "get-miss-rank-99999",
+      "trials": 3,
+      "body": 877361,
+      "operation": 577733,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-batch128-append",
+      "trials": 3,
+      "body": 29859094,
+      "operation": 29556123,
+      "warm_read": 0,
+      "operations": 128
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-batch32-append-direct",
+      "trials": 3,
+      "body": 8882997,
+      "operation": 8583491,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-batch32-append-read-warm",
+      "trials": 3,
+      "body": 9835824,
+      "operation": 8050625,
+      "warm_read": 1492630,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-batch32-neighbors-direct",
+      "trials": 3,
+      "body": 9434700,
+      "operation": 9133172,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-batch32-neighbors-read-warm",
+      "trials": 3,
+      "body": 10128673,
+      "operation": 8516757,
+      "warm_read": 1317379,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-batch32-scattered-direct",
+      "trials": 3,
+      "body": 16942990,
+      "operation": 16627089,
+      "warm_read": 0,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-batch32-scattered-read-warm",
+      "trials": 3,
+      "body": 17675600,
+      "operation": 12060825,
+      "warm_read": 5306930,
+      "operations": 32
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-rank-0",
+      "trials": 3,
+      "body": 922932,
+      "operation": 623304,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-rank-24999",
+      "trials": 3,
+      "body": 1348593,
+      "operation": 1048965,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-rank-49999",
+      "trials": 3,
+      "body": 1343214,
+      "operation": 1043586,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-rank-50000",
+      "trials": 3,
+      "body": 1343122,
+      "operation": 1043494,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-rank-6249",
+      "trials": 3,
+      "body": 1013593,
+      "operation": 713965,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-rank-74999",
+      "trials": 3,
+      "body": 1356531,
+      "operation": 1056903,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-rank-93749",
+      "trials": 3,
+      "body": 1345020,
+      "operation": 1045392,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-rank-99999",
+      "trials": 3,
+      "body": 1334668,
+      "operation": 1035040,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-0",
+      "trials": 3,
+      "body": 908696,
+      "operation": 341169,
+      "warm_read": 274836,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-24999",
+      "trials": 3,
+      "body": 1342649,
+      "operation": 601883,
+      "warm_read": 448075,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-49999",
+      "trials": 3,
+      "body": 1328034,
+      "operation": 511068,
+      "warm_read": 524275,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-50000",
+      "trials": 3,
+      "body": 1328289,
+      "operation": 510976,
+      "warm_read": 524622,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-6249",
+      "trials": 3,
+      "body": 1008238,
+      "operation": 351541,
+      "warm_read": 364006,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-74999",
+      "trials": 3,
+      "body": 1349648,
+      "operation": 524803,
+      "warm_read": 532154,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-93749",
+      "trials": 3,
+      "body": 1327555,
+      "operation": 594162,
+      "warm_read": 440702,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-99999",
+      "trials": 3,
+      "body": 1330945,
+      "operation": 503810,
+      "warm_read": 534444,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-selected-full-leaf-direct",
+      "trials": 3,
+      "body": 2176611,
+      "operation": 1876983,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-selected-full-leaf-read-warm",
+      "trials": 3,
+      "body": 2169618,
+      "operation": 1594251,
+      "warm_read": 282676,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-selected-non-full-leaf-direct",
+      "trials": 3,
+      "body": 922932,
+      "operation": 623304,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "insert-selected-non-full-leaf-read-warm",
+      "trials": 3,
+      "body": 908696,
+      "operation": 341169,
+      "warm_read": 274836,
+      "operations": 1
+    },
+    {
+      "mode": "profile",
+      "placement": "stable",
+      "case": "map-len",
+      "trials": 3,
+      "body": 408076,
+      "operation": 108567,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "empty-scope",
+      "trials": 1,
+      "body": 312150,
+      "operation": 915,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "field-only",
+      "trials": 1,
+      "body": 332290,
+      "operation": 18992,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-rank-0",
+      "trials": 1,
+      "body": 636357,
+      "operation": 322048,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-rank-24999",
+      "trials": 1,
+      "body": 894963,
+      "operation": 580654,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-rank-49999",
+      "trials": 1,
+      "body": 1139496,
+      "operation": 825187,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-rank-50000",
+      "trials": 1,
+      "body": 1139843,
+      "operation": 825534,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-rank-6249",
+      "trials": 1,
+      "body": 725527,
+      "operation": 411218,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-rank-74999",
+      "trials": 1,
+      "body": 982400,
+      "operation": 668091,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-rank-93749",
+      "trials": 1,
+      "body": 970392,
+      "operation": 656083,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-rank-99999",
+      "trials": 1,
+      "body": 1064507,
+      "operation": 750198,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-0",
+      "trials": 1,
+      "body": 596513,
+      "operation": 32593,
+      "warm_read": 271804,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-24999",
+      "trials": 1,
+      "body": 862417,
+      "operation": 43565,
+      "warm_read": 526736,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-49999",
+      "trials": 1,
+      "body": 1093578,
+      "operation": 37541,
+      "warm_read": 763921,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-50000",
+      "trials": 1,
+      "body": 1094272,
+      "operation": 37888,
+      "warm_read": 764268,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-6249",
+      "trials": 1,
+      "body": 694330,
+      "operation": 41240,
+      "warm_read": 360974,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-74999",
+      "trials": 1,
+      "body": 948449,
+      "operation": 45834,
+      "warm_read": 610499,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-93749",
+      "trials": 1,
+      "body": 925855,
+      "operation": 35248,
+      "warm_read": 598491,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-hit-read-warm-rank-99999",
+      "trials": 1,
+      "body": 1034052,
+      "operation": 49330,
+      "warm_read": 692606,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-miss-rank-0",
+      "trials": 1,
+      "body": 626359,
+      "operation": 312050,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-miss-rank-24999",
+      "trials": 1,
+      "body": 803388,
+      "operation": 489079,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-miss-rank-49999",
+      "trials": 1,
+      "body": 963360,
+      "operation": 649051,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-miss-rank-50000",
+      "trials": 1,
+      "body": 963707,
+      "operation": 649398,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-miss-rank-6249",
+      "trials": 1,
+      "body": 715529,
+      "operation": 401220,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-miss-rank-74999",
+      "trials": 1,
+      "body": 891239,
+      "operation": 576930,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-miss-rank-93749",
+      "trials": 1,
+      "body": 879787,
+      "operation": 565478,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "get-miss-rank-99999",
+      "trials": 1,
+      "body": 973529,
+      "operation": 659220,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-rank-0",
+      "trials": 1,
+      "body": 864475,
+      "operation": 550166,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-rank-24999",
+      "trials": 1,
+      "body": 1289913,
+      "operation": 975604,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-rank-49999",
+      "trials": 1,
+      "body": 1526363,
+      "operation": 1212054,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-rank-50000",
+      "trials": 1,
+      "body": 1526271,
+      "operation": 1211962,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-rank-6249",
+      "trials": 1,
+      "body": 1034427,
+      "operation": 720118,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-rank-74999",
+      "trials": 1,
+      "body": 1377771,
+      "operation": 1063462,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-rank-93749",
+      "trials": 1,
+      "body": 1368182,
+      "operation": 1053873,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-rank-99999",
+      "trials": 1,
+      "body": 1437830,
+      "operation": 1123521,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-0",
+      "trials": 1,
+      "body": 826667,
+      "operation": 266586,
+      "warm_read": 267965,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-24999",
+      "trials": 1,
+      "body": 1259109,
+      "operation": 525673,
+      "warm_read": 441320,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-49999",
+      "trials": 1,
+      "body": 1485273,
+      "operation": 595539,
+      "warm_read": 597618,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-50000",
+      "trials": 1,
+      "body": 1485528,
+      "operation": 595447,
+      "warm_read": 597965,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-6249",
+      "trials": 1,
+      "body": 1005266,
+      "operation": 356015,
+      "warm_read": 357135,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-74999",
+      "trials": 1,
+      "body": 1344974,
+      "operation": 527361,
+      "warm_read": 525497,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-93749",
+      "trials": 1,
+      "body": 1324799,
+      "operation": 518638,
+      "warm_read": 514045,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-read-warm-rank-99999",
+      "trials": 1,
+      "body": 1408189,
+      "operation": 508286,
+      "warm_read": 607787,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-selected-full-leaf-direct",
+      "trials": 1,
+      "body": 2162422,
+      "operation": 1848113,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-selected-full-leaf-read-warm",
+      "trials": 1,
+      "body": 2131408,
+      "operation": 1563487,
+      "warm_read": 275805,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-selected-non-full-leaf-direct",
+      "trials": 1,
+      "body": 864475,
+      "operation": 550166,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "insert-selected-non-full-leaf-read-warm",
+      "trials": 1,
+      "body": 826667,
+      "operation": 266586,
+      "warm_read": 267965,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "retained",
+      "case": "map-len",
+      "trials": 1,
+      "body": 338798,
+      "operation": 25500,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "empty-scope",
+      "trials": 1,
+      "body": 312150,
+      "operation": 915,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "field-only",
+      "trials": 1,
+      "body": 421013,
+      "operation": 105824,
+      "warm_read": 0,
+      "operations": 0
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-rank-0",
+      "trials": 1,
+      "body": 649518,
+      "operation": 334210,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-rank-24999",
+      "trials": 1,
+      "body": 988018,
+      "operation": 672710,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-rank-49999",
+      "trials": 1,
+      "body": 992429,
+      "operation": 677121,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-rank-50000",
+      "trials": 1,
+      "body": 992776,
+      "operation": 677468,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-rank-6249",
+      "trials": 1,
+      "body": 738688,
+      "operation": 423380,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-rank-74999",
+      "trials": 1,
+      "body": 995385,
+      "operation": 680077,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-rank-93749",
+      "trials": 1,
+      "body": 983377,
+      "operation": 668069,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-rank-99999",
+      "trials": 1,
+      "body": 997492,
+      "operation": 682184,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-0",
+      "trials": 1,
+      "body": 609857,
+      "operation": 37817,
+      "warm_read": 278952,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-24999",
+      "trials": 1,
+      "body": 955655,
+      "operation": 48789,
+      "warm_read": 613778,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-49999",
+      "trials": 1,
+      "body": 946694,
+      "operation": 42765,
+      "warm_read": 610841,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-50000",
+      "trials": 1,
+      "body": 947388,
+      "operation": 43112,
+      "warm_read": 611188,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-6249",
+      "trials": 1,
+      "body": 707674,
+      "operation": 46464,
+      "warm_read": 368122,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-74999",
+      "trials": 1,
+      "body": 961617,
+      "operation": 51058,
+      "warm_read": 617471,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-93749",
+      "trials": 1,
+      "body": 939023,
+      "operation": 40472,
+      "warm_read": 605463,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-hit-read-warm-rank-99999",
+      "trials": 1,
+      "body": 967220,
+      "operation": 54554,
+      "warm_read": 619578,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-miss-rank-0",
+      "trials": 1,
+      "body": 639520,
+      "operation": 324212,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-miss-rank-24999",
+      "trials": 1,
+      "body": 816461,
+      "operation": 501153,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-miss-rank-49999",
+      "trials": 1,
+      "body": 896363,
+      "operation": 581055,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-miss-rank-50000",
+      "trials": 1,
+      "body": 896710,
+      "operation": 581402,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-miss-rank-6249",
+      "trials": 1,
+      "body": 728690,
+      "operation": 413382,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-miss-rank-74999",
+      "trials": 1,
+      "body": 904242,
+      "operation": 588934,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-miss-rank-93749",
+      "trials": 1,
+      "body": 812790,
+      "operation": 497482,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "get-miss-rank-99999",
+      "trials": 1,
+      "body": 906532,
+      "operation": 591224,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-rank-0",
+      "trials": 1,
+      "body": 954263,
+      "operation": 638955,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-rank-24999",
+      "trials": 1,
+      "body": 1381006,
+      "operation": 1065698,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-rank-49999",
+      "trials": 1,
+      "body": 1377791,
+      "operation": 1062483,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-rank-50000",
+      "trials": 1,
+      "body": 1377699,
+      "operation": 1062391,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-rank-6249",
+      "trials": 1,
+      "body": 1044924,
+      "operation": 729616,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-rank-74999",
+      "trials": 1,
+      "body": 1390026,
+      "operation": 1074718,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-rank-93749",
+      "trials": 1,
+      "body": 1378515,
+      "operation": 1063207,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-rank-99999",
+      "trials": 1,
+      "body": 1368163,
+      "operation": 1052855,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-0",
+      "trials": 1,
+      "body": 916377,
+      "operation": 348172,
+      "warm_read": 275117,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-24999",
+      "trials": 1,
+      "body": 1350358,
+      "operation": 608886,
+      "warm_read": 448384,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-49999",
+      "trials": 1,
+      "body": 1336853,
+      "operation": 519153,
+      "warm_read": 524612,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-50000",
+      "trials": 1,
+      "body": 1337108,
+      "operation": 519061,
+      "warm_read": 524959,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-6249",
+      "trials": 1,
+      "body": 1015919,
+      "operation": 358544,
+      "warm_read": 364287,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-74999",
+      "trials": 1,
+      "body": 1357385,
+      "operation": 531806,
+      "warm_read": 532491,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-93749",
+      "trials": 1,
+      "body": 1335292,
+      "operation": 601165,
+      "warm_read": 441039,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-read-warm-rank-99999",
+      "trials": 1,
+      "body": 1338682,
+      "operation": 510813,
+      "warm_read": 534781,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-selected-full-leaf-direct",
+      "trials": 1,
+      "body": 2250098,
+      "operation": 1934790,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-selected-full-leaf-read-warm",
+      "trials": 1,
+      "body": 2219455,
+      "operation": 1643410,
+      "warm_read": 282957,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-selected-non-full-leaf-direct",
+      "trials": 1,
+      "body": 954263,
+      "operation": 638955,
+      "warm_read": 0,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "insert-selected-non-full-leaf-read-warm",
+      "trials": 1,
+      "body": 916377,
+      "operation": 348172,
+      "warm_read": 275117,
+      "operations": 1
+    },
+    {
+      "mode": "trace",
+      "placement": "stable",
+      "case": "map-len",
+      "trials": 1,
+      "body": 427521,
+      "operation": 112332,
+      "warm_read": 0,
+      "operations": 0
+    }
+  ]
+}

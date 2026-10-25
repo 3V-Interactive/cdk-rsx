@@ -1,0 +1,10 @@
+{
+  "status": "NOTES_ONLY_PREPARATION_CHECKPOINT",
+  "archive": "notes-preparation.source-archive.json.gz",
+  "sha256": "f40a146d41f2a64f0fbce5ab1c3e6a99fbbb046c9ad5997bb67f24a151f9f17d",
+  "archiveBytes": 362604,
+  "files": 94,
+  "sourceBytes": 1809657,
+  "scope": "Preparation owner notes, oracle drivers, pins, licenses, setup friction and completed native logs only. Not a canonical or actual qualification packet.",
+  "exclusionCorrection": "Target-directory fingerprints and generated policy metadata were removed before publication; all selected original notes remain byte-identical."
+}

@@ -1,0 +1,101 @@
+{
+  "started_at": "2026-10-17T13:14:05.381990+00:00",
+  "authorization": "User requested obsolete repository temp cleanup; compact_measurement confirmed these exact three inactive cache paths and released build leases",
+  "disk_before": {
+    "available_bytes": 4882706432,
+    "total_bytes": 2014575575040
+  },
+  "removed": [
+    {
+      "path": "ver1/target/x86_64-unknown-linux-gnu/debug/incremental",
+      "allocated_bytes_before": 1891119104,
+      "tracked_files": 0,
+      "active_references": [],
+      "absent_after": true,
+      "reason": "Inactive reproducible Cargo debug/incremental build cache; measurement owner explicitly released exact path"
+    },
+    {
+      "path": "ver1/target/wasm64-unknown-unknown/debug",
+      "allocated_bytes_before": 1011527680,
+      "tracked_files": 0,
+      "active_references": [],
+      "absent_after": true,
+      "reason": "Inactive reproducible Cargo debug/incremental build cache; measurement owner explicitly released exact path"
+    },
+    {
+      "path": "bench/target/x86_64-unknown-linux-gnu/debug",
+      "allocated_bytes_before": 1299755008,
+      "tracked_files": 0,
+      "active_references": [],
+      "absent_after": true,
+      "reason": "Inactive reproducible Cargo debug/incremental build cache; measurement owner explicitly released exact path"
+    }
+  ],
+  "preserved": [
+    "ver1/target/debug",
+    "all release targets",
+    "bench/target/upstream",
+    "bench/artifacts",
+    "all research/artifacts evidence",
+    "tmp/worktrees/candid-wasm-size"
+  ],
+  "disk_after": {
+    "available_bytes": 9064177664,
+    "total_bytes": 2014575575040
+  },
+  "removed_allocated_bytes": 4202401792,
+  "completed_at": "2026-10-17T13:14:07.072582+00:00",
+  "largest_remaining_categories": [
+    {
+      "path": "ver1/target",
+      "allocated_bytes": 27834040320,
+      "reason": "Shared active/reusable compiler outputs; preserved except released cache subsets"
+    },
+    {
+      "path": "bench/results",
+      "allocated_bytes": 6418616320,
+      "reason": "Frozen benchmark evidence; preserved"
+    },
+    {
+      "path": "bench/target",
+      "allocated_bytes": 4331827200,
+      "reason": "Current benchmark release tools and Wasms, upstream build cache; preserved"
+    },
+    {
+      "path": "research/artifacts",
+      "allocated_bytes": 2731483136,
+      "reason": "Frozen research/qualification evidence; preserved"
+    },
+    {
+      "path": "tmp/worktrees/candid-wasm-size",
+      "allocated_bytes": 1469890560,
+      "reason": "Active independent worktree; preserved"
+    },
+    {
+      "path": "ver1/.rustup",
+      "allocated_bytes": 1442525184,
+      "reason": "Installed Rust toolchains; preserved"
+    },
+    {
+      "path": "ver1/.cargo-home",
+      "allocated_bytes": 615391232,
+      "reason": "Compiler dependency cache; preserved"
+    }
+  ],
+  "additional_old_executable_cleanup": {
+    "completed_at": "2026-10-17T13:19:16.384008+00:00",
+    "authorization": "User requested repo temp cleanup; root authorized removal after exact provenance/reference audit; measurement confirmed no old-layout executable planned this round",
+    "removed_count": 367,
+    "removed_path_allocated_bytes": 4852523008,
+    "expected_released_unique_inode_bytes": 4796252160,
+    "files_with_surviving_hardlinks": 6,
+    "available_bytes_before": 8711995392,
+    "available_bytes_after": 13572612096,
+    "active_process_references": [],
+    "tracked_files": 0,
+    "preserved": "All libraries/macros, current target/<host> artifacts, release builds, sources, frozen evidence and active candid worktree"
+  },
+  "additional_old_executable_inventory": "stale-executable-inventory.json",
+  "remaining_sizes_recorded_at": "2026-10-17T13:19:39.988075+00:00",
+  "total_unique_allocated_bytes_removed": 8998653952
+}

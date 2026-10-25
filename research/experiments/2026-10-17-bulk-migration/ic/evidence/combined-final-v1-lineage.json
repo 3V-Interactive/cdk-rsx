@@ -1,0 +1,17 @@
+{
+  "baseline_source": "1eadee26811bbee62521ae24abee52154adda695",
+  "baseline_build": "baseline-build.json",
+  "final_v2_build": "combined-final-build.json",
+  "rows": [
+    {
+      "placement": "retained",
+      "baseline_v1_sha256": "6732ca888aed0e37c7eb0c70aa08ca7cb916edaa3ab96fa0d4024269e5d1acf7",
+      "same_artifact_bytes": true
+    },
+    {
+      "placement": "stable",
+      "baseline_v1_sha256": "eb326c8a29d790737d8ac24175cbfeba06b24ec3aa06efd7c032d3d6d1ce591a",
+      "same_artifact_bytes": true
+    }
+  ]
+}

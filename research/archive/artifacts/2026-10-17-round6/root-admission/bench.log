@@ -1,0 +1,405 @@
+Fingerprinted 416 source/config inputs.
+    Finished `release` profile [optimized] target(s) in 0.10s
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-bench-bloom-filter v0.1.0 (/srv/shared/code/icrustmem/bench/bloom-filter)
+   Compiling cdk-rsx-bench-history-ring v0.1.0 (/srv/shared/code/icrustmem/bench/history-ring)
+   Compiling cdk-rsx-bench-rtree v0.1.0 (/srv/shared/code/icrustmem/bench/rtree)
+   Compiling cdk-rsx-bench-append-log v0.1.0 (/srv/shared/code/icrustmem/bench/append-log)
+   Compiling cdk-rsx-bench-hash-map v0.1.0 (/srv/shared/code/icrustmem/bench/hash-map)
+   Compiling cdk-rsx-bench-node-store v0.1.0 (/srv/shared/code/icrustmem/bench/node-store)
+   Compiling cdk-rsx-bench-cell v0.1.0 (/srv/shared/code/icrustmem/bench/cell)
+   Compiling cdk-rsx-bench-map-retained v0.1.0 (/srv/shared/code/icrustmem/bench/map-retained)
+   Compiling cdk-rsx-bench-set v0.1.0 (/srv/shared/code/icrustmem/bench/set)
+   Compiling cdk-rsx-bench-blob v0.1.0 (/srv/shared/code/icrustmem/bench/blob)
+   Compiling cdk-rsx-bench-hash-set v0.1.0 (/srv/shared/code/icrustmem/bench/hash-set)
+   Compiling cdk-rsx-bench-radix-map v0.1.0 (/srv/shared/code/icrustmem/bench/radix-map)
+   Compiling cdk-rsx-bench-deque v0.1.0 (/srv/shared/code/icrustmem/bench/deque)
+   Compiling cdk-rsx-bench-map-stable v0.1.0 (/srv/shared/code/icrustmem/bench/map-stable)
+warning: function `prepare` is never used
+  --> history-ring/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> append-log/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> deque/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> cell/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> rtree/src/service.rs:10:8
+   |
+10 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> blob/src/service.rs:10:8
+   |
+10 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> bloom-filter/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> hash-map/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> radix-map/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> hash-set/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-bench-history-ring` (lib) generated 1 warning
+warning: function `prepare` is never used
+  --> set/src/service.rs:10:8
+   |
+10 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-bench-append-log` (lib) generated 1 warning
+warning: `cdk-rsx-bench-deque` (lib) generated 1 warning
+warning: `cdk-rsx-bench-cell` (lib) generated 1 warning
+warning: `cdk-rsx-bench-rtree` (lib) generated 1 warning
+warning: function `prepare` is never used
+  --> node-store/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-bench-blob` (lib) generated 1 warning
+warning: `cdk-rsx-bench-bloom-filter` (lib) generated 1 warning
+warning: `cdk-rsx-bench-hash-map` (lib) generated 1 warning
+warning: `cdk-rsx-bench-radix-map` (lib) generated 1 warning
+warning: `cdk-rsx-bench-hash-set` (lib) generated 1 warning
+warning: `cdk-rsx-bench-set` (lib) generated 1 warning
+warning: `cdk-rsx-bench-node-store` (lib) generated 1 warning
+   Compiling cdk-rsx-bench-candid v0.1.0 (/srv/shared/code/icrustmem/bench/candid)
+    Finished `release` profile [optimized] target(s) in 7.85s
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-platform)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-bench-map-retained v0.1.0 (/srv/shared/code/icrustmem/bench/map-retained)
+    Finished `release` profile [optimized] target(s) in 11.12s
+validated and prepared artifacts/api/map-retained.wasm (1251709 bytes)
+PASS: typed Candid metadata matches artifacts/api/map-retained.wasm
+   Compiling cdk-rsx-bench-map-stable v0.1.0 (/srv/shared/code/icrustmem/bench/map-stable)
+    Finished `release` profile [optimized] target(s) in 7.60s
+validated and prepared artifacts/api/map-stable.wasm (1250717 bytes)
+PASS: typed Candid metadata matches artifacts/api/map-stable.wasm
+   Compiling cdk-rsx-bench-set v0.1.0 (/srv/shared/code/icrustmem/bench/set)
+    Finished `release` profile [optimized] target(s) in 7.03s
+validated and prepared artifacts/api/set-retained.wasm (1177896 bytes)
+PASS: typed Candid metadata matches artifacts/api/set-retained.wasm
+   Compiling cdk-rsx-bench-set v0.1.0 (/srv/shared/code/icrustmem/bench/set)
+    Finished `release` profile [optimized] target(s) in 7.05s
+validated and prepared artifacts/api/set-stable.wasm (1177968 bytes)
+PASS: typed Candid metadata matches artifacts/api/set-stable.wasm
+   Compiling cdk-rsx-bench-deque v0.1.0 (/srv/shared/code/icrustmem/bench/deque)
+    Finished `release` profile [optimized] target(s) in 5.42s
+validated and prepared artifacts/api/deque-retained.wasm (1031297 bytes)
+PASS: typed Candid metadata matches artifacts/api/deque-retained.wasm
+   Compiling cdk-rsx-bench-deque v0.1.0 (/srv/shared/code/icrustmem/bench/deque)
+    Finished `release` profile [optimized] target(s) in 5.43s
+validated and prepared artifacts/api/deque-stable.wasm (1031342 bytes)
+PASS: typed Candid metadata matches artifacts/api/deque-stable.wasm
+   Compiling cdk-rsx-bench-history-ring v0.1.0 (/srv/shared/code/icrustmem/bench/history-ring)
+    Finished `release` profile [optimized] target(s) in 5.36s
+validated and prepared artifacts/api/history-ring-retained.wasm (1028062 bytes)
+PASS: typed Candid metadata matches artifacts/api/history-ring-retained.wasm
+   Compiling cdk-rsx-bench-history-ring v0.1.0 (/srv/shared/code/icrustmem/bench/history-ring)
+    Finished `release` profile [optimized] target(s) in 5.37s
+validated and prepared artifacts/api/history-ring-stable.wasm (1028107 bytes)
+PASS: typed Candid metadata matches artifacts/api/history-ring-stable.wasm
+   Compiling cdk-rsx-bench-append-log v0.1.0 (/srv/shared/code/icrustmem/bench/append-log)
+    Finished `release` profile [optimized] target(s) in 5.42s
+validated and prepared artifacts/api/append-log-retained.wasm (1031539 bytes)
+PASS: typed Candid metadata matches artifacts/api/append-log-retained.wasm
+   Compiling cdk-rsx-bench-append-log v0.1.0 (/srv/shared/code/icrustmem/bench/append-log)
+    Finished `release` profile [optimized] target(s) in 5.43s
+validated and prepared artifacts/api/append-log-stable.wasm (1031584 bytes)
+PASS: typed Candid metadata matches artifacts/api/append-log-stable.wasm
+   Compiling cdk-rsx-bench-node-store v0.1.0 (/srv/shared/code/icrustmem/bench/node-store)
+    Finished `release` profile [optimized] target(s) in 6.56s
+validated and prepared artifacts/api/node-store-retained.wasm (1086912 bytes)
+PASS: typed Candid metadata matches artifacts/api/node-store-retained.wasm
+   Compiling cdk-rsx-bench-node-store v0.1.0 (/srv/shared/code/icrustmem/bench/node-store)
+    Finished `release` profile [optimized] target(s) in 6.61s
+validated and prepared artifacts/api/node-store-stable.wasm (1086967 bytes)
+PASS: typed Candid metadata matches artifacts/api/node-store-stable.wasm
+   Compiling cdk-rsx-bench-rtree v0.1.0 (/srv/shared/code/icrustmem/bench/rtree)
+    Finished `release` profile [optimized] target(s) in 5.30s
+validated and prepared artifacts/api/rtree-retained.wasm (1010188 bytes)
+PASS: typed Candid metadata matches artifacts/api/rtree-retained.wasm
+   Compiling cdk-rsx-bench-rtree v0.1.0 (/srv/shared/code/icrustmem/bench/rtree)
+    Finished `release` profile [optimized] target(s) in 5.27s
+validated and prepared artifacts/api/rtree-stable.wasm (1010212 bytes)
+PASS: typed Candid metadata matches artifacts/api/rtree-stable.wasm
+   Compiling cdk-rsx-bench-cell v0.1.0 (/srv/shared/code/icrustmem/bench/cell)
+    Finished `release` profile [optimized] target(s) in 5.23s
+validated and prepared artifacts/api/cell-retained.wasm (982737 bytes)
+PASS: typed Candid metadata matches artifacts/api/cell-retained.wasm
+   Compiling cdk-rsx-bench-cell v0.1.0 (/srv/shared/code/icrustmem/bench/cell)
+    Finished `release` profile [optimized] target(s) in 5.26s
+validated and prepared artifacts/api/cell-stable.wasm (982782 bytes)
+PASS: typed Candid metadata matches artifacts/api/cell-stable.wasm
+   Compiling cdk-rsx-bench-blob v0.1.0 (/srv/shared/code/icrustmem/bench/blob)
+    Finished `release` profile [optimized] target(s) in 5.21s
+validated and prepared artifacts/api/blob-retained.wasm (983781 bytes)
+PASS: typed Candid metadata matches artifacts/api/blob-retained.wasm
+   Compiling cdk-rsx-bench-blob v0.1.0 (/srv/shared/code/icrustmem/bench/blob)
+    Finished `release` profile [optimized] target(s) in 5.21s
+validated and prepared artifacts/api/blob-stable.wasm (983805 bytes)
+PASS: typed Candid metadata matches artifacts/api/blob-stable.wasm
+   Compiling cdk-rsx-bench-radix-map v0.1.0 (/srv/shared/code/icrustmem/bench/radix-map)
+    Finished `release` profile [optimized] target(s) in 6.32s
+validated and prepared artifacts/api/radix-map-retained.wasm (1079582 bytes)
+PASS: typed Candid metadata matches artifacts/api/radix-map-retained.wasm
+   Compiling cdk-rsx-bench-radix-map v0.1.0 (/srv/shared/code/icrustmem/bench/radix-map)
+    Finished `release` profile [optimized] target(s) in 6.32s
+validated and prepared artifacts/api/radix-map-stable.wasm (1079635 bytes)
+PASS: typed Candid metadata matches artifacts/api/radix-map-stable.wasm
+   Compiling cdk-rsx-bench-hash-map v0.1.0 (/srv/shared/code/icrustmem/bench/hash-map)
+    Finished `release` profile [optimized] target(s) in 6.22s
+validated and prepared artifacts/api/hash-map-retained.wasm (1088930 bytes)
+PASS: typed Candid metadata matches artifacts/api/hash-map-retained.wasm
+   Compiling cdk-rsx-bench-hash-map v0.1.0 (/srv/shared/code/icrustmem/bench/hash-map)
+    Finished `release` profile [optimized] target(s) in 6.17s
+validated and prepared artifacts/api/hash-map-stable.wasm (1088983 bytes)
+PASS: typed Candid metadata matches artifacts/api/hash-map-stable.wasm
+   Compiling cdk-rsx-bench-hash-set v0.1.0 (/srv/shared/code/icrustmem/bench/hash-set)
+    Finished `release` profile [optimized] target(s) in 6.20s
+validated and prepared artifacts/api/hash-set-retained.wasm (1071288 bytes)
+PASS: typed Candid metadata matches artifacts/api/hash-set-retained.wasm
+   Compiling cdk-rsx-bench-hash-set v0.1.0 (/srv/shared/code/icrustmem/bench/hash-set)
+    Finished `release` profile [optimized] target(s) in 6.21s
+validated and prepared artifacts/api/hash-set-stable.wasm (1071341 bytes)
+PASS: typed Candid metadata matches artifacts/api/hash-set-stable.wasm
+   Compiling cdk-rsx-bench-bloom-filter v0.1.0 (/srv/shared/code/icrustmem/bench/bloom-filter)
+    Finished `release` profile [optimized] target(s) in 5.89s
+validated and prepared artifacts/api/bloom-filter-retained.wasm (1027069 bytes)
+PASS: typed Candid metadata matches artifacts/api/bloom-filter-retained.wasm
+   Compiling cdk-rsx-bench-bloom-filter v0.1.0 (/srv/shared/code/icrustmem/bench/bloom-filter)
+    Finished `release` profile [optimized] target(s) in 5.82s
+validated and prepared artifacts/api/bloom-filter-stable.wasm (1027122 bytes)
+PASS: typed Candid metadata matches artifacts/api/bloom-filter-stable.wasm
+PASS compiler input closure: 193 local inputs
+    Finished `release` profile [optimized] target(s) in 0.14s
+Fingerprinted 416 source/config inputs.
+Planned 78 independent cohorts, 1 trials each: /srv/shared/code/icrustmem/bench/results/2026-10-17-055038/parallel-plan.json
+START map-retained-100000
+START map-stable-100000
+START set-retained-100000
+START set-stable-100000
+START deque-retained-100000
+START deque-stable-100000
+START history-ring-retained-100000
+START history-ring-stable-100000
+START append-log-retained-100000
+START node-store-retained-100000
+START node-store-stable-100000
+START append-log-stable-100000
+START rtree-retained-100000
+START rtree-stable-100000
+START cell-retained-100000
+START cell-stable-100000
+START blob-retained-100000
+START blob-stable-100000
+START radix-map-retained-100000
+START radix-map-stable-100000
+START hash-map-retained-100000
+START hash-map-stable-100000
+START hash-set-retained-100000
+START hash-set-stable-100000
+COMPLETE cell-stable-100000
+START bloom-filter-retained-100000
+COMPLETE cell-retained-100000
+START bloom-filter-stable-100000
+COMPLETE blob-retained-100000
+START map-retained-10000
+COMPLETE blob-stable-100000
+START map-stable-10000
+COMPLETE history-ring-stable-100000
+START set-retained-10000
+COMPLETE history-ring-retained-100000
+START set-stable-10000
+COMPLETE deque-stable-100000
+START deque-retained-10000
+COMPLETE append-log-retained-100000
+START deque-stable-10000
+COMPLETE append-log-stable-100000
+COMPLETE deque-retained-100000
+START history-ring-retained-10000
+START history-ring-stable-10000
+COMPLETE node-store-stable-100000
+START append-log-retained-10000
+COMPLETE node-store-retained-100000
+START append-log-stable-10000
+COMPLETE bloom-filter-retained-100000
+START node-store-retained-10000
+COMPLETE bloom-filter-stable-100000
+START node-store-stable-10000
+COMPLETE map-retained-10000
+START rtree-retained-10000
+COMPLETE map-stable-10000
+START rtree-stable-10000
+COMPLETE history-ring-retained-10000
+START cell-retained-10000
+COMPLETE history-ring-stable-10000
+START cell-stable-10000
+COMPLETE deque-retained-10000
+START blob-retained-10000
+COMPLETE deque-stable-10000
+START blob-stable-10000
+COMPLETE append-log-retained-10000
+START radix-map-retained-10000
+COMPLETE append-log-stable-10000
+START radix-map-stable-10000
+COMPLETE rtree-retained-100000
+START hash-map-retained-10000
+COMPLETE rtree-stable-100000
+START hash-map-stable-10000
+COMPLETE node-store-retained-10000
+START hash-set-retained-10000
+COMPLETE cell-retained-10000
+START hash-set-stable-10000
+COMPLETE cell-stable-10000
+START bloom-filter-retained-10000
+COMPLETE node-store-stable-10000
+START bloom-filter-stable-10000
+COMPLETE blob-retained-10000
+START map-retained-100
+COMPLETE rtree-stable-10000
+START map-stable-100
+COMPLETE blob-stable-10000
+START set-retained-100
+COMPLETE rtree-retained-10000
+START set-stable-100
+COMPLETE set-retained-10000
+START deque-retained-100
+COMPLETE bloom-filter-retained-10000
+START deque-stable-100
+COMPLETE bloom-filter-stable-10000
+START history-ring-retained-100
+COMPLETE set-stable-10000
+START history-ring-stable-100
+COMPLETE radix-map-retained-10000
+START append-log-retained-100
+COMPLETE hash-set-retained-10000
+START append-log-stable-100
+COMPLETE hash-set-stable-10000
+START node-store-retained-100
+COMPLETE radix-map-stable-10000
+START node-store-stable-100
+COMPLETE radix-map-stable-100000
+START rtree-retained-100
+COMPLETE hash-map-retained-10000
+START rtree-stable-100
+COMPLETE hash-map-stable-10000
+START cell-retained-100
+COMPLETE radix-map-retained-100000
+START cell-stable-100
+COMPLETE history-ring-retained-100
+START blob-retained-100
+COMPLETE deque-retained-100
+START blob-stable-100
+COMPLETE history-ring-stable-100
+START radix-map-retained-100
+COMPLETE set-retained-100
+COMPLETE set-stable-100
+START radix-map-stable-100
+START hash-map-retained-100
+COMPLETE deque-stable-100
+START hash-map-stable-100
+COMPLETE cell-retained-100
+START hash-set-retained-100
+COMPLETE hash-set-stable-100000
+START hash-set-stable-100
+COMPLETE cell-stable-100
+START bloom-filter-retained-100
+COMPLETE append-log-retained-100
+START bloom-filter-stable-100
+COMPLETE rtree-retained-100
+COMPLETE rtree-stable-100
+COMPLETE node-store-retained-100
+COMPLETE append-log-stable-100
+COMPLETE node-store-stable-100
+COMPLETE map-retained-100
+COMPLETE map-stable-100
+COMPLETE blob-retained-100
+COMPLETE hash-map-stable-100000
+COMPLETE blob-stable-100
+COMPLETE bloom-filter-retained-100
+COMPLETE bloom-filter-stable-100
+COMPLETE hash-set-retained-100
+COMPLETE hash-set-stable-100
+COMPLETE radix-map-retained-100
+COMPLETE hash-map-retained-100
+COMPLETE radix-map-stable-100
+COMPLETE hash-map-stable-100
+COMPLETE hash-set-retained-100000
+COMPLETE hash-map-retained-100000
+COMPLETE map-retained-100000
+COMPLETE map-stable-100000
+COMPLETE set-stable-100000
+COMPLETE set-retained-100000
+COMPLETE: /srv/shared/code/icrustmem/bench/results/2026-10-17-055038/execution.json
+{
+  "path": "/srv/shared/code/icrustmem/bench/results/2026-10-17-055038/merged/api.json.gz",
+  "samples": 2940,
+  "cohorts": 78,
+  "discarded": []
+}
+Wrote /srv/shared/code/icrustmem/bench-2026-10-17-055038.md, /srv/shared/code/icrustmem/bench/results/2026-10-17-055038/merged/REPORT.md, /srv/shared/code/icrustmem/bench/results/2026-10-17-055038/merged/summary.csv, /srv/shared/code/icrustmem/bench/results/2026-10-17-055038/merged/memory-summary.csv

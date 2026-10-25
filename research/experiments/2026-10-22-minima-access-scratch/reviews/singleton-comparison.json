@@ -1,0 +1,225 @@
+{
+  "status": "PASS",
+  "baselineArtifact": {
+    "label": "sorted-singleton",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/core/minima-bench-canister.wasm",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/core/minima-bench-canister.wire.json",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-writes-r2-20261022/results/final-main-v2/core/minima-bench-canister.manifest.json",
+    "manifestSha256": "58741a512ea351f65d2e0a2785e091733a3fcbc53d40f988ba7c4b63796c9102",
+    "wasmSha256": "a714a8715b0dba54390383c8d0af0312d17e64bb091792ac1a6ec97e13dca861",
+    "interfaceSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+    "filesChecked": 8325,
+    "commit": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae",
+    "features": [],
+    "sourceUnchangedDuringBuild": true
+  },
+  "selectedMainArtifact": {
+    "label": "sorted-singleton",
+    "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.wasm",
+    "interfacePath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.wire.json",
+    "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.manifest.json",
+    "manifestSha256": "00361b696701e3c65b25b4d96e17f880f934849b8dc4d61ef5b62b15a328d0d6",
+    "wasmSha256": "4edf71221ad311767a1fb86dc767ae06d8c7a3bca002a63f8b0c536507c01f22",
+    "interfaceSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+    "filesChecked": 8325,
+    "commit": "614c714fa372e48132ecf85006ccd43f056f3110",
+    "features": [],
+    "sourceUnchangedDuringBuild": true
+  },
+  "baselineResultsSha256": "e469deafdba6139aafa5db0e71a6708b91d1db5324396dab3acbd6863445debd",
+  "selectedMainResultsSha256": "085aaa1bee70cc15d8f09d9667fd939efff95cfd7283dd5923026687423221b8",
+  "canonicalCompletionMarker": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.SHA256SUMS",
+  "canonicalCompletionMarkerSha256": "8a79e149b9f62a74f4becf1e8d661f88918bc1d77abad6bd260cd6aa114610c0",
+  "hostScriptSha256": "13ea1a120e7515430009bd45169130ff19c30c9f669a2a16fc51f6f460a26c53",
+  "sameHostProvenance": true,
+  "reusedBaselineControl": true,
+  "newBuilds": 0,
+  "samplesPerRow": 32,
+  "rows": [
+    {
+      "label": "frozen-sorted-repeat-1-grouped",
+      "before": {
+        "samples": 32,
+        "total": "26690272",
+        "min": "833834",
+        "max": "834170",
+        "mean": "834071",
+        "meanNumerator": "26690272",
+        "meanDenominator": 32
+      },
+      "after": {
+        "samples": 32,
+        "total": "26664288",
+        "min": "833022",
+        "max": "833358",
+        "mean": "833259",
+        "meanNumerator": "26664288",
+        "meanDenominator": 32
+      },
+      "meanDelta": {
+        "instructions": "-812",
+        "bodyCounter0": "-812.000",
+        "heapPageFees": "0",
+        "accessedHeapRegions": "0",
+        "dirtyHeapRegions": "0"
+      },
+      "perCallInstructionDelta": -812,
+      "samples": 32,
+      "attemptAccounting": {
+        "logicalCalls": 32,
+        "physicalAttempts": 32,
+        "committedAttempts": 32,
+        "abortedAttempts": 0,
+        "abortedMemoryDetailsUnavailable": 0,
+        "totalInstructions": "26664288",
+        "committedInstructions": "26664288",
+        "abortedInstructions": "0",
+        "knownPageInstructionCounters": "25600000",
+        "committedPageInstructionCounters": "25600000",
+        "abortedPageInstructionCounters": "0",
+        "rangeQualifiedSummaryPageInstructions": "25600000",
+        "aborted": [],
+        "scope": "All attempt instruction/page counters are retained. Accessed/dirty region statistics require complete committed ranges; unavailable discarded ranges remain null."
+      }
+    },
+    {
+      "label": "frozen-sorted-neighbor-1-grouped",
+      "before": {
+        "samples": 32,
+        "total": "26690464",
+        "min": "833840",
+        "max": "834176",
+        "mean": "834077",
+        "meanNumerator": "26690464",
+        "meanDenominator": 32
+      },
+      "after": {
+        "samples": 32,
+        "total": "26664480",
+        "min": "833028",
+        "max": "833364",
+        "mean": "833265",
+        "meanNumerator": "26664480",
+        "meanDenominator": 32
+      },
+      "meanDelta": {
+        "instructions": "-812",
+        "bodyCounter0": "-812.000",
+        "heapPageFees": "0",
+        "accessedHeapRegions": "0",
+        "dirtyHeapRegions": "0"
+      },
+      "perCallInstructionDelta": -812,
+      "samples": 32,
+      "attemptAccounting": {
+        "logicalCalls": 32,
+        "physicalAttempts": 32,
+        "committedAttempts": 32,
+        "abortedAttempts": 0,
+        "abortedMemoryDetailsUnavailable": 0,
+        "totalInstructions": "26664480",
+        "committedInstructions": "26664480",
+        "abortedInstructions": "0",
+        "knownPageInstructionCounters": "25600000",
+        "committedPageInstructionCounters": "25600000",
+        "abortedPageInstructionCounters": "0",
+        "rangeQualifiedSummaryPageInstructions": "25600000",
+        "aborted": [],
+        "scope": "All attempt instruction/page counters are retained. Accessed/dirty region statistics require complete committed ranges; unavailable discarded ranges remain null."
+      }
+    },
+    {
+      "label": "frozen-sorted-distant-1-grouped",
+      "before": {
+        "samples": 32,
+        "total": "26690528",
+        "min": "833842",
+        "max": "834178",
+        "mean": "834079",
+        "meanNumerator": "26690528",
+        "meanDenominator": 32
+      },
+      "after": {
+        "samples": 32,
+        "total": "26664544",
+        "min": "833030",
+        "max": "833366",
+        "mean": "833267",
+        "meanNumerator": "26664544",
+        "meanDenominator": 32
+      },
+      "meanDelta": {
+        "instructions": "-812",
+        "bodyCounter0": "-812.000",
+        "heapPageFees": "0",
+        "accessedHeapRegions": "0",
+        "dirtyHeapRegions": "0"
+      },
+      "perCallInstructionDelta": -812,
+      "samples": 32,
+      "attemptAccounting": {
+        "logicalCalls": 32,
+        "physicalAttempts": 32,
+        "committedAttempts": 32,
+        "abortedAttempts": 0,
+        "abortedMemoryDetailsUnavailable": 0,
+        "totalInstructions": "26664544",
+        "committedInstructions": "26664544",
+        "abortedInstructions": "0",
+        "knownPageInstructionCounters": "25600000",
+        "committedPageInstructionCounters": "25600000",
+        "abortedPageInstructionCounters": "0",
+        "rangeQualifiedSummaryPageInstructions": "25600000",
+        "aborted": [],
+        "scope": "All attempt instruction/page counters are retained. Accessed/dirty region statistics require complete committed ranges; unavailable discarded ranges remain null."
+      }
+    },
+    {
+      "label": "frozen-sorted-missing-1-grouped",
+      "before": {
+        "samples": 32,
+        "total": "26672378",
+        "min": "833479",
+        "max": "833545",
+        "mean": "833511.8125",
+        "meanNumerator": "26672378",
+        "meanDenominator": 32
+      },
+      "after": {
+        "samples": 32,
+        "total": "26646394",
+        "min": "832667",
+        "max": "832733",
+        "mean": "832699.8125",
+        "meanNumerator": "26646394",
+        "meanDenominator": 32
+      },
+      "meanDelta": {
+        "instructions": "-812.0000",
+        "bodyCounter0": "-812.0000",
+        "heapPageFees": "0",
+        "accessedHeapRegions": "0",
+        "dirtyHeapRegions": "0"
+      },
+      "perCallInstructionDelta": -812,
+      "samples": 32,
+      "attemptAccounting": {
+        "logicalCalls": 32,
+        "physicalAttempts": 32,
+        "committedAttempts": 32,
+        "abortedAttempts": 0,
+        "abortedMemoryDetailsUnavailable": 0,
+        "totalInstructions": "26646394",
+        "committedInstructions": "26646394",
+        "abortedInstructions": "0",
+        "knownPageInstructionCounters": "25600000",
+        "committedPageInstructionCounters": "25600000",
+        "abortedPageInstructionCounters": "0",
+        "rangeQualifiedSummaryPageInstructions": "25600000",
+        "aborted": [],
+        "scope": "All attempt instruction/page counters are retained. Accessed/dirty region statistics require complete committed ranges; unavailable discarded ranges remain null."
+      }
+    }
+  ],
+  "scope": "Fresh actual finalMain614c four singleton rows after canonical completion publication.128 measured fresh calls all exactly812 instructions below unchanged saved baselinev2; per-call page metrics identical, one committed attempt each, no aborted instructions. Complete calls include all work; no subtraction. Owned process shut down and copied binary consolidated to mode-matched shared exact-pin hardlink with path preserved."
+}

@@ -1,0 +1,81 @@
+{
+  "status": "complete",
+  "execution_sha256": "4d538a40cb7bacd6505b625b3a6a17cfe659521961e68a3db886fa74905cd5cd",
+  "removed": [
+    {
+      "path": "workers/worker-0001/api.jsonl",
+      "bytes": 1108193
+    },
+    {
+      "path": "workers/worker-0002/api.jsonl",
+      "bytes": 1114409
+    },
+    {
+      "path": "workers/worker-0003/api.jsonl",
+      "bytes": 5398730
+    },
+    {
+      "path": "workers/worker-0004/api.jsonl",
+      "bytes": 5407742
+    },
+    {
+      "path": "workers/worker-0005/api.jsonl",
+      "bytes": 412340
+    },
+    {
+      "path": "workers/worker-0006/api.jsonl",
+      "bytes": 414738
+    },
+    {
+      "path": "workers/worker-0007/api.jsonl",
+      "bytes": 357198
+    },
+    {
+      "path": "workers/worker-0008/api.jsonl",
+      "bytes": 358768
+    },
+    {
+      "path": "workers/worker-0009/api.jsonl",
+      "bytes": 639896
+    },
+    {
+      "path": "workers/worker-0010/api.jsonl",
+      "bytes": 641322
+    },
+    {
+      "path": "workers/worker-0011/api.jsonl",
+      "bytes": 159784
+    },
+    {
+      "path": "workers/worker-0012/api.jsonl",
+      "bytes": 160318
+    },
+    {
+      "path": "workers/worker-0013/api.jsonl",
+      "bytes": 275156
+    },
+    {
+      "path": "workers/worker-0014/api.jsonl",
+      "bytes": 276360
+    },
+    {
+      "path": "workers/worker-0015/api.jsonl",
+      "bytes": 186905
+    },
+    {
+      "path": "workers/worker-0016/api.jsonl",
+      "bytes": 187693
+    },
+    {
+      "path": "workers/worker-0017/api.jsonl",
+      "bytes": 130413
+    },
+    {
+      "path": "workers/worker-0018/api.jsonl",
+      "bytes": 130805
+    }
+  ],
+  "already_absent": [],
+  "bytes_reclaimed": 17360770,
+  "preserved": "All raw api.json files, receipts and previous candidate evidence"
+}

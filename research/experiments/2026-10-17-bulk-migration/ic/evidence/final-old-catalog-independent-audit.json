@@ -1,0 +1,229 @@
+{
+  "reviewed_utc": "2026-10-18T00:58:03.325852+00:00",
+  "scope": "independent byte/hash +CSVcounteraudit, no rerun; oldcatalogonly; excludesnewextend_batchAPIs anddoesnotacceptHash0aprivatemigration",
+  "sdk_inventory_sha256": "53ddf74fc172661a194002faec58abf423ea2a161273e4f61aaec06cbfa09e4f",
+  "lineage_receipt": "research/artifacts/2026-10-18-bulk-migration/final-old-catalog-build-serial/lineage.json",
+  "lineage_sha256": "3d8d8b86e460b3e4fdb2adc387e52504ebb60d7669faf169d02474d1b472f9cb",
+  "all26actualprior_and_final_wasm_bytes_match": true,
+  "wasms": [
+    {
+      "name": "append-log-retained.wasm",
+      "sha256": "0681811e3d80032dca92db52908d271481b4b84a4e93ae0ea557b6d1b7b36350",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "append-log-stable.wasm",
+      "sha256": "6521b13f8b25e7d124a86d1f15ce32bbfdec3fa020c2a98824860debd9a9e405",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "blob-retained.wasm",
+      "sha256": "0f479d82ae59b69c7540ee9ee2f31e9f9674455fc9959ff473cc54a73534aeab",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "blob-stable.wasm",
+      "sha256": "3c7de4dce13ca1a82aa3da3858e95bbce35db51a8215547ed7a8bec57b803d03",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "bloom-filter-retained.wasm",
+      "sha256": "07b67a12f1a2d9a5a486f821d0ae21a1d3e2dea697950d728dead5255b0b649f",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "bloom-filter-stable.wasm",
+      "sha256": "ecb476f1644c82d159a5f4a215497b894117066d5205f6ae75971e78609e7177",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "cell-retained.wasm",
+      "sha256": "32d0ce09762e79fe7c65e8417b6f22135994e6bfaa0e8e01876def182d7ce536",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "cell-stable.wasm",
+      "sha256": "4531da19a577d8bc70c687c094ef8178357f6740d7bb3fa2d0d15f13fb93530e",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "deque-retained.wasm",
+      "sha256": "6c65d2ddeee86b37a81de66e7dd174e91f58fc606efe217e1e7852842aed3d78",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "deque-stable.wasm",
+      "sha256": "2d7e6cfb03d1d4e5b50a4358ce0d78c1423ed67b041744ca52e0b8b22e29be4d",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "hash-map-retained.wasm",
+      "sha256": "73dff87e2a8efb2ad8edc6e394c8425c706dcb7c80ad394fbbc74b84ae7fd4ea",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "hash-map-stable.wasm",
+      "sha256": "d9c9cc167c953ab74fb3e8a6693c033091a2cafb918b7ff56e8873b027c4a445",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "hash-set-retained.wasm",
+      "sha256": "c59130d98fadf60359a47bfbaa5c42ffb2c39c01717137ccac3257ef83981574",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "hash-set-stable.wasm",
+      "sha256": "69ad0e7f791e90655248cbade10d98a849adc1cacb1d6b2ea8068efa04ec1f6a",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "history-ring-retained.wasm",
+      "sha256": "79d647756b40fcc581b518d35888efe2930e1422dad24016074adcd16d3f00a1",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "history-ring-stable.wasm",
+      "sha256": "79ef686d2f3f586e1af1062fa2a288f28ce1265ee12a92a486c8c8e433745ab0",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "map-retained.wasm",
+      "sha256": "b74b330f407e111223a746f11f1316a8d985f379de40e4b9a94892fd39ac9996",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "map-stable.wasm",
+      "sha256": "76353795c603c99b676c2fb6cfabb036e24e56c7d7e775cf92c893a2f5a3b219",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "node-store-retained.wasm",
+      "sha256": "ea63be70d25f44a7f870dbaf1fa8fed3e7ffc4fa2868223655fb4c1a8b957f6b",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "node-store-stable.wasm",
+      "sha256": "e92b715ac721fa648ba12d0a4e453937604c273e39c5dea986b49b996b997fb5",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "radix-map-retained.wasm",
+      "sha256": "5bb06f0273a4657fba3bab6c68a4aa6bf9c9434f08f305e0506baaacd243a674",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "radix-map-stable.wasm",
+      "sha256": "2706ba2b0636d18f1c57cd4c63019fd32ada2774f049852a03150680c3479d7e",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "rtree-retained.wasm",
+      "sha256": "9c17c1223c8b12073718e76bb996c18963919c721602cb3c34385cf5de973198",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "rtree-stable.wasm",
+      "sha256": "ecfa31f76ee3f87c4503cd3edc5114eacc5b17505961d97b41bb5d28ee83acde",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "set-retained.wasm",
+      "sha256": "59f2c4c2e77b6c1076e18a68f03f34a36422a573d75f128a6cbd2dc86b321efe",
+      "prior_measured_archive_equals_final_build": true
+    },
+    {
+      "name": "set-stable.wasm",
+      "sha256": "d4c90ce296fd04ef3393df7f230220f70b4de802e6fd4f9c52bd087626a1c1cd",
+      "prior_measured_archive_equals_final_build": true
+    }
+  ],
+  "csv_hashes": {
+    "instructions.csv": "69eb110cea48b00fa1591fe2a10924c15b046d88a5e62197ad3b8ad8208ba0f5",
+    "step-increases.csv": "d4ef425247a14a67ae9ac8f9240560166df90b23593699349b549b4c4e1786ac",
+    "increases.csv": "35956c45ac4fc1c4beb8f2d50300f28a92d9433b58849af14085364e4012641b",
+    "memory-changes.csv": "3e88753709cda260118904b028e60bc9daf9d51cbbee45f179cce761fbd375bf"
+  },
+  "counter_audit": {
+    "whole_rows": 2940,
+    "counts": {
+      "equal": 2742,
+      "lower": 34,
+      "higher": 164
+    },
+    "higher_kinds": {
+      "map": 70,
+      "set": 94
+    },
+    "largest_whole_absolute_increase": {
+      "kind": "map",
+      "placement": "retained",
+      "size": "100000",
+      "operation": "retain_all_bounded1024",
+      "old_instructions": "5884060832",
+      "new_instructions": "5884299472",
+      "delta_instructions": "238640",
+      "percent_instructions": "0.004055702461507114",
+      "old_loop_instructions": "5875655666",
+      "new_loop_instructions": "5875894306",
+      "delta_loop_instructions": "238640",
+      "percent_loop_instructions": "0.0040615041718818105"
+    },
+    "largest_whole_relative_increase": {
+      "kind": "set",
+      "placement": "retained",
+      "size": "10000",
+      "operation": "retain-even-full-bounded",
+      "old_instructions": "449528716",
+      "new_instructions": "449551100",
+      "delta_instructions": "22384",
+      "percent_instructions": "0.004979437175710928",
+      "old_loop_instructions": "448671057",
+      "new_loop_instructions": "448693441",
+      "delta_loop_instructions": "22384",
+      "percent_loop_instructions": "0.004988955639275836"
+    },
+    "listed_higher_steps": 2926,
+    "largest_listed_step_absolute_increase": {
+      "kind": "map",
+      "placement": "retained",
+      "size": "100000",
+      "operation": "from_iter",
+      "step": "0",
+      "old_instructions": "2407451692",
+      "new_instructions": "2407457944",
+      "delta_instructions": "6252",
+      "percent_instructions": "0.0002596936844371787",
+      "old_loop_instructions": "2407363995",
+      "new_loop_instructions": "2407370247",
+      "delta_loop_instructions": "6252",
+      "percent_loop_instructions": "0.00025970314472531606"
+    },
+    "largest_listed_step_relative_increase": {
+      "kind": "set",
+      "placement": "retained",
+      "size": "10000",
+      "operation": "clear-full-bounded",
+      "step": "8",
+      "old_instructions": "12831118",
+      "new_instructions": "12831846",
+      "delta_instructions": "728",
+      "percent_instructions": "0.005673706687133576",
+      "old_loop_instructions": "12745351",
+      "new_loop_instructions": "12746079",
+      "delta_loop_instructions": "728",
+      "percent_loop_instructions": "0.005711886632231627"
+    }
+  },
+  "memory_summary_from_independently_hash_checked_peer_tables": {
+    "whole": {
+      "unchanged": 118464,
+      "unavailable": 216
+    },
+    "steps": {
+      "unchanged": 429648,
+      "unavailable": 1072
+    }
+  },
+  "materiality": "listedMapSetcostsbelow0.006percentarenegligiblebutnotzero; no80kcostsubtraction; independentHashmaterialrejectionremains",
+  "original_canonical_failure_preserved": "003642coveragefailedon2newdeclarations; old2940measuredcasesandbyteidenticallineagevalid; expandedcanonicalcurrentAPIcoveragestillseparate"
+}

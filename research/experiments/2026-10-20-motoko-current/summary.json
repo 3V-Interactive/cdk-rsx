@@ -1,0 +1,753 @@
+{
+  "scope": "Single run per implementation, identical logical work and listed settings; complete finished replicated host instructions through normal publication/maintenance. RSX admission-time timestamps match current Motoko. Runtime scheduling and codecs differ as documented in workload-parity.md. Not a pure-language comparison or proof of identical semantics.",
+  "matched_settings": {
+    "mode": "sustained",
+    "workloadName": "heavy",
+    "selectedKinds": [
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Relay",
+      "Scheduled",
+      "Child"
+    ],
+    "canisters": 16,
+    "mixSize": 240,
+    "roundMillis": 600,
+    "crossSubnet": false,
+    "budget": "500000000",
+    "concurrency": 4096,
+    "batchBytes": 1900000,
+    "callbacks": 40,
+    "rates": [
+      1000
+    ],
+    "arrivalRounds": 30,
+    "maxRounds": 1000,
+    "batchSizes": [
+      1024
+    ],
+    "dts": true,
+    "benchmarkingInstructionLimits": false
+  },
+  "motoko": {
+    "wasm_sha256": "4b1614647edd49be644ec1d927a6f618d62feb0aa1a6a2bf806cb45cdb98c197",
+    "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+    "configuration": {
+      "mode": "sustained",
+      "workloadName": "heavy",
+      "selectedKinds": [
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Relay",
+        "Scheduled",
+        "Child"
+      ],
+      "canisters": 16,
+      "mixSize": 240,
+      "roundMillis": 600,
+      "crossSubnet": false,
+      "budget": "500000000",
+      "concurrency": 4096,
+      "batchBytes": 1900000,
+      "callbacks": 40,
+      "loads": [
+        1,
+        8,
+        32
+      ],
+      "rates": [
+        1000
+      ],
+      "arrivalRounds": 30,
+      "maxRounds": 1000,
+      "batchSizes": [
+        1024
+      ],
+      "replicaProfiling": true,
+      "replicaRoundInstructions": null,
+      "replicaNonDtsInstructions": null,
+      "dts": true,
+      "benchmarkingInstructionLimits": false
+    },
+    "work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "traps": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "processedEndpointMessages": "180000",
+      "taskAttempts": "202800",
+      "dispatches": 27600,
+      "requestItems": "178800",
+      "resultItems": "178800",
+      "scheduleItems": "1200",
+      "eventItems": "1200",
+      "wireItems": "360000",
+      "wireFramesOffered": "360000",
+      "reofferedFrames": "0",
+      "verifiedCanonicalBlocks": 1024
+    },
+    "primary_rounds": 47,
+    "primary_millis": 28200,
+    "complete_rounds": 47,
+    "complete_millis": 28200,
+    "complete_cycles": 494844370216,
+    "primary": {
+      "executions": 30387,
+      "instructions": 144741895464,
+      "pageAccessInstructions": 73756800000,
+      "access64": 602906,
+      "dirty64": 319054,
+      "errors": 0
+    },
+    "complete": {
+      "executions": 30387,
+      "instructions": 144741895464,
+      "pageAccessInstructions": 73756800000,
+      "access64": 602906,
+      "dirty64": 319054,
+      "errors": 0,
+      "residualInstructions": 70985095464
+    },
+    "tail": {
+      "executions": 0,
+      "instructions": 0,
+      "pageAccessInstructions": 0,
+      "access64": 0,
+      "dirty64": 0,
+      "errors": 0
+    },
+    "discarded": {
+      "executions": 1648,
+      "instructions": 3597145600,
+      "pageAccessInstructions": 3055840000,
+      "access64": 38198,
+      "dirty64": 0,
+      "errors": 0
+    },
+    "functions": {
+      "all reply callbacks": {
+        "executions": 5950,
+        "instructions": 21022456559,
+        "pageAccessInstructions": 19047680000,
+        "access64": 161025,
+        "dirty64": 77071,
+        "errors": 0,
+        "residualInstructions": 1974776559
+      },
+      "canister_global_timer": {
+        "executions": 487,
+        "instructions": 484801085,
+        "pageAccessInstructions": 477920000,
+        "access64": 3544,
+        "dirty64": 2430,
+        "errors": 0,
+        "residualInstructions": 6881085
+      },
+      "canister_update __motoko_async_helper": {
+        "executions": 3625,
+        "instructions": 82098027746,
+        "pageAccessInstructions": 21889600000,
+        "access64": 179751,
+        "dirty64": 93869,
+        "errors": 0,
+        "residualInstructions": 60208427746
+      },
+      "canister_update reactor_receive": {
+        "executions": 2325,
+        "instructions": 15236195524,
+        "pageAccessInstructions": 7113520000,
+        "access64": 63449,
+        "dirty64": 25470,
+        "errors": 0,
+        "residualInstructions": 8122675524
+      },
+      "canister_update start": {
+        "executions": 18000,
+        "instructions": 25900414550,
+        "pageAccessInstructions": 25228080000,
+        "access64": 195137,
+        "dirty64": 120214,
+        "errors": 0,
+        "residualInstructions": 672334550
+      }
+    },
+    "ingress": {
+      "entries": 18000,
+      "instructions": {
+        "total": 25900414550,
+        "mean": 1438911.9194444444,
+        "min": 1305330,
+        "p50": 1465441,
+        "p95": 1545441,
+        "max": 299683352
+      },
+      "heap_page_instructions": {
+        "total": 25228080000,
+        "mean": 1401560.0,
+        "min": 1280000,
+        "p50": 1440000,
+        "p95": 1520000,
+        "max": 88720000
+      },
+      "accessed_regions": {
+        "total": 195137,
+        "mean": 10.840944444444444,
+        "min": 10,
+        "p50": 11,
+        "p95": 12,
+        "max": 558
+      },
+      "dirty_regions": {
+        "total": 120214,
+        "mean": 6.678555555555556,
+        "min": 6,
+        "p50": 7,
+        "p95": 7,
+        "max": 551
+      },
+      "heap_page_share": 0.9740415525511348,
+      "scope": "All completed start updates; whole-entry instructions include heap page charges. Access and write events are distinct charges. Queries and downstream work are excluded; compare complete Heavy16 separately to include deferred work."
+    },
+    "root_latency_millis": null,
+    "queue_delay_millis": null,
+    "workflow_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 4800,
+      "p95": 10800,
+      "maximum": 19800
+    },
+    "physical_calls": 2325,
+    "scheduler_turns": 487,
+    "instruction_yields": 0,
+    "memory_after_drain": {
+      "wasm_memory_size": 3221225472,
+      "stable_memory_size": 150994944
+    },
+    "endpoint_messages_per_second": 6382.978723404255,
+    "blocks_per_second": 978.7234042553191
+  },
+  "rsx": {
+    "wasm_sha256": "af2eb51d6dddd53b5fc81a6a2e625bd979f0732bfe37e35dfdc1758e50f0ef14",
+    "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+    "configuration": {
+      "mode": "sustained",
+      "workloadName": "heavy",
+      "selectedKinds": [
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Relay",
+        "Scheduled",
+        "Child"
+      ],
+      "canisters": 16,
+      "mixSize": 240,
+      "roundMillis": 600,
+      "crossSubnet": false,
+      "budget": "500000000",
+      "concurrency": 4096,
+      "batchBytes": 1900000,
+      "callbacks": 40,
+      "loads": [
+        1,
+        8,
+        32
+      ],
+      "rates": [
+        1000
+      ],
+      "arrivalRounds": 30,
+      "maxRounds": 1000,
+      "batchSizes": [
+        1024
+      ],
+      "tailMaxRounds": 100,
+      "tailRegionStats": false,
+      "pageProfiling": false,
+      "nativeMemoryTracing": true,
+      "nativeTraceWindow": null,
+      "nativeTraceScope": "complete",
+      "replicaProfiling": true,
+      "replicaRoundInstructions": null,
+      "replicaNonDtsInstructions": null,
+      "dts": true,
+      "benchmarkingInstructionLimits": false
+    },
+    "work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "traps": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "processedEndpointMessages": "180000",
+      "taskAttempts": "202800",
+      "dispatches": 27600,
+      "requestItems": "178800",
+      "resultItems": "178800",
+      "scheduleItems": "1200",
+      "eventItems": "1200",
+      "wireItems": "360000",
+      "wireFramesOffered": "360000",
+      "reofferedFrames": "0",
+      "verifiedCanonicalBlocks": 1024
+    },
+    "primary_rounds": 63,
+    "primary_millis": 37800,
+    "complete_rounds": 64,
+    "complete_millis": 38400,
+    "complete_cycles": 954051204740,
+    "primary": {
+      "executions": 24958,
+      "instructions": 386476512493,
+      "pageAccessInstructions": 69835040000,
+      "access64": 477811,
+      "dirty64": 395127,
+      "errors": 0
+    },
+    "complete": {
+      "executions": 24967,
+      "instructions": 386486115834,
+      "pageAccessInstructions": 69843600000,
+      "access64": 477868,
+      "dirty64": 395177,
+      "errors": 0,
+      "residualInstructions": 316642515834
+    },
+    "tail": {
+      "executions": 9,
+      "instructions": 9603341,
+      "pageAccessInstructions": 8560000,
+      "access64": 57,
+      "dirty64": 50,
+      "errors": 0
+    },
+    "discarded": {
+      "executions": 19382,
+      "instructions": 21866497728,
+      "pageAccessInstructions": 17984240000,
+      "access64": 224803,
+      "dirty64": 0,
+      "errors": 0
+    },
+    "functions": {
+      "all reply callbacks": {
+        "executions": 3275,
+        "instructions": 7595358227,
+        "pageAccessInstructions": 7057760000,
+        "access64": 52101,
+        "dirty64": 36121,
+        "errors": 0,
+        "residualInstructions": 537598227
+      },
+      "canister_global_timer": {
+        "executions": 417,
+        "instructions": 279728622,
+        "pageAccessInstructions": 275520000,
+        "access64": 1769,
+        "dirty64": 1675,
+        "errors": 0,
+        "residualInstructions": 4208622
+      },
+      "canister_update <cdk-rsx internal> timer_executor": {
+        "executions": 237,
+        "instructions": 23132038437,
+        "pageAccessInstructions": 1270480000,
+        "access64": 8356,
+        "dirty64": 7525,
+        "errors": 0,
+        "residualInstructions": 21861558437
+      },
+      "canister_update reactor_receive": {
+        "executions": 2396,
+        "instructions": 21205711501,
+        "pageAccessInstructions": 12099200000,
+        "access64": 79729,
+        "dirty64": 71511,
+        "errors": 0,
+        "residualInstructions": 9106511501
+      },
+      "canister_update reactor_turn": {
+        "executions": 642,
+        "instructions": 313474050155,
+        "pageAccessInstructions": 28725040000,
+        "access64": 188970,
+        "dirty64": 170093,
+        "errors": 0,
+        "residualInstructions": 284749010155
+      },
+      "canister_update start": {
+        "executions": 18000,
+        "instructions": 20799228892,
+        "pageAccessInstructions": 20415600000,
+        "access64": 146943,
+        "dirty64": 108252,
+        "errors": 0,
+        "residualInstructions": 383628892
+      }
+    },
+    "ingress": {
+      "entries": 18000,
+      "instructions": {
+        "total": 20799228892,
+        "mean": 1155512.7162222222,
+        "min": 820485,
+        "p50": 1141283,
+        "p95": 1383444,
+        "max": 1545721
+      },
+      "heap_page_instructions": {
+        "total": 20415600000,
+        "mean": 1134200.0,
+        "min": 800000,
+        "p50": 1120000,
+        "p95": 1360000,
+        "max": 1520000
+      },
+      "accessed_regions": {
+        "total": 146943,
+        "mean": 8.1635,
+        "min": 6,
+        "p50": 8,
+        "p95": 10,
+        "max": 12
+      },
+      "dirty_regions": {
+        "total": 108252,
+        "mean": 6.014,
+        "min": 4,
+        "p50": 6,
+        "p95": 7,
+        "max": 8
+      },
+      "heap_page_share": 0.9815556194899343,
+      "scope": "All completed start updates; whole-entry instructions include heap page charges. Access and write events are distinct charges. Queries and downstream work are excluded; compare complete Heavy16 separately to include deferred work."
+    },
+    "root_latency_millis": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 21000,
+      "p95": 28800,
+      "maximum": 31800
+    },
+    "queue_delay_millis": {
+      "scope": "durable request receipt to workflow start",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 600,
+      "p95": 1200,
+      "maximum": 2400
+    },
+    "workflow_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 19800,
+      "p95": 27600,
+      "maximum": 31200
+    },
+    "physical_calls": 2396,
+    "scheduler_turns": 726,
+    "instruction_yields": 642,
+    "memory_after_drain": {
+      "wasm_memory_size": 656867328,
+      "stable_memory_size": 1048576
+    },
+    "endpoint_messages_per_second": 4687.5,
+    "blocks_per_second": 718.75
+  },
+  "historical_rsx_receipt_time_control": {
+    "wasm_sha256": "325e1dbab236f5028cc44cd7c5530facf08edbdeb339c4e3e3f545523f4b16d4",
+    "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+    "configuration": {
+      "mode": "sustained",
+      "workloadName": "heavy",
+      "selectedKinds": [
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Fanout",
+        "Relay",
+        "Scheduled",
+        "Child"
+      ],
+      "canisters": 16,
+      "mixSize": 240,
+      "roundMillis": 600,
+      "crossSubnet": false,
+      "budget": "500000000",
+      "concurrency": 4096,
+      "batchBytes": 1900000,
+      "callbacks": 40,
+      "loads": [
+        1,
+        8,
+        32
+      ],
+      "rates": [
+        1000
+      ],
+      "arrivalRounds": 30,
+      "maxRounds": 1000,
+      "batchSizes": [
+        1024
+      ],
+      "tailMaxRounds": 100,
+      "tailRegionStats": false,
+      "pageProfiling": false,
+      "nativeMemoryTracing": true,
+      "nativeTraceWindow": null,
+      "nativeTraceScope": "complete",
+      "replicaProfiling": true,
+      "replicaRoundInstructions": null,
+      "replicaNonDtsInstructions": null,
+      "dts": true,
+      "benchmarkingInstructionLimits": false
+    },
+    "work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "traps": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "processedEndpointMessages": "180000",
+      "taskAttempts": "202800",
+      "dispatches": 27600,
+      "requestItems": "178800",
+      "resultItems": "178800",
+      "scheduleItems": "1200",
+      "eventItems": "1200",
+      "wireItems": "360000",
+      "wireFramesOffered": "360000",
+      "reofferedFrames": "0",
+      "verifiedCanonicalBlocks": 1024
+    },
+    "primary_rounds": 61,
+    "primary_millis": 36600,
+    "complete_rounds": 62,
+    "complete_millis": 37200,
+    "complete_cycles": 957056854988,
+    "primary": {
+      "executions": 25329,
+      "instructions": 387045485677,
+      "pageAccessInstructions": 70436560000,
+      "access64": 485157,
+      "dirty64": 395300,
+      "errors": 0
+    },
+    "complete": {
+      "executions": 25332,
+      "instructions": 387047832983,
+      "pageAccessInstructions": 70438560000,
+      "access64": 485170,
+      "dirty64": 395312,
+      "errors": 0,
+      "residualInstructions": 316609272983
+    },
+    "tail": {
+      "executions": 3,
+      "instructions": 2347306,
+      "pageAccessInstructions": 2000000,
+      "access64": 13,
+      "dirty64": 12,
+      "errors": 0
+    },
+    "discarded": {
+      "executions": 19354,
+      "instructions": 21693227361,
+      "pageAccessInstructions": 17831840000,
+      "access64": 222898,
+      "dirty64": 0,
+      "errors": 0
+    },
+    "functions": {
+      "all reply callbacks": {
+        "executions": 3458,
+        "instructions": 8260595301,
+        "pageAccessInstructions": 7711040000,
+        "access64": 57726,
+        "dirty64": 38662,
+        "errors": 0,
+        "residualInstructions": 549555301
+      },
+      "canister_global_timer": {
+        "executions": 416,
+        "instructions": 271680682,
+        "pageAccessInstructions": 266880000,
+        "access64": 1766,
+        "dirty64": 1570,
+        "errors": 0,
+        "residualInstructions": 4800682
+      },
+      "canister_update <cdk-rsx internal> timer_executor": {
+        "executions": 285,
+        "instructions": 22353702480,
+        "pageAccessInstructions": 1180400000,
+        "access64": 7798,
+        "dirty64": 6957,
+        "errors": 0,
+        "residualInstructions": 21173302480
+      },
+      "canister_update reactor_receive": {
+        "executions": 2531,
+        "instructions": 21737163445,
+        "pageAccessInstructions": 12605120000,
+        "access64": 83373,
+        "dirty64": 74191,
+        "errors": 0,
+        "residualInstructions": 9132043445
+      },
+      "canister_update reactor_turn": {
+        "executions": 642,
+        "instructions": 314122796046,
+        "pageAccessInstructions": 28759440000,
+        "access64": 189077,
+        "dirty64": 170416,
+        "errors": 0,
+        "residualInstructions": 285363356046
+      },
+      "canister_update start": {
+        "executions": 18000,
+        "instructions": 20301895029,
+        "pageAccessInstructions": 19915680000,
+        "access64": 145430,
+        "dirty64": 103516,
+        "errors": 0,
+        "residualInstructions": 386215029
+      }
+    },
+    "ingress": {
+      "entries": 18000,
+      "instructions": {
+        "total": 20301895029,
+        "mean": 1127883.0571666667,
+        "min": 821044,
+        "p50": 1141286,
+        "p95": 1381279,
+        "max": 1627578
+      },
+      "heap_page_instructions": {
+        "total": 19915680000,
+        "mean": 1106426.6666666667,
+        "min": 800000,
+        "p50": 1120000,
+        "p95": 1360000,
+        "max": 1600000
+      },
+      "accessed_regions": {
+        "total": 145430,
+        "mean": 8.079444444444444,
+        "min": 6,
+        "p50": 8,
+        "p95": 10,
+        "max": 13
+      },
+      "dirty_regions": {
+        "total": 103516,
+        "mean": 5.7508888888888885,
+        "min": 4,
+        "p50": 6,
+        "p95": 7,
+        "max": 7
+      },
+      "heap_page_share": 0.9809764049883858,
+      "scope": "All completed start updates; whole-entry instructions include heap page charges. Access and write events are distinct charges. Queries and downstream work are excluded; compare complete Heavy16 separately to include deferred work."
+    },
+    "root_latency_millis": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 19800,
+      "p95": 26400,
+      "maximum": 30000
+    },
+    "queue_delay_millis": {
+      "scope": "durable request receipt to workflow start",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 600,
+      "p95": 1200,
+      "maximum": 2400
+    },
+    "workflow_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 18000,
+      "p95": 25800,
+      "maximum": 30000
+    },
+    "physical_calls": 2531,
+    "scheduler_turns": 726,
+    "instruction_yields": 642,
+    "memory_after_drain": {
+      "wasm_memory_size": 655753216,
+      "stable_memory_size": 1048576
+    }
+  },
+  "rsx_change_from_receipt_time_control": {
+    "instructions": {
+      "absolute": -561717149,
+      "percent": -0.1451286123140938
+    },
+    "pageAccessInstructions": {
+      "absolute": -594960000,
+      "percent": -0.8446509979761041
+    },
+    "residualInstructions": {
+      "absolute": 33242851,
+      "percent": 0.010499645410511071
+    }
+  },
+  "rsx_over_motoko": {
+    "instructions": 2.670174482619832,
+    "pageAccessInstructions": 0.9469445529090199,
+    "residualInstructions": 4.460690145786799
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "superseded_report_failure",
+  "source_commit": "c932736",
+  "archive": "research/experiments/2026-10-18-representative-traces/2026-10-18-141628/whole-instructions-2026-10-18-141735",
+  "measured_workloads_passed": true,
+  "representative_calls": 61440,
+  "report_error": "Incorrect warmup==0 audit: normal Get records empty conditional/counter interval, not warmup reads",
+  "correction_commit": "7cc1582",
+  "action": "Kept measured evidence and reran fresh full campaign with unchanged guest artifacts and strict source guards",
+  "raw_sha256": "478412d9ad2fc329592fbed2003b4ac781e35de358bf1dcb01a309ac437a6cb7"
+}

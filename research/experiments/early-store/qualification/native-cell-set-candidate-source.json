@@ -1,0 +1,13 @@
+{
+  "base": "218c0136",
+  "files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "ee3e932b5794685a75387e184fcfeb8b6476571271c414ad44312dfb6cd7842e",
+    "ver1/crates/cdk-rsx-store/src/retained/cell.rs": "9267afc36bd10b724ad60d4975fe146ca2ac821ebfe90f42dd8c0f0f78fdb8bd",
+    "ver1/crates/cdk-rsx-store/src/module/migration.rs": "135a607a997d2cb637b3f1ffb40b47f11e1c4eb7c011d725b3272c502994eba4",
+    "ver1/research/probes/native-cell-set/src/main.rs": "f3c5e2464e5cf0e7dd2ddf7aeff3af0a4737a3fba75bd503bd059b77ce26066d",
+    "ver1/research/probes/native-cell-set/Cargo.toml": "68766646bc2de65889d6e5c0ec43797dcddaf62c80f86d2dbb0d6a2a75a37b41",
+    "ver1/research/probes/native-cell-set/Cargo.lock": "ed26d32ba1c462e5cb59e0bac426cc854628f26de89ccc5c3b06d852cae714f4"
+  },
+  "binary_sha256": "e015e8bc20e40a4929578aab18060b40f40aa4d9c9266beb8c6eebb7d7382fec",
+  "rustc": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+}

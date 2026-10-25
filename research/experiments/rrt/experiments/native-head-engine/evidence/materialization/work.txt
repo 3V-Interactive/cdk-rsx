@@ -1,0 +1,12 @@
+case=inline mode=Control bytes=16 commands=5 data_slot=304 exact_output=true cleanup=true
+case=inline mode=Control bytes=96 commands=5 data_slot=304 exact_output=true cleanup=true
+case=fallback mode=Control bytes=96 commands=5 data_slot=1072 exact_output=true cleanup=true
+case=inline mode=Local bytes=16 commands=5 data_slot=304 exact_output=true cleanup=true
+case=inline mode=Local bytes=96 commands=5 data_slot=304 exact_output=true cleanup=true
+case=fallback mode=Local bytes=96 commands=5 data_slot=1072 exact_output=true cleanup=true
+case=inline mode=Parallel bytes=16 commands=23 data_slot=304 exact_output=true cleanup=true
+case=inline mode=Parallel bytes=96 commands=23 data_slot=304 exact_output=true cleanup=true
+case=fallback mode=Parallel bytes=96 commands=23 data_slot=1072 exact_output=true cleanup=true
+case=inline mode=Handler bytes=16 commands=11 data_slot=304 exact_output=true cleanup=true
+case=inline mode=Handler bytes=96 commands=11 data_slot=304 exact_output=true cleanup=true
+case=fallback mode=Handler bytes=96 commands=11 data_slot=1072 exact_output=true cleanup=true

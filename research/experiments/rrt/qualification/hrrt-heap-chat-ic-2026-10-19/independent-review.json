@@ -1,0 +1,589 @@
+{
+  "status": "PASS matched successful work/artifacts/accounting; measured heap instruction regression confirmed",
+  "sourceCommit": "bcda133a (f07c96d0 Chat source plus workspace/build glue)",
+  "sourceFiles": 245,
+  "sameManagementWasmLimitBytes": 3221225472,
+  "memory": {
+    "control_ordinary": {
+      "scope": "Management canister_status outside measured load; calls may execute replica rounds. Wasm/stable memory sizes are logical allocated lengths, not live payload or physically resident bytes.",
+      "aggregateLogicalWasmBytes": 69665292288,
+      "aggregateLogicalStableBytes": 4194304
+    },
+    "candidate_ordinary": {
+      "scope": "Management canister_status outside measured load; calls may execute replica rounds. Wasm/stable memory sizes are logical allocated lengths, not live payload or physically resident bytes.",
+      "aggregateLogicalWasmBytes": 592445440,
+      "aggregateLogicalStableBytes": 0
+    },
+    "control_observer": {
+      "scope": "Management canister_status outside measured load; calls may execute replica rounds. Wasm/stable memory sizes are logical allocated lengths, not live payload or physically resident bytes.",
+      "aggregateLogicalWasmBytes": 69666340864,
+      "aggregateLogicalStableBytes": 4194304
+    },
+    "candidate_observer": {
+      "scope": "Management canister_status outside measured load; calls may execute replica rounds. Wasm/stable memory sizes are logical allocated lengths, not live payload or physically resident bytes.",
+      "aggregateLogicalWasmBytes": 592379904,
+      "aggregateLogicalStableBytes": 0
+    }
+  },
+  "freshDidByteEqualSelected623": true,
+  "harnessPaths": 27,
+  "beforeAfterEntryDeltasChecked": 1920,
+  "candidate1WasmSha256": "84d265b0ea545cbe0f8dfe71591817830cc2532515e81b9d2611b1d8d2c8d821",
+  "candidate1ObserverSha256": "6ed4bdc674c82c8c8c8904b05eb35af3139b1c36e2aa4f9847215537d32fa0f2",
+  "exactFinalWork": {
+    "admitted": 79920,
+    "rejected": 0,
+    "completed": 79920,
+    "failed": 0,
+    "committed": 79920,
+    "channelMessages": 75924,
+    "directMessages": 3996,
+    "directCopies": 3996,
+    "evicted": 9037,
+    "pending": 0,
+    "transportQueued": 0,
+    "activeCalls": 0,
+    "callFailures": 0
+  },
+  "graphVisits": 323676,
+  "taskAttempts": 83916,
+  "completeInstructions": {
+    "control": 1390344540736,
+    "candidate": 2225286334815,
+    "changePercent": 60.05286960288354
+  },
+  "ordinaryCycles": {
+    "control": 4602378882432,
+    "candidate": 6270669278848,
+    "changePercent": 36.24843671137388
+  },
+  "measurements": {
+    "control_ordinary": {
+      "rounds": 129,
+      "drainRounds": 9,
+      "simulatedMillis": 42957,
+      "cyclesCharged": "4602378882432",
+      "latency": {
+        "measured": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 53232,
+          "meanMillis": 777.5317290351669,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            7627,
+            7797,
+            26778,
+            11030,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        },
+        "allIncludingDrain": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 79920,
+          "meanMillis": 778.225,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            11316,
+            11800,
+            40299,
+            16505,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        }
+      },
+      "batches": 111418
+    },
+    "candidate_ordinary": {
+      "rounds": 129,
+      "drainRounds": 9,
+      "simulatedMillis": 42957,
+      "cyclesCharged": "6270669278848",
+      "latency": {
+        "measured": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 53238,
+          "meanMillis": 770.2384199256171,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            7628,
+            7805,
+            27332,
+            10473,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        },
+        "allIncludingDrain": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 79920,
+          "meanMillis": 769.9416666666666,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            11348,
+            11881,
+            41030,
+            15661,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        }
+      },
+      "batches": 111256
+    },
+    "control_observer": {
+      "rounds": 129,
+      "drainRounds": 9,
+      "simulatedMillis": 42957,
+      "cyclesCharged": "4605183697408",
+      "latency": {
+        "measured": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 53245,
+          "meanMillis": 777.0604563808809,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            7597,
+            7747,
+            26987,
+            10914,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        },
+        "allIncludingDrain": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 79920,
+          "meanMillis": 778.5416666666666,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            11268,
+            11742,
+            40473,
+            16437,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        }
+      },
+      "batches": 111460,
+      "instructions": 1390344540736,
+      "entries": 314882,
+      "callbackClosure": {
+        "sdkCallbacks": "111460",
+        "peerReceives": "111460",
+        "continuationCalls": "0",
+        "timerExecutors": "4014",
+        "timerCallbacks": "4014"
+      },
+      "endpointEntries": [
+        {
+          "label": "canister_update admin_configure",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update admin_populate_channels",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update admin_populate_memberships",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update admin_populate_users",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update reactor_receive",
+          "instructions": "299314043861",
+          "count": "111460",
+          "mean": 2685394.256782702
+        },
+        {
+          "label": "canister_update reactor_turn",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update rechain_reconcile_no_archive_created",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update rechain_retry_maintenance",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update send",
+          "instructions": "350563111767",
+          "count": "79920",
+          "mean": 4386425.32240991
+        },
+        {
+          "label": "canister_global_timer",
+          "instructions": "3143244262",
+          "count": "4014",
+          "mean": 783070.3193821624
+        },
+        {
+          "label": "canister_update <cdk-rsx internal> timer_executor",
+          "instructions": "516676394435",
+          "count": "4014",
+          "mean": 128718583.56626806
+        },
+        {
+          "label": "cdk_reply_or_reject",
+          "instructions": "218299133799",
+          "count": "111460",
+          "mean": 1958542.381114301
+        },
+        {
+          "label": "cdk_cleanup",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "timer_scope_reply_or_reject",
+          "instructions": "2348612612",
+          "count": "4014",
+          "mean": 585105.2845042351
+        },
+        {
+          "label": "timer_scope_cleanup",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        }
+      ]
+    },
+    "candidate_observer": {
+      "rounds": 129,
+      "drainRounds": 9,
+      "simulatedMillis": 42957,
+      "cyclesCharged": "6272556725248",
+      "latency": {
+        "measured": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 53243,
+          "meanMillis": 769.1966643502432,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            7652,
+            7825,
+            27323,
+            10443,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        },
+        "allIncludingDrain": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 79920,
+          "meanMillis": 769.9166666666666,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            11367,
+            11879,
+            40994,
+            15680,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        }
+      },
+      "batches": 111283,
+      "instructions": 2225286334815,
+      "entries": 314516,
+      "callbackClosure": {
+        "sdkCallbacks": "111283",
+        "peerReceives": "111283",
+        "continuationCalls": "0",
+        "timerExecutors": "4010",
+        "timerCallbacks": "4010"
+      },
+      "endpointEntries": [
+        {
+          "label": "canister_update admin_configure",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update admin_populate_channels",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update admin_populate_memberships",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update admin_populate_users",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update reactor_receive",
+          "instructions": "929865313168",
+          "count": "111283",
+          "mean": 8355861.30107923
+        },
+        {
+          "label": "canister_update reactor_turn",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update rechain_reconcile_no_archive_created",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update rechain_retry_maintenance",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "canister_update send",
+          "instructions": "474877252667",
+          "count": "79920",
+          "mean": 5941907.565903404
+        },
+        {
+          "label": "canister_global_timer",
+          "instructions": "4364397714",
+          "count": "4010",
+          "mean": 1088378.4822942642
+        },
+        {
+          "label": "canister_update <cdk-rsx internal> timer_executor",
+          "instructions": "127061110624",
+          "count": "4010",
+          "mean": 31686062.49975062
+        },
+        {
+          "label": "cdk_reply_or_reject",
+          "instructions": "686080581758",
+          "count": "111283",
+          "mean": 6165187.6904648505
+        },
+        {
+          "label": "cdk_cleanup",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        },
+        {
+          "label": "timer_scope_reply_or_reject",
+          "instructions": "3037678884",
+          "count": "4010",
+          "mean": 757525.906234414
+        },
+        {
+          "label": "timer_scope_cleanup",
+          "instructions": "0",
+          "count": "0",
+          "mean": null
+        }
+      ]
+    }
+  },
+  "rawHashes": {
+    "ordinary": {
+      "control": "620ad476cf88a4aec0ccf8193bed6ccf5c06ec895dd773372413305a2971f79e",
+      "candidate": "78369badb43d57fd0f269ff98d756141d878669d0c033dc47706b6999f48a3fd"
+    },
+    "observer": {
+      "control": "745da47662e24cfc6253dcf15e1774a6f26008ac7355cdbbc2115ee6e00743c6",
+      "candidate": "ce634ec3858c1975d199045edd26d574f3cac0d175d29518b5d788b6d2712938"
+    }
+  },
+  "scopeLimits": [
+    "Ordinary heap deliberately loses upgrades/reinstall state; not persistent SDK qualification.",
+    "Known failure diagnostic Debug text differs on candidate1; successful measured run has zero failed workflows. Candidate2 exact failure-text/API qualification is separate and must not relabel candidate1 measurements.",
+    "Original observer preserves bodies/data/memory/import/table definitions and wraps actual callbacks; returning-entry accounting excludes trapped attempts, none observed in full run.",
+    "Ordinary cycles are separate from observer instructions. Both arms have129 feed+drain rounds and9drain rounds; packing/timing differ across ordinary/observer instances.",
+    "No Candid/allocator cause inferred from this aggregate regression; source-level admission phase evidence is a separate diagnostic artifact."
+  ]
+}

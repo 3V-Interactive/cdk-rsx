@@ -1,0 +1,35 @@
+{
+  "base_main_head": "f776794d0d2fafe7f062aa6dfdb216eae63849ec",
+  "qualified_runtime": "87e836c4",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/retained/map.rs": "7a60859fb9dea859bd2d0db6beb95d417bdc48606a05316e858a2795548fdc71",
+    "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs": "5442a4aef5a72aabb7e79af45e001e6601f970afb4fca3b60cfb51f6d504382a",
+    "ver1/crates/cdk-rsx-collections/src/retained/mod.rs": "d8c292d8d407dadea3d3da488acde3ab400b705f719476262cf651d23062b556",
+    "ver1/crates/cdk-rsx-collections/src/retained/native_map.rs": "29f31e953b99dd038e65d645c9e9214c24a537fe919370bdd20897c72fbf82f4",
+    "ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs": "148ba0583acb0ba2ef008dc7de3bab6a88721a956d5981624e3b69c61b4d94ed",
+    "ver1/crates/cdk-rsx-collections/tests/native_map.rs": "d62d612caff0bab8ff78092aaa7d6a3e7b45942c47de2eeae13d0395315ddadc",
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": "5cfff346f00de7a32d25a232bbb789a0da53401f707597226fbfb1bcb4d63c66",
+    "rrt/crates/cdk-rsx-takt/src/memory/v1.rs": "a72485435e2763045ca0f7dd92c9b344e7b43c68c54275b43179c55a4d56abce",
+    "rrt/crates/cdk-rsx-takt/src/migration.rs": "c69db380fa7038cf16eefc1a7c2ea97fd5d41803890016a7687ed2b947a3c87c",
+    "rrt/crates/cdk-rsx-takt/tests/engine.rs": "0ec48df9b89bd2cebc73cb310da7e86d1fd8bb05e788b058d38ed4060acd9319"
+  },
+  "production_and_focused_test_paths_only": true,
+  "not_in_patch": [
+    "obsolete research experiment implementations",
+    "benchmark wrappers/settings/harness",
+    "kernel/whitepaper benchmark appendices",
+    "already-main independent result-retention fix a7502038",
+    "already-main parallel build tooling552ea",
+    "later unsafe Memory authority markers7df56831"
+  ],
+  "source_commit_minimal_list": [
+    "b0cf7ebd",
+    "e757e488",
+    "729c20e7",
+    "fb4c6c9a",
+    "87e836c4"
+  ],
+  "note": "Use this reviewed ten-path net change rather than cherry-picking mixed research commits wholesale. Runtime gates qualify87e exactly. Preserve main independent a750 retention fix and7df compile-time unsafe Memory boundary; that later source-only authority change is an explicit integration exception, not silently measured87e bytes.",
+  "patch_sha256": "7f3527fb54199bebc6b73aa834988e09719d9f104d92de4dbb8722b6145fd20e",
+  "patch_gzip_sha256": "451a5572c91ac9bf1d1e64a3aec7fbed89c1e3f3a3ffbe523b4e2526d99dcaae"
+}

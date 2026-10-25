@@ -1,0 +1,49 @@
+{
+  "status": "complete",
+  "execution_sha256": "2cc970a8ab75179204a533b4bd339760757cfd7f5e9bc708912bc50f0aded749",
+  "removed": [
+    {
+      "path": "workers/worker-0001/api.jsonl",
+      "bytes": 406048
+    },
+    {
+      "path": "workers/worker-0002/api.jsonl",
+      "bytes": 408296
+    },
+    {
+      "path": "workers/worker-0003/api.jsonl",
+      "bytes": 351614
+    },
+    {
+      "path": "workers/worker-0004/api.jsonl",
+      "bytes": 353184
+    },
+    {
+      "path": "workers/worker-0005/api.jsonl",
+      "bytes": 635542
+    },
+    {
+      "path": "workers/worker-0006/api.jsonl",
+      "bytes": 636960
+    },
+    {
+      "path": "workers/worker-0007/api.jsonl",
+      "bytes": 158264
+    },
+    {
+      "path": "workers/worker-0008/api.jsonl",
+      "bytes": 158800
+    },
+    {
+      "path": "workers/worker-0009/api.jsonl",
+      "bytes": 185645
+    },
+    {
+      "path": "workers/worker-0010/api.jsonl",
+      "bytes": 186433
+    }
+  ],
+  "already_absent": [],
+  "bytes_reclaimed": 3480786,
+  "preserved": "All raw api.json files, receipts and previous candidate evidence"
+}

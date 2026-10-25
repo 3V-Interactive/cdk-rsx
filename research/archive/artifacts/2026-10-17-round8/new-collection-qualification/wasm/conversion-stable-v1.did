@@ -1,0 +1,12 @@
+service : () -> {
+  build_revision : () -> (nat32) query;
+  mutate : () -> ();
+  ordered_mutate : (nat64) -> ();
+  ordered_mutate_trap : (nat64) -> ();
+  ordered_prepare : () -> ();
+  ordered_profile : () -> (vec nat64) query;
+  ordered_values : () -> (vec record { nat64; nat64; nat64 }) query;
+  placement_is_stable : () -> (bool) query;
+  populate : () -> ();
+  verify : () -> (vec nat64) query;
+}

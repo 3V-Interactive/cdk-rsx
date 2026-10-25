@@ -1,0 +1,21 @@
+[package]
+name = "cdk-rsx-candid-size-canister"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+measure-codecs = []
+measure-queries = ["measure-codecs"]
+
+[dependencies]
+cdk-rsx = { path = "../../../../ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../ver1/crates/cdk-rsx-store" }
+candid = "=0.10.38"
+serde = { version = "1", features = ["derive"] }
+serde_json = "=1.0.154"
+

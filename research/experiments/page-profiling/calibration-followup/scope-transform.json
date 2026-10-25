@@ -1,0 +1,206 @@
+{
+  "app_memory_geometry_unchanged": true,
+  "callback_table_redirects": {
+    "33": 82,
+    "34": 83,
+    "35": 84
+  },
+  "cost_model": {
+    "excludes": "private profiler charges, scheduler dirty-copy costs, fixed cycles, instruction-to-cycle conversion",
+    "heap": "80000*(heap64_accessed+heap64_dirty); logical identical-address copy can overestimate",
+    "policy": "IC-fc218-64KiB-80k-access-80k-dirty",
+    "stable": "80000*(modeled_stable64_accessed+modeled_stable64_dirty); all-new logical4K accessed range helper-exempt"
+  },
+  "counter_semantics": "global first events, exclusive innermost owner, ancestor attribution; no independent per-scope unions",
+  "coverage": "committed successful replicated executions; init/start/query/trapped attempts excluded; stable64 coverage is logical; separate modeled stable columns follow pinned helper exemption",
+  "entries": [
+    {
+      "id": 0,
+      "label": "canister_update noop"
+    },
+    {
+      "id": 1,
+      "label": "canister_update echo"
+    },
+    {
+      "id": 2,
+      "label": "canister_update host_arg"
+    },
+    {
+      "id": 3,
+      "label": "canister_update host_reply"
+    },
+    {
+      "id": 4,
+      "label": "canister_update cost_unknown_curve"
+    },
+    {
+      "id": 5,
+      "label": "canister_update cost_unknown_key"
+    },
+    {
+      "id": 6,
+      "label": "canister_update cost_output"
+    },
+    {
+      "id": 7,
+      "label": "canister_update debug_large"
+    },
+    {
+      "id": 8,
+      "label": "canister_update debug_invalid"
+    },
+    {
+      "id": 9,
+      "label": "canister_update helper_body"
+    },
+    {
+      "id": 10,
+      "label": "canister_update direct_no_reset"
+    },
+    {
+      "id": 11,
+      "label": "canister_update nested_write_read"
+    },
+    {
+      "id": 12,
+      "label": "canister_update direct_callback_no_reset"
+    },
+    {
+      "id": 13,
+      "label": "canister_update begin_callback"
+    },
+    {
+      "id": 14,
+      "label": "canister_update begin_cleanup"
+    },
+    {
+      "id": 15,
+      "label": "canister_update measure"
+    },
+    {
+      "id": 16,
+      "label": "canister_update grow_high"
+    },
+    {
+      "id": 17,
+      "label": "canister_update trap_after"
+    },
+    {
+      "id": 18,
+      "label": "callback.other"
+    }
+  ],
+  "format": "cdk-rsx-page-profile-v1",
+  "fresh_install_only": true,
+  "helpers_not_instrumented": true,
+  "host_buffer_imports": [
+    "msg_arg_data_copy",
+    "msg_reply_data_append",
+    "stable64_read",
+    "stable64_write",
+    "canister_self_copy",
+    "call_new",
+    "cost_sign_with_ecdsa",
+    "cost_call",
+    "debug_print"
+  ],
+  "input_bytes": 11472,
+  "input_sha256": "e9352d032b4b96dfebe11c1b82afc21115948bf5a66901607670025438ef9a3b",
+  "metric_count": 14,
+  "metrics": [
+    "heap4_read",
+    "heap4_accessed",
+    "heap4_dirty",
+    "heap64_read",
+    "heap64_accessed",
+    "heap64_dirty",
+    "stable4_read",
+    "stable4_accessed",
+    "stable4_dirty",
+    "stable64_read",
+    "stable64_accessed",
+    "stable64_dirty",
+    "modeled_stable64_accessed",
+    "modeled_stable64_dirty"
+  ],
+  "opcode_sites": {
+    "I64Load": 6,
+    "I64Load8U": 9,
+    "I64Store": 5,
+    "I64Store8": 6,
+    "MemoryCopy": 1,
+    "MemoryFill": 1,
+    "MemoryGrow": 1,
+    "MemoryInit": 1,
+    "MemorySize": 2
+  },
+  "original_functions": 47,
+  "original_imports_unchanged": true,
+  "output_bytes": 14921,
+  "output_sha256": "2ee6f005aca3fa789fce2f815816490a4802d1e392d5b3d446e11ac06f141e1c",
+  "perturbation": "profile reservation, helper instructions and private memory tracking remain in actual IC execution; no unperturbed throughput claim",
+  "query": "canister_query __cdk_rsx_page_profile",
+  "record_words": 1835,
+  "schema": "SCHEMA.md",
+  "scope_metadata": "32\tfixture.outer\n33\tfixture.inner\n34\tfixture.launch\n35\tfixture.callback\n36\tfixture.trap\n40\tfixture.host_arg\n41\tfixture.host_reply\n42\tfixture.cost_curve\n43\tfixture.cost_key\n44\tfixture.debug\n45\tfixture.cost_output\n46\tfixture.cleanup\n",
+  "scope_stack": "current top/depth/mask in globals; saved parent frames in private scratch",
+  "scopes": [
+    {
+      "id": 32,
+      "label": "fixture.outer"
+    },
+    {
+      "id": 33,
+      "label": "fixture.inner"
+    },
+    {
+      "id": 34,
+      "label": "fixture.launch"
+    },
+    {
+      "id": 35,
+      "label": "fixture.callback"
+    },
+    {
+      "id": 36,
+      "label": "fixture.trap"
+    },
+    {
+      "id": 40,
+      "label": "fixture.host_arg"
+    },
+    {
+      "id": 41,
+      "label": "fixture.host_reply"
+    },
+    {
+      "id": 42,
+      "label": "fixture.cost_curve"
+    },
+    {
+      "id": 43,
+      "label": "fixture.cost_key"
+    },
+    {
+      "id": 44,
+      "label": "fixture.debug"
+    },
+    {
+      "id": 45,
+      "label": "fixture.cost_output"
+    },
+    {
+      "id": 46,
+      "label": "fixture.cleanup"
+    }
+  ],
+  "scratch": {
+    "base": 524288,
+    "capacity": 65536,
+    "heap_regions": 98304,
+    "heap_table": 807312,
+    "len": 2162688,
+    "table": 1593744
+  }
+}

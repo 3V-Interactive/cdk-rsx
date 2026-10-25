@@ -1,0 +1,4 @@
+[
+  "ver1/crates/cdk-rsx-store/src/collections/sequence.rs",
+  "ver1/crates/cdk-rsx-store/tests/typed_sequence.rs"
+]

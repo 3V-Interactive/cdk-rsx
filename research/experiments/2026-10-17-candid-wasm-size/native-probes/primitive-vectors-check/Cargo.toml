@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "candid-primitive-vectors-contract"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+candid = { version = "=0.10.38" }
+serde = { version = "=1.0.229", features = ["derive"] }
+
+[patch.crates-io]
+candid = { path = "../../vendor/candid" }
+candid_derive = { path = "../../vendor/candid_derive" }
+
+[profile.dev]
+debug = 0
+incremental = false

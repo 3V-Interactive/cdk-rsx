@@ -1,0 +1,282 @@
+{
+  "status": "pass",
+  "checked_unix_ms": 1792187089812,
+  "processes": [
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "cell",
+      "role": "driver",
+      "pid": 1734599,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "cell",
+      "role": "server",
+      "pid": 1734997,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "blob",
+      "role": "driver",
+      "pid": 1734601,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "blob",
+      "role": "server",
+      "pid": 1734988,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "history-ring-stable",
+      "role": "driver",
+      "pid": 1734589,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "history-ring-stable",
+      "role": "server",
+      "pid": 1734833,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "append-log-retained",
+      "role": "driver",
+      "pid": 1734596,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "append-log-retained",
+      "role": "server",
+      "pid": 1734953,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "append-log-stable",
+      "role": "driver",
+      "pid": 1734593,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "append-log-stable",
+      "role": "server",
+      "pid": 1734854,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "parallel-map-control",
+      "role": "driver",
+      "pid": 1734587,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "parallel-map-control",
+      "role": "server",
+      "pid": 1734804,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "history-ring-retained",
+      "role": "driver",
+      "pid": 1734590,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "history-ring-retained",
+      "role": "server",
+      "pid": 1734847,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "node-store",
+      "role": "driver",
+      "pid": 1734595,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "node-store",
+      "role": "server",
+      "pid": 1734980,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "rtree",
+      "role": "driver",
+      "pid": 1734598,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel",
+      "worker": "rtree",
+      "role": "server",
+      "pid": 1734978,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "parallel-map-control",
+      "role": "driver",
+      "pid": 1737344,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "parallel-map-control",
+      "role": "server",
+      "pid": 1737508,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "history-ring-retained",
+      "role": "driver",
+      "pid": 1737348,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "history-ring-retained",
+      "role": "server",
+      "pid": 1737520,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "append-log-stable",
+      "role": "driver",
+      "pid": 1737350,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "append-log-stable",
+      "role": "server",
+      "pid": 1737529,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "append-log-retained",
+      "role": "driver",
+      "pid": 1737349,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "append-log-retained",
+      "role": "server",
+      "pid": 1737539,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "history-ring-stable",
+      "role": "driver",
+      "pid": 1737347,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-1",
+      "worker": "history-ring-stable",
+      "role": "server",
+      "pid": 1737526,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "parallel-map-control",
+      "role": "driver",
+      "pid": 1738140,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "parallel-map-control",
+      "role": "server",
+      "pid": 1738299,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "history-ring-retained",
+      "role": "driver",
+      "pid": 1738141,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "history-ring-retained",
+      "role": "server",
+      "pid": 1738314,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "history-ring-stable",
+      "role": "driver",
+      "pid": 1738143,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "history-ring-stable",
+      "role": "server",
+      "pid": 1738311,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "append-log-retained",
+      "role": "driver",
+      "pid": 1738144,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "append-log-retained",
+      "role": "server",
+      "pid": 1738325,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "append-log-stable",
+      "role": "driver",
+      "pid": 1738145,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "bench/results/2026-10-16-205256-parallel/retry-2",
+      "worker": "append-log-stable",
+      "role": "server",
+      "pid": 1738351,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "original serial",
+      "pid": 1730787,
+      "exited_or_zombie": true
+    },
+    {
+      "attempt": "original serial",
+      "pid": 1730824,
+      "exited_or_zombie": true
+    }
+  ]
+}

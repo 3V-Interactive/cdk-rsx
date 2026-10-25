@@ -1,0 +1,689 @@
+{
+  "root_head": "30e2f86d30187e1aac61413a07370e5f6d3f2bee",
+  "scope": "research/experiments/2026-10-17-bulk-migration",
+  "documents": [
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/README.md",
+      "sha256": "6c152e39c94cbbf777952cab366f43ae67fcd526ef10f2573855e671582d7392"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "sha256": "746672a239ffbf298c851bac5ce650acda2a74b26b81eb61dd513340b08781aa"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/consuming-driver-review.md",
+      "sha256": "8ce3a658fff0f6e09a90580fc7e0e8409c3ee78b5845edf999a6db5e77880045"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/documentation-review.md",
+      "sha256": "c6cba1aae64b46554784ef3e21707df0df18087b5f41981188fd4d55750ed4a1"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/hash-final-source-review.md",
+      "sha256": "213b2087b4405fa5d68ff3d5fb70c03ccc40d8976570ec2a685bf152aa370339"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/map-writer-review.md",
+      "sha256": "266aabc42327b72a0e3d84c295b59353c681bb2cbc810c14550fe09e0b245917"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/allocator/persistent-range-review.md",
+      "sha256": "c8f850e99010cc698bf8ffc651feaf349f3fe3ba6fdc540e20b19e3ce8342719"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/driver/README.md",
+      "sha256": "f5ac897b5ff81f12e54ce5e97d115afdee29bc88fd3d5346888f26da0ea07151"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/driver/conclusion.md",
+      "sha256": "a2215bc348b64f6a6e8fb4d41d9616d95a808613f4ea6548767e033b245a8f92"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/driver/design.md",
+      "sha256": "a0c30f822454e5ca5fc5d1d223091fa660e24d15e09003b1f96f56772e0b6c1c"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/driver/exclusive-child-design.md",
+      "sha256": "28ecfeddd1eded0dfd6d4a67bf3eca62223291fc6c8be83a08e66bc74127ba48"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/driver/payload-only.md",
+      "sha256": "c8019302ac818641a6a9177d53eaac4e7611ba10e77ecfe0a0b62f24429b03fd"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/driver/review-main.md",
+      "sha256": "adf16f42ad8b8243c7d7771f0bba23d23cdb4582b4120089d36f95637fd6f752"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/driver/source/README.md",
+      "sha256": "24ee6b2ad4eb95a46f175d4d3eb07fc7144917f9809d870bbfd4b7186bfb57f6"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/ic/README.md",
+      "sha256": "2e71c341b2d5deaa6afeb6580c20643c1011b302dd2d4d9a59db50a419346d10"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/ic/authoring-timed-canister/README.md",
+      "sha256": "7c7e892df75a2072fc65bf2c24f73b5b0a3b146b6638c31abff79b5981bc5296"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "sha256": "def8a9ba01d81b2c2f679aeb5d08cd56d0f8ed5af5df83ec445261cb988895af"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/ic/ic-constraints.md",
+      "sha256": "6ba5f62a06094c074472168729c92f70fc92ef64f72d3798a70e27c92e5c0c49"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "sha256": "a1d2814698afca8ccefed2dae804efb3fd516b3bedfd2e9e03d75c10e6d8719b"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "sha256": "20fcb8c1d8b51edf5b4a9c560c8cb62487a5eff19d66dae1b6b60f8c2890282c"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/map/authoring-canister/README.md",
+      "sha256": "068fbcb8f6904bafa6cc6d71951bec13e650fc3b4091769160d254c461d9d842"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/map/peer-consuming-map-review.md",
+      "sha256": "16b98cf26d132effd556e3c99873dc04083f087142a0a033bc7df2be9c993ab6"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/map/peer-hash-review.md",
+      "sha256": "077cc376e7418f3a8d0056fb7ec7f99456af4ec7593464ee46f9e4616a168baf"
+    },
+    {
+      "path": "research/experiments/2026-10-17-bulk-migration/map/report.md",
+      "sha256": "470afef3d364fe0b0f2a556e6e3cbc818e4c0d16a3d5ceabc3bf575169b7f6d3"
+    }
+  ],
+  "local_links": [
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "evidence/ic-primary-independent-review.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/ic-primary-independent-review.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "evidence/allocator-source.patch",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/allocator-source.patch"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "evidence/allocator-source-reconstruction.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/allocator-source-reconstruction.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "evidence/ic-followup-independent-review.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/ic-followup-independent-review.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "../ic/comparison-allocator-controls.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-allocator-controls.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "../ic/comparison-allocator-zero.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-allocator-zero.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "map-writer-review.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/map-writer-review.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "consuming-driver-review.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/consuming-driver-review.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "persistent-range-review.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/persistent-range-review.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "hash-final-source-review.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/hash-final-source-review.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "documentation-review.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/documentation-review.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "evidence/source-inputs.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/source-inputs.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "evidence/baseline-group-tests.log",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/baseline-group-tests.log"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "evidence/candidate-storage-unit.log",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/candidate-storage-unit.log"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "evidence/candidate-focused-tests.log",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/candidate-focused-tests.log"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "evidence/native-comparison.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/native-comparison.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/README.md",
+      "target": "analyze.py",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/analyze.py"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/documentation-review.md",
+      "target": "evidence/main-research-link-audit.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/main-research-link-audit.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/hash-final-source-review.md",
+      "target": "evidence/hash-final-source-review.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/hash-final-source-review.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/hash-final-source-review.md",
+      "target": "map-writer-review.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/map-writer-review.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/persistent-range-review.md",
+      "target": "evidence/native-ranges-sdk.sha256",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/native-ranges-sdk.sha256"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/allocator/persistent-range-review.md",
+      "target": "evidence/native-ranges-provenance.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/allocator/evidence/native-ranges-provenance.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/README.md",
+      "target": "conclusion.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/conclusion.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/README.md",
+      "target": "payload-only.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/payload-only.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/README.md",
+      "target": "source/README.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/source/README.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/README.md",
+      "target": "design.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/design.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/README.md",
+      "target": "evidence/source-flat-final.sha256",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/evidence/source-flat-final.sha256"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/README.md",
+      "target": "evidence/native-flat-final.txt",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/evidence/native-flat-final.txt"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/README.md",
+      "target": "evidence/contracts-flat-final/summary.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/evidence/contracts-flat-final/summary.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/README.md",
+      "target": "exclusive-child-design.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/exclusive-child-design.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/conclusion.md",
+      "target": "evidence/ic-original-peak-summary.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/evidence/ic-original-peak-summary.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/conclusion.md",
+      "target": "README.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/README.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/conclusion.md",
+      "target": "payload-only.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/payload-only.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/conclusion.md",
+      "target": "exclusive-child-design.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/exclusive-child-design.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/conclusion.md",
+      "target": "source/README.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/source/README.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/payload-only.md",
+      "target": "evidence/ic-original-gate-summary.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/evidence/ic-original-gate-summary.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/payload-only.md",
+      "target": "evidence/native-payload-only.txt",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/evidence/native-payload-only.txt"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/payload-only.md",
+      "target": "README.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/README.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/payload-only.md",
+      "target": "source/payload-only.patch",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/source/payload-only.patch"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/payload-only.md",
+      "target": "source/README.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/source/README.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/source/README.md",
+      "target": "reconstruction.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/source/reconstruction.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/source/README.md",
+      "target": "../README.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/README.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/source/README.md",
+      "target": "reconstruction-payload-only.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/source/reconstruction-payload-only.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/driver/source/README.md",
+      "target": "../payload-only.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/driver/payload-only.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/README.md",
+      "target": "primary-gates.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/README.md",
+      "target": "consuming-gates.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/README.md",
+      "target": "ordered-authoring-gate.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/README.md",
+      "target": "ic-constraints.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/ic-constraints.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/README.md",
+      "target": "../../2026-10-17-store-next/ic-migration/README.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-store-next/ic-migration/README.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "ic-constraints.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/ic-constraints.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "evidence/source-patches/",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence/source-patches"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "evidence/consuming-v1-lineage.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence/consuming-v1-lineage.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "consuming-candidate-controls-results.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/consuming-candidate-controls-results.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "consuming-candidate-controls-large-results.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/consuming-candidate-controls-large-results.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "comparison-consuming-candidate-repeat3.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-consuming-candidate-repeat3.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "comparison-consuming-p1-worst-repeat3.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-consuming-p1-worst-repeat3.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "comparison-research-peaks.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-research-peaks.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "instrument-sdk.py",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/instrument-sdk.py"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "instrumentation/research.rs",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/instrumentation/research.rs"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md",
+      "target": "evidence/instrumentation/",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence/instrumentation"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ic-constraints.md",
+      "target": "evidence/ic-execution-source-review.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence/ic-execution-source-review.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ic-constraints.md",
+      "target": "../../2026-10-17-store-next/ic-migration/provenance.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-store-next/ic-migration/provenance.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "authoring-results.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/authoring-results.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "comparison-authoring.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-authoring.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "comparison-authoring.csv",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-authoring.csv"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "evidence/authoring-original-freeze.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence/authoring-original-freeze.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "authoring-timed-canister/",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/authoring-timed-canister"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "evidence/authoring-timed-fixture.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence/authoring-timed-fixture.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "authoring-timed-baseline-build.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/authoring-timed-baseline-build.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "authoring-timed-candidate-build.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/authoring-timed-candidate-build.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "evidence/authoring-archive-audit.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence/authoring-archive-audit.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "build.py",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/build.py"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "runner/src/bin/authoring.rs",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/runner/src/bin/authoring.rs"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "compare-authoring.py",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/compare-authoring.py"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/ordered-authoring-gate.md",
+      "target": "primary-gates.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "ic-constraints.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/ic-constraints.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "evidence/",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "evidence/map-v1-lineage.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence/map-v1-lineage.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "comparison-allocator.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-allocator.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "comparison-allocator-controls.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-allocator-controls.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "evidence/allocator-fixture-compile-failure.log.gz",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/evidence/allocator-fixture-compile-failure.log.gz"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "comparison-allocator-zero.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-allocator-zero.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "comparison-map-candidate.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-map-candidate.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "comparison-map-candidate-repeat3.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-map-candidate-repeat3.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "baseline-large-results.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/baseline-large-results.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "baseline-large256-results.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/baseline-large256-results.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/ic/primary-gates.md",
+      "target": "consuming-gates.md",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/consuming-gates.md"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/peer-consuming-map-review.md",
+      "target": "../ic/comparison-consuming-candidate-repeat3.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-consuming-candidate-repeat3.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/peer-consuming-map-review.md",
+      "target": "../ic/comparison-consuming-p1-worst-repeat3.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-consuming-p1-worst-repeat3.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/peer-consuming-map-review.md",
+      "target": "../ic/comparison-research-peaks.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/ic/comparison-research-peaks.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/report.md",
+      "target": "evidence/history-writer-native.log",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/map/evidence/history-writer-native.log"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/report.md",
+      "target": "evidence/history-writer-replay.log",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/map/evidence/history-writer-replay.log"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/report.md",
+      "target": "evidence/initial-test-closure-compile-failure.log",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/map/evidence/initial-test-closure-compile-failure.log"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/report.md",
+      "target": "isolated-qualification.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/map/isolated-qualification.json"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/report.md",
+      "target": "evidence/ordered-authoring-native.log",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/map/evidence/ordered-authoring-native.log"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/report.md",
+      "target": "evidence/ordered-authoring-semantics.log",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/map/evidence/ordered-authoring-semantics.log"
+    },
+    {
+      "document": "research/experiments/2026-10-17-bulk-migration/map/report.md",
+      "target": "authoring-canister-freeze.json",
+      "exists": true,
+      "resolved": "research/experiments/2026-10-17-bulk-migration/map/authoring-canister-freeze.json"
+    }
+  ],
+  "missing": [],
+  "document_count": 24,
+  "local_link_count": 97
+}

@@ -1,0 +1,42 @@
+{
+  "status": "NATIVE_PASS_SOURCE_REVIEW_PASS_IC_PENDING",
+  "commit": "481735d39b9186dca9b94f319c40d140202912a3",
+  "base": "40f40c5665f0a4b25e1bd89207244c9c51585aa8",
+  "source_files": [
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/backend.rs",
+      "sha256": "d654badda7f2915b2be841d3dbdb3074252b324fd840f78134d20ec6bf03409e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/hylix_backing_tests.rs",
+      "sha256": "1180207e3c72cb1896e6965f35bfa9f51c606592afedbb23ed068213785975df"
+    }
+  ],
+  "patch_sha256": "cf731760bb756d35f0ed85f30acbbb32256d706040b64d8cce17841d534383f6",
+  "tests": {
+    "unit_integration": 37,
+    "doctests": 12
+  },
+  "logs": [
+    {
+      "path": "store-hylix-nyxus-native.log",
+      "sha256": "83bb93c5fedbc4a5bd3aaee4bec19f01acc590755e2d907373e289343685f18e"
+    },
+    {
+      "path": "store-hylix-nyxus-native-v2.log",
+      "sha256": "1c00c537a3b89d6913d84d52e571c3e90830480a69286604be7544d458aa9578"
+    }
+  ],
+  "no_wasm_build": true,
+  "source_tree_frozen": true,
+  "review": {
+    "production_change": "Wasm Rc allocation placement only; exact shared RefCell<Option<Box<dyn Storage>>> retained",
+    "native_core_drop": "unchanged",
+    "public_API": "unchanged",
+    "persistent_schema": "unchanged; provider state remains transient and must drop before KEEP",
+    "clone_semantics": "all aliases retain shared attachment visibility and borrow exclusion",
+    "lifecycle_boundary": "Nyxus-placed empty Rc is not counted by SDK Global live_blocks; explicit registered transient roots must release aliases, as the existing contract requires",
+    "initial_native_failure": "test double omitted mandatory frame hooks; corrected failure/pass logs both retained",
+    "placement_gain": "pending exact installed measurement"
+  }
+}

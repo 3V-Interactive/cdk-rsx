@@ -1,0 +1,19 @@
+{
+  "status": "verified",
+  "files": [
+    {
+      "destination": "research/artifacts/2026-10-16-compact-access-geometry/dep-info/map-retained.d",
+      "copied_from": "research/artifacts/2026-10-16-compact-access-geometry-4k/dep-info/map-retained.d",
+      "sha256": "87ca3f71a2321166d645cc76ca5c833d5186347106c5f7adbe51e58387688318",
+      "original_record": "research/artifacts/2026-10-16-compact-access-geometry/compiler-input-audit.json",
+      "method": "The already archived 4 KiB file exactly matches the 512 build audit hash; bytes copied unchanged. This preserves dependency identities, not a claim that the source content was identical."
+    },
+    {
+      "destination": "research/artifacts/2026-10-16-compact-access-geometry/dep-info/map-stable.d",
+      "copied_from": "research/artifacts/2026-10-16-compact-access-geometry-4k/dep-info/map-stable.d",
+      "sha256": "314f69a8b09b00ea7e23c13ab16d5c916c40781e11f3e3e90570fa649f904d14",
+      "original_record": "research/artifacts/2026-10-16-compact-access-geometry/compiler-input-audit.json",
+      "method": "The already archived 4 KiB file exactly matches the 512 build audit hash; bytes copied unchanged. This preserves dependency identities, not a claim that the source content was identical."
+    }
+  ]
+}

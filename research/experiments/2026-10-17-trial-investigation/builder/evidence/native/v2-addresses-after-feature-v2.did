@@ -1,0 +1,1 @@
+service : { value : () -> (nat64) query; set_summary : (text) -> () }

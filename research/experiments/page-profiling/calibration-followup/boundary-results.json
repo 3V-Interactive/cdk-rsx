@@ -1,0 +1,505 @@
+{
+  "launch": {
+    "command": [
+      "/nix/store/4rb7w9md6573yhsyabyhvp8mbrgm7nb0-bun-1.2.13/bin/bun",
+      "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/calibration/rrt/research/experiments/page-profile-calibration/charges.mjs",
+      "--repository=/srv/shared/code/icrustmem",
+      "--artifact=/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-03/probe.wasm",
+      "--pocket-ic=/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+      "--output=/srv/shared/code/icrustmem/rrt/tmp/page-profile/boundaries-pic16-01",
+      "--only=scalar_read8_unaligned_boundaries,scalar_write8_unaligned_boundaries,zero_length_bulk,read_lengths_zero_one_4096"
+    ],
+    "startedAt": "2026-10-19T15:13:56.924Z",
+    "wasm": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-03/probe.wasm",
+      "bytes": 5254,
+      "sha256": "224a0e417ef39c910b893f81d29fe03dd0bf7901b3caefa5f0ba3bc568d31d12"
+    },
+    "server": {
+      "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+      "bytes": 124304016,
+      "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+    },
+    "sources": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/calibration/rrt/research/experiments/page-profile-calibration/charges.mjs",
+        "bytes": 6561,
+        "sha256": "7abed32d816523e07c7b6a314559da0543e5c3025959148d81f1aeb0a000761c"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/session.mjs",
+        "bytes": 3810,
+        "sha256": "02825474496852c25ae9a700528af513784258fb7b4ce4dcad282219145f8889"
+      }
+    ],
+    "scope": "Uninstrumented original WAT body Counter0 spans. Argument copy, heap prewarm and reply buffer are outside spans. Adjacent first/repeat pairs execute identical work; stable helper branches can differ. These are actual charged instructions, not a logical-page fee formula."
+  },
+  "canister": "xp3jw-ot777-77777-aaaaa-cai",
+  "results": [
+    {
+      "case": "scalar_read8_unaligned_boundaries",
+      "entry": 0,
+      "work": [
+        [
+          "6",
+          "69628",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "69628",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "73724",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "73724",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "131068",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "131068",
+          "0",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "80244",
+        "244",
+        "244",
+        "244",
+        "80244",
+        "244"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "0",
+        "80000"
+      ]
+    },
+    {
+      "case": "scalar_read8_unaligned_boundaries",
+      "entry": 1,
+      "work": [
+        [
+          "6",
+          "69628",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "69628",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "73724",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "73724",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "131068",
+          "0",
+          "0"
+        ],
+        [
+          "6",
+          "131068",
+          "0",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "80244",
+        "244",
+        "244",
+        "244",
+        "80244",
+        "244"
+      ],
+      "pairedFirstMinusRepeat": [
+        "80000",
+        "0",
+        "80000"
+      ]
+    },
+    {
+      "case": "scalar_write8_unaligned_boundaries",
+      "entry": 0,
+      "work": [
+        [
+          "7",
+          "69628",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "69628",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "73724",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "73724",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "131068",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "131068",
+          "0",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "160245",
+        "245",
+        "245",
+        "245",
+        "160245",
+        "245"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "scalar_write8_unaligned_boundaries",
+      "entry": 1,
+      "work": [
+        [
+          "7",
+          "69628",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "69628",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "73724",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "73724",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "131068",
+          "0",
+          "0"
+        ],
+        [
+          "7",
+          "131068",
+          "0",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "160245",
+        "245",
+        "245",
+        "245",
+        "160245",
+        "245"
+      ],
+      "pairedFirstMinusRepeat": [
+        "160000",
+        "0",
+        "160000"
+      ]
+    },
+    {
+      "case": "zero_length_bulk",
+      "entry": 0,
+      "work": [
+        [
+          "2",
+          "65536",
+          "0",
+          "131072"
+        ],
+        [
+          "2",
+          "65536",
+          "0",
+          "131072"
+        ],
+        [
+          "1",
+          "196608",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "196608",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "262144",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "262144",
+          "0",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "319",
+        "319",
+        "314",
+        "314",
+        "325",
+        "325"
+      ],
+      "pairedFirstMinusRepeat": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "case": "zero_length_bulk",
+      "entry": 1,
+      "work": [
+        [
+          "2",
+          "65536",
+          "0",
+          "131072"
+        ],
+        [
+          "2",
+          "65536",
+          "0",
+          "131072"
+        ],
+        [
+          "1",
+          "196608",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "196608",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "262144",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "262144",
+          "0",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "0",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "319",
+        "319",
+        "314",
+        "314",
+        "325",
+        "325"
+      ],
+      "pairedFirstMinusRepeat": [
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "case": "read_lengths_zero_one_4096",
+      "entry": 0,
+      "work": [
+        [
+          "0",
+          "65536",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "4096",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "180",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "217",
+        "217",
+        "80236",
+        "236",
+        "78041",
+        "78041"
+      ],
+      "pairedFirstMinusRepeat": [
+        "0",
+        "80000",
+        "0"
+      ]
+    },
+    {
+      "case": "read_lengths_zero_one_4096",
+      "entry": 1,
+      "work": [
+        [
+          "0",
+          "65536",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "1",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "4096",
+          "0"
+        ],
+        [
+          "0",
+          "65536",
+          "4096",
+          "0"
+        ]
+      ],
+      "warmHeapAddress": 0,
+      "checksum": "360",
+      "memoryPages": "8",
+      "bodyInstructions": [
+        "217",
+        "217",
+        "80236",
+        "236",
+        "78041",
+        "78041"
+      ],
+      "pairedFirstMinusRepeat": [
+        "0",
+        "80000",
+        "0"
+      ]
+    }
+  ],
+  "scope": "First/repeat differences establish metering behavior for these exact uninstrumented operations; stable first/repeat takes different runtime helper paths. No runtime configuration or charged-page size is inferred solely from logical page counts."
+}

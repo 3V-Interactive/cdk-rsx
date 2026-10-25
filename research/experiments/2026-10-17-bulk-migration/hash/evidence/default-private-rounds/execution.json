@@ -1,0 +1,31 @@
+{
+  "suite": "default",
+  "label": "default-private-rounds",
+  "artifacts": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/evidence/artifacts/private-set",
+  "started_unix_ms": 1792284634698,
+  "temporary": "/srv/shared/code/icrustmem/tmp/hb-gpkdc8g5",
+  "pid": 3567224,
+  "exit_code": 101,
+  "status": "failed",
+  "error": "",
+  "driver_cleanup": {
+    "pid": 3567224,
+    "signals": [],
+    "reaped": true,
+    "exit_code": 101
+  },
+  "server_cleanup": [
+    {
+      "pid": 3567260,
+      "start": "38454440",
+      "signals": [
+        "SIGTERM"
+      ],
+      "final_state": "gone",
+      "stopped": true
+    }
+  ],
+  "remaining_owned_servers": 0,
+  "temporary_removed": true,
+  "finished_unix_ms": 1792284639461
+}

@@ -1,0 +1,112 @@
+{
+  "schema": "round8-sparse-size-class-summary-v1",
+  "status": "passed",
+  "execution": {
+    "path": "research/artifacts/2026-10-17-round8/growth-policy/sparse-size-class/execution.json",
+    "sha256": "14f2e3588795407dfb2d15b18ed6abf885cc106546fb7a873a71c7f46a56fe90"
+  },
+  "native_log": {
+    "path": "research/artifacts/2026-10-17-round8/growth-policy/sparse-size-class/native.log",
+    "sha256": "610dcc0b65f1a7a611229bf9ac9406cdfa5196ebf38c4ee5374cc53ec7215424"
+  },
+  "fixture": {
+    "path": "research/experiments/2026-10-17-round8/growth-policy/hash_sparse_size_class.rs",
+    "sha256": "9e78747f2e5d15ef904a38d7b4b9403766ddfafffbd3fbdd30ab02dff14a1508"
+  },
+  "test_result": {
+    "passed": 1,
+    "failed": 0,
+    "output_rows": 20,
+    "exact_ordered_matrix_verified": true
+  },
+  "fixture_semantics": {
+    "fresh_maps": 4,
+    "actual_entries_per_map": 5000,
+    "population_keys": "Ascending integers 0..4999, empty bounded-byte values",
+    "expected_len_hints": [
+      0,
+      100000
+    ],
+    "new_value_bytes": [
+      40,
+      100,
+      300,
+      700,
+      1500
+    ],
+    "overwrite_keys": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "order": "Five sequential overwrites per map, not 20 independently restored fixtures.",
+    "validation": "Each overwrite asserts replacement, unchanged length 5000 and exact replacement value. After each five-row cohort, dispose/reclaim drains retired_resources to 0 and asserts pool_reserved_bytes 0 and private_slots 0; final test PASS establishes all four cleanup paths completed."
+  },
+  "cohorts": [
+    {
+      "placement": "Retained",
+      "expected_len_hint": 0,
+      "rows": 5,
+      "pool_reserved_delta_per_row": 4096,
+      "pool_reserved_delta_total": 20480,
+      "allocated_delta_per_row": 4352,
+      "allocated_delta_total": 21760,
+      "retained_capacity_delta_total": 0,
+      "stable_capacity_delta_total": 0
+    },
+    {
+      "placement": "Retained",
+      "expected_len_hint": 100000,
+      "rows": 5,
+      "pool_reserved_delta_per_row": 65536,
+      "pool_reserved_delta_total": 327680,
+      "allocated_delta_per_row": 4352,
+      "allocated_delta_total": 21760,
+      "retained_capacity_delta_total": 0,
+      "stable_capacity_delta_total": 0
+    },
+    {
+      "placement": "Stable",
+      "expected_len_hint": 0,
+      "rows": 5,
+      "pool_reserved_delta_per_row": 4096,
+      "pool_reserved_delta_total": 20480,
+      "allocated_delta_per_row": 4352,
+      "allocated_delta_total": 21760,
+      "retained_capacity_delta_total": 0,
+      "stable_capacity_delta_total": 0
+    },
+    {
+      "placement": "Stable",
+      "expected_len_hint": 100000,
+      "rows": 5,
+      "pool_reserved_delta_per_row": 65536,
+      "pool_reserved_delta_total": 327680,
+      "allocated_delta_per_row": 4352,
+      "allocated_delta_total": 21760,
+      "retained_capacity_delta_total": 0,
+      "stable_capacity_delta_total": 0
+    }
+  ],
+  "comparison": {
+    "hinted_to_unhinted_reservation_ratio": 16,
+    "excess_reserved_bytes_per_new_class": 61440,
+    "excess_reserved_bytes_across_five_classes_per_map": 307200,
+    "allocated_delta_equal": true,
+    "all_backing_capacity_deltas_zero": true
+  },
+  "scope": "Native raw-Store VecMemory allocation characterization of the frozen embedded-direct policy plus Hash hint. Reservation and allocated-byte statistics overlap; do not add them. These are steady-state per-operation deltas, not IC costs, transient/peak heap, reopened-state, rollback or upgrade evidence. Zero backing growth during these overwrites does not mean capacity was returned at retirement. No production policy assertion is introduced.",
+  "cleanup": {
+    "temporary_test_removed": true,
+    "installed_inputs_equal": 335,
+    "restored_inputs_equal": 334
+  },
+  "attempts": {
+    "compiled_runs": 1,
+    "runtime_runs": 1,
+    "post_compile_corrections": 0,
+    "note": "API/comment corrections were completed before this first compile; no failed diagnostic build or execution preceded this receipt."
+  }
+}

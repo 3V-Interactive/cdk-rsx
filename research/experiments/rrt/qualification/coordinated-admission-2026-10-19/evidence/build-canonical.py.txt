@@ -1,0 +1,32 @@
+from pathlib import Path
+import datetime,gzip,hashlib,json,os,shutil,subprocess,time
+root=Path.cwd();base=Path('/srv/shared/code/icrustmem');folder=base/'rrt/tmp/perf-round8'
+control=base/'rrt/tmp/perf-round7/rrt-wake-fourcans-canonical';out=folder/'coordinated-inline-fourcans-canonical';out.mkdir(exist_ok=False)
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();assert head==os.environ['COORDINATED_INLINE_SOURCE'],head
+status=subprocess.check_output(['git','status','--porcelain'],text=True).splitlines();allowed={'?? rrt/bench/chat-rsx/node_modules','?? rrt/bench/fourcans-rsx/node_modules','?? ver1/tmp'};assert (root/'ver1/tmp').resolve()==base/'ver1/tmp';assert set(status)<=allowed,status
+prior=json.loads((control/'frozen-inputs.json').read_text());paths={p for p in prior['inputs'] if (root/p).is_file()}
+for directory in ['ver1/crates','ver1/tools','rrt/crates','rrt/bench/fourcans','rrt/tests/fourcans-wire-verify']:
+ paths.update(str(p.relative_to(root)) for p in (root/directory).rglob('*') if p.is_file() and p.suffix in {'.rs','.toml','.lock','.json','.py','.sh'})
+paths.update(['ver1/research/experiments/build-parallel/build-parallel.py','ver1/.cargo/config.toml','rrt/Cargo.toml','rrt/Cargo.lock','ver1/Cargo.toml','ver1/Cargo.lock'])
+inputs={p:sha(root/p) for p in sorted(paths)};frozen={**prior,'inputs':inputs};(out/'frozen-inputs.json').write_text(json.dumps(frozen,indent=2)+'\n')
+with gzip.open(out/'source-before.json.gz','wt') as f:json.dump({p:(root/p).read_text() for p in inputs},f)
+command=['python3','ver1/research/experiments/build-parallel/build-parallel.py','--manifest-path','rrt/bench/fourcans/Cargo.toml','--package','rrt-fourcans-canister','--name','rrt-fourcans-canister','--locked','--offline','--out-dir',str(out/'canonical'),'--native-target',str(base/'rrt/tmp/native-chat-target'),'--frozen-inputs',str(out/'frozen-inputs.json'),'--source-root',str(root),'--evidence',str(out/'stages')]
+launch={'command':command,'cwd':str(root),'source':head,'control_source':'0c34661c','composition':['1703534d coordinated admission parity on main e05bcb4c; no region, Candid arm or timer change'],'protocol':'native ic-wire0.4.4 unchanged; no internal Candid/CandidX reader; public/requiredmanagement Candid only','started_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'driver_sha256':sha(__file__),'environment':{k:os.environ.get(k) for k in ['CARGO_TARGET_DIR','CARGO_BUILD_JOBS','CARGO_UNSTABLE_CHECKSUM_FRESHNESS','CARGO_BUILD_FINGERPRINT','CARGO_HOME','RUSTUP_HOME']}}
+(out/'launch.json').write_text(json.dumps(launch,indent=2)+'\n');print(json.dumps(launch),flush=True);started=time.monotonic()
+with (out/'build.log').open('xb') as log:status=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT).returncode
+changed=[p for p,h in inputs.items() if sha(root/p)!=h];receipt={**launch,'wall_seconds':time.monotonic()-started,'returncode':status,'guarded_inputs':len(inputs),'changed_files':changed,'finished_at':datetime.datetime.now(datetime.timezone.utc).isoformat()};(out/'process-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt),flush=True)
+assert status==0 and not changed
+build=json.loads((out/'canonical/rrt-fourcans-canister.build.json').read_text());raw=Path(build['raw_wasm']);assert sha(raw)==build['raw_wasm_sha256'];shutil.copy2(raw,out/'raw.wasm')
+tool=Path(os.environ['CARGO_TARGET_DIR'])/'x86_64-unknown-linux-gnu/release/cdk-rsx-wasm';assert sha(tool)==build['wasm_tool_sha256'];shutil.copy2(tool,out/'qualified-wasm-tool')
+# Fresh host verifier reuses the just-built canonical native app cache.
+helper_env={**os.environ,'CARGO_TARGET_DIR':str(base/'rrt/tmp/native-chat-target'),'CARGO_BUILD_TARGET':'x86_64-unknown-linux-gnu'}
+helper_env.pop('RUSTFLAGS',None);helper_env.pop('CARGO_ENCODED_RUSTFLAGS',None)
+helper_command=['cargo','build','--release','--target','x86_64-unknown-linux-gnu','--locked','--offline','-p','rrt-fourcans-wire-verify','-j','16']
+started=time.monotonic()
+with (out/'verifier-build.log').open('xb')as log:result=subprocess.run(helper_command,cwd=root/'rrt',env=helper_env,stdout=log,stderr=subprocess.STDOUT)
+assert result.returncode==0
+verifier=base/'rrt/tmp/native-chat-target/x86_64-unknown-linux-gnu/release/rrt-fourcans-wire-verify'
+shutil.copy2(verifier,out/'rrt-fourcans-wire-verify')
+assert all(sha(root/p)==h for p,h in inputs.items())
+(out/'verifier-build-receipt.json').write_text(json.dumps({'command':helper_command,'seconds':time.monotonic()-started,'returncode':result.returncode,'binary_sha256':sha(verifier),'source_guard_unchanged':True,'scope':'Fresh native verifier on canonical native app cache; same Wire Action/decoder, no control rebuild.'},indent=2)+'\n')

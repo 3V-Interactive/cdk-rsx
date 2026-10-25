@@ -1,0 +1,65 @@
+{
+  "status": "PASS_BOUNDED_THREE_PROFILE_ORIGIN_REVIEW",
+  "installedSha256": "79602cb7dcba246c8fe2f43b64cd9f21428214953c51fa07c5dd25ade74f89fa",
+  "rawSha256": "74e3fde9f967df9ee0cd2ea9afb8bd22499ace042c5b0648b6fdfbe833937446",
+  "selectedProfiles": [
+    "profile-exaloglog",
+    "profile-phobic",
+    "profile-set-sketch"
+  ],
+  "allThreeHeapFees": 720000,
+  "observedSharedFirstFaultRegions": {
+    "17": "panic hook access; method TLS dirty",
+    "33": "MethodContext insertion access and dirty",
+    "15": "SDK method stack access and dirty",
+    "34": "Store directory access; retained Data borrow dirty"
+  },
+  "region16Sites": [
+    {
+      "profile": "profile-exaloglog",
+      "region": 16,
+      "fee": 80000,
+      "originalFunctionIndex": 676,
+      "bodyOffset": "30",
+      "rawFileOffset": 381637,
+      "opcode": "0x29",
+      "loadOffset": 32,
+      "interpretation": "Storage trait vtable slot used by same_root; dynamic vtable base exact address is not recorded"
+    },
+    {
+      "profile": "profile-phobic",
+      "region": 16,
+      "fee": 80000,
+      "originalFunctionIndex": 159,
+      "bodyOffset": "473",
+      "rawFileOffset": 56805,
+      "opcode": "0x35",
+      "loadOffset": 1091828,
+      "interpretation": "PHOBIC BETA_Q32 high knot, static linear data; index-dependent exact address is not recorded"
+    },
+    {
+      "profile": "profile-set-sketch",
+      "region": 16,
+      "fee": 80000,
+      "originalFunctionIndex": 676,
+      "bodyOffset": "30",
+      "rawFileOffset": 381637,
+      "opcode": "0x29",
+      "loadOffset": 32,
+      "interpretation": "Storage trait vtable slot used by same_root; dynamic vtable base exact address is not recorded"
+    }
+  ],
+  "phobicTable": {
+    "segmentBase": 1048576,
+    "offsetInSegment": 43248,
+    "linearAddress": 1091824,
+    "bytes": 8196,
+    "sourceSha256": "14f2f156ad249ecfbcfd7f46d8af7b86d50bd81ca4560b42031798a53e717faa",
+    "tableSha256": "1b76a93c875b8117c6bb8f3ef20fd4286bf48d1ed783d958f0a91c609f9c73a9"
+  },
+  "limitations": [
+    "Compiler source context identifies the faulting instruction, not a full dynamic call stack or ownership of every byte in its64KiB region.",
+    "No destination address is supplied by these page origins. Vtable loads and static BETA table prove these specific80k first faults are not scratch zero/fill instructions.",
+    "No new full profile sweep, build, benchmark or performance claim. Removing a first-fault site need not remove its region charge; later accesses may still touch that region."
+  ]
+}

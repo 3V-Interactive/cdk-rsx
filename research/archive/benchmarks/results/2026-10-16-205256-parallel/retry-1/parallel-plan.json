@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "bench_root": "/srv/shared/code/icrustmem/bench",
+  "runner": "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/api",
+  "runner_sha256": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+  "source_manifest_sha256": "0378bc63e2aeb23b4349ec89becc68fcfa52fbef48761277639ab0a4cff9b1ee",
+  "artifacts": {
+    "artifacts/api/append-log-retained.wasm": "ed387c9ef15a769d12eeb137e0f15b9c187bf74ef4f7fde18bbd1269afa26528",
+    "artifacts/api/append-log-stable.wasm": "26849e7fae16c9a1b788cd509031db1a5d666190bd437f5be5166fc82ff261a4",
+    "artifacts/api/blob-retained.wasm": "28e8a35d50fe917106d8155ec82904dc28c013ccd19840c6af22b2db33a96c66",
+    "artifacts/api/blob-stable.wasm": "d809b5bf20fedd360903cfa163f9457530523b731bd640503e362798d4b864d8",
+    "artifacts/api/cell-retained.wasm": "ced55656998b62e458a05e24514994559adeaad864f3d144081d67a4b9e3ebaa",
+    "artifacts/api/cell-stable.wasm": "ece6ec2bf1976d7dbb81f0ef58c7cd1c6f0cf54fbf7ffb755f39ece172764f3a",
+    "artifacts/api/deque-retained.wasm": "452c12c5da215a095bbeb607ccd8c5fc5f913c63e4a7525e25119226998e1346",
+    "artifacts/api/deque-stable.wasm": "d15824a869542c397fc8984157f0dc72703ca92efb006540d3fe77a8bd42db44",
+    "artifacts/api/history-ring-retained.wasm": "202dde1f096fdd65ff074492d9ce009b036017465c0c05eab57bc7c8a5f1613b",
+    "artifacts/api/history-ring-stable.wasm": "757ef3114a8297dbbb6e0c8829ef184514cfd0fc681fe7029811695a3ee969cd",
+    "artifacts/api/map-retained.wasm": "4dadf5eed491bafdf4350d79bd2689cb4e6b751b02851b2217848d2d02709ba4",
+    "artifacts/api/map-stable.wasm": "e4d1aa6afea012772f480c04586b9e9ae4a01b127da381b1b7eac31ea49a7f51",
+    "artifacts/api/node-store-retained.wasm": "816910fefae8093b85534d5198cca4c8f0eab657c6e1f8e6c03b82e77327d163",
+    "artifacts/api/node-store-stable.wasm": "05310c43061b09b21a9432cb2680b903f207b56f2d02a891d7d0d4b1fba6aaf5",
+    "artifacts/api/rtree-retained.wasm": "8f97c80d60c363358b9c82d519e1ad752139e05000331429f1f9de41659e9616",
+    "artifacts/api/rtree-stable.wasm": "004b964dfd40e54b7982a9aab7e29f1a922a1560b5ab99b60f076c1d3870da6d",
+    "artifacts/api/set-retained.wasm": "c76d6cae1960638cf83d1c5cf6eee84f7f0a8f3a07536d70f5e0832ab304e9eb",
+    "artifacts/api/set-stable.wasm": "cfa2a6867a645d292e2d7d09f580cfe128ac4be8b8f58dcacef9a3c5f0ff139a"
+  },
+  "workers": [
+    {
+      "id": "parallel-map-control",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "retained",
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "control"
+    },
+    {
+      "id": "history-ring-retained",
+      "kinds": [
+        "history-ring"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        10000,
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "history-ring-stable",
+      "kinds": [
+        "history-ring"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100,
+        10000,
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "append-log-retained",
+      "kinds": [
+        "append-log"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100,
+        10000,
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    },
+    {
+      "id": "append-log-stable",
+      "kinds": [
+        "append-log"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100,
+        10000,
+        100000
+      ],
+      "trials": 3,
+      "role": "measurement"
+    }
+  ],
+  "seed": "/srv/shared/code/icrustmem/bench/results/2026-10-16-205256/api.json",
+  "seed_journal": "/srv/shared/code/icrustmem/bench/results/2026-10-16-205256/api.jsonl",
+  "retry_of": "/srv/shared/code/icrustmem/bench/results/2026-10-16-205256-parallel/execution.json"
+}

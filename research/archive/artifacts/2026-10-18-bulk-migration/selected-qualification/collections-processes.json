@@ -1,0 +1,94 @@
+{
+  "command": [
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/selected-qualification/collections.sh"
+  ],
+  "returncode": 0,
+  "started_unix": 1792285269.5521293,
+  "elapsed_seconds": 256.2721297740936,
+  "runner_pid": 3605122,
+  "signalled_owned_descendants": [],
+  "reaped_owned_descendants": [
+    {
+      "pid": 3630703,
+      "status": 0
+    },
+    {
+      "pid": 3629937,
+      "status": 0
+    },
+    {
+      "pid": 3630773,
+      "status": 0
+    },
+    {
+      "pid": 3630024,
+      "status": 0
+    },
+    {
+      "pid": 3630735,
+      "status": 0
+    },
+    {
+      "pid": 3629905,
+      "status": 0
+    },
+    {
+      "pid": 3630831,
+      "status": 0
+    },
+    {
+      "pid": 3630767,
+      "status": 0
+    },
+    {
+      "pid": 3630844,
+      "status": 0
+    },
+    {
+      "pid": 3630029,
+      "status": 0
+    },
+    {
+      "pid": 3630081,
+      "status": 0
+    },
+    {
+      "pid": 3630014,
+      "status": 0
+    },
+    {
+      "pid": 3630843,
+      "status": 0
+    },
+    {
+      "pid": 3629933,
+      "status": 0
+    },
+    {
+      "pid": 3630847,
+      "status": 0
+    },
+    {
+      "pid": 3629872,
+      "status": 0
+    },
+    {
+      "pid": 3631171,
+      "status": 0
+    },
+    {
+      "pid": 3631037,
+      "status": 0
+    },
+    {
+      "pid": 3631275,
+      "status": 0
+    },
+    {
+      "pid": 3631072,
+      "status": 0
+    }
+  ],
+  "remaining_owned_descendants": []
+}

@@ -1,0 +1,11 @@
+[package]
+name = "takt-head-slot-screen"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+cdk-rsx-store = { path = "../../../../ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../../../../ver1/crates/cdk-rsx-collections" }
+[workspace]
+[profile.release]
+opt-level = 3
+lto = "thin"

@@ -1,0 +1,20 @@
+# Preserve generated CSV evidence byte-for-byte, including standard CRLF endings.
+*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol
+# Frozen unified patches preserve literal blank context lines and patch endings.
+research/**/*.patch -text whitespace=-blank-at-eol,-blank-at-eof
+# These frozen qualification inputs/transcripts retain their recorded bytes.
+research/experiments/2026-10-17-new-collections/integration/native-*.log -text whitespace=-blank-at-eof
+research/experiments/2026-10-23-physical-completion/*-tests.log -text whitespace=-blank-at-eof
+research/experiments/2026-10-17-new-collections/integration/overlay/ver1/tools/check-codec-contracts.py -text whitespace=-blank-at-eol
+research/artifacts/2026-10-17-round3/**/*.log -text whitespace=-blank-at-eof
+research/artifacts/2026-10-17-round4/**/*.log -text whitespace=-blank-at-eof
+research/artifacts/2026-10-17-round4/grouped-init/native.log -text whitespace=-blank-at-eol,-blank-at-eof
+research/artifacts/2026-10-17-round5/**/*.log -text whitespace=-blank-at-eof
+research/artifacts/2026-10-17-round5/access/native.log -text whitespace=-blank-at-eol,-blank-at-eof
+research/artifacts/2026-10-17-round6/**/*.log -text whitespace=-blank-at-eof
+research/artifacts/2026-10-17-round6/scratch/native.log -text whitespace=-blank-at-eol,-blank-at-eof
+# wasm-objdump excerpts retain the exact measured-artifact disassembly.
+research/experiments/2026-10-17-round4/radix-values-specialized/codegen/baseline-selected.txt -text whitespace=-blank-at-eol,-blank-at-eof
+research/experiments/2026-10-17-round4/radix-values-specialized/codegen/first-candidate-selected.txt -text whitespace=-blank-at-eol,-blank-at-eof
+# Preserve exact canonical memory-profile qualification transcripts.
+research/experiments/2026-10-23-canonical-memory-profiles/logs/*.log -text whitespace=-blank-at-eol,-blank-at-eof

@@ -1,0 +1,428 @@
+--- a/ver1/crates/cdk-rsx-collections/src/spatial.rs
++++ b/ver1/crates/cdk-rsx-collections/src/spatial.rs
+@@ -168,7 +168,10 @@
+ #[derive(Clone, Debug)]
+ struct Node {
+     leaf: bool,
+-    entries: Vec<Entry>,
++    // The ninth entry exists only while an insertion is about to split a node.
++    // Keeping this bounded working set inline avoids allocation on every load.
++    entries: [Entry; FANOUT + 1],
++    len: usize,
+ }
+ 
+ /// An entry belongs in a node at this level: leaves have level zero. Condensing
+@@ -187,8 +190,47 @@
+     Ok(())
+ }
+ impl Node {
++    fn new(leaf: bool) -> Self {
++        Self {
++            leaf,
++            entries: [Entry::leaf(Rect::point(0, 0), 0); FANOUT + 1],
++            len: 0,
++        }
++    }
++
++    fn entries(&self) -> &[Entry] {
++        &self.entries[..self.len]
++    }
++
++    fn push(&mut self, entry: Entry) {
++        self.entries[self.len] = entry;
++        self.len += 1;
++    }
++
++    fn swap_remove(&mut self, index: usize) -> Entry {
++        assert!(index < self.len);
++        let entry = self.entries[index];
++        self.len -= 1;
++        self.entries[index] = self.entries[self.len];
++        entry
++    }
++
++    fn remove(&mut self, index: usize) -> Entry {
++        assert!(index < self.len);
++        let entry = self.entries[index];
++        self.entries.copy_within(index + 1..self.len, index);
++        self.len -= 1;
++        entry
++    }
++
++    fn append(&mut self, other: &mut Self) {
++        self.entries[self.len..self.len + other.len].copy_from_slice(other.entries());
++        self.len += other.len;
++        other.len = 0;
++    }
++
+     fn bounds(&self) -> Result<Rect> {
+-        self.entries
++        self.entries()
+             .iter()
+             .map(|e| e.rect)
+             .reduce(Rect::union)
+@@ -291,24 +333,16 @@
+                 if meta.aux[0] >= MAX_DEPTH as u64 {
+                     return Err(Error::Capacity);
+                 }
+-                let node = Node {
+-                    leaf: false,
+-                    entries: vec![
+-                        Entry::branch(bounds, root),
+-                        Entry::branch(other_bounds, other),
+-                    ],
+-                };
++                let mut node = Node::new(false);
++                node.push(Entry::branch(bounds, root));
++                node.push(Entry::branch(other_bounds, other));
+                 meta.root = Some(self.allocate_node(store, &node)?);
+                 meta.aux[0] = meta.aux[0].checked_add(1).ok_or(Error::Overflow)?;
+             }
+         } else {
+-            meta.root = Some(self.allocate_node(
+-                store,
+-                &Node {
+-                    leaf: pending.level == 0,
+-                    entries: vec![pending.entry],
+-                },
+-            )?);
++            let mut node = Node::new(pending.level == 0);
++            node.push(pending.entry);
++            meta.root = Some(self.allocate_node(store, &node)?);
+             meta.aux[0] = pending.level as u64 + 1;
+         }
+         Ok(())
+@@ -327,15 +361,16 @@
+             return Err(Error::Corrupt("R-tree depth limit"));
+         }
+         charge_node(remaining)?;
+-        let mut node = self.load_node(store, block, admitted)?;
++        let mut node = Node::new(false);
++        self.load_node(store, block, admitted, &mut node)?;
+         if node.leaf != (level == 0) {
+             return Err(Error::Corrupt("R-tree node level mismatch"));
+         }
+         if level == pending.level {
+-            node.entries.push(pending.entry);
++            node.push(pending.entry);
+         } else {
+             let index = node
+-                .entries
++                .entries()
+                 .iter()
+                 .enumerate()
+                 .min_by_key(|(i, e)| {
+@@ -354,10 +389,10 @@
+                 self.insert_at(store, child, true, pending, level - 1, remaining)?;
+             node.entries[index].rect = bounds;
+             if let Some((other, other_bounds)) = split {
+-                node.entries.push(Entry::branch(other_bounds, other));
+-            }
+-        }
+-        if node.entries.len() <= FANOUT {
++                node.push(Entry::branch(other_bounds, other));
++            }
++        }
++        if node.len <= FANOUT {
+             self.save_node(store, block, &node)?;
+             Ok((node.bounds()?, None))
+         } else {
+@@ -416,14 +451,15 @@
+         };
+         let mut entries = Vec::new();
+         let mut visited_nodes = 0;
++        let mut node = Node::new(false);
+         'walk: while visited_nodes < node_budget && entries.len() < result_limit {
+             let Some(mut frame) = state.stack.pop() else {
+                 break;
+             };
+-            let node = self.load_node(store, frame.node, frame.admitted)?;
++            self.load_node(store, frame.node, frame.admitted, &mut node)?;
+             frame.admitted = true;
+             visited_nodes += 1;
+-            while usize::from(frame.next) < node.entries.len() {
++            while usize::from(frame.next) < node.len {
+                 let entry = node.entries[usize::from(frame.next)];
+                 frame.next += 1;
+                 if !entry.rect.intersects(query) {
+@@ -435,13 +471,13 @@
+                         value: entry.a,
+                     });
+                     if entries.len() == result_limit {
+-                        if usize::from(frame.next) < node.entries.len() {
++                        if usize::from(frame.next) < node.len {
+                             state.stack.push(frame);
+                         }
+                         break 'walk;
+                     }
+                 } else {
+-                    if usize::from(frame.next) < node.entries.len() {
++                    if usize::from(frame.next) < node.len {
+                         state.stack.push(frame);
+                     }
+                     let depth = frame.depth + 1;
+@@ -530,7 +566,7 @@
+             .len
+             .checked_sub(1)
+             .ok_or(Error::Corrupt("R-tree length underflow"))?;
+-        if node.entries.is_empty() {
++        if node.len == 0 {
+             store.free(self.id, root)?;
+             meta.root = None;
+             meta.aux[0] = 0;
+@@ -544,11 +580,12 @@
+         }
+         // Delay root collapse until reinsertion: pending branch entries still
+         // require nodes at their original level.
++        let mut node = Node::new(false);
+         while meta.aux[0] > 1 {
+             let root = meta.root.ok_or(Error::Corrupt("missing R-tree root"))?;
+             charge_node(&mut remaining)?;
+-            let node = self.load_node(store, root, false)?;
+-            if node.leaf || node.entries.len() != 1 {
++            self.load_node(store, root, false, &mut node)?;
++            if node.leaf || node.len != 1 {
+                 break;
+             }
+             meta.root = Some(node.entries[0].block());
+@@ -573,22 +610,23 @@
+             return Err(Error::Corrupt("R-tree depth limit"));
+         }
+         charge_node(remaining)?;
+-        let mut node = self.load_node(store, block, admitted)?;
++        let mut node = Node::new(false);
++        self.load_node(store, block, admitted, &mut node)?;
+         if node.leaf != (level == 0) {
+             return Err(Error::Corrupt("R-tree node level mismatch"));
+         }
+         if node.leaf {
+             let Some(index) = node
+-                .entries
++                .entries()
+                 .iter()
+                 .position(|e| e.rect == target.rect && e.a == target.value)
+             else {
+                 return Ok(None);
+             };
+-            node.entries.swap_remove(index);
++            node.swap_remove(index);
+         } else {
+             let mut removed = false;
+-            for index in 0..node.entries.len() {
++            for index in 0..node.len {
+                 if !node.entries[index].rect.contains(target.rect) {
+                     continue;
+                 }
+@@ -596,16 +634,18 @@
+                 if let Some(child_node) =
+                     self.remove_at(store, child, true, target, remaining, level - 1, reinsert)?
+                 {
+-                    if child_node.entries.len() >= MIN_FILL {
++                    if child_node.len >= MIN_FILL {
+                         node.entries[index].rect = child_node.bounds()?;
+                         self.save_node(store, child, &child_node)?;
+                     } else {
+-                        reinsert.extend(child_node.entries.into_iter().map(|entry| Reinsert {
+-                            entry,
+-                            level: level - 1,
++                        reinsert.extend(child_node.entries().iter().copied().map(|entry| {
++                            Reinsert {
++                                entry,
++                                level: level - 1,
++                            }
+                         }));
+                         store.free(self.id, child)?;
+-                        node.entries.swap_remove(index);
++                        node.swap_remove(index);
+                     }
+                     removed = true;
+                     break;
+@@ -620,11 +660,7 @@
+ 
+     fn allocate_node<W: StoreWrite>(&self, store: &mut W, node: &Node) -> Result<BlockId> {
+         let bytes = Self::encode_node(node)?;
+-        store.alloc_initialized(
+-            self.id,
+-            NODE_BYTES as u64,
+-            &bytes[..16 + node.entries.len() * 48],
+-        )
++        store.alloc_initialized(self.id, NODE_BYTES as u64, &bytes[..16 + node.len * 48])
+     }
+     fn save_node<W: StoreWrite>(&self, store: &mut W, block: BlockId, node: &Node) -> Result<()> {
+         let bytes = Self::encode_node(node)?;
+@@ -638,21 +674,21 @@
+                 &[cdk_rsx_store::storage::PrivateWrite {
+                     address: block.payload_address()?,
+                     offset: 0,
+-                    data: &bytes[..16 + node.entries.len() * 48],
++                    data: &bytes[..16 + node.len * 48],
+                 }],
+                 None,
+             )
+         }
+     }
+     fn encode_node(node: &Node) -> Result<[u8; NODE_BYTES]> {
+-        if node.entries.is_empty() || node.entries.len() > FANOUT {
++        if node.len == 0 || node.len > FANOUT {
+             return Err(Error::Corrupt("invalid R-tree node occupancy"));
+         }
+         let mut bytes = [0u8; NODE_BYTES];
+         bytes[..4].copy_from_slice(b"RTN1");
+         bytes[4] = u8::from(node.leaf);
+-        bytes[5] = node.entries.len() as u8;
+-        for (i, entry) in node.entries.iter().enumerate() {
++        bytes[5] = node.len as u8;
++        for (i, entry) in node.entries().iter().enumerate() {
+             let start = 16 + i * 48;
+             encode_rect(entry.rect, &mut bytes[start..start + 32]);
+             bytes[start + 32..start + 40].copy_from_slice(&entry.a.to_le_bytes());
+@@ -660,7 +696,13 @@
+         }
+         Ok(bytes)
+     }
+-    fn load_node<R: StoreRead>(&self, store: &R, block: BlockId, admitted: bool) -> Result<Node> {
++    fn load_node<R: StoreRead>(
++        &self,
++        store: &R,
++        block: BlockId,
++        admitted: bool,
++        node: &mut Node,
++    ) -> Result<()> {
+         if admitted {
+             // SAFETY: the operation admitted the live tree resource. This link
+             // came from one of its nodes, or a cursor created by this module
+@@ -674,7 +716,7 @@
+                     block.payload_address()?,
+                     0,
+                     NODE_BYTES,
+-                    Self::decode_node,
++                    |bytes| Self::decode_node(bytes, node),
+                 )
+             };
+         }
+@@ -684,15 +726,16 @@
+             block,
+             NODE_BYTES as u64,
+             NODE_BYTES as u64,
+-            Self::decode_node,
++            |bytes| Self::decode_node(bytes, node),
+         )
+     }
+-    fn decode_node(bytes: &[u8]) -> Result<Node> {
++    fn decode_node(bytes: &[u8], node: &mut Node) -> Result<()> {
+         if &bytes[..4] != b"RTN1" || bytes[4] > 1 || bytes[5] == 0 || bytes[5] as usize > FANOUT {
+             return Err(Error::Corrupt("invalid R-tree node header"));
+         }
+         let leaf = bytes[4] == 1;
+-        let mut entries = Vec::with_capacity(bytes[5] as usize);
++        node.leaf = leaf;
++        node.len = 0;
+         for i in 0..bytes[5] as usize {
+             let start = 16 + i * 48;
+             let rect = decode_rect(&bytes[start..start + 32])
+@@ -702,9 +745,9 @@
+             if leaf && b != 0 {
+                 return Err(Error::Corrupt("invalid R-tree leaf payload"));
+             }
+-            entries.push(Entry { rect, a, b });
+-        }
+-        Ok(Node { leaf, entries })
++            node.push(Entry { rect, a, b });
++        }
++        Ok(())
+     }
+ }
+ 
+@@ -927,14 +970,14 @@
+ /// Quadratic area policy, with exact margin ties for points/lines and then
+ /// deterministic index/occupancy ties. Margin never overrides an area decision.
+ fn split_node(mut node: Node) -> (Node, Node) {
+-    debug_assert_eq!(node.entries.len(), FANOUT + 1);
++    debug_assert_eq!(node.len, FANOUT + 1);
+     let mut seeds = (0, 1);
+     let mut greatest_waste = (
+         waste(node.entries[0].rect, node.entries[1].rect),
+         margin_waste(node.entries[0].rect, node.entries[1].rect),
+     );
+-    for i in 0..node.entries.len() {
+-        for j in i + 1..node.entries.len() {
++    for i in 0..node.len {
++        for j in i + 1..node.len {
+             let candidate = (
+                 waste(node.entries[i].rect, node.entries[j].rect),
+                 margin_waste(node.entries[i].rect, node.entries[j].rect),
+@@ -945,29 +988,25 @@
+             }
+         }
+     }
+-    let second = node.entries.remove(seeds.1);
+-    let first = node.entries.remove(seeds.0);
+-    let mut left = Node {
+-        leaf: node.leaf,
+-        entries: vec![first],
+-    };
+-    let mut right = Node {
+-        leaf: node.leaf,
+-        entries: vec![second],
+-    };
++    let second = node.remove(seeds.1);
++    let first = node.remove(seeds.0);
++    let mut left = Node::new(node.leaf);
++    left.push(first);
++    let mut right = Node::new(node.leaf);
++    right.push(second);
+     let mut left_bounds = first.rect;
+     let mut right_bounds = second.rect;
+-    while !node.entries.is_empty() {
+-        if left.entries.len() + node.entries.len() == MIN_FILL {
+-            left.entries.append(&mut node.entries);
++    while node.len != 0 {
++        if left.len + node.len == MIN_FILL {
++            left.append(&mut node);
+             break;
+         }
+-        if right.entries.len() + node.entries.len() == MIN_FILL {
+-            right.entries.append(&mut node.entries);
++        if right.len + node.len == MIN_FILL {
++            right.append(&mut node);
+             break;
+         }
+         let index = node
+-            .entries
++            .entries()
+             .iter()
+             .enumerate()
+             .max_by_key(|(i, entry)| {
+@@ -983,27 +1022,27 @@
+             })
+             .map(|(i, _)| i)
+             .unwrap();
+-        let entry = node.entries.swap_remove(index);
++        let entry = node.swap_remove(index);
+         let left_key = (
+             left_bounds.enlargement(entry.rect),
+             left_bounds.area(),
+             left_bounds.margin_enlargement(entry.rect),
+             left_bounds.margin(),
+-            left.entries.len(),
++            left.len,
+         );
+         let right_key = (
+             right_bounds.enlargement(entry.rect),
+             right_bounds.area(),
+             right_bounds.margin_enlargement(entry.rect),
+             right_bounds.margin(),
+-            right.entries.len(),
++            right.len,
+         );
+         if left_key <= right_key {
+             left_bounds = left_bounds.union(entry.rect);
+-            left.entries.push(entry);
++            left.push(entry);
+         } else {
+             right_bounds = right_bounds.union(entry.rect);
+-            right.entries.push(entry);
++            right.push(entry);
+         }
+     }
+     (left, right)

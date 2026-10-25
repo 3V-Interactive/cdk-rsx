@@ -1,0 +1,299 @@
+{
+  "runs": [
+    {
+      "object_max": 1036,
+      "samples": [
+        {
+          "actual_len": 508,
+          "all_store_written_bytes": 1418,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 960,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": true
+        },
+        {
+          "actual_len": 772,
+          "all_store_written_bytes": 820,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 772,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": false
+        },
+        {
+          "actual_len": 961,
+          "all_store_written_bytes": 1360,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1036,
+          "physical_class": 2048,
+          "requested_len": 1036,
+          "root_changed": true
+        },
+        {
+          "actual_len": 1025,
+          "all_store_written_bytes": 1073,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1025,
+          "physical_class": 2048,
+          "requested_len": 1036,
+          "root_changed": false
+        },
+        {
+          "actual_len": 1036,
+          "all_store_written_bytes": 1084,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1036,
+          "physical_class": 2048,
+          "requested_len": 1036,
+          "root_changed": false
+        }
+      ],
+      "tier": "Retained"
+    },
+    {
+      "object_max": 4096,
+      "samples": [
+        {
+          "actual_len": 100,
+          "all_store_written_bytes": 650,
+          "allocated_bytes": 17408,
+          "object_payload_written_bytes": 192,
+          "physical_class": 256,
+          "requested_len": 192,
+          "root_changed": true
+        },
+        {
+          "actual_len": 129,
+          "all_store_written_bytes": 177,
+          "allocated_bytes": 17408,
+          "object_payload_written_bytes": 129,
+          "physical_class": 256,
+          "requested_len": 192,
+          "root_changed": false
+        },
+        {
+          "actual_len": 193,
+          "all_store_written_bytes": 847,
+          "allocated_bytes": 17664,
+          "object_payload_written_bytes": 448,
+          "physical_class": 512,
+          "requested_len": 448,
+          "root_changed": true
+        },
+        {
+          "actual_len": 449,
+          "all_store_written_bytes": 1378,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 960,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": true
+        },
+        {
+          "actual_len": 508,
+          "all_store_written_bytes": 556,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 508,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": false
+        },
+        {
+          "actual_len": 772,
+          "all_store_written_bytes": 820,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 772,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": false
+        },
+        {
+          "actual_len": 961,
+          "all_store_written_bytes": 2402,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1984,
+          "physical_class": 2048,
+          "requested_len": 1984,
+          "root_changed": true
+        },
+        {
+          "actual_len": 1025,
+          "all_store_written_bytes": 1073,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1025,
+          "physical_class": 2048,
+          "requested_len": 1984,
+          "root_changed": false
+        },
+        {
+          "actual_len": 1985,
+          "all_store_written_bytes": 4450,
+          "allocated_bytes": 21248,
+          "object_payload_written_bytes": 4032,
+          "physical_class": 4096,
+          "requested_len": 4032,
+          "root_changed": true
+        },
+        {
+          "actual_len": 4000,
+          "all_store_written_bytes": 4048,
+          "allocated_bytes": 21248,
+          "object_payload_written_bytes": 4000,
+          "physical_class": 4096,
+          "requested_len": 4032,
+          "root_changed": false
+        }
+      ],
+      "tier": "Retained"
+    },
+    {
+      "object_max": 1036,
+      "samples": [
+        {
+          "actual_len": 508,
+          "all_store_written_bytes": 2168,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 960,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": true
+        },
+        {
+          "actual_len": 772,
+          "all_store_written_bytes": 820,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 772,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": false
+        },
+        {
+          "actual_len": 961,
+          "all_store_written_bytes": 1371,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1036,
+          "physical_class": 2048,
+          "requested_len": 1036,
+          "root_changed": true
+        },
+        {
+          "actual_len": 1025,
+          "all_store_written_bytes": 1073,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1025,
+          "physical_class": 2048,
+          "requested_len": 1036,
+          "root_changed": false
+        },
+        {
+          "actual_len": 1036,
+          "all_store_written_bytes": 1084,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1036,
+          "physical_class": 2048,
+          "requested_len": 1036,
+          "root_changed": false
+        }
+      ],
+      "tier": "Stable"
+    },
+    {
+      "object_max": 4096,
+      "samples": [
+        {
+          "actual_len": 100,
+          "all_store_written_bytes": 1550,
+          "allocated_bytes": 17408,
+          "object_payload_written_bytes": 192,
+          "physical_class": 256,
+          "requested_len": 192,
+          "root_changed": true
+        },
+        {
+          "actual_len": 129,
+          "all_store_written_bytes": 177,
+          "allocated_bytes": 17408,
+          "object_payload_written_bytes": 129,
+          "physical_class": 256,
+          "requested_len": 192,
+          "root_changed": false
+        },
+        {
+          "actual_len": 193,
+          "all_store_written_bytes": 783,
+          "allocated_bytes": 17664,
+          "object_payload_written_bytes": 448,
+          "physical_class": 512,
+          "requested_len": 448,
+          "root_changed": true
+        },
+        {
+          "actual_len": 449,
+          "all_store_written_bytes": 1295,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 960,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": true
+        },
+        {
+          "actual_len": 508,
+          "all_store_written_bytes": 556,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 508,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": false
+        },
+        {
+          "actual_len": 772,
+          "all_store_written_bytes": 820,
+          "allocated_bytes": 18176,
+          "object_payload_written_bytes": 772,
+          "physical_class": 1024,
+          "requested_len": 960,
+          "root_changed": false
+        },
+        {
+          "actual_len": 961,
+          "all_store_written_bytes": 2319,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1984,
+          "physical_class": 2048,
+          "requested_len": 1984,
+          "root_changed": true
+        },
+        {
+          "actual_len": 1025,
+          "all_store_written_bytes": 1073,
+          "allocated_bytes": 19200,
+          "object_payload_written_bytes": 1025,
+          "physical_class": 2048,
+          "requested_len": 1984,
+          "root_changed": false
+        },
+        {
+          "actual_len": 1985,
+          "all_store_written_bytes": 4367,
+          "allocated_bytes": 21248,
+          "object_payload_written_bytes": 4032,
+          "physical_class": 4096,
+          "requested_len": 4032,
+          "root_changed": true
+        },
+        {
+          "actual_len": 4000,
+          "all_store_written_bytes": 4048,
+          "allocated_bytes": 21248,
+          "object_payload_written_bytes": 4000,
+          "physical_class": 4096,
+          "requested_len": 4032,
+          "root_changed": false
+        }
+      ],
+      "tier": "Stable"
+    }
+  ],
+  "scope": "native public Memory write-byte/capacity control; not IC costs"
+}

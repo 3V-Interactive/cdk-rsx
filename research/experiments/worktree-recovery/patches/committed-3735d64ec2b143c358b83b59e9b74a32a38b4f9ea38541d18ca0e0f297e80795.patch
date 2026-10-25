@@ -1,0 +1,262 @@
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table.rs b/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table.rs
+index 0a20627ac868aa75930db8c7786442877e919110..bddfd57b6242a7eda6e18a2bbeea5f8855231260 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table.rs
+@@ -1,18 +1,109 @@
+ //! Sorted stable storage for the small live node set of one execution.
+-use super::current::{Node,NodeTable,PayloadContract};
+-use cdk_rsx_common::stable::Map;
+-use std::ops::RangeBounds;
+-impl<D:PayloadContract,E:PayloadContract> NodeTable<D,E> {
+-    pub(crate) const fn new()->Self { Self { entries:Map::new() } }
+-    pub(crate) fn len(&self)->usize { self.entries.len() }
+-    pub(crate) fn get(&self,id:&u32)->Option<cdk_rsx_collections::stable::Read<'_,Node<D,E>>> { self.entries.get(id) }
+-    pub(crate) fn get_mut(&mut self,id:&u32)->Option<cdk_rsx_collections::stable::Edit<'_,Node<D,E>>> { self.entries.get_mut(id) }
+-    pub(crate) fn insert(&mut self,node:Node<D,E>)->Option<Node<D,E>> { self.entries.insert(node.id,node) }
+-    pub(crate) fn remove(&mut self,id:&u32)->Option<Node<D,E>> { self.entries.remove(id) }
+-    pub(crate) fn values(&self)->impl Iterator<Item=cdk_rsx_collections::stable::Read<'_,Node<D,E>>> { self.entries.values() }
+-    pub(crate) fn range(&self,range:impl RangeBounds<u32>)->impl Iterator<Item=cdk_rsx_collections::stable::Read<'_,Node<D,E>>> { self.entries.range(range).map(|(_,node)|node) }
++//!
++//! The common singleton allocates one row. Full sparse IDs remain keys rather
++//! than allocation indices; larger live sets grow geometrically.
++use super::current::{Node, NodeTable, PayloadContract};
++use cdk_rsx_common::stable::{Vec, retire};
++use cdk_rsx_collections::stable::{Edit, Read};
++use std::{cmp::Ordering, ops::{Bound, RangeBounds}};
++
++impl<D: PayloadContract, E: PayloadContract> NodeTable<D, E> {
++    pub(crate) const fn new() -> Self {
++        Self { entries: Vec::new() }
++    }
++    pub(crate) fn len(&self) -> usize { self.entries.len() }
++
++    fn search(&self, id: u32) -> Result<usize, usize> {
++        let (mut low, mut high) = (0, self.len());
++        while low < high {
++            let mid = low + (high - low) / 2;
++            match (*self.entries.get_field(mid, Node::<D, E>::FIELDS.id).unwrap()).cmp(&id) {
++                Ordering::Less => low = mid + 1,
++                Ordering::Greater => high = mid,
++                Ordering::Equal => return Ok(mid),
++            }
++        }
++        Err(low)
++    }
++
++    pub(crate) fn get(&self, id: &u32) -> Option<Read<'_, Node<D, E>>> {
++        // One fused row read avoids splitting first access into key + payload
++        // for the common singleton. Larger sets probe only encoded keys.
++        if self.len() == 1 {
++            return self.entries.get(0).filter(|node| node.id == *id);
++        }
++        self.entries.get(self.search(*id).ok()?)
++    }
++
++    pub(crate) fn get_mut(&mut self, id: &u32) -> Option<Edit<'_, Node<D, E>>> {
++        // Read the common singleton only once. Its guard retains normal write
++        // publication even when the requested key does not match.
++        if self.len() == 1 {
++            let node = self.entries.get_mut(0).unwrap();
++            return (node.id == *id).then_some(node);
++        }
++        let index = self.search(*id).ok()?;
++        self.entries.get_mut(index)
++    }
++
++    pub(crate) fn insert(&mut self, node: Node<D, E>) -> Option<Node<D, E>> {
++        if self.len() == 1 {
++            let mut saved = self.entries.get_mut(0).unwrap();
++            if saved.id == node.id {
++                return Some(std::mem::replace(&mut *saved, node));
++            }
++        }
++        let index = match self.search(node.id) {
++            Ok(index) => {
++                let mut saved = self.entries.get_mut(index).unwrap();
++                return Some(std::mem::replace(&mut *saved, node));
++            }
++            Err(index) => index,
++        };
++        if self.len() == self.entries.capacity() {
++            self.entries.reserve_exact(self.len().max(1));
++        }
++        self.entries.insert(index, node);
++        None
++    }
++
++    pub(crate) fn remove(&mut self, id: &u32) -> Option<Node<D, E>> {
++        let index = self.search(*id).ok()?;
++        let node = self.entries.remove(index);
++        if self.entries.is_empty() {
++            // Completed executions retain their result, not an empty buffer.
++            retire(std::mem::take(&mut self.entries));
++        }
++        Some(node)
++    }
++
++    pub(crate) fn values(&self) -> impl Iterator<Item = Read<'_, Node<D, E>>> {
++        self.entries.iter()
++    }
++
++    pub(crate) fn range(&self, range: impl RangeBounds<u32>) -> impl Iterator<Item = Read<'_, Node<D, E>>> {
++        use Bound::{Excluded, Included, Unbounded};
++        if let (Included(start) | Excluded(start), Included(end) | Excluded(end)) =
++            (range.start_bound(), range.end_bound())
++        {
++            assert!(start <= end, "range start is greater than range end");
++            assert!(start != end || !matches!((range.start_bound(), range.end_bound()),
++                (Excluded(_), Excluded(_))), "range start and end are equal and excluded");
++        }
++        let start = match range.start_bound() {
++            Unbounded => 0,
++            Included(id) => self.search(*id).unwrap_or_else(|i| i),
++            Excluded(id) => self.search(*id).map_or_else(|i| i, |i| i + 1),
++        };
++        let end = match range.end_bound() {
++            Unbounded => self.len(),
++            Included(id) => self.search(*id).map_or_else(|i| i, |i| i + 1),
++            Excluded(id) => self.search(*id).unwrap_or_else(|i| i),
++        };
++        (start..end).map(move |index| self.entries.get(index).unwrap())
++    }
+ }
+ 
+ #[cfg(test)]
+-#[path="node_table_tests.rs"]
++#[path = "node_table_tests.rs"]
+ mod tests;
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table_tests.rs b/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table_tests.rs
+index c0a17ff7308ebdba15f19a219699564c9e5c98f6..164ab2a4a87b1093060c66ef63d25706d9064a8b 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table_tests.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table_tests.rs
+@@ -44,10 +44,12 @@ fn singleton_replacement_and_removal_keep_sharing_without_spare_rows() {
+     frame(|| {
+         let mut table = NodeTable::new();
+         assert!(table.entries.is_empty());
++        assert_eq!(table.entries.capacity(), 0);
+         let first = node(u32::MAX, 41);
+         let shared = first.data.share();
+         assert!(table.insert(first).is_none());
+         assert_eq!(table.entries.len(), 1);
++        assert_eq!(table.entries.capacity(), 1);
+         assert!(Payload::ptr_eq(
+             &table.get(&u32::MAX).unwrap().data,
+             &shared
+@@ -62,6 +64,7 @@ fn singleton_replacement_and_removal_keep_sharing_without_spare_rows() {
+         assert_eq!(*removed.data, 42);
+         retire(removed);
+         assert!(table.entries.is_empty());
++        assert_eq!(table.entries.capacity(), 0);
+         assert_eq!(table.len(), 0);
+         assert!(table.get(&u32::MAX).is_none());
+         assert!(table.remove(&u32::MAX).is_none());
+@@ -88,14 +91,14 @@ fn sparse_out_of_order_replacements_and_removals_match_ordered_map() {
+                 .map(|(&id, &value)| (id, value))
+                 .collect::<std::vec::Vec<_>>()
+         );
+-        let capacity = table.entries.len();
++        let capacity = table.entries.capacity();
+         for i in (0u32..128).step_by(3) {
+             let id = i.wrapping_mul(0x9e37_79b9);
+             let old = table.insert(node(id, u64::from(i) + 1000)).unwrap();
+             assert_eq!(*old.data, expected.insert(id, u64::from(i) + 1000).unwrap());
+             retire(old);
+         }
+-        assert_eq!(table.entries.len(), capacity);
++        assert_eq!(table.entries.capacity(), capacity);
+         for i in (0u32..128).step_by(2) {
+             let id = i.wrapping_mul(0x9e37_79b9);
+             let removed = table.remove(&id).unwrap();
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs b/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs
+index f76a1ee5a057886c03698a7be55e5f100c8508ad..c2f95ef1b9b0836eb68d88d2734572286c09bbfb 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs
+@@ -320,7 +320,7 @@ pub(crate) struct Node<D: PayloadContract, E: PayloadContract> {
+ #[repr(C)]
+ #[derive(StableValue, cdk_rsx_stable::Codec)]
+ pub(crate) struct NodeTable<D: PayloadContract, E: PayloadContract> {
+-    pub(super) entries: Map<u32, Node<D, E>>,
++    pub(super) entries: cdk_rsx_common::stable::Vec<Node<D, E>>,
+ }
+ pub(crate) type Nodes<D, E> = Rc<Cell<NodeTable<D, E>>>;
+ #[repr(C)]
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs b/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
+index ec141162ae0d72d26535edeecff3fdc31ae34358..bdb053e3bb84f918959bfdc5232f699c9cfa407a 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs
+@@ -574,6 +574,22 @@ impl<T: StableValue> Vec<T> {
+     pub fn get(&self, index: usize) -> Option<Read<'_, T>> {
+         self.values.get(index)
+     }
++    /// Read one compile-selected field without decoding the other row fields.
++    /// The live vector interval proves the slot exists; the field token proves
++    /// its exact codec span. This is a transient snapshot, not another owner.
++    pub fn get_field<F: Codec>(
++        &self,
++        index: usize,
++        field: cdk_rsx_stable::Field<T, F>,
++    ) -> Option<Read<'_, F>> {
++        if index >= self.len() {
++            return None;
++        }
++        let at = self.values.offset(index as u64) + field.offset() as u64;
++        Some(Read::new(must(with_storage_read(|storage| {
++            cdk_rsx_stable::read_value(storage, self.values.block, at)
++        }))))
++    }
+     pub fn get_mut(&mut self, index: usize) -> Option<Edit<'_, T>> {
+         self.values.get_mut(index)
+     }
+diff --git a/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs b/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
+index a9bb6e883c673bcf65b534b855b7ab8cf22fb5bf..4f12cbe97491f5f8a05d48acc576dc7025d8347e 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/stable_sequence.rs
+@@ -7,6 +7,48 @@ use std::{cell::RefCell, rc::Rc};
+ 
+ const CONTRACT: [u8; 32] = [73; 32];
+ 
++thread_local! {
++    static COLD_DECODES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
++}
++struct Cold([u8; 1024]);
++impl Codec for Cold {
++    const SIZE: usize = 1024;
++    fn encode(&self, out: &mut [u8]) { out.copy_from_slice(&self.0); }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        COLD_DECODES.set(COLD_DECODES.get() + 1);
++        Ok(Self(bytes.try_into().map_err(|_| cdk_rsx_stable::Error::Bounds)?))
++    }
++}
++// SAFETY: Cold owns only inline bytes, with no stable resources.
++unsafe impl StableValue for Cold {
++    fn retire(self, _: &mut dyn Storage) -> Result<()> { Ok(()) }
++}
++#[derive(cdk_rsx_stable::Codec, cdk_rsx_stable::StableValue)]
++struct ProjectedRow { key: u64, cold: Cold }
++
++#[test]
++fn vector_field_lookup_decodes_only_the_selected_initialized_field() {
++    let (mut storage, trace) = TracedStorage::new();
++    let rows = using(&mut storage, || {
++        Ok(Vec::from_transient(vec![ProjectedRow { key: 17, cold: Cold([3; 1024]) }]))
++    }).unwrap();
++    COLD_DECODES.set(0);
++    trace.reset();
++    using_read(&storage, || {
++        assert_eq!(*rows.get_field(0, ProjectedRow::FIELDS.key).unwrap(), 17);
++        assert_eq!(COLD_DECODES.get(), 0);
++        assert_eq!(trace.logical.borrow().as_slice(), &[ReadCall { at: 0, len: 8, scoped: true }]);
++        assert_eq!(trace.raw.borrow().as_slice(), &[24]);
++        assert!(trace.writes.borrow().is_empty());
++        assert!(rows.get_field(1, ProjectedRow::FIELDS.key).is_none());
++        assert_eq!(trace.logical.borrow().len(), 1);
++        assert_eq!(rows.get(0).unwrap().cold.0[1023], 3);
++        assert_eq!(COLD_DECODES.get(), 1);
++        Ok(())
++    }).unwrap();
++    using(&mut storage, || { stable::retire(rows); Ok(()) }).unwrap();
++}
++
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ struct ReadCall {
+     at: u64,

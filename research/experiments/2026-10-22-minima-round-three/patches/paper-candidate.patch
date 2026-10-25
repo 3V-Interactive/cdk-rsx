@@ -1,0 +1,1338 @@
+diff --git a/bench/minima-papers/src/lab/mod.rs b/bench/minima-papers/src/lab/mod.rs
+index 90bf4989..232228c1 100644
+--- a/bench/minima-papers/src/lab/mod.rs
++++ b/bench/minima-papers/src/lab/mod.rs
+@@ -15,6 +15,8 @@ use cdk_rsx_collections_minima::{
+     exaloglog::ExaLogLogBatchEntry,
+     memento::MementoInsert,
+     omni_sketch::OmniPredicate,
++    qsketch::QSketchBatchEntry,
++    set_sketch::SetSketchBatchEntry,
+     zor::{FrozenZor, ZorBuildConfig},
+ };
+ use cdk_rsx_store::{Access, Error, ModuleRef, Result, Scope};
+@@ -497,14 +499,33 @@ impl View<'_, Scope<'_>> {
+             }
+             3 => {
+                 if mode == 1 {
+-                    for i in 0..count {
++                    if count == 1 {
+                         checksum += u64::from(
+                             d.set
+-                                .observe(&mut s, &key(index(start, i)), &mut w)
++                                .observe(&mut s, &key(index(start, 0)), &mut w)
+                                 .expect("SetSketch duplicate")
+                                 .registers_increased,
+                         );
+-                        found += 1;
++                        found = 1;
++                    } else {
++                        let mut keys = [0u64; 32];
++                        for (i, item) in keys[..count as usize].iter_mut().enumerate() {
++                            *item = key(index(start, i as u16));
++                        }
++                        let mut entries: [SetSketchBatchEntry; 32] =
++                            core::array::from_fn(|_| Default::default());
++                        checksum += u64::from(
++                            d.set
++                                .observe_many(
++                                    &mut s,
++                                    &keys[..count as usize],
++                                    &mut entries[..count as usize],
++                                    &mut w,
++                                )
++                                .expect("SetSketch duplicate batch")
++                                .registers_increased,
++                        );
++                        found = u32::from(count);
+                     }
+                 } else if mode == 2 {
+                     let mut other_w = other_buffer.workspace();
+@@ -544,14 +565,33 @@ impl View<'_, Scope<'_>> {
+             }
+             5 => {
+                 if mode == 1 {
+-                    for i in 0..count {
++                    if count == 1 {
+                         checksum += u64::from(
+                             d.qsketch
+-                                .observe(&mut s, &key(index(start, i)), &mut w)
++                                .observe(&mut s, &key(index(start, 0)), &mut w)
+                                 .expect("QSketch duplicate")
+                                 .registers_increased,
+                         );
+-                        found += 1;
++                        found = 1;
++                    } else {
++                        let mut keys = [0u64; 32];
++                        for (i, item) in keys[..count as usize].iter_mut().enumerate() {
++                            *item = key(index(start, i as u16));
++                        }
++                        let mut entries: [QSketchBatchEntry; 32] =
++                            core::array::from_fn(|_| Default::default());
++                        checksum += u64::from(
++                            d.qsketch
++                                .observe_many(
++                                    &mut s,
++                                    &keys[..count as usize],
++                                    &mut entries[..count as usize],
++                                    &mut w,
++                                )
++                                .expect("QSketch duplicate batch")
++                                .registers_increased,
++                        );
++                        found = u32::from(count);
+                     }
+                 } else {
+                     let e = d.qsketch.estimate(&s, &mut w).expect("QSketch estimate");
+@@ -668,8 +708,8 @@ impl View<'_, Scope<'_>> {
+             11 => {
+                 let mut scratch = CutScratch::new();
+                 let vertices: [u32; 64] = core::array::from_fn(|i| i as u32);
+-                for i in 0..count {
+-                    let end = start.wrapping_add(u64::from(i) * 17) % 63 + 1;
++                if count == 1 {
++                    let end = start % 63 + 1;
+                     let e = d
+                         .graph
+                         .sample_cut(&s, &vertices[..end as usize], &mut scratch, &mut w)
+@@ -678,6 +718,39 @@ impl View<'_, Scope<'_>> {
+                         checksum = checksum.wrapping_add((u64::from(u) << 32) | u64::from(v));
+                         found += 1;
+                     }
++                } else {
++                    // Prepare the same prefix requests inside the measured
++                    // endpoint, then restore their original order for folding.
++                    let mut requests = [(0u32, 0usize); 32];
++                    for (i, request) in requests[..count as usize].iter_mut().enumerate() {
++                        *request = ((start.wrapping_add(i as u64 * 17) % 63 + 1) as u32, i);
++                    }
++                    requests[..count as usize].sort_unstable_by_key(|request| request.0);
++                    let mut prefixes = [0u32; 32];
++                    for (prefix, request) in prefixes.iter_mut().zip(&requests[..count as usize]) {
++                        *prefix = request.0;
++                    }
++                    let mut samples = [CutSample::NoSample; 32];
++                    d.graph
++                        .sample_prefixes(
++                            &s,
++                            &vertices,
++                            &prefixes[..count as usize],
++                            &mut samples[..count as usize],
++                            &mut scratch,
++                            &mut w,
++                        )
++                        .expect("graph prefix cut samples");
++                    let mut ordered = [CutSample::NoSample; 32];
++                    for (sample, request) in samples.iter().zip(&requests[..count as usize]) {
++                        ordered[request.1] = *sample;
++                    }
++                    for sample in &ordered[..count as usize] {
++                        if let CutSample::Edge { u, v } = *sample {
++                            checksum = checksum.wrapping_add((u64::from(u) << 32) | u64::from(v));
++                            found += 1;
++                        }
++                    }
+                 }
+             }
+             12 => {
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs b/ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs
+index 9b0e39c7..c75e58cd 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs
+@@ -382,13 +382,18 @@ impl<K: FixedKey, const P: u8> ExaLogLog<K, P> {
+         let remaining = ((1 - i32::from(T) + j as i32) << T) as u32 - u;
+         out.alpha += u128::from(remaining) << (bits - j);
+         out.beta[j as usize] += 1;
+-        for k in u.saturating_sub(D).max(1)..u {
++        let mut k = u.saturating_sub(D).max(1);
++        while k < u {
++            // t=2 gives four consecutive updates the same probability.
++            // Count their observed/unobserved history bits together. Integer
++            // coefficient addition is exact, including the capped last group;
++            // the likelihood and its floating-point evaluation are unchanged.
+             let j = Self::phi(k);
+-            if register & (1u32 << (D - (u - k))) == 0 {
+-                out.alpha += 1u128 << (bits - j);
+-            } else {
+-                out.beta[j as usize] += 1;
+-            }
++            let width = (4 - ((k - 1) & 3)).min(u - k);
++            let present = ((register >> (D + k - u)) & ((1 << width) - 1)).count_ones();
++            out.alpha += u128::from(width - present) << (bits - j);
++            out.beta[j as usize] += present;
++            k += width;
+         }
+     }
+     fn solve(coefficients: &Coefficients) -> f64 {
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/exaloglog_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/exaloglog_tests.rs
+index a39d4df2..98745334 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/exaloglog_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/exaloglog_tests.rs
+@@ -465,3 +465,62 @@ fn seeded_ensemble_cardinality_estimation() {
+         assert!((squared_error / 32.0).sqrt() < 0.055, "n={count}");
+     }
+ }
++
++#[test]
++fn grouped_history_coefficients_equal_scalar_integer_oracle() {
++    fn check<const P: u8>() {
++        type E<const P: u8> = ExaLogLog<u64, P>;
++        let bits = 64 - u32::from(P);
++        let mut rng = 0x682e_4c1a_d937_b50fu64;
++        for maximum in 0..=E::<P>::MAX_UPDATE {
++            for sample in 0..128 {
++                rng = rng.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
++                let mut history = match sample {
++                    0 => 0,
++                    1 => HISTORY_MASK,
++                    2..=25 => 1 << (sample - 2),
++                    _ => rng as u32 & HISTORY_MASK,
++                };
++                if maximum == 0 {
++                    history = 0;
++                } else if maximum <= D {
++                    let sentinel = 1 << (D - maximum);
++                    history = (history & !(sentinel - 1)) | sentinel;
++                }
++                let register = (maximum << D) | history;
++                assert!(E::<P>::valid_register(register));
++                let mut grouped = Coefficients::default();
++                E::<P>::add_coefficients(register, &mut grouped);
++                let mut reference = Coefficients::default();
++                if maximum == 0 {
++                    reference.alpha += 1u128 << bits;
++                } else {
++                    let j = E::<P>::phi(maximum);
++                    let remaining = ((1 - i32::from(T) + j as i32) << T) as u32 - maximum;
++                    reference.alpha += u128::from(remaining) << (bits - j);
++                    reference.beta[j as usize] += 1;
++                    for k in maximum.saturating_sub(D).max(1)..maximum {
++                        let j = E::<P>::phi(k);
++                        if register & (1 << (D - (maximum - k))) == 0 {
++                            reference.alpha += 1u128 << (bits - j);
++                        } else {
++                            reference.beta[j as usize] += 1;
++                        }
++                    }
++                }
++                assert_eq!(
++                    grouped.alpha, reference.alpha,
++                    "P={P}, register={register:#x}"
++                );
++                assert_eq!(
++                    grouped.beta, reference.beta,
++                    "P={P}, register={register:#x}"
++                );
++            }
++        }
++    }
++    check::<4>();
++    check::<8>();
++    check::<10>();
++    check::<14>();
++}
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs b/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs
+index 13a1213a..5c435fa8 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs
+@@ -40,6 +40,7 @@ pub const GRAPH_VERTICES_PER_GROUP: usize = NODE_BYTES / GRAPH_VERTEX_BYTES;
+ pub const GRAPH_MAX_BATCH: usize = 256;
+ pub const GRAPH_BUFFER_ENDPOINTS: usize = 16;
+ pub const GRAPH_MAX_FLUSH_GROUPS: u32 = 128;
++pub const GRAPH_MAX_PREFIX_QUERIES: usize = 4096;
+ const MAX_GROUPS: usize = GRAPH_MAX_VERTICES as usize / GRAPH_VERTICES_PER_GROUP;
+ const BUFFER_STRIDE: u64 = 256;
+ const ENDPOINT_BYTES: usize = 12;
+@@ -128,6 +129,16 @@ pub struct CutQueryResult {
+     pub bytes_read: u64,
+ }
+ 
++/// Actual provider traffic for a batch of nested vertex-prefix cuts. This
++/// counts shared reads once, rather than summing hypothetical scalar reads.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub struct CutPrefixStats {
++    pub queries: u32,
++    pub revision: u64,
++    pub groups_read: u32,
++    pub bytes_read: u64,
++}
++
+ /// Borrowed query scratch, 2 KiB of transient inline XOR accumulators.
+ pub struct CutScratch {
+     cells: [u64; GRAPH_VERTEX_BYTES / 8],
+@@ -490,6 +501,110 @@ impl ExternalGraphSketch {
+             }
+             at = end;
+         }
++        Ok(CutQueryResult {
++            sample: self.extract_cut(vertices, scratch),
++            revision: self.revision,
++            groups_read,
++            bytes_read,
++        })
++    }
++
++    /// Sample cuts for nondecreasing prefix lengths of one strictly sorted
++    /// vertex list. Repeats and zero are allowed. Results use the same row/level
++    /// candidate order as `sample_cut` for each prefix, in request order.
++    /// At most 4096 requests and equally many caller-owned output slots are
++    /// admitted. Each source group is fetched once in its needed bounding span;
++    /// each vertex is XORed once into the shared accumulator. No graph data or
++    /// keys are cached between calls. Caller sorting/preparation is separate
++    /// work that must be included in complete-call measurements.
++    pub fn sample_prefixes(
++        &self,
++        storage: &dyn Storage,
++        vertices: &[u32],
++        prefixes: &[u32],
++        output: &mut [CutSample],
++        scratch: &mut CutScratch,
++        w: &mut Workspace<'_>,
++    ) -> Result<CutPrefixStats> {
++        if self.pending != 0 || self.flushing {
++            return Err(Error::InvalidInput(
++                "Graph updates must be flushed before extraction",
++            ));
++        }
++        if prefixes.len() > GRAPH_MAX_PREFIX_QUERIES || output.len() != prefixes.len() {
++            return Err(Error::Capacity);
++        }
++        if vertices.len() > self.vertices as usize
++            || vertices.last().is_some_and(|v| *v >= self.vertices)
++            || vertices.windows(2).any(|p| p[0] >= p[1])
++            || prefixes
++                .last()
++                .is_some_and(|n| *n as usize > vertices.len())
++            || prefixes.windows(2).any(|p| p[0] > p[1])
++        {
++            return Err(Error::InvalidInput("Graph cut prefixes or vertices"));
++        }
++        self.validate(storage)?;
++        let mut stats = CutPrefixStats {
++            queries: prefixes.len() as u32,
++            revision: self.revision,
++            ..CutPrefixStats::default()
++        };
++        if prefixes.is_empty() {
++            return Ok(stats);
++        }
++        scratch.cells.fill(0);
++        let mut query = 0;
++        while query < prefixes.len() && prefixes[query] == 0 {
++            output[query] = CutSample::NoSample;
++            query += 1;
++        }
++        let limit = *prefixes.last().unwrap() as usize;
++        let mut at = 0;
++        while at < limit {
++            let group = vertices[at] / GRAPH_VERTICES_PER_GROUP as u32;
++            let first = vertices[at] as usize % GRAPH_VERTICES_PER_GROUP;
++            let mut end = at + 1;
++            while end < limit && vertices[end] / GRAPH_VERTICES_PER_GROUP as u32 == group {
++                end += 1;
++            }
++            let loaded = u64::from(group) < self.sketches.node_capacity();
++            if loaded {
++                let span = (end - at) * GRAPH_VERTEX_BYTES;
++                self.sketches.read_at(
++                    storage,
++                    u64::from(group) * NODE_BYTES as u64 + (first * GRAPH_VERTEX_BYTES) as u64,
++                    &mut w.bytes_mut()[..span],
++                )?;
++                stats.groups_read += 1;
++                stats.bytes_read += span as u64;
++            }
++            let group_start = at;
++            while at < end {
++                if loaded {
++                    let offset = (at - group_start) * GRAPH_VERTEX_BYTES;
++                    for (cell, encoded) in scratch
++                        .cells
++                        .iter_mut()
++                        .zip(w.bytes()[offset..offset + GRAPH_VERTEX_BYTES].chunks_exact(8))
++                    {
++                        *cell ^= u64::from_le_bytes(encoded.try_into().unwrap());
++                    }
++                }
++                at += 1;
++                if query < prefixes.len() && prefixes[query] as usize == at {
++                    let sample = self.extract_cut(&vertices[..at], scratch);
++                    while query < prefixes.len() && prefixes[query] as usize == at {
++                        output[query] = sample;
++                        query += 1;
++                    }
++                }
++            }
++        }
++        Ok(stats)
++    }
++
++    fn extract_cut(&self, vertices: &[u32], scratch: &CutScratch) -> CutSample {
+         for (row, domain) in ROW_DOMAINS.iter().enumerate() {
+             for level in 0..GRAPH_LEVELS {
+                 let at = (row * GRAPH_LEVELS + level) * 2;
+@@ -508,21 +623,11 @@ impl ExternalGraphSketch {
+                     continue;
+                 }
+                 if vertices.binary_search(&u).is_ok() ^ vertices.binary_search(&v).is_ok() {
+-                    return Ok(CutQueryResult {
+-                        sample: CutSample::Edge { u, v },
+-                        revision: self.revision,
+-                        groups_read,
+-                        bytes_read,
+-                    });
++                    return CutSample::Edge { u, v };
+                 }
+             }
+         }
+-        Ok(CutQueryResult {
+-            sample: CutSample::NoSample,
+-            revision: self.revision,
+-            groups_read,
+-            bytes_read,
+-        })
++        CutSample::NoSample
+     }
+ }
+ 
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs
+index 01fd9cf8..d924d8bd 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs
+@@ -356,3 +356,177 @@ fn mutation_fault_traps_instead_of_returning_a_partial_success() {
+     assert!(trapped.is_err());
+     // An aborted native image is discarded; this does not simulate IC rollback.
+ }
++
++#[test]
++fn prefix_cuts_equal_scalar_samples_for_arbitrary_graphs_and_vertices() {
++    for seed in [0, 1, 57, u64::MAX] {
++        let mut a = Arena::format(VecMemory::new()).unwrap();
++        let mut buffer = NodeBuffer::new();
++        let mut w = buffer.workspace();
++        let mut g = ExternalGraphSketch::new(&mut a, 97, seed).unwrap();
++        let mut edges = BTreeSet::new();
++        for u in 0..79u32 {
++            for v in [(u * 17 + 13) % 79, (u * 19 + 3) % 79] {
++                if u != v {
++                    edges.insert((u.min(v), u.max(v)));
++                }
++            }
++        }
++        let updates: Vec<_> = edges
++            .iter()
++            .map(|&(u, v)| update(u, v, EdgeChange::Insert))
++            .collect();
++        for batch in updates.chunks(GRAPH_MAX_BATCH) {
++            g.ingest(&mut a, batch, &mut w).unwrap();
++        }
++        drain(&mut g, &mut a, &mut w);
++        for phase in 0..2 {
++            for vertices in [
++                (0..97).collect::<Vec<_>>(),
++                (0..97).filter(|v| v % 3 != 0).collect(),
++                vec![1, 2, 7, 8, 18, 30, 78, 79, 95, 96],
++                vec![],
++            ] {
++                let prefixes: Vec<_> = (0..=vertices.len() as u32).flat_map(|n| [n, n]).collect();
++                let expected: Vec<_> = prefixes
++                    .iter()
++                    .map(|&n| query(&g, &a, &vertices[..n as usize], &mut w))
++                    .collect();
++                let mut output = vec![CutSample::NoSample; prefixes.len()];
++                let stats = g
++                    .sample_prefixes(
++                        &a,
++                        &vertices,
++                        &prefixes,
++                        &mut output,
++                        &mut CutScratch::new(),
++                        &mut w,
++                    )
++                    .unwrap();
++                assert_eq!(output, expected, "seed={seed}, phase={phase}");
++                assert_eq!(stats.queries as usize, prefixes.len());
++                assert_eq!(stats.revision, g.revision());
++                assert!(stats.bytes_read <= vertices.len() as u64 * GRAPH_VERTEX_BYTES as u64);
++            }
++            if phase == 0 {
++                let removals: Vec<_> = edges
++                    .iter()
++                    .step_by(3)
++                    .map(|&(u, v)| update(u, v, EdgeChange::Delete))
++                    .collect();
++                g.ingest(&mut a, &removals, &mut w).unwrap();
++                drain(&mut g, &mut a, &mut w);
++            }
++        }
++    }
++}
++
++#[test]
++fn prefix_cuts_read_each_group_once_and_reject_before_output_changes() {
++    let calls = Rc::new(RefCell::new(Calls::default()));
++    let mut a = Arena::format(Counted {
++        bytes: VecMemory::new(),
++        calls: calls.clone(),
++    })
++    .unwrap();
++    let mut buffer = NodeBuffer::new();
++    let mut w = buffer.workspace();
++    let mut g = ExternalGraphSketch::new(&mut a, 12, 7).unwrap();
++    let vertices = [0, 1, 2, 3, 7, 8, 11];
++    let prefixes = [0, 1, 2, 2, 3, 4, 5, 6, 7];
++    let mut output = [CutSample::NoSample; 9];
++    g.ingest(
++        &mut a,
++        &[
++            update(0, 1, EdgeChange::Insert),
++            update(1, 2, EdgeChange::Insert),
++        ],
++        &mut w,
++    )
++    .unwrap();
++    assert!(
++        g.sample_prefixes(
++            &a,
++            &vertices,
++            &prefixes,
++            &mut output,
++            &mut CutScratch::new(),
++            &mut w
++        )
++        .is_err()
++    );
++    drain(&mut g, &mut a, &mut w);
++    *calls.borrow_mut() = Calls::default();
++    let stats = g
++        .sample_prefixes(
++            &a,
++            &vertices,
++            &prefixes,
++            &mut output,
++            &mut CutScratch::new(),
++            &mut w,
++        )
++        .unwrap();
++    assert_eq!(stats.groups_read, 5);
++    assert_eq!(stats.bytes_read, 7 * GRAPH_VERTEX_BYTES as u64);
++    let calls_ref = calls.borrow();
++    assert_eq!(calls_ref.reads.len(), 5);
++    assert_eq!(
++        calls_ref.reads.iter().map(|r| r.1).collect::<Vec<_>>(),
++        vec![4096, 4096, 2048, 2048, 2048]
++    );
++    assert!(calls_ref.writes.is_empty());
++    drop(calls_ref);
++    let sentinel = CutSample::Edge { u: u32::MAX, v: 0 };
++    let mut invalid_output = [sentinel; 2];
++    for (vertices, prefixes) in [
++        (&[2, 1][..], &[0, 1][..]),
++        (&[1, 1][..], &[0, 1][..]),
++        (&[12][..], &[0, 1][..]),
++        (&[0, 1][..], &[2, 1][..]),
++        (&[0, 1][..], &[0, 3][..]),
++    ] {
++        assert!(
++            g.sample_prefixes(
++                &a,
++                vertices,
++                prefixes,
++                &mut invalid_output,
++                &mut CutScratch::new(),
++                &mut w
++            )
++            .is_err()
++        );
++        assert_eq!(invalid_output, [sentinel; 2]);
++    }
++    let foreign = Arena::format(VecMemory::new()).unwrap();
++    assert!(
++        g.sample_prefixes(
++            &foreign,
++            &vertices,
++            &prefixes[..2],
++            &mut invalid_output,
++            &mut CutScratch::new(),
++            &mut w
++        )
++        .is_err()
++    );
++    assert_eq!(invalid_output, [sentinel; 2]);
++    assert!(
++        g.sample_prefixes(
++            &a,
++            &vertices,
++            &prefixes[..1],
++            &mut invalid_output,
++            &mut CutScratch::new(),
++            &mut w
++        )
++        .is_err()
++    );
++    assert_eq!(
++        g.sample_prefixes(&a, &[], &[], &mut [], &mut CutScratch::new(), &mut w)
++            .unwrap()
++            .queries,
++        0
++    );
++}
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs b/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs
+index bf79e5d9..8852ffa3 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs
+@@ -13,7 +13,7 @@
+ //! have the same one-block 64 KiB physical floor as other Minima collections.
+ //! See `qsketch_provenance.md` for algorithm and licensing details.
+ 
+-use crate::hash::{XXH64_POLICY, Xxh64Pair, hash_key};
++use crate::hash::{XXH64_POLICY, Xxh64Pair, Xxh64Word, hash_key};
+ use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
+ use cdk_rsx_engine_nyxus::NyxusData;
+ use core::marker::PhantomData;
+@@ -61,6 +61,25 @@ pub struct QSketchUpdate {
+     pub pages_written: u32,
+ }
+ 
++pub const QSKETCH_MAX_BATCH: usize = 4096;
++
++/// Reusable per-key preparation. All fields are overwritten before use; no
++/// exact-key inventory or persistent cache is maintained by the sketch.
++pub struct QSketchBatchEntry {
++    hashes: Xxh64Pair,
++    weight: f64,
++    log_weight: f64,
++}
++impl Default for QSketchBatchEntry {
++    fn default() -> Self {
++        Self {
++            hashes: Xxh64Pair::new(0, 0),
++            weight: 1.0,
++            log_weight: 0.0,
++        }
++    }
++}
++
+ /// Retained descriptor with one byte per register, no ordinary allocator field.
+ ///
+ /// ```compile_fail
+@@ -140,12 +159,12 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
+             .ensure_nodes(storage, Self::PAGE_COUNT as u64)?;
+         let mut stats = QSketchUpdate::default();
+         for page in 0..Self::PAGE_COUNT {
++            let first = page * NODE_BYTES;
++            let used = (M - first).min(NODE_BYTES);
+             self.collection
+-                .read_node(storage, page as u64, workspace)
++                .read_at(storage, first as u64, &mut workspace.bytes_mut()[..used])
+                 .expect("QSketch admitted observation read");
+             stats.pages_read += 1;
+-            let first = page * NODE_BYTES;
+-            let used = (M - first).min(NODE_BYTES);
+             let mut changed = false;
+             for (index, old) in workspace.bytes_mut()[..used].iter_mut().enumerate() {
+                 assert!(*old != 255, "corrupt QSketch register");
+@@ -166,7 +185,11 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
+             }
+             if changed {
+                 self.collection
+-                    .write_node(storage, page as u64, workspace.bytes())
++                    .write_at(
++                        storage,
++                        (page * NODE_BYTES) as u64,
++                        &workspace.bytes()[..used],
++                    )
+                     .expect("QSketch admitted observation write");
+                 stats.pages_written += 1;
+             }
+@@ -174,6 +197,81 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
+         Ok(stats)
+     }
+ 
++    /// Preflight at most 4096 immutable weights, then keep each active page
++    /// resident across all keys. Register-local key order and exact scalar
++    /// ranks are retained: `registers_increased` includes the same intermediate
++    /// increases as the scalar loop. Page counts report actual batch traffic.
++    pub fn observe_many(
++        &mut self,
++        storage: &mut dyn Storage,
++        keys: &[K],
++        scratch: &mut [QSketchBatchEntry],
++        workspace: &mut Workspace<'_>,
++    ) -> Result<QSketchUpdate> {
++        if keys.len() > QSKETCH_MAX_BATCH || scratch.len() < keys.len() {
++            return Err(Error::Capacity);
++        }
++        let scratch = &mut scratch[..keys.len()];
++        for (entry, key) in scratch.iter_mut().zip(keys) {
++            let weight = W::weight(key);
++            if !weight.is_finite() || weight <= 0.0 {
++                return Err(Error::InvalidInput(
++                    "QSketch requires finite positive immutable weight",
++                ));
++            }
++            let key_hash = hash_key(key, self.seed, workspace);
++            *entry = QSketchBatchEntry {
++                hashes: Xxh64Pair::new(key_hash, self.seed ^ 0x5153_6b65_7463_6831),
++                weight,
++                log_weight: weight.log2(),
++            };
++        }
++        self.collection.validate(storage)?;
++        let mut stats = QSketchUpdate::default();
++        if keys.is_empty() {
++            return Ok(stats);
++        }
++        self.collection
++            .ensure_nodes(storage, Self::PAGE_COUNT as u64)
++            .expect("QSketch admitted batch allocation");
++        for page in 0..Self::PAGE_COUNT {
++            let first = page * NODE_BYTES;
++            let used = (M - first).min(NODE_BYTES);
++            self.collection
++                .read_at(storage, first as u64, &mut workspace.bytes_mut()[..used])
++                .expect("QSketch admitted batch read");
++            stats.pages_read += 1;
++            let mut changed = false;
++            for (index, old) in workspace.bytes_mut()[..used].iter_mut().enumerate() {
++                assert!(*old != 255, "corrupt QSketch register");
++                let index_hash = Xxh64Word::new((first + index) as u64);
++                for entry in scratch.iter() {
++                    if *old == 254 {
++                        break;
++                    }
++                    let hash = entry.hashes.hash_prepared_second(&index_hash);
++                    let uniform = ((hash >> 12) as f64 + 0.5) / 4_503_599_627_370_496.0;
++                    if Self::cannot_increase(uniform, *old, entry.weight) {
++                        continue;
++                    }
++                    let rank = Self::rank(uniform, entry.log_weight);
++                    if rank > *old {
++                        *old = rank;
++                        changed = true;
++                        stats.registers_increased += 1;
++                    }
++                }
++            }
++            if changed {
++                self.collection
++                    .write_at(storage, first as u64, &workspace.bytes()[..used])
++                    .expect("QSketch admitted batch write");
++                stats.pages_written += 1;
++            }
++        }
++        Ok(stats)
++    }
++
+     pub fn estimate(
+         &self,
+         storage: &dyn Storage,
+@@ -190,9 +288,13 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
+             });
+         }
+         for page in 0..Self::PAGE_COUNT {
+-            let bytes = self.collection.read_node(storage, page as u64, workspace)?;
+             let used = (M - page * NODE_BYTES).min(NODE_BYTES);
+-            for &rank in &bytes[..used] {
++            self.collection.read_at(
++                storage,
++                (page * NODE_BYTES) as u64,
++                &mut workspace.bytes_mut()[..used],
++            )?;
++            for &rank in &workspace.bytes()[..used] {
+                 if rank == 255 {
+                     return Err(Error::Corrupt("QSketch register"));
+                 }
+@@ -224,15 +326,24 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
+         self.collection
+             .ensure_nodes(storage, Self::PAGE_COUNT as u64)?;
+         for page in 0..Self::PAGE_COUNT {
++            let used = (M - page * NODE_BYTES).min(NODE_BYTES);
+             self.collection
+-                .read_node(storage, page as u64, workspace)
++                .read_at(
++                    storage,
++                    (page * NODE_BYTES) as u64,
++                    &mut workspace.bytes_mut()[..used],
++                )
+                 .expect("QSketch admitted merge destination read");
+-            let source = other
++            other
+                 .collection
+-                .read_node(storage, page as u64, other_workspace)
++                .read_at(
++                    storage,
++                    (page * NODE_BYTES) as u64,
++                    &mut other_workspace.bytes_mut()[..used],
++                )
+                 .expect("QSketch admitted merge source read");
++            let source = other_workspace.bytes();
+             stats.pages_read += 2;
+-            let used = (M - page * NODE_BYTES).min(NODE_BYTES);
+             let mut changed = false;
+             for (old, &new) in workspace.bytes_mut()[..used]
+                 .iter_mut()
+@@ -247,7 +358,11 @@ impl<K: FixedKey, const M: usize, W: ImmutableWeight<K>> QSketch<K, M, W> {
+             }
+             if changed {
+                 self.collection
+-                    .write_node(storage, page as u64, workspace.bytes())
++                    .write_at(
++                        storage,
++                        (page * NODE_BYTES) as u64,
++                        &workspace.bytes()[..used],
++                    )
+                     .expect("QSketch admitted merge write");
+                 stats.pages_written += 1;
+             }
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs
+index 80de0f66..117885a3 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs
+@@ -291,3 +291,107 @@ fn physical_floor_retained_admission_and_maximum_geometry() {
+     assert_eq!(sketch.allocated_blocks(), 1);
+     assert_eq!(arena.root().allocated_blocks(), 1);
+ }
++
++#[test]
++fn partial_register_page_leaves_unused_workspace_bytes_untouched() {
++    type Q = QSketch<u64, 19>;
++    let mut arena = Arena::format(VecMemory::new()).unwrap();
++    let mut left = Q::new(&mut arena, 11).unwrap();
++    let mut right = Q::new(&mut arena, 11).unwrap();
++    let mut a = NodeBuffer::new();
++    let mut b = NodeBuffer::new();
++    let (mut wa, mut wb) = (a.workspace(), b.workspace());
++    wa.bytes_mut().fill(0xa5);
++    left.observe(&mut arena, &42, &mut wa).unwrap();
++    assert!(wa.bytes()[19..].iter().all(|&byte| byte == 0xa5));
++    wa.bytes_mut().fill(0xa5);
++    left.estimate(&arena, &mut wa).unwrap();
++    assert!(wa.bytes()[19..].iter().all(|&byte| byte == 0xa5));
++    right.observe(&mut arena, &43, &mut wb).unwrap();
++    wa.bytes_mut().fill(0xa5);
++    wb.bytes_mut().fill(0x5a);
++    left.merge(&mut arena, &right, &mut wb, &mut wa).unwrap();
++    assert!(wa.bytes()[19..].iter().all(|&byte| byte == 0xa5));
++    assert!(wb.bytes()[19..].iter().all(|&byte| byte == 0x5a));
++}
++
++#[test]
++fn batches_preserve_scalar_weighted_ranks_counts_and_reject_before_allocation() {
++    fn check<const M: usize, W: ImmutableWeight<u64>>() {
++        let mut arena = Arena::format(VecMemory::new()).unwrap();
++        let mut scalar = QSketch::<u64, M, W>::new(&mut arena, 91).unwrap();
++        let mut batch = QSketch::<u64, M, W>::new(&mut arena, 91).unwrap();
++        let mut buffer = NodeBuffer::new();
++        let mut w = buffer.workspace();
++        let keys: Vec<_> = (0..151).map(|i| i * 197 % 73).collect();
++        let mut scratch: [QSketchBatchEntry; 17] = core::array::from_fn(|_| Default::default());
++        for keys in keys.chunks(scratch.len()) {
++            let mut increases = 0;
++            for key in keys {
++                increases += scalar
++                    .observe(&mut arena, key, &mut w)
++                    .unwrap()
++                    .registers_increased;
++            }
++            let stats = batch
++                .observe_many(&mut arena, keys, &mut scratch, &mut w)
++                .unwrap();
++            assert_eq!(stats.registers_increased, increases);
++            assert_eq!(stats.pages_read as usize, QSketch::<u64, M, W>::PAGE_COUNT);
++            assert!(stats.pages_written <= stats.pages_read);
++            assert_eq!(bytes(&batch, &arena), bytes(&scalar, &arena));
++        }
++        assert_eq!(
++            batch.estimate(&arena, &mut w).unwrap(),
++            scalar.estimate(&arena, &mut w).unwrap()
++        );
++        let before = bytes(&batch, &arena);
++        assert!(
++            batch
++                .observe_many(&mut arena, &[1, 2], &mut scratch[..1], &mut w)
++                .is_err()
++        );
++        assert!(
++            batch
++                .observe_many(
++                    &mut arena,
++                    &vec![0; QSKETCH_MAX_BATCH + 1],
++                    &mut scratch,
++                    &mut w
++                )
++                .is_err()
++        );
++        let mut foreign = Arena::format(VecMemory::new()).unwrap();
++        assert!(
++            batch
++                .observe_many(&mut foreign, &[1], &mut scratch, &mut w)
++                .is_err()
++        );
++        assert_eq!(bytes(&batch, &arena), before);
++        assert_eq!(
++            batch
++                .observe_many(&mut arena, &[], &mut [], &mut w)
++                .unwrap(),
++            QSketchUpdate::default()
++        );
++    }
++    check::<19, UnitWeight>();
++    check::<4099, Weights>();
++    check::<19, ExtremeWeights>();
++    struct LaterBad;
++    impl ImmutableWeight<u64> for LaterBad {
++        const CONTRACT: [u8; 32] = [0; 32];
++        fn weight(key: &u64) -> f64 {
++            if *key == 1 { f64::NAN } else { 1.0 }
++        }
++    }
++    let mut arena = Arena::format(VecMemory::new()).unwrap();
++    let mut q = QSketch::<u64, 19, LaterBad>::new(&mut arena, 0).unwrap();
++    let mut buffer = NodeBuffer::new();
++    let mut scratch: [QSketchBatchEntry; 2] = core::array::from_fn(|_| Default::default());
++    assert!(
++        q.observe_many(&mut arena, &[0, 1], &mut scratch, &mut buffer.workspace())
++            .is_err()
++    );
++    assert_eq!(q.allocated_blocks(), 0);
++}
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs
+index e35a3fd9..372b07b5 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs
+@@ -18,7 +18,7 @@
+ //! Independently implemented from <https://arxiv.org/abs/2101.00314v3>.
+ //! See `set_sketch_provenance.md`; no research-only reference code is included.
+ 
+-use crate::hash::{XXH64_POLICY, Xxh64Pair, hash_key};
++use crate::hash::{XXH64_POLICY, Xxh64Pair, Xxh64Word, hash_key};
+ use crate::{Collection, CollectionId, Error, FixedKey, NODE_BYTES, Result, Storage, Workspace};
+ use cdk_rsx_engine_nyxus::NyxusData;
+ use core::marker::PhantomData;
+@@ -45,6 +45,21 @@ pub struct SetSketchUpdate {
+     pub pages_written: u32,
+ }
+ 
++pub const SET_SKETCH_MAX_BATCH: usize = 4096;
++
++/// Caller-owned transient preparation, overwritten for every admitted key.
++/// It holds only a prepared hash lane, with no retained collection authority.
++pub struct SetSketchBatchEntry {
++    hashes: Xxh64Pair,
++}
++impl Default for SetSketchBatchEntry {
++    fn default() -> Self {
++        Self {
++            hashes: Xxh64Pair::new(0, 0),
++        }
++    }
++}
++
+ #[derive(Clone, Copy, Debug, PartialEq)]
+ pub struct SetSketchJointEstimate {
+     pub left: f64,
+@@ -165,13 +180,17 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+         let mut stats = SetSketchUpdate::default();
+         let log_base = Self::base().ln();
+         for page in 0..Self::PAGE_COUNT {
++            let first = page * (NODE_BYTES / 2);
++            let used = (M - first).min(NODE_BYTES / 2);
+             self.collection
+-                .read_node(storage, page as u64, workspace)
++                .read_at(
++                    storage,
++                    (page * NODE_BYTES) as u64,
++                    &mut workspace.bytes_mut()[..used * 2],
++                )
+                 .expect("SetSketch admitted observation read");
+             stats.pages_read += 1;
+             let bytes = workspace.bytes_mut();
+-            let first = page * (NODE_BYTES / 2);
+-            let used = (M - first).min(NODE_BYTES / 2);
+             let minimum = bytes[..used * 2]
+                 .chunks_exact(2)
+                 .map(|pair| u16::from_le_bytes(pair.try_into().unwrap()))
+@@ -200,7 +219,11 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+             }
+             if changed {
+                 self.collection
+-                    .write_node(storage, page as u64, workspace.bytes())
++                    .write_at(
++                        storage,
++                        (page * NODE_BYTES) as u64,
++                        &workspace.bytes()[..used * 2],
++                    )
+                     .expect("SetSketch admitted observation write");
+                 stats.pages_written += 1;
+             }
+@@ -208,6 +231,93 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+         Ok(stats)
+     }
+ 
++    /// Apply at most 4096 keys with reusable caller-owned preparation. Each
++    /// active payload page is read/written at most once. For every register,
++    /// keys retain their input order, so `registers_increased` equals the sum
++    /// of the scalar increases, including intermediate increases. Page counts
++    /// describe actual batch traffic. Hashes/ranks and max-union are unchanged.
++    pub fn observe_many(
++        &mut self,
++        storage: &mut dyn Storage,
++        keys: &[K],
++        scratch: &mut [SetSketchBatchEntry],
++        workspace: &mut Workspace<'_>,
++    ) -> Result<SetSketchUpdate> {
++        if keys.len() > SET_SKETCH_MAX_BATCH || scratch.len() < keys.len() {
++            return Err(Error::Capacity);
++        }
++        self.collection.validate(storage)?;
++        let scratch = &mut scratch[..keys.len()];
++        for (entry, key) in scratch.iter_mut().zip(keys) {
++            let key_hash = hash_key(key, self.seed, workspace);
++            entry.hashes = Xxh64Pair::new(key_hash, self.seed ^ 0x5365_7453_6b65_7463);
++        }
++        let mut stats = SetSketchUpdate::default();
++        if keys.is_empty() {
++            return Ok(stats);
++        }
++        self.collection
++            .ensure_nodes(storage, Self::PAGE_COUNT as u64)
++            .expect("SetSketch admitted batch allocation");
++        let log_base = Self::base().ln();
++        for page in 0..Self::PAGE_COUNT {
++            let first = page * (NODE_BYTES / 2);
++            let used = (M - first).min(NODE_BYTES / 2);
++            self.collection
++                .read_at(
++                    storage,
++                    (page * NODE_BYTES) as u64,
++                    &mut workspace.bytes_mut()[..used * 2],
++                )
++                .expect("SetSketch admitted batch read");
++            stats.pages_read += 1;
++            let bytes = workspace.bytes_mut();
++            let minimum = bytes[..used * 2]
++                .chunks_exact(2)
++                .map(|pair| u16::from_le_bytes(pair.try_into().unwrap()))
++                .min()
++                .unwrap();
++            // Registers only rise during this batch. The initial minimum's
++            // conservative cutoff remains safe for all subsequent keys.
++            let cutoff = Self::uniform_cutoff(minimum, log_base);
++            let mut changed = false;
++            for register in 0..used {
++                let at = register * 2;
++                let mut old = u16::from_le_bytes(bytes[at..at + 2].try_into().unwrap());
++                assert!(old <= Q, "corrupt SetSketch rank");
++                let index_hash = Xxh64Word::new((first + register) as u64);
++                for entry in scratch.iter() {
++                    if old == Q {
++                        break;
++                    }
++                    let hash = entry.hashes.hash_prepared_second(&index_hash);
++                    let uniform = ((hash >> 12) as f64 + 0.5) * (1.0 / 4_503_599_627_370_496.0);
++                    if uniform > cutoff {
++                        continue;
++                    }
++                    let rank = Self::rank(uniform, log_base);
++                    if rank > old {
++                        old = rank;
++                        stats.registers_increased += 1;
++                        changed = true;
++                    }
++                }
++                bytes[at..at + 2].copy_from_slice(&old.to_le_bytes());
++            }
++            if changed {
++                self.collection
++                    .write_at(
++                        storage,
++                        (page * NODE_BYTES) as u64,
++                        &workspace.bytes()[..used * 2],
++                    )
++                    .expect("SetSketch admitted batch write");
++                stats.pages_written += 1;
++            }
++        }
++        Ok(stats)
++    }
++
+     /// Appendix B's finite-register corrected cardinality estimator. No
+     /// histogram or heap scratch is needed: one scan collects its sufficient
+     /// sum, zero count and saturated count. Series have an explicit work bound.
+@@ -223,9 +333,13 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+         } else {
+             let log_base = Self::base().ln();
+             for page in 0..Self::PAGE_COUNT {
+-                let bytes = self.collection.read_node(storage, page as u64, workspace)?;
+                 let used = (M - page * (NODE_BYTES / 2)).min(NODE_BYTES / 2);
+-                for pair in bytes[..used * 2].chunks_exact(2) {
++                self.collection.read_at(
++                    storage,
++                    (page * NODE_BYTES) as u64,
++                    &mut workspace.bytes_mut()[..used * 2],
++                )?;
++                for pair in workspace.bytes()[..used * 2].chunks_exact(2) {
+                     let rank = u16::from_le_bytes(pair.try_into().unwrap());
+                     sums.add(rank, Q, log_base)?;
+                 }
+@@ -279,21 +393,27 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+         let log_base = Self::base().ln();
+         let mut counts = [0u32; 3];
+         for page in 0..Self::PAGE_COUNT {
++            let used = (M - page * (NODE_BYTES / 2)).min(NODE_BYTES / 2);
+             let left_bytes = if self.allocated_blocks() == 0 {
+                 None
+             } else {
+-                Some(self.collection.read_node(storage, page as u64, workspace)?)
++                self.collection.read_at(
++                    storage,
++                    (page * NODE_BYTES) as u64,
++                    &mut workspace.bytes_mut()[..used * 2],
++                )?;
++                Some(workspace.bytes())
+             };
+             let right_bytes = if other.allocated_blocks() == 0 {
+                 None
+             } else {
+-                Some(
+-                    other
+-                        .collection
+-                        .read_node(storage, page as u64, other_workspace)?,
+-                )
++                other.collection.read_at(
++                    storage,
++                    (page * NODE_BYTES) as u64,
++                    &mut other_workspace.bytes_mut()[..used * 2],
++                )?;
++                Some(other_workspace.bytes())
+             };
+-            let used = (M - page * (NODE_BYTES / 2)).min(NODE_BYTES / 2);
+             for register in 0..used {
+                 let at = register * 2;
+                 let a = left_bytes.map_or(0, |bytes| {
+@@ -355,15 +475,24 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+         self.collection
+             .ensure_nodes(storage, Self::PAGE_COUNT as u64)?;
+         for page in 0..Self::PAGE_COUNT {
++            let used = (M - page * (NODE_BYTES / 2)).min(NODE_BYTES / 2);
+             self.collection
+-                .read_node(storage, page as u64, workspace)
++                .read_at(
++                    storage,
++                    (page * NODE_BYTES) as u64,
++                    &mut workspace.bytes_mut()[..used * 2],
++                )
+                 .expect("SetSketch admitted merge destination read");
+-            let source = other
++            other
+                 .collection
+-                .read_node(storage, page as u64, other_workspace)
++                .read_at(
++                    storage,
++                    (page * NODE_BYTES) as u64,
++                    &mut other_workspace.bytes_mut()[..used * 2],
++                )
+                 .expect("SetSketch admitted merge source read");
++            let source = other_workspace.bytes();
+             stats.pages_read += 2;
+-            let used = (M - page * (NODE_BYTES / 2)).min(NODE_BYTES / 2);
+             let destination = workspace.bytes_mut();
+             let mut changed = false;
+             for (old, new) in destination[..used * 2]
+@@ -381,7 +510,11 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+             }
+             if changed {
+                 self.collection
+-                    .write_node(storage, page as u64, workspace.bytes())
++                    .write_at(
++                        storage,
++                        (page * NODE_BYTES) as u64,
++                        &workspace.bytes()[..used * 2],
++                    )
+                     .expect("SetSketch admitted merge write");
+                 stats.pages_written += 1;
+             }
+@@ -415,8 +548,8 @@ impl<K: FixedKey, const M: usize, const B: u32, const Q: u16> SetSketch<K, M, B,
+     }
+ 
+     fn rank(uniform: f64, log_base: f64) -> u16 {
+-        // Midpoints avoid both endpoints. The largest midpoint can round to
+-        // one under ties-to-even, so use U through -ln(1-U) and a 52-bit lane.
++        // The 52-bit midpoints avoid both endpoints, including the largest
++        // value 1-2^-53. Use U through -ln(1-U).
+         let exponential = -(-uniform).ln_1p() / 20.0;
+         (1.0 - exponential.ln() / log_base)
+             .floor()
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs
+index 5447611f..ac6bcaa1 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs
+@@ -178,6 +178,7 @@ fn joint_reads_each_payload_page_once_and_keeps_empty_workspace_untouched() {
+     struct ReadCount<'a> {
+         storage: &'a mut dyn Storage,
+         reads: Cell<u32>,
++        read_bytes: Cell<usize>,
+     }
+     impl Storage for ReadCount<'_> {
+         fn root(&self) -> Root {
+@@ -191,6 +192,7 @@ fn joint_reads_each_payload_page_once_and_keeps_empty_workspace_untouched() {
+         }
+         fn read(&self, block: BlockRef<'_>, at: u64, out: &mut [u8]) -> Result<()> {
+             self.reads.set(self.reads.get() + 1);
++            self.read_bytes.set(self.read_bytes.get() + out.len());
+             self.storage.read(block, at, out)
+         }
+         fn write(&mut self, block: BlockRef<'_>, at: u64, bytes: &[u8]) -> Result<()> {
+@@ -213,18 +215,22 @@ fn joint_reads_each_payload_page_once_and_keeps_empty_workspace_untouched() {
+     let counted = ReadCount {
+         storage: &mut arena,
+         reads: Cell::new(0),
++        read_bytes: Cell::new(0),
+     };
+     let joint = left.joint(&counted, &right, &mut wb, &mut wa).unwrap();
+     assert_eq!(joint.left.to_bits(), left_estimate.to_bits());
+     assert_eq!(joint.right.to_bits(), right_estimate.to_bits());
+     assert_eq!(counted.reads.get(), 2 * S::PAGE_COUNT as u32);
++    assert_eq!(counted.read_bytes.get(), 2 * S::PAYLOAD_BYTES);
+     counted.reads.set(0);
++    counted.read_bytes.set(0);
+     wa.bytes_mut().fill(0xa5);
+     let joint = empty.joint(&counted, &right, &mut wb, &mut wa).unwrap();
+     assert_eq!(joint.left, 0.0);
+     assert_eq!(joint.right.to_bits(), right_estimate.to_bits());
+     assert_eq!(joint.right_greater_registers, S::REGISTER_COUNT as u32);
+     assert_eq!(counted.reads.get(), S::PAGE_COUNT as u32);
++    assert_eq!(counted.read_bytes.get(), S::PAYLOAD_BYTES);
+     assert!(wa.bytes().iter().all(|&byte| byte == 0xa5));
+ }
+ 
+@@ -419,3 +425,127 @@ fn seeded_cardinality_and_similarity_ensembles() {
+     assert!((cardinality_squared_error / 20.0).sqrt() < 0.10);
+     assert!((similarity_squared_error / 20.0).sqrt() < 0.055);
+ }
++
++#[test]
++fn batch_observations_preserve_scalar_registers_and_intermediate_increase_counts() {
++    fn check<const M: usize, const B: u32, const Q: u16>() {
++        type S<const M: usize, const B: u32, const Q: u16> = SetSketch<u64, M, B, Q>;
++        let mut arena = Arena::format(VecMemory::new()).unwrap();
++        let mut scalar = S::<M, B, Q>::new(&mut arena, 91).unwrap();
++        let mut batch = S::<M, B, Q>::new(&mut arena, 91).unwrap();
++        let mut buffer = NodeBuffer::new();
++        let mut workspace = buffer.workspace();
++        let mut scratch: [SetSketchBatchEntry; 17] = core::array::from_fn(|_| Default::default());
++        let keys: Vec<_> = (0..151).map(|i| i * 197 % 73).collect();
++        for keys in keys.chunks(scratch.len()) {
++            let mut increases = 0;
++            for key in keys {
++                increases += scalar
++                    .observe(&mut arena, key, &mut workspace)
++                    .unwrap()
++                    .registers_increased;
++            }
++            let stats = batch
++                .observe_many(&mut arena, keys, &mut scratch, &mut workspace)
++                .unwrap();
++            assert_eq!(stats.registers_increased, increases);
++            assert_eq!(stats.pages_read as usize, S::<M, B, Q>::PAGE_COUNT);
++            assert!(stats.pages_written <= stats.pages_read);
++            assert_eq!(registers(&batch, &arena), registers(&scalar, &arena));
++        }
++        assert_eq!(
++            batch.estimate(&arena, &mut workspace).unwrap(),
++            scalar.estimate(&arena, &mut workspace).unwrap()
++        );
++        let before = registers(&batch, &arena);
++        assert!(
++            batch
++                .observe_many(&mut arena, &[1, 2], &mut scratch[..1], &mut workspace)
++                .is_err()
++        );
++        assert!(
++            batch
++                .observe_many(
++                    &mut arena,
++                    &vec![0; SET_SKETCH_MAX_BATCH + 1],
++                    &mut scratch,
++                    &mut workspace
++                )
++                .is_err()
++        );
++        let mut foreign = Arena::format(VecMemory::new()).unwrap();
++        assert!(
++            batch
++                .observe_many(&mut foreign, &[1], &mut scratch, &mut workspace)
++                .is_err()
++        );
++        assert_eq!(registers(&batch, &arena), before);
++        assert_eq!(
++            batch
++                .observe_many(&mut arena, &[], &mut [], &mut workspace)
++                .unwrap(),
++            SetSketchUpdate::default()
++        );
++    }
++    check::<19, 1001, 65_535>();
++    check::<2053, 1001, 65_535>();
++    check::<65, 2000, 65_535>();
++    check::<19, 1001, 31>();
++}
++
++#[test]
++fn sketch_batch_late_mutation_faults_trap() {
++    struct FailWrite<'a> {
++        inner: &'a mut dyn Storage,
++        left: usize,
++    }
++    impl Storage for FailWrite<'_> {
++        fn root(&self) -> crate::Root {
++            self.inner.root()
++        }
++        fn allocate(&mut self, owner: CollectionId) -> Result<crate::Block> {
++            self.inner.allocate(owner)
++        }
++        fn validate(&self, owner: CollectionId) -> Result<()> {
++            self.inner.validate(owner)
++        }
++        fn read(&self, block: BlockRef<'_>, at: u64, out: &mut [u8]) -> Result<()> {
++            self.inner.read(block, at, out)
++        }
++        fn write(&mut self, block: BlockRef<'_>, at: u64, bytes: &[u8]) -> Result<()> {
++            if self.left == 0 {
++                return Err(Error::Capacity);
++            }
++            self.left -= 1;
++            self.inner.write(block, at, bytes)
++        }
++    }
++    let mut arena = Arena::format(VecMemory::new()).unwrap();
++    let mut set = SetSketch::<u64, 2053>::new(&mut arena, 91).unwrap();
++    let mut q = crate::qsketch::QSketch::<u64, 4099>::new(&mut arena, 91).unwrap();
++    let mut buffer = NodeBuffer::new();
++    let mut w = buffer.workspace();
++    set.observe(&mut arena, &0, &mut w).unwrap();
++    q.observe(&mut arena, &0, &mut w).unwrap();
++    let keys: Vec<_> = (1..34).collect();
++    let mut ss: [SetSketchBatchEntry; 33] = core::array::from_fn(|_| Default::default());
++    let mut qs: [crate::qsketch::QSketchBatchEntry; 33] =
++        core::array::from_fn(|_| Default::default());
++    let mut failing = FailWrite {
++        inner: &mut arena,
++        left: 1,
++    };
++    assert!(
++        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            let _ = set.observe_many(&mut failing, &keys, &mut ss, &mut w);
++        }))
++        .is_err()
++    );
++    failing.left = 1;
++    assert!(
++        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            let _ = q.observe_many(&mut failing, &keys, &mut qs, &mut w);
++        }))
++        .is_err()
++    );
++}

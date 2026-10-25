@@ -1,0 +1,13 @@
+[package]
+name = "trial-builder-native-race-probe"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "trial_builder_native_race_probe"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+revision-two = []
+
+[workspace]

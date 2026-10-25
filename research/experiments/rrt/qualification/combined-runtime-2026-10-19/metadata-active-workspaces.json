@@ -1,0 +1,223 @@
+{
+  "source_head": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+  "stages": [
+    {
+      "manifest": "bench/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "initial_error": "error: cannot update the lock file /srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-integration-cleanup/bench/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.\n"
+    },
+    {
+      "manifest": "bench/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/app-scenarios/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/app-scenarios/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/four-way/instrument/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/four-way/instrument/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/four-way/rsx-canister/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "initial_error": "error: cannot update the lock file /srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-integration-cleanup/bench/four-way/rsx-canister/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.\n"
+    },
+    {
+      "manifest": "bench/four-way/rsx-canister/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/four-way/rsx-canister/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/four-way/runner/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/four-way/runner/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/four-way/upstream/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/four-way/upstream/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/heap-noop/canister/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "initial_error": "error: cannot update the lock file /srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-integration-cleanup/bench/heap-noop/canister/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.\n"
+    },
+    {
+      "manifest": "bench/heap-noop/canister/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/heap-noop/canister/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/heap-noop/runner/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/heap-noop/runner/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/memory-scale/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/memory-scale/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/retained-native/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "initial_error": "error: cannot update the lock file /srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-integration-cleanup/bench/retained-native/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.\n"
+    },
+    {
+      "manifest": "bench/retained-native/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "bench/retained-native/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/apps/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/apps/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/fixtures/candid-app/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/fixtures/candid-app/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/fixtures/recursive-folders/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "initial_error": "error: cannot update the lock file /srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-integration-cleanup/ver1/tests/fixtures/recursive-folders/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.\n"
+    },
+    {
+      "manifest": "ver1/tests/fixtures/recursive-folders/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/fixtures/recursive-folders/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/fixtures/standalone-app/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "initial_error": "error: cannot update the lock file /srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-integration-cleanup/ver1/tests/fixtures/standalone-app/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.\n"
+    },
+    {
+      "manifest": "ver1/tests/fixtures/standalone-app/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/fixtures/standalone-app/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/ic/Cargo.toml",
+      "arch": "x86_64-unknown-linux-gnu",
+      "status": 0,
+      "error": ""
+    },
+    {
+      "manifest": "ver1/tests/ic/Cargo.toml",
+      "arch": "wasm64-unknown-unknown",
+      "status": 0,
+      "error": ""
+    }
+  ],
+  "updated": [
+    "bench/Cargo.lock",
+    "bench/four-way/rsx-canister/Cargo.lock",
+    "bench/heap-noop/canister/Cargo.lock",
+    "bench/retained-native/Cargo.lock",
+    "ver1/tests/fixtures/recursive-folders/Cargo.lock",
+    "ver1/tests/fixtures/standalone-app/Cargo.lock"
+  ]
+}

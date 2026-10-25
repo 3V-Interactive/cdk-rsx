@@ -1,0 +1,16 @@
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-discard/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-const-sha256 v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-discard/ver1/crates/cdk-rsx-const-sha256)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-discard/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-discard/ver1/crates/cdk-rsx-collections)
+    Finished `release` profile [optimized] target(s) in 13.72s
+     Running tests/native_map.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/aa5a563819839e06/out/native_map-aa5a563819839e06)
+
+running 5 tests
+test custom_lowering_cannot_invalidate_a_saved_private_address ... ok
+test discard_omits_domain_lift_and_drop_while_remove_retains_them ... ok
+test put_replace_and_keys_do_not_lift_unused_domain_values ... ok
+test discard_preserves_fallback_aliases_scope_reattachment_and_bounded_cleanup ... ok
+test domain_values_keep_large_fallback_aliases_and_scoped_replacement_semantics ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,2 @@
+2026-10-18T17:29:24.973617Z  INFO pocket_ic_server: The PocketIC server is listening on port 34025
+PASS: large runtime heap and incompatible previous geometry

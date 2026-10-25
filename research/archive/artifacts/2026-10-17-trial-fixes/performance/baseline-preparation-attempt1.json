@@ -1,0 +1,8 @@
+{
+  "label": "baseline",
+  "stamp": "2026-10-17-185429",
+  "snapshot_run": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-185429",
+  "status": "failed-before-build",
+  "orchestrator_sha256": "2e454ffd30bb80db77c8606357f575f840a5845df4c3f0aa64813d4381a155c7",
+  "failure": "Research phase wrapper omitted artifacts directory creation; no Cargo ran."
+}

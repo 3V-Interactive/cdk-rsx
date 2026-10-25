@@ -1,0 +1,51 @@
+{
+  "sourceCheckpoint": "da7c845734626e40f5c15738746620e472e2ebfd",
+  "sourceOwner": "perf_reactor",
+  "review": "read-only, no runtime/source edits by HRRT qualification lane",
+  "hotPaths": [
+    {
+      "path": "hrrt/crates/hrrt-reactor/src/transport.rs",
+      "sha256": "ffdc394dff4c05e5c058cf4718ade1e47c2c3f69e019ad378f8a1af8bd32f94b",
+      "equalsBorrowedRuntimeA5": true
+    },
+    {
+      "path": "hrrt/crates/hrrt-reactor/src/wire/borrowed.rs",
+      "sha256": "85c5ac617511a611cdfa2cbac22df18dcda3d2f227d19081fa36f96bd1c27f7a",
+      "equalsBorrowedRuntimeA5": true
+    },
+    {
+      "path": "hrrt/crates/hrrt-reactor/src/ic.rs",
+      "sha256": "6c7816a2130fe0d7ed3906d2adfeef9744d3ea7a965ea8ac7bc6fce2190977db",
+      "equalsBorrowedRuntimeA5": true
+    },
+    {
+      "path": "hrrt/crates/hrrt-cdk/src/wire.rs",
+      "sha256": "1d73c0d21b2c67f33d4ca7bd0aea0bb83be518168d4d663593d348d4ddce24d3",
+      "equalsBorrowedRuntimeA5": true
+    },
+    {
+      "path": "hrrt/bench/fourcans/src/lib.rs",
+      "sha256": "1ad9309f98b242a3531043a8fa57bf920da04cda1a5433a329f4924de4dc38c5",
+      "equalsBorrowedRuntimeA5": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+      "sha256": "7ef0ae6c4b800d25058596451c074cadf14a66a9ba2866a7a6db4f25fadfe1a4",
+      "equalsBorrowedRuntimeA5": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-ic-wire/src/native/decode/mod.rs",
+      "sha256": "67fb248f509704d50c5f75f48d2ececf5fe23bd466a9e455a92bce8518083569",
+      "equalsBorrowedRuntimeA5": true
+    }
+  ],
+  "findings": [
+    "Optimized Candid dependency/import selection retained from2851 main.",
+    "Bounded single Wire visitor/framing/full-consumption and lifetime API match a5; accepted prefix gate precedes final owner construction after codec scope.",
+    "Coordinated start publishes saved request/attempt/call accounting before Reactor request/watch; same start_call path serves FIFO and admission.",
+    "Runtime binding clones Rc outside RefCell scope, completion closure weakly routes Driver; no user handler or await retains input or engine state borrow.",
+    "No compactExchange/readiness-priority/cert-capacity/region work included.",
+    "Operation Vec pool\u2192System placement plus metadata geometry remains part of combined result; gains with Candid are not assumed additive."
+  ],
+  "status": "No source blocker; native owner gate/final source freeze still required"
+}

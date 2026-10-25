@@ -1,0 +1,32 @@
+{
+  "scope": "Final Main versus matched-control. Existing309 core/sketch functions and13 collection families at population100000; exact selected schemas, counts, starts, data, preparation, assertions and saved business replies. Primary expanded-API matched control. Other13 families, new APIs and paper populations are separate lanes.",
+  "lanes": [
+    {
+      "name": "core",
+      "adapter": "core",
+      "fixtureClass": "expanded-ops-control",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/core-audit.json",
+        "hostArtifactReceipts": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e/core-run/artifacts.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-audit.json"
+      }
+    },
+    {
+      "name": "sketches",
+      "adapter": "sketches",
+      "fixtureClass": "expanded-ops-control",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/sketches-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops/sketches-audit.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/sketches-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/sketches-audit.json"
+      }
+    }
+  ]
+}

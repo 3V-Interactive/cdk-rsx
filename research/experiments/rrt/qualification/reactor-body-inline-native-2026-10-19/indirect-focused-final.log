@@ -1,0 +1,16 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-wire-saved/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-wire-saved/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.17s
+     Running tests/retained_indirect.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/target-sdk/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/bbef67e46543bbab/out/retained_indirect-bbef67e46543bbab)
+
+running 7 tests
+test current_keys_and_aliases_survive_detach_reattach_and_private_slot_reuse ... ok
+test typed_value_contract_owner_and_store_admission_precede_private_access ... ok
+test native_host_rollback_restores_replacement_ownership_and_exact_body ... ok
+test custom_overaligned_writer_can_leave_initialized_padding_untouched ... ok
+test large_native_fallback_keeps_full_body_and_shared_payload_identity ... ok
+test whole_container_retirement_reclaims_every_payload_with_bounded_turns ... ok
+test exact_maximum_body_aliases_survive_partial_removal_replace_and_reopen ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

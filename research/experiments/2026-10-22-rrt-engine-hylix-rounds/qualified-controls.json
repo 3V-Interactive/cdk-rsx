@@ -1,0 +1,165 @@
+{
+  "nyxus": {
+    "audit": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/nyxus-heavy/heavy16-audit.json",
+    "audit_sha256": "d56d71fb7af4f436d1c9f2d57148e7cc7f183d4940ef3b30d0d4220651cdfb91",
+    "replicated": {
+      "executions": 25091,
+      "instructions": 93131411948,
+      "pageAccessInstructions": 48714400000,
+      "access64": 313912,
+      "dirty64": 295018,
+      "errors": 0
+    },
+    "functions": {
+      "canister_update start": {
+        "executions": 18000,
+        "instructions": 14647829551,
+        "pageAccessInstructions": 14309120000,
+        "access64": 89488,
+        "dirty64": 89376,
+        "errors": 0
+      },
+      "canister_global_timer": {
+        "executions": 507,
+        "instructions": 321167191,
+        "pageAccessInstructions": 308640000,
+        "access64": 1929,
+        "dirty64": 1929,
+        "errors": 0
+      },
+      "canister_update <cdk-rsx internal> timer_executor": {
+        "executions": 858,
+        "instructions": 47911317707,
+        "pageAccessInstructions": 9300160000,
+        "access64": 60330,
+        "dirty64": 55922,
+        "errors": 0
+      },
+      "callback (table index 2183)": {
+        "executions": 858,
+        "instructions": 459954085,
+        "pageAccessInstructions": 457360000,
+        "access64": 3117,
+        "dirty64": 2600,
+        "errors": 0
+      },
+      "canister_update reactor_receive": {
+        "executions": 2434,
+        "instructions": 14335535002,
+        "pageAccessInstructions": 9638240000,
+        "access64": 62206,
+        "dirty64": 58272,
+        "errors": 0
+      },
+      "callback (table index 2167)": {
+        "executions": 2434,
+        "instructions": 15455608412,
+        "pageAccessInstructions": 14700880000,
+        "access64": 96842,
+        "dirty64": 86919,
+        "errors": 0
+      }
+    },
+    "rounds": 49,
+    "workflow_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 4800,
+      "p95": 11400,
+      "maximum": 18600
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 0
+    }
+  },
+  "hylix": {
+    "audit": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/hylix-heavy/heavy16-audit.json",
+    "audit_sha256": "d5853f0672f9dc2003e0214ce2a15a9bd5be9a4d3304c3b7dfac381e5e5a6689",
+    "replicated": {
+      "executions": 24202,
+      "instructions": 370685292676,
+      "pageAccessInstructions": 53132080000,
+      "access64": 354062,
+      "dirty64": 310089,
+      "errors": 0
+    },
+    "functions": {
+      "canister_update start": {
+        "executions": 18000,
+        "instructions": 35416743579,
+        "pageAccessInstructions": 29129120000,
+        "access64": 200186,
+        "dirty64": 163928,
+        "errors": 0
+      },
+      "canister_global_timer": {
+        "executions": 338,
+        "instructions": 237089985,
+        "pageAccessInstructions": 230880000,
+        "access64": 1443,
+        "dirty64": 1443,
+        "errors": 0
+      },
+      "canister_update <cdk-rsx internal> timer_executor": {
+        "executions": 404,
+        "instructions": 33758573795,
+        "pageAccessInstructions": 808560000,
+        "access64": 5177,
+        "dirty64": 4930,
+        "errors": 0
+      },
+      "canister_update reactor_turn": {
+        "executions": 470,
+        "instructions": 222893196812,
+        "pageAccessInstructions": 3181600000,
+        "access64": 20377,
+        "dirty64": 19393,
+        "errors": 0
+      },
+      "callback (table index 930)": {
+        "executions": 2528,
+        "instructions": 33933107663,
+        "pageAccessInstructions": 10198880000,
+        "access64": 65687,
+        "dirty64": 61799,
+        "errors": 0
+      },
+      "canister_update reactor_receive": {
+        "executions": 2058,
+        "instructions": 44198399310,
+        "pageAccessInstructions": 9336160000,
+        "access64": 59625,
+        "dirty64": 57077,
+        "errors": 0
+      },
+      "callback (table index 946)": {
+        "executions": 404,
+        "instructions": 248181532,
+        "pageAccessInstructions": 246880000,
+        "access64": 1567,
+        "dirty64": 1519,
+        "errors": 0
+      }
+    },
+    "rounds": 68,
+    "workflow_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 20400,
+      "p95": 28200,
+      "maximum": 31200
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 279773184
+    }
+  },
+  "hylix_minus_nyxus": {
+    "instructions": 277553880728,
+    "heap_tracking": 4417680000,
+    "scope": "Both complete exact Heavy16, shared SDK product code. Heap tracking delta does not account for mapped stable fees, API copies, codecs or execution mix."
+  }
+}

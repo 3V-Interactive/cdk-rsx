@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "checks": [
+    "stable Map splits, Queue pops, shared ownership replacement, movement and final removal",
+    "recursive clear and repopulation reuse stable allocations; repeated queries change no stable bytes",
+    "forgotten stable Cell edit traps its frame; rollback permits fresh reads and edits",
+    "forgotten Map replacement traps and restores shared ownership; fresh Map/Queue edits publish safely",
+    "update trap restores stable bytes and native child ownership after retirement",
+    "exact-artifact KEEP rebuilds transient bindings without stable writes",
+    "compiled codec catalog and stable arena contract reject incompatible upgrades",
+    "late upgrade trap restores old code, stable conversion bytes and native ownership",
+    "owner-local conversion keeps exact Map/Queue carriers, sharing counts and contents without allocation growth",
+    "owner-local v1-to-v2 conversion and subsequent exact v2 KEEP preserve nested stable state"
+  ],
+  "failures": [
+    {
+      "name": "forgotten Cell edit",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'stable context has live collection guards', crates/cdk-rsx-stable/src/context.rs:129:9'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncanister_update records_forget_cell_guard\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "forgotten Map edit",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'stable context has live collection guards', crates/cdk-rsx-stable/src/context.rs:129:9'\nCanister Backtrace:\ncdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}\nstd::panicking::panic_with_hook\nstd::panicking::panic_handler::{closure#0}\nstd::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>\n__rustc::rust_begin_unwind\ncore::panicking::panic_fmt\ncanister_update records_forget_map_guard\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "update rollback",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional stable and attachment rollback'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\nstable_probe_canister::qualification::trap_update\ncanister_update trap_after_change\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "bad-codec",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister trapped: unreachable.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped. Reject code: CanisterError. Error code: CanisterTrapped. Certified: true"
+    },
+    {
+      "name": "bad-contract",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'root rebind: Stable'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\ncanister_post_upgrade\nunknown function at index 537\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "conversion rollback",
+      "error": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional stable conversion rollback'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\nstable_probe_canister::qualification::trap_restore\ncanister_post_upgrade\nunknown function at index 597\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    }
+  ],
+  "stable": {
+    "physical_bytes": 65536,
+    "populated_sha256": "4f0c8f67e8ff339a70eb6915aed235cd11b518f01d416bb3a14619b25aaec948",
+    "final_sha256": "2dbc1bc5d74a35b580bb0f4a956fb5c9838a95fcab84fc8ea2b824918e73ff12",
+    "high_water_before_reuse": "36992",
+    "high_water_after_conversion": "36992",
+    "conversion_changed_bytes": 9,
+    "collection_carrier_bytes": 80,
+    "shared_values": 96,
+    "v1_fixed_record_bytes": 104,
+    "v2_fixed_record_bytes": 120
+  },
+  "boundary": "Stable domain records; native retained directory, module cells and attachment descriptors require KEEP",
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+  },
+  "ownedInstance": "/instances/0",
+  "artifacts": {
+    "v1": {
+      "commit": "a285e61e3678671a3682240ebd7855caad493151",
+      "wasm_sha256": "e6eb9e4fa50db5a2a2f1d33a37014f867cc63b91c5e5366099ddd242fa046f77",
+      "files_checked": 297
+    },
+    "v2": {
+      "commit": "a285e61e3678671a3682240ebd7855caad493151",
+      "wasm_sha256": "c8d7ec2b936e0a5f9d7e8d06e672187094810412e8e4b3e9ccc6006cc7efcab0",
+      "files_checked": 297
+    },
+    "trap": {
+      "commit": "a285e61e3678671a3682240ebd7855caad493151",
+      "wasm_sha256": "db0eb222a971571eda93563f56fef529a7f5b4b834c948d17c710739d61a945a",
+      "files_checked": 297
+    },
+    "bad-contract": {
+      "commit": "a285e61e3678671a3682240ebd7855caad493151",
+      "wasm_sha256": "5c86357c7f01c52fed42771c7c53c5677d9824ade85f5d2a43f8b5e87a0a052f",
+      "files_checked": 297
+    },
+    "bad-codec": {
+      "commit": "a285e61e3678671a3682240ebd7855caad493151",
+      "wasm_sha256": "8f20d8e9747976d2da09228f4f37bc79d7e94eb795d935ce2f4850d89c280894",
+      "files_checked": 297
+    }
+  },
+  "runner_sha256": "cce980ed6ebf66a3e3577713ccd2b1c326e7f9c4ec7fdd01216f7a979a183506"
+}

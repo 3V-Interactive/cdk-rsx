@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "selected_runtime_base": "8b239b717060c9ac1431cdbbcd6649eb0540465c",
+  "sdk_policy": "7e7f9601",
+  "body_only_plain": "584133b4",
+  "body_with_private_indexes": "44babe7b",
+  "control_native": "8b239b717060c9ac1431cdbbcd6649eb0540465c",
+  "candidate_native": "44babe7bd507f34528bee12932612e8e2fb4e058",
+  "production_source_hashes": {
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "2412da3c0f08b1bcc0b87320eb9640ff07090143606c4b4c0fefbed9c2f3d8db",
+    "ver1/crates/cdk-rsx-store/tests/byte_slot_policy.rs": "84b5bd93bf9156c2d1efa162855cfee26d1fd36a8e44c53509de5011518f30b7",
+    "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs": "a168be7e90d9409683ec10620fa8c0e61604be7908ca72173ec5e709c538a768",
+    "ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs": "6489f13e26ec9057b448aaf5c97eca56972d01a166e899b1a05c46bf8e619b3f",
+    "rrt/crates/cdk-rsx-reactor/src/memory/v1.rs": "6047448a346e260ece11be81977765909636965e96a0ae2a28c50da1023f97a1",
+    "rrt/crates/cdk-rsx-reactor/src/transport.rs": "28fbcae45d390930de6d57a8a189954af641c00bff57e873c7ff07496d94a82d",
+    "rrt/crates/cdk-rsx-reactor/src/tests.rs": "a44dd0c2d7d404a320d5b950c9aec90a27ade46743e23bd32023fcbdc4aa25b7"
+  },
+  "decision": "Candidate only. Native mechanisms justify tiny IC screen, with32-byte and304-byte regressions retained. No heavy or production selection.",
+  "files": {
+    "allocation-probe-control8b.rs.txt": "a7ffbe3363a4f6488452c9a8cd0fd1026387e4e3f47c686d412c6ef2ed80c9c4",
+    "allocation-probe-v2.rs.txt": "e9b517ee861f1401f9fc592d79bea7d20acefa48c3323790f646962a87f50aeb",
+    "exploratory-logs.json.gz": "fdcff57847f39a2743c87426fb6e80c81ea79b6f8b59391a9161fc1fe60fd31f",
+    "geometry-baseline.log": "88f8f82128df0964dcfc1ec9593cc9032b8bfbf87291645049e355a5bf3e02a5",
+    "geometry-policy.log": "60d0a1e7153c50360021361516970b275684cb19a13c0c48c7410ef1af4c333e",
+    "indirect-focused-final.log": "d4fbd0eca5ac8e019ab38d6133bfb6181689091ab44c82450c28cc83c0977419",
+    "indirect-focused-reactor-final.log": "a6418621489ef8d986d4396a3f1815d36eb0452428d1db004706e12c851d771f",
+    "matched-logs.json.gz": "ade5791b65c90da1bfa3edb8799d455f9e004a8e1a6895aeb081eadc6268b893",
+    "matched-receipt.json": "28f282ad1214e50a8c44eebb13592b53015d3d49fbdb0f5598587e4252586864",
+    "matched-records.json.gz": "c4820c863bb2865e23583f7bf5601d290988b32f2a2b168e9152ef88c37542bd",
+    "matched-summary.json": "11ba44d39f18685407b41ae99a14171b25d57a0aacbc4c655fd78f46ad04b9e8",
+    "model-control8b-build.json": "fb6164cf50ea77935d33bdf5ac32bfb711537ca28f65b0b96e4c8ea72a320cd7",
+    "model-control8b.diff": "90643b86214c04ddd0e352a9ec51c76d559f4edf2c19ca3e25bd73729832bc27",
+    "model-final256-indirect-build.json": "30f0b5d622180b39f4995cfb5dd5e22511c2aebcd762d4d4efafc5437cb61060",
+    "model-final256-indirect.diff": "bf30538fa99f6a05edf6ae9592546dd5440aa4a4c7c9c82d979c34c6368a176d",
+    "policy-compile-fail.log": "dee06b39cc4ad05988e584069b4e6f8c008b65860b0d821a297fcbee4a90d813",
+    "policy-focused-final.log": "689b0a218b89f41af110d544ca70a1daf5a529339ba27f794f76dacd4432d8fe",
+    "run-build.py": "5ee40c798b620bb414865dae59f0be2da568dfb4407df0421d9bd7b37a8d54c7",
+    "run-matched.py": "19edee9c39d118a3ea91e052b436f2b4a8f44457738255f4a289458c17e081df",
+    "source-geometry.json": "b7cfb69eac9863542577e85e85ac53d7c6e06797c17c15411540721970154d2c"
+  }
+}

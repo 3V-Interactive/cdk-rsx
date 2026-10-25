@@ -1,0 +1,590 @@
+{
+  "qualification": "Research-only history import, separate from ten production/test files and kernel design updates. Exact reports, runnable probes and immutable archived negative/intermediate/native evidence; historical snapshots remain as executed.",
+  "roots": [
+    "rrt/research/experiments/takt-head-slots",
+    "rrt/research/experiments/native-head-engine"
+  ],
+  "files": {
+    "rrt/research/experiments/native-head-engine/Cargo.lock": {
+      "bytes": 17262,
+      "sha256": "c836cef1000b5b9c03c9811c5c609323deead9027c3686e2651d9a9548335304"
+    },
+    "rrt/research/experiments/native-head-engine/Cargo.toml": {
+      "bytes": 453,
+      "sha256": "865cbb922a8dc4ffd5fffcb952dd6e642e59d3fa7cb96f860bae5f7ec6f76ec4"
+    },
+    "rrt/research/experiments/native-head-engine/README.md": {
+      "bytes": 2701,
+      "sha256": "475ab4e6a7ab94852e5fa81e42480459883aa0ec137ba062ce4f9df590ce6f16"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/terminal/build-receipt.json.gz": {
+      "bytes": 26712,
+      "sha256": "dfe103b2f7c20f563ea3e4665d98b91edca800700e3d6e6eb66c9f56156d4822"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/terminal/build.log.gz": {
+      "bytes": 205,
+      "sha256": "83ba8f58d99641849e22c4b9436e8ab984ed19c797cfa0dcb5ed15202ddad042"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/terminal/focused.log.gz": {
+      "bytes": 1790,
+      "sha256": "a63d907c4e534f9ce4fdf14f1d2ee4e9e57775f137605e0ae429860467fd38d3"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/terminal/raw-runs.tar.gz": {
+      "bytes": 13935,
+      "sha256": "1c80604e5cb66c2b9fe6a7c8acd887e5bffdc3ecbc784b6c62f266fb81fc9a88"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/terminal/rows.json.gz": {
+      "bytes": 12490,
+      "sha256": "36f10ae480ea885b28569567fbf2a4f7a6f0e20ebe215341a8bc89d9249a575b"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/terminal/runs.json": {
+      "bytes": 25798,
+      "sha256": "0fc271832e48c5087da131a1e72e8fcbd664b7724c52677f8f7c87a5d14afd01"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/terminal/summary.json": {
+      "bytes": 28336,
+      "sha256": "c863c0dc09ef303821f770c10c29b46963f38ec2b84190fdc8a8b18c75114d3f"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/untrimmed/cell-build-receipt.json.gz": {
+      "bytes": 26095,
+      "sha256": "8952211f0570f6016b07ec3a78a6935cabdd80d20d35924a7f36f3c3a18ce337"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/untrimmed/cell-build.log.gz": {
+      "bytes": 205,
+      "sha256": "c40d89500715eed8c669f8065a656aef20880ce0b36a079b2864f005864bfe3a"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/untrimmed/indirect-build-receipt.json.gz": {
+      "bytes": 27674,
+      "sha256": "248188a586118210da60ecbab48ca07aeadeb543d7611afeb23c964261999643"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/untrimmed/indirect-build.log.gz": {
+      "bytes": 204,
+      "sha256": "9f59f50f011d8bff47c6536281d230bad8da6d6d1ee4dffe6b64b7e3a1c6beb4"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/untrimmed/native-map-result-retention.log.gz": {
+      "bytes": 443,
+      "sha256": "ef3eda020c09b66dcc193347fd751bc3ab11755bf4bc102684739c8d034b0cfe"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/untrimmed/raw-runs.tar.gz": {
+      "bytes": 6387,
+      "sha256": "796839a44b0d26674877f2337e71495a459f71cb4b2cf3140f44930be9b60b93"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/untrimmed/rows.json.gz": {
+      "bytes": 6439,
+      "sha256": "e5d99c4f8e2eed51c3085c1a294c81ed6622f340964f228b8c9ab959efc8f1a0"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/untrimmed/runs.json": {
+      "bytes": 17125,
+      "sha256": "9ee537a2027698e2235143c90150db8f5a58330a2813dd9fa9e6a455cbd8de29"
+    },
+    "rrt/research/experiments/native-head-engine/evidence/untrimmed/summary.json": {
+      "bytes": 18218,
+      "sha256": "810c9828546ed25eca3d49899cef4228494686b630f2fdffe3f781963c00210f"
+    },
+    "rrt/research/experiments/native-head-engine/results.md": {
+      "bytes": 4866,
+      "sha256": "e3094eadb459220908ea7cecfb2eae32e2994c19df5c7fade1a4203eebad2d30"
+    },
+    "rrt/research/experiments/native-head-engine/run.py": {
+      "bytes": 4186,
+      "sha256": "bef3ca3cc53633351b71b1f19d3af5e0667e74d5fc81f695e6d532feb0be9c0d"
+    },
+    "rrt/research/experiments/native-head-engine/src/bin/parallel.rs": {
+      "bytes": 8791,
+      "sha256": "71059db9b22709aec919ee7b1a9a0a8c451d1ae2149d7ebb7adbe2a34023b882"
+    },
+    "rrt/research/experiments/native-head-engine/src/bin/workflows.rs": {
+      "bytes": 9772,
+      "sha256": "1d09ea4b95689d357b8861cf8dd625ec54ff015b0b13f44eb2e574dbfda604c1"
+    },
+    "rrt/research/experiments/native-head-engine/terminal.md": {
+      "bytes": 3955,
+      "sha256": "e091912e1233d73a8669b9a5a9152a6b31cc8281d9dca101817aeb4f206e24cb"
+    },
+    "rrt/research/experiments/takt-head-slots/Cargo.lock": {
+      "bytes": 4332,
+      "sha256": "bcc03aa3696ffd9915e5da2e2332cab90504c5f77154b5172271930152d5eca1"
+    },
+    "rrt/research/experiments/takt-head-slots/Cargo.toml": {
+      "bytes": 294,
+      "sha256": "4c631d63b7c6dae82c14cc9078d671ca83064a26b492d2a3a1e21481f2c62081"
+    },
+    "rrt/research/experiments/takt-head-slots/README.md": {
+      "bytes": 5497,
+      "sha256": "4cbbd59b367d01cdc36933fd2475f325d3e3de4f8a043250ef2ef628e3f676c9"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/build-direct.txt.gz": {
+      "bytes": 212,
+      "sha256": "bb817434f4a22f64967fad6d696d27bc82eca47825fc879d3fa57b9919279d28"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/cdk-rsx-collections-9e1a4e4635435d2d.d.gz": {
+      "bytes": 3158,
+      "sha256": "69fbc8af31ad455397a60fde11bd8d4922382ec21f5ef32f684532bfc4668ec1"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/cdk-rsx-collections-a5556d43d29f7d63.d.gz": {
+      "bytes": 3022,
+      "sha256": "872835a60395a03db3ca6ee42f985e673fb86888cf536bdc6e78db69f3ec7062"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/cdk-rsx-store-0f2236cff927fe8a.d.gz": {
+      "bytes": 2273,
+      "sha256": "b7e76ac2f073b2c3d808e86e0e5f6e8e2554c4ec625f9f2dc9689020f3265847"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/cdk-rsx-store-b24b93248161755c.d.gz": {
+      "bytes": 2390,
+      "sha256": "d5e0b8348624b53c91802117d10b5c432abff6faf94ae81d8931bc68a29d5180"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/cdk-rsx-store-derive-4a98441b4d37cd7f.d.gz": {
+      "bytes": 684,
+      "sha256": "158b134637198e3e54298501d201ae0e7266e9080b06f1061a30e6a2ba9f39de"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/cdk-rsx-store-derive-cdcf91fcd7e893d5.d.gz": {
+      "bytes": 715,
+      "sha256": "a38c82cd117770ed05c6aa6252faf0bfcc04802e65b0905ea6704062942c5f78"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/collections-regression.txt.gz": {
+      "bytes": 23225,
+      "sha256": "a3a03803b27701bdff7997e4c1860ee5a3300bf0155a40ae6dc4314a8d257837"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/direct-build-timings.json": {
+      "bytes": 297,
+      "sha256": "7bcf276c7513804fe8ed5cfd86264802ea09218692b1e87afa5f3c35b11b2e3f"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/direct-focused-tests.txt.gz": {
+      "bytes": 1109,
+      "sha256": "17851b1436ab7649e775448f69eb6d7bee128f3545b5ed059afb12a764f2b1ad"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/direct-run.json.gz": {
+      "bytes": 221,
+      "sha256": "346b0a0fd2a429212fe5f40ad3bbb93dd5d5b88feac8a5f66bcd88540d1b09c9"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/direct-source-after.json": {
+      "bytes": 58418,
+      "sha256": "042ce901ef95bdb51b30b611f0d2cb2023f461e5928294107402f9ca48b2bfed"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/direct-source-before.json": {
+      "bytes": 58418,
+      "sha256": "042ce901ef95bdb51b30b611f0d2cb2023f461e5928294107402f9ca48b2bfed"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/final-toolchain.txt.gz": {
+      "bytes": 176,
+      "sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/manifest.json": {
+      "bytes": 3699,
+      "sha256": "f7e1198a3e9d90a8396f4b44683826934ade19e45b2ff6d562a5c02544e30503"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-cell-0.jsonl.gz": {
+      "bytes": 3367,
+      "sha256": "eeba4a8d2c1f784fda4b5bc002903a23ad208a39202d1305101982f39f0cf974"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-cell-1.jsonl.gz": {
+      "bytes": 3373,
+      "sha256": "2add724592d0cf2be11636d8698845e48f2f1a03d6caa0b954330791114bf542"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-cell-2.jsonl.gz": {
+      "bytes": 3383,
+      "sha256": "d0befa9fbc16d1bc520c043c98ca92566ff1443026ca97bb944792f031fe49bb"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-cell-3.jsonl.gz": {
+      "bytes": 3374,
+      "sha256": "900dd80be3d2a709d4b701bbe1991f258fb82477391842c32db265720654d225"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-cell-4.jsonl.gz": {
+      "bytes": 3378,
+      "sha256": "14fa6463d37b3fba33159b223e4c42cd2e90159e0530dac2e002cfff9409b806"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-cell-5.jsonl.gz": {
+      "bytes": 3367,
+      "sha256": "fcb8a33f61a779c9e0d4c50864e7c05e8f1420f55b0d51ab6968833645c460b4"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-cell-6.jsonl.gz": {
+      "bytes": 3378,
+      "sha256": "9fd3904703b36e2939eb1cb0295e50412d805debe564e6225e8d1fdc3ab4ec15"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-slot-0.jsonl.gz": {
+      "bytes": 3124,
+      "sha256": "8088242416d760658e8b86c1c9ac371c7769e309ea6dd80bb9e44cd35451e586"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-slot-1.jsonl.gz": {
+      "bytes": 3135,
+      "sha256": "3c3d254792364843e08a5130939acef2a3339c03e284a076f27628bc90309999"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-slot-2.jsonl.gz": {
+      "bytes": 3135,
+      "sha256": "3373ab7ff2b0700cedc5867d4a7958cb821a5d008f3cd23684cd6cfcc14d6396"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-slot-3.jsonl.gz": {
+      "bytes": 3131,
+      "sha256": "57c37fbc6a36abf48bb816fe82b73cb9b72af2edbc1a747c279909650d7a8dc1"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-slot-4.jsonl.gz": {
+      "bytes": 3127,
+      "sha256": "af32d8a226b6e726ca62c758a3cab816ce89269b4e0b87265012ccc889b688a4"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-slot-5.jsonl.gz": {
+      "bytes": 3122,
+      "sha256": "b8f6905613806ff609c87e731f2e53e3128fe1ccddb680f78eff92d57ecb8266"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/map-slot-6.jsonl.gz": {
+      "bytes": 3136,
+      "sha256": "b40b91d2df96d28e1d03c255a7b9c8dc6d93c661179b5ee35c782176007660a3"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/phases.csv": {
+      "bytes": 32912,
+      "sha256": "8b3659c1cd73483fca9ad27e9c5693e1345ab8e20091dd58288bdc27174109be"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/private-slot-0.jsonl.gz": {
+      "bytes": 3388,
+      "sha256": "8e4d822e358503826e4929e5884ca955da9fb937629fa623ed9f38484d0a08be"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/private-slot-1.jsonl.gz": {
+      "bytes": 3379,
+      "sha256": "283a8322b6a9254095f6d28b685ba72fda6145d189689797e88bccafefc658e2"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/private-slot-2.jsonl.gz": {
+      "bytes": 3378,
+      "sha256": "16771acc9172aa50bebf32948add6bc0873b1410c0267a94837e94328d069a08"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/private-slot-3.jsonl.gz": {
+      "bytes": 3379,
+      "sha256": "607783dc59cf123ec9a097513aba749b2a3801bd6caa875fe1bb67a094be34ec"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/private-slot-4.jsonl.gz": {
+      "bytes": 3370,
+      "sha256": "b5fc326eaee820a98628f88aaf32e516e0901f36d42ce1335b9a1cf7628c5847"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/private-slot-5.jsonl.gz": {
+      "bytes": 3378,
+      "sha256": "7f1a55660cd696306df6c35fde86bf6d75f120f40ab361bf0a7788d0c7c2c690"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/private-slot-6.jsonl.gz": {
+      "bytes": 3374,
+      "sha256": "96dd2dd29e3813005f31db5e2b2ce5f71ce12b592278989ec64f43769b4f981e"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/receipt.json": {
+      "bytes": 13684,
+      "sha256": "fbfe3c2ae490462d41f792234664c5b617e051f1e4d386f2daeec9d30eaa13ac"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/direct-slots/totals.csv": {
+      "bytes": 2024,
+      "sha256": "1ad2ed4043f06078800d8bf968661cad624c44401894b9ad09249a50d837a028"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/native-adapter/focused.log.gz": {
+      "bytes": 731,
+      "sha256": "1fd94756dca216a595c63c8cf1fc0399fb9e7e1cb50ca6cbd83956f4beb963c1"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/native-adapter/receipt.json": {
+      "bytes": 385930,
+      "sha256": "5149d0ae7cabe084977ca5dafef9b36ebe23ce32c8a4c4f6fce29f89c6774970"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/build-complete.txt.gz": {
+      "bytes": 183,
+      "sha256": "2e26f64fc79dfddb8d115bf3062b02bc722c80ae9e479c632bf77240e5b2f5dd"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/build-rooted.txt.gz": {
+      "bytes": 183,
+      "sha256": "c3922c2cbe222ee326fae446e995620f2eb455537a84bb98ca9c6b954e6368ae"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/build.txt.gz": {
+      "bytes": 730,
+      "sha256": "b243313d387ccfd99f66044c49e5562f620015612f5842c146c8a8b47d885af3"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-cell-0.jsonl.gz": {
+      "bytes": 1777,
+      "sha256": "076860da897f6882b67078e93b7110044e4e99645dcd51576b324a7538f2cd7e"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-cell-1.jsonl.gz": {
+      "bytes": 1780,
+      "sha256": "da9d7c10a2e8b736f148c356c27576e69cc32f801d84812c20557f57236e067a"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-cell-2.jsonl.gz": {
+      "bytes": 1779,
+      "sha256": "9d76fe4a21b89f522e5a6436458931985ff6f09037adce28b23903eae4402a88"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-cell-3.jsonl.gz": {
+      "bytes": 1790,
+      "sha256": "cbf20b0ae2187743a96a799e891aac65d5e248f05c611a008d8260cb8444d977"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-cell-4.jsonl.gz": {
+      "bytes": 1791,
+      "sha256": "c0ed1671b625cf8fef26c9b41d9c04e4a1be028131ee2c6fde99b02aa1b869ae"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-slot-0.jsonl.gz": {
+      "bytes": 1676,
+      "sha256": "41c5d4f8063cc87959d7aee4c865b94caa7b4f8f4792b9d824efe5705b9e2849"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-slot-1.jsonl.gz": {
+      "bytes": 1675,
+      "sha256": "721045d659817746a400876777573e644977707495373099122c2c6d2986f645"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-slot-2.jsonl.gz": {
+      "bytes": 1661,
+      "sha256": "ceeb4063481c77749350b02e394f5823285dccbda6abf94b1d0459feaf203568"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-slot-3.jsonl.gz": {
+      "bytes": 1667,
+      "sha256": "8113538822c6601a100cc10f5016fe06f275e9d086dec00054225e11aff2fdba"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/map-slot-4.jsonl.gz": {
+      "bytes": 1664,
+      "sha256": "596de0a2d0baf983d81d94b9784b7f81f158852809e0871e3ea1d6500490ddbf"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/receipt.json": {
+      "bytes": 6652,
+      "sha256": "798a3793aaae93be261555bfbdff8e5a7bf1db71b420afbb6daca897571e3817"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/rooted-run.txt.gz": {
+      "bytes": 188,
+      "sha256": "49f74aa2e3b2156d9f4551cf8f61cb323b3e2d33843ba0ad515cda96a69f0d36"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/rooted-sample-0.jsonl.gz": {
+      "bytes": 1947,
+      "sha256": "52aa265a6a5a0e5ea4ee3dbf261fa7318cc1e3d431197779751f496348dcec52"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/run.txt.gz": {
+      "bytes": 172,
+      "sha256": "4ac605b032585e376c7e295f3116477c4bed523c5406899d79efda63e003a044"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/sample-0.jsonl.gz": {
+      "bytes": 349,
+      "sha256": "3d7896c5a6b7d17c432f389fa65b7571e4669596d107d7cac315ccf0a09919aa"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/source-guard.json": {
+      "bytes": 84744,
+      "sha256": "52d934edb65ba6a8d3568d80a036610e34ac6a1c02146450ee43a180a2abc7e8"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/plain-map/summary.json": {
+      "bytes": 70282,
+      "sha256": "9279770a0ff3c4011261abb19cabe5a3b237fc52ab023d2084fad5c1e4ed1430"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/build-final.txt.gz": {
+      "bytes": 1223,
+      "sha256": "a9e34a3edbcac0829282ad1f9ba4e93d49d6e343169dd9b7fcb1d2aaac6dd468"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/collections-regression.txt.gz": {
+      "bytes": 23088,
+      "sha256": "4f74858468bb5ff0b398636fca91158fb320814137b20fa53223b8a39c78277b"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/contract-doctest.txt.gz": {
+      "bytes": 251,
+      "sha256": "9e2503547d3a6f1acce3e6aa9469b19a5a5f36e349a9344c39e1d733119b3a48"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-build-timings.json.gz": {
+      "bytes": 269,
+      "sha256": "771e37c5a22d8638e575612782b33e7555cbfd64bca7a240508173965418c3c7"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-cell-0.jsonl.gz": {
+      "bytes": 3363,
+      "sha256": "43372b9cafdc61b5f65ffe5b7efcdf3dc0434b932b1a9910d3e207089e58e6c0"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-cell-1.jsonl.gz": {
+      "bytes": 3360,
+      "sha256": "0d0c2a1ddadf3920e1a75102faf9a3a99c39ac4ed2eef8ab0ebb186543c49f57"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-cell-2.jsonl.gz": {
+      "bytes": 3372,
+      "sha256": "7d857c0eaade49767b430b2f15aff132e8842ed18b05f688c3feac7ac8906a64"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-cell-3.jsonl.gz": {
+      "bytes": 3369,
+      "sha256": "bc240aac75c9854b01195c0b1f5667a688cff604d842645444f3656fb033fd22"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-cell-4.jsonl.gz": {
+      "bytes": 3372,
+      "sha256": "5a38b57de5a876299c6c0fd1ae980688b4b7d85dc993bfa4ee810b056746640e"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-cell-5.jsonl.gz": {
+      "bytes": 3371,
+      "sha256": "0a8e8c0bcf5b57abf5dd02960ee5b4265f1bf30389a7c3b3d9972b1200ddac76"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-cell-6.jsonl.gz": {
+      "bytes": 3382,
+      "sha256": "517b1dd9ef1ab521a78c65cd8284aacd855c66ee25462943d2c3ab2d47d88261"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-slot-0.jsonl.gz": {
+      "bytes": 3134,
+      "sha256": "82217485f341eaae14247a1e89f6cf63181b6926646418435e66ce5baca134f9"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-slot-1.jsonl.gz": {
+      "bytes": 3136,
+      "sha256": "e640d8a3be8c7cf1dc8e91e6f71f505882dafa71484bc2aa068734464313d14d"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-slot-2.jsonl.gz": {
+      "bytes": 3134,
+      "sha256": "e6083ee8e1a38149560eeb0e565d1554b7fb30242f23bbdcb9a618ff4439304c"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-slot-3.jsonl.gz": {
+      "bytes": 3133,
+      "sha256": "89d4138f7f6cb3b764fd016fdfb25b6c37d3d5c6b92b3122a6daf78e0886569d"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-slot-4.jsonl.gz": {
+      "bytes": 3128,
+      "sha256": "af208e873f6d4899d868cc142abb39a43d0bcf1cc531d2007289c118d2adaf3b"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-slot-5.jsonl.gz": {
+      "bytes": 3144,
+      "sha256": "19c74b0b164bb145b663fc51eed2e78bbe02da964eceba47b9b4903654c176d1"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-map-slot-6.jsonl.gz": {
+      "bytes": 3137,
+      "sha256": "026de7f001065cced195573dd1008990ca6b04e3668c1b8b67ff74c648725f22"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-private-slot-0.jsonl.gz": {
+      "bytes": 3390,
+      "sha256": "c4154cfc80cc7af5cff55cfe551a0ffefc76da9981d5a6b13625fe293c9db3d8"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-private-slot-1.jsonl.gz": {
+      "bytes": 3391,
+      "sha256": "5d90eca1f27f10b5d4edc66a18b79e40925e6b4b3dd7331ed9edb4242051af04"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-private-slot-2.jsonl.gz": {
+      "bytes": 3400,
+      "sha256": "21344949d16470ebfe4e6de43a7fc98347856d76ea4af7bb4ee99489d126bf4c"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-private-slot-3.jsonl.gz": {
+      "bytes": 3396,
+      "sha256": "2e676ff96d9c85899f5c34431255d74e7a0246f07bed57d5a7c0076e30ec89b3"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-private-slot-4.jsonl.gz": {
+      "bytes": 3385,
+      "sha256": "d871edc10b93eac668d965466cc8653fbd691b106c916c66e68963f36461b7ab"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-private-slot-5.jsonl.gz": {
+      "bytes": 3389,
+      "sha256": "de63a5b6663dde0d5feec09f3764b44b2985175fe9b78bf65538526e35467e5b"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-private-slot-6.jsonl.gz": {
+      "bytes": 3390,
+      "sha256": "b80b789f849713b8b9986569ca36cfa1a9e72d2759037301d129a82120dfa70b"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-run.json.gz": {
+      "bytes": 272,
+      "sha256": "cd36d762c38826d2da84e34c87c01b761c27068ec72fc0518324a3d4af70ab01"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-source-after.json.gz": {
+      "bytes": 22168,
+      "sha256": "270627590018cc32c241d468d3a034a07912e46e1d7f6378d1b02e74955cedef"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/final-source-before.json.gz": {
+      "bytes": 22168,
+      "sha256": "270627590018cc32c241d468d3a034a07912e46e1d7f6378d1b02e74955cedef"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/focused-tests-final.txt.gz": {
+      "bytes": 1108,
+      "sha256": "8f89f2cf973fe7e3ef396cef819e082d689aedafa34e93d17fb2cd29f43cf398"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/indirect.rs.gz": {
+      "bytes": 4028,
+      "sha256": "b0fa81b2294f036e2abe464384ad811673b50c491007b717a40687c55f079da2"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/retained_indirect.rs.gz": {
+      "bytes": 3540,
+      "sha256": "e60d02a2b4c1596481bd42c5e962cf98573d8fb3baea83cfeb216e1ae5e6640d"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/staged-slots/status.json": {
+      "bytes": 653,
+      "sha256": "595699e0f72ff3aa27711b50a79f21180db9e4c6e2066a5dfacac9dbdc4eb761"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/takt-adoption/focused.log.gz": {
+      "bytes": 1961,
+      "sha256": "218d7c42a20a5c0a04d31c6a0d2193d1238c4498165c76e84ca6d88cadb473b9"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/takt-adoption/receipt.json": {
+      "bytes": 1075,
+      "sha256": "5356399bf9b457d45f064aa970a49f3c0de414757d86c1e972381014718840f6"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/build-private-complete.txt.gz": {
+      "bytes": 182,
+      "sha256": "9c855bded6211433e92727efcd3a8e96b8a82fd5f690804abd5fced67600d62a"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/build-private.txt.gz": {
+      "bytes": 621,
+      "sha256": "e81e8ca33c8a20d487d1eebc55007cf1cbbd8bff841c7accab04522fe2e72f94"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/main.rs.gz": {
+      "bytes": 3826,
+      "sha256": "c6a7a33a0046c780d22f3ecbb600ecde609420272f5a5688896b8ed18fd7c208"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/map-cell-0.jsonl.gz": {
+      "bytes": 3282,
+      "sha256": "8ca8ee15f0edb5e32729ce111839036b926ae5d75d4d1789ab3a69d0692385de"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/map-cell-1.jsonl.gz": {
+      "bytes": 3283,
+      "sha256": "c25497a7ebbd15b8e79fd85a46c6c99548c927a80eb7ffa387b7c7027986d70b"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/map-cell-2.jsonl.gz": {
+      "bytes": 3279,
+      "sha256": "eb77e74f53bc39794d66c0c91694730727e35dc585d75c957f56703fc96a0f57"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/map-cell-3.jsonl.gz": {
+      "bytes": 3281,
+      "sha256": "c0e483ca6b526e0e8bda8fd019fbf15a99142a98e636a6be40917122e9795038"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/map-cell-4.jsonl.gz": {
+      "bytes": 3287,
+      "sha256": "8c862b021449f67f4f0ae83ee6ceb587540d88c3ea7082047522ce3444292d5e"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/private-slot-0.jsonl.gz": {
+      "bytes": 3333,
+      "sha256": "b5f6d04fef2bba2040521afc2be5882bfdf7346afab047c3b14252535ed7ca2c"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/private-slot-1.jsonl.gz": {
+      "bytes": 3325,
+      "sha256": "d3d218a22df74b79d8bb4dc15bbfbfd9980745c430e94129a0d647ade5267591"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/private-slot-2.jsonl.gz": {
+      "bytes": 3325,
+      "sha256": "5a09688958b2a2426fc78edf0ab0ea4997c6a78da821c60592afa4cbb516b7c9"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/private-slot-3.jsonl.gz": {
+      "bytes": 3327,
+      "sha256": "5b056608278cbfdb13b112b8b776fe3ba96a8373fad68cd46a5b5d268a8f96d1"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/private-slot-4.jsonl.gz": {
+      "bytes": 3327,
+      "sha256": "463410d91d4489ae50355ea4f8867f1848d14b3a200eaa0d55cd5ac481cf4ebd"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/receipt.json": {
+      "bytes": 897,
+      "sha256": "9a164e59bf2fbb6907d61ac04202ce41f3ca71e5482b526f60dc2fde41cf89b7"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/slot_map.rs.gz": {
+      "bytes": 3062,
+      "sha256": "c64e9a4bae26ffa543646d9861505018b5b358fc69bbdfc60632a601aaa2744f"
+    },
+    "rrt/research/experiments/takt-head-slots/evidence/two-resource/summary.json": {
+      "bytes": 182630,
+      "sha256": "a553896861b6b25088dddc7ccb491131fcee14d717c0f0e5eb86bd97e94cac68"
+    },
+    "rrt/research/experiments/takt-head-slots/indirect-map.md": {
+      "bytes": 8888,
+      "sha256": "82cae205fb8f4993076259fdca3ebf08df583ed226e94086de0fb856107347f2"
+    },
+    "rrt/research/experiments/takt-head-slots/native-adapter.md": {
+      "bytes": 4178,
+      "sha256": "92ef0ea9edf854987709755460517c7f3a4b8dd240cc5de98721db3ca150b4c8"
+    },
+    "rrt/research/experiments/takt-head-slots/src/main.rs": {
+      "bytes": 16960,
+      "sha256": "d4a1f6346bb7203849c065ff81e1f92f4a9ce3fd69c1839f88328ba7f960bc19"
+    },
+    "rrt/research/experiments/takt-head-slots/takt-adoption.md": {
+      "bytes": 2101,
+      "sha256": "1f10ac8d30c77bf584777fc280b0b8df997b121fbcc6e5a9164c3357de3cf44e"
+    }
+  },
+  "runtime_files_included": false,
+  "whitepaper_files_included": false,
+  "observed_memory_boundary": "Runnable takt-head-slots/src/main.rs carries main7df unsafe impl Memory and its exact safety comment; no runtime behavior change or new timing claim. Earlier compressed source snapshots preserve the original measured source. No rerun for archival.",
+  "history_commits": [
+    "28667d02",
+    "b0cf7ebd",
+    "e757e488",
+    "729c20e7",
+    "fb4c6c9a",
+    "e9649f44",
+    "87e836c4"
+  ],
+  "tar_sha256": "b85239811c244572a37d6ad793aa0f5c340f67ff6e02479c9c19023adaacb187"
+}

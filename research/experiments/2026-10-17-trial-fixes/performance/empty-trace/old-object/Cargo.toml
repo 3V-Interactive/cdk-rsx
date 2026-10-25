@@ -1,0 +1,15 @@
+[package]
+name = "trial-cell-empty-trace"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[workspace]
+resolver = "3"
+[dependencies]
+cdk-rsx = { path = "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-trial-fixes/ic-control/source-snapshot/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-trial-fixes/ic-control/source-snapshot/ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-trial-fixes/ic-control/source-snapshot/ver1/crates/cdk-rsx-collections" }
+map-bench-protocol = { path = "/srv/shared/code/icrustmem/bench/protocol" }
+serde_json = "=1.0.154"
+[features]
+stable = []

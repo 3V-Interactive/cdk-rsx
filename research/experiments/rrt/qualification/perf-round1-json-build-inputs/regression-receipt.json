@@ -1,0 +1,271 @@
+{
+  "scope": "Native generator freshness regression; no app/runtime or IC build",
+  "tools": {
+    "cargo": "cargo 1.101.0-nightly (3960fa69b 2026-10-12)",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc": "rustc 1.101.0-nightly (7df81381d 2026-10-14)"
+  },
+  "cargo_target": "x86_64-unknown-linux-gnu",
+  "shared_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/rechain/rrt/tmp/json-input-regression/target",
+  "freshness": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "input_hashes": {
+    "rrt/examples/chat/build.rs": "84fcfd7989972dad18650f0a305a015baefc51df4e4fb5abb6c1ff87a1c2b0e5",
+    "rrt/examples/chat/src/workflows/send/send.takt.json": "da6be17417083ab9009098104c0cca57e29c1c55fafefbeba0ba64cfedcbbf99",
+    "rrt/bench/fourcans/build.rs": "fc2d8b11c7b26553d41bdab9cad4e5ba85f871cd721d5a3a4d31546d03c8affe",
+    "rrt/bench/fourcans/src/workflows/build.rs": "a05128f80130283acccbb8021b1dc04f008ec21c613e5b59db4687c4211d291d",
+    "rrt/bench/fourcans/src/workflows/local/local.takt.json": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
+    "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0",
+    "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7",
+    "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
+    "rrt/bench/fourcans/src/workflows/child/child.takt.json": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
+    "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
+    "rrt/bench/fourcans/src/workflows/relay/relay.takt.json": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db",
+    "rrt/examples/market-token/build.rs": "4e3b0cc46d8a7221cb928dcec57f8813c28665d2f1592b5750ae270221b0a152",
+    "rrt/examples/market-token/src/workflows/distribution/distribution.takt.json": "76cbadff40eefc7d41004b2f0b243a8cbd1bbcf9a380118462e2ebf3f1524a75",
+    "rrt/examples/market-token/src/workflows/sweep/sweep.takt.json": "8cc8e82f252324fec3ead3d67924dc19abf55c37b958b57bcee2b6e1f07e48da",
+    "rrt/crates/cdk-rsx-takt-generator/src/lib.rs": "c035474f0bd59a321c3c0fa607697790da1490784db0aeef0828dffef183ec3f"
+  },
+  "rows": [
+    {
+      "case": "chat",
+      "changed": null,
+      "generated_versions": {
+        "send": 1
+      },
+      "change": null,
+      "wall_seconds": 12.974177718977444
+    },
+    {
+      "case": "chat",
+      "changed": "send",
+      "generated_versions": {
+        "send": 2
+      },
+      "change": {
+        "path": "src/workflows/send/send.takt.json",
+        "bytes": 1652,
+        "before_sha256": "da6be17417083ab9009098104c0cca57e29c1c55fafefbeba0ba64cfedcbbf99",
+        "after_sha256": "9820456425fa42414b5e130452dec640d4fa16411f8be6d84a077075435f30ef",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.4256421950412914
+    },
+    {
+      "case": "fourcans",
+      "changed": null,
+      "generated_versions": {
+        "local": 1,
+        "parallel": 1,
+        "sequence": 1,
+        "scheduled": 1,
+        "child": 1,
+        "fanout": 1,
+        "relay": 1
+      },
+      "change": null,
+      "wall_seconds": 0.4794025680166669
+    },
+    {
+      "case": "fourcans",
+      "changed": "local",
+      "generated_versions": {
+        "local": 2,
+        "parallel": 1,
+        "sequence": 1,
+        "scheduled": 1,
+        "child": 1,
+        "fanout": 1,
+        "relay": 1
+      },
+      "change": {
+        "path": "src/workflows/local/local.takt.json",
+        "bytes": 1431,
+        "before_sha256": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
+        "after_sha256": "1a54ac68937c57b7b1c687483d8a9b236fb1418cf9248a1dab8b9fe8e376e3b2",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.4604538680287078
+    },
+    {
+      "case": "fourcans",
+      "changed": "parallel",
+      "generated_versions": {
+        "local": 1,
+        "parallel": 2,
+        "sequence": 1,
+        "scheduled": 1,
+        "child": 1,
+        "fanout": 1,
+        "relay": 1
+      },
+      "change": {
+        "path": "src/workflows/parallel/parallel.takt.json",
+        "bytes": 2338,
+        "before_sha256": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0",
+        "after_sha256": "516b14280c46160a3f7bcc22da23f22dd9919be9ba742d478b5bb69bc845ad61",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.4582944329595193
+    },
+    {
+      "case": "fourcans",
+      "changed": "sequence",
+      "generated_versions": {
+        "local": 1,
+        "parallel": 1,
+        "sequence": 2,
+        "scheduled": 1,
+        "child": 1,
+        "fanout": 1,
+        "relay": 1
+      },
+      "change": {
+        "path": "src/workflows/sequence/sequence.takt.json",
+        "bytes": 1978,
+        "before_sha256": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7",
+        "after_sha256": "9852f91dab6eab1cdb4d73140dc83123bd7bcb26f6a00fb38e5b90c50fffa43b",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.4762454020092264
+    },
+    {
+      "case": "fourcans",
+      "changed": "scheduled",
+      "generated_versions": {
+        "local": 1,
+        "parallel": 1,
+        "sequence": 1,
+        "scheduled": 2,
+        "child": 1,
+        "fanout": 1,
+        "relay": 1
+      },
+      "change": {
+        "path": "src/workflows/scheduled/scheduled.takt.json",
+        "bytes": 1948,
+        "before_sha256": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
+        "after_sha256": "b1aba8687c6fd000b61da69e6e88e00363199ace8eaf6bf3c714883ee58a79bc",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.4627959639765322
+    },
+    {
+      "case": "fourcans",
+      "changed": "child",
+      "generated_versions": {
+        "local": 1,
+        "parallel": 1,
+        "sequence": 1,
+        "scheduled": 1,
+        "child": 2,
+        "fanout": 1,
+        "relay": 1
+      },
+      "change": {
+        "path": "src/workflows/child/child.takt.json",
+        "bytes": 1756,
+        "before_sha256": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
+        "after_sha256": "a7e717d42354217f4dad737faf9fbd7942c536471afad5956cddeedae62098dd",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.45903156499844044
+    },
+    {
+      "case": "fourcans",
+      "changed": "fanout",
+      "generated_versions": {
+        "local": 1,
+        "parallel": 1,
+        "sequence": 1,
+        "scheduled": 1,
+        "child": 1,
+        "fanout": 2,
+        "relay": 1
+      },
+      "change": {
+        "path": "src/workflows/fanout/fanout.takt.json",
+        "bytes": 7058,
+        "before_sha256": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
+        "after_sha256": "37ff4ffe35febe0fd46e9e965062d94bfcba44d4d2948133ebd12ddc9b7e8695",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.46279817301547155
+    },
+    {
+      "case": "fourcans",
+      "changed": "relay",
+      "generated_versions": {
+        "local": 1,
+        "parallel": 1,
+        "sequence": 1,
+        "scheduled": 1,
+        "child": 1,
+        "fanout": 1,
+        "relay": 2
+      },
+      "change": {
+        "path": "src/workflows/relay/relay.takt.json",
+        "bytes": 3119,
+        "before_sha256": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db",
+        "after_sha256": "4dace2647733207c0435e76d15205ee6d2e1d6e64c08fb44a058c5fa51d8f4cd",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.4633680760161951
+    },
+    {
+      "case": "market-token",
+      "changed": null,
+      "generated_versions": {
+        "distribution": 1,
+        "sweep": 1
+      },
+      "change": null,
+      "wall_seconds": 0.4427230149740353
+    },
+    {
+      "case": "market-token",
+      "changed": "distribution",
+      "generated_versions": {
+        "distribution": 2,
+        "sweep": 1
+      },
+      "change": {
+        "path": "src/workflows/distribution/distribution.takt.json",
+        "bytes": 1943,
+        "before_sha256": "76cbadff40eefc7d41004b2f0b243a8cbd1bbcf9a380118462e2ebf3f1524a75",
+        "after_sha256": "edd93995afdc9cc5b6908743c3348e3342226b730a11b7bf49e2446dfcfde2a6",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.4229003390064463
+    },
+    {
+      "case": "market-token",
+      "changed": "sweep",
+      "generated_versions": {
+        "distribution": 1,
+        "sweep": 2
+      },
+      "change": {
+        "path": "src/workflows/sweep/sweep.takt.json",
+        "bytes": 1619,
+        "before_sha256": "8cc8e82f252324fec3ead3d67924dc19abf55c37b958b57bcee2b6e1f07e48da",
+        "after_sha256": "8c85536192d56554f16ae6ccaeee5a3d8a33f9f128e075a20ea1658181c9716f",
+        "mtime": 1699999940,
+        "baseline_mtime": 1700000000
+      },
+      "wall_seconds": 0.4297605489846319
+    }
+  ],
+  "passed_json_mutations": 10
+}

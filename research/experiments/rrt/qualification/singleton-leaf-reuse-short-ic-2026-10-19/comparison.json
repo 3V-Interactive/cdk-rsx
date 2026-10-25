@@ -1,0 +1,59 @@
+{
+  "selection": "unselected; no full-heavy or canonical/lifecycle gate justified by this screen",
+  "native_microclaim": "60\u201372% lower elapsed time for isolated eligible Cell replacements only; does not transfer to whole IC workload",
+  "exact_work": {
+    "rootWorkflows": 1800,
+    "childWorkflows": 120,
+    "totalWorkflows": 1920,
+    "workflowSteps": 59400,
+    "processedEndpointMessages": "18000",
+    "dispatches": 2760,
+    "wireItems": "36000",
+    "ingressSubmitted": 1800,
+    "ingressRejected": 0,
+    "traps": 0
+  },
+  "control_ordinary": {
+    "rounds": 20,
+    "physicalCalls": "525",
+    "cyclesCharged": 243800592020,
+    "wallMillis": 12016.712640999998,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 9600,
+      "p95": 10800,
+      "maximum": 10800
+    }
+  },
+  "candidate_ordinary": {
+    "rounds": 20,
+    "physicalCalls": "528",
+    "cyclesCharged": 243509344979,
+    "wallMillis": 12012.651382,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 9000,
+      "p95": 10800,
+      "maximum": 10800
+    }
+  },
+  "control_observer": {
+    "instructions": "109746636650",
+    "entries": "3324",
+    "rounds": 20,
+    "batches": "525"
+  },
+  "candidate_observer": {
+    "instructions": "109582660726",
+    "entries": "3331",
+    "rounds": 20,
+    "batches": "528"
+  },
+  "instruction_change_percent": -0.14941316563800155,
+  "ordinary_cycle_charge_change_percent": -0.11946117053567296,
+  "scope": "Whole returning-entry Counter0 instructions include receive,timer,selfcall,workflow/reducer/block,ACK/callback work plus small matched observer overhead. Ordinary IC cycle debits are separate. Host times are not isolated speed measurements."
+}

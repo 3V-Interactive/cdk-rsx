@@ -1,0 +1,14 @@
+{
+  "predecessor_source_id": "93e8e12466f1ec91d4397434691ce5668051f4033f50984914ea0bc6c4f158ac",
+  "candidate_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+  "changes": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": {
+      "before": "81f0a3427c434ebc94fc04f256825f8151f01c2a37a83d3cca0127bbfce8f8ab",
+      "after": "ca140c6479e77de6cc3a9800b6b38880c7337fd76bf4920c073e3882f7227e55"
+    },
+    "ver1/crates/cdk-rsx-store/src/storage/free_head_tests.rs": {
+      "before": null,
+      "after": "874f7851d150906785235f18f494438f6efa616dfa148371b3965388959d6b73"
+    }
+  }
+}

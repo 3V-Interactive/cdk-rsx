@@ -1,0 +1,721 @@
+{
+  "description": "Motoko-only separate artifact; absolute counter(0) at source method entry, after count assertion, after push/pop loop; excludes final reply/GC; all sizes/trials snapshot-restored perpoint",
+  "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "rows": [
+    {
+      "counters": {
+        "end": 644817,
+        "entry": 643711,
+        "output": [],
+        "prepared": 643938
+      },
+      "operation": "push1",
+      "size": 100,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 664910,
+        "entry": 643711,
+        "output": [],
+        "prepared": 643938
+      },
+      "operation": "push32",
+      "size": 100,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 644931,
+        "entry": 643716,
+        "output": [
+          0
+        ],
+        "prepared": 643943
+      },
+      "operation": "pop1",
+      "size": 100,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 661627,
+        "entry": 643716,
+        "output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "prepared": 643943
+      },
+      "operation": "pop32",
+      "size": 100,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 644817,
+        "entry": 643711,
+        "output": [],
+        "prepared": 643938
+      },
+      "operation": "push1",
+      "size": 100,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 664910,
+        "entry": 643711,
+        "output": [],
+        "prepared": 643938
+      },
+      "operation": "push32",
+      "size": 100,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 644931,
+        "entry": 643716,
+        "output": [
+          0
+        ],
+        "prepared": 643943
+      },
+      "operation": "pop1",
+      "size": 100,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 661627,
+        "entry": 643716,
+        "output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "prepared": 643943
+      },
+      "operation": "pop32",
+      "size": 100,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 644817,
+        "entry": 643711,
+        "output": [],
+        "prepared": 643938
+      },
+      "operation": "push1",
+      "size": 100,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 664910,
+        "entry": 643711,
+        "output": [],
+        "prepared": 643938
+      },
+      "operation": "push32",
+      "size": 100,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 644931,
+        "entry": 643716,
+        "output": [
+          0
+        ],
+        "prepared": 643943
+      },
+      "operation": "pop1",
+      "size": 100,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 661627,
+        "entry": 643716,
+        "output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "prepared": 643943
+      },
+      "operation": "pop32",
+      "size": 100,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 804817,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push1",
+      "size": 10000,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 824910,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push32",
+      "size": 10000,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 804931,
+        "entry": 803716,
+        "output": [
+          0
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop1",
+      "size": 10000,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 821627,
+        "entry": 803716,
+        "output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop32",
+      "size": 10000,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 804817,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push1",
+      "size": 10000,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 824910,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push32",
+      "size": 10000,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 804931,
+        "entry": 803716,
+        "output": [
+          0
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop1",
+      "size": 10000,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 821627,
+        "entry": 803716,
+        "output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop32",
+      "size": 10000,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 804817,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push1",
+      "size": 10000,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 824910,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push32",
+      "size": 10000,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 804931,
+        "entry": 803716,
+        "output": [
+          0
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop1",
+      "size": 10000,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 821627,
+        "entry": 803716,
+        "output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop32",
+      "size": 10000,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 886868,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push1",
+      "size": 100000,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 904910,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push32",
+      "size": 100000,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 804931,
+        "entry": 803716,
+        "output": [
+          0
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop1",
+      "size": 100000,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 821627,
+        "entry": 803716,
+        "output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop32",
+      "size": 100000,
+      "trial": 1
+    },
+    {
+      "counters": {
+        "end": 886868,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push1",
+      "size": 100000,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 904910,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push32",
+      "size": 100000,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 804931,
+        "entry": 803716,
+        "output": [
+          0
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop1",
+      "size": 100000,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 821627,
+        "entry": 803716,
+        "output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop32",
+      "size": 100000,
+      "trial": 2
+    },
+    {
+      "counters": {
+        "end": 886868,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push1",
+      "size": 100000,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 904910,
+        "entry": 803711,
+        "output": [],
+        "prepared": 803938
+      },
+      "operation": "push32",
+      "size": 100000,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 804931,
+        "entry": 803716,
+        "output": [
+          0
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop1",
+      "size": 100000,
+      "trial": 3
+    },
+    {
+      "counters": {
+        "end": 821627,
+        "entry": 803716,
+        "output": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "prepared": 803943
+      },
+      "operation": "pop32",
+      "size": 100000,
+      "trial": 3
+    }
+  ],
+  "runner_sha256": "c9ad6e63ee09fd8c2e67eee40f0b7058048997721d2dfeefd86d9ff5474d56d4",
+  "source_sha256": "8b259a678bc42e783dd2d583a6fcb2f70ba782b004e1a6ef68b1986bbeb64876",
+  "status": "complete",
+  "wasm_sha256": "7282c3d69ff5d455cb3ad197a8f9d2fd55761f58081fef36b8130ab84d711ad9"
+}

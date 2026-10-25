@@ -1,0 +1,235 @@
+{
+  "scope": "Fresh-current Motoko canonical block oracle from one Local workflow, actual PocketIC execution; not a throughput result",
+  "createdAt": "2026-10-18T18:23:34.427Z",
+  "wasm": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/checks/build/reactor_cell.wasm",
+    "sha256": "0d0c398b486645575f8488725fe9db16cf1cf1943bdb66f49a4827e4e6a6a8de"
+  },
+  "server": {
+    "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "source": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/examples/reactor/fourcans/rechain/reducers/work/memory/v1.mo",
+    "sha256": "3fdfb1d7ab270d4483d74396e9cf94d4106f4655a90dc80b4564d578d74fce29"
+  },
+  "runner_sha256": "a7564a82cb284868de900d81ac8cb8f29044b69ca0ed95b7dc8c552d1ad0a376",
+  "canister": "xp3jw-ot777-77777-aaaaa-cai",
+  "rounds": 1,
+  "canonicality_verified": true,
+  "tip_certificate_verified": true,
+  "vectors": [
+    {
+      "index": "0",
+      "payload_hex": "4449444c086c03cbe2b58b0801d6a9bbae0a7c8ba9a1b70b686e026c06fd9fc3027dcbcedb027dafa3bda10103efcee7800404d4c2a7b80407efd29db70a7d6d7b6c03ba89e5c20405b2e5a4bd090682f3f3910c066e036e786b01eadfb4a4037f0100012a010001484449444c026c04fd9fc3027dcbcedb027dbfacbb940171d4c2a7b804016b059ccce6f0027feadfb4a4037fbbd1b7d50b7f988fc2dc0d7fc5d99b960e7f01002a01056c6f63616c01010042e55e9cdb7c160100e24efe4d907c16000180c4bbf2df89a4be1601020a01",
+      "parent_hex": [],
+      "hash_hex": "f657bc6b2ab022cc9f70e42d939c7761c98fb7f7106446a7b3e4e71b134be741",
+      "action": {
+        "command": [
+          {
+            "job": "42",
+            "run": "1",
+            "topic": [],
+            "metadata": {
+              "memo": [
+                [
+                  68,
+                  73,
+                  68,
+                  76,
+                  2,
+                  108,
+                  4,
+                  253,
+                  159,
+                  195,
+                  2,
+                  125,
+                  203,
+                  206,
+                  219,
+                  2,
+                  125,
+                  191,
+                  172,
+                  187,
+                  148,
+                  1,
+                  113,
+                  212,
+                  194,
+                  167,
+                  184,
+                  4,
+                  1,
+                  107,
+                  5,
+                  156,
+                  204,
+                  230,
+                  240,
+                  2,
+                  127,
+                  234,
+                  223,
+                  180,
+                  164,
+                  3,
+                  127,
+                  187,
+                  209,
+                  183,
+                  213,
+                  11,
+                  127,
+                  152,
+                  143,
+                  194,
+                  220,
+                  13,
+                  127,
+                  197,
+                  217,
+                  155,
+                  150,
+                  14,
+                  127,
+                  1,
+                  0,
+                  42,
+                  1,
+                  5,
+                  108,
+                  111,
+                  99,
+                  97,
+                  108,
+                  1
+                ]
+              ],
+              "expireAt": [
+                "1620411430600000000"
+              ],
+              "created_at_time": [
+                "1620328630600000000"
+              ]
+            },
+            "kind": {
+              "Open": null
+            },
+            "units": "1"
+          }
+        ],
+        "timestamp": "1620328630600000000",
+        "caller": "zqy4v-yykae"
+      }
+    },
+    {
+      "index": "1",
+      "payload_hex": "4449444c086c03cbe2b58b0801d6a9bbae0a7c8ba9a1b70b686e026c06fd9fc3027dcbcedb027dafa3bda10103efcee7800404d4c2a7b80407efd29db70a7d6d7b6c03ba89e5c20405b2e5a4bd090682f3f3910c066e036e786b01bbd1b7d50b7f0100012a010001484449444c026c04fd9fc3027dcbcedb027dbfacbb940171d4c2a7b804016b059ccce6f0027feadfb4a4037fbbd1b7d50b7f988fc2dc0d7fc5d99b960e7f01002a01056c6f63616c02010042e55e9cdb7c160100e24efe4d907c16000180c4bbf2df89a4be1601020a01",
+      "parent_hex": [
+        "f657bc6b2ab022cc9f70e42d939c7761c98fb7f7106446a7b3e4e71b134be741"
+      ],
+      "hash_hex": "135fbe4ba04837a9147d1033bc2633fcc53b36035900e0c099180eed220597aa",
+      "action": {
+        "command": [
+          {
+            "job": "42",
+            "run": "1",
+            "topic": [],
+            "metadata": {
+              "memo": [
+                [
+                  68,
+                  73,
+                  68,
+                  76,
+                  2,
+                  108,
+                  4,
+                  253,
+                  159,
+                  195,
+                  2,
+                  125,
+                  203,
+                  206,
+                  219,
+                  2,
+                  125,
+                  191,
+                  172,
+                  187,
+                  148,
+                  1,
+                  113,
+                  212,
+                  194,
+                  167,
+                  184,
+                  4,
+                  1,
+                  107,
+                  5,
+                  156,
+                  204,
+                  230,
+                  240,
+                  2,
+                  127,
+                  234,
+                  223,
+                  180,
+                  164,
+                  3,
+                  127,
+                  187,
+                  209,
+                  183,
+                  213,
+                  11,
+                  127,
+                  152,
+                  143,
+                  194,
+                  220,
+                  13,
+                  127,
+                  197,
+                  217,
+                  155,
+                  150,
+                  14,
+                  127,
+                  1,
+                  0,
+                  42,
+                  1,
+                  5,
+                  108,
+                  111,
+                  99,
+                  97,
+                  108,
+                  2
+                ]
+              ],
+              "expireAt": [
+                "1620411430600000000"
+              ],
+              "created_at_time": [
+                "1620328630600000000"
+              ]
+            },
+            "kind": {
+              "Audit": null
+            },
+            "units": "1"
+          }
+        ],
+        "timestamp": "1620328630600000000",
+        "caller": "zqy4v-yykae"
+      }
+    }
+  ]
+}

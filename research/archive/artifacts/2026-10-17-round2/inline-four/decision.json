@@ -1,0 +1,8 @@
+{
+  "status": "rejected",
+  "decision": "Root rejects four inline entries:657 of892 body rows andall104 Map point bodies regress despite801 inner wins; no width tuning or speculative combination",
+  "evidence": "report.md",
+  "baseline": "../baseline.json",
+  "memory": "All418 population-memory rows unchanged",
+  "native_passes": 168
+}

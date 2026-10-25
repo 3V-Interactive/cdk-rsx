@@ -1,0 +1,970 @@
+{
+  "chunks": [
+    {
+      "bytes": 16777216,
+      "payload_offset": 0,
+      "prepared_after": 16777216
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 16777216,
+      "prepared_after": 33554432
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 33554432,
+      "prepared_after": 50331648
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 50331648,
+      "prepared_after": 67108864
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 67108864,
+      "prepared_after": 83886080
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 83886080,
+      "prepared_after": 100663296
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 100663296,
+      "prepared_after": 117440512
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 117440512,
+      "prepared_after": 134217728
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 134217728,
+      "prepared_after": 150994944
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 150994944,
+      "prepared_after": 167772160
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 167772160,
+      "prepared_after": 184549376
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 184549376,
+      "prepared_after": 201326592
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 201326592,
+      "prepared_after": 218103808
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 218103808,
+      "prepared_after": 234881024
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 234881024,
+      "prepared_after": 251658240
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 251658240,
+      "prepared_after": 268435456
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 268435456,
+      "prepared_after": 285212672
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 285212672,
+      "prepared_after": 301989888
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 301989888,
+      "prepared_after": 318767104
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 318767104,
+      "prepared_after": 335544320
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 335544320,
+      "prepared_after": 352321536
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 352321536,
+      "prepared_after": 369098752
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 369098752,
+      "prepared_after": 385875968
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 385875968,
+      "prepared_after": 402653184
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 402653184,
+      "prepared_after": 419430400
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 419430400,
+      "prepared_after": 436207616
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 436207616,
+      "prepared_after": 452984832
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 452984832,
+      "prepared_after": 469762048
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 469762048,
+      "prepared_after": 486539264
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 486539264,
+      "prepared_after": 503316480
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 503316480,
+      "prepared_after": 520093696
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 520093696,
+      "prepared_after": 536870912
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 536870912,
+      "prepared_after": 553648128
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 553648128,
+      "prepared_after": 570425344
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 570425344,
+      "prepared_after": 587202560
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 587202560,
+      "prepared_after": 603979776
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 603979776,
+      "prepared_after": 620756992
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 620756992,
+      "prepared_after": 637534208
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 637534208,
+      "prepared_after": 654311424
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 654311424,
+      "prepared_after": 671088640
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 671088640,
+      "prepared_after": 687865856
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 687865856,
+      "prepared_after": 704643072
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 704643072,
+      "prepared_after": 721420288
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 721420288,
+      "prepared_after": 738197504
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 738197504,
+      "prepared_after": 754974720
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 754974720,
+      "prepared_after": 771751936
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 771751936,
+      "prepared_after": 788529152
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 788529152,
+      "prepared_after": 805306368
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 805306368,
+      "prepared_after": 822083584
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 822083584,
+      "prepared_after": 838860800
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 838860800,
+      "prepared_after": 855638016
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 855638016,
+      "prepared_after": 872415232
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 872415232,
+      "prepared_after": 889192448
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 889192448,
+      "prepared_after": 905969664
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 905969664,
+      "prepared_after": 922746880
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 922746880,
+      "prepared_after": 939524096
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 939524096,
+      "prepared_after": 956301312
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 956301312,
+      "prepared_after": 973078528
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 973078528,
+      "prepared_after": 989855744
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 989855744,
+      "prepared_after": 1006632960
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1006632960,
+      "prepared_after": 1023410176
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1023410176,
+      "prepared_after": 1040187392
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1040187392,
+      "prepared_after": 1056964608
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1056964608,
+      "prepared_after": 1073741824
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1073741824,
+      "prepared_after": 1090519040
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1090519040,
+      "prepared_after": 1107296256
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1107296256,
+      "prepared_after": 1124073472
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1124073472,
+      "prepared_after": 1140850688
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1140850688,
+      "prepared_after": 1157627904
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1157627904,
+      "prepared_after": 1174405120
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1174405120,
+      "prepared_after": 1191182336
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1191182336,
+      "prepared_after": 1207959552
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1207959552,
+      "prepared_after": 1224736768
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1224736768,
+      "prepared_after": 1241513984
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1241513984,
+      "prepared_after": 1258291200
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1258291200,
+      "prepared_after": 1275068416
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1275068416,
+      "prepared_after": 1291845632
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1291845632,
+      "prepared_after": 1308622848
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1308622848,
+      "prepared_after": 1325400064
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1325400064,
+      "prepared_after": 1342177280
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1342177280,
+      "prepared_after": 1358954496
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1358954496,
+      "prepared_after": 1375731712
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1375731712,
+      "prepared_after": 1392508928
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1392508928,
+      "prepared_after": 1409286144
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1409286144,
+      "prepared_after": 1426063360
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1426063360,
+      "prepared_after": 1442840576
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1442840576,
+      "prepared_after": 1459617792
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1459617792,
+      "prepared_after": 1476395008
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1476395008,
+      "prepared_after": 1493172224
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1493172224,
+      "prepared_after": 1509949440
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1509949440,
+      "prepared_after": 1526726656
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1526726656,
+      "prepared_after": 1543503872
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1543503872,
+      "prepared_after": 1560281088
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1560281088,
+      "prepared_after": 1577058304
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1577058304,
+      "prepared_after": 1593835520
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1593835520,
+      "prepared_after": 1610612736
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1610612736,
+      "prepared_after": 1627389952
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1627389952,
+      "prepared_after": 1644167168
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1644167168,
+      "prepared_after": 1660944384
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1660944384,
+      "prepared_after": 1677721600
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1677721600,
+      "prepared_after": 1694498816
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1694498816,
+      "prepared_after": 1711276032
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1711276032,
+      "prepared_after": 1728053248
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1728053248,
+      "prepared_after": 1744830464
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1744830464,
+      "prepared_after": 1761607680
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1761607680,
+      "prepared_after": 1778384896
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1778384896,
+      "prepared_after": 1795162112
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1795162112,
+      "prepared_after": 1811939328
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1811939328,
+      "prepared_after": 1828716544
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1828716544,
+      "prepared_after": 1845493760
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1845493760,
+      "prepared_after": 1862270976
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1862270976,
+      "prepared_after": 1879048192
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1879048192,
+      "prepared_after": 1895825408
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1895825408,
+      "prepared_after": 1912602624
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1912602624,
+      "prepared_after": 1929379840
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1929379840,
+      "prepared_after": 1946157056
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1946157056,
+      "prepared_after": 1962934272
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1962934272,
+      "prepared_after": 1979711488
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1979711488,
+      "prepared_after": 1996488704
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 1996488704,
+      "prepared_after": 2013265920
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 2013265920,
+      "prepared_after": 2030043136
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 2030043136,
+      "prepared_after": 2046820352
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 2046820352,
+      "prepared_after": 2063597568
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 2063597568,
+      "prepared_after": 2080374784
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 2080374784,
+      "prepared_after": 2097152000
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 2097152000,
+      "prepared_after": 2113929216
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 2113929216,
+      "prepared_after": 2130706432
+    },
+    {
+      "bytes": 16777216,
+      "payload_offset": 2130706432,
+      "prepared_after": 2147483648
+    }
+  ],
+  "configure_host_ms": 5,
+  "configure_whole_instructions": 163010,
+  "configured": [
+    2147483648,
+    0,
+    163010,
+    1,
+    163010,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "fill_byte": 1,
+  "fill_chunk_limit": 16777216,
+  "memory": {
+    "configured_wasm_memory_limit": "3221225472",
+    "main_bytes": "2147549184",
+    "stable_bytes": "0"
+  },
+  "payload_bytes": 2147483648,
+  "populate_host_ms": 3390,
+  "populate_whole_instructions": 7411118846,
+  "populated": [
+    2147483648,
+    2147483648,
+    7411281856,
+    129,
+    57899364,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "sampled_nonzero_words": [
+    0,
+    2097151,
+    2097152,
+    4194303,
+    4194304,
+    6291455,
+    6291456,
+    8388607,
+    8388608,
+    8659208,
+    10485759,
+    10485760,
+    12582911,
+    12582912,
+    14680063,
+    14680064,
+    16777215,
+    16777216,
+    17318416,
+    18874367,
+    18874368,
+    20971519,
+    20971520,
+    23068671,
+    23068672,
+    25165823,
+    25165824,
+    25977624,
+    27262975,
+    27262976,
+    29360127,
+    29360128,
+    31457279,
+    31457280,
+    33554431,
+    33554432,
+    34636832,
+    35651583,
+    35651584,
+    37748735,
+    37748736,
+    39845887,
+    39845888,
+    41943039,
+    41943040,
+    43296041,
+    44040191,
+    44040192,
+    46137343,
+    46137344,
+    48234495,
+    48234496,
+    50331647,
+    50331648,
+    51955249,
+    52428799,
+    52428800,
+    54525951,
+    54525952,
+    56623103,
+    56623104,
+    58720255,
+    58720256,
+    60614457,
+    60817407,
+    60817408,
+    62914559,
+    62914560,
+    65011711,
+    65011712,
+    67108863,
+    67108864,
+    69206015,
+    69206016,
+    69273665,
+    71303167,
+    71303168,
+    73400319,
+    73400320,
+    75497471,
+    75497472,
+    77594623,
+    77594624,
+    77932874,
+    79691775,
+    79691776,
+    81788927,
+    81788928,
+    83886079,
+    83886080,
+    85983231,
+    85983232,
+    86592082,
+    88080383,
+    88080384,
+    90177535,
+    90177536,
+    92274687,
+    92274688,
+    94371839,
+    94371840,
+    95251290,
+    96468991,
+    96468992,
+    98566143,
+    98566144,
+    100663295,
+    100663296,
+    102760447,
+    102760448,
+    103910498,
+    104857599,
+    104857600,
+    106954751,
+    106954752,
+    109051903,
+    109051904,
+    111149055,
+    111149056,
+    112569706,
+    113246207,
+    113246208,
+    115343359,
+    115343360,
+    117440511,
+    117440512,
+    119537663,
+    119537664,
+    121228915,
+    121634815,
+    121634816,
+    123731967,
+    123731968,
+    125829119,
+    125829120,
+    127926271,
+    127926272,
+    129888123,
+    130023423,
+    130023424,
+    132120575,
+    132120576,
+    134217727,
+    134217728,
+    136314879,
+    136314880,
+    138412031,
+    138412032,
+    138547331,
+    140509183,
+    140509184,
+    142606335,
+    142606336,
+    144703487,
+    144703488,
+    146800639,
+    146800640,
+    147206539,
+    148897791,
+    148897792,
+    150994943,
+    150994944,
+    153092095,
+    153092096,
+    155189247,
+    155189248,
+    155865748,
+    157286399,
+    157286400,
+    159383551,
+    159383552,
+    161480703,
+    161480704,
+    163577855,
+    163577856,
+    164524956,
+    165675007,
+    165675008,
+    167772159,
+    167772160,
+    169869311,
+    169869312,
+    171966463,
+    171966464,
+    173184164,
+    174063615,
+    174063616,
+    176160767,
+    176160768,
+    178257919,
+    178257920,
+    180355071,
+    180355072,
+    181843372,
+    182452223,
+    182452224,
+    184549375,
+    184549376,
+    186646527,
+    186646528,
+    188743679,
+    188743680,
+    190502580,
+    190840831,
+    190840832,
+    192937983,
+    192937984,
+    195035135,
+    195035136,
+    197132287,
+    197132288,
+    199161789,
+    199229439,
+    199229440,
+    201326591,
+    201326592,
+    203423743,
+    203423744,
+    205520895,
+    205520896,
+    207618047,
+    207618048,
+    207820997,
+    209715199,
+    209715200,
+    211812351,
+    211812352,
+    213909503,
+    213909504,
+    216006655,
+    216006656,
+    216480205,
+    218103807,
+    218103808,
+    220200959,
+    220200960,
+    222298111,
+    222298112,
+    224395263,
+    224395264,
+    225139413,
+    226492415,
+    226492416,
+    228589567,
+    228589568,
+    230686719,
+    230686720,
+    232783871,
+    232783872,
+    233798622,
+    234881023,
+    234881024,
+    236978175,
+    236978176,
+    239075327,
+    239075328,
+    241172479,
+    241172480,
+    242457830,
+    243269631,
+    243269632,
+    245366783,
+    245366784,
+    247463935,
+    247463936,
+    249561087,
+    249561088,
+    251117038,
+    251658239,
+    251658240,
+    253755391,
+    253755392,
+    255852543,
+    255852544,
+    257949695,
+    257949696,
+    259776246,
+    260046847,
+    260046848,
+    262143999,
+    262144000,
+    264241151,
+    264241152,
+    266338303,
+    266338304,
+    268435455
+  ]
+}

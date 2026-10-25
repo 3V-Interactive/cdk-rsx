@@ -1,0 +1,221 @@
+{
+  "status": "PASS component; actual-main and native-retained-RRT qualification remain parent-owned",
+  "implementation_commit": "b4e0eb09beb4a5c35956d03bc00acad6834ebee9",
+  "source_root": "/srv/shared/code/icrustmem/rrt/tmp/stable-round4/worktrees/fresh-loans",
+  "wasm_sha256": "8c95d939e1e5e1dbae47c03a029c7423efcda59e287cbfea3e72be5be41566a5",
+  "features": [],
+  "baseline_dense": {
+    "source_commit": "259047365d51268f2a37f70466d904b6f6638d48",
+    "wasm_sha256": "9109af105ad90649965067f1bba70635d26417f2711cc597523c61aeaab745ec",
+    "complete": {
+      "executions": 27362,
+      "instructions": 653114199925,
+      "pageAccessInstructions": 72279600000,
+      "access64": 489971,
+      "dirty64": 413524,
+      "errors": 0
+    },
+    "complete_rounds": 105,
+    "complete_millis": 63000,
+    "primary_rounds": 103,
+    "tail_rounds": 2,
+    "physical_calls": 3218,
+    "receipt_latency_millis": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 45000,
+      "p95": 56400,
+      "maximum": 58800
+    },
+    "admission_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 43800,
+      "p95": 55200,
+      "maximum": 58200
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 295043072
+    }
+  },
+  "inline4": {
+    "source_commit": "b4e0eb09beb4a5c35956d03bc00acad6834ebee9",
+    "wasm_sha256": "8c95d939e1e5e1dbae47c03a029c7423efcda59e287cbfea3e72be5be41566a5",
+    "complete": {
+      "executions": 27344,
+      "instructions": 647886515379,
+      "pageAccessInstructions": 72160480000,
+      "access64": 489498,
+      "dirty64": 412508,
+      "errors": 0
+    },
+    "complete_rounds": 105,
+    "complete_millis": 63000,
+    "primary_rounds": 103,
+    "tail_rounds": 2,
+    "physical_calls": 3212,
+    "receipt_latency_millis": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 44400,
+      "p95": 55200,
+      "maximum": 58200
+    },
+    "admission_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 42600,
+      "p95": 54000,
+      "maximum": 57600
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 291045376
+    }
+  },
+  "comparison_to_dense": {
+    "instruction_delta": -5227684546,
+    "instruction_delta_percent": -0.8004242667821827,
+    "round_delta": 0,
+    "heap_fee_delta": -119120000,
+    "non_heap_fee_remainder_delta": -5108564546,
+    "physical_call_delta": -6,
+    "heap_capacity_delta_bytes": 0,
+    "stable_capacity_delta_bytes": -3997696,
+    "receipt_latency_delta_millis": {
+      "p50": -600,
+      "p95": -1200,
+      "maximum": -600
+    },
+    "admission_latency_delta_millis": {
+      "p50": -1200,
+      "p95": -1200,
+      "maximum": -600
+    }
+  },
+  "comparison_to_selected": {
+    "instruction_delta": -97173758962,
+    "instruction_delta_percent": -13.042402381196533,
+    "round_delta": -18,
+    "heap_fee_delta": 22862480000,
+    "non_heap_fee_remainder_delta": -120036238962,
+    "physical_call_delta": -688,
+    "heap_capacity_delta_bytes": 0,
+    "stable_capacity_delta_bytes": 2424832,
+    "receipt_latency_delta_millis": {
+      "p50": -10800,
+      "p95": -12600,
+      "maximum": -12000
+    },
+    "admission_latency_delta_millis": {
+      "p50": -10800,
+      "p95": -13200,
+      "maximum": -12000
+    }
+  },
+  "exact_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "native_checks": {
+    "collections_tests_and_doctests": 62,
+    "store_publication_tests": 12,
+    "focused_cell_tests_included_in_collections_total": 5
+  },
+  "checked_trace_rows": 47360,
+  "source_and_artifact_verification": {
+    "manifest": "/srv/shared/code/icrustmem/rrt/tmp/stable-round4/fresh-loans4-build/manifest.json",
+    "manifest_sha256": "4e20578aaca864c1f9295ba68436fdec6e7741101aaab8098d3fd8c6eec5c4cd",
+    "source_commit": "b4e0eb09beb4a5c35956d03bc00acad6834ebee9",
+    "wasm_sha256": "8c95d939e1e5e1dbae47c03a029c7423efcda59e287cbfea3e72be5be41566a5",
+    "archived_and_live_sources_verified": 596,
+    "outputs_verified": 18
+  },
+  "lifecycle_checks": {
+    "heavy_graphs_and_typed_block_bytes": true,
+    "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+    "fresh_heavy_work_after_keep": true,
+    "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+    "original_wait_continues_then_drained_keep_succeeds": true
+  },
+  "lifecycle_build_files_checked": 616,
+  "lifecycle_pins_unchanged": true,
+  "independent_review": "stable3_ic PASS:596 archived/live sources +18 outputs, all47,360 raw rows/hashes/page equations/functions/exact work/drain; inline4 safety reviewed at frozenb4e0eb09 by stable4_review.",
+  "host_harness_files_equal": 20,
+  "configuration_and_server_equal": true,
+  "maxima": {
+    "canister_update start": {
+      "max_instructions": 7023606,
+      "p95_instructions_nearest_rank": 2749783
+    },
+    "canister_global_timer": {
+      "max_instructions": 1295522,
+      "p95_instructions_nearest_rank": 1135337
+    },
+    "canister_update <cdk-rsx internal> timer_executor": {
+      "max_instructions": 507536722,
+      "p95_instructions_nearest_rank": 502999787
+    },
+    "canister_update reactor_turn": {
+      "max_instructions": 508318251,
+      "p95_instructions_nearest_rank": 506198050
+    },
+    "callback (table index 879)": {
+      "max_instructions": 39062375,
+      "p95_instructions_nearest_rank": 28847275
+    },
+    "canister_update reactor_receive": {
+      "max_instructions": 133261390,
+      "p95_instructions_nearest_rank": 79627211
+    },
+    "callback (table index 895)": {
+      "max_instructions": 1924223,
+      "p95_instructions_nearest_rank": 1363487
+    }
+  },
+  "callback_instruction_delta_aggregate": 448240552,
+  "cleanup": {
+    "/instances/206": "Deleted",
+    "/instances/209": "Deleted"
+  },
+  "evidence": {
+    "full_receipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round4/fresh-loans4-heavy16-receipt.json",
+      "sha256": "cc43e602d44aef7cb3e06b97271038f40dc0eac43ed5213f18ee4ea15ddeadce"
+    },
+    "lifecycle_receipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round4/fresh-loans4-lifecycle/receipt.json",
+      "sha256": "bc908138c84fd3fc3a683dcee098227cf04f2e531bb2ab7a4b3011a49c756b9a"
+    },
+    "small_comparison": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round4/fresh-loans/small-comparison.json",
+      "sha256": "c43296c41964c7fe3908c8f457cf75c5446598525148ccb6d080fd3e5b07aaef"
+    }
+  },
+  "scope": "One frozen inline4 CellLoan experimental artifact. Actual RRts workload uses the Codec adapter over the fresh allocator and segment working set. Main integration and native retained-RRT protection are separate parent-owned gates.",
+  "caveats": [
+    "Complete reactor_turn maximum508,318,251 (p95506,198,050), with timer_executor maximum507,536,722. The cooperative500M body budget is unchanged and final flush is included. Callback aggregate increases448,240,552 despite the complete net gain.",
+    "Trace page ranges/fees are HEAP only. Stable Memory API traffic is not exported by this ordinary unprofiled artifact. The remainder after heap fees is not pure computation.",
+    "Receipt latency excludes the IC ingress queue and covers18,000 root requests. Admission latency covers19,200 root+child executions; both are simulated IC times.",
+    "Finished replicated entries include normal maintenance tail and complete frame flush; aborted DTS attempts and scheduler-only accounting are absent.",
+    "Grown logical memory capacity is not live payload or resident RAM. Stable capacity remains2,424,832B above selected even though it falls3,997,696B from dense-only.",
+    "Direct typed Plain offset views are a separate native proof, not the actual RRts adapter or qualified arbitrary private-Rust-layout upgrades.",
+    "This variant changes Cell loan bookkeeping and transient guard layout; stable API fill/cache/prefetch policy remains unchanged. No per-guard80k fee or pure-compute saving is inferred from heap traces."
+  ]
+}

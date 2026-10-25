@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Run the fixed ordinary Heavy16 workload with unchanged-source and trace guards."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def records(value):
+    if isinstance(value, dict):
+        if isinstance(value.get("path"), str) and isinstance(value.get("sha256"), str):
+            yield value
+        for child in value.values():
+            yield from records(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from records(child)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--artifact", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--source-root", default=ROOT, type=Path)
+    args = parser.parse_args()
+    source, artifact, output = args.source_root.resolve(), args.artifact.resolve(), args.output.resolve()
+    manifest_path = artifact / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    assert manifest["format"] == "rrt-typed-root-artifacts-v1"
+    assert manifest["app"] == "fourcans" and manifest["features"] == []
+    assert manifest["sourceUnchangedDuringBuild"] is True
+    pinned = {row["path"]: row["sha256"] for row in records(manifest)}
+    for path, expected in pinned.items():
+        assert digest(path) == expected, f"changed build input/output: {path}"
+    pinned[str(manifest_path)] = digest(manifest_path)
+    # The benchmark archives these exact source bytes. Keep both compile inputs
+    # and its complete host harness fixed through final maintenance inspection.
+    for directory in ("rrt/bench/fourcans-rsx/bench", "rrt/bench/fourcans-rsx/support",
+                      "rrt/bench/chat-rsx/bench", "rrt/bench/chat-rsx/scripts"):
+        for path in (source / directory).glob("*.mjs"):
+            pinned[str(path)] = digest(path)
+    for relative in ("rrt/bench/wire-support.mjs", "ver1/tools/wire-client.mjs",
+                     "ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+                     "rrt/bench/fourcans-rsx/package.json", "rrt/bench/chat-rsx/package.json"):
+        pinned[str(source / relative)] = digest(source / relative)
+    pinned[str(Path(__file__).resolve())] = digest(Path(__file__))
+    runner = source / "rrt/bench/fourcans-rsx"
+    server = manifest["server"]
+    command = ["bun", "bench/benchmark.mjs", "--canisters=16", "--workload=heavy", "--rates=1000",
+        "--arrival-rounds=30", "--round-ms=600", "--batches=1024", "--budget=500000000",
+        "--concurrency=4096", "--callbacks=40", "--batch-bytes=1900000", "--max-rounds=1000",
+        "--topology=same", "--memory-tracing=true", "--trace-scope=complete",
+        f"--pocket-ic={server['path']}", f"--build-dir={artifact}",
+        f"--build-manifest={manifest_path}", f"--expected-wasm-sha256={manifest['wasmSha256']}",
+        f"--results-dir={output}"]
+    output.mkdir(parents=True, exist_ok=False)
+    launch = {"command": command, "cwd": str(runner), "manifest_sha256": digest(manifest_path),
+        "wasm_sha256": manifest["wasmSha256"], "server_sha256": server["sha256"], "source_before": pinned,
+        "server_url": os.environ.get("RRT_PIC_SERVER_URL"), "runner_sha256": digest(Path(__file__))}
+    (output / "launch.json").write_text(json.dumps(launch, indent=2) + "\n")
+    started = time.monotonic()
+    with (output / "process.log").open("w") as log:
+        process = subprocess.run(command, cwd=runner,
+            env={**os.environ, "TAKT_BUILD_DIR": str(artifact)}, stdout=log, stderr=subprocess.STDOUT)
+    changed = [path for path, expected in pinned.items() if not Path(path).is_file() or digest(path) != expected]
+    receipt = {"returncode": process.returncode, "source_unchanged": not changed, "changed_inputs": changed,
+               "process_host_seconds": time.monotonic() - started, "runner_sha256": digest(Path(__file__))}
+    (output / "process-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    assert process.returncode == 0, f"Heavy16 failed; see {output / 'process.log'}"
+    assert not changed, f"inputs changed during Heavy16: {changed}"
+    audit = source / "rrt/tools/audit-heavy.mjs"
+    with (output / "heavy16-audit.json").open("w") as report:
+        subprocess.run(["node", str(audit), str(output), str(artifact)], cwd=source, check=True, stdout=report)
+    print(output / "heavy16-audit.json")
+
+
+if __name__ == "__main__":
+    main()

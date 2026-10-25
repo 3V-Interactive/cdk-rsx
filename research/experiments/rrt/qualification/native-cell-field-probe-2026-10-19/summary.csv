@@ -1,0 +1,17 @@
+case,kind,sets,scalar_only,no_reference_delta,whole_bytes,changed_leaf_bytes,changed_top_field_bytes,changed_bytes
+tiny-control,Node,128,128,128,208896,50176,50176,256
+tiny-control,Execution,16,16,16,15488,6912,6912,127
+medium-control,Node,128,0,0,208896,50176,50176,519
+medium-control,Execution,16,0,0,15488,6912,6912,959
+fallback-control,Node,128,0,0,208896,50176,50176,391
+fallback-control,Execution,16,0,0,15488,6912,6912,431
+tiny-local,Node,128,128,128,208896,50176,50176,256
+tiny-local,Execution,16,16,16,15488,6912,6912,127
+medium-local,Node,128,0,0,208896,50176,50176,519
+medium-local,Execution,16,0,0,15488,6912,6912,959
+fallback-local,Node,128,0,0,208896,50176,50176,391
+fallback-local,Execution,16,0,0,15488,6912,6912,415
+medium-parallel,Node,84,48,48,137088,12072,12072,1305
+medium-parallel,Execution,16,12,12,15488,1776,1776,252
+reactor-roundtrip,Node,40,24,24,65280,12912,42192,859
+reactor-roundtrip,Execution,8,0,0,7744,3456,3456,264

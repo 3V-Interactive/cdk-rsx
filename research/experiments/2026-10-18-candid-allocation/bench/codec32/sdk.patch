@@ -1,0 +1,437 @@
+diff --git a/ver1/crates/cdk-rsx-platform/src/codec_heap.rs b/ver1/crates/cdk-rsx-platform/src/codec_heap.rs
+new file mode 100644
+index 00000000..4f4d18c1
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-platform/src/codec_heap.rs
+@@ -0,0 +1,236 @@
++//! Allocation locality for Candid work, without region or message lifetimes.
++//!
++//! Both arenas use the same reusable allocator. Scope selects only the origin of
++//! new allocations; escaping values remain live until their ordinary deallocation.
++use crate::transient::Arena;
++use core::{alloc::Layout, cell::Cell, ptr};
++
++pub(crate) const CODEC_CAPACITY: usize = 32 * 1024;
++
++pub(crate) struct CodecHeap {
++    general: Arena,
++    codec: Arena,
++    codec_end: usize,
++}
++
++impl CodecHeap {
++    pub(crate) const fn empty() -> Self {
++        Self {
++            general: Arena::empty(),
++            codec: Arena::empty(),
++            codec_end: 0,
++        }
++    }
++    pub(crate) fn initialized(&self) -> bool {
++        self.general.initialized()
++    }
++
++    /// # Safety
++    /// The aligned, writable arena is exclusively owned for every returned
++    /// allocation's lifetime. Its capacity obeys the transient Arena contract.
++    pub(crate) unsafe fn initialize(&mut self, base: *mut u8, capacity: usize) {
++        assert!(capacity > CODEC_CAPACITY);
++        // SAFETY: two disjoint ranges partition the caller-owned arena.
++        unsafe {
++            self.codec.initialize(base, CODEC_CAPACITY);
++            let general_base = base.add(CODEC_CAPACITY);
++            self.codec_end = general_base.addr();
++            self.general
++                .initialize(general_base, capacity - CODEC_CAPACITY);
++        }
++    }
++    /// # Safety
++    /// The allocator is initialized and exclusively borrowed during this call.
++    pub(crate) unsafe fn allocate(&mut self, layout: Layout, codec: bool) -> *mut u8 {
++        // SAFETY: each arena exclusively owns its partition.
++        unsafe {
++            if codec {
++                let p = self.codec.allocate(layout);
++                if !p.is_null() {
++                    return p;
++                }
++            }
++            self.general.allocate(layout)
++        }
++    }
++    fn codec_origin(&self, p: *mut u8) -> bool {
++        p.addr() < self.codec_end
++    }
++    /// # Safety
++    /// `p` is a live allocation returned by this allocator, released once.
++    pub(crate) unsafe fn release(&mut self, p: *mut u8) {
++        // SAFETY: pointer origin is independent of the current selection scope.
++        unsafe {
++            if self.codec_origin(p) {
++                self.codec.release(p);
++            } else {
++                self.general.release(p);
++            }
++        }
++    }
++    /// # Safety
++    /// `p` and `layout` satisfy GlobalAlloc's realloc contract. Failure leaves the
++    /// original live. No scope reset or ownership transfer is involved.
++    pub(crate) unsafe fn resize(&mut self, p: *mut u8, layout: Layout, size: usize) -> *mut u8 {
++        // SAFETY: origin routes every allocation to its owning arena.
++        unsafe {
++            if !self.codec_origin(p) {
++                return self.general.resize(p, layout, size);
++            }
++            let same_origin = self.codec.resize(p, layout, size);
++            if !same_origin.is_null() {
++                return same_origin;
++            }
++            let Ok(new_layout) = Layout::from_size_align(size, layout.align()) else {
++                return ptr::null_mut();
++            };
++            let replacement = self.general.allocate(new_layout);
++            if !replacement.is_null() {
++                ptr::copy_nonoverlapping(p, replacement, layout.size().min(size));
++                self.codec.release(p);
++            }
++            replacement
++        }
++    }
++}
++
++/// Select an allocation origin for synchronous work. The result can escape;
++/// allocations are never cleared when the selection is restored.
++pub(crate) fn selected<T>(selection: &Cell<bool>, f: impl FnOnce() -> T) -> T {
++    struct Restore<'a>(&'a Cell<bool>, bool);
++    impl Drop for Restore<'_> {
++        fn drop(&mut self) {
++            self.0.set(self.1);
++        }
++    }
++    let _restore = Restore(selection, selection.replace(true));
++    f()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    struct Heap {
++        _bytes: Vec<u64>,
++        heap: CodecHeap,
++    }
++    impl Heap {
++        fn new() -> Self {
++            let mut bytes = vec![0u64; 1024 * 1024 / 8];
++            let mut heap = CodecHeap::empty();
++            assert!(!heap.initialized());
++            unsafe {
++                heap.initialize(bytes.as_mut_ptr().cast(), bytes.len() * 8);
++            }
++            assert!(heap.initialized());
++            Self {
++                _bytes: bytes,
++                heap,
++            }
++        }
++    }
++    fn layout(size: usize) -> Layout {
++        Layout::from_size_align(size, 64).unwrap()
++    }
++    #[test]
++    fn compact_reservation_reduces_general_contiguous_capacity() {
++        let mut h = Heap::new();
++        // The fixture owns 1 MiB, but general requests cannot consume the
++        // compact partition even while it is empty. This is an explicit cost.
++        assert!(unsafe { h.heap.allocate(layout(1024 * 1024 - CODEC_CAPACITY), false) }.is_null());
++        let general = unsafe { h.heap.allocate(layout(512 * 1024), false) };
++        let compact = unsafe { h.heap.allocate(layout(CODEC_CAPACITY / 2), true) };
++        assert!(!general.is_null());
++        assert!(!compact.is_null());
++        assert!(!h.heap.codec_origin(general));
++        assert!(h.heap.codec_origin(compact));
++        unsafe {
++            h.heap.release(general);
++            h.heap.release(compact);
++        }
++    }
++
++    #[test]
++    fn selection_nests_and_restores_even_on_unwind() {
++        let s = Cell::new(false);
++        selected(&s, || {
++            assert!(s.get());
++            selected(&s, || assert!(s.get()));
++            assert!(s.get());
++        });
++        assert!(!s.get());
++        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            selected(&s, || panic!("test"))
++        }));
++        assert!(!s.get());
++    }
++    #[test]
++    fn escaped_and_general_allocations_keep_their_origin() {
++        let mut h = Heap::new();
++        let s = Cell::new(false);
++        let escaped = selected(&s, || unsafe { h.heap.allocate(layout(100), s.get()) });
++        let general = unsafe { h.heap.allocate(layout(100), s.get()) };
++        assert!(h.heap.codec_origin(escaped));
++        assert!(!h.heap.codec_origin(general));
++        unsafe {
++            escaped.write_bytes(0x71, 100);
++            general.write_bytes(0x29, 100);
++        }
++        for _ in 0..1000 {
++            let temporary = selected(&s, || unsafe { h.heap.allocate(layout(100), s.get()) });
++            unsafe {
++                h.heap.release(temporary);
++            }
++        }
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(escaped, 100) },
++            &[0x71; 100]
++        );
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(general, 100) },
++            &[0x29; 100]
++        );
++        selected(&s, || unsafe {
++            h.heap.release(general);
++        });
++        unsafe {
++            h.heap.release(escaped);
++        }
++    }
++    #[test]
++    fn codec_exhaustion_falls_back_and_realloc_migrates_preserving_bytes() {
++        let mut h = Heap::new();
++        let p = unsafe { h.heap.allocate(layout(100), true) };
++        unsafe {
++            p.write_bytes(0x87, 100);
++        }
++        let fallback = unsafe { h.heap.allocate(layout(CODEC_CAPACITY), true) };
++        assert!(!fallback.is_null());
++        assert!(!h.heap.codec_origin(fallback));
++        let moved = unsafe { h.heap.resize(p, layout(100), CODEC_CAPACITY) };
++        assert!(!moved.is_null());
++        assert!(!h.heap.codec_origin(moved));
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(moved, 100) },
++            &[0x87; 100]
++        );
++        let failed = unsafe {
++            h.heap
++                .resize(moved, layout(CODEC_CAPACITY), 2 * 1024 * 1024)
++        };
++        assert!(failed.is_null());
++        assert_eq!(
++            unsafe { core::slice::from_raw_parts(moved, 100) },
++            &[0x87; 100]
++        );
++        unsafe {
++            h.heap.release(moved);
++            h.heap.release(fallback);
++        }
++        let reused = unsafe { h.heap.allocate(layout(100), true) };
++        assert_eq!(reused, p);
++        unsafe {
++            h.heap.release(reused);
++        }
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-platform/src/lib.rs b/ver1/crates/cdk-rsx-platform/src/lib.rs
+index 095032f3..1c92fe69 100644
+--- a/ver1/crates/cdk-rsx-platform/src/lib.rs
++++ b/ver1/crates/cdk-rsx-platform/src/lib.rs
+@@ -19,6 +19,8 @@ compile_error!("cdk-rsx requires wasm64-unknown-unknown");
+ pub mod profile;
+ pub use profile::{ANCHOR_SIZE, ARENA_BASE, ARENA_LIMIT, STATIC_LIMIT, WASM_PAGE};
+ 
++#[cfg(any(target_family = "wasm", test))]
++mod codec_heap;
+ #[cfg(any(target_family = "wasm", test))]
+ mod stable_capacity;
+ #[cfg(any(target_family = "wasm", test))]
+@@ -26,4 +28,7 @@ mod transient;
+ #[cfg(target_family = "wasm")]
+ mod wasm;
+ #[cfg(target_family = "wasm")]
++#[doc(hidden)]
++pub use wasm::with_codec_allocations;
++#[cfg(target_family = "wasm")]
+ pub use wasm::{RetainedMemory, RuntimeAllocator, StableMemory};
+diff --git a/ver1/crates/cdk-rsx-platform/src/wasm.rs b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+index c6dc5bf7..8548abbc 100644
+--- a/ver1/crates/cdk-rsx-platform/src/wasm.rs
++++ b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+@@ -1,12 +1,12 @@
++use crate::codec_heap::{CodecHeap, selected};
+ use crate::profile::{ANCHOR_WORDS, BOOTSTRAP_BASE};
+ use crate::stable_capacity::{CapacityError, StableCapacity};
+-use crate::transient::Arena;
+ use crate::{ANCHOR_SIZE, ARENA_BASE, ARENA_LIMIT, STATIC_LIMIT, WASM_PAGE};
+ use cdk_rsx_store::memory::{RetainedRegion, RetainedRegionMut};
+ use cdk_rsx_store::{Error, Result, StoreId, memory::Memory};
+ use core::alloc::{GlobalAlloc, Layout};
+ use core::arch::wasm64 as wasm;
+-use core::cell::UnsafeCell;
++use core::cell::{Cell, UnsafeCell};
+ 
+ // Both adapters belong to one canister-local graph. This is not a globally
+ // unique canister identity: persistent handles never cross canisters, and whole
+@@ -351,35 +351,51 @@ impl Memory for StableMemory {
+ /// Single-threaded IC runtime allocator with segregated size bins and boundary
+ /// tags. Allocation selects a bin without scanning; release coalesces adjacent
+ /// blocks directly. Allocations survive messages and asynchronous suspension.
+-/// This is a bounded 14-MiB profile, not an unbounded production allocator.
++/// A 32-KiB partition keeps codec allocations local, with ordinary-heap fallback.
++/// Origin-based release/reallocation preserve escaping values across scopes.
++/// This remains a bounded 14-MiB profile, not an unbounded production allocator.
+ pub struct RuntimeAllocator;
+-struct RuntimeHeap(UnsafeCell<Arena>);
++struct RuntimeHeap {
++    heap: UnsafeCell<CodecHeap>,
++    codec: Cell<bool>,
++}
+ // SAFETY: the IC executes Wasm on one thread, without reentrant allocator calls.
+ // These methods never invoke user code or allocate while holding this state.
+ unsafe impl Sync for RuntimeHeap {}
+-static RUNTIME_HEAP: RuntimeHeap = RuntimeHeap(UnsafeCell::new(Arena::empty()));
++static RUNTIME_HEAP: RuntimeHeap = RuntimeHeap {
++    heap: UnsafeCell::new(CodecHeap::empty()),
++    codec: Cell::new(false),
++};
++
++/// Synchronous allocation selection; values returned by the closure keep their
++/// ordinary allocation lifetime. No arena is reset on exit or across messages.
++#[doc(hidden)]
++#[inline]
++pub fn with_codec_allocations<T>(f: impl FnOnce() -> T) -> T {
++    selected(&RUNTIME_HEAP.codec, f)
++}
+ 
+ unsafe impl GlobalAlloc for RuntimeAllocator {
+     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+         // SAFETY: single-threaded, non-reentrant access owns the transient zone.
+         unsafe {
+-            let heap = &mut *RUNTIME_HEAP.0.get();
++            let heap = &mut *RUNTIME_HEAP.heap.get();
+             if !heap.initialized() {
+                 if ensure_memory(ARENA_BASE as u64).is_err() {
+                     return core::ptr::null_mut();
+                 }
+                 heap.initialize(STATIC_LIMIT as *mut u8, ARENA_BASE - STATIC_LIMIT);
+             }
+-            heap.allocate(layout)
++            heap.allocate(layout, RUNTIME_HEAP.codec.get())
+         }
+     }
+     unsafe fn dealloc(&self, ptr: *mut u8, _layout: Layout) {
+         // SAFETY: GlobalAlloc's caller supplies a live allocation from this heap.
+-        unsafe { (&mut *RUNTIME_HEAP.0.get()).release(ptr) }
++        unsafe { (&mut *RUNTIME_HEAP.heap.get()).release(ptr) }
+     }
+     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+         // SAFETY: GlobalAlloc's caller supplies a live allocation and its layout.
+-        unsafe { (&mut *RUNTIME_HEAP.0.get()).resize(ptr, layout, new_size) }
++        unsafe { (&mut *RUNTIME_HEAP.heap.get()).resize(ptr, layout, new_size) }
+     }
+ }
+ 
+diff --git a/ver1/crates/cdk-rsx/src/call.rs b/ver1/crates/cdk-rsx/src/call.rs
+index 6046e501..04bd5d0f 100644
+--- a/ver1/crates/cdk-rsx/src/call.rs
++++ b/ver1/crates/cdk-rsx/src/call.rs
+@@ -225,7 +225,10 @@ impl<'a> Call<'_, 'a> {
+     #[must_use]
+     pub fn with_arg<A: CandidType>(self, arg: A) -> Self {
+         Self {
+-            encoded_args: Cow::Owned(encode_one(&arg).unwrap_or_else(panic_when_encode_fails)),
++            encoded_args: Cow::Owned(
++                crate::memory::codec_allocations(|| encode_one(&arg))
++                    .unwrap_or_else(panic_when_encode_fails),
++            ),
+             ..self
+         }
+     }
+@@ -236,7 +239,10 @@ impl<'a> Call<'_, 'a> {
+     #[must_use]
+     pub fn with_args<A: ArgumentEncoder>(self, args: &A) -> Self {
+         Self {
+-            encoded_args: Cow::Owned(encode_args_ref(args).unwrap_or_else(panic_when_encode_fails)),
++            encoded_args: Cow::Owned(
++                crate::memory::codec_allocations(|| encode_args_ref(args))
++                    .unwrap_or_else(panic_when_encode_fails),
++            ),
+             ..self
+         }
+     }
+@@ -353,7 +359,7 @@ impl Response {
+     where
+         R: CandidType + for<'de> Deserialize<'de>,
+     {
+-        decode_one(&self.0).map_err(|e| CandidDecodeFailed {
++        crate::memory::codec_allocations(|| decode_one(&self.0)).map_err(|e| CandidDecodeFailed {
+             type_name: std::any::type_name::<R>().to_string(),
+             candid_error: e.to_string(),
+         })
+@@ -364,7 +370,7 @@ impl Response {
+     where
+         R: for<'de> ArgumentDecoder<'de>,
+     {
+-        decode_args(&self.0).map_err(|e| CandidDecodeFailed {
++        crate::memory::codec_allocations(|| decode_args(&self.0)).map_err(|e| CandidDecodeFailed {
+             type_name: std::any::type_name::<R>().to_string(),
+             candid_error: e.to_string(),
+         })
+diff --git a/ver1/crates/cdk-rsx/src/memory.rs b/ver1/crates/cdk-rsx/src/memory.rs
+index bf759b81..0c238d53 100644
+--- a/ver1/crates/cdk-rsx/src/memory.rs
++++ b/ver1/crates/cdk-rsx/src/memory.rs
+@@ -32,12 +32,12 @@ pub fn decode_arguments<'a, T: ArgumentDecoder<'a>>(bytes: &'a [u8]) -> candid::
+         .set_skipping_quota(10_000)
+         .set_max_type_len(128)
+         .set_full_error_message(false);
+-    candid::utils::decode_args_with_config(bytes, &config)
++    codec_allocations(|| candid::utils::decode_args_with_config(bytes, &config))
+ }
+ 
+ /// Encode the ordinary Candid reply tuple and enforce its transport envelope.
+ pub fn encode_reply<T: ArgumentEncoder>(values: T) -> candid::Result<Vec<u8>> {
+-    let bytes = candid::encode_args(values)?;
++    let bytes = codec_allocations(|| candid::encode_args(values))?;
+     if bytes.len() > MAX_REPLY_BYTES {
+         return Err(candid::Error::msg("reply exceeds 128 KiB envelope limit"));
+     }
+@@ -97,3 +97,17 @@ mod tests {
+         assert!(encode_reply((vec![0u8; MAX_REPLY_BYTES],)).is_err());
+     }
+ }
++
++/// Keep codec-owned temporary allocations near each other. Returned owned
++/// values remain valid outside this synchronous scope, including across await.
++#[inline]
++pub(crate) fn codec_allocations<T>(f: impl FnOnce() -> T) -> T {
++    #[cfg(target_family = "wasm")]
++    {
++        cdk_rsx_platform::with_codec_allocations(f)
++    }
++    #[cfg(not(target_family = "wasm"))]
++    {
++        f()
++    }
++}
+diff --git a/ver1/crates/cdk-rsx/src/wasm.rs b/ver1/crates/cdk-rsx/src/wasm.rs
+index dc991288..6e01d380 100644
+--- a/ver1/crates/cdk-rsx/src/wasm.rs
++++ b/ver1/crates/cdk-rsx/src/wasm.rs
+@@ -113,7 +113,7 @@ pub fn bounded_arg_data() -> Vec<u8> {
+     if cdk_rsx_sys::msg_arg_data_size() > crate::MAX_ARGUMENT_BYTES {
+         trap("argument exceeds 128 KiB envelope limit");
+     }
+-    crate::api::msg_arg_data()
++    crate::memory::codec_allocations(crate::api::msg_arg_data)
+ }
+ 
+ pub fn argument<T: for<'a> ArgumentDecoder<'a>>() -> T {

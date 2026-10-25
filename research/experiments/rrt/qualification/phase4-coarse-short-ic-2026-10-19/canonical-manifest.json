@@ -1,0 +1,144 @@
+{
+  "format": "rrt-fourcans-rsx-artifacts-v1",
+  "implementation": "cdk-rsx",
+  "packagedAt": "2026-10-19T01:16:32.717Z",
+  "provenance": "Canonical build-app.py outputs verified against its publication marker. This packages existing outputs; source capture timing and any unchanged-source build guard are recorded separately.",
+  "canonicalBuild": {
+    "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-source/rrt/bench/fourcans/Cargo.toml",
+    "package": "rrt-fourcans-canister",
+    "library": "rrt_fourcans_canister",
+    "features": [
+      "instruction-profile"
+    ],
+    "feature_options": [
+      "--features",
+      "instruction-profile"
+    ],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=1075904512",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+    "raw_wasm_sha256": "91d66342d620f30aee88dda007af098228d66643731e803e860b884afc9bf59b",
+    "wasm_tool_sha256": "db2afedd5b3bcdcd9101ad22d7ed885334dd8fdc186a5ba81a17f550a059c707",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib",
+    "cargo_fingerprint": "content"
+  },
+  "sourceSnapshot": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/source.json",
+      "bytes": 90123,
+      "sha256": "ba71a65f3aba8f75a2537c0ffbbb09ebe3d67b9a31e6b8defb066bbe4007ce44"
+    },
+    "snapshot": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/source.json.gz",
+      "bytes": 1151736,
+      "sha256": "857dbca256c05cdfb556c7b34b3e29839f7ade0cbab8bd195cbc52bfa50cce33"
+    },
+    "scope": "Exact sources captured before the guarded canonical build and checked unchanged after it; this metadata adapter only verifies and describes that existing snapshot. External Cargo sources are pinned by lockfiles, not copied.",
+    "files": 551
+  },
+  "sourceBuildReceipt": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/source-build-receipt.json",
+      "bytes": 586,
+      "sha256": "19a58cdd1badf92cbef7f5e42a1287a6f1a9cd85332f4f724e872fc1372bdccc"
+    },
+    "scope": "Normalized existing successful before/after source guard, preserving the original receipt separately; no source capture timing is inferred from packaging.",
+    "source_snapshot_sha256": "857dbca256c05cdfb556c7b34b3e29839f7ade0cbab8bd195cbc52bfa50cce33",
+    "source_files": 551,
+    "wasm_sha256": "1070bde2b38d21eaa558da809a73e910777bde16405ab1e5c824c15de38884a7",
+    "source_unchanged_during_build": true,
+    "build_workarounds": [],
+    "original_receipt": "source-receipt.json",
+    "original_receipt_sha256": "fde6dbb0fcbaff897ea9fb6f64daca11487a46e3a548f891aefd49bc6cafad28"
+  },
+  "sourceOverlay": null,
+  "canonical": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/rrt-fourcans-canister.wasm",
+      "bytes": 6183512,
+      "sha256": "1070bde2b38d21eaa558da809a73e910777bde16405ab1e5c824c15de38884a7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/rrt-fourcans-canister.did",
+      "bytes": 16032,
+      "sha256": "5a9643cebcbfddd3d08ca1276553e2e3eaa36aa2ff8796c730d0eda4e25328a6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/rrt-fourcans-canister.memory.json",
+      "bytes": 626,
+      "sha256": "37566edd16a0f1c1455267dc4c473cec76563d84b6f9a547e7ccad2371993006"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/rrt-fourcans-canister.inspect.json",
+      "bytes": 61,
+      "sha256": "5bff5f202a576b78c5dabea8ab981b433c103ffdba46d3f60819e4ed95476cab"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/rrt-fourcans-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/rrt-fourcans-canister.build.json",
+      "bytes": 1489,
+      "sha256": "aa514c23ee7bbf5bd8d07e2f619cd208243213d90f2e83ff6751de25f3a0db76"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/rrt-fourcans-canister.SHA256SUMS",
+      "bytes": 587,
+      "sha256": "d729e443f7cbe95a8d7bf157e53c1115a96830a7092890d494d65e2b24167be6"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/reactor_cell.wasm",
+      "bytes": 6183512,
+      "sha256": "1070bde2b38d21eaa558da809a73e910777bde16405ab1e5c824c15de38884a7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/reactor_cell.did",
+      "bytes": 16032,
+      "sha256": "5a9643cebcbfddd3d08ca1276553e2e3eaa36aa2ff8796c730d0eda4e25328a6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/phase4-canonical/reactor_cell.idl.mjs",
+      "bytes": 24053,
+      "sha256": "cba0326a00b422cceac85eac1977a555a548aab8677535d6ec9a1ce1a58861ff"
+    }
+  ],
+  "server": {
+    "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "bytes": 124304016,
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "tools": {
+    "node": "v24.11.1",
+    "didc": "didc 0.5.3"
+  }
+}

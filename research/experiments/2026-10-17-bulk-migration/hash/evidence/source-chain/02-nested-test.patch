@@ -1,0 +1,97 @@
+From 4ff5e9852aac6cab215f20dd522f12c2ad35eac6 Mon Sep 17 00:00:00 2001
+From: Anvil <vtsukev@gmail.com>
+Date: Sun, 18 Oct 2026 00:17:07 +0000
+Subject: [PATCH] Cover nested reference pinning during grouped hash conversion
+
+---
+ .../cdk-rsx-collections/tests/hash_bulk.rs    | 77 +++++++++++++++++++
+ 1 file changed, 77 insertions(+)
+
+diff --git a/ver1/crates/cdk-rsx-collections/tests/hash_bulk.rs b/ver1/crates/cdk-rsx-collections/tests/hash_bulk.rs
+index 4525f30..5174833 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/hash_bulk.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/hash_bulk.rs
+@@ -499,3 +499,80 @@ mod conversion {
+         Ok(())
+     }
+ }
++
++#[cfg(feature = "derive")]
++mod nested {
++    use super::*;
++    use cdk_rsx_collections::UpgradeCollections;
++    use cdk_rsx_store::module::{MigrationPhase, Module, UpgradeContext, UpgradePlan, WorkBudget};
++    use cdk_rsx_store::{MemoryContract, Persistent};
++    #[derive(Persistent)]
++    struct Old {
++        map: HashMap<u64, HashMap<u64, u64>>,
++    }
++    impl MemoryContract for Old {
++        const VERSION: u32 = 1;
++    }
++    #[derive(Persistent)]
++    struct New {
++        map: HashMap<u64, HashMap<u64, u128>>,
++    }
++    impl MemoryContract for New {
++        const VERSION: u32 = 2;
++    }
++    fn convert(cx: &mut UpgradeContext<'_>, old: &Old) -> Result<New> {
++        Ok(New {
++            map: cx.rebuild_hash_map_with(old.map, |cx, child| {
++                cx.rebuild_hash_map(child, |value| Ok(u128::from(value) + 1))
++            })?,
++        })
++    }
++    const PLAN: UpgradePlan<Old, New> = UpgradePlan::new([0x72; 32], convert);
++    #[test]
++    fn grouped_parent_retains_new_nested_targets_before_bookkeeping_cleanup() -> Result<()> {
++        for storage in [Storage::Retained, Storage::Stable] {
++            for budget in [1, 256] {
++                let mut store =
++                    Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++                let root = Module::create(&mut store, |write| {
++                    write.with_storage(storage, |write| {
++                        let map = HashMap::new(write)?;
++                        for index in 0..49u64 {
++                            let child = HashMap::new(write)?;
++                            child.put(write, 0, index * 7)?;
++                            child.put(write, 1, index * 7 + 1)?;
++                            map.put(write, index * 2, child)?;
++                            map.put(write, index * 2 + 1, child)?;
++                        }
++                        Ok(Old { map })
++                    })
++                })?;
++                PLAN.begin(&root, &mut store)?;
++                loop {
++                    store = Store::open(store.into_memory())?;
++                    let job = PLAN.open(&store)?;
++                    if job
++                        .step(&mut store, WorkBudget::new(budget, 1024 * 1024))?
++                        .phase
++                        == MigrationPhase::Complete
++                    {
++                        break;
++                    }
++                }
++                Module::<New>::open(&store)?.read(&store, |read, saved| {
++                    for index in 0..49u64 {
++                        let child = saved.map.get(read, &(index * 2))?.unwrap();
++                        assert_eq!(
++                            child.id(),
++                            saved.map.get(read, &(index * 2 + 1))?.unwrap().id()
++                        );
++                        assert_eq!(child.get(read, &0)?, Some(u128::from(index * 7) + 1));
++                        assert_eq!(child.get(read, &1)?, Some(u128::from(index * 7 + 1) + 1));
++                    }
++                    Ok(())
++                })?;
++            }
++        }
++        Ok(())
++    }
++}
+-- 
+2.50.1
+

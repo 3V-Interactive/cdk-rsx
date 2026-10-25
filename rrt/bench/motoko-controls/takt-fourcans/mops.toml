@@ -1,0 +1,19 @@
+[package]
+name = "n-takt"
+version = "0.1.0"
+description = "Typed persistent state-machine workflows for Motoko."
+
+[dependencies]
+fast = "../motoko_experiments/plugins/packages/fast"
+core = "2.6.2"
+mosup = "0.1.1"
+n-reactor = "../reactor"
+# Shared V2 runtime and typed chains from the sibling Rechain checkout.
+rechain = "../rechain"
+
+[dev-dependencies]
+# Use this checkout for package imports in examples, generation and checks.
+n-takt = "./src"
+
+[toolchain]
+moc = "1.16.1"

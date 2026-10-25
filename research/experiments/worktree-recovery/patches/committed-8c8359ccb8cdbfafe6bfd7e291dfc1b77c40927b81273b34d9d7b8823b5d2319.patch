@@ -1,0 +1,820 @@
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs
+index 79edd397467238917fe27e863951cd03a56bf1ac..4bdeceb9252940436b301881212bdcf5e635d9eb 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs
+@@ -25,10 +25,11 @@ fn main() {
+     let root = manifest.join("../../../../../..");
+     let paths = |names: &[&str]| names.iter().map(|name| root.join(name)).collect::<Vec<_>>();
+     let allocator = source(
+-        "callback-probe.allocator-provider.v1",
++        "callback-probe.allocator-provider.v2",
+         &paths(&[
+             "ver1/crates/cdk-rsx-platform/src/transient.rs",
+             "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/allocator.rs",
++            "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/shared.rs",
+             "ver1/crates/cdk-rsx-platform/src/profile.rs",
+             "ver1/crates/cdk-rsx-platform/src/wasm.rs",
+             "ver1/crates/cdk-rsx-store/src/memory/page_pool.rs",
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs
+index 86e57120ddf2b825dbd26964ea426b67b590b495..111fd6131fd12dcbf8a3df13d7e145ed4e1ff7bd 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/engine.rs
+@@ -194,6 +194,32 @@ impl<
+     fn node_entry(&self, e: &Execution<D, E>, id: u32) -> Result<Option<Node<D, E>>> {
+         Ok(e.nodes.read(self.access)?.get(&id).cloned())
+     }
++    /// Copy only an operation's callback inputs, never a complete saved row.
++    /// This private projection must not call application code or return loans.
++    fn inspect_key<R>(
++        &self,
++        key: Key,
++        inspect: impl FnOnce(&Execution<D, E>, &Node<D, E>) -> R,
++    ) -> Result<Option<R>> {
++        if key.namespace != self.namespace {
++            return Ok(None);
++        }
++        let state = self.read_state()?;
++        let Some(execution) = state.executions.get(&key.execution) else {
++            return Ok(None);
++        };
++        let nodes = execution.nodes.read(self.access)?;
++        let Some(node) = nodes.get(&key.node) else {
++            return Ok(None);
++        };
++        if node.visit != key.visit
++            || (execution.version != key.version
++                && !node.task.as_ref().is_some_and(|task| task.key == key))
++        {
++            return Ok(None);
++        }
++        Ok(Some(inspect(execution, node)))
++    }
+     fn load_failure(failure: &Failure<SavedRc<E>>) -> Failure<E> {
+         match failure {
+             Failure::App(e) => Failure::App((**e).clone()),
+@@ -543,6 +569,70 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+ 
+         Ok(())
+     }
++    /// Synchronous infrastructure only: no definition/size/runtime callback,
++    /// allocation or destruction of displaced owning values inside `edit`.
++    /// Row identity stays fixed. Any displaced owners leave with the result,
++    /// after both row guards have been released.
++    fn edit_key<R>(
++        &self,
++        key: Key,
++        edit: impl FnOnce(&mut Execution<D, E>, &mut Node<D, E>) -> Result<R>,
++    ) -> Result<Option<R>> {
++        if key.namespace != self.namespace {
++            return Ok(None);
++        }
++        let mut state = self.write_state()?;
++        let Some(execution) = state.executions.get_mut(&key.execution) else {
++            return Ok(None);
++        };
++        let saved_nodes = execution.nodes.clone();
++        let mut nodes = saved_nodes.write(self.state.scope())?;
++        let Some(node) = nodes.get_mut(&key.node) else {
++            return Ok(None);
++        };
++        if node.visit != key.visit
++            || (execution.version != key.version
++                && !node.task.as_ref().is_some_and(|task| task.key == key))
++        {
++            return Ok(None);
++        }
++        Ok(Some(edit(execution, node)?))
++    }
++
++    /// Record accounting before publication, as the detached-row path does.
++    /// Acquire every fallible retained loan before changing either row. The
++    /// remaining edit and trace append have no application callback.
++    fn edit_traced_key<R>(
++        &self,
++        key: Key,
++        kind: EventKind,
++        now: u64,
++        edit: impl FnOnce(&Execution<D, E>, &mut Node<D, E>) -> R,
++    ) -> Result<Option<R>> {
++        self.runtime.record(kind)?;
++        self.edit_key(key, |execution, node| {
++            let saved_history = execution.history.clone();
++            let mut history = saved_history
++                .as_ref()
++                .map(|history| history.write(self.state.scope()))
++                .transpose()?;
++            let result = edit(execution, node);
++            if let Some(history) = history.as_mut() {
++                if history.len() == execution.history_capacity {
++                    history.pop_front();
++                }
++                history.push_back(TraceEvent {
++                    sequence: execution.trace_sequence,
++                    at: now,
++                    key: Self::key(self.namespace, execution, node),
++                    kind,
++                    attempt: node.task.as_ref().map_or(0, |task| task.attempt),
++                });
++                execution.trace_sequence += 1;
++            }
++            Ok(result)
++        })
++    }
+     fn shared_failure(failure: Failure<E>) -> Failure<SavedRc<E>> {
+         match failure {
+             Failure::App(e) => Failure::App(SavedRc::new(e)),
+@@ -1634,36 +1724,39 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+         Ok(true)
+     }
+     pub fn attach_address(&self, ticket: &CallTicket, address: ExternalAddress) -> Outcome<()> {
+-        let Some((e, mut n)) = self.locate_key(ticket.context.key)? else {
+-            return Ok(Err(Problem::StaleKey));
+-        };
+-        let t = n
+-            .task
+-            .as_mut()
+-            .ok_or(Error::Corrupt("address without task"))?;
+-        if t.attempt != ticket.context.attempt
+-            || t.external.is_some()
+-            || ticket.request.transport() != Transport::Reactor
+-        {
+-            return Ok(Err(Problem::StaleKey));
+-        }
+-        t.external = (Some(address)).into();
+-        self.save_node(&e, n)?;
+-        Ok(Ok(()))
++        Ok(self
++            .edit_key(ticket.context.key, |_, node| {
++                let task = node
++                    .task
++                    .as_mut()
++                    .ok_or(Error::Corrupt("address without task"))?;
++                Ok(
++                    if task.attempt != ticket.context.attempt
++                        || task.external.is_some()
++                        || ticket.request.transport() != Transport::Reactor
++                    {
++                        Err(Problem::StaleKey)
++                    } else {
++                        task.external = Some(address).into();
++                        Ok(())
++                    },
++                )
++            })?
++            .unwrap_or(Err(Problem::StaleKey)))
+     }
+     pub fn clear_address(&self, key: Key, address: ExternalAddress) -> Result<bool> {
+-        let Some((e, mut n)) = self.locate_key(key)? else {
+-            return Ok(false);
+-        };
+-        let Some(t) = n.task.as_mut() else {
+-            return Ok(false);
+-        };
+-        if t.external.into_option() != Some(address) {
+-            return Ok(false);
+-        }
+-        t.external = (None).into();
+-        self.save_node(&e, n)?;
+-        Ok(true)
++        Ok(self
++            .edit_key(key, |_, node| {
++                let Some(task) = node.task.as_mut() else {
++                    return Ok(false);
++                };
++                if task.external.into_option() != Some(address) {
++                    return Ok(false);
++                }
++                task.external = None.into();
++                Ok(true)
++            })?
++            .unwrap_or(false))
+     }
+     pub fn reply(&self, ticket: &CallTicket, reply: Reply<D, E>, now: u64) -> Result<bool> {
+         self.apply_reply(&ticket.context, reply, now)
+@@ -1705,79 +1798,106 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+         now: u64,
+         inline: Option<&mut ReadyQueue<Work>>,
+     ) -> Result<bool> {
+-        let Some((mut e, mut n)) = self.locate_key(context.key)? else {
+-            return Ok(false);
+-        };
+-        let Some(t) = n.task.as_ref() else {
+-            return Ok(false);
+-        };
+-        if t.key != context.key
+-            || context.attempt <= t.resolved_through
+-            || !matches!(e.status, SharedStatus::Running)
+-        {
+-            return Ok(false);
+-        }
+-        if matches!(t.reply.as_ref(), Some(SharedOutcome::Ok(_))) {
+-            return Ok(false);
+-        }
+         let positive = matches!(reply, Reply::Ok(_) | Reply::Resolved(Known::Ok(_)));
+         let resolved = matches!(reply, Reply::Resolved(_));
+-        if !positive && (context.attempt != t.attempt || (n.phase != Phase::Calling && !resolved)) {
++        let Some((calling, wake, mut uncertain, safety, attempt)) = self
++            .inspect_key(context.key, |e, n| {
++                let t = n.task.as_ref()?;
++                if t.key != context.key
++                    || context.attempt <= t.resolved_through
++                    || !matches!(e.status, SharedStatus::Running)
++                    || matches!(t.reply.as_ref(), Some(SharedOutcome::Ok(_)))
++                    || (!positive
++                        && (context.attempt != t.attempt
++                            || (n.phase != Phase::Calling && !resolved)))
++                {
++                    return None;
++                }
++                Some((
++                    n.phase == Phase::Calling,
++                    n.wake.into_option(),
++                    t.uncertain,
++                    t.safety,
++                    t.attempt,
++                ))
++            })?
++            .flatten()
++        else {
+             return Ok(false);
+-        }
+-        if n.phase == Phase::Calling {
++        };
++        if calling {
+             self.logical_finished()?;
+         }
+-        self.cancel_wake(&mut n)?;
++        if let Some(wake) = wake {
++            self.write_state()?.wakes.remove(&wake);
++        }
++        // A custom pure PayloadSize may read this engine again. Match the old
++        // ordering: accounting/timer changed, but the stored Node is still old.
++        // No state, node or history guard survives this application callback.
+         let fits = match &reply {
+-            Reply::Ok(d) | Reply::Resolved(Known::Ok(d)) => {
+-                Self::fits(d, self.settings.max_data_bytes)
++            Reply::Ok(data) | Reply::Resolved(Known::Ok(data)) => {
++                Self::fits(data, self.settings.max_data_bytes)
+             }
+-            Reply::Err(e) | Reply::Resolved(Known::Err(e)) => {
+-                Self::fits(e, self.settings.max_error_bytes)
++            Reply::Err(error) | Reply::Resolved(Known::Err(error)) => {
++                Self::fits(error, self.settings.max_error_bytes)
+             }
+             Reply::Unknown => true,
+         };
+         if !fits {
+-            n.task.as_mut().unwrap().uncertain = true;
+-            self.blocked(&mut e, &mut n, BlockReason::StorageLimit, now)?;
+-            self.save_node(&e, n)?;
+-            self.save_execution(e)?;
++            self.edit_traced_key(context.key, EventKind::Blocked, now, |_, node| {
++                node.task.as_mut().expect("validated reply task").uncertain = true;
++                node.wake = None.into();
++                node.phase = Phase::Blocked(BlockReason::StorageLimit);
++            })?
++            .ok_or(Error::Corrupt("reply task changed during pure size check"))?;
+             return Ok(true);
+         }
+-        let t = n.task.as_mut().unwrap();
+-        t.reply = (Some(match reply {
+-            Reply::Ok(d) => {
+-                t.uncertain = false;
+-                SharedOutcome::Ok(SavedRc::new(d))
++        // Construct or discard application values before borrowing saved rows.
++        let outcome = match reply {
++            Reply::Ok(data) => {
++                uncertain = false;
++                SharedOutcome::Ok(SavedRc::new(data))
+             }
+-            Reply::Err(e) => {
+-                if t.uncertain {
++            Reply::Err(error) => {
++                if uncertain {
+                     SharedOutcome::Err(Failure::Unknown)
+                 } else {
+-                    SharedOutcome::Err(Failure::App(SavedRc::new(e)))
++                    SharedOutcome::Err(Failure::App(SavedRc::new(error)))
+                 }
+             }
+             Reply::Unknown => {
+-                t.uncertain = t.safety != Safety::ReadOnly;
++                uncertain = safety != Safety::ReadOnly;
+                 SharedOutcome::Err(Failure::Unknown)
+             }
+-            Reply::Resolved(k) => {
+-                t.resolved_through = t.attempt;
+-                t.uncertain = false;
+-                match k {
+-                    Known::Ok(d) => SharedOutcome::Ok(SavedRc::new(d)),
+-                    Known::Err(e) => SharedOutcome::Err(Failure::App(SavedRc::new(e))),
++            Reply::Resolved(known) => {
++                uncertain = false;
++                match known {
++                    Known::Ok(data) => SharedOutcome::Ok(SavedRc::new(data)),
++                    Known::Err(error) => SharedOutcome::Err(Failure::App(SavedRc::new(error))),
+                 }
+             }
+-        }))
+-        .into();
+-        n.phase = Phase::Received;
++        };
++        // Keep ownership outside the edit closure too: if a history loan fails,
++        // the fresh application value must drop after the outer row guards.
++        let mut outcome = Some(outcome);
+         let mut out = ReadyQueue::new();
+-        Self::queue(&e, &mut n, &mut out);
+-        self.trace(&mut e, &n, EventKind::Received, now)?;
+-        self.save_node(&e, n)?;
+-        self.save_execution(e)?;
++        let displaced = self
++            .edit_traced_key(context.key, EventKind::Received, now, |execution, node| {
++                let task = node.task.as_mut().expect("validated reply task");
++                task.uncertain = uncertain;
++                if resolved {
++                    task.resolved_through = attempt;
++                }
++                let displaced = std::mem::replace(&mut task.reply, outcome.take().into());
++                node.wake = None.into();
++                node.phase = Phase::Received;
++                Self::queue(execution, node, &mut out);
++                displaced
++            })?
++            .ok_or(Error::Corrupt("reply task changed during pure size check"))?;
++        // An application error/data destructor can reenter services. Its last
++        // owner is released only after the callback-free row edit has ended.
++        drop(displaced);
+         if let Some(inline) = inline {
+             while let Some(work) = out.pop_front() {
+                 inline.push_back(work);
+@@ -1795,16 +1915,18 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+         bytes: &[u8],
+         now: u64,
+     ) -> Result<bool> {
+-        let Some((e, n)) = self.locate_key(ticket.context.key)? else {
+-            return Ok(false);
+-        };
+-        if e.version != F::VERSION || e.signature.into_option() != F::SIGNATURE {
+-            return Ok(false);
+-        }
+-        let Some(t) = n.task.as_ref() else {
++        let Some((step, input)) = self
++            .inspect_key(ticket.context.key, |e, n| {
++                if e.version != F::VERSION || e.signature.into_option() != F::SIGNATURE {
++                    return None;
++                }
++                n.task.as_ref().map(|task| (n.step, task.input.clone()))
++            })?
++            .flatten()
++        else {
+             return Ok(false);
+         };
+-        let reply = def.reply(n.step, &t.input, bytes, &ticket.context);
++        let reply = def.reply(step, &input, bytes, &ticket.context);
+         self.reply(ticket, reply, now)
+     }
+     pub fn receive_address<F: Definition<Data = D, Error = E>>(
+@@ -1814,37 +1936,57 @@ impl<'a, 's, D: PayloadContract + PayloadSize + Clone, E: PayloadContract + Payl
+         target: crate::driver::Target,
+         now: u64,
+     ) -> Result<bool> {
+-        let Some((e, n)) = self.locate_key(target.key)? else {
+-            return Ok(false);
+-        };
+-        if !matches!(e.status, SharedStatus::Running)
+-            || e.version != F::VERSION
+-            || e.signature.into_option() != F::SIGNATURE
+-        {
+-            return Ok(false);
+-        }
+-        let Some(t) = n.task.as_ref() else {
++        let Some((step, input, mut context, next_key)) = self
++            .inspect_key(target.key, |e, n| {
++                if !matches!(e.status, SharedStatus::Running)
++                    || e.version != F::VERSION
++                    || e.signature.into_option() != F::SIGNATURE
++                {
++                    return None;
++                }
++                let task = n.task.as_ref()?;
++                if task.key != target.key
++                    || task.attempt != target.attempt
++                    || task.external.into_option()
++                        != Some(ExternalAddress {
++                            canister: target.address.canister,
++                            id: target.address.id,
++                        })
++                    || task.request.is_none()
++                {
++                    return None;
++                }
++                Some((
++                    n.step,
++                    task.input.clone(),
++                    Context {
++                        key: task.key,
++                        attempt: task.attempt,
++                        now,
++                        call_timeout_millis: 0,
++                        next_event: None,
++                    },
++                    Self::key(self.namespace, e, n),
++                ))
++            })?
++            .flatten()
++        else {
+             return Ok(false);
+         };
+-        if t.key != target.key
+-            || t.attempt != target.attempt
+-            || t.external.into_option()
+-                != Some(ExternalAddress {
+-                    canister: target.address.canister,
+-                    id: target.address.id,
+-                })
+-            || t.request.is_none()
+-        {
+-            return Ok(false);
+-        }
+         let Some(outcome) = reactor.shared_result(target.address)? else {
+             return Ok(false);
+         };
+-        let context = self.context(&e, &n, def, now)?;
++        // The original mapper still sees the original mailbox and saved node.
++        // Policy, next-event and mapping all execute after releasing row loans.
++        context.call_timeout_millis = def.policy(step).call_timeout_millis;
++        if def.next_event(step) {
++            context.next_event = Some(Key {
++                visit: next_key.visit.checked_add(1).ok_or(Error::Overflow)?,
++                ..next_key
++            });
++        }
+         let reply = match outcome {
+-            srrt_reactor::SharedOutcome::Reply(bytes) => {
+-                def.reply(n.step, &t.input, &bytes, &context)
+-            }
++            srrt_reactor::SharedOutcome::Reply(bytes) => def.reply(step, &input, &bytes, &context),
+             srrt_reactor::SharedOutcome::Expired => Reply::Unknown,
+         };
+         let accepted = self.apply_reply(&context, reply, now)?;
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/cell.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/cell.rs
+index 503c6b0adcea2a6901c900e352bdcab615194d72..c4a21ff2747929bac6533ff78136949aafae73ec 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/cell.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/cell.rs
+@@ -67,3 +67,260 @@ impl<T> DerefMut for Write<'_, T> {
+         &mut self.value
+     }
+ }
++
++#[cfg(test)]
++mod tests {
++    use crate::{memory::current as Mem, *};
++    use srrt_arena::RetainedData;
++    use srrt_common::PayloadSize;
++    use srrt_store::{ChildSlot, Image, MemoryKey, ModuleMemory};
++    thread_local! {
++        static OBSERVED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
++        static DROPPED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
++    }
++    #[repr(C)]
++    #[derive(Clone, RetainedData)]
++    struct SizedData {
++        value: u64,
++        // A test-only read observer of the actual engine node cell. Only the
++        // rejected response carries it, so no back-reference is ever saved.
++        observe: Mem::StoredOption<Mem::Nodes<SizedData, u32>>,
++    }
++    unsafe impl PayloadContract for SizedData {
++        const CONTRACT: [u8; 32] = srrt_abi::semantic_source("test/pure-size-observer", &[]);
++    }
++    impl PayloadSize for SizedData {
++        fn payload_bytes(&self) -> usize {
++            if let Some(nodes) = self.observe.as_ref() {
++                // This test lives inside the cell owner and can inspect its
++                // private borrow state safely. A held engine row guard would
++                // make this real application-size callback fail immediately.
++                let saved = nodes
++                    .value
++                    .try_borrow()
++                    .expect("size callback holds no node loan");
++                let node = saved.get(&0).unwrap();
++                assert_eq!(node.phase, Phase::Calling);
++                assert!(
++                    node.wake.is_some(),
++                    "stored Node remains original until commit"
++                );
++                assert!(node.task.as_ref().unwrap().reply.is_none());
++                OBSERVED.set(OBSERVED.get() + 1);
++                if self.value == 7 { 1024 } else { 8 }
++            } else {
++                8
++            }
++        }
++    }
++    impl Drop for SizedData {
++        fn drop(&mut self) {
++            if let Some(nodes) = self.observe.as_ref() {
++                let _saved = nodes
++                    .value
++                    .try_borrow()
++                    .expect("reply Drop holds no node loan");
++                DROPPED.set(DROPPED.get() + 1);
++            }
++        }
++    }
++    struct Flow;
++    impl Definition for Flow {
++        type Data = SizedData;
++        type Error = u32;
++        const ID: &'static str = "test/pure-size";
++        const VERSION: u32 = 1;
++        const START: u32 = 0;
++        fn kind(&self, node: u32) -> NodeKind {
++            if node == 0 {
++                NodeKind::Remote
++            } else {
++                NodeKind::Control
++            }
++        }
++        fn step(&self, node: u32, input: &SizedData, _: &Context) -> Step<SizedData, u32> {
++            if node != 0 {
++                return Step::Succeed(input.clone());
++            }
++            Step::Remote {
++                request: Request {
++                    canister: Principal::from_slice(&[1]),
++                    caller: Principal::anonymous(),
++                    route: "effect".into(),
++                    reader_version: 1,
++                    args: vec![1].into(),
++                    expires_at: None,
++                    transport: Transport::NativeUpdate,
++                    priority: Priority::Interactive,
++                },
++                next: Some(1),
++            }
++        }
++    }
++    struct Root;
++    srrt_store::module_children! { struct Children {
++        runtime: ChildSlot<Mem::RuntimeMemory>,
++        workflow: ChildSlot<Mem::Workflow<SizedData,u32>>,
++    } }
++    const KEY: MemoryKey<Root> = unsafe { MemoryKey::new() };
++    const PHYSICAL: srrt_abi::Physical = srrt_abi::physical::<srrt_store::PhysicalModule<Root>>();
++    unsafe impl ModuleMemory for Root {
++        type Data = ();
++        type Children = Children;
++        const CONTRACT: [u8; 32] = srrt_abi::semantic_source("test/pure-size-root", &[]);
++        fn physical_contract() -> [u8; 32] {
++            PHYSICAL.digest()
++        }
++    }
++    #[test]
++    fn custom_size_and_reply_drop_run_outside_saved_row_loans() -> srrt_common::Result<()> {
++        let image = Image::default();
++        let actor = image.install(&KEY, |scope| {
++            let root = scope.create(&KEY, ())?;
++            let children = root.reference().children(scope, &KEY)?;
++            children
++                .runtime
++                .attach(scope, Mem::RuntimeMemory::create(scope)?)?;
++            children
++                .workflow
++                .attach(scope, Mem::Workflow::create(scope)?)?;
++            drop(children);
++            Ok(root)
++        })?;
++        let (runtime, workflow) = actor.read(|scope, root| {
++            let children = root.children(scope, &KEY)?;
++            Ok((
++                children.runtime.reference(scope)?.unwrap(),
++                children.workflow.reference(scope)?.unwrap(),
++            ))
++        })?;
++        let runtime = Runtime::bind(
++            runtime,
++            Default::default(),
++            srrt_reactor::scheduler::Scheduler::new(Default::default())?,
++        )?;
++        let engine = Engine::bind(
++            workflow,
++            1,
++            Settings {
++                max_data_bytes: 256,
++                ..Default::default()
++            },
++            runtime.clone(),
++        )?;
++        let memory = Mem::Workflow::bind(workflow);
++        image.with(|scope| {
++            Ok((|| -> srrt_common::Result<()> {
++                let engine = engine.view(scope);
++                let id = engine
++                    .send(
++                        &Flow,
++                        SizedData {
++                            value: 1,
++                            observe: None.into(),
++                        },
++                        0,
++                        1,
++                    )?
++                    .unwrap();
++                let Run::Call(ticket) = engine.run_one(&Flow, 0)? else {
++                    panic!("native launch");
++                };
++                let nodes = memory
++                    .view(scope)
++                    .read()?
++                    .executions
++                    .get(&id)
++                    .unwrap()
++                    .nodes
++                    .clone();
++                let observed = OBSERVED.get();
++                assert!(engine.reply(
++                    &ticket,
++                    Reply::Ok(SizedData {
++                        value: 7,
++                        observe: Some(nodes).into()
++                    }),
++                    1
++                )?);
++                assert_eq!(OBSERVED.get(), observed + 1);
++                let blocked = engine.snapshot(id)?.unwrap();
++                assert_eq!(
++                    blocked.nodes[0].phase,
++                    Phase::Blocked(BlockReason::StorageLimit)
++                );
++                assert!(blocked.nodes[0].uncertain);
++                assert!(blocked.nodes[0].wake_at.is_none());
++                assert!(engine.deadline()?.is_none());
++                assert_eq!(runtime.view(scope).stats()?.logical_calls, 0);
++                assert_eq!(runtime.view(scope).stats()?.physical_calls, 1);
++                assert!(engine.physical_exit(&ticket)?);
++                engine
++                    .resolve(
++                        ticket.context.key,
++                        Known::Ok(SizedData {
++                            value: 7,
++                            observe: None.into(),
++                        }),
++                        2,
++                    )?
++                    .unwrap();
++                for _ in 0..4 {
++                    engine.run_one(&Flow, 2)?;
++                }
++                let Status::Succeeded(value) = engine.snapshot(id)?.unwrap().status else {
++                    panic!("resolved result");
++                };
++                assert_eq!(value.value, 7);
++                assert_eq!(runtime.view(scope).stats()?.pending, 0);
++
++                // A read loan on history deliberately makes the final write loan
++                // fail. The newly allocated reply payload still drops outside the
++                // State/Nodes guards, even though the edit closure never executes.
++                engine.configure_tracing(true)?;
++                let id = engine
++                    .send(
++                        &Flow,
++                        SizedData {
++                            value: 1,
++                            observe: None.into(),
++                        },
++                        3,
++                        1,
++                    )?
++                    .unwrap();
++                let Run::Call(ticket) = engine.run_one(&Flow, 3)? else {
++                    panic!("second native launch");
++                };
++                let (nodes, history) = {
++                    let state = memory.view(scope).read()?;
++                    let execution = state.executions.get(&id).unwrap();
++                    (
++                        execution.nodes.clone(),
++                        execution.history.as_ref().unwrap().clone(),
++                    )
++                };
++                let held = history.read(scope)?;
++                let dropped = DROPPED.get();
++                let error = engine.reply(
++                    &ticket,
++                    Reply::Ok(SizedData {
++                        value: 8,
++                        observe: Some(nodes).into(),
++                    }),
++                    4,
++                );
++                assert!(matches!(
++                    error,
++                    Err(srrt_common::Error::Memory(srrt_store::Error::Borrowed))
++                ));
++                assert_eq!(DROPPED.get(), dropped + 1);
++                drop(held);
++                // In production this error traps the IC callback and rolls back its
++                // earlier accounting; this native test qualifies Drop ordering only.
++                Ok(())
++            })())
++        })??;
++        Ok(())
++    }
++}
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/engine.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/engine.rs
+index 8adb546c3534013e082e28e301235e64c102c3c3..708c955ba4b761e05390190648ecfe7f01de0e39 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/engine.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/engine.rs
+@@ -1357,6 +1357,91 @@ fn inline_admission_reentry_uses_an_independent_pending_fifo() -> Result<()> {
+     })
+ }
+ 
++struct ReplyObserver<'a> {
++    reply: Box<dyn Fn(&Context) -> Reply<u64, u32> + 'a>,
++}
++impl Definition for ReplyObserver<'_> {
++    type Data = u64;
++    type Error = u32;
++    const ID: &'static str = "tests.flow";
++    const VERSION: u32 = 1;
++    const START: u32 = 0;
++    fn step(&self, _: u32, _: &u64, _: &Context) -> Step<u64, u32> {
++        unreachable!("reply observer is not a runnable graph")
++    }
++    fn reply(&self, _: u32, _: &u64, _: &[u8], context: &Context) -> Reply<u64, u32> {
++        (self.reply)(context)
++    }
++}
++
++#[test]
++fn reply_mapper_reads_original_calling_node_and_reenters_admission_before_commit() -> Result<()> {
++    let h = setup(Settings::default(), RuntimeSettings::default())?;
++    let remote = Flow::new(Mode::Remote);
++    let nested = Flow::new(Mode::Linear);
++    h.run(|app| {
++        app.first().configure_tracing(true)?;
++        let id = app.first().send(&remote, 9, 0, 20)?.unwrap();
++        let ticket = pump(app.first(), &remote, 0)?.remove(0);
++        let before_node = snapshot(app.first(), id)?;
++        let original_request = before_node.nodes[0].request.clone();
++        let before = format!("{before_node:?}");
++        let nested_id = Cell::new(None);
++        let mapper = ReplyObserver {
++            reply: Box::new(|context| {
++                assert_eq!(context.key, ticket.context.key);
++                assert_eq!(format!("{:?}", snapshot(app.first(), id).unwrap()), before);
++                assert_eq!(app.runtime().stats().unwrap().logical_calls, 1);
++                nested_id.set(Some(app.first().send(&nested, 5, 1, 20).unwrap().unwrap()));
++                Reply::Ok(42)
++            }),
++        };
++        assert!(app.first().receive(&mapper, &ticket, &[], 1)?);
++        assert_eq!(
++            snapshot(app.first(), nested_id.get().unwrap())?.status,
++            Status::Succeeded(7)
++        );
++        let received = snapshot(app.first(), id)?;
++        assert_eq!(received.nodes[0].phase, Phase::Received);
++        assert!(received.nodes[0].confirmed_success);
++        assert_eq!(received.nodes[0].request, original_request);
++        assert_eq!(app.runtime().stats()?.logical_calls, 0);
++        assert_eq!(app.runtime().stats()?.physical_calls, 1);
++        assert!(app.first().physical_exit(&ticket)?);
++        pump(app.first(), &remote, 1)?;
++        assert_eq!(snapshot(app.first(), id)?.status, Status::Succeeded(42));
++        assert_eq!(app.runtime().stats()?.pending, 0);
++        Ok(())
++    })
++}
++
++#[test]
++fn reply_mapper_reentrant_resolution_is_revalidated_before_outer_capture() -> Result<()> {
++    let h = setup(Settings::default(), RuntimeSettings::default())?;
++    let remote = Flow::new(Mode::Remote);
++    h.run(|app| {
++        let id = app.first().send(&remote, 9, 0, 20)?.unwrap();
++        let ticket = pump(app.first(), &remote, 0)?.remove(0);
++        let mapper = ReplyObserver {
++            reply: Box::new(|_| {
++                assert!(
++                    app.first()
++                        .reply(&ticket, Reply::Resolved(Known::Ok(77)), 1)
++                        .unwrap()
++                );
++                Reply::Ok(42)
++            }),
++        };
++        assert!(!app.first().receive(&mapper, &ticket, &[], 1)?);
++        assert_eq!(app.runtime().stats()?.logical_calls, 0);
++        assert!(app.first().physical_exit(&ticket)?);
++        pump(app.first(), &remote, 1)?;
++        assert_eq!(snapshot(app.first(), id)?.status, Status::Succeeded(77));
++        assert_eq!(app.runtime().stats()?.pending, 0);
++        Ok(())
++    })
++}
++
+ #[test]
+ fn replacing_a_queued_negative_reply_publishes_one_ready_item_and_keeps_trace_order() -> Result<()>
+ {

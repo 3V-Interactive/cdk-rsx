@@ -1,0 +1,7 @@
+{
+  "reason": "Move fixture-only UpgradeCollections import inside existing v2 module to eliminate unused V1 import, no behavior change; rerun all qualification on final source.",
+  "file": "ver1/canisters/memory-demo/src/actor_upgrade_probe.rs",
+  "before_sha256": "4517e44ec979a1892dad6429ab9acb3f346b560c23f892de95653b8904be2c78",
+  "after_sha256": "eebb7528297a047ee5fd64d4123b0acd2bd2f7ae2366c8beee7fcb5508ae4990",
+  "actual_pocketic_executed": false
+}

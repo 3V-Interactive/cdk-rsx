@@ -1,0 +1,15 @@
+[package]
+name = "cdk-rsx-dcid"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "MIT"
+description = "Canonical canister-scoped identifiers used by the matched chat workload"
+[dependencies]
+cdk-rsx-wire.workspace = true
+ic_principal = "=0.1.5"
+num-bigint = "0.4"
+serde.workspace = true
+[dev-dependencies]
+proptest = "1.11.0"
+serde_json.workspace = true

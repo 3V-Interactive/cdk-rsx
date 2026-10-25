@@ -1,0 +1,4 @@
+PASS: read_cannot_write rejected during wasm64 compilation
+PASS: lease_cannot_cross_await rejected during wasm64 compilation
+PASS: runtime_must_be_synchronous rejected during wasm64 compilation
+PASS: scoped read releases Store before suspension

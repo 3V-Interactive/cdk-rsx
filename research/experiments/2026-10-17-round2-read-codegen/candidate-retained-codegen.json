@@ -1,0 +1,38 @@
+{
+  "wasm": "bench/artifacts/api/rtree-retained.wasm",
+  "wasm_bytes": 1010690,
+  "wasm_sha256": "5d710ee7929e2635cb0de45c2684c78d354545d98aa3dcfdff958b93e4fac888",
+  "method": "wasm2wat --enable-memory64; named checked-read helper extraction",
+  "functions": [
+    {
+      "name": "raw_block",
+      "wat_start_line": 106933,
+      "wat_end_line": 107447,
+      "static_lines": 515,
+      "sha256": "93e8af5bca39328fbc04cef8e571a88fa279b5051eef6051a403e87e4ef9c5b8",
+      "call_lines": [
+        15032,
+        35167,
+        36107,
+        49678,
+        50447,
+        51335,
+        52398,
+        62508,
+        103642,
+        106384,
+        111096
+      ]
+    },
+    {
+      "name": "live_arena",
+      "defined": false,
+      "call_lines": []
+    },
+    {
+      "name": "decode_block",
+      "defined": false,
+      "call_lines": []
+    }
+  ]
+}

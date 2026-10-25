@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/standalone",
+    "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/standalone"
+  ],
+  "returncode": 0,
+  "started_unix": 1792266554.5676897,
+  "elapsed_seconds": 2.6938910484313965,
+  "runner_pid": 3076040,
+  "signalled_owned_descendants": [
+    3076076
+  ],
+  "reaped_owned_descendants": [
+    {
+      "pid": 3076166,
+      "status": 0
+    },
+    {
+      "pid": 3076217,
+      "status": 0
+    },
+    {
+      "pid": 3076234,
+      "status": 0
+    },
+    {
+      "pid": 3076281,
+      "status": 0
+    },
+    {
+      "pid": 3076076,
+      "status": 0
+    }
+  ],
+  "remaining_owned_descendants": []
+}

@@ -1,0 +1,5 @@
+label,vertices,before_complete_instructions,before_heap_only_page_instructions,before_accessed_heap_regions,before_dirty_heap_regions,after_complete_instructions,after_heap_only_page_instructions,after_accessed_heap_regions,after_dirty_heap_regions
+packed-sparse,8192,1938638,1520000,10,9,1938638,1520000,10,9
+packed-skewed,8192,1938719,1520000,10,9,1938719,1520000,10,9
+delta-sparse,8192,1938601,1520000,10,9,1938601,1520000,10,9
+delta-skewed,8192,1938601,1520000,10,9,1938601,1520000,10,9

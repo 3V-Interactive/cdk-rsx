@@ -1,0 +1,199 @@
+{
+  "created_utc": "2026-10-23T04:37:00Z",
+  "source_root": "/srv/shared/ic",
+  "source_head": "ee8086a9773725fd1058832a9400297cf0990112",
+  "source_dirty": true,
+  "source_is_read_only": true,
+  "catalogs": {
+    "pinned": {
+      "sha256": "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b",
+      "server_binary_sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+      "server_version": "16.1.0",
+      "catalog_sha256": "fe81295e61db1db3cdc25acaba5b6006a248ad7e053d3ae0ae65d320462e6a5f"
+    },
+    "user": {
+      "sha256": "fc08a84fa89525fb84239d6a9cc1fe36c7128bf664ed77962f02dde2438351b1",
+      "server_binary_sha256": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67",
+      "server_version": "16.1.0",
+      "catalog_sha256": "a83f83284ee9ce193bc133f886427fe5e6bcfea6c26acd9fce4469366ef119b9"
+    }
+  },
+  "source_files": [
+    {
+      "path": "rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "current_checkout_sha256": "bcd14591d712e72cdb38a0813b5e72c3007efc43e9a18dbf36c376c464c38a42",
+      "bytes": 59121,
+      "source_rule_hashes": {
+        "pinned": [
+          "c9c272204a844a5516db1078dc2e1d3e04da5991abf834fcb3125e4d9329e836"
+        ],
+        "user": [
+          "bcd14591d712e72cdb38a0813b5e72c3007efc43e9a18dbf36c376c464c38a42"
+        ]
+      }
+    },
+    {
+      "path": "rs/embedders/src/wasmtime_embedder/linker.rs",
+      "current_checkout_sha256": "503c1924b2f577924467342abad86dd173c2f2bc6b539ae39582ecb297f85dbf",
+      "bytes": 78324,
+      "source_rule_hashes": {
+        "pinned": [
+          "502cb3f3e3bd49ca84970961d6e1ad5afd8dad7f4a6918ded2eb3e4b5d8240d4"
+        ],
+        "user": [
+          "503c1924b2f577924467342abad86dd173c2f2bc6b539ae39582ecb297f85dbf"
+        ]
+      }
+    },
+    {
+      "path": "rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "current_checkout_sha256": "befaefeaff353473924a25e6340b0e3654b71f5e00fd0350669758f349301390",
+      "bytes": 2030,
+      "source_rule_hashes": {
+        "pinned": [],
+        "user": []
+      }
+    },
+    {
+      "path": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "current_checkout_sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43",
+      "bytes": 7338,
+      "source_rule_hashes": {
+        "pinned": [
+          "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43"
+        ],
+        "user": [
+          "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43"
+        ]
+      }
+    },
+    {
+      "path": "rs/memory_tracker/src/deterministic.rs",
+      "current_checkout_sha256": "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c",
+      "bytes": 33293,
+      "source_rule_hashes": {
+        "pinned": [
+          "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c"
+        ],
+        "user": [
+          "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c"
+        ]
+      }
+    },
+    {
+      "path": "rs/config/src/subnet_config.rs",
+      "current_checkout_sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6",
+      "bytes": 31584,
+      "source_rule_hashes": {
+        "pinned": [
+          "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+        ],
+        "user": [
+          "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+        ]
+      }
+    },
+    {
+      "path": "rs/config/src/embedders.rs",
+      "current_checkout_sha256": "9278b86ca1a55cc9972ef07892aecc63fb381c3d09aa48c3f3690af34717ec38",
+      "bytes": 14447,
+      "source_rule_hashes": {
+        "pinned": [
+          "9278b86ca1a55cc9972ef07892aecc63fb381c3d09aa48c3f3690af34717ec38"
+        ],
+        "user": [
+          "9278b86ca1a55cc9972ef07892aecc63fb381c3d09aa48c3f3690af34717ec38"
+        ]
+      }
+    },
+    {
+      "path": "rs/embedders/src/wasmtime_embedder.rs",
+      "current_checkout_sha256": "573155a4628423e45926ef728562792eb5b055b6c71fad3d56bda86de3c8d1cd",
+      "bytes": 77047,
+      "source_rule_hashes": {
+        "pinned": [
+          "36593022a4623128867647b8ee4e3fe7a6240ebdb1169f680571492e0f0879af"
+        ],
+        "user": [
+          "573155a4628423e45926ef728562792eb5b055b6c71fad3d56bda86de3c8d1cd"
+        ]
+      }
+    }
+  ],
+  "rules": {
+    "pinned": {
+      "ic.memory.heap.access.v1": {
+        "condition": "The deterministic native-memory tracker first accesses an aligned 64 KiB region in this physical execution, by a read or write.",
+        "formula": "OS pages in the 64 KiB region \u00d7 configured page_overhead. With 4 KiB OS pages and page_overhead 5,000, each event is 80,000 instructions.",
+        "description": "Host copies and Wasm operations can both trigger this tax. A first write can pay access and dirtying together. Repeated accesses of the same kind in this physical execution do not pay again; later messages/callbacks start a new epoch, while DTS slices preserve it."
+      },
+      "ic.memory.heap.dirty.v1": {
+        "condition": "The deterministic native-memory tracker first dirties an aligned 64 KiB region in this physical execution, with dirty tracking enabled.",
+        "formula": "OS pages in the 64 KiB region \u00d7 configured page_overhead. With 4 KiB OS pages and page_overhead 5,000, each event is 80,000 instructions.",
+        "description": "Host copies and Wasm operations can both trigger this tax. A first write can pay access and dirtying together. Repeated accesses of the same kind in this physical execution do not pay again; later messages/callbacks start a new epoch, while DTS slices preserve it."
+      },
+      "ic.memory.stable.access.v1": {
+        "condition": "The deterministic native-memory tracker first accesses an aligned 64 KiB region in this physical execution, by a read or write.",
+        "formula": "OS pages in the 64 KiB region \u00d7 configured page_overhead. With 4 KiB OS pages and page_overhead 5,000, each event is 80,000 instructions.",
+        "description": "This counts actual native stable-memory tracker debits. The direct first-read path can avoid mapping the stable region, so applying a heap-style formula to stable API ranges would be wrong. An accessed region is charged once; first dirtying is an additional tax."
+      },
+      "ic.memory.stable.dirty.v1": {
+        "condition": "The deterministic native-memory tracker first dirties an aligned 64 KiB region in this physical execution, with dirty tracking enabled.",
+        "formula": "OS pages in the 64 KiB region \u00d7 configured page_overhead. With 4 KiB OS pages and page_overhead 5,000, each event is 80,000 instructions.",
+        "description": "This counts actual native stable-memory tracker debits. The direct first-read path can avoid mapping the stable region, so applying a heap-style formula to stable API ranges would be wrong. An accessed region is charged once; first dirtying is an additional tax."
+      },
+      "ic.stable.read.direct.v1": {
+        "condition": "Every requested 4 KiB stable bytemap granule was untouched in this execution and the generated code calls stable_read_first_access.",
+        "formula": "0 additional instructions for this explanatory decision row; applicable stable API, heap and static fees remain.",
+        "description": "The helper copies from PageMap into the heap without accessing the native stable mapping for this copy. This is the limited meaning of a free first stable read. It is not a guarantee of 80,000 instructions saved: that native region might already be mapped by another operation."
+      },
+      "ic.stable.read.native.v1": {
+        "condition": "At least one requested 4 KiB stable bytemap granule was previously accessed or written, selecting the native memory.copy branch.",
+        "formula": "0 for the decision itself. Actual native stable access/dirty debits, if triggered, appear in their memory rules.",
+        "description": "Overlap switches the whole requested read to native stable memory. The first native access of a 64 KiB region can pay its access tax; later native accesses of that region in the same execution do not repeatedly pay it. The second read is therefore not universally expensive."
+      },
+      "scheduler.page_overhead": {
+        "condition": "Runtime configuration captured from the selected subnet; default-prefixed entries explicitly describe source defaults rather than an overridden effective value.",
+        "formula": "Use the captured value and unit in the key; archived source defines its application. Fees in the cycles group are unscaled configured prices unless stated otherwise.",
+        "description": "Instructions per OS page at a first native 64 KiB region fault; with 4 KiB OS pages and value 5,000, access costs 80,000 and first dirtying adds another 80,000."
+      }
+    },
+    "user": {
+      "ic.memory.heap.access.v1": {
+        "condition": "The deterministic native-memory tracker first accesses an aligned 64 KiB region in this physical execution, by a read or write.",
+        "formula": "OS pages in the 64 KiB region \u00d7 configured page_overhead. With 4 KiB OS pages and page_overhead 5,000, each event is 80,000 instructions.",
+        "description": "Host copies and Wasm operations can both trigger this tax. A first write can pay access and dirtying together. Repeated accesses of the same kind in this physical execution do not pay again; later messages/callbacks start a new epoch, while DTS slices preserve it."
+      },
+      "ic.memory.heap.dirty.v1": {
+        "condition": "The deterministic native-memory tracker first dirties an aligned 64 KiB region in this physical execution, with dirty tracking enabled.",
+        "formula": "OS pages in the 64 KiB region \u00d7 configured page_overhead. With 4 KiB OS pages and page_overhead 5,000, each event is 80,000 instructions.",
+        "description": "Host copies and Wasm operations can both trigger this tax. A first write can pay access and dirtying together. Repeated accesses of the same kind in this physical execution do not pay again; later messages/callbacks start a new epoch, while DTS slices preserve it."
+      },
+      "ic.memory.stable.access.v1": {
+        "condition": "The deterministic native-memory tracker first accesses an aligned 64 KiB region in this physical execution, by a read or write.",
+        "formula": "OS pages in the 64 KiB region \u00d7 configured page_overhead. With 4 KiB OS pages and page_overhead 5,000, each event is 80,000 instructions.",
+        "description": "This counts actual native stable-memory tracker debits. The direct first-read path can avoid mapping the stable region, so applying a heap-style formula to stable API ranges would be wrong. An accessed region is charged once; first dirtying is an additional tax."
+      },
+      "ic.memory.stable.dirty.v1": {
+        "condition": "The deterministic native-memory tracker first dirties an aligned 64 KiB region in this physical execution, with dirty tracking enabled.",
+        "formula": "OS pages in the 64 KiB region \u00d7 configured page_overhead. With 4 KiB OS pages and page_overhead 5,000, each event is 80,000 instructions.",
+        "description": "This counts actual native stable-memory tracker debits. The direct first-read path can avoid mapping the stable region, so applying a heap-style formula to stable API ranges would be wrong. An accessed region is charged once; first dirtying is an additional tax."
+      },
+      "ic.stable.read.direct.v1": {
+        "condition": "Every requested 4 KiB stable bytemap granule was untouched in this execution and the generated code calls stable_read_first_access.",
+        "formula": "0 additional instructions for this explanatory decision row; applicable stable API, heap and static fees remain.",
+        "description": "The helper copies from PageMap into the heap without accessing the native stable mapping for this copy. This is the limited meaning of a free first stable read. It is not a guarantee of 80,000 instructions saved: that native region might already be mapped by another operation."
+      },
+      "ic.stable.read.native.v1": {
+        "condition": "At least one requested 4 KiB stable bytemap granule was previously accessed or written, selecting the native memory.copy branch.",
+        "formula": "0 for the decision itself. Actual native stable access/dirty debits, if triggered, appear in their memory rules.",
+        "description": "Overlap switches the whole requested read to native stable memory. The first native access of a 64 KiB region can pay its access tax; later native accesses of that region in the same execution do not repeatedly pay it. The second read is therefore not universally expensive."
+      },
+      "scheduler.page_overhead": {
+        "condition": "Runtime configuration captured from the selected subnet; default-prefixed entries explicitly describe source defaults rather than an overridden effective value.",
+        "formula": "Use the captured value and unit in the key; archived source defines its application. Fees in the cycles group are unscaled configured prices unless stated otherwise.",
+        "description": "Instructions per OS page at a first native 64 KiB region fault; with 4 KiB OS pages and value 5,000, access costs 80,000 and first dirtying adds another 80,000."
+      }
+    }
+  }
+}

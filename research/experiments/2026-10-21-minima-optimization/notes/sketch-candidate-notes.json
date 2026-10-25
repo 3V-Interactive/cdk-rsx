@@ -1,0 +1,47 @@
+{
+  "frozen_commits": [
+    "307d9a31",
+    "5277bb72"
+  ],
+  "frozen_head": "5277bb72",
+  "changes": [
+    "Exact prepared XXH64 first lane and conservative impossible-update rejection for Set/Q observations",
+    "One-pass Set joint cardinality sums and register comparisons, preserving per-sketch sum order",
+    "Q/Exa occupied-bin score ranges, exact normal power-of-two recurrence and bounded fixed-point termination"
+  ],
+  "native": {
+    "first_candidate_full_lib": {
+      "passed": 223,
+      "ignored": 1,
+      "log": "threshold-hash-native.log"
+    },
+    "second_candidate_focused": {
+      "sketch_tests_passed": 43,
+      "exa_tests_passed": 7,
+      "log": "single-pass-native.log"
+    }
+  },
+  "endpoint_facts": {
+    "midpoint_lane_bits": 52,
+    "min_uniform_hex": "0x1.0000000000000p-53",
+    "max_uniform_hex": "0x1.fffffffffffffp-1",
+    "uniform_one_reachable": false,
+    "hypothetical_q_uniform_one": "1-u is zero, so the conservative condition is false even when weight scaling underflows; original rank arithmetic remains used, except already-saturated registers",
+    "hypothetical_set_uniform_one": "The original ln_1p(-1) path gives infinite exponential and rank zero, so skipping when cutoff<1 is safe"
+  },
+  "solver_proof": "Multiplication by 0.5 stays normal/exact for every used Q/Exa power-of-two bin. Occupied-bin additions retain their original order. If rounded midpoint equals either endpoint, the original remaining iterations either stall or collapse the adjacent bracket, and return the same rounded final midpoint.",
+  "review": "/root/minima_opt_ic_review independently reviewed and passed float, hash, fused-sum and solver invariants",
+  "audit": "float-bound-audit.json",
+  "deferred_prototype": {
+    "file": "deferred-batch-and-score.patch",
+    "tested": false,
+    "applied": false,
+    "contents": [
+      "Exa scalar narrow scratch",
+      "Exa bounded page-grouped batch",
+      "Set derivative-score solver",
+      "One-block admission guards"
+    ]
+  },
+  "limits": "Root owns all canonical Wasm builds, IC lifecycle and matched complete instruction/page measurements. No IC performance claim is established by these native/audit results."
+}

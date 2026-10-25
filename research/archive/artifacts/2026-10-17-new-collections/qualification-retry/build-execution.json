@@ -1,0 +1,8 @@
+{
+  "status": "complete",
+  "exit_code": 0,
+  "started_unix_ms": 1792203142521,
+  "finished_unix_ms": 1792203200694,
+  "build_script_sha256": "6e355ae4a3323ab19de26732d07c01f2a7666e95af3782d1ebfe94af9dec1598",
+  "build_log_sha256": "fd03ed449ee2650b0d6e4320c416242c13fa461186dd266d576c55051bd35704"
+}

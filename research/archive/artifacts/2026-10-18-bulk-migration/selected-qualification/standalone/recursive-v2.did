@@ -1,0 +1,15 @@
+service : () -> {
+  attempt_cycle : (vec nat64) -> ();
+  build_revision : () -> (nat32) query;
+  children : (vec nat64) -> (vec nat64) query;
+  create_folder : (vec nat64, nat64) -> ();
+  detach_folder : (vec nat64, nat64) -> (bool);
+  document_bonus : (vec nat64, nat64) -> (opt nat64) query;
+  document_ids : (vec nat64) -> (vec nat64) query;
+  document_value : (vec nat64, nat64) -> (opt nat64) query;
+  folder_revision : (vec nat64) -> (nat32) query;
+  move_folder : (vec nat64, nat64, vec nat64, nat64) -> ();
+  put_document : (vec nat64, nat64, nat64) -> ();
+  reclaim : (nat32) -> (nat32, bool);
+  share_document : (vec nat64, nat64, vec nat64, nat64) -> ();
+}

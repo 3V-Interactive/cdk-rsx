@@ -1,0 +1,13 @@
+warning: field `0` is never read
+ --> /srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/tiny-vectors/rrt/research/experiments/selected-value-storage/consumer.rs:4:15
+  |
+4 | struct Custom(String);
+  |        ------ ^^^^^^
+  |        |
+  |        field in this struct
+  |
+  = help: consider removing this field
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+

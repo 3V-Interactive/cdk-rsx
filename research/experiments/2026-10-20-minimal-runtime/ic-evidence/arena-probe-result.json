@@ -1,0 +1,40 @@
+{
+  "checks": {
+    "populate_drop_reuse": true,
+    "identical_artifact_keep_preserves_native_containers_and_rc_aliases": true,
+    "post_keep_allocate_free_and_write": true,
+    "changed_raw_artifact_rejected_atomically": true,
+    "late_trap_restores_native_state_allocator_and_continuation": true,
+    "second_keep_after_rollback_and_reuse": true
+  },
+  "wasm_sha256": "cecc81156b8bc16bf9e30a6b59ab1eeacbd1a8ead2ff5d7d3606150a507a5ac4",
+  "raw_sha256": "88d2a7d84e3fe6719b953d414fe81ffa63b1775ce590dc150744fd505602cffc",
+  "changed_raw_sha256": "c8d316a5203e302e533762a3cd6a888adcacb30563b89012c9a7e3412cfadbbe",
+  "changed_wasm_sha256": "21974ada6769cef87f5e81cc29e8319ec7619a02e8bfb6000a271569689aea10",
+  "transform_command": [
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-runtime/probe-build2/cdk-rsx-wasm",
+    "prepare",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-runtime/probe-smoke1/changed.raw.wasm",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-runtime/probe-smoke1/changed.wasm",
+    "--wire-interface",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-runtime/probe-build2/reactor_cell.wire.json",
+    "--static-root"
+  ],
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+  },
+  "tool": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-runtime/probe-build2/cdk-rsx-wasm",
+    "sha256": "f7e7c60c6f4bc7bfddb9c343348e972b4da9b2a4432c64e69c9ac83fb9e92d95"
+  },
+  "rejection": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister trapped: unreachable.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped. Reject code: CanisterError. Error code: CanisterTrapped. Certified: true",
+  "rollbackTrap": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional late static-root allocator rollback'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\nsrrt_arena_probe_canister::trap_after_replace\nsrrt_arena_probe_canister::__canister_method_trap_after_replace::{closure#0}\ncdk_rsx_executor::machinery::enter_current_method::<(), cdk_rsx_executor::machinery::in_tracking_executor_context<(), srrt_arena_probe_canister::__canister_method_trap_after_replace::{closure#0}>::{closure#1}>\ncanister_update trap_after_replace\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true",
+  "final": {
+    "revision": "12",
+    "len": "64",
+    "checksum": "17801797239025303552",
+    "queue": "9708566488674934048",
+    "aliases": true
+  }
+}

@@ -1,0 +1,929 @@
+{
+  "status": "PASS_ACTUAL_MAIN_BATCHES_PAIRED",
+  "mainSourceCommit": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+  "candidateCSourceCommit": "fea7cd12dcb357203dde4eba03122b80bc3f73a9",
+  "baselineArtifactCommit": "17c8cec7d6ca1dfcdcb2d53e63d7931f64a98041",
+  "rawAuditPin": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/indexed/batch-review-main.json",
+    "bytes": 38154,
+    "sha256": "847ff8b0aaffa366696467930a7e163cb6b166788c4a134c46e998f2e4a0fe35"
+  },
+  "counts": {
+    "rows": 48,
+    "primaryReplyPairsPerComparison": 1536,
+    "rawCapturesMain": 54,
+    "committedExecutionsMain": 1542,
+    "boundedProfilesMain": 3
+  },
+  "baselineToMain": {
+    "instructions": {
+      "lower": 30,
+      "equal": 0,
+      "higher": 18
+    },
+    "heapPageFees": {
+      "lower": 0,
+      "equal": 48,
+      "higher": 0
+    }
+  },
+  "cToMain": {
+    "instructions": {
+      "lower": 0,
+      "equal": 48,
+      "higher": 0
+    },
+    "heapPageFees": {
+      "lower": 0,
+      "equal": 48,
+      "higher": 0
+    }
+  },
+  "allFiveFullMetricStatisticsEqualToC": true,
+  "allThreeBoundedProfileLedgerAndRuleTotalsEqualToC": true,
+  "all37OperationBusinessRepliesEqualBaselineAndC": true,
+  "all37OperationFullMetricStatisticsEqualToC": true,
+  "sameBuildClassAndRuntime": true,
+  "normalizedHostProvenanceEqual": true,
+  "baselineRegressions": [
+    {
+      "label": "frozen-hash-repeat-32-scalar",
+      "kind": 3,
+      "pattern": 0,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "8443771/8",
+          "after": "8445515/8",
+          "delta": "218",
+          "percent": 0.020654278757678293
+        },
+        "bodyCounter0": {
+          "before": "484988",
+          "after": "485205",
+          "delta": "217",
+          "percent": 0.044743375093816755
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-neighbor-32-scalar",
+      "kind": 3,
+      "pattern": 1,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "33624349/32",
+          "after": "33631325/32",
+          "delta": "218",
+          "percent": 0.02074687007323175
+        },
+        "bodyCounter0": {
+          "before": "15368881/32",
+          "after": "15375825/32",
+          "delta": "217",
+          "percent": 0.04518220942695828
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-distant-32-scalar",
+      "kind": 3,
+      "pattern": 2,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "33787545/32",
+          "after": "33794521/32",
+          "delta": "218",
+          "percent": 0.020646661365896813
+        },
+        "bodyCounter0": {
+          "before": "15532077/32",
+          "after": "15539021/32",
+          "delta": "217",
+          "percent": 0.044707478594137796
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-missing-32-scalar",
+      "kind": 3,
+      "pattern": 3,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "22539873/16",
+          "after": "22543361/16",
+          "delta": "218",
+          "percent": 0.015474798815414798
+        },
+        "bodyCounter0": {
+          "before": "13421915/16",
+          "after": "13425387/16",
+          "delta": "217",
+          "percent": 0.025868141766655504
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-repeat-256-scalar",
+      "kind": 3,
+      "pattern": 0,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "17345187/8",
+          "after": "17359475/8",
+          "delta": "1786",
+          "percent": 0.08237443620527124
+        },
+        "bodyCounter0": {
+          "before": "1597496",
+          "after": "1599281",
+          "delta": "1785",
+          "percent": 0.11173736898245755
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-neighbor-256-scalar",
+      "kind": 3,
+      "pattern": 1,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "128175381/32",
+          "after": "128232533/32",
+          "delta": "1786",
+          "percent": 0.04458890588357214
+        },
+        "bodyCounter0": {
+          "before": "109912265/32",
+          "after": "109969385/32",
+          "delta": "1785",
+          "percent": 0.0519687225079021
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-distant-256-scalar",
+      "kind": 3,
+      "pattern": 2,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "3994809",
+          "after": "3996595",
+          "delta": "1786",
+          "percent": 0.044708019832737936
+        },
+        "bodyCounter0": {
+          "before": "27392693/8",
+          "after": "27406973/8",
+          "delta": "1785",
+          "percent": 0.052130690472820616
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-hash-missing-256-scalar",
+      "kind": 3,
+      "pattern": 3,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "44548295/8",
+          "after": "44562583/8",
+          "delta": "1786",
+          "percent": 0.03207305689252529
+        },
+        "bodyCounter0": {
+          "before": "9996991/2",
+          "after": "10000561/2",
+          "delta": "1785",
+          "percent": 0.03571074536327981
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-repeat-32-scalar",
+      "kind": 4,
+      "pattern": 0,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "11415259/8",
+          "after": "11417003/8",
+          "delta": "218",
+          "percent": 0.015277796149872727
+        },
+        "bodyCounter0": {
+          "before": "856424",
+          "after": "856641",
+          "delta": "217",
+          "percent": 0.02533791673283327
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-neighbor-32-scalar",
+      "kind": 4,
+      "pattern": 1,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "45691301/32",
+          "after": "45698277/32",
+          "delta": "218",
+          "percent": 0.015267676444581869
+        },
+        "bodyCounter0": {
+          "before": "27435833/32",
+          "after": "27442777/32",
+          "delta": "217",
+          "percent": 0.025309965984994878
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-distant-32-scalar",
+      "kind": 4,
+      "pattern": 2,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "5401673/4",
+          "after": "5402545/4",
+          "delta": "218",
+          "percent": 0.016143146762123514
+        },
+        "bodyCounter0": {
+          "before": "6239479/8",
+          "after": "6241215/8",
+          "delta": "217",
+          "percent": 0.027822835848954695
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-distant-32-grouped",
+      "kind": 4,
+      "pattern": 2,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "5401681/4",
+          "after": "43877023/32",
+          "delta": "663575/32",
+          "percent": 1.5355752218614909
+        },
+        "bodyCounter0": {
+          "before": "6239479/8",
+          "after": "25602579/32",
+          "delta": "644663/32",
+          "percent": 2.5830001190804555
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-missing-32-scalar",
+      "kind": 4,
+      "pattern": 3,
+      "count": 32,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "21612981/16",
+          "after": "21616469/16",
+          "delta": "218",
+          "percent": 0.016138449388356006
+        },
+        "bodyCounter0": {
+          "before": "12495023/16",
+          "after": "12498495/16",
+          "delta": "217",
+          "percent": 0.02778706369728171
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-missing-32-grouped",
+      "kind": 4,
+      "pattern": 3,
+      "count": 32,
+      "grouped": true,
+      "metrics": {
+        "instructions": {
+          "before": "21613013/16",
+          "after": "43884403/32",
+          "delta": "658377/32",
+          "percent": 1.5231032341487973
+        },
+        "bodyCounter0": {
+          "before": "12495023/16",
+          "after": "25629511/32",
+          "delta": "639465/32",
+          "percent": 2.5588788432002088
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": true
+    },
+    {
+      "label": "frozen-sorted-repeat-256-scalar",
+      "kind": 4,
+      "pattern": 0,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "36777651/8",
+          "after": "36791939/8",
+          "delta": "1786",
+          "percent": 0.03884968074769104
+        },
+        "bodyCounter0": {
+          "before": "4026484",
+          "after": "4028269",
+          "delta": "1785",
+          "percent": 0.04433148126256058
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-neighbor-256-scalar",
+      "kind": 4,
+      "pattern": 1,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "147440537/32",
+          "after": "147497689/32",
+          "delta": "1786",
+          "percent": 0.0387627454178358
+        },
+        "bodyCounter0": {
+          "before": "129177421/32",
+          "after": "129234541/32",
+          "delta": "1785",
+          "percent": 0.04421825390057911
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-distant-256-scalar",
+      "kind": 4,
+      "pattern": 2,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "206329911/32",
+          "after": "206387063/32",
+          "delta": "1786",
+          "percent": 0.02769932857674717
+        },
+        "bodyCounter0": {
+          "before": "188066795/32",
+          "after": "188123915/32",
+          "delta": "1785",
+          "percent": 0.030372187711286303
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    },
+    {
+      "label": "frozen-sorted-missing-256-scalar",
+      "kind": 4,
+      "pattern": 3,
+      "count": 256,
+      "grouped": false,
+      "metrics": {
+        "instructions": {
+          "before": "206565801/32",
+          "after": "206622953/32",
+          "delta": "1786",
+          "percent": 0.027667697035677265
+        },
+        "bodyCounter0": {
+          "before": "188324477/32",
+          "after": "188381597/32",
+          "delta": "1785",
+          "percent": 0.030330629830980494
+        },
+        "heapPageFees": {
+          "before": "800000",
+          "after": "800000",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "accessedHeapRegions": {
+          "before": "6",
+          "after": "6",
+          "delta": "0",
+          "percent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "before": "4",
+          "after": "4",
+          "delta": "0",
+          "percent": 0.0
+        }
+      },
+      "businessRepliesEqual": true,
+      "apiChange": false
+    }
+  ],
+  "buildVerifyDropRows": [
+    {
+      "label": "frozen-map-build-verify-drop-128",
+      "before": "68857625/32",
+      "after": "27497643/16",
+      "delta": "-13862339/32",
+      "percent": -20.131886628387196,
+      "heapFeesUnchanged": true,
+      "fullOriginalValueOrMembershipAssertionsInMeasuredFixture": true
+    },
+    {
+      "label": "frozen-map-build-verify-drop-2048",
+      "before": "212389067/16",
+      "after": "163959445/32",
+      "delta": "-260818689/32",
+      "percent": -61.40115700964965,
+      "heapFeesUnchanged": true,
+      "fullOriginalValueOrMembershipAssertionsInMeasuredFixture": true
+    },
+    {
+      "label": "frozen-map-build-verify-drop-8192",
+      "before": "201281305/4",
+      "after": "144687843/8",
+      "delta": "-257874767/8",
+      "percent": -64.05830064545736,
+      "heapFeesUnchanged": true,
+      "fullOriginalValueOrMembershipAssertionsInMeasuredFixture": true
+    },
+    {
+      "label": "frozen-set-build-verify-drop-128",
+      "before": "69358919/32",
+      "after": "13816729/8",
+      "delta": "-14092003/32",
+      "percent": -20.317506678557088,
+      "heapFeesUnchanged": true,
+      "fullOriginalValueOrMembershipAssertionsInMeasuredFixture": true
+    },
+    {
+      "label": "frozen-set-build-verify-drop-2048",
+      "before": "104106027/8",
+      "after": "151943883/32",
+      "delta": "-264480225/32",
+      "percent": -63.512227058669716,
+      "heapFeesUnchanged": true,
+      "fullOriginalValueOrMembershipAssertionsInMeasuredFixture": true
+    },
+    {
+      "label": "frozen-set-build-verify-drop-8192",
+      "before": "48799855",
+      "after": "507176351/32",
+      "delta": "-1054419009/32",
+      "percent": -67.52190970905549,
+      "heapFeesUnchanged": true,
+      "fullOriginalValueOrMembershipAssertionsInMeasuredFixture": true
+    }
+  ],
+  "scope": [
+    "Actual Main measured separately; no substitution of C measurements or Wasm identity claim.",
+    "Six hash-map/set builder verification paths use equivalent business work through the reusable bulk APIs; every original value/member assertion and owner Drop remains measured.",
+    "The48 supplemental cases retain exact public requests, per-position native API validation and host checksum/found oracles. They are separate from378 regular cases.",
+    "16 small scalar hash/sorted regressions and two sorted32 distant/missing grouped regressions remain explicit; heap statistics unchanged for every batch case.",
+    "All profile claims are confined to three bounded repeated-key32 calls; no extrapolation to all functions or API names/bytes absent from the profile.",
+    "No source edits, servers or rebuilds performed."
+  ],
+  "pins": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/baseline-batches/results.json",
+      "bytes": 538552,
+      "sha256": "fc687369a30a9f2436dff6ddca43f18a1552bd8176bcf52b317f7afe46497aec"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/candidate/batches-run/results.json",
+      "bytes": 536661,
+      "sha256": "dcb42d9ea16b31d015b9ba31d42b36ea8ba79bb163ecb6b50b6df29237d47d64"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/results.json",
+      "bytes": 536124,
+      "sha256": "7a18eea126118aab76215379f2c73554c139602ecf1d50ab7aec466d29c1bd2b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/indexed/batch-review-main.json",
+      "bytes": 38154,
+      "sha256": "847ff8b0aaffa366696467930a7e163cb6b166788c4a134c46e998f2e4a0fe35"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-comparison/comparison.json",
+      "bytes": 52159,
+      "sha256": "f06e1c5e91a2aeeb15d2655e8cf36964ff722cd8a8dcd086f9b79611d670a465"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-vs-c/comparison.json",
+      "bytes": 50000,
+      "sha256": "d8a6aa4b66b7c5a1624a8ee632d9f6e978386a9cdb2e2537047dc6a0c41c01a7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/core/minima-bench-canister.manifest.json",
+      "bytes": 2281834,
+      "sha256": "24ada311a8618441c0c63ba65f7ee7feaf46c74c4bf555b7bad134876c44842d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/baseline-batches/session/receipt.json",
+      "bytes": 1641,
+      "sha256": "04fcba336b43a37d3fb99502cfaa5518bbe40003ab9d037b957917fa1cb75ff5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/candidate/core/minima-bench-canister.manifest.json",
+      "bytes": 2301031,
+      "sha256": "eb2265efd18ea4792a2f33516745b6e0429d669c24255c765930b8988103f72d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/candidate/batches-run/session/receipt.json",
+      "bytes": 1688,
+      "sha256": "b48883665733f48767ae0f64bb5236c61dba0675ec5e28cd683cacd646dd504f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/core/minima-bench-canister.manifest.json",
+      "bytes": 2282214,
+      "sha256": "1ad2ee693407caf252366a63d151cf8073448d18ec0eec9c8c705f33753e2c67"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/batches-run/session/receipt.json",
+      "bytes": 1641,
+      "sha256": "7aae8a940ca3513bf23e0b36d1064b470d9b8b40ac97f87f27cdf7b9dc675c29"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-next-20261022/results/main/operations-run/results.json",
+      "bytes": 557329,
+      "sha256": "5bb0c32dfa7fe3b7df3cc0ad984c7fff7137aab26e44776d4d3467a1f13ea066"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/candidate/operations-run/results.json",
+      "bytes": 557826,
+      "sha256": "d536d78052c2bbacb6a4cf905cc37e577caf5b59b2539a5dcb493697d273fdba"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-r4-20261022/results/main/operations-run/results.json",
+      "bytes": 557099,
+      "sha256": "7a9e33b3fab838b803c77193cac8943d68bf7e7fac902e3e770906bbbd9e3622"
+    }
+  ]
+}

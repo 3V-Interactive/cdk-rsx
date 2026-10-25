@@ -1,0 +1,337 @@
+diff --git a/ver1/crates/cdk-rsx-stable/src/working_set.rs b/ver1/crates/cdk-rsx-stable/src/working_set.rs
+index f209cba85f10a99911f7cd5f67258b08d0257c9a..7122f4a3066b44330c5e5ca577756dbcf5c3fb71 100644
+--- a/ver1/crates/cdk-rsx-stable/src/working_set.rs
++++ b/ver1/crates/cdk-rsx-stable/src/working_set.rs
+@@ -27,6 +27,9 @@ pub struct WorkingSetStats {
+     pub dirty_bytes: u64,
+     pub dirty_flush_visits: u64,
+     pub peak_dirty_segments: usize,
++    pub eviction_visits: u64,
++    pub promotions: u64,
++    pub second_chances: u64,
+ }
+ #[derive(Clone, Copy, Debug)]
+ pub struct WorkingSetConfig {
+@@ -160,6 +163,8 @@ struct Segment {
+     dirty_start: Cell<usize>,
+     dirty_end: Cell<usize>,
+     dirty_position: Cell<usize>,
++    admitted_at: u64,
++    reused: Cell<bool>,
+ }
+ impl Segment {
+     fn bytes(&self) -> &[u8] { self.buffer.bytes() }
+@@ -181,13 +186,65 @@ impl Segment {
+ #[derive(Default)]
+ struct State {
+     segments: HashMap<u64, Rc<Segment>, BuildHasherDefault<OffsetHash>>,
+-    fifo: VecDeque<u64>,
++    probation: VecDeque<u64>,
++    main: VecDeque<u64>,
++    load_epoch: u64,
+     dirty: Vec<u64>,
+     pools: Vec<Rc<Pool>>,
+     stats: WorkingSetStats,
+ }
+ 
+ impl State {
++    fn probation_victim(&mut self, promote: bool) -> Option<u64> {
++        // One bounded pass: pins stay resident, reused pages can move lazily
++        // to main, and unreused pages leave without a second chance.
++        for _ in 0..self.probation.len() {
++            let offset = self.probation.pop_front().expect("probation segment");
++            let segment = self.segments.get(&offset).expect("probation cache entry");
++            traffic!(self, stats, { stats.eviction_visits += 1; });
++            if Rc::strong_count(segment) != 1 {
++                self.probation.push_back(offset);
++            } else if promote && segment.reused.replace(false) {
++                self.main.push_back(offset);
++                traffic!(self, stats, { stats.promotions += 1; });
++            } else {
++                return Some(offset);
++            }
++        }
++        None
++    }
++    fn main_victim(&mut self) -> Option<u64> {
++        // At most two clock revolutions: one to clear references, then one
++        // to find an unpinned page. All-pinned reads use scoped scratch.
++        let count = self.main.len();
++        let mut unpinned = false;
++        for visit in 0..count * 2 {
++            if visit == count && !unpinned { break; }
++            let offset = self.main.pop_front().expect("main segment");
++            let segment = self.segments.get(&offset).expect("main cache entry");
++            traffic!(self, stats, { stats.eviction_visits += 1; });
++            if Rc::strong_count(segment) == 1 {
++                unpinned = true;
++                if !segment.reused.replace(false) { return Some(offset); }
++                traffic!(self, stats, { stats.second_chances += 1; });
++            }
++            self.main.push_back(offset);
++        }
++        None
++    }
++    fn victim(&mut self, probation_limit: usize) -> Option<u64> {
++        // Unused main capacity stays available to new pages. Once reuse has
++        // filled the main clock, reserve a small admission window for pages
++        // that have not yet demonstrated reuse. Pins may occupy either queue.
++        if self.probation.len() >= probation_limit || self.main.is_empty() {
++            self.probation_victim(true).or_else(|| self.main_victim())
++        } else {
++            // If main is entirely pinned, the unpinned probation page must
++            // supply the slot even when reused. Promoting it after the main
++            // pass would incorrectly fall back to uncached scratch.
++            self.main_victim().or_else(|| self.probation_victim(false))
++        }
++    }
+     fn buffer(&mut self, segment_bytes: usize) -> Buffer {
+         for pool in &self.pools {
+             if let Some(buffer) = pool.acquire() { return buffer; }
+@@ -268,7 +325,7 @@ impl<M: Memory> WorkingSet<M> {
+     pub fn discard(&self) {
+         assert_eq!(self.views.get(), 0, "live stable segment view");
+         let mut state = self.state.borrow_mut();
+-        // Release Global table/FIFO allocations as well as segment payloads;
++        // Release Global table/queue allocations as well as segment payloads;
+         // an inert provider may remain attached while transient heaps drain.
+         let stats = state.stats;
+         *state = State { stats, ..State::default() };
+@@ -309,25 +366,18 @@ impl<M: Memory> WorkingSet<M> {
+     fn load(&self, offset: u64) -> Result<Rc<Segment>> {
+         let mut state = self.state.borrow_mut();
+         if let Some(segment) = state.segments.get(&offset).cloned() {
++            // Header/payload reads of one freshly filled page are correlated,
++            // not evidence that it should displace established navigation.
++            // Only a hit after another miss earns lazy promotion/protection.
++            if segment.admitted_at != state.load_epoch { segment.reused.set(true); }
+             traffic!(state, stats, { stats.hits += 1; });
+             return Ok(segment);
+         }
++        state.load_epoch = state.load_epoch.wrapping_add(1);
+         let mut cacheable = true;
+         let mut recycled = None;
+         if state.segments.len() == self.config.max_segments {
+-            // Never remove a lent buffer. Rotate pinned entries, and use an
+-            // operation-local uncached buffer when every cache slot is pinned.
+-            // This adds no arbitrary limit to nested immutable comparisons.
+-            let mut victim = None;
+-            for _ in 0..state.fifo.len() {
+-                let candidate = state.fifo.pop_front().expect("segment FIFO");
+-                if Rc::strong_count(state.segments.get(&candidate).unwrap()) == 1 {
+-                    victim = Some(candidate);
+-                    break;
+-                }
+-                state.fifo.push_back(candidate);
+-            }
+-            if let Some(victim) = victim {
++            if let Some(victim) = state.victim((self.config.max_segments / 8).max(1)) {
+                 let segment = state.segments.remove(&victim).expect("segment cache entry");
+                 if let Some((start, end)) = segment.range() {
+                     if !self.writable.get() { self.abort(Error::InvalidInput("dirty read-only working set")); }
+@@ -350,18 +400,21 @@ impl<M: Memory> WorkingSet<M> {
+             let buffer = if cacheable { state.buffer(self.config.segment_bytes) }
+                 else { Buffer::Scoped(vec![0; self.config.segment_bytes / 8]) };
+             Rc::new(Segment { buffer,
+-                dirty_start: Cell::new(usize::MAX), dirty_end: Cell::new(0), dirty_position: Cell::new(0) })
++                dirty_start: Cell::new(usize::MAX), dirty_end: Cell::new(0), dirty_position: Cell::new(0),
++                admitted_at: 0, reused: Cell::new(false) })
+         });
+         let refill = Rc::get_mut(&mut segment).expect("unpinned refill");
+         refill.clear_dirty();
+         refill.dirty_position.set(0);
++        refill.admitted_at = state.load_epoch;
++        refill.reused.set(false);
+         self.memory.borrow().read(offset, refill.bytes_mut())?;
+         traffic!(state, stats, { stats.misses += 1; });
+         traffic!(state, stats, { stats.reads += 1; });
+         traffic!(state, stats, { stats.read_bytes += self.config.segment_bytes as u64; });
+         if cacheable {
+             state.segments.insert(offset, Rc::clone(&segment));
+-            state.fifo.push_back(offset);
++            state.probation.push_back(offset);
+         }
+         #[cfg(feature = "working-set-profile")]
+         { let count = state.segments.len(); state.stats.peak_segments = state.stats.peak_segments.max(count); }
+@@ -511,7 +564,7 @@ mod pool_tests {
+         let control = Rc::as_ptr(&first);
+         let payload = first.bytes().as_ptr();
+         drop(first);
+-        // Warm the dirty list as well as the map, FIFO and pool before refill.
++        // Warm the dirty list as well as the map, queue and pool before refill.
+         set.write(8, &[17; 8]).unwrap();
+         let counts = allocation_traffic(|| {
+             let second = set.load(4096).unwrap();
+@@ -603,7 +656,161 @@ mod pool_tests {
+         set.discard();
+         assert!(backing.upgrade().is_none(), "query discard drops control and owned payload backing");
+         let state = set.state.borrow();
+-        assert_eq!((state.pools.capacity(), state.segments.capacity(), state.fifo.capacity(), state.dirty.capacity()), (0, 0, 0, 0));
++        assert_eq!((state.pools.capacity(), state.segments.capacity(), state.probation.capacity(), state.main.capacity(), state.dirty.capacity()), (0, 0, 0, 0, 0));
++    }
++
++    struct CountedReads { memory: VecMemory, reads: Cell<usize> }
++    unsafe impl Memory for CountedReads {
++        fn len(&self) -> u64 { self.memory.len() }
++        fn grow_to(&mut self, len: u64) -> Result<()> { self.memory.grow_to(len) }
++        fn read(&self, offset: u64, out: &mut [u8]) -> Result<()> {
++            self.reads.set(self.reads.get() + 1);
++            self.memory.read(offset, out)
++        }
++        fn write(&mut self, offset: u64, bytes: &[u8]) -> Result<()> { self.memory.write(offset, bytes) }
++    }
++    fn policy_set(max_segments: usize, pages: u64) -> WorkingSet<CountedReads> {
++        let mut memory = VecMemory::new();
++        memory.grow_to(pages * 4096).unwrap();
++        for page in 0..pages { memory.write(page * 4096, &page.to_le_bytes()).unwrap(); }
++        WorkingSet::new(CountedReads { memory, reads: Cell::new(0) },
++            WorkingSetConfig { segment_bytes: 4096, max_segments, retain_clean: true }).unwrap()
++    }
++    fn touch(set: &WorkingSet<CountedReads>, page: u64) {
++        let mut bytes = [0; 8];
++        set.read(page * 4096, &mut bytes).unwrap();
++        assert_eq!(u64::from_le_bytes(bytes), page);
++    }
++
++    #[test]
++    fn scan_correlated_hits_do_not_displace_reused_navigation() {
++        let mut set = policy_set(16, 160);
++        set.begin(true).unwrap();
++        // The two navigation pages are reused after an intervening miss.
++        for page in [0, 1, 0, 2, 1] { touch(&set, page); }
++        for page in 3..160 {
++            // Repeated header/payload decoding of a newly visited scan page
++            // must not admit that page to the main clock.
++            for _ in 0..4 { touch(&set, page); }
++        }
++        let reads = set.memory.borrow().reads.get();
++        touch(&set, 0);
++        touch(&set, 1);
++        assert_eq!(reads, 160);
++        assert_eq!(set.memory.borrow().reads.get(), reads, "long scan retains reused navigation");
++        {
++            let state = set.state.borrow();
++            assert_eq!(state.main.len(), 2);
++            assert_eq!(state.segments.len(), 16);
++            assert_eq!(state.probation.len() + state.main.len(), state.segments.len());
++        }
++        set.finish().unwrap();
++        set.begin(true).unwrap();
++        touch(&set, 0);
++        touch(&set, 1);
++        assert_eq!(set.memory.borrow().reads.get(), reads, "clean navigation survives committed frames");
++        set.finish().unwrap();
++    }
++
++    #[test]
++    fn newly_reused_pages_replace_stale_main_pages_with_a_bounded_second_chance() {
++        let mut set = policy_set(16, 32);
++        set.begin(true).unwrap();
++        for page in 0..16 { touch(&set, page); }
++        for page in 0..14 { touch(&set, page); }
++        touch(&set, 16); // Promote 0..14 and evict the first unreused page.
++        touch(&set, 0); // This main page earns a second chance.
++        touch(&set, 17);
++        touch(&set, 16); // A new page demonstrates separated reuse.
++        touch(&set, 18); // Promote it and exhaust the admission window.
++        touch(&set, 19); // Main CLOCK skips 0, then replaces stale page 1.
++        {
++            let state = set.state.borrow();
++            assert!(state.segments.contains_key(&0));
++            assert!(!state.segments.contains_key(&4096));
++            assert!(state.segments.contains_key(&(16 * 4096)));
++            assert_eq!((state.main.len(), state.probation.len()), (14, 2));
++            assert_eq!(state.segments.len(), 16);
++        }
++        let reads = set.memory.borrow().reads.get();
++        touch(&set, 0);
++        touch(&set, 16);
++        assert_eq!(set.memory.borrow().reads.get(), reads);
++        set.finish().unwrap();
++    }
++
++    fn pin_pages(set: &WorkingSet<CountedReads>, pages: &[u64]) -> Result<()> {
++        if pages.is_empty() {
++            touch(set, 9);
++            touch(set, 9);
++            return Ok(());
++        }
++        let page = pages[0];
++        set.visit(page * 4096, 8, |bytes| {
++            let pointer = bytes.as_ptr();
++            assert_eq!(u64::from_le_bytes(bytes.try_into().unwrap()), page);
++            pin_pages(set, &pages[1..])?;
++            assert_eq!(bytes.as_ptr(), pointer);
++            assert_eq!(u64::from_le_bytes(bytes.try_into().unwrap()), page);
++            Ok(())
++        })
++    }
++
++    #[test]
++    fn pins_in_both_queues_use_scoped_fallback_without_changing_cached_bytes() {
++        let mut set = policy_set(8, 16);
++        set.begin(true).unwrap();
++        for page in 0..8 { touch(&set, page); }
++        for page in 0..7 { touch(&set, page); }
++        touch(&set, 8);
++        assert_eq!(set.state.borrow().main.len(), 7);
++        let reads = set.memory.borrow().reads.get();
++        set.reset_stats();
++        pin_pages(&set, &[0, 1, 2, 3, 4, 5, 6, 8]).unwrap();
++        assert_eq!(set.memory.borrow().reads.get(), reads + 2);
++        {
++            let state = set.state.borrow();
++            assert_eq!(state.segments.len(), 8);
++            assert!(!state.segments.contains_key(&(9 * 4096)));
++        }
++        #[cfg(feature = "working-set-profile")]
++        {
++            let stats = set.stats();
++            assert_eq!(stats.eviction_visits, 16, "one bounded pass over each all-pinned queue per miss");
++            assert_eq!((stats.evictions, stats.uncached_reads), (0, 2));
++        }
++        set.finish().unwrap();
++    }
++
++    #[test]
++    fn pinned_main_uses_reused_probation_capacity_before_scoped_fallback() {
++        let mut set = policy_set(16, 32);
++        set.begin(true).unwrap();
++        for page in 0..16 { touch(&set, page); }
++        for page in 0..14 { touch(&set, page); }
++        for page in [16, 17, 16, 18] { touch(&set, page); }
++        let main: Vec<_> = set.state.borrow().main.iter().copied().collect();
++        assert_eq!(main.len(), 15);
++        let pins: Vec<_> = main.iter().map(|offset| set.load(*offset).unwrap()).collect();
++        let probation_pin = set.load(18 * 4096).unwrap();
++        set.reset_stats();
++        touch(&set, 19); // Every slot is pinned; this read must use scratch.
++        drop(probation_pin);
++        touch(&set, 18); // Probation now demonstrates reuse after the miss.
++        touch(&set, 20); // The one unpinned slot can still supply a cache fill.
++        {
++            let state = set.state.borrow();
++            assert_eq!((state.main.len(), state.probation.len()), (15, 1));
++            assert!(state.segments.contains_key(&(20 * 4096)));
++            assert!(!state.segments.contains_key(&(18 * 4096)));
++        }
++        for (offset, pinned) in main.into_iter().zip(pins.iter()) {
++            assert_eq!(u64::from_le_bytes(pinned.bytes()[..8].try_into().unwrap()), offset / 4096);
++        }
++        #[cfg(feature = "working-set-profile")]
++        assert_eq!((set.stats().evictions, set.stats().uncached_reads), (1, 1));
++        drop(pins);
++        set.finish().unwrap();
+     }
+ 
+     struct PartialFailure { failed: Cell<bool> }
+@@ -674,7 +881,8 @@ mod pool_tests {
+         {
+             let state = set.state.borrow();
+             assert!(state.segments.is_empty());
+-            assert!(state.fifo.is_empty());
++            assert!(state.probation.is_empty());
++            assert!(state.main.is_empty());
+             assert!(state.dirty.is_empty());
+             assert_eq!(state.pools[0].free.get().count_ones(), 16);
+             assert_eq!(state.pools[0].initialized.get(), 1);

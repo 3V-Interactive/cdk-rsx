@@ -1,0 +1,2 @@
+2026-10-17T11:53:19.945534Z  INFO pocket_ic_server: The PocketIC server is listening on port 38335
+PASS bloom-filter-stable: actual IC lifecycle, query discard, trap rollback, retry, and boundaries

@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "samples": 432,
+  "cohorts": 144,
+  "trials": 3,
+  "all_counters_identical_across_trials": true,
+  "embedded_source_and_artifact_hashes_match": true,
+  "runner_source_matches": true,
+  "additional_files": {
+    "runner/Cargo.toml": "0a8c81aa645ccb10277ded54b19677146fe0ae38bfa0191bc17bb9e4f893dfe2",
+    "runner/Cargo.lock": "03c611bb45e291fa09a4fa646807e78252a1f4e8e1ca0f2b9cbb094e0e982644",
+    "report.py": "adf09d9a6b83c6bbb8fbcc026497b8d87d71b522327174676c8571ada17ee354",
+    "build.py": "ad1a9b10c0413d04e3086620694c0d7c649991f7a963175429b90ab950e3bbde"
+  }
+}

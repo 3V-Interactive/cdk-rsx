@@ -1,0 +1,18 @@
+{
+  "jobs": [
+    {
+      "id": "new-retained",
+      "artifact": "bench/artifacts/api/map-retained.wasm",
+      "placement": "retained",
+      "trials": 3,
+      "provenance": "bench/results/2026-10-17-round2-inline-four/source-before-build.json"
+    },
+    {
+      "id": "new-stable",
+      "artifact": "bench/artifacts/api/map-stable.wasm",
+      "placement": "stable",
+      "trials": 3,
+      "provenance": "bench/results/2026-10-17-round2-inline-four/source-before-build.json"
+    }
+  ]
+}

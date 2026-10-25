@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "bench_root": "/srv/shared/code/icrustmem/bench",
+  "runner": "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/api",
+  "runner_sha256": "5394cc360c816df4725dedb0ac0f92481d06ca94769998b3c5eb0be4ab86cf8f",
+  "source_manifest_sha256": "f195d31ac31af9e45e6d9245360cb1edad4d986c5a3daf27ffe7dc87fa0897b3",
+  "artifacts": {
+    "artifacts/api/radix-map-retained.wasm": "750a481f8522458eb33514147eef511fd7f8209aed45cd7099790774b0c4c2a4",
+    "artifacts/api/radix-map-stable.wasm": "6b9a4c7b2ff7252a98edcaa3913e0bee9a28171ac3fec4b5828b11147eb9295b"
+  },
+  "configuration": {
+    "kinds": [
+      "radix-map"
+    ],
+    "placements": [
+      "retained",
+      "stable"
+    ],
+    "sizes": [
+      100,
+      10000,
+      100000
+    ],
+    "trials": 1
+  },
+  "workers": [
+    {
+      "id": "radix-map-retained-100000",
+      "kinds": [
+        "radix-map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "radix-map-stable-100000",
+      "kinds": [
+        "radix-map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "radix-map-retained-10000",
+      "kinds": [
+        "radix-map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "radix-map-stable-10000",
+      "kinds": [
+        "radix-map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        10000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "radix-map-retained-100",
+      "kinds": [
+        "radix-map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "radix-map-stable-100",
+      "kinds": [
+        "radix-map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "status": "failed-fixture-expectation",
+  "source_guard": "before == after-build",
+  "failure": "runner/src/main.rs:264 expected retired_resources 0, observed 3 after first reclamation message",
+  "diagnosis": "reclaim_step can enqueue descendants at write-scope finalization; live_resources already back at baseline; fixture must issue another bounded maintenance message",
+  "source_change_needed": "runner only; canister and SDK unchanged"
+}

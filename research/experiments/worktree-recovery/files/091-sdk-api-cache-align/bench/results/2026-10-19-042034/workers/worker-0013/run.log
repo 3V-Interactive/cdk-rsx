@@ -1,0 +1,23 @@
+2026-10-19T04:21:40.681325Z  INFO pocket_ic_server: The PocketIC server is listening on port 33557
+rtree-retained n=100 trial=1 len: 12577 body / 8542 inner, verified
+rtree-retained n=100 trial=1 is-empty: 12571 body / 8536 inner, verified
+rtree-retained n=100 trial=1 search-point-hit: 106663 body / 102363 inner, verified
+rtree-retained n=100 trial=1 search-point-miss: 99580 body / 95280 inner, verified
+rtree-retained n=100 trial=1 search-boundary: 104358 body / 100058 inner, verified
+rtree-retained n=100 trial=1 search-window: 125846 body / 121295 inner, verified
+rtree-retained n=100 trial=1 search-page-node-budget: 100527 body / 96227 inner, verified
+rtree-retained n=100 trial=1 search-pages-budget-1: 238320 body / 234020 inner, verified
+rtree-retained n=100 trial=1 search-pages-budget-8: 170109 body / 165809 inner, verified
+rtree-retained n=100 trial=1 search-pages-budget-128: 172700 body / 168400 inner, verified
+rtree-retained n=100 trial=1 search-pages-result-1: 539436 body / 535136 inner, verified
+rtree-retained n=100 trial=1 search-pages-result-256: 158726 body / 154426 inner, verified
+rtree-retained n=100 trial=1 insert-single: 194222 body / 110359 inner, verified
+rtree-retained n=100 trial=1 insert-batch: 1567943 body / 1484232 inner, verified
+rtree-retained n=100 trial=1 insert-duplicate: 312927 body / 229064 inner, verified
+rtree-retained n=100 trial=1 remove-single: 191949 body / 108086 inner, verified
+rtree-retained n=100 trial=1 remove-batch: 1075982 body / 992271 inner, verified
+rtree-retained n=100 trial=1 remove-budget-4096: 191928 body / 108065 inner, verified
+rtree-retained n=100 trial=1 remove-budget-65536: 191928 body / 108065 inner, verified
+rtree-retained n=100 trial=1 remove-missing: 94926 body / 11063 inner, verified
+rtree-retained n=100 trial=1 remove-missing-budget-1: 94905 body / 11042 inner, verified
+PASS: 22 verified samples; /srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-cache-align/bench/results/2026-10-19-042034/workers/worker-0013/api.json

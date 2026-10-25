@@ -1,0 +1,42 @@
+{
+  "sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/allocator/ver1",
+  "sdk_git_head": "5a43d18d97a61e4fe3bb554152384fa782794c28",
+  "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/allocator-canister",
+  "sdk_source_inventory_sha256": "51241a0db5d58e43f9e7e6685b9dffe530ab376c99e07c872322784664213696",
+  "sdk_source_inventory_path": "evidence/sdk-inputs/51241a0db5d58e43f9e7e6685b9dffe530ab376c99e07c872322784664213696.sha256",
+  "fixture_inputs": {
+    "Cargo.lock": "aa79e5abb460b7968500bbab82ca8f40834125fe0d11767d4bd4b2521fb7862c",
+    "Cargo.toml": "ba8d0f0e500b43b97f2cd39f953aa2d59e4eb4f57a384acf10a0bd9517eaeb08",
+    "src/lib.rs": "583419299c53ccfd419e286d04424cd4d0bbfd6ee70143cbe77f3df35962003c",
+    "src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "src/root/memory/v1.rs": "e92243673be0d3a89573b83d38895cf200b5e5fd943f7c27c220bb00a5ed840e",
+    "src/root/mod.rs": "325f485b617487e12b48cec5dfece1abc0be8203b33315bb58f2654893882328"
+  },
+  "built_versions": [
+    "v1"
+  ],
+  "expected_source_endpoints": {
+    "setup": "update",
+    "trim": "update",
+    "handoff": "update",
+    "wrong_owner": "update",
+    "state": "query",
+    "stats": "query"
+  },
+  "fresh_artifact_checks": {
+    "retained-v1": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-v1": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    }
+  },
+  "artifacts": {
+    "retained-v1.wasm": "35748515767f1f11090e0bf10b65cdab2251c2a287132e508a70b7b79062b779",
+    "stable-v1.wasm": "3cd5901f92546cff5391d2c01d9750fcc03473f461bc6f7c9fb2b9e1072828a7"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "status": "PASS_SETUP_ONLY",
+  "sourceSnapshots": 4,
+  "changedSourceFiles": 23,
+  "helperLines": 151,
+  "projectionProbe": "One real new Slot1024 trace; all parsedJSON values except top-level modules exactly equal; original gzip/raw hashes retained.",
+  "probeTrace": "playground/minima-access-r3-20261022/results/combined-artifacts/slot-run/traces/slotarena-allocate-set-remove-reuse-batch-1024-prepare-verify-drop/trace.json.gz",
+  "helperSha256": "e719452f31c00ab00293c685243510aff91b5003523d501dc8c31f8c10698c4b",
+  "freezeAuthorized": false,
+  "archiveCreated": false,
+  "pending": [
+    "All selected final runs and reviews",
+    "Final report/review file paths and hashes",
+    "Final workspace/indexed review notes",
+    "Parent final freeze authorization"
+  ]
+}

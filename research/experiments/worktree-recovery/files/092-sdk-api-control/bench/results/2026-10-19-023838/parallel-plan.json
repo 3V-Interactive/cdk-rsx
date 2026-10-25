@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "bench_root": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-control/bench",
+  "runner": "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/api",
+  "runner_sha256": "8044cb6b081440428cd03063c475518ca0405a62752f26dd11dbe1f43673e259",
+  "source_manifest_sha256": "8401052440841971ff3303840684f7f3733d20aef537fc67265037521683522e",
+  "artifacts": {
+    "artifacts/api/map-retained.wasm": "61842bdb8f8dc10ab1f76a46a5fbd0fc916d3fdf321a1b574a40766c8c83fc6d",
+    "artifacts/api/map-stable.wasm": "b446635e5312308323846cb928d77da4b77d023ea7ece5af3abe87a6e8bf8d3a",
+    "artifacts/api/set-retained.wasm": "035233ab1d9d17cfc41ced235071537c0e3f9c419add49bad43e83d281fe5742",
+    "artifacts/api/set-stable.wasm": "83d2a394948b1c8458582cadb4d01aad74322f0e7539e311d3287465002e5cc1",
+    "artifacts/api/deque-retained.wasm": "9b482597998ef022379889fd4489aadb319c4e3703b415dadddd950352f52340",
+    "artifacts/api/deque-stable.wasm": "213feb99214f6116da22961f1889b4f7c73fe61c80175bdb0c5ce98108a1f6a6",
+    "artifacts/api/history-ring-retained.wasm": "55d3c6f91d2ff8587cef9dc2eedf8482c841fe75fd946e88f8def8bb9b8b15bb",
+    "artifacts/api/history-ring-stable.wasm": "cfdb22ee57938ee84a9601e454fb830cec33e70c9e5ecef285087d0f6a4bbaff",
+    "artifacts/api/append-log-retained.wasm": "9c65503c2dacd1315051ca50867032cd158f18862974c853314155b8e5c5cf9a",
+    "artifacts/api/append-log-stable.wasm": "cc5cf4131b921aaedd8bef6875ae19bfeae99af6ec925b9d9bc1ebf36e42c892",
+    "artifacts/api/node-store-retained.wasm": "c307964a6445b3eb7e8d1d3e8a9f9a5cfca752c60b77d656224dad03e270890e",
+    "artifacts/api/node-store-stable.wasm": "7cef81ed72b5c4fed013943d11ab7107ec6e1932b983a9cc4dc0e6f524625eb7",
+    "artifacts/api/rtree-retained.wasm": "91d19106a1ae089bf8ffb3ed2f3e90ead36dce1f54cbe4c60866bd865424b10b",
+    "artifacts/api/rtree-stable.wasm": "e604323086d993e1fcb7bb305bfa3ee43d669dab6069cc5ff3d4172245cda772",
+    "artifacts/api/cell-retained.wasm": "1e83315d35984103be58eb0bd3c1599b02cbfd73973e24ca4b07efabcd03be95",
+    "artifacts/api/cell-stable.wasm": "cd36ace4aa600c8fa8d4e4634bf43c718b313c62852d4a884246467d1087f5a3",
+    "artifacts/api/blob-retained.wasm": "8e62ab4c21ca21ac364d14f5edd58db6c6e334a8b82db7d69dc223def90b606d",
+    "artifacts/api/blob-stable.wasm": "64b94c3bf36392997fe8f4d89ed31e77cf68971f3e6b858bde556b0ea086614d",
+    "artifacts/api/radix-map-retained.wasm": "5412afcf0742f97ef3b89ed3a795edd20752028ba0160543d1ba6bde78d08ded",
+    "artifacts/api/radix-map-stable.wasm": "84af6e64d1e67e37c18433e1149522ebe6be9f27d4618c5ac2c7e6584d611bfd",
+    "artifacts/api/hash-map-retained.wasm": "f344799705c5acb25bc42b8bca5bc2427aaba770fa16190f120f012f635d1686",
+    "artifacts/api/hash-map-stable.wasm": "89bf27b62d731ffd9754a235128dcbe6c445b50cb4e1ea53739aa3d618feb000",
+    "artifacts/api/hash-set-retained.wasm": "d5c605500d851fbc5dcf769dec0cd00770ea7275ec389125b612afd05ed66e2d",
+    "artifacts/api/hash-set-stable.wasm": "8aae9029d5dadfea64ecd38cc749cdfc0187875339eb4d885b0b6b2c1c46b91d",
+    "artifacts/api/bloom-filter-retained.wasm": "b8211889ab429c01d9f3004e217ae6ce9177f0a1c25763e8e4c10573324ff108",
+    "artifacts/api/bloom-filter-stable.wasm": "3a43db3743ac814245dbea6e032df49ec0a0c906c87068d87467fbe3b5a70678"
+  },
+  "configuration": {
+    "kinds": [
+      "map",
+      "set",
+      "deque",
+      "history-ring",
+      "append-log",
+      "node-store",
+      "rtree",
+      "cell",
+      "blob",
+      "radix-map",
+      "hash-map",
+      "hash-set",
+      "bloom-filter"
+    ],
+    "placements": [
+      "retained",
+      "stable"
+    ],
+    "sizes": [
+      100
+    ],
+    "trials": 1
+  },
+  "workers": [
+    {
+      "id": "map-retained-100",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "map-stable-100",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "set-retained-100",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "set-stable-100",
+      "kinds": [
+        "set"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "deque-retained-100",
+      "kinds": [
+        "deque"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "deque-stable-100",
+      "kinds": [
+        "deque"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "history-ring-retained-100",
+      "kinds": [
+        "history-ring"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "history-ring-stable-100",
+      "kinds": [
+        "history-ring"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "append-log-retained-100",
+      "kinds": [
+        "append-log"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "append-log-stable-100",
+      "kinds": [
+        "append-log"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-retained-100",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "node-store-stable-100",
+      "kinds": [
+        "node-store"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "rtree-retained-100",
+      "kinds": [
+        "rtree"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "rtree-stable-100",
+      "kinds": [
+        "rtree"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "cell-retained-100",
+      "kinds": [
+        "cell"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "cell-stable-100",
+      "kinds": [
+        "cell"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "blob-retained-100",
+      "kinds": [
+        "blob"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "blob-stable-100",
+      "kinds": [
+        "blob"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "radix-map-retained-100",
+      "kinds": [
+        "radix-map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "radix-map-stable-100",
+      "kinds": [
+        "radix-map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "hash-map-retained-100",
+      "kinds": [
+        "hash-map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "hash-map-stable-100",
+      "kinds": [
+        "hash-map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "hash-set-retained-100",
+      "kinds": [
+        "hash-set"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "hash-set-stable-100",
+      "kinds": [
+        "hash-set"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "bloom-filter-retained-100",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "bloom-filter-stable-100",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100
+      ],
+      "trials": 1,
+      "role": "measurement"
+    }
+  ]
+}

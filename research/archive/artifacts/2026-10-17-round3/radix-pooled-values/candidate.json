@@ -1,0 +1,32 @@
+{
+  "label": "radix-pooled-values",
+  "base_commit": "1f0076f4e40a2863da31446490a54646f12af445",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round3/baseline.json",
+    "sha256": "80d2de8e809043d1f5960d4051063d35227a9925d8a4eb7b951661b70d9ea914"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round3/radix-pooled-values/candidate.patch": "0d57fefcd30d05394233cc412c774289347662434fc4043d9445d59c860e8cb3"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "5f0289632b4085b055fe0b13326320e88a9d9d1d72c91e07f9e456625edffbad",
+    "ver1/crates/cdk-rsx-collections/tests/radix_pooled_values.rs": "455b86f00d4dc8150b80171de6bac0f3d4e2c54eaa798f832dc179b02ec3731d"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round3/profiles/radix.json",
+  "trials": 1,
+  "native": {
+    "exit_code": 0,
+    "passed_executions": 40,
+    "test_binary_counts": [
+      19,
+      2,
+      12,
+      4,
+      3
+    ],
+    "log_sha256": "ba248b3bab6509535192dd0fdbe9d9078eb8d4f00932d5bc6d85c08a6a9fe7ba"
+  },
+  "benchmark_contract_preflight": "All pinned benchmark source files and runner match exact022339 control before build.",
+  "scope_note": "Ordinary scalar u64 values. Variable encoded values around the2048-byte pool cutoff have separate correctness coverage; this screen does not establish their performance."
+}

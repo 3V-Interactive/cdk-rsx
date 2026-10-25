@@ -1,0 +1,22 @@
+[package]
+name = "descriptor-cache-lifecycle"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[lib]
+name = "descriptor_cache_lifecycle"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+replacement-binary = []
+incompatible = []
+
+[dependencies]
+cdk-rsx = { path = "../../../../crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../crates/cdk-rsx-store", features = ["derive"] }
+candid = { package = "cdk-rsx-candid", path = "../../../../crates/cdk-rsx-candid", version = "=0.10.38" }
+serde = { version = "1", features = ["derive"] }

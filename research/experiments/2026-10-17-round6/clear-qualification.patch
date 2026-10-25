@@ -1,0 +1,901 @@
+--- a/README.md
++++ b/README.md
+@@ -1,28 +1,36 @@
+-# Committed bounded-clear qualification
++# Targeted collection publication and release qualification
+ 
+-Small successor of the reviewed Round4 two-Wasm collection fixture. Root wiring,
+-SDK lifecycle, build target, source/archive guards and owned PocketIC cleanup are
+-reused. Historical source is pinned in `source-parent.json` and remains unchanged.
+-This source is not execution evidence; measurement owns all builds and runs.
++Small successor of the reviewed Round5 two-Wasm fixture. The existing SDK,
++root wiring, source/archive guards, build target and owned PocketIC cleanup are
++reused; historical inputs are pinned in `source-parent.json`. This is source,
++not execution evidence. Measurement owns all builds and runs.
+ 
+-The added owner-private Map, HashMap and HashSet hold reference-bearing keys or
+-duplicate-reference variable values. The host checks exact survivors, payloads,
+-reference multiplicity, stable bytes and Store counters around three real late
+-traps, then retries each clear successfully. A same-contract KEEP reopens the
+-partially cleared collections before draining and refilling them.
++Only three demonstrated gaps are added:
+ 
+-| Collection | Prepared state | Before trap | Trap/retry | KEEP survivors |
+-|---|---|---|---|---|
+-| Map | 48 ascending keys; minimum left/full right donor leaves | budgets 0, 8 | budget 17 | IDs 25..47 |
+-| HashMap / HashSet | 33 keys; 17 exact collisions and 16 node levels | budgets 0, 1, 7 | budget 17 | IDs 24..31 |
++| Mechanism | Committed state and late-trap work | Successful retry and KEEP |
++|---|---|---|
++| Shared 64-slot release batch | HashMap/HashSet start with 128 keys; after clearing 1+7, clear 112 | Eight Hash survivors and 23 ordered survivors; exact 79 references |
++| Fitting fixed Map leaf | 31 even scalar keys, then remove key 20; insert 1 and replace 22 | Exact 31 key/value pairs, including reused payload hole |
++| Radix captured child slot | 65 dense siblings; edge 254 is sorted index 64; add/remove five long descendants | Exact 66 keys after child promotion and 41-byte prefix collapse |
+ 
+-Every value is checked through ordinary scoped access; separate test diagnostics
+-read the actual reference count. Retained rollback evidence covers logical values,
+-Store counters and physical capacities, not the complete Wasm memory image.
+-Upgrade checks cover the same compiled contract, not an old internal format.
+-Native tests separately establish no key decoding/hashing during structural clear.
++Hash IDs 0..111 collide; IDs 112..127 form the other 16 groups in the existing
++16-level path. The candidate's release walk queues 65 private slots for the
++trapped HashMap operation (64+1), and 120 for HashSet (64+56). These counts are
++source-derived, not runtime tracing. Mixed short/3000-byte values retain ordinary
++allocation fallback, duplicate references and exact ownership checks. The Map
++clear case remains 48 entries with budgets 8 then 17. Zero-budget, full drain
++and refill checks remain.
+ 
+-Use the existing helpers with `RSX_COLLECTION_QUALIFICATION_OUT` pointing to a
+-fresh directory under `research/artifacts/`. After a measurement grant, `build.sh`
+-produces two archived wasm64 artifacts and `run.py` executes both placements.
+-No new benchmark workload, production hook or runtime check is introduced.
++The scalar Map is one new owner-private attachment. Radix reuses the cleared
++`inline_unit` attachment; the root is unchanged. All traps happen after normal
++scope finalization. Queries independently verify exact surviving keys/payloads;
++the host compares Store state/capacities and complete stable bytes before retry.
++KEEP checks the same compiled contract and newly bound runtime. Retained evidence
++is logical values, references, counters and capacity, not a complete Wasm image.
++Native tests separately cover custom codecs, every node capacity and malformed
++allocator calls. Existing final27 fixtures cover scratch-window use, conversions,
++inline/external values, ownership and startup; no duplicate cases are added.
++
++Set `RSX_COLLECTION_QUALIFICATION_OUT` to a fresh directory under
++`research/artifacts/`; after a measurement grant, use the unchanged `build.sh`
++and `run.py` workflow. No canonical benchmark or production hook is changed.
+--- a/archive-sources.py
++++ b/archive-sources.py
+@@ -10,7 +10,7 @@
+ 
+ ROOT = Path(__file__).resolve().parents[4]
+ OUT = Path(os.environ.get("RSX_COLLECTION_QUALIFICATION_OUT",
+-                         ROOT / "research/artifacts/2026-10-17-round5/clear-qualification")).resolve()
++                         ROOT / "research/artifacts/2026-10-17-round6/clear-qualification")).resolve()
+ assert OUT.is_relative_to(ROOT / "research/artifacts")
+ source_path = OUT / "sources.json"
+ sources = json.loads(source_path.read_text())
+--- a/build.sh
++++ b/build.sh
+@@ -3,7 +3,7 @@
+ set -euo pipefail
+ Q="$(cd "$(dirname "$0")" && pwd)"
+ ROOT="$(cd "$Q/../../../.." && pwd)"
+-OUT="${RSX_COLLECTION_QUALIFICATION_OUT:-$ROOT/research/artifacts/2026-10-17-round5/clear-qualification}"
++OUT="${RSX_COLLECTION_QUALIFICATION_OUT:-$ROOT/research/artifacts/2026-10-17-round6/clear-qualification}"
+ OUT="$(realpath -m "$OUT")"
+ export RSX_COLLECTION_QUALIFICATION_OUT="$OUT"
+ python3 - "$ROOT" "$OUT" <<'PY'
+--- a/freeze.py
++++ b/freeze.py
+@@ -10,7 +10,7 @@
+ HERE = Path(__file__).resolve().parent
+ ROOT = HERE.parents[3]
+ OUT = Path(os.environ.get("RSX_COLLECTION_QUALIFICATION_OUT",
+-                         ROOT / "research/artifacts/2026-10-17-round5/clear-qualification")).resolve()
++                         ROOT / "research/artifacts/2026-10-17-round6/clear-qualification")).resolve()
+ assert OUT.is_relative_to(ROOT / "research/artifacts")
+ EXCLUDED = {"target", "tmp", "artifacts", "results", "reference", ".git"}
+ 
+--- a/pooling-canister/README.md
++++ b/pooling-canister/README.md
+@@ -124,7 +124,7 @@
+ presence or formatting is not execution evidence.
+ 
+ 
+-## Round 5 committed-state clear companion
++## Committed-state clear companion
+ 
+ Probe additionally owns ordered Map (kind 0), HashMap (kind 1), HashSet (kind 2)
+ and a separate Cell holding 777. This Cell has one direct saved pin. Ordered
+@@ -132,13 +132,13 @@
+ HashSet keys own one. Existing Radix diagnostics keep their independent Cell.
+ 
+ `clear_prepare()` requires all three collections empty, builds 48 ascending
+-ordered IDs and 33 controlled-hash IDs, and resets fixture removal counters.
++ordered IDs and 128 controlled-hash IDs, and resets fixture removal counters.
+ `clear_verify()` returns `[ordered_len, hash_len, set_len, actual_refs, ...ids]`,
+ with each collection's exact surviving IDs appended in that order, sorted within
+ each group. It checks every expected presence/absence, stored key reference,
+ both value aliases, exact short/3000-byte payloads and complete iteration.
+ Actual refs must equal `1 + 2*ordered_len + 3*hash_len + set_len`.
+-The full prefix is `[48,33,33,229]`; the final empty reply is `[0,0,0,1]`.
++The full prefix is `[48,128,128,609]`; the final empty reply is `[0,0,0,1]`.
+ 
+ `clear_step(kind: nat8, budget: nat64)` returns `[removed, remaining]` and updates
+ only the fixture oracle after successful removal. Zero budget writes no oracle
+@@ -148,12 +148,23 @@
+ and checks partially cleared collections across KEEP. Existing `reclaim()`
+ provides bounded cleanup. After all three empty, preparation can refill them.
+ 
+-Hash IDs 0..16 share hash zero. IDs 17..32 hash to `(id-16)<<56`, producing 17
+-hash groups with a deep shared path. Their current clear order is
+-`[32,16,15,...,0,17,18,...,31]`. Budgets 0, 1 and 7 leave 25 entries; a late
+-trapping clear of 17 and successful retry leave IDs 24..31. The ordered Map's
+-ascending 48 entries make a minimum left leaf and full right donor; budgets 0
+-and 8 leave IDs 8..47, then trap/retry 17 leaves IDs 25..47. Both are small,
+-owner-confirmed geometries, not a duplicate native test matrix. Native codec
+-failure cases remain separate; this fixture uses a real reference-bearing key
+-codec and duplicate-reference variable payloads.
++Hash IDs 0..111 share hash zero. IDs 112..127 hash to `(id-111)<<56`,
++producing the same 17 groups and 16-level shared path. Clear order is
++`[127,111,110,...,0,112,113,...,126]`. Initial budgets 0, 1 and 7 leave 120
++entries. Late trap/retry with budget 112 leaves IDs 119..126. The ordered Map
++keeps its 48-entry donor geometry, initial budget 8 and trap/retry 17. Partial
++KEEP therefore checks `[23,8,8,79,...ids]`. The candidate queues 65 private slots
++for the trapped HashMap call and 120 for HashSet, crossing a complete 64-slot
++batch plus a tail while preserving ordinary large-value frees and references.
++
++The Round6 `packed_*` endpoints use one private `Map<u64,u64>`: prepare 31 even
++keys and remove 20; mutate inserts 1→8888 and swaps 22→7777. The committed leaf
++has space and a payload hole. `packed_trap` does the same mutation then traps
++after scope finalization. Exact pairs survive retry and KEEP before draining.
++
++The `radix_links_*` endpoints reuse the emptied unit RadixMap. Prepare creates
++66 keys including a dense 65-child parent with edge 254 at sorted index 64.
++Mutation grows that child through capacities 4 and 16, then removes its terminal
++and four descendants, leaving a 41-byte compressed prefix. The same work is
++trapped after scope finalization, retried, verified across KEEP, then drained.
++No root logic, extra format or test-specific production hook is introduced.
+--- a/pooling-canister/manifest.json
++++ b/pooling-canister/manifest.json
+@@ -1,18 +1,20 @@
+ {
+   "schema": 1,
+   "built": false,
+-  "verified": "Round5 committed-state clear fixture source inspection and pinned rustfmt only; no builds or IC runs.",
++  "verified": "Round6 targeted release/packed/parent-link source and pinned rustfmt only; no builds or IC runs.",
+   "files": {
+     "Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+-    "README.md": "16b29d1d4d958566a100437a35feec7ef8f6af47278e4a748e220ab3febefff5",
++    "README.md": "9d06faaca6fbe8da9c1e2a1ab058c5873267c28591a8b4b282a2926d39e00647",
+     "src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+-    "src/lib.rs": "f2ec5aa482941d64e9794d9265733a48af3638880bb8d9f21f96582375968d45",
+-    "src/probe/clear.rs": "1cff66cfc0de4463ca5f15353c25fbf1fe6b991f3dc185b444a4ea416fe13a61",
++    "src/lib.rs": "d2572fe8a015ce504f5afacf02dab23b537f402187dbaa92b8ecd79f49c40a03",
++    "src/probe/clear.rs": "c5c5fff5310c6b22e1b4242f336957f8c440583a9581a7a4cc03efc86b926812",
+     "src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+     "src/probe/inline.rs": "085f2c835c6c6c77c12b00a878b9ab755f80c333aff9f74b676c5fa1278d4281",
+     "src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+-    "src/probe/memory/v1.rs": "2184df8b8ea92364f7cb61a0fa44e4d6aa8345778256382abbe2ad04329f92b1",
+-    "src/probe/mod.rs": "3151f278ea41db923122a88da896d860ce11a55269778e36eae44deb854f4448",
++    "src/probe/memory/v1.rs": "d7ce9ebfafe49e26e456007d7f7eb070155e000cbc6cb050c20f404b20c365d5",
++    "src/probe/mod.rs": "3178b752fa71a5cb0d8369d6f5bc131af35e9ab6a94a3b1c36b128e79022fcda",
++    "src/probe/packed.rs": "6a6e9b8c419c47b5fb9923cf12d01ae67ea3bb8a354d40f576d157a49bebc548",
++    "src/probe/radix_links.rs": "81a910206aac2848f24336964059af7594f73f824998b7e47a479bfe9785e75d",
+     "src/probe/timing.rs": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+     "src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+     "src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+--- a/pooling-canister/src/lib.rs
++++ b/pooling-canister/src/lib.rs
+@@ -133,3 +133,55 @@
+     root::with(|probe| probe.clear_step(kind, budget));
+     cdk_rsx::api::trap("intentional bounded clear rollback");
+ }
++
++#[cdk_rsx::update]
++fn packed_prepare() {
++    root::with(|probe| probe.packed_prepare());
++}
++
++#[cdk_rsx::query]
++fn packed_verify() -> Vec<u64> {
++    root::read(|probe| probe.packed_verify())
++}
++
++#[cdk_rsx::update]
++fn packed_mutate() {
++    root::with(|probe| probe.packed_mutate());
++}
++
++#[cdk_rsx::update]
++fn packed_trap() {
++    root::with(|probe| probe.packed_mutate());
++    cdk_rsx::api::trap("intentional packed leaf rollback");
++}
++
++#[cdk_rsx::update]
++fn packed_clear() -> u64 {
++    root::with(|probe| probe.packed_clear())
++}
++
++#[cdk_rsx::update]
++fn radix_links_prepare() -> u64 {
++    root::with(|probe| probe.radix_links_prepare())
++}
++
++#[cdk_rsx::query]
++fn radix_links_verify() -> Vec<Vec<u8>> {
++    root::read(|probe| probe.radix_links_verify())
++}
++
++#[cdk_rsx::update]
++fn radix_links_mutate() -> u64 {
++    root::with(|probe| probe.radix_links_mutate())
++}
++
++#[cdk_rsx::update]
++fn radix_links_trap() {
++    root::with(|probe| probe.radix_links_mutate());
++    cdk_rsx::api::trap("intentional radix parent-link rollback");
++}
++
++#[cdk_rsx::update]
++fn radix_links_clear() -> u64 {
++    root::with(|probe| probe.radix_links_clear())
++}
+--- a/pooling-canister/src/probe/clear.rs
++++ b/pooling-canister/src/probe/clear.rs
+@@ -6,14 +6,14 @@
+ use cdk_rsx_store::module::Module;
+ use cdk_rsx_store::{Error, Result, Store, StoreRead};
+ 
+-const COUNTS: [u64; 3] = [48, 33, 33];
++const COUNTS: [u64; 3] = [48, 128, 128];
+ 
+ // The deliberately controlled hash groups have this current traversal order.
+ // Survivors are checked by independent direct lookup and sorted iteration.
+ fn hash_order() -> Vec<u64> {
+-    std::iter::once(32)
+-        .chain((0..17).rev())
+-        .chain(17..32)
++    std::iter::once(127)
++        .chain((0..112).rev())
++        .chain(112..127)
+         .collect()
+ }
+ fn key(cell: Cell<u64>, id: u64) -> Mem::ClearKey {
+@@ -81,7 +81,7 @@
+                 check_value(&value, saved.clear_cell, id);
+             }
+         }
+-        for id in 0..33 {
++        for id in 0..128 {
+             let lookup = key(saved.clear_cell, id);
+             let got = hashed.get(&lookup)?;
+             assert_eq!(got.is_some(), expected_hash.contains(&id));
+@@ -95,8 +95,8 @@
+             }
+         }
+         assert!(ordered.get(&48)?.is_none());
+-        assert!(hashed.get(&key(saved.clear_cell, 33))?.is_none());
+-        assert!(!set.contains(&key(saved.clear_cell, 33))?);
++        assert!(hashed.get(&key(saved.clear_cell, 128))?.is_none());
++        assert!(!set.contains(&key(saved.clear_cell, 128))?);
+         let actual_ordered = ordered
+             .iter()?
+             .map(|entry| {
+@@ -158,7 +158,7 @@
+         self.memory.set_clear_ordered(ordered)?;
+         let hashed = self.memory.clear_hash()?;
+         let set = self.memory.clear_set()?;
+-        for id in 0..33 {
++        for id in 0..128 {
+             hashed.put(key(cell, id), value(cell, id)?)?;
+             assert!(set.insert(key(cell, id))?);
+         }
+--- a/pooling-canister/src/probe/memory/v1.rs
++++ b/pooling-canister/src/probe/memory/v1.rs
+@@ -21,6 +21,7 @@
+     pub(in crate::probe) clear_set: HashSet<ClearKey>,
+     pub(in crate::probe) clear_cell: Cell<u64>,
+     pub(in crate::probe) clear_removed: [u64; 3],
++    pub(in crate::probe) packed: Map<u64, u64>,
+     // Diagnostic non-owning identity bytes. A Cell/ResourceId here would pin a.
+     pub(in crate::probe) a_id: [u8; 32],
+     pub(in crate::probe) phase: u8,
+@@ -89,7 +90,8 @@
+                 clear_hash: HashMap::new(tx)?,
+                 clear_set: HashSet::new(tx)?,
+                 clear_cell: Cell::new(tx, 777)?,
+-                clear_removed: [48, 33, 33],
++                clear_removed: [48, 128, 128],
++                packed: Map::new(tx)?,
+                 a_id: [0; 32],
+                 phase: 0,
+                 encoded_size: 0,
+@@ -144,10 +146,10 @@
+ impl StableHash for ClearKey {
+     const HASH_SCHEMA: u64 = 0x5253_5843_4c52_4831;
+     fn stable_hash(&self) -> Result<u64> {
+-        Ok(if self.id <= 16 {
++        Ok(if self.id < 112 {
+             0
+         } else {
+-            (self.id - 16) << 56
++            (self.id - 111) << 56
+         })
+     }
+ }
+--- a/pooling-canister/src/probe/mod.rs
++++ b/pooling-canister/src/probe/mod.rs
+@@ -8,6 +8,8 @@
+ mod hash_geometry;
+ pub(crate) use clear::inspect_clear;
+ mod inline;
++mod packed;
++mod radix_links;
+ mod timing;
+ pub(crate) use timing::{timing_count, timing_payload_size};
+ pub mod memory;
+--- a/pooling-canister/src/probe/packed.rs
++++ b/pooling-canister/src/probe/packed.rs
+@@ -0,0 +1,54 @@
++//! Committed fixed, reference-free leaf updates through ordinary scoped access.
++use super::ProbeView;
++use cdk_rsx_collections::Map;
++use cdk_rsx_store::binding::{Access, MutAccess};
++use cdk_rsx_store::{Error, Result};
++
++impl<A: Access> ProbeView<'_, A> {
++    pub fn packed_verify(&self) -> Result<Vec<u64>> {
++        let map = self.memory.packed()?;
++        let entries = map.iter()?.collect::<Result<Vec<_>>>()?;
++        assert_eq!(map.len()?, entries.len() as u64);
++        for key in 0..=61 {
++            assert_eq!(
++                map.get(&key)?,
++                entries
++                    .iter()
++                    .find(|(saved, _)| *saved == key)
++                    .map(|(_, value)| *value)
++            );
++        }
++        let mut report = vec![entries.len() as u64];
++        for (key, value) in entries {
++            report.extend([key, value]);
++        }
++        Ok(report)
++    }
++}
++
++impl<A: MutAccess> ProbeView<'_, A> {
++    pub fn packed_prepare(&self) -> Result<()> {
++        if !self.memory.packed()?.is_empty()? {
++            return Err(Error::AlreadyExists);
++        }
++        let map = self
++            .memory
++            .create(|tx| Map::from_iter(tx, (0..31u64).map(|index| (index * 2, index * 6))))?;
++        self.memory.set_packed(map)?;
++        assert!(self.memory.packed()?.remove(&20)?);
++        Ok(())
++    }
++
++    pub fn packed_mutate(&self) -> Result<()> {
++        let map = self.memory.packed()?;
++        // Reuse a payload hole whose position differs from the new key order,
++        // then overwrite an existing fixed slot without growing or splitting.
++        assert!(map.insert(1, 8888)?);
++        assert_eq!(map.swap(22, 7777)?, Some(66));
++        Ok(())
++    }
++
++    pub fn packed_clear(&self) -> Result<u64> {
++        Ok(self.memory.packed()?.clear(usize::MAX)? as u64)
++    }
++}
+--- a/pooling-canister/src/probe/radix_links.rs
++++ b/pooling-canister/src/probe/radix_links.rs
+@@ -0,0 +1,92 @@
++//! A changed child slot below a dense parent, followed by overflow-prefix collapse.
++use super::ProbeView;
++use cdk_rsx_collections::binding::RadixMapView;
++use cdk_rsx_store::binding::{Access, MutAccess};
++use cdk_rsx_store::{Error, Result};
++use std::collections::BTreeSet;
++
++fn initial_keys() -> BTreeSet<Vec<u8>> {
++    core::iter::once(vec![0x10])
++        .chain((0..64u8).map(|index| vec![0x80, index * 2]))
++        .chain(core::iter::once(vec![0x80, 254]))
++        .collect()
++}
++
++fn descendant(edge: u8) -> Vec<u8> {
++    let mut key = vec![0x80, 254, edge];
++    key.extend_from_slice(&[0xaa; 40]);
++    key
++}
++
++fn keys<A: Access>(map: &RadixMapView<(), A>) -> Result<Vec<Vec<u8>>> {
++    let mut keys = Vec::new();
++    for item in map.iter()? {
++        let (key, ()) = item?;
++        assert_eq!(map.get(&key)?, Some(()));
++        keys.push(key);
++    }
++    assert_eq!(map.len()?, keys.len() as u64);
++    Ok(keys)
++}
++
++fn check<A: Access>(map: &RadixMapView<(), A>, expected: &BTreeSet<Vec<u8>>) -> Result<()> {
++    assert_eq!(keys(map)?, expected.iter().cloned().collect::<Vec<_>>());
++    Ok(())
++}
++
++impl<A: Access> ProbeView<'_, A> {
++    pub fn radix_links_verify(&self) -> Result<Vec<Vec<u8>>> {
++        keys(&self.memory.inline_unit()?)
++    }
++}
++
++impl<A: MutAccess> ProbeView<'_, A> {
++    pub fn radix_links_prepare(&self) -> Result<u64> {
++        let data = self.memory.inline_unit()?;
++        if !data.is_empty()? {
++            return Err(Error::AlreadyExists);
++        }
++        let expected = initial_keys();
++        for key in &expected {
++            data.put(key, ())?;
++        }
++        check(&data, &expected)?;
++        data.len()
++    }
++
++    pub fn radix_links_mutate(&self) -> Result<u64> {
++        let data = self.memory.inline_unit()?;
++        let mut expected = initial_keys();
++        check(&data, &expected)?;
++        // The parent at [0x80] has 65 children: edge 254 occupies sorted index
++        // 64, but its dense slot is addressed by 254. The selected terminal
++        // grows 0 -> 4 -> 16 children capacity; the intervening links stay put.
++        for edge in 0..5 {
++            let key = descendant(edge);
++            data.put(&key, ())?;
++            expected.insert(key);
++            check(&data, &expected)?;
++        }
++        assert!(data.remove(&[0x80, 254])?);
++        expected.remove(&vec![0x80, 254]);
++        check(&data, &expected)?;
++        for edge in 0..4 {
++            let key = descendant(edge);
++            assert!(data.remove(&key)?);
++            expected.remove(&key);
++            check(&data, &expected)?;
++        }
++        // The last surviving child carries a 41-byte compressed prefix. Its
++        // link replaces the former branching child in the same dense slot.
++        assert!(data.get(&[0x80, 254])?.is_none());
++        data.len()
++    }
++
++    pub fn radix_links_clear(&self) -> Result<u64> {
++        let data = self.memory.inline_unit()?;
++        let removed = data.clear(66)?;
++        assert_eq!(removed, 66);
++        assert!(data.is_empty()?);
++        Ok(removed as u64)
++    }
++}
+--- a/run.py
++++ b/run.py
+@@ -13,7 +13,7 @@
+ HERE = Path(__file__).resolve().parent
+ ROOT = HERE.parents[3]
+ OUT = Path(os.environ.get("RSX_COLLECTION_QUALIFICATION_OUT",
+-                         ROOT / "research/artifacts/2026-10-17-round5/clear-qualification")).resolve()
++                         ROOT / "research/artifacts/2026-10-17-round6/clear-qualification")).resolve()
+ assert OUT.is_relative_to(ROOT / "research/artifacts")
+ spec = importlib.util.spec_from_file_location("lifecycle", ROOT / "bench/tools/run-api-shards.py")
+ lifecycle = importlib.util.module_from_spec(spec)
+--- a/runner/src/clear.rs
++++ b/runner/src/clear.rs
+@@ -2,11 +2,11 @@
+ use super::*;
+ 
+ fn expected(removed: [usize; 3]) -> Vec<u64> {
+-    let hash_order: Vec<u64> = core::iter::once(32)
+-        .chain((0..17).rev())
+-        .chain(17..32)
++    let hash_order: Vec<u64> = core::iter::once(127)
++        .chain((0..112).rev())
++        .chain(112..127)
+         .collect();
+-    let counts = [48 - removed[0], 33 - removed[1], 33 - removed[2]];
++    let counts = [48 - removed[0], 128 - removed[1], 128 - removed[2]];
+     let mut result = vec![
+         counts[0] as u64,
+         counts[1] as u64,
+@@ -29,7 +29,7 @@
+ }
+ 
+ fn step(pic: &PocketIc, cid: Principal, removed: &mut [usize; 3], kind: u8, budget: u64) {
+-    let total = if kind == 0 { 48 } else { 33 };
++    let total = if kind == 0 { 48 } else { 128 };
+     let index = usize::from(kind);
+     let count = budget.min((total - removed[index]) as u64);
+     let actual: Vec<u64> = update(pic, cid, "clear_step", (kind, budget));
+@@ -58,6 +58,12 @@
+     }
+     let mut traps = Vec::new();
+     for kind in 0..3u8 {
++        // After budgets 1 and 7, Hash clears IDs 104..0 and 112..118.
++        // Eight private leaves drain. HashMap queues 57 short entries + 8
++        // leaves (64 + 1), while 55 ordinary entries free immediately.
++        // HashSet queues 112 entries + 8 leaves (64 + 56). Both retain eight
++        // survivors, so the existing KEEP checks reopen partial structures.
++        let budget = if kind == 0 { 17u64 } else { 112 };
+         let before = memory(pic, cid);
+         let survivors = inspect(pic, cid, removed);
+         let stable = pic.get_stable_memory(cid);
+@@ -66,7 +72,7 @@
+                 cid,
+                 Principal::anonymous(),
+                 "clear_trap",
+-                candid::encode_args((kind, 17u64)).unwrap(),
++                candid::encode_args((kind, budget)).unwrap(),
+             )
+             .expect_err("committed bounded clear must trap");
+         assert!(
+@@ -77,15 +83,16 @@
+         assert_eq!(memory(pic, cid), before);
+         assert_eq!(inspect(pic, cid, removed), survivors);
+         assert_eq!(pic.get_stable_memory(cid), stable);
+-        step(pic, cid, &mut removed, kind, 17);
+-        traps.push(json!({"kind":kind,"budget":17,"before":before,
++        step(pic, cid, &mut removed, kind, budget);
++        traps.push(json!({"kind":kind,"budget":budget,"before":before,
+             "survivors_before":survivors,"stable_image_sha256":digest(&stable),
+             "expected_reject":reject.reject_message,"after_retry":expected(removed)}));
+     }
+-    assert_eq!(removed, [25, 25, 25]);
++    assert_eq!(removed, [25, 120, 120]);
+     reclaim(pic, cid);
+     let before_keep = memory(pic, cid);
+     let survivors = inspect(pic, cid, removed);
++    assert_eq!(&survivors[..4], &[23, 8, 8, 79]);
+     let stable = pic.get_stable_memory(cid);
+     for _ in 0..64 {
+         pic.tick();
+@@ -119,10 +126,17 @@
+     assert_eq!(inspect(pic, cid, removed), [0, 0, 0, 1]);
+     assert_eq!(final_memory["stats"][0], drained["stats"][0]);
+     assert_eq!(final_memory["stats"][1], drained["stats"][1]);
+-    json!({"collections":["Map","HashMap","HashSet"],"initial_entries":[48,33,33],
++    json!({"collections":["Map","HashMap","HashSet"],"initial_entries":[48,128,128],
+         "reference_weights":[2,3,1],"pinned_cell_references":1,
+         "ordered_minimum_left_full_right_leaves":true,
+-        "hash_collision_entries":17,"hash_path_node_levels":16,
++        "hash_collision_entries":112,"hash_path_node_levels":16,
++        "candidate_release_batch_geometry":{"source_derived":true,"capacity":64,
++            "hash_map_trap":{"pooled_entries":57,"ordinary_entries":55,
++                "private_nodes":8,"queued_slots":65,"flush_lengths":[64,1]},
++            "hash_set_trap":{"pooled_entries":112,"private_nodes":8,
++                "queued_slots":120,"flush_lengths":[64,56]},
++            "whole_refill_drain":{"private_nodes_each":30,
++                "hash_map_queued_slots":94,"hash_set_queued_slots":158}},
+         "actual_ids_payloads_and_reference_counts_checked":true,
+         "zero_budget_preserves_state":true,"initial":initial,"traps":traps,
+         "partial_keep":{"before":before_keep,"after":after_keep,"survivors":survivors,
+--- a/runner/src/main.rs
++++ b/runner/src/main.rs
+@@ -1,5 +1,7 @@
+ //! Actual IC qualification for selected collection allocation, inline values and bounded clear.
+ mod clear;
++mod packed;
++mod radix_links;
+ use candid::{CandidType, Deserialize, Principal, utils::ArgumentEncoder};
+ use pocket_ic::{PocketIc, PocketIcBuilder};
+ use serde_json::{Value, json};
+@@ -288,6 +290,12 @@
+     assert_eq!(after_clear["state"], after_inline["state"]);
+     assert_eq!(after_clear["stats"][0], after_inline["stats"][0]);
+     assert_eq!(after_clear["stats"][1], after_inline["stats"][1]);
++    let packed_leaf = packed::run(&pic, cid, &wasm);
++    let radix_parent_links = radix_links::run(&pic, cid, &wasm);
++    let after_targeted = memory(&pic, cid);
++    assert_eq!(after_targeted["state"], after_clear["state"]);
++    assert_eq!(after_targeted["stats"][0], after_clear["stats"][0]);
++    assert_eq!(after_targeted["stats"][1], after_clear["stats"][1]);
+     verify(&root, &out.join("sources.json"));
+     verify(&root, &out.join("artifacts.json"));
+     let report = json!({
+@@ -309,7 +317,9 @@
+             "pre_keep_stats":inline_stats_before,"stable_image_sha256":digest(&inline_stable_before),
+             "bounded_clear_budget":1,"final":after_inline},
+         "before_inline":final_memory, "before_clear":after_inline,
+-        "bounded_clear":bounded_clear, "final":after_clear, "qualification_not_performance_comparison":true,
++        "bounded_clear":bounded_clear, "after_clear":after_clear,
++        "packed_leaf":packed_leaf,"radix_parent_links":radix_parent_links,
++        "final":after_targeted, "qualification_not_performance_comparison":true,
+         "retained_payload_evidence":"logical values, reference counts and Store counters; not a full Wasm image",
+     });
+     use std::io::Write;
+@@ -322,6 +332,6 @@
+         .unwrap();
+     file.write_all(b"\n").unwrap();
+     println!(
+-        "PASS {label}: pooled values, ownership, IC rollback/retry, KEEP, directed Hash geometry, inline profiles and committed bounded-clear rollback/retry"
+-    );
+-}
++        "PASS {label}: ownership, inline/pool boundaries, full-batch clear, packed Map and Radix parent-link rollback/retry/KEEP"
++    );
++}
+--- a/runner/src/packed.rs
++++ b/runner/src/packed.rs
+@@ -0,0 +1,78 @@
++//! Fitting mutation of a committed scalar Map, then late trap, retry and KEEP.
++use super::*;
++
++fn expected(changed: bool) -> Vec<u64> {
++    let mut entries: Vec<_> = (0..31u64)
++        .map(|index| (index * 2, index * 6))
++        .filter(|(key, _)| *key != 20)
++        .collect();
++    if changed {
++        entries.push((1, 8888));
++        entries.iter_mut().find(|(key, _)| *key == 22).unwrap().1 = 7777;
++        entries.sort_unstable();
++    }
++    let mut result = vec![entries.len() as u64];
++    for (key, value) in entries {
++        result.extend([key, value]);
++    }
++    result
++}
++
++fn inspect(pic: &PocketIc, cid: Principal, changed: bool) -> Vec<u64> {
++    let actual: Vec<u64> = query(pic, cid, "packed_verify", ());
++    assert_eq!(actual, expected(changed));
++    actual
++}
++
++pub(super) fn run(pic: &PocketIc, cid: Principal, wasm: &[u8]) -> Value {
++    let _: () = update(pic, cid, "packed_prepare", ());
++    reclaim(pic, cid);
++    let prepared = inspect(pic, cid, false);
++    let before = memory(pic, cid);
++    let stable = pic.get_stable_memory(cid);
++    let reject = pic
++        .update_call(
++            cid,
++            Principal::anonymous(),
++            "packed_trap",
++            candid::encode_args(()).unwrap(),
++        )
++        .expect_err("committed fitting Map mutation must trap");
++    assert!(
++        reject
++            .reject_message
++            .contains("intentional packed leaf rollback")
++    );
++    assert_eq!(inspect(pic, cid, false), prepared);
++    assert_eq!(memory(pic, cid), before);
++    assert_eq!(pic.get_stable_memory(cid), stable);
++    let _: () = update(pic, cid, "packed_mutate", ());
++    let changed = inspect(pic, cid, true);
++    reclaim(pic, cid);
++    let before_keep = memory(pic, cid);
++    let keep_stable = pic.get_stable_memory(cid);
++    for _ in 0..64 {
++        pic.tick();
++    }
++    pic.upgrade_eop_canister(cid, wasm.to_vec(), candid::encode_args(()).unwrap(), None)
++        .expect("fitting Map writes survive same-contract KEEP");
++    assert_eq!(
++        pic.canister_status(cid, None).unwrap().module_hash,
++        Some(Sha256::digest(wasm).to_vec())
++    );
++    assert_eq!(inspect(pic, cid, true), changed);
++    let after_keep = memory(pic, cid);
++    assert_eq!(after_keep["state"], before_keep["state"]);
++    assert_eq!(after_keep["stats"], before_keep["stats"]);
++    assert_eq!(pic.get_stable_memory(cid), keep_stable);
++    let cleared: u64 = update(pic, cid, "packed_clear", ());
++    assert_eq!(cleared, 31);
++    assert_eq!(query::<Vec<u64>, _>(pic, cid, "packed_verify", ()), [0]);
++    reclaim(pic, cid);
++    json!({"prepared":prepared,"after_retry":changed,"prepared_entries":30,
++        "fitting_insert_and_replacement":true,"payload_hole_reused":true,
++        "late_trap":{"before":before,"expected_reject":reject.reject_message,
++            "stable_image_sha256":digest(&stable)},
++        "keep":{"same_artifact_and_contract":true,"before":before_keep,"after":after_keep,
++            "stable_image_sha256":digest(&keep_stable)},"cleared":cleared})
++}
+--- a/runner/src/radix_links.rs
++++ b/runner/src/radix_links.rs
+@@ -0,0 +1,85 @@
++//! Actual IC publication of a changed link at dense edge 254, sorted index 64.
++use super::*;
++
++fn expected(collapsed: bool) -> Vec<Vec<u8>> {
++    let mut keys = vec![vec![0x10]];
++    for edge in (0..=126u8).step_by(2) {
++        keys.push(vec![0x80, edge]);
++    }
++    let mut selected = vec![0x80, 254];
++    if collapsed {
++        selected.push(4);
++        selected.resize(43, 0xaa);
++    }
++    keys.push(selected);
++    keys
++}
++
++fn inspect(pic: &PocketIc, cid: Principal, collapsed: bool) -> Vec<Vec<u8>> {
++    let keys: Vec<Vec<u8>> = query(pic, cid, "radix_links_verify", ());
++    assert_eq!(keys, expected(collapsed));
++    keys
++}
++
++pub(super) fn run(pic: &PocketIc, cid: Principal, wasm: &[u8]) -> Value {
++    let initial = memory(pic, cid);
++    assert_eq!(update::<u64, _>(pic, cid, "radix_links_prepare", ()), 66);
++    let initial_keys = inspect(pic, cid, false);
++    let before_trap = memory(pic, cid);
++    let stable_before_trap = pic.get_stable_memory(cid);
++    let reject = pic
++        .update_call(
++            cid,
++            Principal::anonymous(),
++            "radix_links_trap",
++            candid::encode_args(()).unwrap(),
++        )
++        .expect_err("dense parent publication must trap");
++    assert!(
++        reject
++            .reject_message
++            .contains("intentional radix parent-link rollback")
++    );
++    assert_eq!(inspect(pic, cid, false), initial_keys);
++    assert_eq!(memory(pic, cid), before_trap);
++    assert_eq!(pic.get_stable_memory(cid), stable_before_trap);
++
++    assert_eq!(update::<u64, _>(pic, cid, "radix_links_mutate", ()), 66);
++    let collapsed_keys = inspect(pic, cid, true);
++    reclaim(pic, cid);
++    let before_keep = memory(pic, cid);
++    let stable_before_keep = pic.get_stable_memory(cid);
++    for _ in 0..64 {
++        pic.tick();
++    }
++    pic.upgrade_eop_canister(cid, wasm.to_vec(), candid::encode_args(()).unwrap(), None)
++        .expect("collapsed long prefix survives same-contract KEEP");
++    assert_eq!(
++        pic.canister_status(cid, None).unwrap().module_hash,
++        Some(Sha256::digest(wasm).to_vec())
++    );
++    assert_eq!(inspect(pic, cid, true), collapsed_keys);
++    let after_keep = memory(pic, cid);
++    assert_eq!(after_keep["state"], before_keep["state"]);
++    assert_eq!(after_keep["stats"], before_keep["stats"]);
++    assert_eq!(pic.get_stable_memory(cid), stable_before_keep);
++
++    assert_eq!(update::<u64, _>(pic, cid, "radix_links_clear", ()), 66);
++    assert!(query::<Vec<Vec<u8>>, _>(pic, cid, "radix_links_verify", ()).is_empty());
++    assert_eq!(query::<Vec<u64>, _>(pic, cid, "inline_verify", ()), [0; 4]);
++    reclaim(pic, cid);
++    let final_memory = memory(pic, cid);
++    assert_eq!(final_memory["state"], initial["state"]);
++    assert_eq!(final_memory["stats"][0], initial["stats"][0]);
++    assert_eq!(final_memory["stats"][1], initial["stats"][1]);
++    json!({
++        "dense_parent_children":65,"selected_edge":254,"sorted_child_index":64,
++        "descendant_promotions":[0,4,16],"unchanged_links_checked":true,
++        "collapsed_prefix_bytes":41,"initial_keys":initial_keys,"collapsed_keys":collapsed_keys,
++        "trap":{"before":before_trap,"expected_reject":reject.reject_message,
++            "stable_image_sha256":digest(&stable_before_trap),"retry_committed":true},
++        "keep":{"before":before_keep,"after":after_keep,"same_artifact_and_contract":true,
++            "stable_image_sha256":digest(&stable_before_keep)},
++        "drained_entries":66,"final":final_memory
++    })
++}
+--- a/source-parent.json
++++ b/source-parent.json
+@@ -1,31 +1,32 @@
+ {
+-  "path": "research/experiments/2026-10-17-round4/collection-qualification",
+-  "source_ready_sha256": "306037b8e112ad07fd447cce40606d622a43626d443e1ed48b503f5f6dd5c0ee",
+-  "files": {
+-    "README.md": "47cb5aa762a4813e69fc922d1111d54460f31cf6c4c182309d63a495c7f62495",
+-    "archive-sources.py": "8583c1b2629c0e1bde828d47bd05b1827be8e7679a20ebc536bb437dfb694998",
+-    "build.sh": "6a4b3984780e0f0a43f375cffa66ee45d85c28e49ffab15c70a35dee7f4fe3aa",
+-    "freeze.py": "8af9535796558977cb269fb88698459ef695c9f44afed344995cc1319df0961f",
++  "path": "research/experiments/2026-10-17-round5/clear-qualification",
++  "source_ready_sha256": "ec6fa06a5d3530f0701954ce52973c894589d7b148bbe159e3d1b0292e31f848",
++  "inputs": {
++    "README.md": "eb8e5b83291df8ec60284c89f332f5c0b8664e1beb63593ca6755e2c801b2c56",
++    "archive-sources.py": "8a6f7b3f2e823059b20adad2f63b90af037e2f84c4c696e20b3bf226995adc72",
++    "build.sh": "8f39afb2d11b85a353e3f92ad2a912626e33fadf3f00b9e7b86c4ba961bba757",
++    "freeze.py": "fe51bf4d5cd646e231b7636c51dc2a2b1fa0eab321bb99af68ffe04cf49226e9",
+     "pooling-canister/Cargo.lock": "42e74f61441aa6d5e7fb9f5986662274670d51f5f23cdc87168ce1675b477ac4",
+     "pooling-canister/Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+-    "pooling-canister/README.md": "ffaf5db787d70f512b927f2aeb64438fac2aed9863900526d8ca0e9042c27621",
+-    "pooling-canister/manifest.json": "91c10ae6c8c0071f1a9ce6ee44f81a7b272541a6bb1d4fea2bf9a036a09c7120",
++    "pooling-canister/README.md": "16b29d1d4d958566a100437a35feec7ef8f6af47278e4a748e220ab3febefff5",
++    "pooling-canister/manifest.json": "f2176c62ffba36b8233ff5e09664be783bcc4d387e5fdf3737de1ab19c42fec4",
+     "pooling-canister/src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+-    "pooling-canister/src/lib.rs": "370814b64e44b2e738e0ada70871eeab014076914fc6493c83cfa428b48296d8",
++    "pooling-canister/src/lib.rs": "f2ec5aa482941d64e9794d9265733a48af3638880bb8d9f21f96582375968d45",
++    "pooling-canister/src/probe/clear.rs": "1cff66cfc0de4463ca5f15353c25fbf1fe6b991f3dc185b444a4ea416fe13a61",
+     "pooling-canister/src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+     "pooling-canister/src/probe/inline.rs": "085f2c835c6c6c77c12b00a878b9ab755f80c333aff9f74b676c5fa1278d4281",
+     "pooling-canister/src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+-    "pooling-canister/src/probe/memory/v1.rs": "ec6a6b14b4c79d592c961089f15bcad9fd2e80cf14cd4bb4a2fc0a539d1f0f96",
+-    "pooling-canister/src/probe/mod.rs": "b382cf3c294d86f2064de7558ed0c6112d980428d9b7af9820bf7b10e9522da2",
++    "pooling-canister/src/probe/memory/v1.rs": "2184df8b8ea92364f7cb61a0fa44e4d6aa8345778256382abbe2ad04329f92b1",
++    "pooling-canister/src/probe/mod.rs": "3151f278ea41db923122a88da896d860ce11a55269778e36eae44deb854f4448",
+     "pooling-canister/src/probe/timing.rs": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+     "pooling-canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+     "pooling-canister/src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+     "pooling-canister/src/root/mod.rs": "8448ffc67fd612892cc3e7a142d328004ed69e7fbdf2c55acfdae8a2a84f505e",
+-    "run.py": "97a8d71c5926079e428dd98910ad5337dbfc8113c48ce4e13e67343947d7ec68",
++    "run.py": "059fe1480d5dd727d70a1288bc29c90bd28e1578caa2a787b03d482c8ebe897f",
+     "runner/Cargo.lock": "4e8aadbe48222d46488ba7c6041756caedaf19996b00ac52bf08d4f7c6bde997",
+     "runner/Cargo.toml": "e0e3eed7cc410f8063e2ea7f6e70c8d8c607ef5134f8284ff70ee5af4e8eb39e",
+-    "runner/src/main.rs": "93f1f164a8d940997727f0e35016c7d7f7b46ddae05dcbc5ecec3620fb06aa69",
+-    "source-parent.json": "d4990ccf0c1c646fc50f08fb7fe850569c0e82b5c88e65aea71d1172d5b85142",
+-    "source-ready.json": "306037b8e112ad07fd447cce40606d622a43626d443e1ed48b503f5f6dd5c0ee"
++    "runner/src/clear.rs": "9b1b865fe86986081c6f07059fd9bdcc3d561dcf2e6311961dc1040486c69cb3",
++    "runner/src/main.rs": "0d388e530ba1f99da362fc9200d9ea4c89713a67ff03a24b6cd92e88f9187d29",
++    "source-parent.json": "8055f201e9e774ee5b95d64628c6e3ba19c6e9524cbc0a273cd8f49cda883b19"
+   }
+ }
+--- a/source-ready.json
++++ b/source-ready.json
+@@ -1,28 +1,32 @@
+ {
+-  "README.md": "eb8e5b83291df8ec60284c89f332f5c0b8664e1beb63593ca6755e2c801b2c56",
+-  "archive-sources.py": "8a6f7b3f2e823059b20adad2f63b90af037e2f84c4c696e20b3bf226995adc72",
+-  "build.sh": "8f39afb2d11b85a353e3f92ad2a912626e33fadf3f00b9e7b86c4ba961bba757",
+-  "freeze.py": "fe51bf4d5cd646e231b7636c51dc2a2b1fa0eab321bb99af68ffe04cf49226e9",
++  "README.md": "6ddbd2aa5b1e9438014fca383876f3a08cec3e9d485788a62529b10acd8aa0c2",
++  "archive-sources.py": "a96511d4e78962c83eb5b8bb4c63b797791faff316feff1194bed7c1604e5fb8",
++  "build.sh": "840853b6fce61262df0d4302054ffe06290e3bc1c575f6e195a9769f0bcd00aa",
++  "freeze.py": "87dbe5526df908b50c681abd79d70d8c34b6ec814894b30ea7a26b1e3fb4c19d",
+   "pooling-canister/Cargo.lock": "42e74f61441aa6d5e7fb9f5986662274670d51f5f23cdc87168ce1675b477ac4",
+   "pooling-canister/Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+-  "pooling-canister/README.md": "16b29d1d4d958566a100437a35feec7ef8f6af47278e4a748e220ab3febefff5",
+-  "pooling-canister/manifest.json": "f2176c62ffba36b8233ff5e09664be783bcc4d387e5fdf3737de1ab19c42fec4",
++  "pooling-canister/README.md": "9d06faaca6fbe8da9c1e2a1ab058c5873267c28591a8b4b282a2926d39e00647",
++  "pooling-canister/manifest.json": "f8d365c729730c6f5f6e7bd64168c6b33adf0954bc76f559da21029d23fa97aa",
+   "pooling-canister/src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+-  "pooling-canister/src/lib.rs": "f2ec5aa482941d64e9794d9265733a48af3638880bb8d9f21f96582375968d45",
+-  "pooling-canister/src/probe/clear.rs": "1cff66cfc0de4463ca5f15353c25fbf1fe6b991f3dc185b444a4ea416fe13a61",
++  "pooling-canister/src/lib.rs": "d2572fe8a015ce504f5afacf02dab23b537f402187dbaa92b8ecd79f49c40a03",
++  "pooling-canister/src/probe/clear.rs": "c5c5fff5310c6b22e1b4242f336957f8c440583a9581a7a4cc03efc86b926812",
+   "pooling-canister/src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+   "pooling-canister/src/probe/inline.rs": "085f2c835c6c6c77c12b00a878b9ab755f80c333aff9f74b676c5fa1278d4281",
+   "pooling-canister/src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+-  "pooling-canister/src/probe/memory/v1.rs": "2184df8b8ea92364f7cb61a0fa44e4d6aa8345778256382abbe2ad04329f92b1",
+-  "pooling-canister/src/probe/mod.rs": "3151f278ea41db923122a88da896d860ce11a55269778e36eae44deb854f4448",
++  "pooling-canister/src/probe/memory/v1.rs": "d7ce9ebfafe49e26e456007d7f7eb070155e000cbc6cb050c20f404b20c365d5",
++  "pooling-canister/src/probe/mod.rs": "3178b752fa71a5cb0d8369d6f5bc131af35e9ab6a94a3b1c36b128e79022fcda",
++  "pooling-canister/src/probe/packed.rs": "6a6e9b8c419c47b5fb9923cf12d01ae67ea3bb8a354d40f576d157a49bebc548",
++  "pooling-canister/src/probe/radix_links.rs": "81a910206aac2848f24336964059af7594f73f824998b7e47a479bfe9785e75d",
+   "pooling-canister/src/probe/timing.rs": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+   "pooling-canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+   "pooling-canister/src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+   "pooling-canister/src/root/mod.rs": "8448ffc67fd612892cc3e7a142d328004ed69e7fbdf2c55acfdae8a2a84f505e",
+-  "run.py": "059fe1480d5dd727d70a1288bc29c90bd28e1578caa2a787b03d482c8ebe897f",
++  "run.py": "8e5136227eb73b69edbd1d261d43b8dc10657cc2bd364986b862fafc71415461",
+   "runner/Cargo.lock": "4e8aadbe48222d46488ba7c6041756caedaf19996b00ac52bf08d4f7c6bde997",
+   "runner/Cargo.toml": "e0e3eed7cc410f8063e2ea7f6e70c8d8c607ef5134f8284ff70ee5af4e8eb39e",
+-  "runner/src/clear.rs": "9b1b865fe86986081c6f07059fd9bdcc3d561dcf2e6311961dc1040486c69cb3",
+-  "runner/src/main.rs": "0d388e530ba1f99da362fc9200d9ea4c89713a67ff03a24b6cd92e88f9187d29",
+-  "source-parent.json": "8055f201e9e774ee5b95d64628c6e3ba19c6e9524cbc0a273cd8f49cda883b19"
++  "runner/src/clear.rs": "8f50854ec5fcd3a678864ff2ac06269a861fe2135ae05dd49ec12cae61b57353",
++  "runner/src/main.rs": "2538968c63d433e13230ffde1a730f9b8af033666af7c1ed70dee5645c89364e",
++  "runner/src/packed.rs": "f6dca4fd8e32a9449965444cd1810ecc2c144ca08dcbb49436cc8066e4fd57cb",
++  "runner/src/radix_links.rs": "9417a2bb72d7ad79ebe0cde3c1e7bcd5f48ad795105c08b5110b50fdeb1d9159",
++  "source-parent.json": "f36cebf455495236c31414b063b2880b277619489a4ef415814462e106572718"
+ }

@@ -1,0 +1,113 @@
+--- a/docs/minima.md
++++ b/docs/minima.md
+@@ -80,6 +80,16 @@
+ prefix, slot or quantile scans serve different access patterns; include their
+ caller preparation in the complete operation being compared.
+ 
++[FrozenSortedMap::get_many](../ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs)
++accepts arbitrary keys and restores original result positions.
++[Graph sample_prefixes](../ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs)
++uses sorted vertices and nondecreasing prefix requests.
++[SetSketch::observe_many](../ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs)
++and [QSketch::observe_many](../ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs)
++reuse caller-owned entry scratch and preserve scalar intermediate increase
++counts. Each API owns its length, ordering and scratch contract; include caller
++preparation, sorting and output allocation in complete-call comparisons.
++
+ Range filters stream selected metadata and payload spans rather than decoding
+ whole runs into temporary containers. Memento and Aeris keep metadata in
+ separate source nodes so a metadata lookup does not consume a payload node's
+@@ -124,15 +134,20 @@
+ per-block metadata but enlarges the collection descriptor, so placement still
+ needs complete-call measurement.
+ 
+-A 16-byte `BlockRef` borrows the actual authority header and owned page.
+-`Storage::read`/`write` derive the canonical owner from that capability; callers
+-do not copy a second expected-owner argument. Allocation transfer still verifies
+-the destination root and owner before admitting a page. The borrow proves the
+-physical slot remains owned without a duplicate slot lookup. Reads and writes
+-retain exact root, domain, live owner generation and byte-bounds checks. Raw
+-move-only `Block`s use the same header and may outlive their collection, whose
+-retirement still invalidates their access. Release checks the physical generation;
+-Collection Drop returns its owned blocks, then retires its owner.
++An opaque 16-byte `CollectionBlockRef` borrows the whole move-only collection
++and carries a block base from its private admitted directory. The borrow excludes
++Drop, retirement and truncation, proving live owner generation and physical
++ownership. `Storage::read_collection`/`write_collection` retain exact provider
++Root and byte-bounds checks without consulting the owner table again. Decoded
++identities cannot construct this capability.
++
++Raw `Block`s instead lend a 16-byte `BlockRef` to `Storage::read`/`write`, which
++retain exact root, domain, live owner generation and bounds checks. A raw block
++can outlive its collection, so collection retirement still invalidates its
++access. Allocation transfer verifies the destination root and owner before
++admitting a page. Release checks physical generation; Collection Drop returns
++its owned blocks, then retires its owner. Storage wrappers forward both typed
++access paths and their instrumentation without converting capabilities.
+ 
+ Construct one `Arena` around the sole physical stable provider. If Hylix is
+ also needed, pass `arena.hylix_memory()` to its existing arena: this virtual
+--- a/docs/kernel.md
++++ b/docs/kernel.md
+@@ -209,10 +209,13 @@
+ exclusive stable payload blocks. Collections choose narrow spans or whole 4 KiB
+ nodes and borrow reusable workspace. A private root/owner header is shared by
+ compact page descriptors, with sixteen inline entries and retained overflow.
+-The two-pointer `BlockRef` borrows that header and an owned page; provider access
+-derives its canonical owner while checking exact root, live generation and byte
+-bounds. Drop checks physical generations and reclaims whole blocks through
+-retained authority. Transient providers must end before KEEP and
++An opaque two-word `CollectionBlockRef` borrows the whole move-only collection
++and its admitted block base. That lifetime proves live owner/page ownership;
++provider access still checks exact Root and byte bounds. Separate raw `BlockRef`
++access retains domain and live owner-generation checks because a raw block can
++outlive its collection. Wrappers forward both typed paths. Drop checks physical
++generations and reclaims whole blocks through retained authority.
++Transient providers must end before KEEP and
+ reopen from the admitted Root afterward. The [fixture](../bench/minima/README.md)
+ exercises actual Store/KEEP/rollback; its dated reports identify precisely which collections and
+ source were qualified. Scalar traffic alone does not qualify a new algorithm.
+--- a/ver1/crates/cdk-rsx-engine-minima/README.md
++++ b/ver1/crates/cdk-rsx-engine-minima/README.md
+@@ -24,15 +24,20 @@
+ whole block; the larger inline descriptor is a placement tradeoff, not a promise
+ of fewer charged heap regions.
+ 
+-`Collection` and raw `Block` cannot be cloned or decoded into owning edges. A
+-16-byte `BlockRef` borrows their actual header and page without retaining an Rc.
+-`Storage::read(block, at, out)` and `write(block, at, bytes)` derive the owner from
+-this private capability, checking exact root/domain, live owner generation and
+-bounds before byte IO. There is no duplicate caller-supplied owner argument.
+-Collection admission still checks an allocation's root and owner before transfer.
+-A raw block can outlive its collection, but retirement invalidates its access.
+-Drop checks the physical generation and returns whole blocks through retained
+-authority without a stable read/write. Nonowning IDs grant no block ownership.
++`Collection` and raw `Block` cannot be cloned or decoded into owning edges.
++Collection node/range operations privately construct a 16-byte
++`CollectionBlockRef`: a borrow of the whole descriptor and an admitted block
++base. Its lifetime excludes retirement and truncation, proving live ownership
++without an owner-table lookup. `Storage::read_collection`/`write_collection`
++still check exact provider Root and byte bounds before IO.
++
++Raw blocks lend a separate 16-byte `BlockRef` to `Storage::read`/`write`.
++Those operations retain exact root/domain, live owner generation and bounds
++checks: a raw block can outlive its collection, whose retirement invalidates
++its access. No operation takes a duplicate caller-supplied owner argument.
++Collection admission checks an allocation's root and owner before transfer.
++Drop checks physical generation and returns whole blocks through retained
++authority without stable IO. Nonowning IDs grant no block ownership.
+ 
+ `Storage::allocate` returns an exclusive, all-byte-zero whole block; wrappers
+ must preserve that promise. Growth initializes new bytes and reuse clears the
+@@ -41,8 +46,9 @@
+ 
+ `read_at` supports narrow fixed slots; `read_node` fetches one aligned 4 KiB node.
+ There is no automatic cache or preceding stable metadata read. `Storage`
+-wrappers can count accesses; forward `same_root` to preserve its read-only
+-identity check.
++wrappers forward `read`/`write` and `read_collection`/`write_collection` with
++matching counters and fault behavior. Forward `same_root` for its read-only
++identity check; no capability may be reconstructed from offsets or IDs.
+ 
+ ## Reusable workspace
+ 

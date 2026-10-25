@@ -1,0 +1,109 @@
+{
+  "qualification_source": {
+    "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/qualification-source.json",
+    "sha256": "e898b731b00ad058e54fd27a9ecb3f6f3a1267723a65201e1b9c17266a84a18b",
+    "bytes": 29273
+  },
+  "source_files": 253,
+  "source_hashes_match_after_execution": true,
+  "executables": {
+    "apps": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/apps-runner.bin",
+      "sha256": "32ad1472692e40ad615b33c58cda445b46fcfd859f5f11edab0377c81b2cc35f",
+      "bytes": 17404520
+    },
+    "ic": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/ic-runner.bin",
+      "sha256": "8a855e0b91a0d06d41fc1b389b30c195f3409e9fb4bd18145b0810998411c61d",
+      "bytes": 13776136
+    }
+  },
+  "pocket_ic": {
+    "path": "ver1/tmp/pocketic16/pocket-ic",
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "bytes": 124304016
+  },
+  "pocket_ic_version": "pocket-ic-server 16.0.0",
+  "evidence": {
+    "apps-artifacts.tar.gz": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/apps-artifacts.tar.gz",
+      "sha256": "77ecb27ce4241756129f0076ac64e6c217a10df145500ac0ba02102a96899951",
+      "bytes": 2990270
+    },
+    "apps-build.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/apps-build.log",
+      "sha256": "a69930e6048b2520be2b99d5ab53572e6883e0aa452ef7863fcfa43f1322efec",
+      "bytes": 15996
+    },
+    "apps-report.json": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/apps-report.json",
+      "sha256": "88a82e48b4e5fb83f97bd1956b111f11047c27de94911cbee7b808d3c97b3c84",
+      "bytes": 16627
+    },
+    "apps.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/apps.log",
+      "sha256": "64bbec6184392f965fb4072b5200bb2067197f4892830a49fde16ffa9be273f7",
+      "bytes": 1491
+    },
+    "format.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "ic-artifacts.tar.gz": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/ic-artifacts.tar.gz",
+      "sha256": "7a4f430ba0f76afa2aef80ed25b2089e90ce8a9db4ece37e8b0b7c0fb9231852",
+      "bytes": 1140302
+    },
+    "ic-build.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/ic-build.log",
+      "sha256": "bd51b5e6792a8af43ee17726065819f01db85293a338382d539d46317eb50ff6",
+      "bytes": 3071
+    },
+    "ic-report.json": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/ic-report.json",
+      "sha256": "8234d23e0a04c60d71a75af6dbd9497ad2db3c8a45496da3c70b285887b6a612",
+      "bytes": 49960
+    },
+    "ic.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/ic.log",
+      "sha256": "c2d363f4a613cc4af7b2124314d030107d3e9a055664bb939ac842f67f238b3c",
+      "bytes": 4474
+    },
+    "native-all.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/native-all.log",
+      "sha256": "5b65f626df5e7c5f6fad703e2eb79325a2e11197dd710904a94d7c1b0268dc43",
+      "bytes": 67406
+    },
+    "native-no-derive.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/native-no-derive.log",
+      "sha256": "436d6d11b4758a4caf9b555384136b5f351dbfef1b5cd2c4bd2fea3aae8bc43f",
+      "bytes": 35708
+    },
+    "qualification-source.tar.gz": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/qualification-source.tar.gz",
+      "sha256": "d1e805bb14c322944419f6709e77543576b95dd3c6da4e50558a8c2221b9d313",
+      "bytes": 524552
+    },
+    "shop-v1.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/shop-v1.log",
+      "sha256": "7d19674cf2b64603fb8bb4ad2c197b754cec6e37aa33b1d032c6d817102b0fe8",
+      "bytes": 1030
+    },
+    "source-policy.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/source-policy.log",
+      "sha256": "e8dc57f8b2fd721e9009e7f498885b0b387cdc20efe8d2f65966f89f3cbffe80",
+      "bytes": 120
+    },
+    "static-contracts.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/static-contracts.log",
+      "sha256": "9c27f3f0d38bd7dfcf52bacd7f1e499cc3bca5590df340c402de5dc99ca71661",
+      "bytes": 5333
+    },
+    "wasm-contracts.log": {
+      "path": "research/artifacts/2026-10-16-store-sessions-pools/accepted-affinity/wasm-contracts.log",
+      "sha256": "9eefe9b8508ebcc554db2ae43a0c8d318d89c1744c4fc60e5a0b929c34fa1df5",
+      "bytes": 245
+    }
+  }
+}

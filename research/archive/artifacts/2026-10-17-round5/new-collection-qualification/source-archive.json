@@ -1,0 +1,15 @@
+{
+  "status": "complete",
+  "method": "Each archived file is verified against frozen sources.json or its frozen source-ready supporting-file hash, then read back and verified independently.",
+  "source_manifest_sha256": "aa3ca2c4900307462f619e9e328a3e2c3affe047c5e3f1c330e629793fc54312",
+  "frozen_source_count": 436,
+  "supporting_sources": {
+    "research/experiments/2026-10-17-new-collections/qualification/README.md": "39b54df0adf50ec0482f1883a8e037f96c37688dd711797f6ad99d8920086ac0",
+    "research/experiments/2026-10-17-new-collections/qualification/blob-append.patch": "2018c78857f35acf8344f61cb1a6a138403a020bf010b4d86e1db42fcf8a1b8a",
+    "research/experiments/2026-10-17-new-collections/qualification/conversion-canister/README.md": "6a6fb27696fb688878f21417a14b1c9f6b133ca830a472dfadb5045e03b289b4"
+  },
+  "verified_archive_members": 439,
+  "archive_sha256": "824a916239ef5f41d0fc61acb2b03c3f817fec7a025105ce80b8502d0e21d179",
+  "archive_bytes": 747060,
+  "archival_script_sha256": "531e89a3cb14f9b81dffcd1c558c9ce13d359f5c78d4b19bce7095d7f3e34c25"
+}

@@ -1,0 +1,25 @@
+# Consumed-row operations on an already populated 100,000-entry Map
+
+`results.json` is the completed corrected PocketIC 16 cohort: 15 fresh installations, 552 measured calls, 184 case groups, three identical instruction observations per case. Each measured call starts by restoring the same fully populated snapshot. Construction is outside the reported operation intervals.
+
+The transformed deterministic trace has 100,000 spaced keys across both unsigned `u64` halves. It differs from the older contiguous-half benchmark trace and is not a before/after comparison with that historical cohort. Each stored value is `ordinal(key)`.
+
+- Eight distributed single hits; four single absent-key lookups; eight single new-key insertions. Each insertion starts at 100,000 and ends at 100,001 entries.
+- Inclusive lower-bound seek and streaming of 32 or 128 entries or keys, at quarter/three-quarter positions, an interior gap, the gap between unsigned halves, a partial tail of 17 rows, and an empty past-end case.
+- Ascending predicate find at first, middle, last, and absent interior key `1`. The last and miss cases examine 100,000 entries; the middle case examines 50,001. These are predicate searches, not exact-key indexed lookups or checksum-consuming full scans.
+
+Every returned entry key and value, or returned key, is folded into an observable checksum inside the measured interval. The rule is `step(h,x) = (h wrapping_mul 1099511628211) XOR x`, starting at zero. Entries fold key then value in traversal order; Keys fold keys; Find folds only the matched pair and returns zero on a miss. The runner independently computes each expected checksum, and `verification.json` additionally records recomputation from all 252 actual returned search payloads.
+
+This fixes the [first diagnostic cohort](../2026-10-16-map-100k/README.md), where Motoko Entries could pass tuple references into the result and postpone payload access until excluded reply encoding. The earlier raw evidence is preserved; do not mix its iteration numbers with these results. See the [source diagnosis](../../2026-10-16-map-iteration-consumption.md).
+
+`summary` separates repeated-trial min/median/max for each case. `point_distributions` separately aggregates per-key medians across locations and records worst repeated-trial spread; different key positions are not trial variation. Partial and empty seek results remain separate, with actual returned counts and no division by zero.
+
+All 100,000 baseline key/value pairs were verified once per installation outside timing. Every returned seek key/value, predicate result, examined count and checksum was checked. Each insertion checks the new value, size 100,001, and eight unchanged adjacent/distributed baseline keys. It does not rescan all 100,001 post-insert rows. The RSX probes have zero net allocated-block/byte and capacity growth; these counters do not trace allocation calls or establish worst-case splitting insertion behavior.
+
+Counters are source-level `performance_counter(0)` deltas. Body intervals include root/scoped acquisition; inner intervals start inside the acquired capability. They exclude request decoding, method-entry work before the first counter, reply encoding, and later runtime work. They are not whole-message billed instructions. Cursor construction, first advance, output allocation and the checksum work are timed. Point methods compare lookup results with expected values while timing and assert the saved checks afterward, consistently across implementations. Full predicate miss compares every visited key with an absent key; it is not an always-false predicate.
+
+The archived upstream comparator ABI exposes point operations, not this new search endpoint; omission of upstream range measurements is not a statement about `ic-stable-structures` range support. Its Wasms were reused byte-for-byte from their qualified historical build. See `upstream-original-provenance.json` for original report, shared-protocol source archive, manifest hashes and compiler information. The new `source.tar.gz` freezes the new RSX benchmark and runner, shared protocol addition, and unchanged neighboring upstream sources; it is not an exact original upstream rebuild snapshot.
+
+`inputs/` contains exact installed Wasms, typed RSX Candid and inspection outputs, compiler output, complete mo:fast comparator source/compiler/plugin manifest, and upstream binary provenance. The comparator plugin manifest records a dirty build; exact compiler, RTS and plugin hashes pin it rather than an assumed clean release tag. Every installed module hash was checked. `results.json` pins every archived input and the runner binary; the 249-source manifest is identical before build, after build and after execution. `verification.json` records those checks.
+
+Reproduce from the repository root with `bash bench/run-map-search.sh`. It writes only inside this repository and reads the already qualified upstream controls. `map-search-runner` is the exact executable used; its compiled manifest directory points to this benchmark workspace. `run.log` preserves the complete successful build and run.

@@ -1,0 +1,58 @@
+{
+  "status": "passed",
+  "source_commit": "827e275",
+  "sdk_tree_equal_to": "83ef596",
+  "source_inputs_equal_before_build_run_current": 295,
+  "public_source_inputs_equal": 295,
+  "cohorts": 12,
+  "isolated_samples_verified": 600,
+  "consecutive_update_calls_verified": 4608,
+  "three_isolated_trials_exact_body_hot_outcome_cycles": true,
+  "all_outcomes_recomputed": true,
+  "positive_cycle_debits_and_chained_balances": true,
+  "noop_update_receipts_before_measured_balances": true,
+  "all_consecutive_memory_snapshots_unchanged": true,
+  "consecutive_virtual_time_deltas_ns": [
+    32
+  ],
+  "upgrade_rejections_expected_and_recovered": 6,
+  "canonical_artifacts": {
+    "v1": {
+      "sha256": "60c91e57a8778981539dee9f58108f327f439f9120f12481f32e7b29960f6d7a",
+      "bytes": 1422797
+    },
+    "business-two": {
+      "sha256": "cb93902196693186f3426b1ca64cb6e1a0e28d47c779c199941cc15b88a4cd18",
+      "bytes": 1422797
+    },
+    "v2": {
+      "sha256": "5f1617ddc95db4dc8964cfdded28a03a73e8be58d36ae9a9762e6a1aeaf3a1e0",
+      "bytes": 1558464
+    },
+    "bad-layout": {
+      "sha256": "03e7e3e74725898a3202fe75e6f708ef41187bbf2a47eaaff86fc7957689392a",
+      "bytes": 1422771
+    },
+    "layout-v2": {
+      "sha256": "b6ddb517e29f200321a3bce8ee69c81efc5f30d61cd3addb4abaa47a65f6df49",
+      "bytes": 1636053
+    },
+    "fail-activation": {
+      "sha256": "aaa2e6c52247279760f4106b4d1cfa5b80f45a15f6a8ebc5ae3e51f0dc422184",
+      "bytes": 1558484
+    }
+  },
+  "raw_sha256": {
+    "qualification-selected-final/qualification.json": "4c3998570c7627275577f4e93e3f11649d2713ad953efdc50784ee77769dd75a",
+    "qualification-selected-public/results.json": "8371c829e7dbc126d432e68f6a654c926487aede96e1d10cc83d252776398837"
+  },
+  "compressed_public_raw": {
+    "path": "qualification-selected-public/results.json.gz",
+    "sha256": "0670b287273e5725853ca33df210f1cbecc06df66b4660f4e30f1a59eb9797a7",
+    "decoded_sha256": "8371c829e7dbc126d432e68f6a654c926487aede96e1d10cc83d252776398837",
+    "decoded_bytes": 7601741,
+    "bytes": 534646
+  },
+  "fault_artifacts_verified": 4,
+  "independent_ic_peer_review": "passed source, artifacts, guard ordering, outcomes and accounting"
+}

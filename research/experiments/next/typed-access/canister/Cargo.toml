@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+[package]
+name = "typed-access-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+cdk-rsx-store = { path = "../../../../../ver1/crates/cdk-rsx-store", default-features = false }
+cdk-rsx-platform = { path = "../../../../../ver1/crates/cdk-rsx-platform" }
+[profile.release]
+panic = "abort"
+lto = "thin"
+codegen-units = 1
+opt-level = 3

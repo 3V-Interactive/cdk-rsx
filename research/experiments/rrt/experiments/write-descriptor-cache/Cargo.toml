@@ -1,0 +1,15 @@
+[package]
+name = "write-descriptor-cache"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+cdk-rsx-store = { path = "../../../../ver1/crates/cdk-rsx-store", default-features = false }
+
+[profile.release]
+debug = 0
+lto = false
+codegen-units = 16

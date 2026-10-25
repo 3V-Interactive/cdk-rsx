@@ -1,0 +1,79 @@
+{
+  "scope": "Durable exact copies of selected lifecycle evidence and preserved failures; no binaries or source-content archives",
+  "reviewed_main_commit": "e3a3429137673a984748128f2b0c79087bb7465c",
+  "files": [
+    {
+      "path": "evidence/selected-ic-result.json",
+      "encoding": "identity",
+      "bytes": 4763,
+      "sha256": "88414504ea35dc7017115387ee54e6b47e04b0d81b664b2404721a94cd0e7044",
+      "uncompressed_bytes": 4763,
+      "uncompressed_sha256": "88414504ea35dc7017115387ee54e6b47e04b0d81b664b2404721a94cd0e7044",
+      "original_path": "playground/forum-comparison-20261021/candid-cleanup-results-02/result.json"
+    },
+    {
+      "path": "evidence/selected-ic.log.gz",
+      "encoding": "gzip",
+      "bytes": 409,
+      "sha256": "2abb69163f50316342e78f58a7053ec1cfe70940ef0b9bdb9c5f66a6dd706c47",
+      "uncompressed_bytes": 725,
+      "uncompressed_sha256": "0081c01b44e5929c82c238833e9f9dbff78cf818d4cc1004a5f56758b217e670",
+      "original_path": "playground/forum-comparison-20261021/candid-cleanup-ic-02.log"
+    },
+    {
+      "path": "evidence/initial-fixture-failure.json",
+      "encoding": "identity",
+      "bytes": 4210,
+      "sha256": "c034c17c67715977da77c241cdbb666b35b576f0bb89263dbac03abf6c6fcbc1",
+      "uncompressed_bytes": 4210,
+      "uncompressed_sha256": "c034c17c67715977da77c241cdbb666b35b576f0bb89263dbac03abf6c6fcbc1",
+      "original_path": "playground/forum-comparison-20261021/candid-cleanup-results-01/failure.json"
+    },
+    {
+      "path": "evidence/original-forum-failure.json",
+      "encoding": "identity",
+      "bytes": 13472,
+      "sha256": "1addc6ba7b47c06d2334b38307b174598a1dafd9a59cc20b6cee72414eaec626",
+      "uncompressed_bytes": 13472,
+      "uncompressed_sha256": "1addc6ba7b47c06d2334b38307b174598a1dafd9a59cc20b6cee72414eaec626",
+      "original_path": "playground/forum-comparison-20261021/results/rsx-conformance-02/failure.json"
+    },
+    {
+      "path": "evidence/merged-native.log.gz",
+      "encoding": "gzip",
+      "bytes": 13763,
+      "sha256": "a51e962f5ffbfae5b5e8e1cb86fad8eacc557006c1b65e4d1efafd97bce3469a",
+      "uncompressed_bytes": 67991,
+      "uncompressed_sha256": "3a79b39924a51e68de08daf28f01b0d850c2408b884f398b501e69c4528e513e",
+      "original_path": "playground/forum-comparison-20261021/candid-cleanup-main-native.log"
+    },
+    {
+      "path": "evidence/merged-boundaries.log.gz",
+      "encoding": "gzip",
+      "bytes": 122,
+      "sha256": "696047f003eca4397aefa14f7bddde0bb711b02452f824bda2a6f75a2a52836c",
+      "uncompressed_bytes": 117,
+      "uncompressed_sha256": "8a7228713343fe122afb42cd3074a78ff56dc4bef47096875a2399b0b909e275",
+      "original_path": "playground/forum-comparison-20261021/candid-cleanup-main-boundaries.log"
+    },
+    {
+      "path": "evidence/normal-build.manifest.json.gz",
+      "encoding": "gzip",
+      "bytes": 18649,
+      "sha256": "b4e3cc4494ac204cb6b1b4e88c8e7532d0793d178bd0239ce4599d0f0e4f477d",
+      "uncompressed_bytes": 94906,
+      "uncompressed_sha256": "6b8d8a8fcebc285c8bd5e7e0fab24a917a3001a868f613babc56055835f051f7",
+      "original_path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/normal/candid-probe.manifest.json"
+    },
+    {
+      "path": "evidence/trap-after-save-build.manifest.json.gz",
+      "encoding": "gzip",
+      "bytes": 18680,
+      "sha256": "5182875498e0e42dfd139d6fdb4417c2cd5f3e1acb3d02c7cc738956e9a23fcc",
+      "uncompressed_bytes": 95135,
+      "uncompressed_sha256": "f164ffb256a80e88158651caba9024492a384e0f67f5d103c74c319b720fd801",
+      "original_path": "playground/forum-comparison-20261021/candid-cleanup-artifacts-02/trap-after-save/candid-probe.manifest.json"
+    }
+  ],
+  "verification": "Each stored digest and its uncompressed digest were checked; each uncompressed digest matches the original record in receipt.json"
+}

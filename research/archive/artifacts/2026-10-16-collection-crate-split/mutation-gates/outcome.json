@@ -1,0 +1,17 @@
+{
+  "status": "pass",
+  "matched_groups": 14,
+  "observations": 84,
+  "all_memory_counter_deltas_identical": true,
+  "all_committed_capacities_identical": true,
+  "fresh_baseline_matches_previously_accepted": true,
+  "accepted_results_sha256": "c818b8eb66a356d708f32e451dcb3072f9c06d63e32b82f5307a20e2de7f85f6",
+  "positive_backing_growth": {
+    "case": "sequence-push-offset-144",
+    "before_len": 400,
+    "after_len": 401,
+    "allocated_block_bytes_delta": 4096,
+    "ic_capacity_delta_bytes": 0
+  },
+  "explanation": "New comparison has 7 logical gate prefixes discovered by the two accepted-layout variants, rather than the 10-prefix union induced by older pool layouts in the historical six-variant experiment."
+}

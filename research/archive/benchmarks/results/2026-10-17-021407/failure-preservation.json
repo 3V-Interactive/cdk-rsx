@@ -1,0 +1,97 @@
+{
+  "status": "failed smoke; no complete benchmark claim",
+  "reason": "Untimed complete survivor iterator query exceeded SDK128KiB reply envelope; earlier timed operations passed",
+  "catalog": "Four100000-entry HashMap/HashSet placement cohorts, one trial",
+  "execution_sha256": "c66c7d283b1cc9f2d93f3a781643cad554994ac14f61ad149b858722c0d02f57",
+  "preserved": [
+    {
+      "original": "bench/results/2026-10-17-021407/workers/worker-0001/api.json",
+      "source_sha256": "75122d58ed61d736f0ce7766bdb1e92741b770f796fb661cf03fc931876c4944",
+      "source_bytes": 619620,
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/worker-0001-api.json.gz",
+      "archive_sha256": "c8337a2d700e30a18595b888362d7f005f79f83ff051269e3827555a4d1f46a1",
+      "archive_bytes": 41173
+    },
+    {
+      "original": "bench/results/2026-10-17-021407/workers/worker-0001/api.jsonl",
+      "source_sha256": "0a1f51b454a21cb80180144ef4fe731ddeeb640c3f4e15fe74dc58e7fb240b26",
+      "source_bytes": 561225,
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/worker-0001-api.jsonl.gz",
+      "archive_sha256": "6d5566062bbb06c86a4d42b91fcf17ac6cb4cc66146d10a8dd5eb2fca6525a0f",
+      "archive_bytes": 21053
+    },
+    {
+      "original": "bench/results/2026-10-17-021407/workers/worker-0002/api.json",
+      "source_sha256": "5ff7dbf4accea012ae5bfaea549467a9503bdf3256406ddf2f46240c8bc157c9",
+      "source_bytes": 623076,
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/worker-0002-api.json.gz",
+      "archive_sha256": "0b3e8c1b16707c8f27fc8eb4328b2b3b1bdff815c6bdfa2d0d46f6b359b0f58a",
+      "archive_bytes": 41261
+    },
+    {
+      "original": "bench/results/2026-10-17-021407/workers/worker-0002/api.jsonl",
+      "source_sha256": "e86aa0523d1f0d5b81dc8144ce112faf2cf067efc4144e7766de46a90c8c374e",
+      "source_bytes": 564787,
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/worker-0002-api.jsonl.gz",
+      "archive_sha256": "d2df3d72b9f51a4e73e5aca3980ddfb3c886eb764c57c4d5380f7c67fafa76e4",
+      "archive_bytes": 21133
+    },
+    {
+      "original": "bench/results/2026-10-17-021407/workers/worker-0003/api.json",
+      "source_sha256": "3617b62a3f32f854793d2b119e2bf2dc7ab78c0dabf4743cf30b9a927c7f6323",
+      "source_bytes": 749738,
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/worker-0003-api.json.gz",
+      "archive_sha256": "999789a7f8857537beeca20d220a0ce52855c8f455385cdee8551ee5d198949b",
+      "archive_bytes": 39941
+    },
+    {
+      "original": "bench/results/2026-10-17-021407/workers/worker-0003/api.jsonl",
+      "source_sha256": "77d33ca2b8ff7d5c3586f145f86074780700608aa0440892bf4f4d90e2180acd",
+      "source_bytes": 701515,
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/worker-0003-api.jsonl.gz",
+      "archive_sha256": "9778345b53e7734d329f93ad4fdedece85dd3f309d9ab14a0bbeea644647dbe1",
+      "archive_bytes": 20760
+    },
+    {
+      "original": "bench/results/2026-10-17-021407/workers/worker-0004/api.json",
+      "source_sha256": "4d23af0b6fdfb68ccf8c1597127906455e02380af968621f1b92609164f37c09",
+      "source_bytes": 752994,
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/worker-0004-api.json.gz",
+      "archive_sha256": "d355bff7fef3bdaee5afe4da4522d475bdb44fc58cdcff9aa532b5c4182cc132",
+      "archive_bytes": 39956
+    },
+    {
+      "original": "bench/results/2026-10-17-021407/workers/worker-0004/api.jsonl",
+      "source_sha256": "62620ded090fb57669545a181e61305508230f1e0861993ea7c5aa1392cf26c1",
+      "source_bytes": 704773,
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/worker-0004-api.jsonl.gz",
+      "archive_sha256": "6975fbbdcaf3a40b07d977531b46b77f233ff2028e17354ece469cc589de20b7",
+      "archive_bytes": 20773
+    },
+    {
+      "original": "bench/artifacts/api/hash-map-retained.wasm",
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/hash-map-retained.wasm",
+      "sha256": "f80cf45c3324f5d75c9defd56f54c3a59632456e5837fb235ae8a492e27c93d7",
+      "bytes": 1073552
+    },
+    {
+      "original": "bench/artifacts/api/hash-map-stable.wasm",
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/hash-map-stable.wasm",
+      "sha256": "141d0645caef4fe2c7dabee9ef0d22f16769ee07f2bf3d2b4139ccc7b8e84b7d",
+      "bytes": 1073605
+    },
+    {
+      "original": "bench/artifacts/api/hash-set-retained.wasm",
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/hash-set-retained.wasm",
+      "sha256": "be479e08f660c513dabf9335986040ee25e07d33941670a28e77dd376d963d98",
+      "bytes": 1054909
+    },
+    {
+      "original": "bench/artifacts/api/hash-set-stable.wasm",
+      "archive": "bench/results/2026-10-17-021407/failed-inputs/hash-set-stable.wasm",
+      "sha256": "4a4cf577b1ffa288faae7d8622845b4dd54c1c10fb9cda379bbb56c41ad6e38e",
+      "bytes": 1054962
+    }
+  ],
+  "plain_failure_recovery_files_preserved": true
+}

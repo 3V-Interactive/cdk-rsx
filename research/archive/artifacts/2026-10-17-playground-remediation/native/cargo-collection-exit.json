@@ -1,0 +1,50 @@
+[
+  {
+    "command": [
+      "cargo",
+      "test",
+      "--workspace",
+      "--all-features",
+      "--no-fail-fast"
+    ],
+    "started_utc": "2026-10-17T15:32:21.101222+00:00",
+    "ended_utc": "2026-10-17T15:32:47.044676+00:00",
+    "exit_code": 101
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "shop-canister",
+      "--no-default-features"
+    ],
+    "started_utc": "2026-10-17T15:32:47.044742+00:00",
+    "ended_utc": "2026-10-17T15:33:01.411338+00:00",
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "cdk-rsx-store",
+      "--no-default-features"
+    ],
+    "started_utc": "2026-10-17T15:33:01.411399+00:00",
+    "ended_utc": "2026-10-17T15:33:04.896277+00:00",
+    "exit_code": 101
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "-p",
+      "cdk-rsx-collections",
+      "--no-default-features"
+    ],
+    "started_utc": "2026-10-17T15:33:04.896328+00:00",
+    "ended_utc": "2026-10-17T15:33:56.067776+00:00",
+    "exit_code": 0
+  }
+]

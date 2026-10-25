@@ -1,0 +1,11 @@
+[package]
+name = "shared-allocation-check"
+version = "0.1.0"
+edition = "2024"
+[workspace]
+[dependencies]
+srrt-arena = { path = "../../2026-10-20-minimal-runtime/prototype/crates/srrt-arena" }
+srrt-abi = { path = "../../2026-10-20-minimal-runtime/prototype/crates/srrt-abi" }
+[profile.dev]
+debug = 0
+incremental = false

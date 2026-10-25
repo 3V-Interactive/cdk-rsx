@@ -1,0 +1,127 @@
+{
+  "kind": "compiler-only feasibility, not SDK correctness or performance",
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "env": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "source": {
+    "rrt/research/experiments/compact-value-feasibility/README.md": "e3d9d2c39fa3245f1f0e98416c88ae7d59af8ddbac106a1c4feaf17d9a7ed1fc",
+    "rrt/research/experiments/compact-value-feasibility/consumer.rs": "c38b3d42f6ff706ace89c5bcdc66d5e7a085773bff22d314dddcdc93872d93bc",
+    "rrt/research/experiments/compact-value-feasibility/helper.rs": "c953146278129f9fc3a58b0150cc87de9c3e0b13817e263a4375b2c8d2453a8f",
+    "rrt/research/experiments/compact-value-feasibility/library.rs": "3bf3fe2701689ee040cbe38723c09303fbf40b7d715962a74ac60c6f37268637",
+    "rrt/research/experiments/compact-value-feasibility/run.py": "db299896e320f36a723c3e567610f94ce62d2b9160f12c967e9253bb97b46a38"
+  },
+  "commands": [
+    {
+      "name": "single-build",
+      "argv": [
+        "rustc",
+        "--edition=2024",
+        "-C",
+        "opt-level=1",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/research/experiments/compact-value-feasibility/helper.rs",
+        "-o",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/single"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "single-layout",
+      "argv": [
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/single"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "library-build",
+      "argv": [
+        "rustc",
+        "--edition=2024",
+        "-C",
+        "opt-level=1",
+        "--crate-name",
+        "compact_probe",
+        "--crate-type",
+        "rlib",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/research/experiments/compact-value-feasibility/library.rs",
+        "-o",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/libcompact_probe.rlib"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "consumer-default",
+      "argv": [
+        "rustc",
+        "--edition=2024",
+        "-C",
+        "opt-level=1",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/research/experiments/compact-value-feasibility/consumer.rs",
+        "--extern",
+        "compact_probe=/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/libcompact_probe.rlib",
+        "-o",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/default"
+      ],
+      "exit_code": 101
+    },
+    {
+      "name": "consumer-legacy",
+      "argv": [
+        "rustc",
+        "--edition=2024",
+        "-C",
+        "opt-level=1",
+        "-Znext-solver=coherence",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/research/experiments/compact-value-feasibility/consumer.rs",
+        "--extern",
+        "compact_probe=/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/libcompact_probe.rlib",
+        "-o",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/legacy"
+      ],
+      "exit_code": 1
+    },
+    {
+      "name": "consumer-feature-build",
+      "argv": [
+        "rustc",
+        "--edition=2024",
+        "-C",
+        "opt-level=1",
+        "-Zcrate-attr=feature(generic_const_exprs)",
+        "-Aincomplete_features",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/research/experiments/compact-value-feasibility/consumer.rs",
+        "--extern",
+        "compact_probe=/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/libcompact_probe.rlib",
+        "-o",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/feature"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "consumer-feature-layout",
+      "argv": [
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/rrt/tmp/compact-value-qualified/feature"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "output": {
+    "compiler.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+    "consumer-default.stderr": "99cbfaa3b92fd444f3702a0dba230a32a50b6361a34f82a10b78750f627df247",
+    "consumer-default.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "consumer-feature-build.stderr": "02a434f5fe3b5c7cb87b619ae2d9c12be2d72dd6c7787067b3963a984225e1fe",
+    "consumer-feature-build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "consumer-feature-layout.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "consumer-feature-layout.stdout": "5448bf3a6b5eb9803bfc1a11b71ffa125b4e595dc1d6e70f670e11c7e6588a49",
+    "consumer-legacy.stderr": "43247a04596c1f800fde7b9f26057cf1a3fdc2beb6b499474f9ec8735a59b5b4",
+    "consumer-legacy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "library-build.stderr": "14c4137806b2f2169a6f988be0009e60ca90c563eb568bc3ddd505a87cd0c870",
+    "library-build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "rustc-ice-2026-10-19T00_18_35-1206467.txt": "8accf9b8d1795fe6d749cc6aefd0af7d423a4c4ef544013488c51759021dd12d",
+    "single-build.stderr": "fb9b05074689a793dc8cc3e557b3fdafc64e34ddd7d9caeabd47ff66f1f4b10c",
+    "single-build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "single-layout.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "single-layout.stdout": "c3b86f0b5c8f309c7ede9d98ff8b5c5f1955a6647cafbeaf4f0b524981a38456"
+  }
+}

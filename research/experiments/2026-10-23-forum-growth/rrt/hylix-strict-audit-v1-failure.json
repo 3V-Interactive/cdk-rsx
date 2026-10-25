@@ -1,0 +1,23 @@
+{
+  "status": "STRICT_POST_RUN_AUDIT_FAILED_ON_PREEXISTING_SOURCE_LOCATOR_REHOST",
+  "recordedUtc": "2026-10-23T00:35:47.895079+00:00",
+  "processReceipt": {
+    "returncode": 0,
+    "source_unchanged": true,
+    "changed_inputs": [],
+    "process_host_seconds": 591.8665097850608,
+    "runner_sha256": "4f9506e6d6263fbe10ce0f2f2ee72d0830410ee6e87bac1c7a593f319cd264a1"
+  },
+  "strictAuditor": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/audit-heavy-rehost.mjs",
+    "sha256": "c6d6989c8183af08906fe9db6cdc4d18f465dbc94ec23f84ce209e259498b889"
+  },
+  "failedAssertion": "original canonical source inventory stays exact",
+  "differenceCount": 1,
+  "difference": "The original canonical source-before and source capsule use ver1/canisters/candid-probe/README.md; the already reused Hylix manifest rehosted exactly that locator to an immutable original-byte copy. Hash and length are identical.",
+  "priorRehostReceipt": {
+    "path": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/baseline-artifact-rehost.json",
+    "sha256": "4ed8f04ba29f9e2185e9c9aed4cb296966b2d325d82e3fb2bb83170acac463c5"
+  },
+  "resolution": "A separate post-run auditor verifies this exact historical rehost receipt, true original canonical manifest, capsule hash and one source-locator-only difference. Workload/source guard receipts are preserved; no guest workload is rerun and production tooling is unchanged."
+}

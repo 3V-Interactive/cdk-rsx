@@ -1,0 +1,135 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.98s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/d05bed588c15d0cc/out/cdk_rsx_collections-d05bed588c15d0cc)
+
+running 23 tests
+test bloom::tests::sizing_and_radix_boundaries_are_exact ... ok
+test hashing::tests::builtin_projections_match_canonical_bytes ... ok
+test hashing::tests::composite_hash_preserves_custom_key_equivalence ... ok
+test hashing::tests::frozen_xxh64_vectors ... ok
+test sequence::tests::derived_tail_handles_all_slots_and_extreme_lengths ... ok
+test spatial::tests::exact_area_handles_extreme_coordinates ... ok
+test spatial::tests::full_range_margin_and_signed_waste_are_exact ... ok
+
+thread 'bloom::tests::maximum_shape_is_sparse_and_generation_exhaustion_cannot_revive_bits' (2420903) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test map::branch::tests::branch_edits_match_separate_key_and_child_vectors ... ok
+test map::branch::tests::every_split_midpoint_and_append_preserve_exact_branch_bytes ... ok
+test hash_map::tests::fused_point_reads_decode_only_the_matching_collision_value ... ok
+test hash_map::tests::fitting_replacements_keep_entry_identity_and_headroom ... ok
+
+thread 'bloom::tests::maximum_shape_is_sparse_and_generation_exhaustion_cannot_revive_bits' (2420903) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test hash_map::tests::point_reads_cover_zero_width_references_and_large_fixed_values ... ok
+test bloom::tests::maximum_shape_is_sparse_and_generation_exhaustion_cannot_revive_bits ... ok
+test sequence::tests::typed_slots_decode_invalid_boolean_bytes_without_native_transmutation ... ok
+test hash_map::tests::logical_upgrade_resume_matches_unordered_cursor_after_reopen ... ok
+test sequence::tests::corrupt_first_slot_rejects_before_tail_arithmetic ... ok
+test map::tests::root_collapse_reexpansion_and_reuse_invalidate_saved_private_links ... ok
+test map::tests::private_descent_skips_allocation_headers_and_stays_inside_payloads ... ok
+test map::tests::deletion_without_rebalance_leaves_ancestor_payloads_unwritten ... ok
+test map::tests::prefix_clear_preserves_topology_at_batch_boundaries_and_root_collapse ... ok
+test map::tests::prefix_clear_repairs_full_donors_with_exact_budgets ... ok
+test map::tests::hundred_thousand_shuffled_entries_use_three_levels_and_rebalance ... ok
+test map::tests::prefix_clear_preserves_odd_capacity_nodes_and_leaf_links ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.83s
+
+     Running tests/map_bulk.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/76fd0df18fa71565/out/map_bulk-76fd0df18fa71565)
+
+running 14 tests
+test build_extend_and_transform_stream_without_clone_bound ... ok
+test copied_map_is_independent_and_retains_shared_handle_payloads ... ok
+test retained_pages_advance_even_when_no_entry_is_removed ... ok
+test retain_predicate_rejection_leaves_map_and_revision_unchanged ... ok
+test bounded_clear_reads_only_keys_and_keeps_identity_reusable ... ok
+test predicates_and_folds_short_circuit_and_preserve_order ... ok
+test bounded_transform_resumes_by_source_key_without_clone_or_page_snapshot ... ok
+test bounded_set_algebra_resumes_and_rejects_target_aliases ... ok
+test bounded_retain_resumes_after_removed_keys_across_reopen ... ok
+test set_builders_and_algebra_match_independent_ordered_model ... ok
+test bounded_copy_retain_clear_account_for_nested_references_in_both_placements ... ok
+test prefix_clear_preserves_variable_survivor_bytes ... ok
+test prefix_clear_moves_variable_payloads_without_changing_reference_multiplicity ... ok
+test prefix_clear_releases_key_and_value_references_without_value_decode ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests/map_navigation.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/320a284af47c4eba/out/map_navigation-320a284af47c4eba)
+
+running 5 tests
+test empty_and_singleton_reverse_cursors_respect_equal_endpoints ... ok
+test reverse_pages_obey_both_bounds_limits_and_empty_ranges ... ok
+test get_key_value_returns_the_stored_representative_of_a_compare_equal_key ... ok
+test reverse_payload_windows_cover_variable_values_and_mutations_invalidate_cursors ... ok
+test reverse_cursor_crosses_ten_thousand_entries_and_reopens_in_both_placements ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.64s
+
+     Running tests/map_packed_branches.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/71304f227ba8c3d4/out/map_packed_branches-71304f227ba8c3d4)
+
+running 1 test
+test fixed_reference_keys_survive_splits_merges_reopen_and_root_collapse ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.64s
+
+     Running tests/map_packed_leaf.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/85c8b726591a8c34/out/map_packed_leaf-85c8b726591a8c34)
+
+running 3 tests
+test fitting_leaf_updates_skip_unrelated_decode_and_preserve_representatives ... ok
+test set_zero_values_and_zero_width_keys_keep_the_same_semantics ... ok
+test fixed_payload_growth_falls_back_before_publication_and_preserves_every_slot ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/map_slots.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/84ccc5ad31d2fbcf/out/map_slots-84ccc5ad31d2fbcf)
+
+running 3 tests
+test split_scalar_leaf_reserves_payload_space_until_its_next_split ... ok
+test odd_width_slots_survive_shuffled_insert_rebalance_and_reuse ... ok
+test variable_keys_preserve_independent_fixed_value_slots ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.25s
+
+     Running tests/nodes.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/ba4e426a650337f0/out/nodes-ba4e426a650337f0)
+
+running 11 tests
+test recursive_types_have_finite_structural_schemas ... ok
+test node_id_is_nonowning_and_has_exact_validated_encoding ... ok
+test retiring_store_reclaims_nodes_and_releases_real_resource_pins ... ok
+test bounded_scan_resumes_after_a_removed_node ... ok
+
+thread 'failed_edit_and_outer_rollback_restore_nodes' (2420976) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'failed_insert_restores_values_and_identity_counter' (2420977) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test nested_nodes_reopen_edit_and_keep_logical_cycles ... ok
+
+thread 'every_id_operation_rejects_another_store' (2420975) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test failed_edit_and_outer_rollback_restore_nodes ... ok
+test failed_insert_restores_values_and_identity_counter ... ok
+
+thread 'every_id_operation_rejects_another_store' (2420975) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test every_id_operation_rejects_another_store ... ok
+test typed_upgrade_preserves_namespace_and_all_logical_links ... ok
+test deletion_never_reuses_an_id_and_dangling_links_are_explicit ... ok
+test recursive_map_links_upgrade_without_rebuilding_and_keep_stable_placement ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/nodes_cursor.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/e22299400c6ca787/out/nodes_cursor-e22299400c6ca787)
+
+running 4 tests
+test cursor_snapshots_do_not_add_reference_pins ... ok
+test cursor_checks_namespace_revision_and_owner ... ok
+test id_only_cursor_never_decodes_values ... ok
+test cursor_streams_sorted_nodes_and_resumes_after_a_removed_id ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+

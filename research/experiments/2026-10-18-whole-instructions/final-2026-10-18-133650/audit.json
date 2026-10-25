@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "source_inputs": 308,
+  "recorded_source_before_build_run_equal": true,
+  "current_compiled_inputs_exact": true,
+  "post_run_reporting_only_source_differences": [
+    "bench/four-way/instructions.sh"
+  ],
+  "instrumented_artifacts": 4,
+  "actual_artifacts_rehashed": 4,
+  "counts": {
+    "population_calls": 545,
+    "isolated_calls": 765,
+    "consecutive_calls": 5760
+  },
+  "observer_intervals_checked": 960,
+  "all_original_body_hot_warmup_outcome_records_identical": 7070,
+  "all_point_and_sequence_totals_repeat_exactly": true,
+  "raw_sha256": "abe3e996ddb1ca762b866f67d65dba8fbc3642528999f8f3e6960521a89e8d63",
+  "original_raw_sha256": "78140594f388aed23a9993dfe09b63faf5f0b56efd4da1cb589e5d85e8e608fe",
+  "query_growth_discarded": true,
+  "no_sdk_changes": true
+}

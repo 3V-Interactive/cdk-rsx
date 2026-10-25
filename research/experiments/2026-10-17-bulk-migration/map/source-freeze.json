@@ -1,0 +1,35 @@
+{
+  "baseline_commit": "1eadee26811bbee62521ae24abee52154adda695",
+  "candidate_commit": "ad36f0c108c702f7d5b87b6d9dd633ccca4ac300",
+  "status": "native pass; actual IC qualification pending",
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-collections/src/map.rs": "30f17d20f5cb5bc12523d079bd66801818f11e60a6a97388902d27bd9f30f20c",
+    "ver1/crates/cdk-rsx-collections/src/map/sorted_writer.rs": "c4835d34e8658adcae7ba2e316d9d1c71c840ad881ac5c76ef283ab69ddc7003",
+    "ver1/crates/cdk-rsx-collections/src/map/sorted_writer/tests.rs": "f94848dd0573a892ded38524231aa209ccdf40f02a543c1a4272b047ff5c50d1",
+    "ver1/crates/cdk-rsx-collections/src/upgrade.rs": "116d4625f475c0f63ee4810213895bac953f192fafd4592952fded333ae9237e"
+  },
+  "receipt_sha256": {
+    "research/experiments/2026-10-17-bulk-migration/map/evidence/history-writer-native.log": "06e6e5485d52800d0643e38e45740de882f4296e47d781c59f17ac81fb5ca7a9",
+    "research/experiments/2026-10-17-bulk-migration/map/evidence/history-writer-replay.log": "9b4160d05a5e27d35ec5d916170ae85bec02183d68b1e708ff49b142a64bd7ba",
+    "research/experiments/2026-10-17-bulk-migration/map/evidence/initial-test-closure-compile-failure.log": "929058f587938885c750941440483f2b9a512e9305136a97b8fe51b3b8e3d4a6"
+  },
+  "rustc_version": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3",
+  "environment": {
+    "target": "x86_64-unknown-linux-gnu",
+    "CARGO_BUILD_JOBS": "6",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "RUSTFLAGS": "unset",
+    "CARGO_ENCODED_RUSTFLAGS": "unset",
+    "toolchain_and_cargo_home": "worktree ver1 symlinks to pinned main cache; own worktree target"
+  },
+  "commands": [
+    "cargo test -p cdk-rsx-collections --target x86_64-unknown-linux-gnu --lib map::sorted_writer::tests --offline --locked -- --nocapture",
+    "cargo test -p cdk-rsx-collections --target x86_64-unknown-linux-gnu --test dynamic_upgrade --test module_ref_upgrade --test new_collection_upgrades --test upgrade --offline --locked",
+    "rustfmt --edition 2024 --config skip_children=true --check crates/cdk-rsx-collections/src/map.rs crates/cdk-rsx-collections/src/map/sorted_writer.rs crates/cdk-rsx-collections/src/map/sorted_writer/tests.rs crates/cdk-rsx-collections/src/upgrade.rs"
+  ],
+  "runtime_scope": "private non-consuming MapConversion writer only; no public bulk API; arbitrary-order Map/Set constructors unchanged",
+  "independent_physical_review_commit": "5a43d18",
+  "actual_ic_evidence_owner": "research/experiments/2026-10-17-bulk-migration/ic/"
+}

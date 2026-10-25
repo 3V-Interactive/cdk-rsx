@@ -1,0 +1,27 @@
+{
+  "phase": "native",
+  "started_utc": "2026-10-18T00:36:42.313271+00:00",
+  "finished_utc": "2026-10-18T00:39:19.769185+00:00",
+  "exit_code": 101,
+  "source_unchanged": true,
+  "source_inventory_sha256": "7fc7077821c265e484d8554807add0742427f464ae0e94b0951b595dd3545cc9",
+  "source_files": 361,
+  "command": [
+    "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+    "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/cleanup/run-pocketic.py",
+    "--log",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/qualification/native.log",
+    "--receipt",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/qualification/native-processes.json",
+    "--",
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/qualification/native.sh"
+  ],
+  "qualifier_sha256": "6e1c2208d0ca7ca60f55109b241112d7e6f157e76dae8e66f4ec02df4f2728d0",
+  "process_helper_sha256": "01dae3429d101c3ad8f72822c21f7c9711fdd012010d9558fa7a4acc8f07f934",
+  "script_sha256": "4410f4c54db136a1c0d9a98145fa09303262bd4a5e2b8273ea2238eafb0666b7",
+  "log_sha256": "9fb72dabb0722f65c718d38b5147428baa8123a75179174d10d543df0ca30623",
+  "rust_test_executions": 0,
+  "rust_suites": 0,
+  "ignored": 0
+}

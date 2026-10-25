@@ -1,0 +1,15 @@
+{
+  "purpose": "Reuse exact qualified Hylix baseline artifact and verifier without rebuilding. A documentation-only source path changed on Main; relocate only that record to its verified bytes from original canonical source capsule.",
+  "original_manifest": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/hylix/manifest.json",
+  "original_manifest_sha256": "bd6c57b897d78bd7e4319c27983b27827c5c2ac05e5708ad9bcbe1784624cad0",
+  "rehosted_manifest": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/artifact-baseline/manifest.json",
+  "rehosted_manifest_sha256": "7d9b895d8719ae29a3bafe05fa810afa376b77e866865975ec9eeaa8172c0a41",
+  "wasm_sha256": "bd0064ee9be015333cb684dbe51a81d090d9cc23646392e097101227c63e66d0",
+  "original_source_capsule": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/hylix/reactor_cell.source-archive.json.gz",
+  "original_source_capsule_sha256": "236430f12f86f4f6ba0010053ca3f229c2004c177db2dc61a438cf80bf1d5ca6",
+  "relocated_records": 1,
+  "original_path": "/srv/shared/code/icrustmem/ver1/canisters/candid-probe/README.md",
+  "frozen_path": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/baseline-inputs/ver1/canisters/candid-probe/README.md",
+  "frozen_sha256": "42d4642aae5ab20f8d633e4e71779e23499ef1312811a1212c025b67f625c315",
+  "unmodified_outputs": "Every other artifact path and byte identity is reused unchanged through symlinks; original artifacts and manifests are untouched."
+}

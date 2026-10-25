@@ -1,0 +1,225 @@
+{
+  "preliminary_unreviewed_arithmetic": true,
+  "cases": 1960,
+  "body_wins": 144,
+  "body_same": 1640,
+  "body_losses": 176,
+  "inner_wins": 144,
+  "inner_same": 1640,
+  "inner_losses": 176,
+  "largest_relative_wins": [
+    {
+      "key": [
+        "radix-map",
+        "retained",
+        "100",
+        "clear_all_bounded"
+      ],
+      "body_before": 8474778,
+      "body_after": 8351043,
+      "body_delta": -123735,
+      "body_pct": -1.4600382452496101,
+      "inner_delta": -123735
+    },
+    {
+      "key": [
+        "radix-map",
+        "retained",
+        "100",
+        "clear_step32"
+      ],
+      "body_before": 3002637,
+      "body_after": 2963435,
+      "body_delta": -39202,
+      "body_pct": -1.3055857234823922,
+      "inner_delta": -39202
+    },
+    {
+      "key": [
+        "radix-map",
+        "stable",
+        "100",
+        "clear_all_bounded"
+      ],
+      "body_before": 9541903,
+      "body_after": 9418168,
+      "body_delta": -123735,
+      "body_pct": -1.2967539074752699,
+      "inner_delta": -123735
+    },
+    {
+      "key": [
+        "radix-map",
+        "stable",
+        "100",
+        "clear_step32"
+      ],
+      "body_before": 3494408,
+      "body_after": 3455206,
+      "body_delta": -39202,
+      "body_pct": -1.121849537890252,
+      "inner_delta": -39202
+    },
+    {
+      "key": [
+        "map",
+        "retained",
+        "100",
+        "clear_budget32"
+      ],
+      "body_before": 662887,
+      "body_after": 657983,
+      "body_delta": -4904,
+      "body_pct": -0.7397942635773518,
+      "inner_delta": -4904
+    },
+    {
+      "key": [
+        "node-store",
+        "retained",
+        "100",
+        "remove-single"
+      ],
+      "body_before": 337553,
+      "body_after": 335103,
+      "body_delta": -2450,
+      "body_pct": -0.7258119465683908,
+      "inner_delta": -2450
+    }
+  ],
+  "largest_relative_losses": [
+    {
+      "key": [
+        "radix-map",
+        "retained",
+        "100",
+        "populate"
+      ],
+      "body_before": 3966511,
+      "body_after": 3969506,
+      "body_delta": 2995,
+      "body_pct": 0.07550716486100757,
+      "inner_delta": 2995
+    },
+    {
+      "key": [
+        "radix-map",
+        "stable",
+        "100",
+        "populate"
+      ],
+      "body_before": 4042767,
+      "body_after": 4045762,
+      "body_delta": 2995,
+      "body_pct": 0.07408292389840919,
+      "inner_delta": 2995
+    },
+    {
+      "key": [
+        "radix-map",
+        "retained",
+        "100",
+        "insert_new_batch32"
+      ],
+      "body_before": 1834638,
+      "body_after": 1835529,
+      "body_delta": 891,
+      "body_pct": 0.04856543906754357,
+      "inner_delta": 891
+    },
+    {
+      "key": [
+        "radix-map",
+        "stable",
+        "100",
+        "insert_new_batch32"
+      ],
+      "body_before": 2008377,
+      "body_after": 2009268,
+      "body_delta": 891,
+      "body_pct": 0.04436418062943362,
+      "inner_delta": 891
+    },
+    {
+      "key": [
+        "map",
+        "retained",
+        "100",
+        "new"
+      ],
+      "body_before": 244865,
+      "body_after": 244919,
+      "body_delta": 54,
+      "body_pct": 0.02205296796193821,
+      "inner_delta": 54
+    },
+    {
+      "key": [
+        "map",
+        "retained",
+        "100000",
+        "new"
+      ],
+      "body_before": 244920,
+      "body_after": 244974,
+      "body_delta": 54,
+      "body_pct": 0.022048015678588925,
+      "inner_delta": 54
+    }
+  ],
+  "largest_absolute_wins": [
+    {
+      "key": [
+        "radix-map",
+        "retained",
+        "100000",
+        "clear_all_bounded"
+      ],
+      "body_before": 23168183983,
+      "body_after": 23043227834,
+      "body_delta": -124956149,
+      "body_pct": -0.5393437357528257,
+      "inner_delta": -124956149
+    },
+    {
+      "key": [
+        "radix-map",
+        "stable",
+        "100000",
+        "clear_all_bounded"
+      ],
+      "body_before": 24899206059,
+      "body_after": 24774249910,
+      "body_delta": -124956149,
+      "body_pct": -0.5018479252065697,
+      "inner_delta": -124956149
+    },
+    {
+      "key": [
+        "map",
+        "retained",
+        "100000",
+        "clear_all_bounded1024"
+      ],
+      "body_before": 5565090936,
+      "body_after": 5554056047,
+      "body_delta": -11034889,
+      "body_pct": -0.1982876672978772,
+      "inner_delta": -11034889
+    },
+    {
+      "key": [
+        "map",
+        "stable",
+        "100000",
+        "clear_all_bounded1024"
+      ],
+      "body_before": 6146781122,
+      "body_after": 6135746233,
+      "body_delta": -11034889,
+      "body_pct": -0.1795230508616116,
+      "inner_delta": -11034889
+    }
+  ],
+  "memory_metric_changes": 0
+}

@@ -1,0 +1,10 @@
+{
+  "stage": "canonical-baseline-control",
+  "started_unix_ms": 1792207010920,
+  "source_ready_sha256": "1419f5d4a4a247057613dbc0c95ac7cf756f38ef816a911891c02c3ad5ba784b",
+  "script_sha256": "02bd023f83dcfe3a13663da029f6f5e285bb7dccf17983fc9d0750e71c9e0d90",
+  "finished_unix_ms": 1792207046298,
+  "exit_code": 0,
+  "status": "complete",
+  "log_sha256": "411599be6f513abbf7588c81f62bf05a8418bf1e01d600648be42e348229b9aa"
+}

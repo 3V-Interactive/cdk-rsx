@@ -1,0 +1,30 @@
+2026-10-19T04:21:30.539783Z  INFO pocket_ic_server: The PocketIC server is listening on port 43703
+history-ring-stable n=100 trial=1 len: 12631 body / 8506 inner, verified
+history-ring-stable n=100 trial=1 is_empty: 12624 body / 8499 inner, verified
+history-ring-stable n=100 trial=1 get_hit_single: 94484 body / 90359 inner, verified
+history-ring-stable n=100 trial=1 get_miss_single: 12852 body / 8727 inner, verified
+history-ring-stable n=100 trial=1 get_hit_batch32: 167980 body / 163614 inner, verified
+history-ring-stable n=100 trial=1 read_page_middle32: 100845 body / 96600 inner, verified
+history-ring-stable n=100 trial=1 read_page_tail32: 96780 body / 92534 inner, verified
+history-ring-stable n=100 trial=1 read_page_end: 94060 body / 89814 inner, verified
+history-ring-stable n=100 trial=1 iter_full: 115227 body / 110981 inner, verified
+history-ring-stable n=100 trial=1 iter_prefix32: 101793 body / 97547 inner, verified
+history-ring-stable n=100 trial=1 iter_from_middle32: 102202 body / 97956 inner, verified
+history-ring-stable n=100 trial=1 iter_try_next32: 101561 body / 97315 inner, verified
+history-ring-stable n=100 trial=1 iter_read_page32: 100523 body / 96278 inner, verified
+history-ring-stable n=100 trial=1 iter_remaining: 94250 body / 90125 inner, verified
+history-ring-stable n=100 trial=1 iter_size_hint: 94096 body / 89850 inner, verified
+history-ring-stable n=100 trial=1 iter_from_end: 93577 body / 89331 inner, verified
+history-ring-stable n=100 trial=1 iter_find_middle: 107127 body / 103002 inner, verified
+history-ring-stable n=100 trial=1 iter_find_miss: 116827 body / 112702 inner, verified
+history-ring-stable n=100 trial=1 iter_any_hit: 107105 body / 102980 inner, verified
+history-ring-stable n=100 trial=1 iter_any_miss: 116805 body / 112680 inner, verified
+history-ring-stable n=100 trial=1 iter_all_true: 116812 body / 112687 inner, verified
+history-ring-stable n=100 trial=1 iter_all_false: 107112 body / 102987 inner, verified
+history-ring-stable n=100 trial=1 iter_try_fold_full: 114792 body / 110667 inner, verified
+history-ring-stable n=100 trial=1 capacity: 12676 body / 8551 inner, verified
+history-ring-stable n=100 trial=1 oldest_sequence: 12641 body / 8516 inner, verified
+history-ring-stable n=100 trial=1 next_sequence: 12632 body / 8507 inner, verified
+history-ring-stable n=100 trial=1 push_overwrite_single: 332427 body / 248717 inner, verified
+history-ring-stable n=100 trial=1 push_overwrite_batch32: 484476 body / 400645 inner, verified
+PASS: 29 verified samples; /srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-cache-align/bench/results/2026-10-19-042034/workers/worker-0008/api.json

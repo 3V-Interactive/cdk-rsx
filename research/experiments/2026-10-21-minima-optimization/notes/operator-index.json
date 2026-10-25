@@ -1,0 +1,115 @@
+{
+  "format": "minima-opt-final-operator-index-v1",
+  "status": "FROZEN",
+  "frozenAtUtc": "2026-10-22T00:52:39.402536+00:00",
+  "root": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results",
+  "acceptedSummary": "workspace/final-gates/accepted-validation-summary.json",
+  "acceptedRawDirectories": [
+    "workspace/final-gates/accepted-core-minima",
+    "workspace/final-gates/accepted-minima-sketches"
+  ],
+  "rawTraceHashesPinnedBy": [
+    "authority/selected-minima-only-core-audit.json",
+    "authority/selected-minima-only-sketches-audit.json"
+  ],
+  "ownGateSessionsActive": 0,
+  "furtherRunsOrCleanup": false,
+  "scope": "Accepted Minima-only qualification, matched sketch endpoint comparison, rejected shared-cohort evidence, explicitly authorized duplicate-binary cleanup, and one docs-only post-qualification package-input delta.",
+  "files": [
+    {
+      "path": "workspace/notes.md",
+      "bytes": 32802,
+      "sha256": "5faf6409312e00371809732488e0bc11e40fddf481038f05c8f644d6d3c645f1"
+    },
+    {
+      "path": "workspace/final-gates/accepted-validation-summary.json",
+      "bytes": 5480,
+      "sha256": "b7120b737dde89fd3cc9bc460d8f904222a318c83f786e3a838e8c51c3885923"
+    },
+    {
+      "path": "workspace/final-gates/accepted-preflight.json",
+      "bytes": 1356,
+      "sha256": "2e39886c567bf570ce7bfbfbef64aa171b33bbfeb88601bf539e597506da256d"
+    },
+    {
+      "path": "workspace/final-gates/accepted-baseline-match-audit.json",
+      "bytes": 6106,
+      "sha256": "957da1f4fce36c359f3f01a202f4b32bc35c804f58e54dcacb5078e7fa7a93b8"
+    },
+    {
+      "path": "workspace/final-gates/accepted-sketches-comparison.json",
+      "bytes": 121921,
+      "sha256": "2f0fd33b778454da23205c2042ff9fd6c11136806efb0a72fdb129b5972fa994"
+    },
+    {
+      "path": "workspace/final-gates/post-qualification-docs-delta.json",
+      "bytes": 1050,
+      "sha256": "e25ed83fb94cc386c4c007103528e6ef9ed2b8e0bce94d6de767da4b9efbd2db"
+    },
+    {
+      "path": "workspace/final-gates/ended-session-reclaim-inventory.json",
+      "bytes": 16935,
+      "sha256": "41e5f3b7014ec36883a551d7a2d4a2067cd7aedcaea19d545ce9ee381245ed93"
+    },
+    {
+      "path": "workspace/final-gates/ended-session-reclaim-record.json",
+      "bytes": 18532,
+      "sha256": "78216a0cf4d6bd6f4c4ff12a8aa8b6431738e0188584fa911bf8bdfbe4535393"
+    },
+    {
+      "path": "workspace/final-gates/cohort-disposition.json",
+      "bytes": 701,
+      "sha256": "c0c39fa76ce939e1a9d7e7be89fb2c33bb6cebcfce785dcd6708d9fd90c09f2c"
+    },
+    {
+      "path": "workspace/final-gates/sdk-lane-audit.json",
+      "bytes": 2149,
+      "sha256": "46342576e218990ca0c299be3afc4636131effa951493139dc7b4054c0e10032"
+    },
+    {
+      "path": "workspace/final-gates/accepted-core-minima/operator-receipt.json",
+      "bytes": 3318,
+      "sha256": "8e9067287522b909373d99db6e001842106bfcd505c14e93e0583c9ad48f84d9"
+    },
+    {
+      "path": "workspace/final-gates/accepted-minima-sketches/operator-receipt.json",
+      "bytes": 3853,
+      "sha256": "334f7a3c46b7e7b210b6474b168bb4b9c2875b2eaec324d54a0454c41132d2b7"
+    },
+    {
+      "path": "workspace/final-gates/accepted-core-minima/results.json",
+      "bytes": 1414189,
+      "sha256": "79b62f3bbbf4858e4a0f426ff1dfa68b8095bc20a7642b07896ed636faf1cc7b"
+    },
+    {
+      "path": "workspace/final-gates/accepted-minima-sketches/results.json",
+      "bytes": 1352859,
+      "sha256": "41d35de7c2b3a1c46a5442bf97fdd5c4f0248097f8bb24ec9b0da02543a6cc06"
+    },
+    {
+      "path": "workspace/final-gates/accepted-core-minima.log",
+      "bytes": 9395,
+      "sha256": "4aea82bd455da11e565a1d4d635eee80f8ae0cfc4ed6c8da25c96e7bd3dc4617"
+    },
+    {
+      "path": "workspace/final-gates/accepted-minima-sketches.log",
+      "bytes": 8394,
+      "sha256": "c65bbc754f8e90f62e25ff9cb92cb68b41be8b622b76a43c3266b443361e95d3"
+    },
+    {
+      "path": "authority/selected-minima-only-core-audit.json",
+      "bytes": 341537,
+      "sha256": "df30313fbe384ef82f87292650138340f60d3c951ab58fda303c2ddb5aa9594d"
+    },
+    {
+      "path": "authority/selected-minima-only-sketches-audit.json",
+      "bytes": 337800,
+      "sha256": "24da4e4ddc7df11f2348daf3ff16972747644fa48c3d657ea9966969753076a9"
+    },
+    {
+      "path": "authority/accepted-source-current-audit.json",
+      "bytes": 5566,
+      "sha256": "2ede4981c1034af02eb79c2403e7c2687837fd4c9bd510045879ccb8beeb98db"
+    }
+  ]
+}

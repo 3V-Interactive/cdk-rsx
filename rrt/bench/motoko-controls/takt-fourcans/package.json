@@ -1,0 +1,28 @@
+{
+  "name": "takt",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "interfaces": "bash helpers/interfaces.sh",
+    "check": "bash helpers/check.sh",
+    "test": "bash helpers/test.sh",
+    "test:integration": "bash helpers/build.sh && bun test checks/tests/*.test.mjs examples/fourcans/test/*.test.mjs examples/fourcans/*/test/*.test.mjs examples/events/test/*.test.mjs examples/reactor/test/*.test.mjs examples/reactor/fourcans/test/*.test.mjs",
+    "test:fuzz": "bash helpers/build.sh && bun test checks/tests/engine-fuzz.test.mjs checks/tests/generation-fuzz.test.mjs checks/tests/migration-fuzz.test.mjs checks/tests/resolution-race.test.mjs checks/tests/local-horizon.test.mjs examples/fourcans/shop/test/purchase-fuzz.test.mjs examples/fourcans/shop/test/purchase-model.test.mjs && node --test generator/test/fuzz.test.mjs",
+    "fuzz:engine": "bun checks/run-fuzz.mjs campaign",
+    "web:dev": "node --watch web/serve.mjs",
+    "generate": "node generator/generate-all.mjs",
+    "test:generator": "node --test generator/test/*.test.mjs",
+    "measure:workflows": "node helpers/measure-workflows.mjs",
+    "web:build": "npm --prefix web run build",
+    "test:web": "npm --prefix web test",
+    "test:reactor": "node examples/reactor/fourcans/test/build.mjs && bun test examples/reactor/fourcans/test/*.test.mjs",
+    "bench:reactor": "bun examples/reactor/fourcans/test/benchmark.mjs",
+    "check:conventions": "python3 helpers/conventions.py",
+    "test:conventions": "python3 helpers/conventions.py --test-rules"
+  },
+  "devDependencies": {
+    "@icp-sdk/core": "^6.0.0",
+    "ajv": "^8.20.0",
+    "jsonc-parser": "^3.3.1"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/store-access/rrt/bench/fourcans/Cargo.toml",
+  "package": "rrt-fourcans-canister",
+  "library": "rrt_fourcans_canister",
+  "features": [],
+  "feature_options": [],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=16842752",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+  "raw_wasm_sha256": "ebe47773ae7b9524456ac19652f57bd26d0ef7b6f434acf2fb854791c9799d3b",
+  "wasm_tool_sha256": "dfba9acc91f348f73aeb4df9f64c8832d0520145a61ad8a364b9ac9770dcafec",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "wire_source": "root::wire_interface() from the application's native rlib",
+  "cargo_fingerprint": "content"
+}

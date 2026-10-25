@@ -1,0 +1,22 @@
+--- a/research/experiments/2026-10-17-round3/qualification/prepare-control.py
++++ b/research/experiments/2026-10-17-round3/qualification/prepare-control.py
+@@ -14,7 +14,7 @@
+ OUT = Path(os.environ.get("RSX_ROUND3_QUALIFICATION_OUT",
+                          ROOT / "research/artifacts/2026-10-17-round3/qualification")).resolve()
+ assert OUT.is_relative_to(ROOT / "research/artifacts")
+-CONTROL = OUT / "control"
++CONTROL = (OUT / "control").resolve()
+ SNAPSHOT = CONTROL / "source-snapshot"
+ FIXTURE = HERE / "pooling-canister"
+ BASELINE = "1f0076f4e40a2863da31446490a54646f12af445"
+--- a/research/experiments/2026-10-17-round3/qualification/source-ready.json
++++ b/research/experiments/2026-10-17-round3/qualification/source-ready.json
+@@ -18,7 +18,7 @@
+   "pooling-canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+   "pooling-canister/src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+   "pooling-canister/src/root/mod.rs": "8448ffc67fd612892cc3e7a142d328004ed69e7fbdf2c55acfdae8a2a84f505e",
+-  "prepare-control.py": "611abe067eb1e7265bbacae3f8b48176a4bef719f2d4867be6b648cb0843a60d",
++  "prepare-control.py": "dd122d4d5ee8b370e681f4bc1c81a165e693a54a1ce9d949be950d6d33172840",
+   "run.py": "8537e43941e862ffd139c4db74e11cef8254e2ca67b6fa0b7392249cf4b12a97",
+   "runner/Cargo.lock": "8f92ecd3107ec4ecadc0003342bdf62e3ee912ae9e2434c1faae80130b76cf55",
+   "runner/Cargo.toml": "01b7070b2bda6846361d6059e0258ca8ac544682bf452a22b5492de2c65c2bc2",

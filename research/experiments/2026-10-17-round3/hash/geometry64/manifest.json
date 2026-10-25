@@ -1,0 +1,10 @@
+{
+  "base": "1f0076f4e40a2863da31446490a54646f12af445",
+  "baseline_benchmark": "022339",
+  "source_sha256": "5cfe9be78de85804be642db35fdfaa324215379ea0055c8ad3429a4d0f78030f",
+  "patch_sha256": "b5521eccec9482bf450fd57248cb2d98e0334e80c01e771a8f720f8f315f804c",
+  "geometry_from_layout_sha256": "bfbbd428aad67440f09c58f60e8872c4706f446c5ae6ebf74a36972f86d0cc93",
+  "layout_source_sha256": "ce56253c8a44c0da15005f77e891e4800b1be81ec644ff23ee67b86ff2dcf3cf",
+  "status": "source review passed; native and IC measurements pending",
+  "changes": "adaptive private leaf capacities2/4/8/16/32/64; directory fanout16 and branch136 bytes; checked root1544 bytes; no lean reads"
+}

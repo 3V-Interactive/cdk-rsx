@@ -1,0 +1,905 @@
+COMMAND ["bash", "-c", "source tools/env.sh\ncargo test --locked -p cdk-rsx-store --lib --test private_pool --test private_pool_batch --test storage_invariants --test storage_access -- --nocapture"]
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.12s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/507752efa5acf1ad/out/cdk_rsx_store-507752efa5acf1ad)
+
+running 53 tests
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:245:5:
+MemoryContract must be derived directly in a vN module
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:245:5:
+MemoryContract must be derived directly in a vN module
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:245:5:
+MemoryContract must be derived directly in a vN module
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:245:5:
+MemoryContract must be derived directly in a vN module
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:250:5:
+memory module version must be positive with no leading zeroes
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:250:5:
+memory module version must be positive with no leading zeroes
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:245:5:
+MemoryContract must be derived directly in a vN module
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:256:9:
+memory module must be named v followed by a positive integer
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:250:5:
+memory module version must be positive with no leading zeroes
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:261:9:
+memory module version exceeds u32
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:261:9:
+memory module version exceeds u32
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:250:5:
+memory module version must be positive with no leading zeroes
+
+thread 'codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected' (2402093) panicked at crates/cdk-rsx-store/src/codec.rs:245:5:
+MemoryContract must be derived directly in a vN module
+test codec::contract::tests::const_sha256_matches_standard_vector ... ok
+test codec::memory_version_tests::memory_revisions_use_only_the_terminal_module_component ... ok
+test memory::tests::a_single_backing_has_no_stable_allocation_domain ... ok
+test memory::tests::hybrid_identity_must_match_both_domains ... ok
+test memory::tests::hybrid_routes_equal_offsets_to_independent_backings ... ok
+test memory::tests::hybrid_rejects_crossing_or_overflowing_the_storage_tag ... ok
+test codec::memory_version_tests::malformed_and_overflowing_memory_revisions_are_rejected ... ok
+test module::upgrade::engine::tests::cursor_frame_rejects_encoded_lengths_outside_its_compiled_bound ... ok
+test module::upgrade::engine::tests::cursor_frames_use_exact_compiled_bounds_in_both_slots ... ok
+test storage::hybrid_allocator_tests::inline_cache_promotes_and_replaces_without_losing_entries ... ok
+test module::migration::birth_tests::constructor_accepts_new_nested_graph_and_adopts_frozen_handles ... ok
+test module::upgrade::engine::tests::full_identity_distinguishes_store_slot_and_serial ... ok
+
+thread 'storage::directory::tests::metadata_insert_update_and_owner_creation_roll_back' (2402121) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::directory::tests::corrupt_branches_cannot_cycle_or_cross_index_boundaries' (2402118) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test module::upgrade::engine::tests::corrupt_alias_cycle_and_node_tag_are_rejected ... ok
+test storage::directory::tests::metadata_insert_update_and_owner_creation_roll_back ... ok
+test module::tests::forced_name_hash_collision_never_binds_or_overwrites_another_instance ... ok
+test module::migration::disposal_tests::old_root_disposal_reclaims_removed_descendants_and_preserves_adopted_alias ... ok
+test storage::directory::tests::maximum_depth_lookup_has_a_fixed_validation_cost ... ok
+test storage::hybrid_allocator_tests::publication_preflight_rejects_bounds_and_revision_overflow_before_writing ... ok
+test module::upgrade::engine::tests::alias_metadata_has_no_retaining_edges_and_retires_with_engine ... ok
+
+thread 'module::migration::birth_tests::discarded_new_resource_cannot_commit_even_if_error_is_caught' (2402103) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test module::migration::birth_tests::constructor_reachability_tracks_duplicate_edges_and_explicit_retirement ... ok
+
+thread 'module::migration::birth_tests::constructor_cannot_reclaim_or_recursively_dispose_adopted_source' (2402101) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test module::migration::birth_tests::discarded_new_resource_cannot_commit_even_if_error_is_caught ... ok
+test module::tests::default_root_attachment_is_independent_of_representation_and_type_name ... ok
+test module::migration::disposal_tests::abort_preserves_source_until_its_last_root_reference_is_removed ... ok
+
+thread 'module::migration::birth_tests::constructor_cannot_reclaim_or_recursively_dispose_adopted_source' (2402101) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test module::migration::birth_tests::constructor_cannot_reclaim_or_recursively_dispose_adopted_source ... ok
+test module::migration::disposal_tests::explicit_disposal_of_adopted_handle_finishes_then_waits_for_last_alias ... ok
+test module::migration::disposal_tests::converted_object_still_aliased_inside_adopted_container_does_not_block_upgrade_cleanup ... ok
+test binding::tests::collection_author_capability_preserves_query_and_update_authority ... ok
+
+thread 'module::migration::birth_tests::caught_source_write_rejects_the_command_and_rolls_back_births' (2402099) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test module::migration::birth_tests::caught_source_write_rejects_the_command_and_rolls_back_births ... ok
+test module::upgrade::engine::tests::compiled_frame_extents_reopen_in_both_backings_and_reject_mismatches ... ok
+
+thread 'storage::graph::tests::reverse_pointer_stale_incarnation_is_rejected' (2402124) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::graph::tests::reverse_pointer_stale_incarnation_is_rejected ... ok
+
+thread 'storage::graph::tests::reverse_pointer_wrong_target_is_rejected' (2402125) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::hybrid_allocator_tests::corrupt_cross_storage_free_heads_and_links_cannot_write_the_other_arena' (2402127) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::graph::tests::broken_reverse_neighbors_prevent_unlink' (2402122) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::graph::tests::reverse_pointer_wrong_target_is_rejected ... ok
+
+thread 'storage::graph::tests::broken_reverse_neighbors_prevent_unlink' (2402122) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::graph::tests::broken_reverse_neighbors_prevent_unlink ... ok
+
+thread 'storage::directory::tests::corrupt_branches_cannot_cycle_or_cross_index_boundaries' (2402118) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::graph::tests::reverse_pointer_foreign_owner_is_rejected' (2402123) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::graph::tests::reverse_pointer_foreign_owner_is_rejected ... ok
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::hybrid_allocator_tests::freed_interior_headers_do_not_regain_authority_in_reused_extents ... ok
+test storage::hybrid_allocator_tests::immutable_admission_preserves_bounds_and_control_kind ... ok
+test module::upgrade::engine::tests::aliases_reopen_and_replace_without_allocating_or_changing_other_entries ... ok
+
+thread 'storage::directory::tests::corrupt_branches_cannot_cycle_or_cross_index_boundaries' (2402118) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::directory::tests::corrupt_branches_cannot_cycle_or_cross_index_boundaries ... ok
+test storage::pool::tests::promoted_pool_metadata_revokes_cached_public_payload_authority ... ok
+test storage::pool::tests::private_release_requires_exact_control_and_class_on_cache_miss ... ok
+test storage::pool::tests::active_and_listed_empty_slabs_share_one_retention_budget ... ok
+test storage::pool::tests::capacity_one_slabs_cycle_between_full_and_reusable ... ok
+test storage::pool::tests::private_release_control_cache_rejects_retirement_and_resource_reuse ... ok
+test storage::pool::tests::valid_looking_slot_bytes_do_not_create_public_allocation_authority ... ok
+test storage::placement::tests::group_return_threshold_preserves_small_fragments_and_returns_large_results ... ok
+test storage::pool::tests::active_slab_is_not_dirtied_when_full_slabs_become_reusable ... ok
+test storage::directory::tests::exact_keys_zero_values_and_all_branch_bits_survive_reopen ... ok
+test storage::pool::tests::unclaimed_reused_slab_bytes_are_not_public_payload ... ok
+test storage::pool::tests::slab_retirement_does_not_follow_a_reclaimed_control ... ok
+
+thread 'storage::hybrid_allocator_tests::corrupt_cross_storage_free_heads_and_links_cannot_write_the_other_arena' (2402127) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::hybrid_allocator_tests::corrupt_cross_storage_free_heads_and_links_cannot_write_the_other_arena ... ok
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image' (2402136) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test storage::pool::tests::private_batch_failures_after_valid_releases_trap_and_restore_the_host_image ... ok
+test module::upgrade::engine::tests::every_key_bit_can_form_a_bounded_branch ... ok
+test storage::pool::tests::slab_address_resolution_works_after_first_arena ... ok
+test storage::hybrid_allocator_tests::compact_authority_bands_cross_boundaries_and_reject_metadata ... ok
+
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.79s
+
+     Running tests/private_pool.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/5482a58a245669dc/out/private_pool-5482a58a245669dc)
+
+running 6 tests
+
+thread 'invalid_prefix_traps_without_publishing_partial_pool_allocation' (2402152) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'private_slot_interiors_cannot_be_used_as_public_blocks_or_roots' (2402154) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'private_slot_interiors_cannot_be_used_as_public_blocks_or_roots' (2402154) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'private_slot_interiors_cannot_be_used_as_public_blocks_or_roots' (2402154) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test distinct_classes_and_tiers_keep_independent_slots ... ok
+
+thread 'invalid_prefix_traps_without_publishing_partial_pool_allocation' (2402152) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test invalid_prefix_traps_without_publishing_partial_pool_allocation ... ok
+test slots_zero_reused_bytes_and_survive_reopen ... ok
+
+thread 'private_slot_interiors_cannot_be_used_as_public_blocks_or_roots' (2402154) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'private_slot_interiors_cannot_be_used_as_public_blocks_or_roots' (2402154) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'private_slot_interiors_cannot_be_used_as_public_blocks_or_roots' (2402154) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test retirement_reclaims_slots_and_pool_metadata_with_one_unit_budgets ... ok
+test private_slot_interiors_cannot_be_used_as_public_blocks_or_roots ... ok
+test overflowing_one_class_releases_extra_empty_slabs_and_reuses_capacity ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/private_pool_batch.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/ac7560575cb0951c/out/private_pool_batch-ac7560575cb0951c)
+
+running 3 tests
+test empty_release_preserves_metadata_and_nonempty_release_invalidates_revision ... ok
+test batch_reclaims_capacity_one_slabs_and_zeroes_the_retained_slot_on_reuse ... ok
+test interleaved_classes_keep_survivors_and_reclaim_all_excess_empty_backings ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/storage_access.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/7cc2d38429e8241e/out/storage_access-7cc2d38429e8241e)
+
+running 7 tests
+test typed_metadata_updates_preserve_unmodified_fields_and_ignore_supplied_revision ... ok
+test initialized_allocation_overwrites_reused_bytes_and_zeroes_only_its_tail ... ok
+
+thread 'later_invalid_batch_range_aborts_and_host_restores_all_bytes' (2402183) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test batch_publication_is_one_revision_and_preserves_graph_and_allocation_links ... ok
+test later_invalid_batch_range_aborts_and_host_restores_all_bytes ... ok
+test copying_backend_reuses_scratch_and_nested_callbacks_keep_owned_results ... ok
+test allocation_link_publication_preserves_graph_and_every_metadata_field ... ok
+test private_decoding_preserves_nested_lends_on_direct_and_copying_backends ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/storage_invariants.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/26529efb79b3592c/out/storage_invariants-26529efb79b3592c)
+
+running 27 tests
+test formatting_existing_store_is_rejected ... ok
+test unknown_memory_is_not_silently_formatted ... ok
+test allocation_writes_and_frees_invalidate_resource_revision ... ok
+test block_contents_and_handles_survive_reopen ... ok
+
+thread 'aborted_retirement_restores_both_durable_and_cached_queue_heads' (2402187) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'block_extent_checks_prevent_adjacent_resource_corruption' (2402191) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'caught_mutation_errors_still_abort_the_whole_command' (2402192) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'collection_mutation_error_traps_and_restores_prior_writes' (2402193) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'error_rolls_back_created_resources_and_metadata' (2402196) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'freed_block_handle_never_aliases_a_replacement' (2402200) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'block_extent_checks_prevent_adjacent_resource_corruption' (2402191) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'counted_retention_edges_block_retirement_until_released' (2402194) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test caught_mutation_errors_still_abort_the_whole_command ... ok
+test block_extent_checks_prevent_adjacent_resource_corruption ... ok
+test collection_mutation_error_traps_and_restores_prior_writes ... ok
+test aborted_retirement_restores_both_durable_and_cached_queue_heads ... ok
+test freed_block_handle_never_aliases_a_replacement ... ok
+test error_rolls_back_created_resources_and_metadata ... ok
+test interleaved_owner_retirement_queues_resume_without_false_zero ... ok
+
+thread 'panic_rolls_back_before_unwinding_to_caller' (2402204) panicked at crates/cdk-rsx-store/tests/storage_invariants.rs:75:13:
+intentional transaction failure
+
+thread 'counted_retention_edges_block_retirement_until_released' (2402194) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'reference_cycles_and_cross_owner_edges_are_rejected' (2402205) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test counted_retention_edges_block_retirement_until_released ... ok
+test panic_rolls_back_before_unwinding_to_caller ... ok
+
+thread 'reference_cycles_and_cross_owner_edges_are_rejected' (2402205) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test free_space_is_reused_across_allocation_sizes ... ok
+
+thread 'reference_cycles_and_cross_owner_edges_are_rejected' (2402205) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'reference_cycles_and_cross_owner_edges_are_rejected' (2402205) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'reference_cycles_and_cross_owner_edges_are_rejected' (2402205) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test reference_cycles_and_cross_owner_edges_are_rejected ... ok
+test every_retention_count_change_invalidates_both_resource_revisions ... ok
+test retiring_source_releases_edges_before_target_can_retire ... ok
+test descriptor_ownership_survives_reopen ... ok
+test retirement_is_bounded_durable_and_owner_scoped ... ok
+
+thread 'rollback_restores_writes_frees_and_allocation_state' (2402210) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test rollback_restores_writes_frees_and_allocation_state ... ok
+test warmed_read_caches_still_validate_complete_resource_and_block_identities ... ok
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'retention_tree_handles_branching_and_nonsequential_removal' (2402207) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test retention_tree_handles_branching_and_nonsequential_removal ... ok
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+
+thread 'backing_write_failures_leave_preexisting_data_consistent' (2402189) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test backing_write_failures_leave_preexisting_data_consistent ... ok
+test mixed_size_churn_preserves_all_live_blocks_across_reopen ... ok
+test freeing_head_tail_and_root_preserves_unrelated_metadata ... ok
+test repeated_payload_writes_preserve_metadata_and_persist_current_revision ... ok
+test write_cache_rejects_freed_retired_and_reused_identities ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+COMMAND ["bash", "-c", "source tools/env.sh\ncargo test --locked -p cdk-rsx-collections --test hash_clear --test hash_map --test new_collection_upgrades -- --nocapture"]
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.04s
+     Running tests/hash_clear.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/64ee2b65bd1d7ee6/out/hash_clear-64ee2b65bd1d7ee6)
+
+running 6 tests
+
+thread 'trap_rolls_back_partial_clears_and_restores_preexisting_cursors' (2402980) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test nonempty_clear_stales_cursors_and_zero_or_empty_clear_preserves_revision ... ok
+test clear_requires_neither_key_hashing_nor_key_or_value_decoding ... ok
+test hash_set_clear_releases_duplicate_references_owned_by_keys ... ok
+
+thread 'trap_rolls_back_partial_clears_and_restores_preexisting_cursors' (2402980) panicked at crates/cdk-rsx-store/src/memory.rs:46:9:
+Box<dyn Any>
+test trap_rolls_back_partial_clears_and_restores_preexisting_cursors ... ok
+test root_attachment_and_duplicate_reference_pins_survive_mixed_payload_clear ... ok
+test clear_preserves_cursor_suffix_across_leaves_collision_heads_and_deep_paths ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running tests/hash_map.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/97ae1fbfe5782422/out/hash_map-97ae1fbfe5782422)
+
+running 14 tests
+test handles_reject_wrong_owner_schema_and_store ... ok
+test insert_reports_cardinality_without_decoding_old_values ... ok
+test in_place_value_resize_moves_reference_ledger_without_losing_old_edges ... ok
+test replace_edit_and_upsert_have_distinct_missing_key_semantics ... ok
+test preserving_equal_key_also_preserves_its_reference_edges ... ok
+test duplicate_set_key_does_not_pin_supplied_representative ... ok
+test colliding_entries_cross_pool_and_ordinary_allocation_sizes ... ok
+test cursors_reopen_without_change_but_reject_mutation_owner_and_foreign_store ... ok
+test long_shared_hash_prefix_grows_locally_and_hash_contract_is_persisted ... ok
+test bounded_clear_makes_progress_and_zero_budget_preserves_cursor ... ok
+test set_preserves_representatives_and_matches_membership_model ... ok
+test blob_reference_multiplicity_survives_replacement_take_clear_and_disposal ... ok
+test exact_hash_collisions_use_equality_without_ordering ... ok
+test model_trace_survives_growth_deletion_and_reopen ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
+
+     Running tests/new_collection_upgrades.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/fa1f3402c606c74b/out/new_collection_upgrades-fa1f3402c606c74b)
+
+running 2 tests
+test pure_rebuild_helpers_convert_values_and_empty_maps ... ok
+test bounded_hash_and_radix_upgrade_preserves_nested_aliases_and_each_placement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+COMMAND ["bash", "-c", "source tools/env.sh\ncargo check --locked -p cdk-rsx-bench --bin locality"]
+    Checking libc v0.2.190
+    Checking cfg-if v1.0.5
+    Checking sha2-const-stable v0.1.0
+    Checking getrandom v0.4.3
+    Checking cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+    Checking cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+    Checking cdk-rsx-bench v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-bench)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.27s
+COMMAND ["bash", "-c", "source tools/env.sh\ncargo test --locked -p cdk-rsx-collections --test hash_clear_diagnostic clear_diagnostic -- --nocapture"]
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
+     Running tests/hash_clear_diagnostic.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/b6269c1e899f1d24/out/hash_clear_diagnostic-b6269c1e899f1d24)
+
+running 1 test
+clear_diagnostic size=4096 placement=Retained budget=1 removed=1 hash=0 decode=0 eq=0 retained=Counts { reads: 14, read_bytes: 1747, writes: 9, write_bytes: 504, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Retained budget=32 removed=32 hash=0 decode=0 eq=0 retained=Counts { reads: 176, read_bytes: 8085, writes: 155, write_bytes: 2056, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Retained budget=1024 removed=1024 hash=0 decode=0 eq=0 retained=Counts { reads: 5915, read_bytes: 367140, writes: 2186, write_bytes: 19575, growths: 0, grown_bytes: 0 } stable=Counts { reads: 0, read_bytes: 0, writes: 0, write_bytes: 0, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Stable budget=1 removed=1 hash=0 decode=0 eq=0 retained=Counts { reads: 2, read_bytes: 256, writes: 4, write_bytes: 80, growths: 0, grown_bytes: 0 } stable=Counts { reads: 11, read_bytes: 1491, writes: 5, write_bytes: 424, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Stable budget=32 removed=32 hash=0 decode=0 eq=0 retained=Counts { reads: 2, read_bytes: 256, writes: 5, write_bytes: 88, growths: 0, grown_bytes: 0 } stable=Counts { reads: 173, read_bytes: 7829, writes: 150, write_bytes: 1968, growths: 0, grown_bytes: 0 }
+clear_diagnostic size=4096 placement=Stable budget=1024 removed=1024 hash=0 decode=0 eq=0 retained=Counts { reads: 63, read_bytes: 1072, writes: 98, write_bytes: 1320, growths: 0, grown_bytes: 0 } stable=Counts { reads: 5851, read_bytes: 366068, writes: 2088, write_bytes: 18255, growths: 0, grown_bytes: 0 }
+test clear_diagnostic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 1.26s
+

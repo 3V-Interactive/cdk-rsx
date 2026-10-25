@@ -1,0 +1,13 @@
+# Round5 final-source existing lifecycle qualification
+
+PASS on the selected Write cold-object fusion, structural Hash clearing, batched ordered prefix clearing and coalesced group return. Both final actual PocketIC runners exited 0; all owned servers stopped and temporary directories were removed.
+
+The exact final source passed **1,165 overlapping native executions**: 731 workspace/all-features, 4 Shop V1, 155 Store without derives and 275 Collections without derives. Three existing documentation tests remain ignored. Format, static codec contracts, source policy and Wasm contracts passed. These are executions, not unique coverage. [Native counts and hashes](native-summary.json), [build steps](build-execution.json).
+
+Fresh builds installed **13 Wasms** (10 application revisions and 3 memory-demo revisions). The final freeze covers 335 inputs; both build guards cover 324. All 51 artifact entries, archived source bytes, runner binaries and PocketIC 16 identities match. [Source manifest](source.json), [execution and cleanup](execution.json), [provenance](execution-provenance.json).
+
+The application and IC reports verify generated root installation, typed and nested conversion, query discard, checked-out Store trap rollback, retry, retained/stable growth, KEEP upgrades, bounded reclamation and sparse addresses above 4 GiB. Actor installation consumed 4,103,630,333 instructions over 3 rounds; its late failure restored both backing images and the old binary. Same-geometry lookup used 1,037,366 instructions both with and without the 8,192-retirement backlog. [Application report](apps-report.json), [IC report](ic-report.json).
+
+The first IC attempt completed its checks but rejected an absolute report-output path at final publication. Its [failed receipt](execution-attempt1.json) and [log](ic-attempt1.log) remain intact. Only that unchanged runner was rerun using its normal relative report path; the successful apps receipt was retained. [Retry command and alignment](execution-correction.json). A separate post-build runner-copy basename correction required no rebuild and is recorded in [publication-correction.json](publication-correction.json).
+
+The separate [12-Wasm collection lifecycle/conversion campaign](../new-collection-qualification/qualification.md) and [two-Wasm clear/pooled/inline campaign](../clear-qualification/qualification.md) have their own artifacts and receipts. Together the three campaigns cover **27 actual Wasms**. The [full operation benchmark](../../../../bench/results/2026-10-17-045958/merged/REPORT.md) has separate ordinary update-call measurement boundaries; lifecycle figures here are correctness probes, not collection throughput results.

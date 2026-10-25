@@ -1,0 +1,2712 @@
+[
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/Cargo.lock",
+    "bytes": 39319,
+    "sha256": "fe0f2ff4cc2aa7733a4fca29ff5dae1bad6f43c170687676eb1cb32ebb847541"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/Cargo.toml",
+    "bytes": 1731,
+    "sha256": "8426f3f3e80b45b7543f0fd745c87807c12ba3c7357ff30087ff76c3999c7c76"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/Cargo.toml",
+    "bytes": 930,
+    "sha256": "832b78cf768d5e938c3e518d5d408fca81107e2406ad0b0d1986ea3f8b48ee09"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/build.rs",
+    "bytes": 1797,
+    "sha256": "16d8796c5c5c23a8b58a01c5b002bdf488c6c1b169eaa6b1fe46bdc07a7afc0e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/admissions/memory/mod.rs",
+    "bytes": 3327,
+    "sha256": "2e09498155d0a86d09be8615b56d3467bbd7500af5ccf46d9daae73c6ad4a9b7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/admissions/memory/v1.rs",
+    "bytes": 3012,
+    "sha256": "aada48b0589363f736672f9903593ad2e1ce9381d264ba6894cce137a1eeec2c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/admissions.rs",
+    "bytes": 7668,
+    "sha256": "d20df6ad19d58f29972db15edc46af4f66b14cb34e97caf287944cacde9020c7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/admissions_tests.rs",
+    "bytes": 4902,
+    "sha256": "f9b637ae94d3038eabcdc5b2ae2282500491eb41fd3b349b195e53045b81dbfa"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/api.rs",
+    "bytes": 973,
+    "sha256": "89474f1e7059f9c5a9d1a5371c3b2b74585b548731bf4a0facf0bbfea60fee12"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/bin/wire.rs",
+    "bytes": 111,
+    "sha256": "a1c5cd756ea62643dfff9096777922efb5c4aa83b1c93fb753dbfa33087ec353"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/config/memory/mod.rs",
+    "bytes": 466,
+    "sha256": "683e287352925a1584d034dd4e1e4d46ac3d4f908ac2821dc328bf8958ce4751"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/config/memory/v1.rs",
+    "bytes": 1698,
+    "sha256": "f6ff61abd8921e4a648a12d3f7623c3b7641f96a569ef667baf9e428cb3f1abf"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/config/mod.rs",
+    "bytes": 2854,
+    "sha256": "54077c6a1e59bd13d80d20ff9958c9b13f9939babd7ad77dc5d3d65af73b1498"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/config/mod_tests.rs",
+    "bytes": 2452,
+    "sha256": "9ae068652efc34b9b4bbe73074a4c2082a46c4a778acdf8c58cfe3b53f9c5882"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/flows/memory/mod.rs",
+    "bytes": 1328,
+    "sha256": "729ed5c4ff6d0b28c1662fa868f07e7140db31462a515c6d9e53b5af3776ab6a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/flows/memory/v1.rs",
+    "bytes": 2062,
+    "sha256": "92b11b0bea8ce4d45e07f29971f1767ab4e610b684ff18b2dcfe0f11332a4aa7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/flows/mod.rs",
+    "bytes": 25895,
+    "sha256": "5dea6c9f63de565ca3c6b7decf7f664dab9f3ec02034336d617fde155fc80851"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/ledger/memory/mod.rs",
+    "bytes": 680,
+    "sha256": "3ff664378c18c19fc6390642d79b5ba7af1a7e35a009a1a32447eb5effcf4bb8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/ledger/memory/v1.rs",
+    "bytes": 1522,
+    "sha256": "a61b6dbbe75eb1a2e64f551156fff9c98774954e40445b5b2db363c20c80a484"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/ledger/mod.rs",
+    "bytes": 11517,
+    "sha256": "12ea38919a10b3e85be44a436140956832484c13b7468e4081595bf29074b2a5"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/ledger/selectors.rs",
+    "bytes": 1351,
+    "sha256": "32ed369b75a45841aacc9e0b1cec6f5eba0a4b73c983050f601a63e3801cea4e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/ledger/tests.rs",
+    "bytes": 8790,
+    "sha256": "4b4cbed1bb2d5f12681d12919a9e5dcb65db2214858e8385b6472b97c21428b7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/lib.rs",
+    "bytes": 13079,
+    "sha256": "7aa91dba73931e5705a2cdb4c9b4698fbc606d96f93ab3017eb76cd5463bcd30"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/metrics.rs",
+    "bytes": 6514,
+    "sha256": "b52c8b7b58483b70c0bce24b5338a638d02f6c7103ae96d7a98fc33e838eaec5"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/root/admission.rs",
+    "bytes": 4688,
+    "sha256": "2fe74829cd6d772201aea7826f65a6790b40516730cac432b4b9d51d810076b9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/root/memory/mod.rs",
+    "bytes": 32,
+    "sha256": "c78b65f350c6f6c3ea4bbdf253e1cacfb8767eff2ea5d5810d0f1cdc62715924"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/root/memory/v1.rs",
+    "bytes": 2179,
+    "sha256": "c0611a8e1fe3270c2020fdde202645ef3459fb56d0cf4256334757cf5267f4fb"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/root/mod.rs",
+    "bytes": 13634,
+    "sha256": "e40701c744b45809ea97d4519d3e86100bc10eac6a3b556a924d67bfef1d55c8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/tests.rs",
+    "bytes": 2821,
+    "sha256": "d183b30a7bb65e1b22c2f1cb454f4df76a39e1851b2e8230c9e0564c32501213"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/wire.rs",
+    "bytes": 3505,
+    "sha256": "af223a6dc44daee2a2505ddbf6b25972e28ab5d0402d4b19e8b2e4501f9ac811"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/build.rs",
+    "bytes": 1828,
+    "sha256": "0473e18b3f1f245857839a770413bf209d111e066d556c09116a1286793670ce"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/child/child.takt.json",
+    "bytes": 1756,
+    "sha256": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/child/data.rs",
+    "bytes": 68,
+    "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/child/memory/mod.rs",
+    "bytes": 12,
+    "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/child/memory/v1.rs",
+    "bytes": 2344,
+    "sha256": "115ec7c0a3aa3d53c072ccf0c30e0a6d6d781bb78857e464fc5b6fd02b81768c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/child/mod.rs",
+    "bytes": 140,
+    "sha256": "f6080fd62513d8f0e41680da7a245e1163245fce04f7b0fcdcb9dce008526409"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/child/operations.rs",
+    "bytes": 4189,
+    "sha256": "23815abcf2c4d16796c85f9eebcd9b7b1a479ec88c9465637df0ff6f8c47f731"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/child/rules.rs",
+    "bytes": 2407,
+    "sha256": "3f02c841a39bf00decd6153bf7cccc1570a4b24b3655c7bf5314f4ee1ac5406a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/fanout/data.rs",
+    "bytes": 68,
+    "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/fanout/fanout.takt.json",
+    "bytes": 7058,
+    "sha256": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/fanout/memory/mod.rs",
+    "bytes": 12,
+    "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/fanout/memory/v1.rs",
+    "bytes": 3442,
+    "sha256": "d5765ef584f30e40d7ac86d59d60dda395b4d41dd4d27ef66c4095facca97312"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/fanout/mod.rs",
+    "bytes": 141,
+    "sha256": "d74e35da4e1ada977552cc53a4659ea49d91b04966e46b950f63acea7767c694"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/fanout/operations.rs",
+    "bytes": 3926,
+    "sha256": "1ca9ef0b9cabe88ffcd2e778e228884086b87faf2f1e62fdacdda96834f038b7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/fanout/rules.rs",
+    "bytes": 4095,
+    "sha256": "6e241327788e833649d3ebb5c2c6dd90d67101d9a9ad8effb4e9074d089ba219"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/local/data.rs",
+    "bytes": 68,
+    "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/local/local.takt.json",
+    "bytes": 1431,
+    "sha256": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/local/memory/mod.rs",
+    "bytes": 12,
+    "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/local/memory/v1.rs",
+    "bytes": 2344,
+    "sha256": "731459e54c04ae123c40f06c76aa7aa0108a10e927f81bfd85d094081d0e059d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/local/mod.rs",
+    "bytes": 140,
+    "sha256": "4abfb50f1dfdd60ad2f9532fc46c0331584a7fab96ade8d99010d6f2c10a50c4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/local/operations.rs",
+    "bytes": 2324,
+    "sha256": "3326fd550488025c4d34dd088e5f06f5428c082f15bd5583df028e037e87dd5a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/local/rules.rs",
+    "bytes": 1608,
+    "sha256": "664ab5297cc02675c3e38dca3a1af2b0754f4192796457bed409c16c8711eb75"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/mod.rs",
+    "bytes": 4331,
+    "sha256": "06f9acceb22b3adc8597421f140245c8103ccb633beb7b0b6a107a26eabfc19d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/parallel/data.rs",
+    "bytes": 68,
+    "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/parallel/memory/mod.rs",
+    "bytes": 12,
+    "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/parallel/memory/v1.rs",
+    "bytes": 3576,
+    "sha256": "e95abdd561ab3262622e80406f314b4f60e328432d649087a8c6c3e6d60f8d4f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/parallel/mod.rs",
+    "bytes": 143,
+    "sha256": "0282771db95532e65aba020fef498af11762aa0ed16ef7b3c41658cb4e4ed477"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/parallel/operations.rs",
+    "bytes": 4288,
+    "sha256": "c8f1fb453179f265a319f6d02f211dbe76a79671c0c7cd38ebbd4db96850536b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/parallel/parallel.takt.json",
+    "bytes": 2338,
+    "sha256": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/parallel/rules.rs",
+    "bytes": 2645,
+    "sha256": "93e0f965642134993ad86e995799242e1c3a60865049b5378a2bef58eb338822"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/relay/data.rs",
+    "bytes": 68,
+    "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/relay/memory/mod.rs",
+    "bytes": 12,
+    "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/relay/memory/v1.rs",
+    "bytes": 2934,
+    "sha256": "d7fd6066e12739e6a297ef17a49270ce09072b5c95dc421a850cbecfaa0b72da"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/relay/mod.rs",
+    "bytes": 140,
+    "sha256": "66a4de28ee0b4c99ad2a1092fc5064f0353f25a4e6c5035ddc2c9b87f8633718"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/relay/operations.rs",
+    "bytes": 4135,
+    "sha256": "545887f7ad6f53ef8edd7265698cd119f3a6c3f9c629cd539ba844c3701be4e6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/relay/relay.takt.json",
+    "bytes": 3119,
+    "sha256": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/relay/rules.rs",
+    "bytes": 2228,
+    "sha256": "a50dc770bd740afb452f2e712c38d33f08acffe35cb7cc2c92d707e542ac0b2e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/scheduled/data.rs",
+    "bytes": 68,
+    "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/scheduled/memory/mod.rs",
+    "bytes": 12,
+    "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/scheduled/memory/v1.rs",
+    "bytes": 3882,
+    "sha256": "d6b9dc71ad1fdc316baf67ddb3ec00d16e750677672e158600f474caddca313a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/scheduled/mod.rs",
+    "bytes": 144,
+    "sha256": "51cdbc0ef60e451241eb5beadd0481301f20f3a0c108c228cb46582bfa476b73"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/scheduled/operations.rs",
+    "bytes": 4535,
+    "sha256": "25b364676831a76eeaf956c74a4957985adf3f481846d39327b4b314475d0877"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/scheduled/rules.rs",
+    "bytes": 2242,
+    "sha256": "5ef31fc5448d9de87926a37168c0210c183eb40e3221804d584757b04f3e4c33"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/scheduled/scheduled.takt.json",
+    "bytes": 1948,
+    "sha256": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/sequence/data.rs",
+    "bytes": 68,
+    "sha256": "1396096b0e15713e7fcf4a1ccb656c4e6b1e291ce66dfb48943740b6391cb696"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/sequence/memory/mod.rs",
+    "bytes": 12,
+    "sha256": "0ab4765715c7a10b289c447e359577183af1d30ae58d22f63eb3b00b55b26e60"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/sequence/memory/v1.rs",
+    "bytes": 2350,
+    "sha256": "e9d6a6ebd722c97a6fb200c8d62c8ce182e250b5b1a2f8a009987c38b79c9488"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/sequence/mod.rs",
+    "bytes": 143,
+    "sha256": "371df0b28806b0177e3ef20474d154cfa72ac66fb10544bf38ec17b8f57da061"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/sequence/operations.rs",
+    "bytes": 4884,
+    "sha256": "fa00fbfa4520b38775b7f7d90eaa47e7c282ecc7ad37e18eeac5544f4e4bcb05"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/sequence/rules.rs",
+    "bytes": 2034,
+    "sha256": "64c5741b171ca27edcc9251bbe2ced8f6d57a7f53cd39f8d1d1cf027b2ce6ea3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/sequence/sequence.takt.json",
+    "bytes": 1978,
+    "sha256": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/bench/fourcans/src/workflows/tests.rs",
+    "bytes": 16623,
+    "sha256": "24764f08b73405db1e68488cd0dbf7828514d81d46e54926ce31d87d3252c13d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-common/Cargo.toml",
+    "bytes": 380,
+    "sha256": "6ac24ae9660eb9ff206f722782bab1c915b4d0eff1c3c732ae38f0d6529d2d83"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-common/README.md",
+    "bytes": 784,
+    "sha256": "76b2e4d51a065abf18f90f88e203bb3da233808e2a62f305059ee763e9708502"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-common/src/lib.rs",
+    "bytes": 2816,
+    "sha256": "a3ff649d8d88c94e0952eed77e3747163ac3ee24f53be607db8968d0df7a9535"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-common/src/stable.rs",
+    "bytes": 16608,
+    "sha256": "f0745ea3adae87173587d963f9f72f54bebdecd72803903305d8bae8aa8b87d0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-dcid/Cargo.toml",
+    "bytes": 460,
+    "sha256": "87fb9a25cd0e49ed592039ccc55828331c1ffd794ff1fb54fc8fae965d146180"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-dcid/LICENSE",
+    "bytes": 1074,
+    "sha256": "fe550039462452f9ccbac2677ba39fb7406d3d758c0815d1c68a0573ae1524a6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-dcid/README.md",
+    "bytes": 3510,
+    "sha256": "8a1b89609dcf786c918438180bf4895dc180b34b84b2ec515e21e18c76b29b8e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-dcid/UPSTREAM.json",
+    "bytes": 1251,
+    "sha256": "b305ea2e7c4923943097a7c24a76b7345cb1f4477060e72732dd16c222090237"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-dcid/examples/conformance.rs",
+    "bytes": 3904,
+    "sha256": "7275cded06c4abfa11ab2d0bec48343ed4012bd1b61425d7bd2cbba30bc271de"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-dcid/fixtures/vectors.json",
+    "bytes": 6684,
+    "sha256": "3f7e26aff2c727fc249be40fc09ee99c14b46bed6b032621a616561dfde562d1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-dcid/src/lib.rs",
+    "bytes": 4548,
+    "sha256": "061cb8e2bc8540c97b9cab30a4e35a5b3fdcbb77755cd77dac47ff1624e48e3e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-dcid/tests/properties.rs",
+    "bytes": 3402,
+    "sha256": "6ffe993ab0158f35ba74855991bd6b617a21327df953fdc5dba473d56e6d053c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/Cargo.toml",
+    "bytes": 543,
+    "sha256": "5be71e6cfc941b849112ea24c73101b71c8bc34717dd5e65fa550a9a69de9810"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/README.md",
+    "bytes": 1482,
+    "sha256": "0cd0bbf151a5e1f5db0546971b76a4dead4e51b327ef6648a988e17f9d91a906"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/UPSTREAM.md",
+    "bytes": 1406,
+    "sha256": "3441c4157dc366a595273a332c0c122b730d4effd11d3059ba07f9f4898472a1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/Delivery.cfg",
+    "bytes": 373,
+    "sha256": "05033a07eec404b059be06a38a80a3298c5bf07865ab6678ed3ba2491f47bf37"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/Delivery.tla",
+    "bytes": 6151,
+    "sha256": "ece0459e03d1610c845d6d2aa891685e20db84144ad9943f00dcd5ef87c6bf5b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/DeliveryBatched.cfg",
+    "bytes": 373,
+    "sha256": "100fb34d2dea5a088375017906439ddaf922ec9d6ebebef0f970b1fadf9b33d1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/DeliveryForgetBug.cfg",
+    "bytes": 264,
+    "sha256": "0e64d5a8248da8b7dbbe6ea731a8b272ef68e60896935bb0ee618ae543f314fb"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/DeliveryOriginBug.cfg",
+    "bytes": 243,
+    "sha256": "178af7f2b41be56a95dc4dfd724df3784a22f960b58a0951829d3a4c835e27e7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/DeliveryRecoveryBug.cfg",
+    "bytes": 267,
+    "sha256": "bc850548b12f99d208b1d60c792470c63559cfcdfd472ae6ec0d5d7bfffdd351"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/README.md",
+    "bytes": 905,
+    "sha256": "e8161494e5fcfbe9e3e5811295bf6a5a16a23d88bed7b6d617ed4067447e3fd4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/RoundTrip.cfg",
+    "bytes": 275,
+    "sha256": "a9e658408a0c9df929a3c0653db851b0c207fa03182c07549370948a2d2e944b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/RoundTrip.tla",
+    "bytes": 8198,
+    "sha256": "1a9b449898100f65ca70489301be83b3b4e6b14dcafe601c2d1811ab6b76e100"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/RoundTripEarlyEventBug.cfg",
+    "bytes": 248,
+    "sha256": "27cf0520b2e3e69e82166064c5d56299f3868ad7197cb136dba28f992b0ae39b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/RoundTripNoReserveBug.cfg",
+    "bytes": 247,
+    "sha256": "e2e896c0a44c990fe16ea8dfb5ea79a8f42b5458f117c3532deed4e8c3b581de"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/Scheduler.cfg",
+    "bytes": 255,
+    "sha256": "b19f9c0f1d6c256bb5667538bbd7a56013a130802b71dc41c90021137e2b5d2d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/Scheduler.tla",
+    "bytes": 3656,
+    "sha256": "4b8ad1c474fe5f29709d738c7abe5b5a2e8d720eb20fde04e2a0fef96aa1d674"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/SchedulerDeadlineBug.cfg",
+    "bytes": 176,
+    "sha256": "242416b0cc64d5a6c300d3fc49ee084ddeb4c8f0d1342cc89b732ed1538971f7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/SchedulerPriorityBug.cfg",
+    "bytes": 176,
+    "sha256": "8fec0be7e0b7ae76ac60640de32494806ec89ac45f6b28432e3e2faf62a993a6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/SchedulerWakeBug.cfg",
+    "bytes": 177,
+    "sha256": "d18020c5e412d608786fac4c46b0c1638ad8905ac46b8c7d61bc1238024bfd59"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/Slots.cfg",
+    "bytes": 270,
+    "sha256": "180a54af91b22abdfac19563245a6088ffd05b5af8d5c33f0357bba5a00520d0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/Slots.tla",
+    "bytes": 2360,
+    "sha256": "51d0bc3fb61de606eb05b4ba4ae2eca1a56f2f88a2b9d95460f12c9c832a5005"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/SlotsTimeoutBug.cfg",
+    "bytes": 199,
+    "sha256": "24b7cdfa232bd57eb3ba4c4a81683f0de03b109856239a3b5bd6f5553a60eaa7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/Subscription.cfg",
+    "bytes": 157,
+    "sha256": "f7ae74556761c60dc0f1d17a0d7ce329a78f95e8e195aed2cacb7d491bf87f98"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/Subscription.tla",
+    "bytes": 2360,
+    "sha256": "259aeb43dd8cc10df1f51687c47ee3f3219513f0c8786da86e2b19b5adbdf373"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/SubscriptionLateBug.cfg",
+    "bytes": 107,
+    "sha256": "d9e855a36ea0e6b11a6f633b62a413dafe66f7117d36942c2c2805e8940fa0a4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/spec/check.py",
+    "bytes": 4823,
+    "sha256": "63b50cc020ca159d855d7ffeb5bf35b51af1d7ab1efa95efe8f3d0d8b2d297f4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/ic.rs",
+    "bytes": 14099,
+    "sha256": "addf586a4209dcf188c21569aef0aa133c1eb1b43183b71c8aeec53e7eb1a9f8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/lib.rs",
+    "bytes": 450,
+    "sha256": "d735c377e2a7255961ed61ddfdd8f635bca8df244035ca610fdc78e1ee12736b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/profile.rs",
+    "bytes": 7632,
+    "sha256": "3cbe87c8b20fd27c3b567834dda8ec81fe26c5f659386ec184ac41e8dccb2379"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/profile_tests.rs",
+    "bytes": 641,
+    "sha256": "2202dda8f10fb1b0fe701964a00b84c56526763b70623f757a3062c624c2836f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/scheduler.rs",
+    "bytes": 21911,
+    "sha256": "024fe3f83b132dc03528bf6ff629958733ae5d7a0c8cc9ed4bb809cdbc5c39fd"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/scheduler_priority_tests.rs",
+    "bytes": 4756,
+    "sha256": "25838be3bbb43eb3c0ebfbca81493e5d0384e3e43db7b8b30f70ccef9a34d088"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/scheduler_shutdown_tests.rs",
+    "bytes": 1636,
+    "sha256": "16ffe1521be6a7bc6a15d5f647e0d69a1d28a2fd30b3531ab8c42d5ff7c6564e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/settings.rs",
+    "bytes": 1359,
+    "sha256": "6b6b004f07547d0a0f95254ec7828a304c7ccb601a3a33846a8db0a1a9c36c7e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/tests.rs",
+    "bytes": 47623,
+    "sha256": "0797e288ca4e321ddef6d0f7e6a117a662a75a09c6f698ad6eb733dac7550e61"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/mod.rs",
+    "bytes": 882,
+    "sha256": "efc2a40970047abefb5e2d33c206066b9ffd7287268af6d8d92882f806cc89bf"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/v1.rs",
+    "bytes": 14494,
+    "sha256": "997526af804a8ee4937da47fe419e526592e3cac858df332e38adfa7d448eb4e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/transport.rs",
+    "bytes": 59396,
+    "sha256": "21c5596629e2c6e59b4a9ffd7e72cabed9be4a33e2f3745f217e5165eb8755f6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/transport_heap_tests.rs",
+    "bytes": 11832,
+    "sha256": "258be1a4916d07a14ba5919414c60581b91178de26c673e2c2fb3782cf4a0ace"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/typed.rs",
+    "bytes": 2942,
+    "sha256": "4e124393f3f415861257f214b43ed8198ae6b0d539fed105c0201d1c9567aea1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/wire/borrowed.rs",
+    "bytes": 4523,
+    "sha256": "1f37662da44074800dcb039459b06e16360bdab9bdb14384df326fe8d6aeaa0a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/wire/borrowed_tests.rs",
+    "bytes": 5496,
+    "sha256": "b89589a730f321656b974e6f74ecf7732dae3e412c571fef7c8c413a3023b8b7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-reactor/src/wire.rs",
+    "bytes": 4644,
+    "sha256": "593864e1a106a8a31e63f178c6b8e34323c6eed3d4294f9eaa22cd86ae9cc4bb"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/Cargo.toml",
+    "bytes": 601,
+    "sha256": "bd3c1d0fa4d0b8f18cd1a128b4c03179148b9e01719b2e8e1de4c7520e01a581"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/LICENSE",
+    "bytes": 1073,
+    "sha256": "914a1fdf3e80dbd43bc6a50838aa9f2341b6d00d12ae054ca77079455f37ed2c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/README.md",
+    "bytes": 1459,
+    "sha256": "49e34cdd450d1f9660aeac56ec66c19060217d6b4a162903354eed411cc5de88"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/UPSTREAM.md",
+    "bytes": 1090,
+    "sha256": "0dcb8e7cf139875b8c9163db6b9ae09b9b0770fe998373ff51ddd3442c28f99e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/block.rs",
+    "bytes": 1364,
+    "sha256": "22b3b8e7753bc5b17e55f7354567e177c7fe52a755f9b469b07e9dbc4ae4ad8e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/certification.rs",
+    "bytes": 5220,
+    "sha256": "139b47b6253d7c0cb13f2449973813d696e8d8e4b5e98d11182e0529b0c260de"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/cleanup.rs",
+    "bytes": 4746,
+    "sha256": "6c829ec8e41dad12e4bbc76cc8cd81aae7932e2d9b0ca949d2ccf256d03a85a1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/cleanup_shutdown_tests.rs",
+    "bytes": 1273,
+    "sha256": "312330a758e393dd61c2582caa0a7d71778e3dc6bc91670f815c6e60b77856a0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/cleanup_tests.rs",
+    "bytes": 8028,
+    "sha256": "1650dcc73370c169115d52bf1f700bd06a33cb69dd5f123f5fda5544edd84659"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/ic.rs",
+    "bytes": 4053,
+    "sha256": "1ca6129feda13cc1f66d36465bc6b893484eb8613b5108db3a603d08c74e4c4d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/identity.rs",
+    "bytes": 1034,
+    "sha256": "77d8cda42d5cd01e2cc207f9700b6e3604449fdeba4bf87997bd082dc626ba8a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/mod.rs",
+    "bytes": 827,
+    "sha256": "9778a0d03f6e4e510d0503fdc9ae0291e1f7c68a5a260dbbd292d74c29672eff"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/v1.rs",
+    "bytes": 2000,
+    "sha256": "2708b6fb52c465600292a398f5b3559506e8fb9fe1b02ab15351e40912602ef8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/mod.rs",
+    "bytes": 7950,
+    "sha256": "227da43b705fcb9b3213b1805a706e21adb3c8e846050d47c7eb31d0cd0edce5"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/lib.rs",
+    "bytes": 12445,
+    "sha256": "7e4102ed2e36173ab69682297ead626cbac9cf8faaab439e2022223fb4c1d32e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/memory/mod.rs",
+    "bytes": 1674,
+    "sha256": "3a9ea1683180c18507c237e84ccafe3f4fdb6c8c8b1bcce477d9c759419a781f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/memory/v1.rs",
+    "bytes": 2791,
+    "sha256": "e4366587a372531b856c699cd74e79a25cf1c714032249f8d79a6584c7ebba2e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/reducer.rs",
+    "bytes": 2938,
+    "sha256": "db843dc130eb0d117a94b483d5d291b6bbad7c5fa2178e7fa10d6517c8bc2dd6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/settings.rs",
+    "bytes": 548,
+    "sha256": "0650b1dcd1ac0e04009365208a75b4bdf16694bbb5734b12da110e86d8bf98ed"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/tests.rs",
+    "bytes": 21751,
+    "sha256": "6e5ac6a8f8e888adc1a835ae58f6b386df831584b4b0af88df9a09d2b35ec277"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-rechain/src/wire.rs",
+    "bytes": 9523,
+    "sha256": "abdde5cd4d235b1e353fc108926536e30d9ef2b47949c4e56b77154f3ebe672d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/Cargo.toml",
+    "bytes": 596,
+    "sha256": "d2ba391680d497e2fd771a6c074eaa1381f4c97fd4e45f5c0f82e05610c7d4ed"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/README.md",
+    "bytes": 1467,
+    "sha256": "064e950e71c8e532e146e137e8faaf78fe5aae895ea71e86fb66b3c3d115a608"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/adapters.rs",
+    "bytes": 4687,
+    "sha256": "6a21b53f9fd8566e092680fe9364312dc5ba1ac19a1f9b699696efffeed267ce"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/coordination.rs",
+    "bytes": 18413,
+    "sha256": "a00656001d57eccd48606929713e9d310625a2867be26b5c1ac68d1dad185c15"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/driver.rs",
+    "bytes": 16340,
+    "sha256": "b1215e228ccb5b088dce534236aa1c7078da9d74b71f44c613adc6c6cc451a84"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/driver_tests.rs",
+    "bytes": 3006,
+    "sha256": "296edec39570f442536ceb8372ecf8ba864bc90f97322c6d03b323af901dae69"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/engine.rs",
+    "bytes": 82304,
+    "sha256": "51f84b913c81fecc9c83a75b764bdbddf4c5084fa39076aeea0d390f7ef61494"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/inspector/mod.rs",
+    "bytes": 15749,
+    "sha256": "4f54c72c5a92adb1f70ce90e5497ddd34fb950ff2da9603d28bbc9acfe14babc"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/inspector/wire.rs",
+    "bytes": 7227,
+    "sha256": "0e83122999575f6891a38bb398108d959012b56dc6465e34b3d9517961e54056"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/lib.rs",
+    "bytes": 802,
+    "sha256": "a392226eb93638c6adf6adbbc3831819b911afbf6f5cf288dd04fbf4a55f8251"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/memory/README.md",
+    "bytes": 3233,
+    "sha256": "6f555a01068aac1ef70d6b00a4279c25e2294754397fae89a12ac018e92fc351"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/memory/cell.rs",
+    "bytes": 1658,
+    "sha256": "292c6a7379eb7e116ae863da8fbf58c214be500e57eb004aa5f95fb728b96bf9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/memory/cell_tests.rs",
+    "bytes": 9750,
+    "sha256": "c8f8b0dc51476e17ffc53402af52a219c48bd1780ce00e5f2ee1e958a473c4ec"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/memory/mod.rs",
+    "bytes": 413,
+    "sha256": "492134fe5e6cb563082248c75d0a829f4e871fff9db0b507ffb3d14a90c4d300"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table.rs",
+    "bytes": 1183,
+    "sha256": "99e6503c1afe21c51a10c381d82da4345fbdcd23c7a03d9c54ea1c69a54163ac"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/memory/node_table_tests.rs",
+    "bytes": 5368,
+    "sha256": "424d24091f0e502c96f6e300df56317a47f14bab69f2bc56de5b7b4c29ae2657"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs",
+    "bytes": 18949,
+    "sha256": "a7c847b24d73d6089f039299acf19d34a9a5dbc84cffb81db95f43abd9e64aaa"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/ready.rs",
+    "bytes": 1354,
+    "sha256": "d968cb0c40bf81622ed1c7f15d495ba98eceb334f2e8b1439333df0f0e0e13a0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/ready_tests.rs",
+    "bytes": 2258,
+    "sha256": "ee570bc63bca2d7d7ec5ebbf10500dd4fcbf33f67d4d4da572602cccb234fa9b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/runtime.rs",
+    "bytes": 9960,
+    "sha256": "143775ef4a344219204e4cbed0c650d9ed1782f4d39658cd2deec342b83a0e3d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/state.rs",
+    "bytes": 242,
+    "sha256": "38c1d5858a29e9bf51ce3d6a381711a43faf52ee006782bd5310bab7f5d792b3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/src/types.rs",
+    "bytes": 18082,
+    "sha256": "3c36ff5fcb8ef714db1b1a4672ec21846e8b428ce4436e9814810dab104f05f8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/admission.rs",
+    "bytes": 2250,
+    "sha256": "a36cddc2f03e1d37f5c078c78637aac671de3997ee2bece864af778e1677836f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/coordinated_inline.rs",
+    "bytes": 21084,
+    "sha256": "41ff48c2622f714604cc0967a9d7dbabb13690fa034cf05a713948f33aa0253a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/coordination.rs",
+    "bytes": 11370,
+    "sha256": "4b1afa0d58767494c59a816cbacc1b36ee603b42f869b461a5cb5da1d4280bd3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/engine.rs",
+    "bytes": 62165,
+    "sha256": "64578b6b62415c0aa4f9b0f59e3992c150ca6d8a5761211d2944d896c49f7fd0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/Cargo.lock",
+    "bytes": 13244,
+    "sha256": "346ac718f56552076223d419fe2f1d1d9282e3206c9873f0986f81574cfdf989"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/Cargo.toml",
+    "bytes": 932,
+    "sha256": "97db1bc9f68fbdcbe681020ad92b953d29a3081e63da2a7c3a79ea96b07fba96"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/README.md",
+    "bytes": 2414,
+    "sha256": "573e855891998d62e0a834a8bf3c5e0b791d903d2ca931d293125be48b62b021"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/examples/guard-escape.rs",
+    "bytes": 353,
+    "sha256": "386549e85707823b30df47d5ee312b548fc0bef13decf5dff7e564eec5c0164c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/examples/query-write.rs",
+    "bytes": 390,
+    "sha256": "dccb479b31a421154dae36e6132045bb51e5327461d30740e05870900335c6f3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/lib.rs",
+    "bytes": 14600,
+    "sha256": "97b8573c4bb8a6c46524a813dfbb9daa5a0982aecc7a6867850af1ec1c6bab80"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt/tests/support/mod.rs",
+    "bytes": 6542,
+    "sha256": "185cdc2390a94fc5438eacd61c52396c302cee15bb45b500c99355323460b7a7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/Cargo.toml",
+    "bytes": 693,
+    "sha256": "6db7e7964b56f1f93532cec240e7a7d87f19cd966bec535dc063c93651fdeee3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/README.md",
+    "bytes": 1000,
+    "sha256": "9e0051e28d5a101f949f0daa5be3e78f94e0a3fb6c535dcdcb72aebe7d70d3e9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/UPSTREAM.md",
+    "bytes": 790,
+    "sha256": "c53fd9295a283c444dc2d91702ac22df2237df956b1a1b7201c5b068ebea08c2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/schema/workflow-v1.schema.json",
+    "bytes": 34565,
+    "sha256": "20f7135ed46e687dc473b3d06b7d03dd23604585c88f76d136a18499901497ac"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/src/emit/inspection.rs",
+    "bytes": 15250,
+    "sha256": "cb02fff9d2723b16ccc91fd0d38798e5c06a55d7e53ac7b01c163c47f7489385"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/src/emit.rs",
+    "bytes": 61022,
+    "sha256": "f00b9e33e83fdf2a39e0371e2f3a4a9c1c2693708d8675c45763643126b22e69"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/src/lib.rs",
+    "bytes": 3819,
+    "sha256": "d8df74462141197ecb15e0d9a1ac3f62ab0b2840cb839edd76948dcfa0b98a6d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/src/main.rs",
+    "bytes": 1582,
+    "sha256": "0c180164d5e8ec94c537eaf4045e29434efeb9671495c98c4539b1cff52fc8e1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/src/parse.rs",
+    "bytes": 2820,
+    "sha256": "093d2534ade7e4616855e7d2cddac13f7ac0ab0944bd0bc19e8776be36343c76"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/src/validate.rs",
+    "bytes": 17376,
+    "sha256": "d7fddcb20e230ac0d67a09571e4059c89ae44e1e12d9f8d9326bb9060930a390"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/build_input_freshness.py",
+    "bytes": 7420,
+    "sha256": "94aaa8c5ee8f2ae4b4b1d42874e9644f8ef4a27eb6a6df73f3b056c56a967b7f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/compiler.rs",
+    "bytes": 428,
+    "sha256": "0e5181f0fc9c7abfab8e1dfd843ce048a4c928a3d4d8583b1d1bbc218ee236a1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/coordination.rs",
+    "bytes": 5931,
+    "sha256": "f7f1c05905ad1c38b9c4911bb7d7c935f31fa2f021b8ecdd688d430fae12cb5d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/bindings.json",
+    "bytes": 103,
+    "sha256": "d65f609f2bf045edd562da51165ac980c8a630928d16756124b1221f9597aa08"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/contract.rs",
+    "bytes": 6396,
+    "sha256": "6e7ee5488ea058dbaf3e7df76ae982221702987e6e963ee98449d1da2d99aacf"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/contract.rs.map.json",
+    "bytes": 4387,
+    "sha256": "ac526b4c9e429a9bf19e55a77e78e775644ac951f30988f8c331b6f5df6a1003"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/contract.takt.json",
+    "bytes": 621,
+    "sha256": "d751827b6ae43fd7e2a4ac78c095a2981e5074c4afc25be433054a4d5bb5c461"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/controls.rs",
+    "bytes": 10947,
+    "sha256": "54da7ebdc1790ebf2e4fb749cdb10d4a2413c3fcac9d8260f8ae7bb619fb31ca"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/controls.rs.map.json",
+    "bytes": 8924,
+    "sha256": "883c97e9153b175a90ff00a26bc76d34f4c0434b841329494387e5aea5510e91"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/controls.takt.json",
+    "bytes": 2815,
+    "sha256": "7ce2d00c47355fcd258c335cd76c4f5211253a36f1887c5b0ac9f7cfe2533bf0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/coordination-bindings.json",
+    "bytes": 128,
+    "sha256": "0010831f973f9bee234732934236c2756cb20a6a5d53b0cbeeb36bd7f776da2a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/coordination.rs",
+    "bytes": 6938,
+    "sha256": "ede03f6f278556dd6bba23cc59980158bf9292f85242f8eecb20c4180456599b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/coordination.rs.map.json",
+    "bytes": 4803,
+    "sha256": "f906b520d057826ca9f318ac943999a0d1cbaa81aa0327817544b2dd78b95099"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/coordination.takt.json",
+    "bytes": 1136,
+    "sha256": "b8556ff82997d51f9a1bc3f10e029a35641d588940c2baea787e91204b43f751"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/domain.rs",
+    "bytes": 3572,
+    "sha256": "05a7a4fce822aade442fe5262c433045e30a31375b802431478a45d37c44997d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/cases.json",
+    "bytes": 5912,
+    "sha256": "f8317bcbcf9c5bcdad158237350f271e1fb78d39308674ff4996550648553435"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/implementations.rs",
+    "bytes": 9971,
+    "sha256": "bc8e7c1e0a5859af8ed762fdea47f875de831ea3acb5e4f8800c79ef0131497c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-1-bindings.json",
+    "bytes": 579,
+    "sha256": "3d15924375e325099334024ef4871e3e49d016d42b60de90fffc9c5e88cd0fd3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-1.rs",
+    "bytes": 16221,
+    "sha256": "e8e0bac446c28f7dc9e89963866e575ca9a1babfbb5d20c7f306a62757a2531f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-1.rs.map.json",
+    "bytes": 13737,
+    "sha256": "8f255c9839576f0e297cdaedf453721069358c55f0e0bf87e7bbb541543973e9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-1.takt.json",
+    "bytes": 4714,
+    "sha256": "945f12ad7fd873326585627ec7cf7aaed388fd2f4f521f2026e7f7ff74ddb92e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-2-bindings.json",
+    "bytes": 579,
+    "sha256": "64d411adf93dc4e02e76dbb0a1afafe26fcbf3c3d0ad9d4102f51e975a766c75"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-2.rs",
+    "bytes": 24705,
+    "sha256": "7fcf64165e161de0bfe6252a103ad5974490d4f5e8823bea4af24da82233358c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-2.rs.map.json",
+    "bytes": 21166,
+    "sha256": "5dd8f41f13d72bf9330a4fe23bcfc147b701664cb0c8762b7c21978271faa777"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-2.takt.json",
+    "bytes": 7333,
+    "sha256": "63d4d794e8dbdc558a1732b3cd0d33e6cdf8e8b5766d3fd0b7b32be25cfda716"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-3-bindings.json",
+    "bytes": 799,
+    "sha256": "410d6fecdb858468b6f8b4b1ab08eeeac90e6d2337fcad35730fa8123de242ab"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-3.rs",
+    "bytes": 32266,
+    "sha256": "efff4851b0609b3fc7fb0d76a02f15c3b10da8b0612c6e1b47bf425c61d55521"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-3.rs.map.json",
+    "bytes": 27892,
+    "sha256": "90c0bbf483bc7787261c4b384bb56195e04a4bd283df8d0412957c88122673f0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-3.takt.json",
+    "bytes": 10499,
+    "sha256": "197ffa2995ce8c0756562678c3155d0ea20b31df3ea0d65a696095833aa7f93f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-4-bindings.json",
+    "bytes": 872,
+    "sha256": "13260168029a761c2a50c13e400e866efa9e61e80dd215abafdf89fc6aa568a4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-4.rs",
+    "bytes": 25443,
+    "sha256": "3069b082e3bc5e62cf3c20bfa20d7dd495ac218d5ea3a0c14e6193b5f21ded03"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-4.rs.map.json",
+    "bytes": 22024,
+    "sha256": "493e67fba7e8f9465ecae8e1a93a65cab8efff8efe12ba4840b0020e2e75e882"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-4.takt.json",
+    "bytes": 7725,
+    "sha256": "1a7ece82844ae48df187fb053c7a607d34d561a34ebcfb502c2c1a9d745db497"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/handler-domain.rs",
+    "bytes": 1730,
+    "sha256": "1349886a59a8fb2f43461b9ce56b4e9a4504aef4acd0f89fea0b18c4d76d629a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/handler.rs",
+    "bytes": 5205,
+    "sha256": "482abd7817e4e32d60a4f5f775fc7672238ef2d95983cb2d07218c0b0515a9d6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/handler.rs.map.json",
+    "bytes": 4016,
+    "sha256": "8b1e81b0784e5fe6a002179b63157f87b007dbe470f9a475db78ce2835805312"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/handler.takt.json",
+    "bytes": 845,
+    "sha256": "0276510155e9c01f0c592b8edbe0609c83b7f139ab8789fefb19dad50ba45c56"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/inspection.rs",
+    "bytes": 17244,
+    "sha256": "a8823f3d95ffdc2dd00d3bb8e5181fe9fab770a651b9e8caf930ba2b9d52aaeb"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/inspection.rs.map.json",
+    "bytes": 11216,
+    "sha256": "390cc40c4df75b6f916f86e86572ff7abf9f639c081fbea694c67389db88527e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/inspection.takt.json",
+    "bytes": 3042,
+    "sha256": "a6f1ff56e381cc8c902d704f82314b4b7ede9ab4ae75a642c5bfc4ceeed817a0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/policy.rs",
+    "bytes": 9321,
+    "sha256": "60fcd08ca97ed685c15282237a1f9f1b42995659fcf6c09fa17ab99edafa48bc"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/policy.rs.map.json",
+    "bytes": 5555,
+    "sha256": "b7346f8c432f2fb2226a2739c5ae65b6b9bb5f6ddf886e9c1bfebbda4b66aaa1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/policy.takt.json",
+    "bytes": 1031,
+    "sha256": "28f40cabb76e07156e1117d2996423d88f6caa860442c0fb94e1d758fe5c6079"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/prebuilt-bindings.json",
+    "bytes": 206,
+    "sha256": "4637a0f94694a08c8c8f2c5fa0f165d67c31240f549a431cffd94ceec58fb9d9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/recipes-bindings.json",
+    "bytes": 393,
+    "sha256": "554aa61593e001d199642ff4f3fe2786480dfb5d78cef7ecbd0b74bebb5c0cf6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/recipes.rs",
+    "bytes": 12118,
+    "sha256": "67204b461ffa53b6c4fb549d0278890e930b0da156716cb7460fdb9931710dd1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/recipes.rs.map.json",
+    "bytes": 8117,
+    "sha256": "0975b1a9d52cd917bbf2408af973b8ba54adb9df0c9e5c501a0f890d1c7ccf89"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/recipes.takt.json",
+    "bytes": 2283,
+    "sha256": "e140b3d6489292eea115739ea3d5313627d2c2dbd9bc3e74cd2d36c479e46a4e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/remote-bindings.json",
+    "bytes": 206,
+    "sha256": "4637a0f94694a08c8c8f2c5fa0f165d67c31240f549a431cffd94ceec58fb9d9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/remote.rs",
+    "bytes": 9256,
+    "sha256": "198e2d95b1f35f497e835308a96af894bc0b9e670d5643d58416136c8ffae5c7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/remote.rs.map.json",
+    "bytes": 5464,
+    "sha256": "092dab5f8858aba5ccb851d8dea55764c7e036090878f90d9c89c3e8bd3c762e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/remote.takt.json",
+    "bytes": 1014,
+    "sha256": "0088ec8df0ca8234ff56bba87dca90a433b484f55cccbf0540e4997ec49ef2cf"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/source-projects.json",
+    "bytes": 78298,
+    "sha256": "8b675783f48f24aa60e75b8d4088b40206c68fe7a88bfc65db4aa6e00fe322cc"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/source-validation.json",
+    "bytes": 167426,
+    "sha256": "dc69cfc0c28f60f84d8c60350b04315d2a7ea1b1bf8a09f1bbf6f47524f93de4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/state-names.rs",
+    "bytes": 10914,
+    "sha256": "098251a5cb45d01da5f70fa347646823771ca8d58de5e581da89164eb9abb6b2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/state-names.rs.map.json",
+    "bytes": 8778,
+    "sha256": "2e565743997cdb15f0ba418fa99ecef5c9203f2d944315896ba1c51b836b738e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/state-names.takt.json",
+    "bytes": 2776,
+    "sha256": "6b3fbf951f91e63ee99704bee165bee730e0e4c4b6caf24ef2963f87fe2b38ec"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/fuzz.rs",
+    "bytes": 14236,
+    "sha256": "59bd877d18b678903789edc35d55022b9619cb60996a78f396f97b4ce458d701"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/generated.rs",
+    "bytes": 3828,
+    "sha256": "cf19831b3cdb090e5415e339040c9a57403f08e5aa26a324f37235bfd2689460"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/handler.rs",
+    "bytes": 3078,
+    "sha256": "58d3b595ab74c585b4368e8c8a50e398315e16b736aea6a652ef9d6bedb2b7ea"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/heap.rs",
+    "bytes": 2954,
+    "sha256": "0ef91f2790202f69587870a27e293c611b45c47636aaf12cb2f754e40ccce530"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/inspection.rs",
+    "bytes": 3749,
+    "sha256": "fec164b2c444f10b383cff3e564f8938d1d0cc76ee6f3ba9a1b72d52c4403cc6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/recipes.rs",
+    "bytes": 10268,
+    "sha256": "c141b51a41e2ff7c9170d819fae56fb5f4ae5f55eef84aa46a5a36c763d8d4b8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/remote.rs",
+    "bytes": 10393,
+    "sha256": "829017d3e675c8cc26243ab35dfdc9179a8ce1c9d064c9d92860de66582bb1b2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/state_names.rs",
+    "bytes": 1757,
+    "sha256": "0f118a3e9c56f7fcae6b595479d4a4be2f688eda16d1efd7de2490f5aca321cd"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/ui/carrier_extra.rs",
+    "bytes": 227,
+    "sha256": "40b3d1b07a09336f416a09ade52ac8f8457c3378a69d0a7e8c3b24ae573c273b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/ui/carrier_extra.stderr",
+    "bytes": 1212,
+    "sha256": "455632f4877a586c7a6ebab9f4b12146005a071a99113bb2ecd87070a8b1d1b4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/ui/handler_scope_escape.rs",
+    "bytes": 473,
+    "sha256": "63e8129e5f7a4cf90c8fc37de4b21ce39194907ddbb35ab16d51f1d32e6441e4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/ui/handler_scope_escape.stderr",
+    "bytes": 1250,
+    "sha256": "f09df3e8b1084b2bd16438c5aa0eaf183b893e3a97052943509823a4ea805074"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/ui/incompatible_edge.rs",
+    "bytes": 212,
+    "sha256": "c3c6869dd1768396dfa51277548a6eb7cfae4803ee6253798a1ca9168a210a06"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/ui/incompatible_edge.stderr",
+    "bytes": 5626,
+    "sha256": "271f074e31330cdb07d046928d338e61ffacfc82447240f428b1406c20dfc5da"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/ui/participant_safety.rs",
+    "bytes": 3078,
+    "sha256": "85b333e4ade523c192509f8751866adf6c4fefcdd5213946152593cbccf251d4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/ui/participant_safety.stderr",
+    "bytes": 1351,
+    "sha256": "7a1aa90b98341aca76b31f188ecc2f8328c7bec0f40981825e5ea882f83acd7d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/ui/valid.rs",
+    "bytes": 700,
+    "sha256": "5507db4d78ec09a5264f707b55fb2e0869e302b3ee69fb26e555e94314621fb6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/crates/cdk-rsx-rrts-takt-generator/tests/validation.rs",
+    "bytes": 4663,
+    "sha256": "6bf94694335370a4b7c2b4a9ccc5c502aed982f0d8024ec0d365b747c061f8b4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/tests/fourcans-wire-verify/Cargo.toml",
+    "bytes": 369,
+    "sha256": "e38593e3b67da66dd5daa15322f2bb06f94bd94c845319a2fa84302fb68ff596"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/tests/fourcans-wire-verify/README.md",
+    "bytes": 1030,
+    "sha256": "dec0860a8b34de3afdc3127cbb861df3d0be7540fc6c64729dcce1abe7966cbc"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/tests/fourcans-wire-verify/src/main.rs",
+    "bytes": 2018,
+    "sha256": "b1531008740ce9cf83e2e8b7bbad925485e1e8f12b2ea594027b94f5df958eec"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrts/tools/build.py",
+    "bytes": 7616,
+    "sha256": "20c30725a33b428170c9dc719fbf53c7ed2914444e9bc751fec2527fdd6cc307"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/.cargo/config.toml",
+    "bytes": 710,
+    "sha256": "145974ee777cfe9814971454f34eafc7f01ab0076942a1d3e91f9bc8b759f226"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/Cargo.lock",
+    "bytes": 29342,
+    "sha256": "e82b5a9e576d72eff56f848cfc33ed60d7d38f7df6d99085ee61c56462bd891a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/Cargo.toml",
+    "bytes": 1025,
+    "sha256": "1c7b61f21074d20eb3f990b4eb2c04efd919f395d99170ae07addbc30b23dbb3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/Cargo.toml",
+    "bytes": 508,
+    "sha256": "25acd07975430a29b9f4c555566ebe246e553630391cc0cbf57340f724b9397e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/README.md",
+    "bytes": 1026,
+    "sha256": "8366d0057592897a5490ca123f553ae9fe6a35271884a4c2c74848b3755e178e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/api.rs",
+    "bytes": 300,
+    "sha256": "c363fb3f56193c8214f7abf5298df3765658f4949e5c6c7c34769f12f880e4da"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/counters/memory/mod.rs",
+    "bytes": 346,
+    "sha256": "dc62950e5bab9cf5080b12d455755977ac42c0aa784e541581e62e07067fa92f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/counters/memory/v1.rs",
+    "bytes": 1350,
+    "sha256": "ea731cc1931f5fb032249da8b11eb548528db2b49f65c62304b73561959d86ce"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/counters/mod.rs",
+    "bytes": 1425,
+    "sha256": "4e4769bafeb1e29b5f1634aea7994b57581a74559c35dbc819e9d307a551c69e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/lib.rs",
+    "bytes": 1191,
+    "sha256": "5d39d08c6b49acf27c6ec66a86289cccdc3d7bd4097c4b6e6514f24ff35f9719"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/root/admission.rs",
+    "bytes": 2280,
+    "sha256": "a7e77bfe2ee60a7beca1014f11e426f89552883e51b0d336e6a2d9a18c636237"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/root/memory/mod.rs",
+    "bytes": 35,
+    "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/root/memory/v1.rs",
+    "bytes": 1258,
+    "sha256": "c8f78e3b01e5dba4fcd685fb99f4e0a2df82fff7515b008f346dab61d4bbd08c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/root/mod.rs",
+    "bytes": 3914,
+    "sha256": "4ae67d22ccc3c6a6906a91678f07111ad3de51edd94db8014265772d74493cbd"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/async-probe/src/tests.rs",
+    "bytes": 789,
+    "sha256": "d7874af044b0703608f332aab909f68199c73145bc4b72222fae09ccffc76b43"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/Cargo.toml",
+    "bytes": 507,
+    "sha256": "8b1bce5de3f41d7d2e1bc4b0912774adc5501e978aa00bfdd068e74866419d97"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/README.md",
+    "bytes": 946,
+    "sha256": "c63f64d5f7e69d1012d651f6d6c508aff421543b467d41a5c321c62e3c293d85"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/src/lib.rs",
+    "bytes": 653,
+    "sha256": "40825b09c220108a165f6da03748de8b485a363312d4b405c9466ae6410bf015"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/src/root/admission.rs",
+    "bytes": 2275,
+    "sha256": "a2e499c4567feb5f6bafe7051bc15c685223112fc426c5a8ef212a9af3afbe19"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/src/root/memory/mod.rs",
+    "bytes": 35,
+    "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/src/root/memory/v1.rs",
+    "bytes": 1251,
+    "sha256": "c8a522af44fe13f8032b2508ffd78bd8016a23e08ef8cc0a12c2ee7d89a56fc9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/src/root/mod.rs",
+    "bytes": 3885,
+    "sha256": "fc4425c13fa3d8b65aa633b4669bbd8fae1a8a3341f899dc46db168123b0ae87"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/src/scores/memory/mod.rs",
+    "bytes": 302,
+    "sha256": "f881b3b8f61274794343e612769e0472af718f1e80fb0bb39f67aeac23ee0ae0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/src/scores/memory/v1.rs",
+    "bytes": 1246,
+    "sha256": "93a83bf9205019b020ef04021e7054cf88ed12be7d4bf0c679f87f5141b02265"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/src/scores/mod.rs",
+    "bytes": 1155,
+    "sha256": "3d40f6e70946dae93627b03442fc9a5968e7334f998fea7e3097307ac0b95b58"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/quickstart/src/tests.rs",
+    "bytes": 704,
+    "sha256": "bbdf4c90ca5131fb06219d9c9e31a506feb6cc2f23e29aa13d0bfdc500642144"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/Cargo.toml",
+    "bytes": 501,
+    "sha256": "0a609fd0dae12304dfc4073d94a3a1a4c4101e0c85df0eca4c9df2562dc66966"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/README.md",
+    "bytes": 1068,
+    "sha256": "3945d2f41f7d266b476c016755979e188aa0cab173dfd76bc9fdac85af843eb7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/api.rs",
+    "bytes": 250,
+    "sha256": "2f066758711295010c13ff7ad0574f6dd261cba4d17e4402d8f16d07875569bc"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/branches/memory/mod.rs",
+    "bytes": 203,
+    "sha256": "2667cc5636eedb235ccef7e69a701d68e3b3fb391e7b1a73a296499ae2eb4b32"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/branches/memory/v1.rs",
+    "bytes": 1230,
+    "sha256": "15c97be2fb6bbc8e089be75af54098a8095ec22fb412da0580d07b58ac5f712d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/branches/mod.rs",
+    "bytes": 2755,
+    "sha256": "8974060d141380bf268d39645245be7009b6775858f95d9d4969ef96c8f76cbb"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/checkout.rs",
+    "bytes": 1104,
+    "sha256": "fefbb5198a5cc4b615e4dd9ad874a537a06d7dc6447a743f55edb4fca06474bb"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/inventory/memory/mod.rs",
+    "bytes": 301,
+    "sha256": "fdf71d40548f6b706b54e8e9e0ae7d378baac34f5a31e322aa34615e4800de88"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/inventory/memory/v1.rs",
+    "bytes": 1357,
+    "sha256": "ce41052af6d930b476aae096e7e868d77a2445eb75fe806dc5bda46af188a601"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/inventory/mod.rs",
+    "bytes": 1996,
+    "sha256": "b3de0f98e5c0ab585a47ec9a1c4de87c16f3c30d5d1ba3e0526cfb25699df0b2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/lib.rs",
+    "bytes": 1335,
+    "sha256": "8cdfe39dc15ed6b56867aace174fad52391cc5e87fdb39b14c077a1c72095187"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/root/admission.rs",
+    "bytes": 2487,
+    "sha256": "3b3f8d2da09f7281715bd3ba62f62c5d95176429a7fc131f4d73b095d4960062"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/root/memory/mod.rs",
+    "bytes": 35,
+    "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/root/memory/v1.rs",
+    "bytes": 1308,
+    "sha256": "44f339ed142751c813f897cfe6e9a895a242afc0241c8bc9b19297c3eefe65ba"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/root/mod.rs",
+    "bytes": 4779,
+    "sha256": "0857341abcadc757c60168f5dcdb2c2584717f8ea5ae5e803c20a6b14d9dc972"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/settings/memory/mod.rs",
+    "bytes": 225,
+    "sha256": "8b029e4c734e671578803920abe64f41622e58b7ae29f6a34e6aa367b7a51dea"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/settings/memory/v1.rs",
+    "bytes": 1203,
+    "sha256": "6409256ecfe3bb749da1d25e7ff11f97a2e4042781b32ce6eefc060c0def918d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/settings/mod.rs",
+    "bytes": 952,
+    "sha256": "33d213e4069159ad3e96a06ab010b659651af5ce89d75a97505ac811d36bf34b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/canisters/shop/src/tests.rs",
+    "bytes": 1891,
+    "sha256": "7275d147546ef8e8811367061068ab46b38bf67bce573e45a1b0696ea9afdb6c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/Cargo.toml",
+    "bytes": 1035,
+    "sha256": "dd56950f79730ac8a4489f5ae6ef67d69d336bc497949a8316ddcca6e17fd703"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/LICENSE",
+    "bytes": 10173,
+    "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/README.md",
+    "bytes": 4593,
+    "sha256": "7bf37a81b6c5df4dbed02d30aede6e37b69d2f7646dbe576fd125fe9bce8f447"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/UPSTREAM.json",
+    "bytes": 1391,
+    "sha256": "c30f3c5d8c8972c0c495b437e258b3c2e457ecdaf09b91c32f05b0d453599541"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/UPSTREAM.md",
+    "bytes": 2782,
+    "sha256": "57ef461d35d05282be85eb8f68aac9d4ff90c66ae994fa9d7950229a0763e220"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/api.rs",
+    "bytes": 25690,
+    "sha256": "3ae3bd641bd64e98203d753f66055e9b86e853dd7a84299b87fa802209ffbf77"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/call.rs",
+    "bytes": 44743,
+    "sha256": "b48dfbcfb288b1a5c9e443000f2ee1caf4b8cb5157818ad64de5139ad6cc0f1e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/futures/internals.rs",
+    "bytes": 1084,
+    "sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/futures.rs",
+    "bytes": 7018,
+    "sha256": "499c7e7426ffb060efbe9b38087d94c035371099d0640409e7ee114de511516c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/guards.rs",
+    "bytes": 414,
+    "sha256": "318e82c94ad14adcfdcb4b9016b58f08765f804d41d7f9e2d9cb8564e21a0e3c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/interface.rs",
+    "bytes": 3118,
+    "sha256": "03db93e1dd827e0bf66c970bcbe752eddbc62ccc891070c75fe6d08ddc82b114"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/lib.rs",
+    "bytes": 4250,
+    "sha256": "d9b6cc2016941c67da10bb6b93036c7daa1df749fc8c5e8c111f9a1902164875"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/memory.rs",
+    "bytes": 1338,
+    "sha256": "fd72a687c15bf96e9054ce5d6e8e14cb46703515bccfb8d65470fd92fa81d5ac"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/transient.rs",
+    "bytes": 8333,
+    "sha256": "300802a0e3f5294097b5f8639ece2bbf47405139d1ba88ddfa2568bc55d4418a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/wasm.rs",
+    "bytes": 987,
+    "sha256": "a3316d4e6e6f935fbdd1bda7ee4384dbf7aba8aef749cfbb0528f984a1c82663"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx/src/wire.rs",
+    "bytes": 2554,
+    "sha256": "919795fe801fa7ee41b1ad9cb1d7853b30f7f888db64a4c9ff2bd21ee6c36b2e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/Cargo.toml",
+    "bytes": 2668,
+    "sha256": "6bd197a3e9fde1db065638a28d8a8d5ae8d1d9bc6d4470b012189c47ccbe2ca2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/LICENSE",
+    "bytes": 11347,
+    "sha256": "3ec7531366b7e2440aa35dd675edc479f7690099821ce68b64c5548ba4849daa"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/README.md",
+    "bytes": 448,
+    "sha256": "991ed698513880787a622295ed51df980b09f2ce14c2d3e07206102c10855e98"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/UPSTREAM.json",
+    "bytes": 3244,
+    "sha256": "1b040289ef8b25ec93e6ba29bee0f98b081c857789320a21a954a877c16c4927"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/UPSTREAM.md",
+    "bytes": 1354,
+    "sha256": "9f030885e2a2206a69e57619c4defb91e3098250307ca1fcfaea63279e716582"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/binary_parser.rs",
+    "bytes": 14162,
+    "sha256": "ead03b49577bde71fbbb81cb5a3175b4b5a0709376a587289b21f604de4871ec"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/de.rs",
+    "bytes": 82675,
+    "sha256": "8e00a061372b6978eb5b3852375f731bba8a6a67d48f52e29970034033e90540"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/error.rs",
+    "bytes": 4775,
+    "sha256": "6d68622a07f0e0914dcb5c8b4289ce9240b69cb68422e69ce93142b0664a5bc0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/lib.rs",
+    "bytes": 12461,
+    "sha256": "99fb46f826f3439a5ae944374247a573dba897e0125ef6efa749d5aa29835ba2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/pretty/candid.rs",
+    "bytes": 20909,
+    "sha256": "2b46a9e7b15cdaa56c792681dd0c361f07ae68f135c40b3b9950c9947c426cfc"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/pretty/mod.rs",
+    "bytes": 77,
+    "sha256": "fc55e8e096c95f49bf331d6f9c2d96f11067a81127470a8c76fd79aef4a07c04"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/pretty/utils.rs",
+    "bytes": 4288,
+    "sha256": "7b7e408599df837425e10b55055b7fbdf9314fb2f1c7b9e80c1be148631fe1ad"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/ser.rs",
+    "bytes": 19511,
+    "sha256": "c2553ae21ac5065e97ebbf904fc646da6bba5a7687df20e42d78d4a43a487aac"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/arc.rs",
+    "bytes": 756,
+    "sha256": "7ed1f548155c79654f00e1e3f7efbb7e86817c9c5e8ded366671330d6a655075"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/bounded_vec.rs",
+    "bytes": 16147,
+    "sha256": "cd88fbc7aefcc73d55bd94f172cda4c13b373f41cdc5bc1d8828f544bd627792"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/impls.rs",
+    "bytes": 16314,
+    "sha256": "a78bede56cfd232e51b8a55a71ae5d783e1d032dd5c5ac7c03cbb3ff1e2a30f8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/internal.rs",
+    "bytes": 28863,
+    "sha256": "9925e12f180ff98716f984d9f5f4df2ec13525fa5496f542d79f053a10db1a62"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/leb128.rs",
+    "bytes": 3897,
+    "sha256": "8320065572a19582cf297edd0bc732bca390be6af5e887a230ae8bd69f576f66"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/mod.rs",
+    "bytes": 4251,
+    "sha256": "db7f38cb422c134e35fe48c772ddb2b66a7f2c726b1fb65496b57b9aaf060edb"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/number.rs",
+    "bytes": 20687,
+    "sha256": "bef3c79d1150ee5bb18748d1064a697ba725da6a0048b1058603fdeca697a2de"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/principal.rs",
+    "bytes": 377,
+    "sha256": "34ee786d9484169b9750de3737731717ce90ebc79c3071cae5f8d078285527db"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/rc.rs",
+    "bytes": 742,
+    "sha256": "8d0b04babb4ed3c981ae4b1e3780b0a02a413f68ee62000219944b1b0fab4b1c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/reference.rs",
+    "bytes": 5725,
+    "sha256": "972daa9780a6533dc7cdf36b97f30ae76930f12c5438a928572870e8581f3eac"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/reserved.rs",
+    "bytes": 2537,
+    "sha256": "149d9143c22afd5a5bef1d44be2b63f9561ce623ea502e0cb93e40bc46bbea97"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/result.rs",
+    "bytes": 1664,
+    "sha256": "b12ec280264936ff9833496227598203a4c00ce70159b98362f4d81a0c69c1d9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/static_type.rs",
+    "bytes": 1891,
+    "sha256": "65cb0ad0e6966411a84a207cabe92da0b21b9ed0abcd26db82ccfe162542e7b3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/subtype.rs",
+    "bytes": 31719,
+    "sha256": "53746155beaeafc93077649b0591598fa53a8ede9c5f942fec8ba65ca215d394"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/type_env.rs",
+    "bytes": 6365,
+    "sha256": "f28f73a2a2160d271cb031f752d85c582bf655e355bef295472652bed2bcb570"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/types/value.rs",
+    "bytes": 24994,
+    "sha256": "34f1d62838044b83de54271a029c418752f20dcbeff41915ccd9c311c6495e41"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/src/utils.rs",
+    "bytes": 21964,
+    "sha256": "a565bf42ec73d6496ed4259570ab0d10f8a8a8e90ba64d14917c1d74710ddb57"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid/tests/conformance.rs",
+    "bytes": 6475,
+    "sha256": "7b805a5525a3f4a478c8fa19e5293e7575c5f471b7d67b33627cc5fb4e4147a0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid-derive/Cargo.toml",
+    "bytes": 1251,
+    "sha256": "19063cf1b4403a42bec253e287858bb74e58b7ce487f22752ad0269e6668e753"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid-derive/LICENSE",
+    "bytes": 11347,
+    "sha256": "3ec7531366b7e2440aa35dd675edc479f7690099821ce68b64c5548ba4849daa"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid-derive/README.md",
+    "bytes": 509,
+    "sha256": "3ed979f9d31dedbbdefe97a5c3a2495c14b72425ed746d764d1ce64f573e66ca"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid-derive/UPSTREAM.json",
+    "bytes": 1295,
+    "sha256": "28ae63875f9d991d007b9a431003009f1ff4dc3f0b98c86df076092a1243a76f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid-derive/UPSTREAM.md",
+    "bytes": 1341,
+    "sha256": "ed6721c881765665a3bde5b2e103419d15864309f84ca59c2ceb78dbceaa8272"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid-derive/src/derive.rs",
+    "bytes": 17914,
+    "sha256": "8bc838e21e1c1580f8bfa9460111a11d8be471422e21ac6ff95c24f7764b2ef8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid-derive/src/docs.rs",
+    "bytes": 743,
+    "sha256": "9460958f6339f9e11cb7f2011083ccf3c34c866a82ce2a7a2f6596ce6af35160"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid-derive/src/func.rs",
+    "bytes": 8716,
+    "sha256": "bfac10d1f96999aca52ce5a3da9c1947305f31c1bec293b5b6446b1864cc16cd"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-candid-derive/src/lib.rs",
+    "bytes": 2624,
+    "sha256": "cbbb8ae501801cbade4ea6f39a68218683d8fc3dfe798de2f01885dfbfc041b0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/Cargo.toml",
+    "bytes": 522,
+    "sha256": "363cb288472f899a83ef5416e05cf1919485e21e1b328e46c09f2abbc3e47dbd"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/README.md",
+    "bytes": 2879,
+    "sha256": "ff6e0d9066e281bcf27b8749a1328604668c1fbf8cb9ac1000cf0c3931f8d35c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/build.rs",
+    "bytes": 1214,
+    "sha256": "edb64a768c886940bef2868bd8fd2b60738dc803ea52de768f6f9859ccd77f7a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/src/collections.rs",
+    "bytes": 15080,
+    "sha256": "de110f85d8ab2686d1019fef4966e8b2d0c71b83241cda9c000d925237864575"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/src/lib.rs",
+    "bytes": 651,
+    "sha256": "7d66c0b3394d6f8b488ddf2413fc29c60a90024440619173df2ca001bb844ab1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/src/shared.rs",
+    "bytes": 11597,
+    "sha256": "af53b3782e75d2846d0d66765c2661d995cb69efe9a0e9ebdc1a3baf18b07a16"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/src/stable/map.rs",
+    "bytes": 29650,
+    "sha256": "58454e206fbc8692b68fbb4af607a0c888a5319f4a0a4d1150d66da5c9f27b6a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/src/stable/mod.rs",
+    "bytes": 4655,
+    "sha256": "5b8fffa4f8d02086121ac2edc0f6470e46aa4a44bba31fee7a2e27fbe505d10a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/src/stable/sequence.rs",
+    "bytes": 14327,
+    "sha256": "b53a379fdab142e8cf506ecc05cf390b83f53cc63a065b6851d438a1d71ae09a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/src/stable/shared.rs",
+    "bytes": 16374,
+    "sha256": "ed64320a448ec1819e4e14d98cd49a5c30c324f2e56c8a6b6842b2da474f7acf"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/src/stable/string.rs",
+    "bytes": 2585,
+    "sha256": "7faca070b3076bab9a39336a284f5b9b2a54323a8d1eb44fc83ff3a7af7fcc0d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/src/string.rs",
+    "bytes": 6615,
+    "sha256": "ffb57ec5edfeee849958081e7121b8866c3a94d8335cdd644d27e549dbe3b9d8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/tests/collections.rs",
+    "bytes": 5303,
+    "sha256": "08243ac94bb0b7df09cc9f0c65f5d83ca26bf4b04c35564c757e5a927493d680"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/tests/shared.rs",
+    "bytes": 4263,
+    "sha256": "30a1466481004d3c656d5651d5fb233490b292e6821c3aa333ded1da92c448d4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-collections/tests/stable.rs",
+    "bytes": 14438,
+    "sha256": "031c1213e2799e5d165fb58316d13fa98b27c0e510048bce99eb40992360da2d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-const-sha256/Cargo.toml",
+    "bytes": 389,
+    "sha256": "80659d45d328ee20b84a82a918f5b1c71bae1fd0faed3d0e8e714e308debc297"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-const-sha256/LICENSE-APACHE",
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-const-sha256/LICENSE-MIT",
+    "bytes": 1078,
+    "sha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-const-sha256/NOTICE",
+    "bytes": 1195,
+    "sha256": "d90685883189e4a6599d5ad14b715289399cbe6e66dd428a6305bac515eb0319"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-const-sha256/UPSTREAM.json",
+    "bytes": 2283,
+    "sha256": "feae4fc6c4576f87a047ce340c9a9f576257520e39ff628c0367930ad411a367"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-const-sha256/src/lib.rs",
+    "bytes": 8117,
+    "sha256": "9e0bda205dfbcd4140fd4caa3971ea7800f358041a246083637b95ad7346b78c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-const-sha256/tests/sha256.rs",
+    "bytes": 4631,
+    "sha256": "407f4e808bddc4fdf2c468d659720fe0456656ce18574e33375f43d81b49a3a2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-executor/Cargo.toml",
+    "bytes": 388,
+    "sha256": "e405945156f54473907475d3a11a717c438e2badbc3d6bfa2f8f95da74014ad2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-executor/LICENSE",
+    "bytes": 10173,
+    "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-executor/README.md",
+    "bytes": 170,
+    "sha256": "3699495609a23783a00253d10b2a8d42e876f1314c0231c08b6d74af6ed74b4c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-executor/build.rs",
+    "bytes": 69,
+    "sha256": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-executor/src/lib.rs",
+    "bytes": 6534,
+    "sha256": "ba5e964c4ea6088577ea7893e319e86ec1a66861fd5d52fee22ff0348d55b7fb"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-executor/src/lifecycle.rs",
+    "bytes": 3524,
+    "sha256": "d7275af2a9259d7c8f0b6a0f5c88a89812084f7e7f1fec554499c8fa2298111b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+    "bytes": 17938,
+    "sha256": "2c2c24c80d1d97ca2acfeadfc71874cc74a85b2d3b2eb602f2a9f70324cb8640"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/Cargo.toml",
+    "bytes": 566,
+    "sha256": "9d9edd177805028ef9fb59da598a495e47706232ae33fed757a8d257bbaaf4ee"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/LICENSE",
+    "bytes": 1077,
+    "sha256": "2b3c93f312d2c539f0e289f2517830eb6ffc2564d000b2e2bee896e8423c85e0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/README.md",
+    "bytes": 2029,
+    "sha256": "1a08f8fa189be8f712ad74535c327068fb11c1973700358c4b84ebdfb53db901"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/UPSTREAM-README.md",
+    "bytes": 26336,
+    "sha256": "757af866af21978da4cb09bb1ea313420013aedd8d21345bb113ef314eedac2b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/UPSTREAM.json",
+    "bytes": 2845,
+    "sha256": "66cfee3d5465ea9b00b0296ca5d7bceb96d46dd96797dbfd5715d23269387027"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/bounded/borrowed/mod.rs",
+    "bytes": 3848,
+    "sha256": "593e8dc9772cad8d6d1f8562fd003c3698f45626a09491f8fbb71bcbf991b2a3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/bounded/mod.rs",
+    "bytes": 7421,
+    "sha256": "9a0cd55eacab994bdd82ddf9e9e314bb9c7d389aa4cc651600568739c141f88e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/contract/mod.rs",
+    "bytes": 7297,
+    "sha256": "ac3d6028a3949ef581f3d01555f88dfb7e1a8a9be836a9f20af4eda80b693ade"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/float/mod.rs",
+    "bytes": 1774,
+    "sha256": "ed8eb372a3a69f4f1b27a47ec37426ac56232d812bfe94763150530c51f2ea04"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/lib.rs",
+    "bytes": 1813,
+    "sha256": "0f5ab2b4dfc4ca4b7c4b3134e736c4c024c0a4d2698033ae6162ea9b0a9ed76d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/native/LICENSE-MIT",
+    "bytes": 1075,
+    "sha256": "1aa5c150aae323f3bc58c967cc1579561cb9c6d255a9f19c6bab8e593dd818b6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/native/decode/mod.rs",
+    "bytes": 17206,
+    "sha256": "67fb248f509704d50c5f75f48d2ececf5fe23bd466a9e455a92bce8518083569"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/native/encode/mod.rs",
+    "bytes": 10396,
+    "sha256": "cea5c51b99dd586a6726841a24a1d4ce9977517290d4a14c4cee770515a12598"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+    "bytes": 9660,
+    "sha256": "cd83e962a2c8ad85f4d77cc18a14da36e4ea6ddfc0988b4d466f3441d88f2a6d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/schema/mod.rs",
+    "bytes": 1907,
+    "sha256": "e177ff609382eff2aaa687013506d963465782120f6e9896d1af150ea15e6ba8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/shape/mod.rs",
+    "bytes": 5065,
+    "sha256": "878f30ac44e95495fcd4b108bd4cd6701f006e681f5cad5a84c774e1f576781c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/typescript/metadata/mod.rs",
+    "bytes": 9806,
+    "sha256": "96980d57482648e77c0c5abaaefb63dc5b733165f3e0e8196a3d5b90b43a8fe2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/typescript/mod.rs",
+    "bytes": 6012,
+    "sha256": "c68bfed7b84f64150dd40a0cf42913ce03b883dfc073cf71bfde6cae301dad7c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+    "bytes": 16657,
+    "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.ts",
+    "bytes": 15550,
+    "sha256": "d4064de9dc0c528504dc2622b62e84fadaf2ec482be57adb8305ccc7db56bb47"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-macros/Cargo.toml",
+    "bytes": 404,
+    "sha256": "dfe73a35b0321056308bcd3e96fb9d63ddbd9caeac1ee4c235113b49bc716f6c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-macros/LICENSE",
+    "bytes": 10173,
+    "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-macros/README.md",
+    "bytes": 972,
+    "sha256": "278643db9519aa1d6b200f99eeff07459cca9cd6313b5ee19ff2d031d67e6ae7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-macros/src/export.rs",
+    "bytes": 20816,
+    "sha256": "77bada440174f07cf8246fa3296d5cfbb6699c2b968bb09f970aff1b187d68f7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-macros/src/lib.rs",
+    "bytes": 2987,
+    "sha256": "05a91570c5f377bf4e2b25b90bae9f5670adc6513d84f6205a8098f19ededcde"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-macros/src/root.rs",
+    "bytes": 5406,
+    "sha256": "1487cafb9aef7a751a54f92079634c3d0ffc2c4ad8d65db21c2be89676ce8fa3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-macros/src/wire_type.rs",
+    "bytes": 7731,
+    "sha256": "eabefeb0cf85acb301ed5a298cd33566e92db06d9295dd4642f7782ca7fde7e5"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management/Cargo.toml",
+    "bytes": 1020,
+    "sha256": "b891f0b4ada9183e2583016c71f02b6163f1ae6cc0fd9754c8ed5c717fe6bd6c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management/LICENSE",
+    "bytes": 10173,
+    "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management/README.md",
+    "bytes": 172,
+    "sha256": "fb095def0d2d7e1dc15f822aaea6b57f53697a526eaebaa441732dd0f668e3cd"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management/src/lib.rs",
+    "bytes": 77635,
+    "sha256": "0d0f53f2c63a0fd159eef8ba8217959f1d275736e7a8d9d74c8e83d3ab9e0015"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management/tests/candid_identity.rs",
+    "bytes": 701,
+    "sha256": "f1ea0fb7b36bf25d06bbba3341547a24376f745839331909faf3f5c7d93249d9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management-types/CHANGELOG.md",
+    "bytes": 7041,
+    "sha256": "055da06fd207e60a606e04720bdf1042fede4e447bd9023c27746585ea55f7a2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management-types/Cargo.toml",
+    "bytes": 1068,
+    "sha256": "ec7c77c8784043987bc0e48f179c1780d627d87ea7ed0618969d14a8b5a99bd8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management-types/LICENSE",
+    "bytes": 10173,
+    "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management-types/README.md",
+    "bytes": 996,
+    "sha256": "a9278815945ab2171947e73eb955750e735fe2b907fcd6460f7130788969b94e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management-types/UPSTREAM.json",
+    "bytes": 733,
+    "sha256": "0c8a5ff9061804fb897cd070e72b596e9643e917c8d27fce0b9ef6f7ad765625"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management-types/UPSTREAM.md",
+    "bytes": 656,
+    "sha256": "5ca1463464c2dfe9c8cc7b10a3352f88f82fc78d75e14e3687ecb334ad3cff80"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-management-types/src/lib.rs",
+    "bytes": 77816,
+    "sha256": "11f1c93fc9034e3dbcc35ff377e2356a07439382bbcfad8ad213327d83c1c554"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory/Cargo.toml",
+    "bytes": 369,
+    "sha256": "a6ce0a1d0a4defb9669acddbaaf5cb989f6606f65e03dec2dbb7d39d1778f213"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory/README.md",
+    "bytes": 1938,
+    "sha256": "381654dde6e2a10a7738b48256b9cc1f377cbb419c26113be56cf40291837ded"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory/build.rs",
+    "bytes": 1749,
+    "sha256": "f7f66872bf1560a83e95273fb0080f98c659938ce0e9c3ac9f0919ab9aaaba8f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory/src/allocator.rs",
+    "bytes": 18823,
+    "sha256": "7f38b3f626c3d1c3956eec389128b28ef57c2540658284d0b6c704c366529f25"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory/src/data.rs",
+    "bytes": 4934,
+    "sha256": "83419033750c5c045a834e80e928d1a6fcba13ccda813ac6571d6938acaf19d0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory/src/lib.rs",
+    "bytes": 806,
+    "sha256": "fc61c9e593c4faaf5ed84eac1a8bb87d36134c0ba4491ff550556a3f6dd6ad02"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory/tests/allocator.rs",
+    "bytes": 4232,
+    "sha256": "29654b9f03cea1373541840942339f34d0517512a58deac0a43f14f089ae43db"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi/Cargo.toml",
+    "bytes": 648,
+    "sha256": "f177b7cf1299c36796e165061c667496b09487db463043a12a9f03b3d577556a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi/README.md",
+    "bytes": 6900,
+    "sha256": "e03bdf0d7c029e0b4a7bb2820438adda854a305535309f79faebbf9968392fae"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi/build.rs",
+    "bytes": 5442,
+    "sha256": "ca0319b9da185f2875fe3520b1b1d7efd72ec287ac610d0b05398b3e51358cc9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi/examples/abi_probe.rs",
+    "bytes": 3666,
+    "sha256": "fcbb6d7d2bfa9302cf0bf8ee1c353dd3ce72efb0a7728008f5bd91d2893e56f0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi/src/catalog.rs",
+    "bytes": 3375,
+    "sha256": "f676f191e86563a58bc7c6e20e45283e2878869299bf9a3ca3072d6e9c55c12b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi/src/lib.rs",
+    "bytes": 30453,
+    "sha256": "8f9a8b580f6cd68f7bce2ac7adf63f19ed73f4b00f94d0b8decd721e21ae34e8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi/src/tagged.rs",
+    "bytes": 1179,
+    "sha256": "e71696b7eea1ad15364004ce5939a781eeca184f11b3459587236609941bfcd3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi/tests/retained_roots.rs",
+    "bytes": 2960,
+    "sha256": "a08312cce9c3ec2097a5628e6d15796de11c1f55c6d89c89de8ff038a96e9666"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi-derive/Cargo.toml",
+    "bytes": 387,
+    "sha256": "7141fc507198a716039cb245d311a0c52dece8d900d09c4e569e5866929ef700"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-abi-derive/src/lib.rs",
+    "bytes": 5277,
+    "sha256": "bebfd888b67827b50c9e2adcd13a3d8d574446ea265316c4389306168fff18ea"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-derive/Cargo.toml",
+    "bytes": 262,
+    "sha256": "fc8b986fb9654c2a1ae97f87231441d89e391f0dac5719b7ef231014f8349608"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-memory-derive/src/lib.rs",
+    "bytes": 2428,
+    "sha256": "ac7effb33eb0bd0178c935a08d67c926a439860ee07f31ccaf5f92dddcd1ec1d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-page-profile/Cargo.toml",
+    "bytes": 240,
+    "sha256": "0a8e7cf27e9cefbe63fcb53e375afba189dd56129a7bc0dc59e4f0c7b3a3704d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-page-profile/examples/markers.rs",
+    "bytes": 1498,
+    "sha256": "63ccbed792f9d625aca277c8357d25b06596d640c24c9d860212a0f95063dd1a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-page-profile/src/lib.rs",
+    "bytes": 9012,
+    "sha256": "f450364706534f8c06164a81a30cda3b2598f8ea2e0cfc7326c7a66373c6f416"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/Cargo.toml",
+    "bytes": 277,
+    "sha256": "d51c3e52f7a9f1b5d1ee7ce1648795ca89789fc25778310ee8c138ebab110ac2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/README.md",
+    "bytes": 3273,
+    "sha256": "179753eadb273bc2e30ba078c35fdfdc8fd4083d8b72a5521e1db5b1f6470ef4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/codec_heap.rs",
+    "bytes": 954,
+    "sha256": "4025e74d5230638db628f17c3cec4fb916f4030519e5a518ea9d33fbac77a469"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/lib.rs",
+    "bytes": 1412,
+    "sha256": "ff0ce17e9c1ebfbfc0d97aa77c30d1f4f40ceffa416612406e97632c6a190054"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/memory/error.rs",
+    "bytes": 534,
+    "sha256": "5fbb78a91479ccbad073788fd9f41ac1877eefb30d74003c0cac5498888022c9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs",
+    "bytes": 31586,
+    "sha256": "c30cd18e6351588306ffba849e97208024cc731c72a46c9a16d3c92ef9b8c95b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/memory/region.rs",
+    "bytes": 12850,
+    "sha256": "32d7754c5a67327e06bb770beecdeff994552a360e685fe35b8dca99808f8b80"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/memory.rs",
+    "bytes": 26070,
+    "sha256": "d009fccc8862347e746873cb41053ab8b6340bf60dc5442924cc6e77da1e3de4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/page_reservation.rs",
+    "bytes": 733,
+    "sha256": "674da8f36a232e462c0c08299e1c664e03e425c7387d154985becfdfefaf9c95"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/profile.rs",
+    "bytes": 3460,
+    "sha256": "907697866858427cbeccd51f6f74e10177e59d3f2996db3656db016dba71ac3e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/runtime_heap.rs",
+    "bytes": 2191,
+    "sha256": "3ee3bd3208ca9a979e7d33e65af87c76eafe1b330f4ee3a66dd6017f0c8626e9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/stable_capacity.rs",
+    "bytes": 3117,
+    "sha256": "fd88d2ba8ecfafebc0b0fc2fda1c265d8ee3bded3f030af4be7f96544b86fe79"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/transient.rs",
+    "bytes": 29362,
+    "sha256": "1e92c031057fd9d5988d7b11e82b44d8c70287d4700716361d3f85664952437a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-platform/src/wasm.rs",
+    "bytes": 21186,
+    "sha256": "f9d0ba8c88f78c1feeeed66d82f1fed0c400233128f63218f1e9dd16cce1dce4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/Cargo.toml",
+    "bytes": 329,
+    "sha256": "a7db0d7e54ddc6610149e25996271610d57b64ccbd08da8c04ed7149c7ffccd8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/README.md",
+    "bytes": 3039,
+    "sha256": "19a78f58452c9b265bad4ab77bbfffca6792e6b0645be810999a61c64bc1bd98"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/build.rs",
+    "bytes": 1394,
+    "sha256": "7e51c088dd675878a9cfffe9a630c033693ed76b2f79b8e997f85cc56182d9a9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/src/arena.rs",
+    "bytes": 14333,
+    "sha256": "8a834dcb5a4b389d4d3b47e8061f92b6168eca74e119cf114cf8de3e8016efd1"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/src/codec.rs",
+    "bytes": 9071,
+    "sha256": "f842ab548149f5a04f1b20521a75e0dc1f9dd1c247fb0e8870ab9f5c0c2677e0"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/src/context.rs",
+    "bytes": 7383,
+    "sha256": "0089fa182ee859761a9f9e283c8ad1f8f0d9ba6bcfb602a2a34c698deb30f577"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/src/lib.rs",
+    "bytes": 1114,
+    "sha256": "b24a5a7e749e15ab83fc87dc513c14e91dd66cee87ebcbc3b6c9c78ab124ab87"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/tests/arena.rs",
+    "bytes": 11891,
+    "sha256": "538bbe482a49657466c19ad4915d8d5c3114f46b2f7741144084c8299c40e93a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/tests/context.rs",
+    "bytes": 5852,
+    "sha256": "0f724be4f4e9722ea234fb0d8063c4e0aefea8eecc1301d9d0f56de4f3ebc341"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable/tests/derive.rs",
+    "bytes": 4326,
+    "sha256": "a6428207ac0def036e5b10f3662bdcd5d715cac3d979324cac640b8124c088a3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable-derive/Cargo.toml",
+    "bytes": 262,
+    "sha256": "f84cc6ae48fdfe09433331137692d2e9cf35148f487a6bc2df967da73a66197a"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-stable-derive/src/lib.rs",
+    "bytes": 9155,
+    "sha256": "2c313dc213a7e002f5687fe0b1be167bef73d0cef073c44e2d8ca6f66ae1ed31"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/Cargo.toml",
+    "bytes": 515,
+    "sha256": "9113d5e9802967b56d5ea285bb566fd20b1521a27f1a41cc71db324e00e716d5"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/README.md",
+    "bytes": 3912,
+    "sha256": "f6746b5f53cbb57c444a44862fb4ae7212d1046b252f51a4aff4f24cea608a73"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/build.rs",
+    "bytes": 1096,
+    "sha256": "856c7c2d0d9f4511ac120acc5e8232bf4b89ecdaccf3e51556c519a298cd3cb6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/src/backend.rs",
+    "bytes": 17686,
+    "sha256": "94c9d0981dda94c4492ee1a57e9890e08cf9067dd2659067f14043cdb62e8362"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/src/binding.rs",
+    "bytes": 3566,
+    "sha256": "93f4473b1969bcdae67c91638ab3589a882d40a71218af419c2367f0f65ba8b3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/src/children.rs",
+    "bytes": 9317,
+    "sha256": "6df1cb4408f842de7f257f6cf377e91430cf22ff8cb01c5b8b7b680483b9f5c2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/src/lib.rs",
+    "bytes": 10338,
+    "sha256": "61d705bbc2b41dbffbea48949f89c28ad87ce2a84f671a36d7d7d4b46ee53e8b"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/src/scope.rs",
+    "bytes": 16187,
+    "sha256": "9c8dd35383592e76e122a7256f5143ac97ac9dae6bee7e73d24c1d188c1b1429"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/src/stable.rs",
+    "bytes": 7697,
+    "sha256": "bf92c834668d344316fb605201e1e518567ec066581fb70d3692eab2be94ed1c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/src/tests.rs",
+    "bytes": 13120,
+    "sha256": "aec2355a83af8182f6073bc676dde5fbfb94f12f974ae6748c84104d4a6e1519"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/tests/binding.rs",
+    "bytes": 5118,
+    "sha256": "418317ce7becd5be9567f6883243a51b0a8636fa670a8eb899d511ac3251beae"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-store/tests/stable.rs",
+    "bytes": 7679,
+    "sha256": "a09a29b733b6b70d0c25c531a7728ce999b0d5807df06d2a074dffe5d75cbad7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-sys/Cargo.toml",
+    "bytes": 222,
+    "sha256": "de8e04e427d88bcaa5109093ef2db898564aba3285134e90f5ca364841003372"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-sys/LICENSE",
+    "bytes": 10173,
+    "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-sys/README.md",
+    "bytes": 165,
+    "sha256": "04e0856ff8fc66ddaedfd4fb2705583ca664b1488fb60b5cfa974547ce95c5dc"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-sys/src/lib.rs",
+    "bytes": 27308,
+    "sha256": "98c2f51341f180a108ee8992b57b0e1f09ac8daf4e07a33743ff1d76608a4954"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-sys/src/sys.rs",
+    "bytes": 28891,
+    "sha256": "c7e38dd83b758ae527b34e4bfef4fb1e29720e78fe401d0040494e97aae9d179"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-timers/Cargo.toml",
+    "bytes": 504,
+    "sha256": "18cb1deb15b4e710464465087a08534546a3b68d425b92f9103708fd59e7b322"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-timers/LICENSE",
+    "bytes": 10173,
+    "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-timers/README.md",
+    "bytes": 168,
+    "sha256": "f0f3530f2d53ac6da680b33f913694708ef23b59d7cdb3e9b4040f9f59a74cd7"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-timers/build.rs",
+    "bytes": 69,
+    "sha256": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-timers/src/global_timer.rs",
+    "bytes": 17555,
+    "sha256": "cbc1c2d991f2ff1b841af59c88bb145faf41767aac7af018ff4fade79179be68"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-timers/src/lib.rs",
+    "bytes": 7645,
+    "sha256": "fd92c40adf2d134f875c4a8d9c150bcfc94916b10a3a18f0185073d1add1b6a8"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-timers/src/state.rs",
+    "bytes": 10075,
+    "sha256": "b3141f5f4d4504082ce997dc3fbe6a38c8da19dd89023fe9ca1564f280d7eeb2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-timers/src/timer_executor.rs",
+    "bytes": 8032,
+    "sha256": "c324e40f18a53dd321280ff7052cf539ee3d503d5f0ce1d0a9ab98bc31a64b72"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/Cargo.toml",
+    "bytes": 417,
+    "sha256": "adeed7235499f77165a28dd40481b845346a20230ce95eed124f27e4cc0ba55e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/PAGE_PROFILE.md",
+    "bytes": 491,
+    "sha256": "cee0443b20403b435157ce508ede9f11b5ee150a85e39a5c210270200a7bb7e6"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/src/lib.rs",
+    "bytes": 34564,
+    "sha256": "ed01669ddc66658f23f0bc497f1df84b52f967f54a2a8b983e86940af097f48f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/src/main.rs",
+    "bytes": 3751,
+    "sha256": "7b0a8566c0389a5204a471dcae0cbedd0975d510abcc5f2d14c46171c2e9a921"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/src/page_profile/host.rs",
+    "bytes": 3523,
+    "sha256": "859e71e1b3fd598080927f77ce6d935292cdff34ea4beb596c4e397fafe0887e"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/src/page_profile/mod.rs",
+    "bytes": 35173,
+    "sha256": "9d643e52267c0e183924d4daf8a2ce8ab05698b8163af67be5a60b8997d11521"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/src/page_profile/rewrite.rs",
+    "bytes": 10594,
+    "sha256": "67d27187ac9ff15cd5e1e891e4810d3aee1da95008683583d09cf6190e49bd44"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/src/page_profile/runtime.rs",
+    "bytes": 18056,
+    "sha256": "e8b968e74d2666b0f207448936b8e8458bc96bd2848d296fcf17c2242e288ab4"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/tests/page_profile.rs",
+    "bytes": 6104,
+    "sha256": "01c8dbd67351c6a07c4412b2414538f5d713e83155a0f86161425277f300a3e5"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wasm/tests/profile.rs",
+    "bytes": 23361,
+    "sha256": "9db5f965737584ff1fbb42744da9dde15870600cc3508fa2dac609ff7fb1792f"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wire/Cargo.toml",
+    "bytes": 713,
+    "sha256": "34938432f3a632a8de3fe8b8093ebd0823582d61e440c2bec0bec46bb9860f84"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wire/README.md",
+    "bytes": 975,
+    "sha256": "6bbeeb2af1d76bf4d0dabb3d6477376ccfe0c9b12cdce81e44d6262102731076"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wire/UPSTREAM.json",
+    "bytes": 785,
+    "sha256": "e1793a8f2ed72eec347e30025bb53b174dea536c52cf65d44190f421c357da9d"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wire/src/lib.rs",
+    "bytes": 9199,
+    "sha256": "2a05807b8131e3d289c118caf2cd0a5a7f99903f8f6437199e8cc26a313251a2"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wire/src/schema.rs",
+    "bytes": 6192,
+    "sha256": "04baddc8e7efafbf222054911bb41364390454adb861c99c39085da1c7342928"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wire/tests/bounded_decode.rs",
+    "bytes": 13685,
+    "sha256": "d14e6eab53e3ab69003711ec219a4dca7362e96408fb72ec73829ab282448971"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/crates/cdk-rsx-wire/tests/schema.rs",
+    "bytes": 5031,
+    "sha256": "429e9c5829612272d73c7ea284aee37c613ed884e27c5fa8bbd93cccab38f394"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/rust-toolchain.toml",
+    "bytes": 110,
+    "sha256": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/tools/build-app.py",
+    "bytes": 24166,
+    "sha256": "5c26d01be97e07b3c97f7fdd160614b82d4f96724183d09f59da3cafc48df2c3"
+  },
+  {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/ver1/tools/env.sh",
+    "bytes": 1724,
+    "sha256": "20062eda2a9947f3a15df84c40410b2e34dab40f607c2e93b1bbf5393874ae45"
+  }
+]

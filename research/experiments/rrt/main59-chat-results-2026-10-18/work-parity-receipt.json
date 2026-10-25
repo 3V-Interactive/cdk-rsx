@@ -1,0 +1,80 @@
+{
+  "scope": "Derived counters from immutable complete-run rows minus initial committed population rows; no new benchmark or changed workload. Exact equality includes graph visits, task attempts and Reactor logical frames, not only application commits. Chat Rechain business dispatch is unrecorded (no permanent blocks), independently checked by original API suite.",
+  "counts": {
+    "main59": {
+      "workflows": 79920,
+      "uniqueCommits": 79920,
+      "visits": 323676,
+      "taskAttempts": 83916,
+      "logicalRequests": 78676,
+      "logicalResults": 78676,
+      "wireFrames": 157352,
+      "physicalBatches": 115216,
+      "simulatedMillis": 42957,
+      "perSimulatedSecond": {
+        "workflows": 1860.4651162790697,
+        "uniqueCommits": 1860.4651162790697,
+        "visits": 7534.883720930233,
+        "taskAttempts": 1953.4883720930231,
+        "logicalRequests": 1831.5059245291802,
+        "logicalResults": 1831.5059245291802,
+        "wireFrames": 3663.0118490583604,
+        "physicalBatches": 2682.123984449566
+      },
+      "result": {
+        "path": "main59-chat-results-2026-10-18/100k-250.json.gz",
+        "sha256": "c933d51ee6cb81a56f13d536438079a0ffbc87f21976ce484cbb242562c66d32"
+      }
+    },
+    "phase3": {
+      "workflows": 79920,
+      "uniqueCommits": 79920,
+      "visits": 323676,
+      "taskAttempts": 83916,
+      "logicalRequests": 78676,
+      "logicalResults": 78676,
+      "wireFrames": 157352,
+      "physicalBatches": 111439,
+      "simulatedMillis": 42957,
+      "perSimulatedSecond": {
+        "workflows": 1860.4651162790697,
+        "uniqueCommits": 1860.4651162790697,
+        "visits": 7534.883720930233,
+        "taskAttempts": 1953.4883720930231,
+        "logicalRequests": 1831.5059245291802,
+        "logicalResults": 1831.5059245291802,
+        "wireFrames": 3663.0118490583604,
+        "physicalBatches": 2594.1988500128036
+      },
+      "result": {
+        "path": "phase3-ic-results-2026-10-18/chat-100k-250.json.gz",
+        "sha256": "a6bc1f692a66a13fea74bf76067e4407d0d6c39c72d68bc9919e8962996dc8c4"
+      }
+    },
+    "motoko": {
+      "workflows": 79920,
+      "uniqueCommits": 79920,
+      "visits": 323676,
+      "taskAttempts": 83916,
+      "logicalRequests": 78676,
+      "logicalResults": 78676,
+      "wireFrames": 157352,
+      "physicalBatches": 110181,
+      "simulatedMillis": 42291,
+      "perSimulatedSecond": {
+        "workflows": 1889.763779527559,
+        "uniqueCommits": 1889.763779527559,
+        "visits": 7653.543307086615,
+        "taskAttempts": 1984.2519685039372,
+        "logicalRequests": 1860.348537513892,
+        "logicalResults": 1860.348537513892,
+        "wireFrames": 3720.697075027784,
+        "physicalBatches": 2605.30609349507
+      },
+      "result": {
+        "path": "instruction-profile/2026-10-18/motoko-chat-outer-100k-250.json.gz",
+        "sha256": "90c8afafb9d20c8bb28979a3609e9bb367783a231847025083008ddbc4e37f8b"
+      }
+    }
+  }
+}

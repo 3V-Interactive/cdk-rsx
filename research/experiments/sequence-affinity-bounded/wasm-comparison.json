@@ -1,0 +1,50 @@
+[
+  {
+    "artifact": "deque-retained.wasm",
+    "universal_sha256": "9261572b345b5566e86673d7604405b57e57f62af8f1fe43a98122a8fe6dbb66",
+    "bounded_sha256": "6655b69f9b9c767e18c838790f39498aa4fe9240600cc81db603fbaf379bbb0c",
+    "identical": false,
+    "universal_bytes": 986738,
+    "bounded_bytes": 986857
+  },
+  {
+    "artifact": "deque-stable.wasm",
+    "universal_sha256": "506865dbc670fb227f286365f7faa026eebcf2ecfe210fde39a5ad68e5d09104",
+    "bounded_sha256": "271f4485d508ed2e90525c59b7b297d50acef92d6232e4145f00b506f3be03e5",
+    "identical": false,
+    "universal_bytes": 986772,
+    "bounded_bytes": 986891
+  },
+  {
+    "artifact": "history-ring-retained.wasm",
+    "universal_sha256": "7d525ad8d3d44f593e3b3fb6cd82039f1ba759e6d3e6c8546c7591ade87c614f",
+    "bounded_sha256": "c88d24921c9c4c1e6c5c531fcd780811d21aed05cf6714e712cc22e36f887a13",
+    "identical": false,
+    "universal_bytes": 984051,
+    "bounded_bytes": 984172
+  },
+  {
+    "artifact": "history-ring-stable.wasm",
+    "universal_sha256": "fef7202bd9aa0a1d88332564ec24f2e91698ebde390ee143e05be300252ce3d7",
+    "bounded_sha256": "fb32e9435f3627aec5e7e367b6a162be365220d2df2b90c8aa1d76d63b372de1",
+    "identical": false,
+    "universal_bytes": 984085,
+    "bounded_bytes": 984206
+  },
+  {
+    "artifact": "append-log-retained.wasm",
+    "universal_sha256": "a1385a4db37734b67854d45ca635e1f40719e6680bbe03ad7471064fe4e9f7b4",
+    "bounded_sha256": "0003a67151f79ec9ac503137fb9302a5c5bb7d35b067a32707f1191b5157edff",
+    "identical": false,
+    "universal_bytes": 987262,
+    "bounded_bytes": 987254
+  },
+  {
+    "artifact": "append-log-stable.wasm",
+    "universal_sha256": "a9ffbb758de4aae876c7de1f17a6d392d489823562eaa6f874df75f4cc3fbc71",
+    "bounded_sha256": "36de18a70a90efee1f88f046e3188c0ddac508972f755af7dbb22fe573584405",
+    "identical": false,
+    "universal_bytes": 987296,
+    "bounded_bytes": 987288
+  }
+]

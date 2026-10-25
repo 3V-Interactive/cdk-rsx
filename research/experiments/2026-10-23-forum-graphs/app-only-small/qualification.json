@@ -1,0 +1,2386 @@
+{
+  "format": "forum-app-full-small-public-qualification-v1",
+  "comparisonSha256": "98b420703af05aec88bea77f68c7f8e79b4b501504588566042e9b94c09993bd",
+  "mergedMainCommit": "b3f634d8",
+  "scope": "Recorded full Small qualification only; no scale extrapolation.",
+  "runs": {
+    "before": {
+      "resultReceipt": {
+        "file": "results.json",
+        "bytes": 5458332,
+        "sha256": "b7c0c40dcc7e681ac6fa778ea0ad291c01ca4bfc402e7c6877fa8afeb509890f"
+      },
+      "runReceipt": {
+        "file": "receipt.json",
+        "bytes": 6656,
+        "sha256": "9aade93864dded86b91d0e25a9ce130c5c488e603bfc2c12f95d4e1cee620e30"
+      },
+      "manifestReceipt": {
+        "file": "forum-analytics-bench.manifest.json",
+        "bytes": 2328840,
+        "sha256": "e1dd753d375740edd293ea3f815e07e1f510bbb99b0cf1fbf35f1a3032718a96"
+      },
+      "native": {
+        "passed": 106,
+        "failed": 0,
+        "logReceipt": {
+          "file": "full-feature-native-attempt3.log",
+          "bytes": 91488,
+          "sha256": "9c03287db69e3f00d6c7ef149db350a4311290d339e48d3d8cd2405ac66e75c0"
+        }
+      },
+      "started": "2026-10-23T19:35:02.206Z",
+      "totalRows": 101,
+      "primaryRows": 91,
+      "primarySamples": 1321,
+      "primaryPhysicalCalls": 1817,
+      "hostRunMillis": 230623.085353,
+      "artifact": {
+        "sourceCommit": "8169121f6b8f3073d25b568ce82259f7f4037bcb",
+        "preparedWasm": {
+          "bytes": 2159007,
+          "sha256": "da78b88be894a8e017df650f1289de360aa72ff7c33c04e07cf012f7102fe675"
+        },
+        "gzipInstallationPayload": {
+          "bytes": 438273,
+          "sha256": "785850946de74122beb4aef8eaf3e68e874ac551a75c509901c64544ad3ef4b7",
+          "bytesSource": "Recorded installed canister wasm_binary_size; runner installs gzipSync(prepared wasm)."
+        },
+        "wireSha256": "9623ccc25a8f7797d6493009c4fe9dd391bf2254405335c5a848297b76b2eb6e",
+        "sourceInventoryReceipt": {
+          "bytes": 2235796,
+          "sha256": "6ab91e677c79a3e3b2416d58ac6a1340b89719c3e8f5c0f6d634cb5ddeffe07a"
+        },
+        "capturedSourceFiles": 8408,
+        "verifiedSourceAndOutputFiles": 8425,
+        "collectionPolicy": "28cd5170d0656eb14e21a9df6087ee6765b6b7c2aaebbb5173e0da8d9758ab1f",
+        "sourceUnchangedDuringBuild": true
+      },
+      "buildClass": {
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+        "features": [
+          "rollback-probe"
+        ],
+        "profile": {
+          "lto": "thin",
+          "codegen_units": 1,
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "cargoProfile": {
+          "opt_level": "3",
+          "debuginfo": 2,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        },
+        "fingerprint": "content",
+        "debug": {
+          "debuginfo": 2,
+          "strip": "none",
+          "deployed_debug": false
+        },
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1081344",
+          "-Clink-arg=--global-base=1085440",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end",
+          "-Cdebuginfo=2",
+          "-Cstrip=none"
+        ],
+        "wasmToolSha256": "9852dfbb0cd8b94134fa32fe6a9696a6d552f126e511dae566b44ee37dfd3cb8"
+      },
+      "server": {
+        "binarySha256": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67",
+        "binaryVersion": "pocket-ic-server 16.1.0",
+        "catalogSha256": "fc08a84fa89525fb84239d6a9cc1fe36c7128bf664ed77962f02dde2438351b1",
+        "settings": {
+          "application": [
+            {
+              "state": {
+                "type": "new"
+              },
+              "enableDeterministicTimeSlicing": true,
+              "enableBenchmarkingInstructionLimits": false
+            }
+          ],
+          "processingTimeoutMs": 900000
+        },
+        "node": "v24.11.1",
+        "picPackage": {
+          "version": "0.16.1",
+          "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+        }
+      },
+      "hostInputs": {
+        "run.mjs": {
+          "bytes": 39016,
+          "sha256": "1bd4c14cbb33a21e1a173b20cfc6e0bfccaa4bc07c7866af8e765e1105ae3015"
+        },
+        "model.mjs": {
+          "bytes": 15042,
+          "sha256": "8556eaee198b9b2916258557848c8aa606f183de22654cf90de2dc10b87a6d0f"
+        },
+        "analytics.mjs": {
+          "bytes": 21845,
+          "sha256": "bab87eae27d2f46ef46a12822f3633442b2204527165c5f424ace903502573c0"
+        },
+        "useful.mjs": {
+          "bytes": 25831,
+          "sha256": "4334dd22c36ed969083edd95c055d0dde0374398ca3cc28588311c69491ff669"
+        },
+        "growth.mjs": {
+          "bytes": 35723,
+          "sha256": "87143797773aa89f32ec8d5646ccd82799f9c1671c6246ae3a597704a5c89af2"
+        },
+        "graphs.mjs": {
+          "bytes": 28508,
+          "sha256": "af4bf313dde5f3f130795cdcb1374c4e2645815efdbcea7fd0808d285ec0332f"
+        },
+        "graph-oracles.mjs": {
+          "bytes": 18078,
+          "sha256": "6f505450f5e34bfa4d41204e4dd7939157f90417928815c62033cbe28107d765"
+        },
+        "measurement.mjs": {
+          "bytes": 8567,
+          "sha256": "30fe5385fcf4d53295abc3ab4a242cd465a8e20795c83ab348ef81e2399ab37e"
+        },
+        "../minima-graph/artifacts.mjs": {
+          "bytes": 7268,
+          "sha256": "a2b27a8cedcf2dd75f2bb6d248f8bf92ebfb6016c29de74fc853af65eab55307"
+        },
+        "../minima-graph/measurement.mjs": {
+          "bytes": 7314,
+          "sha256": "10e9a302b32c2d8334a59ddfb98ff116e9bc0910eb16c7090bbbe9255f8ecceb"
+        },
+        "../minima/measurement.mjs": {
+          "bytes": 17461,
+          "sha256": "492b200af329592a20d6b9661fa8af6f50885f25ef51c7acdf37cd162027a4fc"
+        },
+        "../minima/pic-http.mjs": {
+          "bytes": 2642,
+          "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+        },
+        "../../ver1/tools/wire-client.mjs": {
+          "bytes": 5414,
+          "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+        },
+        "../../ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs": {
+          "bytes": 16657,
+          "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+        },
+        "../../rrt/bench/chat-rsx/scripts/verify-build.mjs": {
+          "bytes": 1834,
+          "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+        },
+        "../../rrt/bench/chat-rsx/package-lock.json": {
+          "bytes": 25396,
+          "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+        }
+      },
+      "recordedRunCommand": "node bench/forum-analytics/run.mjs --artifact ../results/artifacts-forum-baseline-01 --out ../results/forum-baseline-small-04 --pocket-ic ../results/server/pocket-ic --fixture small --samples 16",
+      "recordedRunWorkingDirectory": "harness",
+      "capacity": {
+        "installed": {
+          "totalCanisterBytes": "17537654",
+          "metrics": {
+            "wasm_binary_size": "438273",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "65536",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        },
+        "populated": {
+          "totalCanisterBytes": "20879990",
+          "metrics": {
+            "wasm_binary_size": "438273",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "3407872",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        },
+        "graphPopulated": {
+          "totalCanisterBytes": "21273398",
+          "metrics": {
+            "wasm_binary_size": "438273",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "606",
+            "stable_memory_size": "3801088",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        },
+        "beforeLifecycle": {
+          "totalCanisterBytes": "25336630",
+          "metrics": {
+            "wasm_binary_size": "438273",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "606",
+            "stable_memory_size": "7864320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        },
+        "afterLifecycle": {
+          "totalCanisterBytes": "25336822",
+          "metrics": {
+            "wasm_binary_size": "438273",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "798",
+            "stable_memory_size": "7864320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        }
+      },
+      "graphChecks": {
+        "authenticatedWrites": true,
+        "exactForwardReversePages": true,
+        "feedCursorRejectsChangedFollows": true,
+        "tagCursorRejectsChangedMemberships": true,
+        "hiddenContentFiltered": true,
+        "boundedAncestorTraversal": true,
+        "noApproximateAuthorization": true,
+        "rejectedCallsPreserveOwners": true
+      },
+      "graphSampleCounts": {
+        "sampledUsers": 17,
+        "sampledTopics": 17,
+        "sampledPosts": 17
+      },
+      "firstFollowGrowth": {
+        "status": "PASS",
+        "rollback": {
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "expectedCalls": 1,
+          "observedExecutions": 1,
+          "missingExecutionRows": 0,
+          "droppedExecutions": "0",
+          "replicated": {
+            "executions": 1,
+            "instructions": "982270",
+            "pageAccessInstructions": "960000",
+            "committed": 0,
+            "discarded": 1
+          }
+        }
+      },
+      "hiddenPrefix": {
+        "status": "PASS",
+        "hiddenRelatedPosts": 131,
+        "visibleTailPosts": 3,
+        "setupCalls": 400
+      },
+      "lifecycle": [
+        {
+          "name": "actual-trap-after-reply-and-analytics",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "5480539",
+              "pageAccessInstructions": "2960000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-trap-after-like-and-analytics",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "2795054",
+              "pageAccessInstructions": "1440000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-trap-probe_session_then_trap",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "1329871",
+              "pageAccessInstructions": "1120000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-trap-probe_report_then_trap",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "1456694",
+              "pageAccessInstructions": "1280000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-trap-probe_resolve_then_trap",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "1130932",
+              "pageAccessInstructions": "960000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-follow-addition",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "972097",
+              "pageAccessInstructions": "960000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-follow-removal",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "973728",
+              "pageAccessInstructions": "960000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-topic-tags",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "1351096",
+              "pageAccessInstructions": "1120000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-citations",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "936294",
+              "pageAccessInstructions": "560000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-reply-parent",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "5869673",
+              "pageAccessInstructions": "2880000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "partially-imported-range-index-kept-and-continued",
+          "status": "PASS"
+        },
+        {
+          "name": "populated-same-code-keep-and-fresh-accepted-event",
+          "status": "PASS"
+        },
+        {
+          "name": "fresh-reading-report-and-resolution-after-keep",
+          "status": "PASS"
+        },
+        {
+          "name": "fresh-network-taxonomy-conversation-work-after-keep",
+          "status": "PASS"
+        }
+      ],
+      "graphProfilePairs": [
+        {
+          "label": "following-feed",
+          "unprofiled": "diagnostic-graph-following-feed",
+          "profiled": "profile-graph-following-feed",
+          "replyDigest": "c3c3ea4bdeccc6cbeff848164b29231807f96eecb7a97dd50f066fc1255a9361",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        },
+        {
+          "label": "people-suggestions",
+          "unprofiled": "diagnostic-graph-people-suggestions",
+          "profiled": "profile-graph-people-suggestions",
+          "replyDigest": "3cf91786cc59ca9c663051314abd9c7127b48b7c9685c29567b466784d3b3c34",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        },
+        {
+          "label": "tagged-topics",
+          "unprofiled": "diagnostic-graph-tagged-topics",
+          "profiled": "profile-graph-tagged-topics",
+          "replyDigest": "05f77855a30e96baf817a3d0fccaf1f136a5f235c705d50e9d3f34697b153557",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        },
+        {
+          "label": "related-topics",
+          "unprofiled": "diagnostic-graph-related-topics",
+          "profiled": "profile-graph-related-topics",
+          "replyDigest": "f53f80464be263c2c3c8b4c6313a4372615a6a5448a4a08a7826a1e6c30b5501",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        },
+        {
+          "label": "conversation-context",
+          "unprofiled": "diagnostic-graph-conversation-context",
+          "profiled": "profile-graph-conversation-context",
+          "replyDigest": "0ba9180d5bed4793054251c965835694c3a5d695522877a5a2270895ce6f0aa9",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        }
+      ],
+      "additionalQualifications": {
+        "expiry": "PASS",
+        "longResolution": "PASS",
+        "engagementCapacity": "PASS"
+      },
+      "population": {
+        "batches": 19,
+        "instructions": "687532532",
+        "pageFees": "49040000"
+      },
+      "graphPopulation": {
+        "calls": 12,
+        "instructions": "38443218",
+        "includedHeapPageFees": "13600000",
+        "exactEdges": {
+          "follows": "792",
+          "tags": "800",
+          "replyParents": "1800",
+          "citations": "800"
+        },
+        "hostMillis": 1126.7376409999997
+      },
+      "primaryCompleteCountersAvailable": true,
+      "separateStablePageFeesAvailable": false
+    },
+    "after": {
+      "resultReceipt": {
+        "file": "results.json",
+        "bytes": 5458827,
+        "sha256": "2fca9b9c7168c8d4c590b371fe5dbc818255dfd813af9a76a1b169058f0f4dbc"
+      },
+      "runReceipt": {
+        "file": "receipt.json",
+        "bytes": 6676,
+        "sha256": "a756ba6e18946dbdc6697d898e8d680255dacb9481680559c9290fc0a0d3406b"
+      },
+      "manifestReceipt": {
+        "file": "forum-analytics-bench.manifest.json",
+        "bytes": 2330658,
+        "sha256": "88e4e830863f56342ae501c2b274d390edcc87f9edff7ffadfaa7e955f79244c"
+      },
+      "native": {
+        "passed": 110,
+        "failed": 0,
+        "logReceipt": {
+          "file": "app-candidate-native.log",
+          "bytes": 95050,
+          "sha256": "cabdef8532628425bc1158d5c2a94a3815497f70c6eedebd25c6e0c74d8aa1bb"
+        }
+      },
+      "started": "2026-10-23T20:02:15.364Z",
+      "totalRows": 101,
+      "primaryRows": 91,
+      "primarySamples": 1321,
+      "primaryPhysicalCalls": 1817,
+      "hostRunMillis": 238504.193527,
+      "artifact": {
+        "sourceCommit": "0cad1fcdc8e3a21c17df3ada15da395340e5ceff",
+        "preparedWasm": {
+          "bytes": 2174962,
+          "sha256": "eead156c3f0c7b9054a902a37336eb4d681e67b8311fb22dfb7aa84157de8dce"
+        },
+        "gzipInstallationPayload": {
+          "bytes": 443377,
+          "sha256": "dd6254798c471f455a6505f63329fcdffa3cc7cf66f6efe93c74a076f248ff30",
+          "bytesSource": "Recorded installed canister wasm_binary_size; runner installs gzipSync(prepared wasm)."
+        },
+        "wireSha256": "9623ccc25a8f7797d6493009c4fe9dd391bf2254405335c5a848297b76b2eb6e",
+        "sourceInventoryReceipt": {
+          "bytes": 2237459,
+          "sha256": "349ecd82059c662bd1d251b84d83331012ca5dad4783a12359aeb20e53bb7b4c"
+        },
+        "capturedSourceFiles": 8415,
+        "verifiedSourceAndOutputFiles": 8432,
+        "collectionPolicy": "28cd5170d0656eb14e21a9df6087ee6765b6b7c2aaebbb5173e0da8d9758ab1f",
+        "sourceUnchangedDuringBuild": true
+      },
+      "buildClass": {
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+        "features": [
+          "rollback-probe"
+        ],
+        "profile": {
+          "lto": "thin",
+          "codegen_units": 1,
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "cargoProfile": {
+          "opt_level": "3",
+          "debuginfo": 2,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        },
+        "fingerprint": "content",
+        "debug": {
+          "debuginfo": 2,
+          "strip": "none",
+          "deployed_debug": false
+        },
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1081344",
+          "-Clink-arg=--global-base=1085440",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end",
+          "-Cdebuginfo=2",
+          "-Cstrip=none"
+        ],
+        "wasmToolSha256": "9852dfbb0cd8b94134fa32fe6a9696a6d552f126e511dae566b44ee37dfd3cb8"
+      },
+      "server": {
+        "binarySha256": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67",
+        "binaryVersion": "pocket-ic-server 16.1.0",
+        "catalogSha256": "fc08a84fa89525fb84239d6a9cc1fe36c7128bf664ed77962f02dde2438351b1",
+        "settings": {
+          "application": [
+            {
+              "state": {
+                "type": "new"
+              },
+              "enableDeterministicTimeSlicing": true,
+              "enableBenchmarkingInstructionLimits": false
+            }
+          ],
+          "processingTimeoutMs": 900000
+        },
+        "node": "v24.11.1",
+        "picPackage": {
+          "version": "0.16.1",
+          "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+        }
+      },
+      "hostInputs": {
+        "run.mjs": {
+          "bytes": 39016,
+          "sha256": "1bd4c14cbb33a21e1a173b20cfc6e0bfccaa4bc07c7866af8e765e1105ae3015"
+        },
+        "model.mjs": {
+          "bytes": 15042,
+          "sha256": "8556eaee198b9b2916258557848c8aa606f183de22654cf90de2dc10b87a6d0f"
+        },
+        "analytics.mjs": {
+          "bytes": 21845,
+          "sha256": "bab87eae27d2f46ef46a12822f3633442b2204527165c5f424ace903502573c0"
+        },
+        "useful.mjs": {
+          "bytes": 25831,
+          "sha256": "4334dd22c36ed969083edd95c055d0dde0374398ca3cc28588311c69491ff669"
+        },
+        "growth.mjs": {
+          "bytes": 35723,
+          "sha256": "87143797773aa89f32ec8d5646ccd82799f9c1671c6246ae3a597704a5c89af2"
+        },
+        "graphs.mjs": {
+          "bytes": 28508,
+          "sha256": "af4bf313dde5f3f130795cdcb1374c4e2645815efdbcea7fd0808d285ec0332f"
+        },
+        "graph-oracles.mjs": {
+          "bytes": 18078,
+          "sha256": "6f505450f5e34bfa4d41204e4dd7939157f90417928815c62033cbe28107d765"
+        },
+        "measurement.mjs": {
+          "bytes": 8567,
+          "sha256": "30fe5385fcf4d53295abc3ab4a242cd465a8e20795c83ab348ef81e2399ab37e"
+        },
+        "../minima-graph/artifacts.mjs": {
+          "bytes": 7268,
+          "sha256": "a2b27a8cedcf2dd75f2bb6d248f8bf92ebfb6016c29de74fc853af65eab55307"
+        },
+        "../minima-graph/measurement.mjs": {
+          "bytes": 7314,
+          "sha256": "10e9a302b32c2d8334a59ddfb98ff116e9bc0910eb16c7090bbbe9255f8ecceb"
+        },
+        "../minima/measurement.mjs": {
+          "bytes": 17461,
+          "sha256": "492b200af329592a20d6b9661fa8af6f50885f25ef51c7acdf37cd162027a4fc"
+        },
+        "../minima/pic-http.mjs": {
+          "bytes": 2642,
+          "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+        },
+        "../../ver1/tools/wire-client.mjs": {
+          "bytes": 5414,
+          "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+        },
+        "../../ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs": {
+          "bytes": 16657,
+          "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+        },
+        "../../rrt/bench/chat-rsx/scripts/verify-build.mjs": {
+          "bytes": 1834,
+          "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+        },
+        "../../rrt/bench/chat-rsx/package-lock.json": {
+          "bytes": 25396,
+          "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+        }
+      },
+      "recordedRunCommand": "node bench/forum-analytics/run.mjs --artifact ../results/artifacts-forum-app-candidate-01 --out ../results/forum-app-candidate-small-01 --pocket-ic ../results/server/pocket-ic --fixture small --samples 16",
+      "recordedRunWorkingDirectory": "harness",
+      "capacity": {
+        "installed": {
+          "totalCanisterBytes": "17542758",
+          "metrics": {
+            "wasm_binary_size": "443377",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "65536",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        },
+        "populated": {
+          "totalCanisterBytes": "20885094",
+          "metrics": {
+            "wasm_binary_size": "443377",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "414",
+            "stable_memory_size": "3407872",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        },
+        "graphPopulated": {
+          "totalCanisterBytes": "21278502",
+          "metrics": {
+            "wasm_binary_size": "443377",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "606",
+            "stable_memory_size": "3801088",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        },
+        "beforeLifecycle": {
+          "totalCanisterBytes": "25341734",
+          "metrics": {
+            "wasm_binary_size": "443377",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "606",
+            "stable_memory_size": "7864320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        },
+        "afterLifecycle": {
+          "totalCanisterBytes": "25341926",
+          "metrics": {
+            "wasm_binary_size": "443377",
+            "log_memory_store_size": "12288",
+            "wasm_chunk_store_size": "0",
+            "canister_history_size": "798",
+            "stable_memory_size": "7864320",
+            "snapshots_size": "0",
+            "wasm_memory_size": "16842752",
+            "global_memory_size": "128",
+            "custom_sections_size": "178263"
+          }
+        }
+      },
+      "graphChecks": {
+        "authenticatedWrites": true,
+        "exactForwardReversePages": true,
+        "feedCursorRejectsChangedFollows": true,
+        "tagCursorRejectsChangedMemberships": true,
+        "hiddenContentFiltered": true,
+        "boundedAncestorTraversal": true,
+        "noApproximateAuthorization": true,
+        "rejectedCallsPreserveOwners": true
+      },
+      "graphSampleCounts": {
+        "sampledUsers": 17,
+        "sampledTopics": 17,
+        "sampledPosts": 17
+      },
+      "firstFollowGrowth": {
+        "status": "PASS",
+        "rollback": {
+          "instructionTotalsComplete": true,
+          "memoryDetailsComplete": true,
+          "expectedCalls": 1,
+          "observedExecutions": 1,
+          "missingExecutionRows": 0,
+          "droppedExecutions": "0",
+          "replicated": {
+            "executions": 1,
+            "instructions": "982270",
+            "pageAccessInstructions": "960000",
+            "committed": 0,
+            "discarded": 1
+          }
+        }
+      },
+      "hiddenPrefix": {
+        "status": "PASS",
+        "hiddenRelatedPosts": 131,
+        "visibleTailPosts": 3,
+        "setupCalls": 400
+      },
+      "lifecycle": [
+        {
+          "name": "actual-trap-after-reply-and-analytics",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "5480539",
+              "pageAccessInstructions": "2960000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-trap-after-like-and-analytics",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "2795054",
+              "pageAccessInstructions": "1440000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-trap-probe_session_then_trap",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "1329871",
+              "pageAccessInstructions": "1120000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-trap-probe_report_then_trap",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "1456694",
+              "pageAccessInstructions": "1280000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-trap-probe_resolve_then_trap",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "1130932",
+              "pageAccessInstructions": "960000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-follow-addition",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "972097",
+              "pageAccessInstructions": "960000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-follow-removal",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "973728",
+              "pageAccessInstructions": "960000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-topic-tags",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "1269212",
+              "pageAccessInstructions": "1040000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-citations",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "936294",
+              "pageAccessInstructions": "560000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "actual-graph-trap-reply-parent",
+          "status": "PASS",
+          "trace": {
+            "instructionTotalsComplete": true,
+            "memoryDetailsComplete": true,
+            "expectedCalls": 1,
+            "observedExecutions": 1,
+            "missingExecutionRows": 0,
+            "droppedExecutions": "0",
+            "replicated": {
+              "executions": 1,
+              "instructions": "5869673",
+              "pageAccessInstructions": "2880000",
+              "committed": 0,
+              "discarded": 1
+            }
+          }
+        },
+        {
+          "name": "partially-imported-range-index-kept-and-continued",
+          "status": "PASS"
+        },
+        {
+          "name": "populated-same-code-keep-and-fresh-accepted-event",
+          "status": "PASS"
+        },
+        {
+          "name": "fresh-reading-report-and-resolution-after-keep",
+          "status": "PASS"
+        },
+        {
+          "name": "fresh-network-taxonomy-conversation-work-after-keep",
+          "status": "PASS"
+        }
+      ],
+      "graphProfilePairs": [
+        {
+          "label": "following-feed",
+          "unprofiled": "diagnostic-graph-following-feed",
+          "profiled": "profile-graph-following-feed",
+          "replyDigest": "c3c3ea4bdeccc6cbeff848164b29231807f96eecb7a97dd50f066fc1255a9361",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        },
+        {
+          "label": "people-suggestions",
+          "unprofiled": "diagnostic-graph-people-suggestions",
+          "profiled": "profile-graph-people-suggestions",
+          "replyDigest": "3cf91786cc59ca9c663051314abd9c7127b48b7c9685c29567b466784d3b3c34",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        },
+        {
+          "label": "tagged-topics",
+          "unprofiled": "diagnostic-graph-tagged-topics",
+          "profiled": "profile-graph-tagged-topics",
+          "replyDigest": "05f77855a30e96baf817a3d0fccaf1f136a5f235c705d50e9d3f34697b153557",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        },
+        {
+          "label": "related-topics",
+          "unprofiled": "diagnostic-graph-related-topics",
+          "profiled": "profile-graph-related-topics",
+          "replyDigest": "f53f80464be263c2c3c8b4c6313a4372615a6a5448a4a08a7826a1e6c30b5501",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        },
+        {
+          "label": "conversation-context",
+          "unprofiled": "diagnostic-graph-conversation-context",
+          "profiled": "profile-graph-conversation-context",
+          "replyDigest": "0ba9180d5bed4793054251c965835694c3a5d695522877a5a2270895ce6f0aa9",
+          "completeInstructionDelta": "0",
+          "includedHeapFeeDelta": "0"
+        }
+      ],
+      "additionalQualifications": {
+        "expiry": "PASS",
+        "longResolution": "PASS",
+        "engagementCapacity": "PASS"
+      },
+      "population": {
+        "batches": 19,
+        "instructions": "687532532",
+        "pageFees": "49040000"
+      },
+      "graphPopulation": {
+        "calls": 12,
+        "instructions": "37549824",
+        "includedHeapPageFees": "13120000",
+        "exactEdges": {
+          "follows": "792",
+          "tags": "800",
+          "replyParents": "1800",
+          "citations": "800"
+        },
+        "hostMillis": 1169.6329250000017
+      },
+      "primaryCompleteCountersAvailable": true,
+      "separateStablePageFeesAvailable": false
+    }
+  },
+  "functions": [
+    [
+      "transition-first-follow-growth",
+      "canister_update set_follow",
+      1,
+      "903200",
+      "903200",
+      "903200",
+      "903200",
+      "880000",
+      "880000"
+    ],
+    [
+      "noop",
+      "canister_update noop",
+      16,
+      "2611376",
+      "2611376",
+      "163211",
+      "163211",
+      "160000",
+      "160000"
+    ],
+    [
+      "post-read",
+      "canister_query get_post",
+      16,
+      "8406376",
+      "8406376",
+      "1050797/2",
+      "1050797/2",
+      "480000",
+      "480000"
+    ],
+    [
+      "topic-page",
+      "canister_query get_topic",
+      16,
+      "18291154",
+      "18291154",
+      "9145577/8",
+      "9145577/8",
+      "765000",
+      "765000"
+    ],
+    [
+      "category-topics",
+      "canister_query list_topics",
+      16,
+      "11092640",
+      "11092640",
+      "693290",
+      "693290",
+      "560000",
+      "560000"
+    ],
+    [
+      "watched-dashboard",
+      "canister_query dashboard",
+      16,
+      "11307319",
+      "11307319",
+      "11307319/16",
+      "11307319/16",
+      "625000",
+      "625000"
+    ],
+    [
+      "record-view",
+      "canister_update record_view",
+      16,
+      "40219065",
+      "40219065",
+      "40219065/16",
+      "40219065/16",
+      "1130000",
+      "1130000"
+    ],
+    [
+      "reply",
+      "canister_update reply",
+      16,
+      "87456880",
+      "87456880",
+      "5466055",
+      "5466055",
+      "2815000",
+      "2815000"
+    ],
+    [
+      "edit-post",
+      "canister_update edit_post",
+      16,
+      "84495182",
+      "84495182",
+      "42247591/8",
+      "42247591/8",
+      "2645000",
+      "2645000"
+    ],
+    [
+      "like-addition",
+      "canister_update set_like",
+      16,
+      "40908791",
+      "40908791",
+      "40908791/16",
+      "40908791/16",
+      "1200000",
+      "1200000"
+    ],
+    [
+      "reader-advance",
+      "canister_update mark_read",
+      16,
+      "39824297",
+      "39824297",
+      "39824297/16",
+      "39824297/16",
+      "1125000",
+      "1125000"
+    ],
+    [
+      "discussion-interaction",
+      "canister_query get_topic",
+      16,
+      "20003506",
+      "20003506",
+      "10001753/8",
+      "10001753/8",
+      "865000",
+      "865000"
+    ],
+    [
+      "discussion-interaction",
+      "canister_update record_view",
+      16,
+      "39873705",
+      "39873705",
+      "39873705/16",
+      "39873705/16",
+      "1125000",
+      "1125000"
+    ],
+    [
+      "discussion-interaction",
+      "canister_update reply",
+      16,
+      "88697605",
+      "88697605",
+      "88697605/16",
+      "88697605/16",
+      "2920000",
+      "2920000"
+    ],
+    [
+      "discussion-interaction",
+      "canister_update set_like",
+      16,
+      "40797664",
+      "40797664",
+      "2549854",
+      "2549854",
+      "1200000",
+      "1200000"
+    ],
+    [
+      "content-audit",
+      "canister_query audit_content",
+      16,
+      "860065231",
+      "860065231",
+      "860065231/16",
+      "860065231/16",
+      "2960000",
+      "2960000"
+    ],
+    [
+      "topic-reconciliation",
+      "canister_update reconcile_topics",
+      16,
+      "554519914",
+      "554519914",
+      "277259957/8",
+      "277259957/8",
+      "2930000",
+      "2930000"
+    ],
+    [
+      "author-rollup",
+      "canister_update rollup_authors",
+      16,
+      "844408345",
+      "844408345",
+      "844408345/16",
+      "844408345/16",
+      "3360000",
+      "3360000"
+    ],
+    [
+      "analytics-overview",
+      "canister_query analytics_overview",
+      16,
+      "12809632",
+      "12809632",
+      "800602",
+      "800602",
+      "480000",
+      "480000"
+    ],
+    [
+      "popular-posts",
+      "canister_query popular_posts",
+      16,
+      "10444624",
+      "10444624",
+      "652789",
+      "652789",
+      "320000",
+      "320000"
+    ],
+    [
+      "revision-distribution",
+      "canister_query revision_distribution",
+      16,
+      "10831696",
+      "10831696",
+      "676981",
+      "676981",
+      "400000",
+      "400000"
+    ],
+    [
+      "cohort-overlap",
+      "canister_query cohort_overlap",
+      16,
+      "13703232",
+      "13703232",
+      "856452",
+      "856452",
+      "400000",
+      "400000"
+    ],
+    [
+      "dimension-conjunctions",
+      "canister_query event_count",
+      16,
+      "5181358",
+      "5181358",
+      "2590679/8",
+      "2590679/8",
+      "240000",
+      "240000"
+    ],
+    [
+      "analytics-dashboard",
+      "canister_query analytics_dashboard",
+      16,
+      "40966247",
+      "40966247",
+      "40966247/16",
+      "40966247/16",
+      "560000",
+      "560000"
+    ],
+    [
+      "refresh-analytics-report",
+      "canister_update refresh_analytics",
+      16,
+      "44882962",
+      "44882962",
+      "22441481/8",
+      "22441481/8",
+      "800000",
+      "800000"
+    ],
+    [
+      "post-hint-exact-verification",
+      "canister_query post_hint",
+      16,
+      "3934612",
+      "3934612",
+      "983653/4",
+      "983653/4",
+      "240000",
+      "240000"
+    ],
+    [
+      "archive-membership-and-retrieval",
+      "canister_query archive_lookup",
+      16,
+      "5668773",
+      "5668773",
+      "5668773/16",
+      "5668773/16",
+      "345000",
+      "345000"
+    ],
+    [
+      "archive-range-rejection",
+      "canister_query archive_range",
+      16,
+      "9434212",
+      "9434212",
+      "2358553/4",
+      "2358553/4",
+      "345000",
+      "345000"
+    ],
+    [
+      "archive-audit-256",
+      "canister_query archive_audit",
+      16,
+      "916937021",
+      "916937021",
+      "916937021/16",
+      "916937021/16",
+      "400000",
+      "400000"
+    ],
+    [
+      "archive-rateless-reconciliation",
+      "canister_query archive_sync_difference",
+      16,
+      "7108912",
+      "7108912",
+      "444307",
+      "444307",
+      "320000",
+      "320000"
+    ],
+    [
+      "archive-rateless-reconciliation",
+      "canister_update archive_sync_step",
+      80,
+      "1066980032",
+      "1066980032",
+      "66686252/5",
+      "66686252/5",
+      "816000",
+      "816000"
+    ],
+    [
+      "archive-rateless-reconciliation",
+      "canister_update begin_archive_sync",
+      16,
+      "33825648",
+      "33825648",
+      "2114103",
+      "2114103",
+      "1280000",
+      "1280000"
+    ],
+    [
+      "archive-rateless-reconciliation",
+      "canister_update end_archive_sync",
+      16,
+      "16808208",
+      "16808208",
+      "1050513",
+      "1050513",
+      "1040000",
+      "1040000"
+    ],
+    [
+      "archive-refresh-and-bounded-import",
+      "canister_update build_archive",
+      64,
+      "367225568",
+      "367225568",
+      "11475799/2",
+      "11475799/2",
+      "1820000",
+      "1820000"
+    ],
+    [
+      "archive-refresh-and-bounded-import",
+      "canister_update capture_archive_selected",
+      16,
+      "36032800",
+      "36032800",
+      "2252050",
+      "2252050",
+      "1680000",
+      "1680000"
+    ],
+    [
+      "archive-refresh-and-bounded-import",
+      "canister_update drop_archive",
+      16,
+      "19409136",
+      "19409136",
+      "1213071",
+      "1213071",
+      "1200000",
+      "1200000"
+    ],
+    [
+      "duplicate-preflight-existing",
+      "canister_query check_duplicate",
+      16,
+      "16195658",
+      "16195658",
+      "8097829/8",
+      "8097829/8",
+      "860000",
+      "860000"
+    ],
+    [
+      "duplicate-preflight-unseen",
+      "canister_query check_duplicate",
+      16,
+      "6371222",
+      "6371222",
+      "3185611/8",
+      "3185611/8",
+      "365000",
+      "365000"
+    ],
+    [
+      "moderator-author-activity",
+      "canister_query moderator_author_activity",
+      16,
+      "4679012",
+      "4679012",
+      "1169753/4",
+      "1169753/4",
+      "240000",
+      "240000"
+    ],
+    [
+      "moderator-duplicate-advisory",
+      "canister_query check_duplicate",
+      16,
+      "16205466",
+      "16205466",
+      "8102733/8",
+      "8102733/8",
+      "860000",
+      "860000"
+    ],
+    [
+      "duplicate-preview-reply-moderation",
+      "canister_query check_duplicate",
+      32,
+      "32391316",
+      "32391316",
+      "8097829/8",
+      "8097829/8",
+      "860000",
+      "860000"
+    ],
+    [
+      "duplicate-preview-reply-moderation",
+      "canister_update reply",
+      16,
+      "84145554",
+      "84145554",
+      "42072777/8",
+      "42072777/8",
+      "2840000",
+      "2840000"
+    ],
+    [
+      "duplicate-preview-reply-moderation",
+      "canister_update set_hidden",
+      16,
+      "49790376",
+      "49790376",
+      "6223797/2",
+      "6223797/2",
+      "1760000",
+      "1760000"
+    ],
+    [
+      "transition-first-view-new-day",
+      "canister_update record_view",
+      1,
+      "3738816",
+      "3738816",
+      "3738816",
+      "3738816",
+      "2000000",
+      "2000000"
+    ],
+    [
+      "rolling-daily-activity",
+      "canister_query daily_activity",
+      16,
+      "14477432",
+      "14477432",
+      "1809679/2",
+      "1809679/2",
+      "360000",
+      "360000"
+    ],
+    [
+      "rolling-trending-posts",
+      "canister_query trending_posts",
+      16,
+      "22175032",
+      "22175032",
+      "2771879/2",
+      "2771879/2",
+      "640000",
+      "640000"
+    ],
+    [
+      "rolling-category-activity",
+      "canister_query category_activity",
+      16,
+      "8106045",
+      "8106045",
+      "8106045/16",
+      "8106045/16",
+      "400000",
+      "400000"
+    ],
+    [
+      "rolling-size-percentiles",
+      "canister_query size_percentiles",
+      16,
+      "8918104",
+      "8918104",
+      "1114763/2",
+      "1114763/2",
+      "440000",
+      "440000"
+    ],
+    [
+      "reading-session",
+      "canister_update record_reading_session",
+      16,
+      "22071289",
+      "22071289",
+      "22071289/16",
+      "22071289/16",
+      "1020000",
+      "1020000"
+    ],
+    [
+      "reading-session-retry",
+      "canister_update record_reading_session",
+      16,
+      "7716262",
+      "7716262",
+      "3858131/8",
+      "3858131/8",
+      "470000",
+      "470000"
+    ],
+    [
+      "category-engagement-16",
+      "canister_query category_engagement",
+      16,
+      "34963456",
+      "34963456",
+      "2185216",
+      "2185216",
+      "480000",
+      "480000"
+    ],
+    [
+      "related-categories-10",
+      "canister_query related_categories",
+      16,
+      "70920406",
+      "70920406",
+      "35460203/8",
+      "35460203/8",
+      "400000",
+      "400000"
+    ],
+    [
+      "read-discussion-engagement",
+      "canister_query category_engagement",
+      16,
+      "9589970",
+      "9589970",
+      "4794985/8",
+      "4794985/8",
+      "480000",
+      "480000"
+    ],
+    [
+      "read-discussion-engagement",
+      "canister_query get_post",
+      16,
+      "9718546",
+      "9718546",
+      "4859273/8",
+      "4859273/8",
+      "560000",
+      "560000"
+    ],
+    [
+      "read-discussion-engagement",
+      "canister_query related_categories",
+      16,
+      "71292130",
+      "71292130",
+      "35646065/8",
+      "35646065/8",
+      "400000",
+      "400000"
+    ],
+    [
+      "read-discussion-engagement",
+      "canister_update record_reading_session",
+      16,
+      "22087991",
+      "22087991",
+      "22087991/16",
+      "22087991/16",
+      "1010000",
+      "1010000"
+    ],
+    [
+      "report-submission",
+      "canister_update submit_report",
+      16,
+      "21726947",
+      "21726947",
+      "21726947/16",
+      "21726947/16",
+      "1175000",
+      "1175000"
+    ],
+    [
+      "report-submission-retry",
+      "canister_update submit_report",
+      16,
+      "10281734",
+      "10281734",
+      "5140867/8",
+      "5140867/8",
+      "630000",
+      "630000"
+    ],
+    [
+      "report-own-receipt",
+      "canister_query own_report",
+      16,
+      "7730746",
+      "7730746",
+      "3865373/8",
+      "3865373/8",
+      "470000",
+      "470000"
+    ],
+    [
+      "moderator-pending-page-50",
+      "canister_query pending_reports",
+      16,
+      "12284288",
+      "12284288",
+      "767768",
+      "767768",
+      "530000",
+      "530000"
+    ],
+    [
+      "moderator-report-signals-16",
+      "canister_query report_signals",
+      16,
+      "6467700",
+      "6467700",
+      "1616925/4",
+      "1616925/4",
+      "240000",
+      "240000"
+    ],
+    [
+      "moderator-resolution",
+      "canister_update resolve_report",
+      16,
+      "21017026",
+      "21017026",
+      "10508513/8",
+      "10508513/8",
+      "1140000",
+      "1140000"
+    ],
+    [
+      "moderator-resolution-retry",
+      "canister_update resolve_report",
+      16,
+      "8972942",
+      "8972942",
+      "4486471/8",
+      "4486471/8",
+      "550000",
+      "550000"
+    ],
+    [
+      "moderation-health-refresh",
+      "canister_query moderation_health",
+      16,
+      "9558800",
+      "9558800",
+      "597425",
+      "597425",
+      "400000",
+      "400000"
+    ],
+    [
+      "moderation-health-refresh",
+      "canister_update noop",
+      16,
+      "2611376",
+      "2611376",
+      "163211",
+      "163211",
+      "160000",
+      "160000"
+    ],
+    [
+      "moderator-review-workflow",
+      "canister_query moderation_health",
+      16,
+      "9557680",
+      "9557680",
+      "597355",
+      "597355",
+      "400000",
+      "400000"
+    ],
+    [
+      "moderator-review-workflow",
+      "canister_query pending_reports",
+      16,
+      "9839166",
+      "9839166",
+      "4919583/8",
+      "4919583/8",
+      "600000",
+      "600000"
+    ],
+    [
+      "moderator-review-workflow",
+      "canister_update resolve_report",
+      16,
+      "19815716",
+      "19815716",
+      "4953929/4",
+      "4953929/4",
+      "1065000",
+      "1065000"
+    ],
+    [
+      "network-following-page-50",
+      "canister_query following",
+      16,
+      "9155861",
+      "7465493",
+      "9155861/16",
+      "7465493/16",
+      "495000",
+      "415000"
+    ],
+    [
+      "network-followers-hub-50",
+      "canister_query followers",
+      16,
+      "12191060",
+      "9307854",
+      "3047765/4",
+      "4653927/8",
+      "480000",
+      "400000"
+    ],
+    [
+      "network-followers-varied-50",
+      "canister_query followers",
+      16,
+      "10071018",
+      "8428155",
+      "5035509/8",
+      "8428155/16",
+      "560000",
+      "480000"
+    ],
+    [
+      "following-feed-50",
+      "canister_query following_feed",
+      16,
+      "15661255",
+      "13936306",
+      "15661255/16",
+      "6968153/8",
+      "730000",
+      "730000"
+    ],
+    [
+      "people-suggestions-20",
+      "canister_query people_suggestions",
+      16,
+      "14579906",
+      "12261471",
+      "7289953/8",
+      "12261471/16",
+      "600000",
+      "520000"
+    ],
+    [
+      "people-suggestions-bounded-window",
+      "canister_query people_suggestions",
+      16,
+      "9827641",
+      "8497485",
+      "9827641/16",
+      "8497485/16",
+      "565000",
+      "490000"
+    ],
+    [
+      "follow-addition",
+      "canister_update set_follow",
+      16,
+      "19793152",
+      "19793152",
+      "1237072",
+      "1237072",
+      "1220000",
+      "1220000"
+    ],
+    [
+      "follow-idempotent",
+      "canister_update set_follow",
+      16,
+      "9163946",
+      "9163946",
+      "4581973/8",
+      "4581973/8",
+      "560000",
+      "560000"
+    ],
+    [
+      "follow-removal",
+      "canister_update set_follow",
+      16,
+      "12380312",
+      "12380312",
+      "1547539/2",
+      "1547539/2",
+      "760000",
+      "760000"
+    ],
+    [
+      "celebrity-follow-removal",
+      "canister_update set_follow",
+      16,
+      "14070267",
+      "14070267",
+      "14070267/16",
+      "14070267/16",
+      "865000",
+      "865000"
+    ],
+    [
+      "celebrity-follow-insertion",
+      "canister_update set_follow",
+      16,
+      "14151684",
+      "14151684",
+      "3537921/4",
+      "3537921/4",
+      "870000",
+      "870000"
+    ],
+    [
+      "social-follow-feed-suggestions",
+      "canister_query following_feed",
+      16,
+      "13711433",
+      "12792211",
+      "13711433/16",
+      "12792211/16",
+      "735000",
+      "735000"
+    ],
+    [
+      "social-follow-feed-suggestions",
+      "canister_query people_suggestions",
+      16,
+      "14314249",
+      "12219519",
+      "14314249/16",
+      "12219519/16",
+      "660000",
+      "580000"
+    ],
+    [
+      "social-follow-feed-suggestions",
+      "canister_update set_follow",
+      16,
+      "17037415",
+      "17037415",
+      "17037415/16",
+      "17037415/16",
+      "1050000",
+      "1050000"
+    ],
+    [
+      "tag-list-50",
+      "canister_query list_tags",
+      16,
+      "7610874",
+      "7610874",
+      "3805437/8",
+      "3805437/8",
+      "375000",
+      "375000"
+    ],
+    [
+      "tag-creation",
+      "canister_update create_tag",
+      16,
+      "25059347",
+      "25059347",
+      "25059347/16",
+      "25059347/16",
+      "1540000",
+      "1540000"
+    ],
+    [
+      "tag-metadata-update",
+      "canister_update update_tag",
+      16,
+      "27931889",
+      "27931889",
+      "27931889/16",
+      "27931889/16",
+      "1710000",
+      "1710000"
+    ],
+    [
+      "topic-tags-4",
+      "canister_query get_topic_tags",
+      16,
+      "14286063",
+      "12095559",
+      "14286063/16",
+      "12095559/16",
+      "855000",
+      "720000"
+    ],
+    [
+      "tagged-topics-50",
+      "canister_query tagged_topics",
+      16,
+      "39273786",
+      "39131343",
+      "19636893/8",
+      "39131343/16",
+      "2170000",
+      "2170000"
+    ],
+    [
+      "tagged-topics-and-50",
+      "canister_query tagged_topics",
+      16,
+      "14255004",
+      "14251185",
+      "3563751/4",
+      "14251185/16",
+      "735000",
+      "735000"
+    ],
+    [
+      "related-topics-10",
+      "canister_query related_topics",
+      16,
+      "25777939",
+      "24635142",
+      "25777939/16",
+      "12317571/8",
+      "1225000",
+      "1225000"
+    ],
+    [
+      "topic-tag-replacement",
+      "canister_update set_topic_tags",
+      16,
+      "22815933",
+      "21905653",
+      "22815933/16",
+      "21905653/16",
+      "1095000",
+      "1040000"
+    ],
+    [
+      "topic-tag-idempotent",
+      "canister_update set_topic_tags",
+      16,
+      "18049457",
+      "17139177",
+      "18049457/16",
+      "17139177/16",
+      "1095000",
+      "1040000"
+    ],
+    [
+      "knowledge-assign-browse-related",
+      "canister_query related_topics",
+      16,
+      "40250906",
+      "39291789",
+      "20125453/8",
+      "39291789/16",
+      "2170000",
+      "2170000"
+    ],
+    [
+      "knowledge-assign-browse-related",
+      "canister_query tagged_topics",
+      16,
+      "15905273",
+      "15897483",
+      "15905273/16",
+      "15897483/16",
+      "830000",
+      "830000"
+    ],
+    [
+      "knowledge-assign-browse-related",
+      "canister_update set_topic_tags",
+      16,
+      "21905767",
+      "20995487",
+      "21905767/16",
+      "20995487/16",
+      "1095000",
+      "1040000"
+    ],
+    [
+      "post-citations-page",
+      "canister_query post_citations",
+      16,
+      "5759703",
+      "5757760",
+      "5759703/16",
+      "359860",
+      "345000",
+      "345000"
+    ],
+    [
+      "post-backlinks-hub-50",
+      "canister_query post_backlinks",
+      16,
+      "6480790",
+      "6444362",
+      "3240395/8",
+      "3222181/8",
+      "340000",
+      "340000"
+    ],
+    [
+      "post-backlinks-varied-50",
+      "canister_query post_backlinks",
+      16,
+      "5433143",
+      "5431618",
+      "5433143/16",
+      "2715809/8",
+      "325000",
+      "325000"
+    ],
+    [
+      "direct-replies-page-50",
+      "canister_query direct_replies",
+      16,
+      "5471702",
+      "5456174",
+      "2735851/8",
+      "2728087/8",
+      "320000",
+      "320000"
+    ],
+    [
+      "reply-ancestors-16",
+      "canister_query reply_ancestors",
+      16,
+      "8541854",
+      "8530293",
+      "4270927/8",
+      "8530293/16",
+      "320000",
+      "320000"
+    ],
+    [
+      "conversation-context-8-64-256",
+      "canister_query conversation_context",
+      16,
+      "11194046",
+      "11133613",
+      "5597023/8",
+      "11133613/16",
+      "320000",
+      "320000"
+    ],
+    [
+      "citations-replacement-4",
+      "canister_update set_post_citations",
+      16,
+      "21475919",
+      "21475919",
+      "21475919/16",
+      "21475919/16",
+      "720000",
+      "720000"
+    ],
+    [
+      "citations-idempotent",
+      "canister_update set_post_citations",
+      16,
+      "11886154",
+      "11886154",
+      "5943077/8",
+      "5943077/8",
+      "720000",
+      "720000"
+    ],
+    [
+      "reply-to-parent",
+      "canister_update reply_to",
+      16,
+      "99747989",
+      "99747989",
+      "99747989/16",
+      "99747989/16",
+      "3200000",
+      "3200000"
+    ],
+    [
+      "conversation-reply-context-citations",
+      "canister_query conversation_context",
+      16,
+      "11901123",
+      "11843433",
+      "11901123/16",
+      "11843433/16",
+      "380000",
+      "380000"
+    ],
+    [
+      "conversation-reply-context-citations",
+      "canister_query post_backlinks",
+      16,
+      "6625702",
+      "6617280",
+      "3312851/8",
+      "413580",
+      "395000",
+      "395000"
+    ],
+    [
+      "conversation-reply-context-citations",
+      "canister_update reply_to",
+      16,
+      "97768528",
+      "97768528",
+      "6110533",
+      "6110533",
+      "3185000",
+      "3185000"
+    ],
+    [
+      "conversation-reply-context-citations",
+      "canister_update set_post_citations",
+      16,
+      "16696824",
+      "16696824",
+      "2087103/2",
+      "2087103/2",
+      "620000",
+      "620000"
+    ],
+    [
+      "transition-first-post-after-idle-expiry",
+      "canister_update reply",
+      1,
+      "6477380",
+      "6477380",
+      "6477380",
+      "6477380",
+      "3600000",
+      "3600000"
+    ]
+  ],
+  "publicSourceBoundary": "Both measured guests include the same local SDK inputs. This packet contains receipt identities, not unpublished SDK changes, source archives, binaries, traces, or source inventories. Analysis is reproducible from these inputs; rebuilding exact guests additionally requires the receipt-pinned compiler and source inputs.",
+  "appOnlySourceProof": {
+    "status": "PASS_MATCHED_APP_ONLY_BUILD_CLASS_AND_CAPTURED_SDK",
+    "sdkLocalFilesExactlyEqual": 446,
+    "wireSha256": "9623ccc25a8f7797d6493009c4fe9dd391bf2254405335c5a848297b76b2eb6e",
+    "baselineWasmSha256": "da78b88be894a8e017df650f1289de360aa72ff7c33c04e07cf012f7102fe675",
+    "candidateWasmSha256": "eead156c3f0c7b9054a902a37336eb4d681e67b8311fb22dfb7aa84157de8dce",
+    "scope": "Same canonical integration app path/compiler/features/debug class; every captured SDK input byte matches. Host revisions are separately pinned in each run, and comparison requires exact equality."
+  },
+  "unchangedRrtControlProof": {
+    "status": "PASS",
+    "engines": {
+      "nyxus": {
+        "status": "PASS_EXACT_UNCHANGED_CONTROL_INPUTS",
+        "artifactSha256": "6d850d1157ed7473264f849c24b27253c7d3c08d9fe845ebae4abd042cad1bcf",
+        "manifestSha256": "85a170962104ed3df6cb30645325e9afcbc292bd4396ff91af0470fce159f526",
+        "capturedSourceRowsMatched": 800,
+        "forumAppInputRows": 0,
+        "rebuild": false,
+        "newRun": false
+      },
+      "hylix": {
+        "status": "PASS_EXACT_UNCHANGED_CONTROL_INPUTS",
+        "artifactSha256": "7a2f7a7b9281ae6a65165a6a42311d07d648e4e3977b615ab3425fe0ecb6472b",
+        "manifestSha256": "21670fe7dff8d8f4595346e5bff6cfe3d2126b3050274272beeaf7479e5a86ac",
+        "capturedSourceRowsMatched": 732,
+        "forumAppInputRows": 0,
+        "rebuild": false,
+        "newRun": false
+      }
+    },
+    "scope": "The app-only changes reach neither control inventory. Existing newly qualified fixed-overlay/PIN360 control binaries and complete Heavy16 results are reused exactly; no invented second binary or rerun."
+  },
+  "functionColumns": [
+    "scenario",
+    "function",
+    "calls",
+    "beforeInstructionsTotal",
+    "afterInstructionsTotal",
+    "beforeInstructionsPerCall",
+    "afterInstructionsPerCall",
+    "beforeIncludedHeapFeesPerCall",
+    "afterIncludedHeapFeesPerCall"
+  ]
+}

@@ -1,0 +1,25 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/hash_map.rs b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+@@ -17,10 +17,10 @@
+ 
+ const KIND: u32 = 40;
+ const BRANCH_FANOUT: usize = 16;
+-const LEAF_CAPACITY: usize = 16;
++const LEAF_CAPACITY: usize = 32;
+ const NODE_HEADER: usize = 8;
+-const INLINE_MASK_OFFSET: usize = 2;
+-const INLINE_MASK_BYTES: usize = 2;
++const INLINE_MASK_OFFSET: usize = 4;
++const INLINE_MASK_BYTES: usize = 4;
+ const NODE_BYTES: usize = NODE_HEADER + LEAF_CAPACITY * 24;
+ const FORMAT: u64 = combine_schema(
+     0x5253_5848_4153_0002,
+@@ -387,6 +387,7 @@
+                 .try_into()
+                 .unwrap(),
+         )),
++        4 => u64::from(get32(bytes, INLINE_MASK_OFFSET)),
+         8 => get64(bytes, INLINE_MASK_OFFSET),
+         _ => unreachable!("compiled inline mask width"),
+     };

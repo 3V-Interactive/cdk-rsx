@@ -1,0 +1,84 @@
+use quote::{format_ident, quote};
+use syn::{Data, DeriveInput, Fields};
+
+pub(crate) fn expand(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
+    if !input.generics.params.is_empty() {
+        return Err(syn::Error::new_spanned(
+            &input.generics,
+            "MemoryContract requires a concrete memory boundary; put generic Persistent records inside a concrete memory struct",
+        ));
+    }
+    if !matches!(input.data, Data::Struct(_) | Data::Enum(_)) {
+        return Err(syn::Error::new_spanned(
+            &input.ident,
+            "MemoryContract requires a persistent record or enum",
+        ));
+    }
+    let name = &input.ident;
+    let view = format_ident!("{}View", name);
+    let vis = &input.vis;
+    let mut members = Vec::new();
+    if let Data::Struct(data) = &input.data {
+        if let Fields::Named(fields) = &data.fields {
+            for field in &fields.named {
+                let ident = field.ident.as_ref().unwrap();
+                let (tag, _) = super::label(ident, &field.attrs, "field")?;
+                members.push((tag, ident, &field.ty, &field.vis));
+            }
+        }
+    }
+    members.sort_by_key(|member| member.0);
+    let tags: Vec<_> = members.iter().map(|member| member.0).collect();
+    let types: Vec<_> = members.iter().map(|member| member.2).collect();
+    let mut accessors = Vec::new();
+    for (index, (_, field, ty, field_vis)) in members.iter().enumerate() {
+        accessors.push(quote! {
+            /// Read just this field, preserving the owning memory's capability.
+            #field_vis fn #field(&self) -> ::cdk_rsx_store::Result<
+                <#ty as ::cdk_rsx_store::binding::MemoryField>::Projection<A>
+            > {
+                self.__rsx_memory.project(|bytes| {
+                    let () = <#name as ::cdk_rsx_store::Codec>::VALIDATE;
+                    if bytes.len() > <#name as ::cdk_rsx_store::Codec>::MAX_SIZE {
+                        return Err(::cdk_rsx_store::Error::Codec("record exceeds declared maximum size"));
+                    }
+                    let fields = ::cdk_rsx_store::codec::decode_fields(bytes,
+                        <#name as ::cdk_rsx_store::Codec>::SCHEMA,
+                        [#(#tags),*], [#(<#types as ::cdk_rsx_store::Codec>::MAX_SIZE),*])?;
+                    <#ty as ::cdk_rsx_store::Codec>::decode(fields[#index])
+                })
+            }
+        });
+    }
+    Ok(quote! {
+        impl ::cdk_rsx_store::MemoryContract for #name {
+            const VERSION: u32 =
+                ::cdk_rsx_store::codec::memory_version_from_module_path(module_path!());
+        }
+        const _: () = {
+            let _ = <#name as ::cdk_rsx_store::MemoryContract>::VERSION;
+            let _: ::cdk_rsx_store::codec::ContractId =
+                <#name as ::cdk_rsx_store::Codec>::CONTRACT;
+            let () = <#name as ::cdk_rsx_store::Codec>::VALIDATE;
+        };
+        /// Execution-scoped typed projections of this exact memory contract.
+        #vis struct #view<A: ::cdk_rsx_store::binding::Access> {
+            __rsx_memory: ::cdk_rsx_store::binding::Bound<#name, A>,
+        }
+        impl<A: ::cdk_rsx_store::binding::Access> Copy for #view<A> {}
+        impl<A: ::cdk_rsx_store::binding::Access> Clone for #view<A> {
+            fn clone(&self) -> Self { *self }
+        }
+        impl<A: ::cdk_rsx_store::binding::Access> #view<A> {
+            #[doc(hidden)]
+            #vis fn __from_bound(memory: ::cdk_rsx_store::binding::Bound<#name, A>) -> Self {
+                Self { __rsx_memory: memory }
+            }
+            #(#accessors)*
+        }
+        impl<A: ::cdk_rsx_store::binding::Access> ::core::ops::Deref for #view<A> {
+            type Target = ::cdk_rsx_store::binding::Bound<#name, A>;
+            fn deref(&self) -> &Self::Target { &self.__rsx_memory }
+        }
+    })
+}

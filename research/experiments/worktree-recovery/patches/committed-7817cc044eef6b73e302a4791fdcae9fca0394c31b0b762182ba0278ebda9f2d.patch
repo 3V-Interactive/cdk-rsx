@@ -1,0 +1,361 @@
+diff --git a/rrt/tools/stable-lifecycle.mjs b/rrt/tools/stable-lifecycle.mjs
+index d59061f3888e1f14f47ed7bb8bdf55c0e75eb568..b0b76bf298e613fe4a4ae4eda17fdb41ec7c1808 100644
+--- a/rrt/tools/stable-lifecycle.mjs
++++ b/rrt/tools/stable-lifecycle.mjs
+@@ -108,7 +108,7 @@ try {
+   assert.deepEqual(await image(id), populated);
+   pass('recursive clear and repopulation reuse stable allocations; repeated queries change no stable bytes');
+ 
+-  await rejected('forgotten Cell edit', /stable context has live collection guards[\s\S]*CanisterCalledTrap/,
++  await rejected('forgotten Cell edit', /retained module invariant: Stable[\s\S]*Context>::finish[\s\S]*records_forget_cell_guard[\s\S]*CanisterCalledTrap/,
+     () => app.records_forget_cell_guard());
+   assert.deepEqual(await image(id), populated);
+   assert.deepEqual(await app.records_snapshot(), originalRecords);
+@@ -119,7 +119,7 @@ try {
+   assert.deepEqual(await image(id), populated);
+   pass('forgotten stable Cell edit traps its frame; rollback permits fresh reads and edits');
+ 
+-  await rejected('forgotten Map edit', /stable context has live collection guards[\s\S]*CanisterCalledTrap/,
++  await rejected('forgotten Map edit', /retained module invariant: Stable[\s\S]*Context>::finish[\s\S]*records_forget_map_guard[\s\S]*CanisterCalledTrap/,
+     () => app.records_forget_map_guard(1000n));
+   assert.deepEqual(await image(id), populated);
+   assert.deepEqual(await app.records_snapshot(), originalRecords);
+diff --git a/rrt/tools/stable-ownership.mjs b/rrt/tools/stable-ownership.mjs
+index ccd33e4f962ae287f57aa563a6268ec1807c4068..2a1550baeb4cf9295f62ab57a474dbc5eca4bdf8 100644
+--- a/rrt/tools/stable-ownership.mjs
++++ b/rrt/tools/stable-ownership.mjs
+@@ -20,7 +20,7 @@ const {readRawTrace} = await load('rrt/bench/fourcans-rsx/bench/native-memory-tr
+ const {createWireActor, encodeWireInit} = await load('ver1/tools/wire-client.mjs');
+ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+ const json = value => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? v.toString() : v, 2) + '\n';
+-const artifacts = {}, checks = [], failures = [], measurements = [];
++const artifacts = {}, checks = [], failures = [], measurements = [], restorations = [];
+ await mkdir(output, {recursive: false});
+ for (const name of ['v1', 'v2', 'bulk', 'bulk-trap']) {
+   const stem = required(name), {manifest, filesChecked} = await verifyBuild(stem + '.manifest.json');
+@@ -37,6 +37,8 @@ const image = async id => Buffer.from(await pic.getStableMemory(id));
+ const highWater = bytes => bytes.readBigUInt64LE(40);
+ const actor = (id, artifact) => createWireActor({pic, canisterId: id, interface: artifact.iface});
+ const payload = key => Uint8Array.from({length: 24}, () => Number(key) & 255);
++const blockedAtFinish = (endpoint, classification = 'Stable') => new RegExp(
++  String.raw`retained module invariant: ${classification}[\s\S]*Context>::finish[\s\S]*canister_update ${endpoint}[\s\S]*CanisterCalledTrap`);
+ async function install() {
+   const id = await pic.createCanister({cycles: 100_000_000_000_000n});
+   await pic.installCode({canisterId: id, wasm: gzipSync(artifacts.v1.wasm), arg: encodeWireInit(artifacts.v1.iface, [])});
+@@ -56,6 +58,14 @@ async function rejected(name, pattern, operation) {
+     failures.push({name, error: String(error)});
+   }
+ }
++async function restored(name, id, before, app, expectedStats) {
++  const after = await image(id);
++  assert.deepEqual(after, before);
++  const retainedAttachmentsAndCounter = await app.stats();
++  assert.deepEqual(retainedAttachmentsAndCounter, expectedStats);
++  restorations.push({name, stable_bytes: before.length, before_sha256: sha(before), after_sha256: sha(after),
++    retained_attachments_and_counter: retainedAttachmentsAndCounter});
++}
+ async function sampled(app, rows) {
+   const keys = [...new Set([0, 1, 15, 16, 31, 32, Math.floor(rows / 2), rows - 2, rows - 1])]
+     .filter(key => key >= 0 && key < rows);
+@@ -66,6 +76,9 @@ async function sampled(app, rows) {
+ try {
+   if (!process.argv.includes('--skip-small')) {
+     const {id, app} = await install();
++    await app.add(17n);
++    const originalStats = {value: 17n, doubled: 0n, leaf: 17n};
++    assert.deepEqual(await app.stats(), originalStats);
+     await app.records_seed(0n, 96n);
+     let records = await app.records_snapshot();
+     assert.deepEqual(records.owners, Array(96).fill(2n));
+@@ -82,33 +95,67 @@ try {
+     assert.deepEqual(records.carrier.slice(24), beforeCompact.carrier.slice(24));
+     pass('scoped create/share/replace/remove/pop and balanced conversion preserve payloads and shared edges');
+ 
++    const beforeProjected = records;
++    assert.equal(await app.records_projected_edits(1000n), records.edits + 1000n);
++    records = await app.records_snapshot();
++    assert.deepEqual(records, {...beforeProjected, edits: beforeProjected.edits + 1000n});
++    assert.deepEqual(await app.records_retire_buffered(), [1n, 1n]);
++    assert.deepEqual(await app.records_snapshot(), records);
++    pass('repeated projected writes observe current frame values and dirty temporary records retire current shared owners');
++
+     const populated = await image(id);
+     for (let i = 0; i < 8; i++) assert.deepEqual(await app.records_snapshot(), records);
+-    assert.deepEqual(await image(id), populated);
+-    await rejected('forgotten temporary owner', /stable context has live collection guards[\s\S]*CanisterCalledTrap/,
++    await restored('read-only queries', id, populated, app, originalStats);
++    await rejected('forgotten module writer', blockedAtFinish('records_forget_module_guard', 'Borrowed'),
++      () => app.records_forget_module_guard());
++    await restored('forgotten module writer', id, populated, app, originalStats);
++    assert.deepEqual(await app.records_snapshot(), records);
++    for (const [name, endpoint, invoke] of [
++      ['forgotten Cell writer', 'records_forget_cell_guard', () => app.records_forget_cell_guard()],
++      ['forgotten Map writer', 'records_forget_map_guard', () => app.records_forget_map_guard(records.keys[0])],
++    ]) {
++      await rejected(name, blockedAtFinish(endpoint), invoke);
++      await restored(name, id, populated, app, originalStats);
++      assert.deepEqual(await app.records_snapshot(), records);
++    }
++    assert.equal(await app.records_projected_edits(1n), records.edits + 1n);
++    records = {...records, edits: records.edits + 1n};
++    const afterGuardRecovery = await image(id);
++    assert.deepEqual(await app.records_snapshot(), records);
++    pass('forgotten module and nested writers restore the complete image and permit fresh projected work');
++    await rejected('forgotten temporary owner', blockedAtFinish('records_forget_owner'),
+       () => app.records_forget_owner());
+-    assert.deepEqual(await image(id), populated);
++    await restored('forgotten temporary owner', id, afterGuardRecovery, app, originalStats);
+     assert.deepEqual(await app.records_snapshot(), records);
+     await rejected('retirement rollback', /intentional stable and attachment rollback/, () => app.trap_after_change());
+-    assert.deepEqual(await image(id), populated);
++    await restored('late retirement trap', id, afterGuardRecovery, app, originalStats);
+     assert.deepEqual(await app.records_snapshot(), records);
++    assert.deepEqual(await app.stats(), originalStats);
+     pass('forgotten temporary owner and late retirement trap restore the complete stable image');
+ 
+     await upgrade(id, artifacts.v1);
+     assert.deepEqual(await app.records_snapshot(), records);
+-    assert.deepEqual(await image(id), populated);
++    await restored('V1 KEEP', id, afterGuardRecovery, app, originalStats);
++    assert.deepEqual(await app.stats(), originalStats);
+     await upgrade(id, artifacts.v2);
+     const v2 = actor(id, artifacts.v2), converted = {...records, version: 2n};
+     assert.deepEqual(await v2.records_snapshot(), converted);
++    assert.deepEqual(await v2.stats(), {...originalStats, doubled: 34n});
+     const convertedImage = await image(id);
+     await upgrade(id, artifacts.v2);
+     assert.deepEqual(await v2.records_snapshot(), converted);
+-    assert.deepEqual(await image(id), convertedImage);
++    await restored('V2 KEEP', id, convertedImage, v2, {...originalStats, doubled: 34n});
++    assert.equal(await v2.records_projected_edits(1n), converted.edits + 1n);
++    assert.deepEqual(await v2.records_retire_buffered(), [1n, 1n]);
++    assert.deepEqual(await v2.records_snapshot(), {...converted, edits: converted.edits + 1n});
++    await v2.add(5n);
++    assert.deepEqual(await v2.stats(), {value: 22n, doubled: 44n, leaf: 22n});
+     pass('temporary-owner cleanup leaves no Global backing before exact V1 KEEP, owner conversion and V2 KEEP');
+   }
+ 
+-  for (const [index, rows] of populations.entries()) {
++  for (const [index, rows] of (process.argv.includes('--small-only') ? [] : populations).entries()) {
+     const {id, app} = await install();
++    await app.add(17n);
+     for (let start = 0; start < rows; start += 512) {
+       await app.records_seed(BigInt(start), BigInt(Math.min(512, rows - start)));
+       if (start % (512 * 50) === 0) console.log(`seed ${rows}: ${Math.min(rows, start + 512)}`);
+@@ -119,8 +166,9 @@ try {
+     const populated = await image(id), initialHighWater = highWater(populated);
+     if (index === 0 && !process.argv.includes('--skip-rollback')) {
+       await rejected('bulk conversion rollback', /intentional bulk conversion rollback/, () => upgrade(id, artifacts['bulk-trap']));
+-      assert.deepEqual(await image(id), populated);
++      await restored('bulk conversion trap', id, populated, app, {value: 17n, doubled: 0n, leaf: 17n});
+       assert.deepEqual(await app.records_summary(), before);
++      assert.deepEqual(await app.stats(), {value: 17n, doubled: 0n, leaf: 17n});
+       await sampled(app, rows);
+       pass(`bulk conversion trap at ${rows} rows restores source code, carrier and complete stable image`);
+     }
+@@ -132,6 +180,7 @@ try {
+     assert.deepEqual({...after, edits: before.edits, version: before.version, carrier: before.carrier}, before);
+     assert.equal(after.edits, before.edits + 1n);
+     assert.equal(after.version, 2n);
++    assert.deepEqual(await bulk.stats(), {value: 17n, doubled: 34n, leaf: 17n});
+     assert.deepEqual(after.carrier.slice(24), before.carrier.slice(24));
+     assert.ok(highWater(converted) <= initialHighWater, 'consuming conversion must reuse source arena capacity');
+     await sampled(bulk, rows);
+@@ -160,7 +209,7 @@ try {
+       canister_id: Buffer.from(id.toUint8Array()).toString('base64')});
+   }
+   if (process.argv.includes('--require-sliced')) assert.ok(measurements.some(m => m.exceeds_default_slice), 'no conversion exceeded the default 2B slice');
+-  await writeFile(join(output, 'result.json'), json({status: 'PASS', checks, failures, measurements,
++  await writeFile(join(output, 'result.json'), json({status: 'PASS', checks, failures, measurements, restorations,
+     subnet: {type: 'application', deterministic_time_slicing: true, benchmarking_instruction_limits: false,
+       default_install_slice: 2_000_000_000, default_install_message: 300_000_000_000},
+     boundary: 'Stable domain collections under one native Store tree; KEEP retains the native directory and module anchors',
+diff --git a/ver1/canisters/stable-probe/src/counter/memory/v2.rs b/ver1/canisters/stable-probe/src/counter/memory/v2.rs
+index 4703287b1b4ac346c539932088e1b4d1c795cbc9..2c0a1ba9de66864a7c3c5cfa87513faef0deae9c 100644
+--- a/ver1/canisters/stable-probe/src/counter/memory/v2.rs
++++ b/ver1/canisters/stable-probe/src/counter/memory/v2.rs
+@@ -14,15 +14,16 @@ pub(crate) fn upgrade<'s>(
+     upgrade: &Upgrade<'s>,
+     source: Detached<'s, super::v1::Memory>,
+ ) -> Result<Detached<'s, Memory>> {
++    let original = crate::counter::qualification::dirty_source(upgrade, source.reference())?;
+     upgrade.convert(
+         source,
+         &super::v1::KEY,
+         &KEY,
+         |_, source| {
+-            let source = source.into_value()?;
++            let value = crate::counter::qualification::consume_source(source, original)?;
+             stable::Record::new(Data {
+-                value: source.value,
+-                doubled: source.value * 2,
++                value,
++                doubled: value * 2,
+             })
+         },
+         |upgrade, old, new| {
+diff --git a/ver1/canisters/stable-probe/src/counter/mod.rs b/ver1/canisters/stable-probe/src/counter/mod.rs
+index 1a458f5285945187cc486810c27725087a6d5025..f2c70b272b49b6b8e867b77beea1ccf646a86fab 100644
+--- a/ver1/canisters/stable-probe/src/counter/mod.rs
++++ b/ver1/canisters/stable-probe/src/counter/mod.rs
+@@ -1,5 +1,6 @@
+ //! Business methods use stable snapshots within an ordinary actor frame.
+ pub mod memory;
++mod qualification;
+ use crate::{api::Stats, leaf::Leaf};
+ use cdk_rsx_store::{Access, Error, ModuleRef, Result, Scope, stable::binding};
+ use memory::current as Mem;
+diff --git a/ver1/canisters/stable-probe/src/counter/qualification.rs b/ver1/canisters/stable-probe/src/counter/qualification.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b7adf72d6fe476bdd080e7a18470bf2afe5f9846
+--- /dev/null
++++ b/ver1/canisters/stable-probe/src/counter/qualification.rs
+@@ -0,0 +1,20 @@
++//! The probe converter must consume the current, still unpublished source.
++use super::memory::v1 as Old;
++use cdk_rsx_store::{ModuleRef, Result, Upgrade, stable::{self, binding}};
++
++pub(in crate::counter) fn dirty_source(upgrade: &Upgrade<'_>, source: ModuleRef<Old::Memory>) -> Result<u64> {
++    let memory = binding::Memory::bind(source, &Old::KEY);
++    let view = memory.view(upgrade.scope());
++    let original = *view.field(Old::Data::FIELDS.value).read()?;
++    *view.field(Old::Data::FIELDS.value).write()? = original.checked_add(7).expect("qualification scalar");
++    assert_eq!(view.read()?.value, original + 7);
++    Ok(original)
++}
++
++pub(in crate::counter) fn consume_source(source: stable::Record<Old::Data>, original: u64) -> Result<u64> {
++    let source = source.into_value()?;
++    assert_eq!(source.value, original + 7, "conversion must consume the current buffered source");
++    // Preserve the probe's intended V1-to-V2 result after exercising the dirty
++    // source path; this is qualification rather than a new domain migration.
++    Ok(original)
++}
+diff --git a/ver1/canisters/stable-probe/src/lib.rs b/ver1/canisters/stable-probe/src/lib.rs
+index ad50dfc45c10b5bd200d0618a00e52f4f6659f95..f2c3d499958cba5b7a10442205ffb4dd0d52c649 100644
+--- a/ver1/canisters/stable-probe/src/lib.rs
++++ b/ver1/canisters/stable-probe/src/lib.rs
+@@ -84,3 +84,16 @@ fn records_forget_owner() {
+ fn records_compact() {
+     root::with(|app| app.records().compact());
+ }
++
++#[cdk_rsx::update]
++fn records_projected_edits(count: u64) -> u64 {
++    root::with(|app| app.records().projected_edits(count))
++}
++#[cdk_rsx::update]
++fn records_forget_module_guard() {
++    root::with(|app| app.records().forget_module_guard());
++}
++#[cdk_rsx::update]
++fn records_retire_buffered() -> [u64; 2] {
++    qualification::retire_buffered_record()
++}
+diff --git a/ver1/canisters/stable-probe/src/qualification.rs b/ver1/canisters/stable-probe/src/qualification.rs
+index f2609c44c2379287734ae7976468e7bdc272f0c5..fbf845acff6aa5c32417e90c4458c16004366cf3 100644
+--- a/ver1/canisters/stable-probe/src/qualification.rs
++++ b/ver1/canisters/stable-probe/src/qualification.rs
+@@ -33,6 +33,19 @@ pub(crate) fn trap_update() -> ! {
+     });
+     cdk_rsx::trap("intentional stable and attachment rollback");
+ }
++
++pub(crate) fn retire_buffered_record() -> [u64; 2] {
++    let (original, replacement) = crate::root::with(|app| app.records().retire_buffered_temporary());
++    crate::root::with(|_| {
++        let counts = [original.strong_count(), replacement.strong_count()];
++        assert_eq!(counts, [1, 1]);
++        assert_eq!(*original.read().read(), 0);
++        assert_eq!(*replacement.read().read(), 73);
++        cdk_rsx_collections::stable::retire(original);
++        cdk_rsx_collections::stable::retire(replacement);
++        Ok(counts)
++    })
++}
+ #[cfg(feature = "trap-upgrade")]
+ pub(crate) fn trap_restore() -> ! {
+     crate::root::with(|app| {
+diff --git a/ver1/canisters/stable-probe/src/records/mod.rs b/ver1/canisters/stable-probe/src/records/mod.rs
+index 12439ef53985806302f312b4a1e977880e80e379..b7c0946c742603d8da2f3e046bdd3583ad2676d5 100644
+--- a/ver1/canisters/stable-probe/src/records/mod.rs
++++ b/ver1/canisters/stable-probe/src/records/mod.rs
+@@ -1,5 +1,6 @@
+ //! Qualification of collection ownership in a separately composed module.
+ pub mod memory;
++mod qualification;
+ use crate::api::RecordsSnapshot;
+ use cdk_rsx_collections::stable::{self, Blob, Shared, ownership, transform};
+ use cdk_rsx_stable::Codec;
+diff --git a/ver1/canisters/stable-probe/src/records/qualification.rs b/ver1/canisters/stable-probe/src/records/qualification.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d59a511e9fbd7439df7dc237336fdf609d88e593
+--- /dev/null
++++ b/ver1/canisters/stable-probe/src/records/qualification.rs
+@@ -0,0 +1,66 @@
++//! Frame-buffering probes kept within the owner of the private record fields.
++use super::{Mem, Records, View, memory};
++use cdk_rsx_collections::stable::{self, Cell, Shared};
++use cdk_rsx_store::{Result, Scope};
++
++impl View<'_, Scope<'_>> {
++    pub(crate) fn projected_edits(&self, count: u64) -> Result<u64> {
++        assert!(count <= 10_000);
++        let before = *self.memory.field(Mem::Data::FIELDS.edits).read()?;
++        for step in 0..count {
++            *self.memory.field(Mem::Data::FIELDS.edits).write()? += 1;
++            assert_eq!(self.memory.read()?.edits, before + step + 1);
++        }
++        Ok(*self.memory.field(Mem::Data::FIELDS.edits).read()?)
++    }
++
++    pub(crate) fn forget_module_guard(&self) -> Result<()> {
++        let mut edit = self.memory.field(Mem::Data::FIELDS.edits).write()?;
++        *edit += 999;
++        core::mem::forget(edit);
++        Ok(())
++    }
++
++    /// The two returned actual sharing edges live only on the endpoint stack,
++    /// until the next synchronous frame checks and retires them. No guard or
++    /// reference leaves this frame and no owner survives the endpoint.
++    pub(crate) fn retire_buffered_temporary(&self) -> Result<(Shared<Cell<u64>>, Shared<Cell<u64>>)> {
++        let scope = self.memory.scope();
++        let temporary = memory::new(scope)?;
++        let records = Records::bind(temporary.reference());
++        let mut data = records.view(scope).memory.write()?;
++        let original = data.watch.share();
++        let next = Shared::new(Cell::new(73));
++        let replacement = next.share();
++        stable::replace(&mut data.watch, next);
++        drop(data);
++        // The unconsumed ticket retires the current buffered owner at frame
++        // finalization. Reloading its old stable bytes would retire original
++        // twice and leak replacement, which the next frame detects.
++        Ok((original, replacement))
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    #[test]
++    fn projected_work_and_current_owner_retirement_are_observable_after_frame_end() -> Result<()> {
++        let arena = cdk_rsx_stable::Arena::format(cdk_rsx_platform::memory::VecMemory::new(), [53; 32]).unwrap();
++        let store = cdk_rsx_store::Store::default().with_stable(arena)?;
++        let actor = store.install(&Mem::KEY, memory::new)?;
++        let records = Records::bind(actor.root());
++        assert_eq!(actor.with(|scope, _| records.view(scope).projected_edits(1_000))?, 1_000);
++        let (original, replacement) = actor.with(|scope, _| records.view(scope).retire_buffered_temporary())?;
++        actor.with(|_, _| {
++            assert_eq!((original.strong_count(), replacement.strong_count()), (1, 1));
++            assert_eq!(*original.read().read(), 0);
++            assert_eq!(*replacement.read().read(), 73);
++            stable::retire(original);
++            stable::retire(replacement);
++            Ok(())
++        })?;
++        assert_eq!(actor.read(|scope, _| records.view(scope).summary())?.edits, 1_000);
++        Ok(())
++    }
++}

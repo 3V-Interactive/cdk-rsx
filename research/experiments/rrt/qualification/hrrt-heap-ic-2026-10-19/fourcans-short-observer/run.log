@@ -1,0 +1,32 @@
+{"canisters":8,"rate":1000,"batchItems":1024,"round":3,"submitted":1800,"admitted":1800,"rejected":0,"pending":1800,"completedSteps":"590","completedWorkflows":"0","processedEndpointMessages":"0","blocks":8,"accountedInstructions":null,"heapMiB":[null,null,null,null,null,null,null,null],"lastGcMillions":[null,null,null,null,null,null,null,null]}
+{"canisters":8,"rate":1000,"batchItems":1024,"round":10,"submitted":1800,"admitted":1800,"rejected":0,"pending":120,"completedSteps":"58494","completedWorkflows":"1800","processedEndpointMessages":"17655","blocks":2353,"accountedInstructions":null,"heapMiB":[null,null,null,null,null,null,null,null],"lastGcMillions":[null,null,null,null,null,null,null,null]}
+{"canisters":8,"rate":1000,"batchItems":1024,"roots":1800,"rounds":19,"calls":"372","saved":"35628","packing":"96.77","workflowsPerSimulatedSecond":"168.42","workflowStepsPerSimulatedSecond":"5210.53","endpointMessagesPerSecond":"1578.95","blocksPerSecond":"242.11"}
+{
+  "receipt": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-short-observer/screen-receipt.json",
+  "work": {
+    "rootWorkflows": 1800,
+    "childWorkflows": 120,
+    "totalWorkflows": 1920,
+    "workflowSteps": 59400,
+    "processedEndpointMessages": "18000",
+    "dispatches": 2760,
+    "wireItems": "36000",
+    "ingressSubmitted": 1800,
+    "ingressRejected": 0,
+    "traps": 0
+  },
+  "instructions": "22525222444",
+  "returningEntries": "3054",
+  "rounds": 19,
+  "simulatedMillis": 11400,
+  "measuredExecutionHostMillis": 7444.344244,
+  "batches": "372",
+  "latencyMillis": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 1920,
+    "totalExecutions": 1920,
+    "p50": 3600,
+    "p95": 8400,
+    "maximum": 10200
+  }
+}

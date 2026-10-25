@@ -1,0 +1,17 @@
+{
+  "frozen_source_hashes_match": {
+    "ver1/tools/build-app.py": true,
+    "ver1/tools/test-build-app.py": true,
+    "ver1/tools/test-build-app-concurrency.py": true,
+    "ver1/tools/test-build-app-integration.py": true
+  },
+  "local_links": 29,
+  "link_issues": [],
+  "real_pair_status": "passed",
+  "overlap_seconds": 0.77141492,
+  "sources_unchanged": true,
+  "serial_references_unchanged": true,
+  "private_staging_leftovers": [],
+  "owned_pipeline_pids_still_present": [],
+  "execution_sha256": "b855cc5514f12993eb786b260640994e899233d965e7a667f49bd7ea063519ac"
+}

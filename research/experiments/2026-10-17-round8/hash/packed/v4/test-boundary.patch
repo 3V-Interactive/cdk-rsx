@@ -1,0 +1,28 @@
+--- a/ver1/crates/cdk-rsx-collections/tests/hash_packed.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/hash_packed.rs
+@@ -349,17 +349,16 @@
+         assert_eq!(events(), vec![('d', 42), ('e', 43)]);
+         let mut cursor = store.read(OWNER, |read| map.cursor(read))?;
+         let rejected = Error::InvalidInput("rejected edit");
+-        assert_eq!(
+-            store.write(OWNER, |tx| map.edit(
+-                tx,
+-                &key(0, 0),
+-                |value| -> Result<()> {
++        store.write(OWNER, |tx| {
++            assert_eq!(
++                map.edit(tx, &key(0, 0), |value| -> Result<()> {
+                     value.0 = 999;
+                     Err(rejected.clone())
+-                }
+-            )),
+-            Err(rejected)
+-        );
++                }),
++                Err(rejected)
++            );
++            Ok(())
++        })?;
+         assert_eq!(events(), vec![('d', 43)]);
+         assert_eq!(
+             store.read(OWNER, |read| cursor.next(read))?,

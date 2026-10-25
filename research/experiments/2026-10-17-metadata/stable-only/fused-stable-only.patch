@@ -1,0 +1,189 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -187,7 +187,9 @@
+         f(&scratch)
+     }
+ 
+-    /// Check an allocation's format size before lending bytes or growing scratch.
++    /// Check an allocation's format size before lending bytes. A bounded cold
++    /// stable read may copy its header and the requested maximum into private scratch
++    /// together; only the validated allocation payload reaches the callback.
+     fn with_bounded_block_bytes(
+         &self,
+         resource: ResourceId,
+@@ -311,7 +313,8 @@
+     decode_block_with(store, resource, block, None, decode)
+ }
+ 
+-/// Decode a bounded allocation after checking its size, before copying bytes.
++/// Decode only the admitted payload of a bounded allocation. A cold stable read may
++/// prefetch its header and bounded payload together before checking the header.
+ pub fn read_bounded_block_with<T>(
+     store: &(impl StoreRead + ?Sized),
+     resource: ResourceId,
+@@ -1431,7 +1434,7 @@
+             .read(self.node_location(offset, order)?, &mut b)?;
+         Ok(b[0] as u64)
+     }
+-    fn raw_block(&self, offset: u64) -> Result<Block> {
++    fn live_arena(&self, offset: u64) -> Result<Arena> {
+         let arena = self.arena(offset)?;
+         if arena.relative % MIN_BLOCK != 0 {
+             return Err(Error::StaleHandle);
+@@ -1444,8 +1447,15 @@
+         if live[0] & (1 << (granule % 8)) == 0 {
+             return Err(Error::StaleHandle);
+         }
+-        let mut b = [0; BLOCK_HEADER as usize];
+-        self.memory.read(offset, &mut b)?;
++        Ok(arena)
++    }
++    fn raw_block(&self, offset: u64) -> Result<Block> {
++        let arena = self.live_arena(offset)?;
++        let mut bytes = [0; BLOCK_HEADER as usize];
++        self.memory.read(offset, &mut bytes)?;
++        self.decode_block(offset, arena, &bytes)
++    }
++    fn decode_block(&self, offset: u64, arena: Arena, b: &[u8]) -> Result<Block> {
+         let order = u64::from(b[B_ORDER as usize]);
+         if order > MAX_ORDER || arena.relative % (MIN_BLOCK << order) != 0 {
+             return Err(Error::StaleHandle);
+@@ -1486,6 +1496,60 @@
+         }
+         Ok(block)
+     }
++    // A fresh stable read can copy directly; a separate overlapping header and
++    // payload read can force an entire IC tracking region to be mapped. For a
++    // bounded small block, admit and copy both in one backing operation. The
++    // extra bytes remain private and the callback sees only the checked payload.
++    fn with_cold_bounded_block(
++        &self,
++        resource: ResourceId,
++        id: BlockId,
++        storage: Storage,
++        minimum: u64,
++        maximum: u64,
++        scratch: &RefCell<Vec<u8>>,
++        f: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<Option<Block>> {
++        const MAX_PREFLIGHT_PAYLOAD: u64 = 3968;
++        if maximum > MAX_PREFLIGHT_PAYLOAD {
++            return Ok(None);
++        }
++        if storage != Storage::of_address(id.offset) {
++            return Err(Error::StaleHandle);
++        }
++        let arena = self.live_arena(id.offset)?;
++        let total = BLOCK_HEADER + maximum;
++        if total > ARENA_DATA - arena.relative {
++            return Ok(None);
++        }
++        // Memory guarantees initialized backing bytes throughout grown arenas.
++        // Read-ahead may include neighboring allocations but never exposes them.
++        let mut bytes = std::mem::take(&mut *scratch.borrow_mut());
++        let result = self
++            .memory
++            .with_bytes(id.offset, total as usize, &mut bytes, |bytes| {
++                let block = self.decode_block(id.offset, arena, &bytes[..BLOCK_HEADER as usize])?;
++                if block.incarnation != id.incarnation {
++                    return Err(Error::StaleHandle);
++                }
++                if block.resource != resource {
++                    return Err(Error::WrongOwner);
++                }
++                if block.flags >= POOL_CONTROL {
++                    return Err(Error::WrongKind);
++                }
++                if block.len < minimum || block.len > maximum {
++                    return Err(Error::Corrupt("block allocation length"));
++                }
++                f(&bytes[BLOCK_HEADER as usize..(BLOCK_HEADER + block.len) as usize])?;
++                Ok(Some(block))
++            });
++        let mut cached = scratch.borrow_mut();
++        if bytes.capacity() > cached.capacity() {
++            *cached = bytes;
++        }
++        result
++    }
+     fn block(&self, resource: ResourceId, id: BlockId) -> Result<Block> {
+         self.check_identity(resource)?;
+         let descriptor = self.descriptor_slot(resource.slot)?;
+@@ -1692,7 +1756,36 @@
+         maximum: u64,
+         f: &mut dyn FnMut(&[u8]) -> Result<()>,
+     ) -> Result<()> {
+-        let capacity = self.block(resource, block)?.len;
++        if Storage::of_address(block.offset) == Storage::Retained {
++            let capacity = self.block(resource, block)?.len;
++            if capacity < minimum || capacity > maximum {
++                return Err(Error::Corrupt("block allocation length"));
++            }
++            return with_scratch(&self.store.memory, &self.scratch, block, capacity, None, f);
++        }
++        let cached = self.cache.borrow().blocks.get(&(resource, block)).copied();
++        let capacity = if let Some(admitted) = cached {
++            admitted.len
++        } else {
++            let storage = self.descriptor_field(resource, |d| d.storage)?;
++            if let Some(admitted) = self.store.with_cold_bounded_block(
++                resource,
++                block,
++                storage,
++                minimum,
++                maximum,
++                &self.scratch,
++                f,
++            )? {
++                let mut cache = self.cache.borrow_mut();
++                if cache.blocks.len() == 128 {
++                    cache.blocks.pop_first();
++                }
++                cache.blocks.insert((resource, block), admitted);
++                return Ok(());
++            }
++            self.block(resource, block)?.len
++        };
+         if capacity < minimum || capacity > maximum {
+             return Err(Error::Corrupt("block allocation length"));
+         }
+@@ -1794,7 +1887,38 @@
+         maximum: u64,
+         f: &mut dyn FnMut(&[u8]) -> Result<()>,
+     ) -> Result<()> {
+-        let capacity = self.block_access(resource, block)?.0;
++        if Storage::of_address(block.offset) == Storage::Retained {
++            let capacity = self.block_access(resource, block)?.0;
++            if capacity < minimum || capacity > maximum {
++                return Err(Error::Corrupt("block allocation length"));
++            }
++            return with_scratch(&self.store.memory, &self.scratch, block, capacity, None, f);
++        }
++        // A write scope must still validate current resource liveness before
++        // reusing its allocation admission, just as block_access does.
++        let storage = self.descriptor_field(resource, false, |d| d.storage)?;
++        let cached = self.block_reads.borrow().get(&(resource, block)).copied();
++        let capacity = if let Some((len, _)) = cached {
++            len
++        } else {
++            if let Some(admitted) = self.store.with_cold_bounded_block(
++                resource,
++                block,
++                storage,
++                minimum,
++                maximum,
++                &self.scratch,
++                f,
++            )? {
++                let mut cache = self.block_reads.borrow_mut();
++                if cache.len() >= 128 {
++                    cache.pop_first();
++                }
++                cache.insert((resource, block), (admitted.len, admitted.flags));
++                return Ok(());
++            }
++            self.block_access_in_storage(resource, block, storage)?.0
++        };
+         if capacity < minimum || capacity > maximum {
+             return Err(Error::Corrupt("block allocation length"));
+         }

@@ -1,0 +1,872 @@
+diff --git a/bench/minima-papers/src/lab/mod.rs b/bench/minima-papers/src/lab/mod.rs
+index 90bf4989..7e255ad8 100644
+--- a/bench/minima-papers/src/lab/mod.rs
++++ b/bench/minima-papers/src/lab/mod.rs
+@@ -185,6 +185,36 @@ impl Storage for MeasuredStorage<'_> {
+         }
+         self.inner.write(block, at, bytes)
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> cdk_rsx_engine_minima::Result<()> {
++        #[cfg(feature = "io-counts")]
++        {
++            let mut t = self.traffic.get();
++            t.reads += 1;
++            t.read_bytes += out.len() as u64;
++            self.traffic.set(t);
++        }
++        self.inner.read_collection(block, at, out)
++    }
++    fn write_collection(
++        &mut self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> cdk_rsx_engine_minima::Result<()> {
++        #[cfg(feature = "io-counts")]
++        {
++            let mut t = self.traffic.get();
++            t.writes += 1;
++            t.write_bytes += bytes.len() as u64;
++            self.traffic.set(t);
++        }
++        self.inner.write_collection(block, at, bytes)
++    }
+ }
+ fn report(
+     began: u64,
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse_tests.rs
+index 7a8870ff..9759cada 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/binary_fuse_tests.rs
+@@ -82,6 +82,40 @@ impl Storage for CountStorage {
+             .push((block.offset() + at, bytes.len()));
+         Ok(())
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        if self.fail_read.get() == Some(self.counts.borrow().reads.len()) {
++            return Err(Error::Corrupt("injected read failure"));
++        }
++        self.arena.read_collection(block, at, out)?;
++        self.counts
++            .borrow_mut()
++            .reads
++            .push((block.offset() + at, out.len()));
++        Ok(())
++    }
++    fn write_collection(
++        &mut self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()> {
++        if self.fail_write == Some(self.counts.borrow().writes.len()) {
++            // Deliberately nonconforming wrapper: the collection must still
++            // trap if a provider returns a write error after earlier writes.
++            return Err(Error::Corrupt("injected write failure"));
++        }
++        self.arena.write_collection(block, at, bytes)?;
++        self.counts
++            .borrow_mut()
++            .writes
++            .push((block.offset() + at, bytes.len()));
++        Ok(())
++    }
+ }
+ 
+ fn build(
+@@ -323,7 +357,7 @@ fn empty_is_lazy_retained_and_checks_the_provider_without_payload_reads() {
+     let counts = storage.counts.borrow();
+     assert_eq!(counts.roots, 0);
+     assert_eq!(counts.same_roots, 2);
+-    assert_eq!(counts.validates, 2);
++    assert_eq!(counts.validates, 0);
+     assert_eq!(counts.allocations, 0);
+     assert!(counts.reads.is_empty() && counts.writes.is_empty());
+     drop(counts);
+@@ -705,7 +739,7 @@ fn batch_coalesces_across_queries_preserves_order_and_caller_scratch_suffixes()
+     assert_spans(&counts.reads, &expected_spans, physical);
+     assert_eq!(counts.roots, 0);
+     assert_eq!(counts.same_roots, 1);
+-    assert_eq!(counts.validates, 1);
++    assert_eq!(counts.validates, 0);
+     assert!(counts.writes.is_empty());
+     drop(counts);
+     assert_eq!(scratch.last().unwrap().cell, u32::MAX);
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs
+index 64400124..5a2a0ca9 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs
+@@ -902,6 +902,26 @@ impl Storage for FailWrites<'_> {
+         }
+         self.inner.write(block, at, bytes)
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.inner.read_collection(block, at, out)
++    }
++    fn write_collection(
++        &mut self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()> {
++        self.writes += 1;
++        if self.writes == 2 {
++            return Err(Error::InvalidInput("injected admitted write failure"));
++        }
++        self.inner.write_collection(block, at, bytes)
++    }
+ }
+ 
+ #[test]
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs
+index 33e525dd..ab0ba38d 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs
+@@ -684,6 +684,26 @@ impl Storage for FaultStorage<'_> {
+         }
+         self.arena.write(block, at, bytes)
+     }
++    fn read_collection(
++        &self,
++        block: crate::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.arena.read_collection(block, at, out)
++    }
++    fn write_collection(
++        &mut self,
++        block: crate::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()> {
++        self.writes += 1;
++        if self.fail_write == Some(self.writes) {
++            return Err(Error::Capacity);
++        }
++        self.arena.write_collection(block, at, bytes)
++    }
+ }
+ 
+ #[test]
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs
+index 01fd9cf8..e3eb7815 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs
+@@ -339,6 +339,22 @@ impl Storage for FailWrite<'_> {
+     fn write(&mut self, _block: crate::BlockRef<'_>, _at: u64, _bytes: &[u8]) -> Result<()> {
+         Err(Error::Capacity)
+     }
++    fn read_collection(
++        &self,
++        block: crate::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.inner.read_collection(block, at, out)
++    }
++    fn write_collection(
++        &mut self,
++        _block: crate::CollectionBlockRef<'_>,
++        _at: u64,
++        _bytes: &[u8],
++    ) -> Result<()> {
++        Err(Error::Capacity)
++    }
+ }
+ #[test]
+ fn mutation_fault_traps_instead_of_returning_a_partial_success() {
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs
+index caf27b02..d5d89b82 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs
+@@ -111,6 +111,35 @@ impl Storage for CountStorage {
+             .push((block.offset() + at, bytes.len()));
+         Ok(())
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.arena.read_collection(block, at, out)?;
++        self.counts
++            .borrow_mut()
++            .reads
++            .push((block.offset() + at, out.len()));
++        Ok(())
++    }
++    fn write_collection(
++        &mut self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()> {
++        if self.fail_write == Some(self.counts.borrow().writes.len()) {
++            return Err(Error::Corrupt("injected write"));
++        }
++        self.arena.write_collection(block, at, bytes)?;
++        self.counts
++            .borrow_mut()
++            .writes
++            .push((block.offset() + at, bytes.len()));
++        Ok(())
++    }
+ }
+ fn build(storage: &mut dyn Storage, n: u64, workspace: &mut Workspace) -> FrozenPhobic<u64> {
+     FrozenPhobic::build(storage, (0..n).collect(), Default::default(), workspace).unwrap()
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs
+index 38bb0825..f0ba562c 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs
+@@ -40,6 +40,29 @@ impl Storage for FaultStorage<'_> {
+         }
+         self.arena.write(block, at, bytes)
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        if self.fail_reads {
++            return Err(Error::InvalidInput("injected range-filter read"));
++        }
++        self.arena.read_collection(block, at, out)
++    }
++    fn write_collection(
++        &mut self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()> {
++        self.writes += 1;
++        if self.fail_write == Some(self.writes) {
++            return Err(Error::Capacity);
++        }
++        self.arena.write_collection(block, at, bytes)
++    }
+ }
+ fn image(arena: &Arena<VecMemory>) -> Vec<u8> {
+     arena.with_memory(|m| {
+@@ -249,6 +272,23 @@ impl Storage for ReadStorage<'_> {
+         self.reads.borrow_mut().push((at, out.len()));
+         self.arena.read(block, at, out)
+     }
++    fn write_collection(
++        &mut self,
++        _: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        _: u64,
++        _: &[u8],
++    ) -> Result<()> {
++        panic!("read path changed backing")
++    }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.reads.borrow_mut().push((at, out.len()));
++        self.arena.read_collection(block, at, out)
++    }
+ }
+ 
+ #[test]
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs
+index a2ee75d1..cc7c995f 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs
+@@ -479,6 +479,22 @@ impl Storage for FailWrite<'_> {
+     fn write(&mut self, _block: crate::BlockRef<'_>, _at: u64, _bytes: &[u8]) -> Result<()> {
+         Err(Error::Capacity)
+     }
++    fn read_collection(
++        &self,
++        block: crate::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.inner.read_collection(block, at, out)
++    }
++    fn write_collection(
++        &mut self,
++        _block: crate::CollectionBlockRef<'_>,
++        _at: u64,
++        _bytes: &[u8],
++    ) -> Result<()> {
++        Err(Error::Capacity)
++    }
+ }
+ #[test]
+ fn mutation_fault_traps_during_snapshot_import() {
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs
+index cc57eab6..302528b8 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs
+@@ -106,6 +106,35 @@ impl Storage for CountStorage {
+             .push((block.offset() + at, bytes.len()));
+         Ok(())
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.arena.read_collection(block, at, out)?;
++        self.counts
++            .borrow_mut()
++            .reads
++            .push((block.offset() + at, out.len()));
++        Ok(())
++    }
++    fn write_collection(
++        &mut self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()> {
++        if self.fail_write == Some(self.counts.borrow().writes.len()) {
++            return Err(Error::Corrupt("injected write"));
++        }
++        self.arena.write_collection(block, at, bytes)?;
++        self.counts
++            .borrow_mut()
++            .writes
++            .push((block.offset() + at, bytes.len()));
++        Ok(())
++    }
+ }
+ fn pairs(n: usize) -> Vec<(u64, [u8; 8])> {
+     (0..n as u64)
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs
+index 5447611f..362819e5 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs
+@@ -196,6 +196,23 @@ fn joint_reads_each_payload_page_once_and_keeps_empty_workspace_untouched() {
+         fn write(&mut self, block: BlockRef<'_>, at: u64, bytes: &[u8]) -> Result<()> {
+             self.storage.write(block, at, bytes)
+         }
++        fn read_collection(
++            &self,
++            block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++            at: u64,
++            out: &mut [u8],
++        ) -> Result<()> {
++            self.reads.set(self.reads.get() + 1);
++            self.storage.read_collection(block, at, out)
++        }
++        fn write_collection(
++            &mut self,
++            block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++            at: u64,
++            bytes: &[u8],
++        ) -> Result<()> {
++            self.storage.write_collection(block, at, bytes)
++        }
+     }
+ 
+     type S = SetSketch<u64, 2053>;
+diff --git a/ver1/crates/cdk-rsx-collections-minima/src/zor_tests.rs b/ver1/crates/cdk-rsx-collections-minima/src/zor_tests.rs
+index fe6ac5d7..e2e65671 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/src/zor_tests.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/src/zor_tests.rs
+@@ -70,6 +70,35 @@ impl Storage for CountStorage {
+             .push((block.offset() + at, bytes.len()));
+         Ok(())
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.arena.read_collection(block, at, out)?;
++        self.counts
++            .borrow_mut()
++            .reads
++            .push((block.offset() + at, out.len()));
++        Ok(())
++    }
++    fn write_collection(
++        &mut self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()> {
++        if self.fail_write == Some(self.counts.borrow().writes.len()) {
++            return Err(Error::Corrupt("injected write"));
++        }
++        self.arena.write_collection(block, at, bytes)?;
++        self.counts
++            .borrow_mut()
++            .writes
++            .push((block.offset() + at, bytes.len()));
++        Ok(())
++    }
+ }
+ fn random(counter: &mut u64) -> u64 {
+     *counter = counter.wrapping_add(0x9e3779b97f4a7c15);
+diff --git a/ver1/crates/cdk-rsx-collections-minima/tests/frozen.rs b/ver1/crates/cdk-rsx-collections-minima/tests/frozen.rs
+index b0b7e9a1..8645f63b 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/tests/frozen.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/tests/frozen.rs
+@@ -56,6 +56,30 @@ impl Storage for CountStorage {
+             .push((block.offset() + at, bytes.len()));
+         Ok(())
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        self.arena.read_collection(block, at, out)?;
++        self.reads
++            .borrow_mut()
++            .push((block.offset() + at, out.len()));
++        Ok(())
++    }
++    fn write_collection(
++        &mut self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()> {
++        self.arena.write_collection(block, at, bytes)?;
++        self.writes
++            .borrow_mut()
++            .push((block.offset() + at, bytes.len()));
++        Ok(())
++    }
+ }
+ 
+ fn value(key: u64) -> u64 {
+diff --git a/ver1/crates/cdk-rsx-collections-minima/tests/frozen_optimization.rs b/ver1/crates/cdk-rsx-collections-minima/tests/frozen_optimization.rs
+index 49bd4d63..743d52f9 100644
+--- a/ver1/crates/cdk-rsx-collections-minima/tests/frozen_optimization.rs
++++ b/ver1/crates/cdk-rsx-collections-minima/tests/frozen_optimization.rs
+@@ -172,6 +172,35 @@ impl Storage for FaultStorage<'_> {
+     fn write(&mut self, _: BlockRef<'_>, _: u64, _: &[u8]) -> Result<()> {
+         Err(Error::InvalidInput("read-only fault storage"))
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        if matches!(self.fault, Fault::Read) {
++            return Err(Error::Corrupt("injected frozen read"));
++        }
++        self.inner.read_collection(block, at, out)?;
++        match self.fault {
++            Fault::Read => unreachable!(),
++            Fault::Count => out[..4].copy_from_slice(&u32::MAX.to_le_bytes()),
++            Fault::Children => {
++                let count = u32::from_le_bytes(out[..4].try_into().unwrap()) as usize;
++                let values_at = 8 + FrozenSortedMap::<u64, u64>::DIRECTORY_CAPACITY * 8;
++                out[values_at..values_at + count * 8].fill(0xff);
++            }
++        }
++        Ok(())
++    }
++    fn write_collection(
++        &mut self,
++        _: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        _: u64,
++        _: &[u8],
++    ) -> Result<()> {
++        Err(Error::InvalidInput("read-only fault storage"))
++    }
+ }
+ 
+ #[test]
+diff --git a/ver1/crates/cdk-rsx-engine-minima/src/lib.rs b/ver1/crates/cdk-rsx-engine-minima/src/lib.rs
+index e9010a25..2647d3f3 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/src/lib.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/src/lib.rs
+@@ -11,7 +11,10 @@ mod storage;
+ mod workspace;
+ pub use cdk_rsx_platform::memory::{MemoryError as Error, MemoryResult as Result};
+ pub use fixed::{Fixed, FixedBytes, FixedKey, FixedText, contract, width_contract};
+-pub use storage::{Arena, Block, BlockRef, Collection, CollectionId, HylixMemory, Root, Storage};
++pub use storage::{
++    Arena, Block, BlockRef, Collection, CollectionBlockRef, CollectionId, HylixMemory, Root,
++    Storage,
++};
+ pub use workspace::{NodeBuffer, Workspace};
+ 
+ pub const NODE_BYTES: usize = 4096;
+diff --git a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+index e82f52e3..68fca6ad 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/src/storage.rs
+@@ -155,9 +155,8 @@ impl Root {
+         }
+     }
+     fn validate_block(&self, block: BlockRef<'_>) -> Result<()> {
+-        // Only an owning Block or Collection can pair this immutable header
+-        // with its Page. Collection admission checks the allocated owner first;
+-        // a second caller-supplied identity would only duplicate that fact.
++        // Only a raw owning Block can produce this header/Page borrow. Its
++        // physical slot stays owned, but its Collection may already be retired.
+         let owner = block.authority.owner;
+         if !self.same(&block.authority.root) || owner.domain != self.inner.domain {
+             return Err(Error::InvalidInput("foreign Minima block"));
+@@ -170,9 +169,9 @@ impl Root {
+         {
+             return Err(Error::InvalidInput("retired Minima owner"));
+         }
+-        // BlockRef borrows a private Page inside an owning Block or Collection.
+-        // Its lifetime excludes removal/Drop, and only those owners release
+-        // their Pages. This proves physical ownership and generation without a
++        // BlockRef borrows a private Page inside an owning Block. Its lifetime
++        // excludes Drop, and only that Block releases its Page. This proves
++        // physical ownership and generation without a
+         // duplicate slot lookup. No constructor accepts externally supplied Page
+         // fields or an unowned physical address.
+         // The owner check above is different: a separately allocated Block can
+@@ -307,6 +306,35 @@ impl BlockRef<'_> {
+     }
+ }
+ 
++/// A synchronous byte capability borrowed from a live Collection.
++/// Only Collection's private directory lookup constructs it. Borrowing the
++/// whole descriptor excludes retirement, truncation and page reuse; unlike a
++/// raw Block borrow, it proves the canonical owner is still live.
++///
++/// ```compile_fail
++/// use cdk_rsx_engine_minima::CollectionBlockRef;
++/// let forged = CollectionBlockRef { collection: (), offset: 65_536 };
++/// ```
++/// A raw block cannot be promoted to this stronger capability:
++/// ```compile_fail
++/// use cdk_rsx_engine_minima::{Arena, Collection, Storage};
++/// use cdk_rsx_platform::memory::VecMemory;
++/// let mut arena = Arena::format(VecMemory::new()).unwrap();
++/// let collection = Collection::new(&mut arena).unwrap();
++/// let block = arena.allocate(collection.identity()).unwrap();
++/// arena.read_collection(block.borrow(), 0, &mut [0]).unwrap();
++/// ```
++#[derive(Clone, Copy)]
++pub struct CollectionBlockRef<'a> {
++    collection: &'a Collection,
++    offset: u64,
++}
++impl CollectionBlockRef<'_> {
++    pub const fn offset(self) -> u64 {
++        self.offset
++    }
++}
++
+ /// Instrumentable collection byte provider. Custom wrappers forward these
+ /// methods; no instrumentation or automatic cache is in the default hot path.
+ pub trait Storage {
+@@ -327,6 +355,18 @@ pub trait Storage {
+     /// Backend mutation failures abort the physical execution rather than return
+     /// into a frame that could commit a partially changed collection.
+     fn write(&mut self, block: BlockRef<'_>, at: u64, bytes: &[u8]) -> Result<()>;
++    /// Read through a genuine live Collection borrow. The capability proves
++    /// live ownership; providers still check exact Root identity and bounds.
++    /// Wrappers must forward this capability, not reconstruct a raw Block.
++    fn read_collection(&self, block: CollectionBlockRef<'_>, at: u64, out: &mut [u8])
++    -> Result<()>;
++    /// Write under the same live borrow and execution-abort contract as write.
++    fn write_collection(
++        &mut self,
++        block: CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()>;
+ }
+ 
+ const INLINE_PAGES: usize = 16;
+@@ -421,7 +461,9 @@ impl Collection {
+         if !storage.same_root(&self.authority.root) {
+             return Err(Error::InvalidInput("foreign Minima storage"));
+         }
+-        storage.validate(self.authority.owner)
++        // Only this move-only Collection can retire its unique owner. A real
++        // borrow excludes its Drop, so the owner table cannot add information.
++        Ok(())
+     }
+     pub fn ensure_nodes(&mut self, storage: &mut dyn Storage, nodes: u64) -> Result<()> {
+         self.validate(storage)?;
+@@ -460,10 +502,10 @@ impl Collection {
+             .blocks
+             .get(usize::try_from(node / NODES_PER_BLOCK).map_err(|_| Error::Bounds)?)
+             .ok_or(Error::Bounds)?;
+-        storage.read(
+-            BlockRef {
+-                authority: &self.authority,
+-                page: block,
++        storage.read_collection(
++            CollectionBlockRef {
++                collection: self,
++                offset: block.physical * BLOCK_BYTES,
+             },
+             node % NODES_PER_BLOCK * NODE_BYTES as u64,
+             workspace.bytes_mut(),
+@@ -480,10 +522,10 @@ impl Collection {
+             .blocks
+             .get(usize::try_from(node / NODES_PER_BLOCK).map_err(|_| Error::Bounds)?)
+             .ok_or(Error::Bounds)?;
+-        storage.write(
+-            BlockRef {
+-                authority: &self.authority,
+-                page: block,
++        storage.write_collection(
++            CollectionBlockRef {
++                collection: self,
++                offset: block.physical * BLOCK_BYTES,
+             },
+             node % NODES_PER_BLOCK * NODE_BYTES as u64,
+             bytes,
+@@ -508,10 +550,10 @@ impl Collection {
+             let block = &self.blocks[(at / BLOCK_BYTES) as usize];
+             let offset = at % BLOCK_BYTES;
+             let len = out.len().min((BLOCK_BYTES - offset) as usize);
+-            storage.read(
+-                BlockRef {
+-                    authority: &self.authority,
+-                    page: block,
++            storage.read_collection(
++                CollectionBlockRef {
++                    collection: self,
++                    offset: block.physical * BLOCK_BYTES,
+                 },
+                 offset,
+                 &mut out[..len],
+@@ -530,10 +572,10 @@ impl Collection {
+             let block = &self.blocks[(at / BLOCK_BYTES) as usize];
+             let offset = at % BLOCK_BYTES;
+             let len = bytes.len().min((BLOCK_BYTES - offset) as usize);
+-            storage.write(
+-                BlockRef {
+-                    authority: &self.authority,
+-                    page: block,
++            storage.write_collection(
++                CollectionBlockRef {
++                    collection: self,
++                    offset: block.physical * BLOCK_BYTES,
+                 },
+                 offset,
+                 &bytes[..len],
+@@ -766,6 +808,36 @@ impl<M: Memory> Storage for Arena<M> {
+             .unwrap_or_else(|error| memory.abort(error));
+         Ok(())
+     }
++    fn read_collection(
++        &self,
++        block: CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> Result<()> {
++        if !self.shared.root.same(&block.collection.authority.root) {
++            return Err(Error::InvalidInput("foreign Minima storage"));
++        }
++        block_range(at, out.len())?;
++        // The block base came from an admitted Page whose complete extent was
++        // checked during claim. The local range check proves this sum fits.
++        self.shared.memory.borrow().read(block.offset() + at, out)
++    }
++    fn write_collection(
++        &mut self,
++        block: CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> Result<()> {
++        if !self.shared.root.same(&block.collection.authority.root) {
++            return Err(Error::InvalidInput("foreign Minima storage"));
++        }
++        block_range(at, bytes.len())?;
++        let mut memory = self.shared.memory.borrow_mut();
++        memory
++            .write(block.offset() + at, bytes)
++            .unwrap_or_else(|error| memory.abort(error));
++        Ok(())
++    }
+ }
+ fn block_range(at: u64, len: usize) -> Result<()> {
+     if at
+@@ -868,6 +940,7 @@ mod tests {
+         assert_eq!(core::mem::size_of::<Page>(), 16);
+         assert_eq!(core::mem::size_of::<BlockAuthority>(), 32);
+         assert_eq!(core::mem::size_of::<BlockRef<'_>>(), 16);
++        assert_eq!(core::mem::size_of::<CollectionBlockRef<'_>>(), 16);
+         assert_eq!(core::mem::size_of::<Block>(), 48);
+         assert_eq!(core::mem::size_of::<Collection>(), 320);
+         let mut arena = Arena::format(VecMemory::new()).unwrap();
+@@ -897,6 +970,78 @@ mod tests {
+         assert_eq!(Rc::strong_count(&root.inner), references - 1);
+     }
+ 
++    #[test]
++    fn collection_borrow_needs_no_authority_lookup_but_raw_block_still_does() {
++        let mut arena = Arena::format(VecMemory::new()).unwrap();
++        let root = arena.root();
++        let mut collection = Collection::new(&mut arena).unwrap();
++        collection.ensure_nodes(&mut arena, 17).unwrap();
++        let raw = arena.allocate(collection.identity()).unwrap();
++        let references = Rc::strong_count(&root.inner);
++
++        // A held private metadata borrow detects even an attempted owner-table
++        // lookup. Public code cannot take this guard or retire the Collection
++        // behind its live borrow. Byte writes do not revoke page ownership.
++        let metadata = root.inner.authority.borrow_mut();
++        collection.validate(&arena).unwrap();
++        collection
++            .write_at(&mut arena, BLOCK_BYTES - 2, &[1, 2, 3, 4])
++            .unwrap();
++        let mut bytes = [0; 4];
++        collection
++            .read_at(&arena, BLOCK_BYTES - 2, &mut bytes)
++            .unwrap();
++        assert_eq!(bytes, [1, 2, 3, 4]);
++        collection.read_at(&arena, 0, &mut []).unwrap();
++        collection.write_at(&mut arena, 0, &[]).unwrap();
++        assert_eq!(Rc::strong_count(&root.inner), references);
++
++        let raw_lookup = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            arena.read(raw.borrow(), 0, &mut [0])
++        }));
++        assert!(raw_lookup.is_err());
++        let external_id_lookup = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            arena.validate(collection.identity())
++        }));
++        assert!(external_id_lookup.is_err());
++        drop(metadata);
++        arena.read(raw.borrow(), 0, &mut [0]).unwrap();
++        drop(raw);
++        drop(collection);
++        assert_eq!(root.allocated_blocks(), 0);
++    }
++
++    #[test]
++    fn collection_capability_provider_rechecks_root_and_local_block_bounds() {
++        let mut arena = Arena::format(VecMemory::new()).unwrap();
++        let mut collection = Collection::new(&mut arena).unwrap();
++        collection.ensure_nodes(&mut arena, 1).unwrap();
++        // Test-only access to private fields exercises a genuine capability at
++        // the provider boundary, including wrappers that supply a bad local at.
++        let block = CollectionBlockRef {
++            collection: &collection,
++            offset: collection.blocks[0].physical * BLOCK_BYTES,
++        };
++        for at in [BLOCK_BYTES, u64::MAX] {
++            assert_eq!(
++                arena.read_collection(block, at, &mut [0]),
++                Err(Error::Bounds)
++            );
++            assert_eq!(arena.write_collection(block, at, &[0]), Err(Error::Bounds));
++        }
++        arena.read_collection(block, BLOCK_BYTES, &mut []).unwrap();
++        arena.write_collection(block, BLOCK_BYTES, &[]).unwrap();
++        let mut foreign = Arena::format(VecMemory::new()).unwrap();
++        assert_eq!(
++            foreign.read_collection(block, 0, &mut [0]),
++            Err(Error::InvalidInput("foreign Minima storage"))
++        );
++        assert_eq!(
++            foreign.write_collection(block, 0, &[0]),
++            Err(Error::InvalidInput("foreign Minima storage"))
++        );
++    }
++
+     #[test]
+     fn inline_directory_crosses_capacities_moves_and_reuses_only_released_pages() {
+         let mut arena = Arena::format(VecMemory::new()).unwrap();
+@@ -987,6 +1132,22 @@ mod tests {
+             fn write(&mut self, _: BlockRef<'_>, _: u64, _: &[u8]) -> Result<()> {
+                 panic!("no payload access")
+             }
++            fn read_collection(
++                &self,
++                _: CollectionBlockRef<'_>,
++                _: u64,
++                _: &mut [u8],
++            ) -> Result<()> {
++                panic!("no payload access")
++            }
++            fn write_collection(
++                &mut self,
++                _: CollectionBlockRef<'_>,
++                _: u64,
++                _: &[u8],
++            ) -> Result<()> {
++                panic!("no payload access")
++            }
+         }
+         let mut arena = Arena::format(VecMemory::new()).unwrap();
+         let root = arena.root();
+diff --git a/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs b/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
+index d928e5bc..53dd7554 100644
+--- a/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
++++ b/ver1/crates/cdk-rsx-engine-minima/tests/authority.rs
+@@ -148,3 +148,48 @@ fn direct_block_access_checks_foreign_authority_and_range_before_io() {
+     assert!(accesses.borrow().is_empty());
+     assert!(foreign_accesses.borrow().is_empty());
+ }
++
++#[test]
++fn collection_access_rejects_foreign_root_and_entire_bad_range_before_io() {
++    let (memory, accesses) = Observed::new();
++    let mut arena = Arena::format(memory).unwrap();
++    let mut collection = Collection::new(&mut arena).unwrap();
++    collection.ensure_nodes(&mut arena, 17).unwrap();
++    let (foreign_memory, foreign_accesses) = Observed::new();
++    let mut foreign = Arena::format(foreign_memory).unwrap();
++    accesses.borrow_mut().clear();
++    foreign_accesses.borrow_mut().clear();
++
++    assert!(collection.read_at(&foreign, 0, &mut [0]).is_err());
++    assert!(collection.write_at(&mut foreign, 0, &[0]).is_err());
++    assert!(collection.read_at(&foreign, 0, &mut []).is_err());
++    assert!(collection.write_at(&mut foreign, 0, &[]).is_err());
++    let end = 2 * BLOCK_BYTES;
++    for (at, length) in [(end, 1), (end - 1, 2), (u64::MAX, 2)] {
++        assert_eq!(
++            collection.read_at(&arena, at, &mut vec![0; length]),
++            Err(Error::Bounds)
++        );
++        assert_eq!(
++            collection.write_at(&mut arena, at, &vec![0; length]),
++            Err(Error::Bounds)
++        );
++    }
++    assert!(accesses.borrow().is_empty());
++    assert!(foreign_accesses.borrow().is_empty());
++
++    collection
++        .write_at(&mut arena, BLOCK_BYTES - 2, &[7, 8, 9, 10])
++        .unwrap();
++    let mut bytes = [0; 4];
++    collection
++        .read_at(&arena, BLOCK_BYTES - 2, &mut bytes)
++        .unwrap();
++    assert_eq!(bytes, [7, 8, 9, 10]);
++    let a = accesses.borrow();
++    assert_eq!(a.len(), 4);
++    assert!(
++        a.iter()
++            .all(|access| matches!(access, Access::Read(_, 2) | Access::Write(_, 2)))
++    );
++}

@@ -1,0 +1,114 @@
+{
+  "source_commit": "6234b5d9",
+  "base": "218c0136",
+  "branch": "perf/rrt-native-cell-set-218",
+  "rejected265_ancestor": false,
+  "source_guard_before_after_build_and_after_native_gate": true,
+  "native_test_command": "source ver1/tools/env.sh; CARGO_BUILD_JOBS=4 cargo test --manifest-path ver1/Cargo.toml --workspace --locked",
+  "native_tests": {
+    "passed": 1006,
+    "failed": 0,
+    "ignored": 3,
+    "result_groups": 169
+  },
+  "ignored_examples": [
+    "test crates/cdk-rsx/src/../README.md - (line 10) ... ignored",
+    "test crates/cdk-rsx/src/../README.md - (line 40) ... ignored",
+    "test crates/cdk-rsx-store-derive/src/lib.rs - upgrade_plan (line 72) ... ignored"
+  ],
+  "native_measurement": {
+    "pairs": 5,
+    "cases_per_pair": 48,
+    "checksums_complete_final_values_allocations_backend_reads_bytes_persistent_writes_bytes_match": true,
+    "write_case_region_loan_reduction_per_command": "one per replaced native head",
+    "other_case_region_loans_equal": true
+  },
+  "baseline_negative_test": "old native setter loads two old slots; candidate loads zero for Some(0), still loads unknown contracts",
+  "changed_production_files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "ee3e932b5794685a75387e184fcfeb8b6476571271c414ad44312dfb6cd7842e",
+    "ver1/crates/cdk-rsx-store/src/retained/cell.rs": "9267afc36bd10b724ad60d4975fe146ca2ac821ebfe90f42dd8c0f0f78fdb8bd",
+    "ver1/crates/cdk-rsx-store/src/module/migration.rs": "135a607a997d2cb637b3f1ffb40b47f11e1c4eb7c011d725b3272c502994eba4",
+    "ver1/research/probes/native-cell-set/src/main.rs": "f3c5e2464e5cf0e7dd2ddf7aeff3af0a4737a3fba75bd503bd059b77ce26066d",
+    "ver1/research/probes/native-cell-set/Cargo.toml": "68766646bc2de65889d6e5c0ec43797dcddaf62c80f86d2dbb0d6a2a75a37b41",
+    "ver1/research/probes/native-cell-set/Cargo.lock": "ed26d32ba1c462e5cb59e0bac426cc854628f26de89ccc5c3b06d852cae714f4"
+  },
+  "artifacts": {
+    "native-cell-set-baseline-build.log.gz": {
+      "bytes": 217,
+      "sha256": "1a6e886b9c02d76c4b8cce0746416c21c655e93fe3e491ecbbb3cb925d9d9648"
+    },
+    "native-cell-set-baseline-negative.log.gz": {
+      "bytes": 587,
+      "sha256": "b856ff7c746827d479030170c60f229c34a8fc94532eb0c0bb3dae04fcea0ad0"
+    },
+    "native-cell-set-baseline-sample-0.jsonl.gz": {
+      "bytes": 1289,
+      "sha256": "e5a685a8577e34b01c38fa2d0b72f62fbf9dd51ec1d1d9c71c4ded96327ce25e"
+    },
+    "native-cell-set-baseline-sample-1.jsonl.gz": {
+      "bytes": 1295,
+      "sha256": "96801a68221ddbfaa34629a648579db5f1dfa56595e8b199d8f402c89e7441c6"
+    },
+    "native-cell-set-baseline-sample-2.jsonl.gz": {
+      "bytes": 1296,
+      "sha256": "9997c01d40951399254c40edb6b4ab66a9facfc0c67d15e36605c1d8849b2acd"
+    },
+    "native-cell-set-baseline-sample-3.jsonl.gz": {
+      "bytes": 1283,
+      "sha256": "1190a8aa2f4bf0e482864b5a23638f419b604bc4b62b736e2a7d341c89d32fe6"
+    },
+    "native-cell-set-baseline-sample-4.jsonl.gz": {
+      "bytes": 1295,
+      "sha256": "9bb86d453d5fe9b56ae7003019a15bed4a5334fc9cbcf94b85bbf38532d0e6d2"
+    },
+    "native-cell-set-baseline-source.json": {
+      "bytes": 1098,
+      "sha256": "bd6a0b3ef5efd08c89e1ab0f4db24c4805a1116f0cb97efa48be0e383ea8405b"
+    },
+    "native-cell-set-candidate-build.log.gz": {
+      "bytes": 216,
+      "sha256": "a7ff1dd669ce0c71650a2aca93f456c255fa4ef7766417dba49da6209f284710"
+    },
+    "native-cell-set-candidate-sample-0.jsonl.gz": {
+      "bytes": 1275,
+      "sha256": "ed8bf7a6fd82aaf21494c50406dac5dc9fcdbea5e8d78593723594f513ca8b9d"
+    },
+    "native-cell-set-candidate-sample-1.jsonl.gz": {
+      "bytes": 1276,
+      "sha256": "175338a640172df30d71af9a4cad88a66cfae3a7d89e9b245acaf7b4b29ba527"
+    },
+    "native-cell-set-candidate-sample-2.jsonl.gz": {
+      "bytes": 1273,
+      "sha256": "213ec7c37e4adcc02cd239035dbe67b3710bcf6df3cb86c722ce1fc5d366b3fd"
+    },
+    "native-cell-set-candidate-sample-3.jsonl.gz": {
+      "bytes": 1272,
+      "sha256": "f0a72b9f91e21bafff90b1fde3a22154d50cf95df4ac1bed98bc837b677a4fe3"
+    },
+    "native-cell-set-candidate-sample-4.jsonl.gz": {
+      "bytes": 1269,
+      "sha256": "abde396e805b1fac0f775c70fd606543f67eee2a1ea3cdff5d67bc1501da67dc"
+    },
+    "native-cell-set-candidate-source.json": {
+      "bytes": 1098,
+      "sha256": "4d66f98441ff3f51b366064d0a808b13b745cfc488de0faa3e73992e5b745f4f"
+    },
+    "native-cell-set-native-tests.log.gz": {
+      "bytes": 30375,
+      "sha256": "e22c82858e55f4cfab0e22ebdd0e664fbe6420750391c60709e647612b768db1"
+    },
+    "native-cell-set-summary.json": {
+      "bytes": 54334,
+      "sha256": "65fc4b213b6693943b7f7ed9859c5a93e55543114697023357d8ac7c5d7e9c23"
+    }
+  },
+  "limitations": [
+    "native raw-Store mechanism screen, not complete actor or IC workload",
+    "native query/update-only median ratios up to1.043, so no uniform no-regression assertion",
+    "no Wasm or actual IC qualification yet",
+    "must compare SDK218 with/without candidate; exclude rejected265/cache experiments"
+  ],
+  "provenance_receipt": "native-cell-set-provenance.json",
+  "provenance_receipt_sha256": "bd511ae85e63ff88a18fbf3605e298818c89d369f24b3972d22af93d3cdec6be",
+  "pre_fix_cargo_policy": "mtime; bounded origin/source-tree audit, not a general content-freshness guarantee"
+}

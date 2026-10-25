@@ -1,0 +1,74 @@
+{
+  "status": "PASS_STORED_MEMBER_HASHES",
+  "archive": "minima-access-scratch-2026-10-22.tar.xz",
+  "bytes": 13785516,
+  "sha256": "4c476dce16e682ee3c2660551e591cd4ca2bf23c88b86c406792d6516dba1fb0",
+  "members": 7439,
+  "derivedTraces": 1642,
+  "executionRecords": 40705,
+  "selectedCommit": "614c714fa372e48132ecf85006ccd43f056f3110",
+  "baselineCommit": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae",
+  "cohorts": [
+    {
+      "path": "combined-artifacts",
+      "role": "combined candidate; some source later rejected",
+      "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e",
+      "variants": [
+        "writes",
+        "writes-reject",
+        "core",
+        "core-reject",
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ],
+      "lanes": [
+        "writes",
+        "slot",
+        "core",
+        "batches",
+        "operations",
+        "sketches",
+        "papers"
+      ]
+    },
+    {
+      "path": "selected-main",
+      "role": "selected finalMain",
+      "commit": "614c714fa372e48132ecf85006ccd43f056f3110",
+      "variants": [
+        "writes",
+        "writes-reject",
+        "core",
+        "core-reject",
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ],
+      "lanes": [
+        "writes",
+        "slot",
+        "core",
+        "batches",
+        "operations",
+        "sketches",
+        "papers"
+      ]
+    }
+  ],
+  "priorPacket": {
+    "path": "research/experiments/2026-10-22-minima-writes-round2/evidence/minima-writes-round2-2026-10-22.tar.xz",
+    "bytes": 13081148,
+    "sha256": "5d4e12c73d5c95d3953eab74ddbd68a12806d8d92a57f18f5504f788a86c48dc"
+  },
+  "scope": "ONE archive: new combined8f8ea9d8 and selectedMain614c seven-artifact590-case cohorts; two three-artifact workspace placement variants and their32-paper suites; newly measured install/KEEP controls; three4-row sorted singleton supplements and their preserved failed attempts; unique notes/native checks/source proofs/selected and rejected patches. Baseline prior590 corpus is referenced by exact13MB packet SHA only, not recopied. Installed Wasms/manifests/interfaces retained. Raw/debug/source wrappers and server/compiler caches excluded. Derived traces remove ONLY top-level modules and retain original gzip/raw hashes and matching receipts. New baseline lifecycle/singleton controls are new measurements in this round, not copies of historical baseline suites.",
+  "verification": "Every stored member streamed and SHA256 checked; no extraction to disk or payload execution. Inputs stable by size/mtime around reads and through packing. Exclusions explicit in omissions.json.",
+  "membersManifest": {
+    "bytes": 1610835,
+    "sha256": "76c5965602bac6584645f8ea16be6fd1ee2edcaf64406c3a536dc3450ac0cbb3"
+  },
+  "omissionsManifest": {
+    "bytes": 743463,
+    "sha256": "56fa17c3f4e688f98daaec43417f256882fe55c13a35a72ac43cb516f1cacb95"
+  }
+}

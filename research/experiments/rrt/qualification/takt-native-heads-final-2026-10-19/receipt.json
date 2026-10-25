@@ -1,0 +1,1192 @@
+{
+  "created_utc": "2026-10-19T02:20:14.342264+00:00",
+  "qualification": "Selected frozen runtime87e836c4: canonical Four/Chat with fresh native interfaces; full8 ordinary+whole-entry Four,ordinary16,Chat15correctness+100k ordinary/whole-entry,actual16-case Takt lifecycle. Primitive large-payload lifecycle and SDK regression packets are separately scoped.",
+  "runtime_commit": "87e836c4",
+  "canonical_build_tool_commit": "ccfa6430",
+  "base_runtime": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "integration": "integration.json",
+  "earlier_short_full_ordinary_packet": "../takt-native-heads-ic-2026-10-19/receipt.json",
+  "source_guards": {
+    "fourcans": {
+      "inputs": 342,
+      "unchanged_after_all_runs": true
+    },
+    "chat": {
+      "inputs": 295,
+      "unchanged_after_all_runs": true
+    },
+    "takt": {
+      "inputs": 502,
+      "unchanged_after_all_runs": true
+    }
+  },
+  "build_seconds": {
+    "four_pipeline": 269.07487972598756,
+    "four_native": 268.4340008000145,
+    "four_wasm": 0.49249028699705377,
+    "chat_pipeline": 103.1624065520009,
+    "chat_native": 69.77033711900003,
+    "chat_wasm": 102.57302181102568,
+    "takt_four_serial_canonical_fixtures": 628.0813584729913
+  },
+  "source_exception": {
+    "already_main_result_retention": "a7502038 equals candidate32b1b3be; keep main fix, not performance credit. Four evictions inactive under max_results4096>all per-canister population; Chat per-actor<=1249 and retained results<=that also below4096.",
+    "later_main_unsafe_memory_authority": "7df56831 is not in measured87e source. Parent reviewed it as compile-time authority/implementer-marker/doc/test changes with no behavior/storage/cache changes. Preserve it during integration; do not label main source byte-identical to87e.",
+    "build_tool": "Exact reviewed552ea canonical parallel helper copied asccfa6430; source/runtime unchanged. No direct execution speed claim from build overlap."
+  },
+  "full_four8": {
+    "whole_entry_instruction_change_percent": -8.603299671319187,
+    "control_instructions": 1196059712206,
+    "candidate_instructions": 1093159110917,
+    "control_rounds": 217,
+    "candidate_rounds": 212,
+    "ordinary_cycle_charge_change_percent": -8.044943967098616,
+    "exact_work": {
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "processedEndpointMessages": "180000",
+      "dispatches": 27600,
+      "wireItems": "360000",
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "traps": 0
+    },
+    "all_tails_traps_failures_rejections_zero": true
+  },
+  "full_four16": {
+    "control_rounds": 195,
+    "candidate_rounds": 167,
+    "ordinary_cycle_charge_change_percent": -7.46026155404823,
+    "exact_work": {
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "processedEndpointMessages": "180000",
+      "dispatches": 27600,
+      "wireItems": "360000",
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "traps": 0
+    },
+    "all_tails_traps_failures_rejections_zero": true,
+    "whole_entry_instructions": null
+  },
+  "chat": {
+    "correctness_checks": 15,
+    "whole_entry_instruction_change_percent": -0.7292466364042904,
+    "ordinary_cycle_charge_change_percent": -0.4733073085467443,
+    "control_instructions": 1614564245103,
+    "candidate_instructions": 1602790089653,
+    "rounds_control_and_candidate": 129,
+    "exact_final": {
+      "admitted": 79920,
+      "completed": 79920,
+      "committed": 79920,
+      "channelMessages": 75924,
+      "directMessages": 3996,
+      "directCopies": 3996,
+      "evicted": 9037,
+      "pending": 0,
+      "transportQueued": 0,
+      "activeCalls": 0,
+      "callFailures": 0,
+      "failed": 0,
+      "rejected": 0
+    },
+    "exact_workflow_totals": {
+      "admitted": 79920,
+      "completed": 323676,
+      "attempts": 83916,
+      "entered": 323676,
+      "failedExecutions": 0,
+      "failed": 0,
+      "succeeded": 79920
+    },
+    "all_tails_traps_failures_rejections_zero": true,
+    "fixed_rate_capacity_ceiling_not_established": true
+  },
+  "takt_actual_lifecycle": {
+    "checks": 16,
+    "passed": [
+      "absolute_wait_resumed",
+      "callback_trap_does_not_cancel_sibling",
+      "changed_typed_root_keep",
+      "data_u64_to_u128",
+      "early_handler_reply_keeps_physical_until_exit",
+      "failed_upgrade_preserves_old_program",
+      "handler_without_reply_is_unknown",
+      "history_preserved",
+      "memory_contract_rejected",
+      "namespace_preserved",
+      "original_definition_restores_expired_wait",
+      "pending_external_address_pins",
+      "readonly_late_reply_settles_original_address",
+      "readonly_timeout_retains_exact_request_address",
+      "readonly_unresolved_address_survives_keep",
+      "same_version_definition_graph_blocked"
+    ],
+    "seconds": 9.167264311981853,
+    "guarded_source_files": 502,
+    "all_four_canonical_markers_verified": true,
+    "exact_source_identical_host_runner_reused": true
+  },
+  "known_tradeoffs": [
+    "NativeMap singleton scalar edit regresses4.11% in earlier tiny IC mechanism screen.",
+    "Terminal trim costs up to15.5%extra native work+cleanup versus untrimmed while reducing retained empty pool backing; actual app candidate was selected by matched IC.",
+    "Ordinary Map helper refactor has tiny deterministic retained SDK+6/+10 instructions per call,max0.0012854%; stable/heap/upstream and all96 row behavior/memory match.",
+    "Chat cost improvement is small; same fixed-rate129 rounds and latency histogram bounds, no throughput capacity win claimed.",
+    "No global node-map implementation: preserving independently detached owning cleanup units would require a separate lifecycle design."
+  ],
+  "discarded_attempt": "chat/discarded-ordinary-harness-observer/invalid-attempt.json records intentionally stopped wrong-entrypoint observer; none of its measurements are used.",
+  "files": {
+    "fourcans/canonical/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/launch.json",
+      "source_bytes": 1563,
+      "source_sha256": "1bdf057fa047ce61ce04762bd3e2f37edf52cc4334842330eb8bb0caa978bf91",
+      "archived_bytes": 1563,
+      "archived_sha256": "1bdf057fa047ce61ce04762bd3e2f37edf52cc4334842330eb8bb0caa978bf91"
+    },
+    "fourcans/canonical/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/process-receipt.json",
+      "source_bytes": 1668,
+      "source_sha256": "c2148a2ea8f42daf8122c951c6a2b79c15fb5ee9513f909c673bbafa6b2a2a1f",
+      "archived_bytes": 1668,
+      "archived_sha256": "c2148a2ea8f42daf8122c951c6a2b79c15fb5ee9513f909c673bbafa6b2a2a1f"
+    },
+    "fourcans/canonical/canonical-equality.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/canonical-equality.json",
+      "source_bytes": 1574,
+      "source_sha256": "de5e7e5657816524da22afd3c93825bc5aaf26bcfc55bba905ea3fb0aac38fd4",
+      "archived_bytes": 1574,
+      "archived_sha256": "de5e7e5657816524da22afd3c93825bc5aaf26bcfc55bba905ea3fb0aac38fd4"
+    },
+    "fourcans/canonical/source-build-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/source-build-receipt.json",
+      "source_bytes": 309,
+      "source_sha256": "277d518e56f6159f5862c5e0f735be403ce103e8ba6bdc8e9dad5f84030dac1a",
+      "archived_bytes": 309,
+      "archived_sha256": "277d518e56f6159f5862c5e0f735be403ce103e8ba6bdc8e9dad5f84030dac1a"
+    },
+    "fourcans/canonical/source.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/source.json",
+      "source_bytes": 54233,
+      "source_sha256": "d5989a6d058c6384d1ad28cc1888de95f2802b2c242e2d9ff7bfe876d10447b7",
+      "archived_bytes": 54233,
+      "archived_sha256": "d5989a6d058c6384d1ad28cc1888de95f2802b2c242e2d9ff7bfe876d10447b7"
+    },
+    "fourcans/canonical/frozen-inputs.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/frozen-inputs.json",
+      "source_bytes": 40989,
+      "source_sha256": "b50400b320dcabb6b77e3e894c9e2ab468817b76bbed1852119e42c55efbfd06",
+      "archived_bytes": 40989,
+      "archived_sha256": "b50400b320dcabb6b77e3e894c9e2ab468817b76bbed1852119e42c55efbfd06"
+    },
+    "fourcans/canonical/source-before.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/source-before.json.gz",
+      "source_bytes": 798323,
+      "source_sha256": "c0e090bb670e138461e1f4dd6eeccd783fcf5d1793dd562b590540981d895be8",
+      "archived_bytes": 798323,
+      "archived_sha256": "c0e090bb670e138461e1f4dd6eeccd783fcf5d1793dd562b590540981d895be8"
+    },
+    "fourcans/canonical/build.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/build.log",
+      "source_bytes": 14461,
+      "source_sha256": "a9724e811e98938bb31f4c6bc54daeba60b399a37a1173c6ffb65a14031ede69",
+      "archived_bytes": 2152,
+      "archived_sha256": "d6240b44085919ece6b9eee555b5a1ad08466d79b75a7e68accfaa5a0228058b"
+    },
+    "fourcans/canonical/artifacts/rrt-fourcans-canister.did.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/canonical/rrt-fourcans-canister.did",
+      "source_bytes": 14927,
+      "source_sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272",
+      "archived_bytes": 3908,
+      "archived_sha256": "d49503c67dd7b4e3c7f9de55e18beb7d24e3ada6645f8175fe7ba8417474a7d5"
+    },
+    "fourcans/canonical/artifacts/rrt-fourcans-canister.memory.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/canonical/rrt-fourcans-canister.memory.json",
+      "source_bytes": 626,
+      "source_sha256": "e713fb5582ca026cb7a16c9aaecc3dc1554706dfa89396757e2acf66a47faa24",
+      "archived_bytes": 367,
+      "archived_sha256": "84db31cc01e08bfbcbebd298f85069fb18d83a47bd257d9b62b58c771e622d0b"
+    },
+    "fourcans/canonical/artifacts/rrt-fourcans-canister.SHA256SUMS.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/canonical/rrt-fourcans-canister.SHA256SUMS",
+      "source_bytes": 587,
+      "source_sha256": "346a192f2e489c9b70e7e2b5120a1978ee469becc20518ed622e2ac6101628c0",
+      "archived_bytes": 336,
+      "archived_sha256": "866e9f87aaff5ab6b535dcbda5cde66bdfdd84020bd5cc1f33708ed5f85195f6"
+    },
+    "fourcans/canonical/artifacts/rrt-fourcans-canister.toolchain.txt.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/canonical/rrt-fourcans-canister.toolchain.txt",
+      "source_bytes": 214,
+      "source_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "archived_bytes": 176,
+      "archived_sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+    },
+    "fourcans/canonical/artifacts/rrt-fourcans-canister.inspect.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/canonical/rrt-fourcans-canister.inspect.json",
+      "source_bytes": 61,
+      "source_sha256": "6a1aabaf2af9076aae0cb6624eb6867de32aa137c5066f72c72170ea5e7ad550",
+      "archived_bytes": 71,
+      "archived_sha256": "e8a9fc8fb030c27e22ab5d1dcd9e072cac86079b35100264fde69c3d51ed6df6"
+    },
+    "fourcans/canonical/artifacts/rrt-fourcans-canister.build.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/canonical/rrt-fourcans-canister.build.json",
+      "source_bytes": 2471,
+      "source_sha256": "5d6a6ee0bb1a145f6269642637524fe54c11684c8c24336d80d173494430ed52",
+      "archived_bytes": 996,
+      "archived_sha256": "49afb0e47a104bbab8d964cf0c3ec5110e501ca7319012fa17880e6c457e4736"
+    },
+    "fourcans/canonical/stages/events.jsonl.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/stages/events.jsonl",
+      "source_bytes": 2123,
+      "source_sha256": "1f114ad55a67cfc7da9fc8cb2d376d3f1681b71d334f052e20b175f3938a40d3",
+      "archived_bytes": 759,
+      "archived_sha256": "f12e1fdb89302830d7623cf95099b55bce4f1b21f18f8b14ef8241be1ea1448c"
+    },
+    "fourcans/canonical/stages/native-success.did.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/stages/native-success.did",
+      "source_bytes": 14927,
+      "source_sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272",
+      "archived_bytes": 3908,
+      "archived_sha256": "d49503c67dd7b4e3c7f9de55e18beb7d24e3ada6645f8175fe7ba8417474a7d5"
+    },
+    "fourcans/canonical/stages/wasm-cargo.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/stages/wasm-cargo.json",
+      "source_bytes": 630871,
+      "source_sha256": "ed2d969470aa07086b13039e19b31d28b4c612d6e0af7b6de2d922bcfa3c1daa",
+      "archived_bytes": 52226,
+      "archived_sha256": "dbd8666dfa9e23911f11f941e42f5ce6f730f46ca7154b800e4f09121ded2b6c"
+    },
+    "fourcans/canonical/stages/native-cargo.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-fourcans-canonical/stages/native-cargo.json",
+      "source_bytes": 488253,
+      "source_sha256": "cc9b9a62e7ad59ea0b00c9a4fd73254c90d894d2c6a284b976ac2e914781b067",
+      "archived_bytes": 44440,
+      "archived_sha256": "9c7ac2e1a1c9326f8a717354fb77fc26f074b4ccd8852ae1cbf9aadd98aac769"
+    },
+    "chat/canonical/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/launch.json",
+      "source_bytes": 1538,
+      "source_sha256": "c118c18c8a79279d2cc69ae3226e3ec1fb53655f3665cba17c29a7f04a35dcdb",
+      "archived_bytes": 1538,
+      "archived_sha256": "c118c18c8a79279d2cc69ae3226e3ec1fb53655f3665cba17c29a7f04a35dcdb"
+    },
+    "chat/canonical/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/process-receipt.json",
+      "source_bytes": 1642,
+      "source_sha256": "0b2d8a59b58a26461b81e2bf7d29b6cf2782aea17faf416ddcd3d4a7fdd423ee",
+      "archived_bytes": 1642,
+      "archived_sha256": "0b2d8a59b58a26461b81e2bf7d29b6cf2782aea17faf416ddcd3d4a7fdd423ee"
+    },
+    "chat/canonical/canonical-equality.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/canonical-equality.json",
+      "source_bytes": 1287,
+      "source_sha256": "d36dce4a83ee792658ff9d9ebd0996e1df164e7f12e08a99755be0bef5a86ae3",
+      "archived_bytes": 1287,
+      "archived_sha256": "d36dce4a83ee792658ff9d9ebd0996e1df164e7f12e08a99755be0bef5a86ae3"
+    },
+    "chat/canonical/source-build-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/source-build-receipt.json",
+      "source_bytes": 309,
+      "source_sha256": "99c74344c4ba1c1e9c6b16f98084a4d4d3bf542fdf0871811cb0b976c8412d48",
+      "archived_bytes": 309,
+      "archived_sha256": "99c74344c4ba1c1e9c6b16f98084a4d4d3bf542fdf0871811cb0b976c8412d48"
+    },
+    "chat/canonical/source.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/source.json",
+      "source_bytes": 46469,
+      "source_sha256": "1147b5623a56e33f10eb85bcf76894877c357a44efb006b86f942a002d62652a",
+      "archived_bytes": 46469,
+      "archived_sha256": "1147b5623a56e33f10eb85bcf76894877c357a44efb006b86f942a002d62652a"
+    },
+    "chat/canonical/frozen-inputs.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/frozen-inputs.json",
+      "source_bytes": 34980,
+      "source_sha256": "eb3eaf478911f3bb8376496c6ed0830410b2b48105afb141719f7689d04ef963",
+      "archived_bytes": 34980,
+      "archived_sha256": "eb3eaf478911f3bb8376496c6ed0830410b2b48105afb141719f7689d04ef963"
+    },
+    "chat/canonical/source-before.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/source-before.json.gz",
+      "source_bytes": 766120,
+      "source_sha256": "d86452ded345d75c5d3f47f5fe6ccb2ba702830112b55461e81759c486984d4d",
+      "archived_bytes": 766120,
+      "archived_sha256": "d86452ded345d75c5d3f47f5fe6ccb2ba702830112b55461e81759c486984d4d"
+    },
+    "chat/canonical/build.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/build.log",
+      "source_bytes": 5552,
+      "source_sha256": "32b09907327be6b856f466bf33a19fc22d9f0b2b983b5432e57eed6a3194a31e",
+      "archived_bytes": 1091,
+      "archived_sha256": "191ac49f067d7b3583116d4e35d7cb3a5fc475c3b31749945cbcc6bcf28a0ae4"
+    },
+    "chat/canonical/artifacts/rrt-chat-canister.memory.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/canonical/rrt-chat-canister.memory.json",
+      "source_bytes": 626,
+      "source_sha256": "cb050e4bf28d94e7d9c00007051a5c651c752cd486a786a8895f77a5131f739e",
+      "archived_bytes": 368,
+      "archived_sha256": "180cbfe9750a4cc5bf96c76aefb26e8034cbf9b373f4d29982365c304795a915"
+    },
+    "chat/canonical/artifacts/rrt-chat-canister.build.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/canonical/rrt-chat-canister.build.json",
+      "source_bytes": 2450,
+      "source_sha256": "05aef315fe76390855d76e03452851bec07385dfa9176733e0848aa99b7b104c",
+      "archived_bytes": 994,
+      "archived_sha256": "6df06a5cc343bdd0e774a237b484c6beb661ebdbd73b649774edf96ac1100479"
+    },
+    "chat/canonical/artifacts/rrt-chat-canister.SHA256SUMS.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/canonical/rrt-chat-canister.SHA256SUMS",
+      "source_bytes": 563,
+      "source_sha256": "567e2a53061db06a10356d1fc578efa5b911b8524b1673a9583b92442962d526",
+      "archived_bytes": 331,
+      "archived_sha256": "1f14e64bcad65c83e2269d84bf99afa351c8cc4ae216650c01e7f6533cf253ef"
+    },
+    "chat/canonical/artifacts/rrt-chat-canister.toolchain.txt.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/canonical/rrt-chat-canister.toolchain.txt",
+      "source_bytes": 214,
+      "source_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "archived_bytes": 176,
+      "archived_sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+    },
+    "chat/canonical/artifacts/rrt-chat-canister.inspect.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/canonical/rrt-chat-canister.inspect.json",
+      "source_bytes": 61,
+      "source_sha256": "cf755e88a9923420dbedecbc9c8097670fd78f93ace86486e686c6919c867f51",
+      "archived_bytes": 71,
+      "archived_sha256": "8a37f3e71a63e1e2f04bc0d0f1bcf7ab786cba12b3038a61ca86beb88cb05ccd"
+    },
+    "chat/canonical/artifacts/rrt-chat-canister.did.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/canonical/rrt-chat-canister.did",
+      "source_bytes": 6802,
+      "source_sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2",
+      "archived_bytes": 1967,
+      "archived_sha256": "722341ff82aff1e686ca46c59bd037db88c67634f07c0d6043a6fd3f2edef732"
+    },
+    "chat/canonical/stages/events.jsonl.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/stages/events.jsonl",
+      "source_bytes": 2114,
+      "source_sha256": "37b92a63aa8c5c98fd56eb975efea352cc84ffa1c9ae9e207c96b032e8756cf0",
+      "archived_bytes": 755,
+      "archived_sha256": "85de60a55b98692241709a816a63aecb93554e24b05337d1cdf5e2a057756b95"
+    },
+    "chat/canonical/stages/native-success.did.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/stages/native-success.did",
+      "source_bytes": 6802,
+      "source_sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2",
+      "archived_bytes": 1967,
+      "archived_sha256": "722341ff82aff1e686ca46c59bd037db88c67634f07c0d6043a6fd3f2edef732"
+    },
+    "chat/canonical/stages/wasm-cargo.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/stages/wasm-cargo.json",
+      "source_bytes": 634974,
+      "source_sha256": "095536394c60d7dfaf6dab341833be597c21b5d15a3421656a6e02e5bbeb60b7",
+      "archived_bytes": 52743,
+      "archived_sha256": "8d23c79eb9f99a83a542048698eebdb16c69de83fcfb29e021bb5d2a1c63651a"
+    },
+    "chat/canonical/stages/native-cargo.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/stages/native-cargo.json",
+      "source_bytes": 490916,
+      "source_sha256": "80f4c4f7bf70c0b44a092a352c14c6d30c06013c779f74cb05366b4f2ca63486",
+      "archived_bytes": 44961,
+      "archived_sha256": "967e2763fd1e499e3293cd5272ef293a6ef17987e256fdc7e8b35e3d75ec84a9"
+    },
+    "chat/canonical/artifacts/ordinary.wasm.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-canonical/canonical/rrt-chat-canister.wasm",
+      "source_bytes": 4029838,
+      "source_sha256": "27e8545400dc1b2002fcae84fb742ba864282556f07a2665f9ebc4170ba4de1d",
+      "archived_bytes": 1001636,
+      "archived_sha256": "619e4c43c10020f0ad704558f5a70dbd3ffbbf10592461d9b87eeaa2374a877c"
+    },
+    "four-full-observer8/run.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/run.log",
+      "source_bytes": 7965,
+      "source_sha256": "b86ff4062332461dfffca5b7470354ce8607b543b8270b5b4bf0160380092e06",
+      "archived_bytes": 759,
+      "archived_sha256": "793435f704d7b74e4ceedcfc0fc60a8b5086d03335706bf7ecd9c983acd24121"
+    },
+    "four-full-observer8/independent-ic-review.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/independent-ic-review.json",
+      "source_bytes": 2665,
+      "source_sha256": "ce090cc2e6e993fa702fd3b3991f5109f720fbc8dd1d9025883e070bbe5d53b4",
+      "archived_bytes": 2665,
+      "archived_sha256": "ce090cc2e6e993fa702fd3b3991f5109f720fbc8dd1d9025883e070bbe5d53b4"
+    },
+    "four-full-observer8/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/launch.json",
+      "source_bytes": 3955,
+      "source_sha256": "5133f89daafdefd37b94e42afc516f037f2af71abb900ca038b2c454b44c1a2c",
+      "archived_bytes": 3955,
+      "archived_sha256": "5133f89daafdefd37b94e42afc516f037f2af71abb900ca038b2c454b44c1a2c"
+    },
+    "four-full-observer8/comparison.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/comparison.json",
+      "source_bytes": 21377,
+      "source_sha256": "7b8f9849f9f432f49f155f7acf2b1e3e98c77fd41411925e339d0fa9ac2c85df",
+      "archived_bytes": 21377,
+      "archived_sha256": "7b8f9849f9f432f49f155f7acf2b1e3e98c77fd41411925e339d0fa9ac2c85df"
+    },
+    "four-full-observer8/audit-full.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/audit-full.py",
+      "source_bytes": 4714,
+      "source_sha256": "a9090a9cc46bb24a1d2e71e00820ad31041812bcf381ed15f9048864fe4e660a",
+      "archived_bytes": 4714,
+      "archived_sha256": "a9090a9cc46bb24a1d2e71e00820ad31041812bcf381ed15f9048864fe4e660a"
+    },
+    "four-full-observer8/run-full.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/run-full.py",
+      "source_bytes": 1354,
+      "source_sha256": "c317c3f1b28001c2d53726c0bdb605af7c012e7ffacb1707639c694edaf43075",
+      "archived_bytes": 1354,
+      "archived_sha256": "c317c3f1b28001c2d53726c0bdb605af7c012e7ffacb1707639c694edaf43075"
+    },
+    "four-full-observer8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ee760e76.md.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ee760e76.md",
+      "source_bytes": 4308,
+      "source_sha256": "8ad15bb21fc9dd1a996cd8b1383ffc15878557ffeb2bbd984fa880f871456cb6",
+      "archived_bytes": 1960,
+      "archived_sha256": "08e2f5940ddd5f33d3ae98ba7a2901793aa62359961e7982509b00b84f454f24"
+    },
+    "four-full-observer8/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/process-receipt.json",
+      "source_bytes": 4043,
+      "source_sha256": "4fba4a504586b22b85f8bdbe6dc291db938eae734ad152a021133fb9f882b97f",
+      "archived_bytes": 4043,
+      "archived_sha256": "4fba4a504586b22b85f8bdbe6dc291db938eae734ad152a021133fb9f882b97f"
+    },
+    "four-full-observer8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ee760e76.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ee760e76.json",
+      "source_bytes": 412434,
+      "source_sha256": "dc62f28a3c4a250fe67ab398a8a7d6e2d76cceee24888830542a70882b43825d",
+      "archived_bytes": 45141,
+      "archived_sha256": "861579610880253049dc3d351d05df36e30ce4c10365c323943a4554725a08e0"
+    },
+    "four-full-observer8/launch-template.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-observer-8/launch-template.json",
+      "source_bytes": 3903,
+      "source_sha256": "5db3685ab79ff8235e76b2ae8c6181ffc4acfed799d09e9eb17fa435c4ef1dba",
+      "archived_bytes": 3903,
+      "archived_sha256": "5db3685ab79ff8235e76b2ae8c6181ffc4acfed799d09e9eb17fa435c4ef1dba"
+    },
+    "four-full-observer8/control-raw.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans-outer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-11a5c0eb.json",
+      "source_bytes": 395507,
+      "source_sha256": "d73dbac04c9af4c7f6532b0edb30629144c3f760243180772a54a60062193a49",
+      "archived_bytes": 45973,
+      "archived_sha256": "5cefe6f0ac09d0cdf5e2055a26416feebcd22b39162737e24ac5e65b2ef8d83c"
+    },
+    "four-ordinary16/run.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-ordinary-16/run.log",
+      "source_bytes": 7424,
+      "source_sha256": "048f1e399841004c91b2773988788f90e1ceee0ecc842225398d1735470ddd37",
+      "archived_bytes": 760,
+      "archived_sha256": "fe7eb43dcd1829f61ef4ec088f6346913fbe6a2e3244ebfa4af439320003b82b"
+    },
+    "four-ordinary16/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-ordinary-16/launch.json",
+      "source_bytes": 1183,
+      "source_sha256": "b7d407a5ae4dbe216c5b33d47d10272044f7ba8f27efbc85f037e557c6f3aa63",
+      "archived_bytes": 1183,
+      "archived_sha256": "b7d407a5ae4dbe216c5b33d47d10272044f7ba8f27efbc85f037e557c6f3aa63"
+    },
+    "four-ordinary16/comparison.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-ordinary-16/comparison.json",
+      "source_bytes": 22621,
+      "source_sha256": "3f679467b270ae26048dd5398f9ba40825155bbfbf9020fa01de2e81bb8a85de",
+      "archived_bytes": 22621,
+      "archived_sha256": "3f679467b270ae26048dd5398f9ba40825155bbfbf9020fa01de2e81bb8a85de"
+    },
+    "four-ordinary16/audit-full.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-ordinary-16/audit-full.py",
+      "source_bytes": 3986,
+      "source_sha256": "e53a145f5da2c4f8805f00fab1771f1958e3cb9ce71d8207cb1a98f9eafb3970",
+      "archived_bytes": 3986,
+      "archived_sha256": "e53a145f5da2c4f8805f00fab1771f1958e3cb9ce71d8207cb1a98f9eafb3970"
+    },
+    "four-ordinary16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e667a344.md.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e667a344.md",
+      "source_bytes": 4288,
+      "source_sha256": "d064aaf767d17cd522cd7056c8255122f534b5cde945ed0d29aa2f2f4f11823d",
+      "archived_bytes": 1949,
+      "archived_sha256": "fb6333b3173ea18105fbc87d3ed1a6977fd9cff88e3fcbcef936a4e08db1f1c6"
+    },
+    "four-ordinary16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e667a344.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e667a344.json",
+      "source_bytes": 325355,
+      "source_sha256": "908c334c176974790c0c1cacec35aef1bdef6419d3f42959b70b7f30807e6153",
+      "archived_bytes": 50033,
+      "archived_sha256": "32381b0642ff06cba1ffce6880c433dcaf248940065b581a20df2d61454ce52f"
+    },
+    "four-ordinary16/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-ordinary-16/process-receipt.json",
+      "source_bytes": 1272,
+      "source_sha256": "c1dbac4a1d6441b9c526645fc07d03977fb06636664ff5ab73b4ea37c8863d19",
+      "archived_bytes": 1272,
+      "archived_sha256": "c1dbac4a1d6441b9c526645fc07d03977fb06636664ff5ab73b4ea37c8863d19"
+    },
+    "four-ordinary16/control-raw.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-7008dad6.json",
+      "source_bytes": 307801,
+      "source_sha256": "25044df2dbd5daca09d5d5dc085b8dc8c225e0bc6330a41bf73d4558bcaffb86",
+      "archived_bytes": 33991,
+      "archived_sha256": "7b472a4972b89ede3f076ce21f503f5cd14297f88dda7038c0869337cb6e94c6"
+    },
+    "chat/correctness/run.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-correctness/run.log",
+      "source_bytes": 2839,
+      "source_sha256": "592df6559dba5b95cb30d1ad3017605ff9be95d521498447c10279e145ddfd8a",
+      "archived_bytes": 977,
+      "archived_sha256": "6d58bc1571387d87735fc08f6cffe2cd26fbef32cc82be99c88d2b2651731a67"
+    },
+    "chat/correctness/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-correctness/launch.json",
+      "source_bytes": 503,
+      "source_sha256": "a156adf976cee2cf4c177fc9819a45ef160c7de482565e90adac6b1b7c8ed9d2",
+      "archived_bytes": 503,
+      "archived_sha256": "a156adf976cee2cf4c177fc9819a45ef160c7de482565e90adac6b1b7c8ed9d2"
+    },
+    "chat/correctness/correctness-2026-10-19T02-06-46-753Z.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-correctness/correctness-2026-10-19T02-06-46-753Z.json",
+      "source_bytes": 2661,
+      "source_sha256": "5aef990a6ce7638fd4d544933a1a969c5a7863ae2a74a8edf0b7b1bc8871751e",
+      "archived_bytes": 2661,
+      "archived_sha256": "5aef990a6ce7638fd4d544933a1a969c5a7863ae2a74a8edf0b7b1bc8871751e"
+    },
+    "chat/correctness/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-correctness/process-receipt.json",
+      "source_bytes": 559,
+      "source_sha256": "4b7e5d81b8eaa6587f6ba59efa573f9b7f0215b35ddb57fbe8e06d7ccf6bb64a",
+      "archived_bytes": 559,
+      "archived_sha256": "4b7e5d81b8eaa6587f6ba59efa573f9b7f0215b35ddb57fbe8e06d7ccf6bb64a"
+    },
+    "chat/observer/manifest.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer/manifest.json",
+      "source_bytes": 10586,
+      "source_sha256": "d35d29d42b21a5f4be875f51efa667388f10fb54e01bd7bd2c57fc00b78072b6",
+      "archived_bytes": 3144,
+      "archived_sha256": "a4ae4aa4e668cbdce09af6ebcda0e4689835a1044cacdc3ac84d984ca20fd920"
+    },
+    "chat/observer/chat.wasm.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer/chat.wasm",
+      "source_bytes": 4031421,
+      "source_sha256": "b3d387f9b7b2c450791971a1f5bc81b6cfb09f69647abb4892d29c14995325e6",
+      "archived_bytes": 1002389,
+      "archived_sha256": "9a0de455e8e3c39afcf4acd31f3beb995d21893c21146882be25205140f1000c"
+    },
+    "chat/observer/inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer/inspect.json",
+      "source_bytes": 61,
+      "source_sha256": "62090eb4988e2219a39a4b67c24f34a29f918f103ef547298d9a782591094902",
+      "archived_bytes": 61,
+      "archived_sha256": "62090eb4988e2219a39a4b67c24f34a29f918f103ef547298d9a782591094902"
+    },
+    "chat/observer/chat.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer/chat.did",
+      "source_bytes": 6862,
+      "source_sha256": "fc694743e6d9fdaa281d5e7d2ef6ddaecae94f9d5d1e41f3696f3405e813f9cd",
+      "archived_bytes": 6862,
+      "archived_sha256": "fc694743e6d9fdaa281d5e7d2ef6ddaecae94f9d5d1e41f3696f3405e813f9cd"
+    },
+    "chat/observer/check-candid.txt": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer/check-candid.txt",
+      "source_bytes": 124,
+      "source_sha256": "4331155988dad3f4d5b8774d6c25d5c39fa29fb3596d92b27dca51744c9a465c",
+      "archived_bytes": 124,
+      "archived_sha256": "4331155988dad3f4d5b8774d6c25d5c39fa29fb3596d92b27dca51744c9a465c"
+    },
+    "chat/observer/observer-receipt.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer/observer-receipt.json",
+      "source_bytes": 15519,
+      "source_sha256": "7586a11c4cfed5f7bae92dbe8af0a824a0d0e2e0ffe15a57712d766cd401f608",
+      "archived_bytes": 3620,
+      "archived_sha256": "cebe94219c2af9e4c49ce2e69344dfb865ada1f0cc0f4f4e6754033b1d9a5c73"
+    },
+    "chat/observer/instrument.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer/instrument.log",
+      "source_bytes": 2150,
+      "source_sha256": "78f3b38cbd84f46ba087ca13a181ddd08abd4a91eadc8fee18b59e803f3986b7",
+      "archived_bytes": 514,
+      "archived_sha256": "3af542a0727f3cacb8fd2323bb3e55319eaa9edd86de0488da9eb239ef561722"
+    },
+    "chat/observer/chat.idl.mjs": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer/chat.idl.mjs",
+      "source_bytes": 10533,
+      "source_sha256": "f00247d06041198a5a8c248e41a0087df330aae1f2205ed1fe92e72c870c9075",
+      "archived_bytes": 10533,
+      "archived_sha256": "f00247d06041198a5a8c248e41a0087df330aae1f2205ed1fe92e72c870c9075"
+    },
+    "takt/build-v2.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/build-v2.log",
+      "source_bytes": 5280,
+      "source_sha256": "ceca8040070a92fabd749a197951f74f2424e18937066186673426972a37d17d",
+      "archived_bytes": 1111,
+      "archived_sha256": "8857f65d126442201efcf18c95e0c2126accc2f6b7e1d444700bc2a353609ed5"
+    },
+    "takt/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/launch.json",
+      "source_bytes": 2915,
+      "source_sha256": "b1ec2268cb7cb5107d0abe888ffb740ec1b3b61ba605805b070b64889260116b",
+      "archived_bytes": 2915,
+      "archived_sha256": "b1ec2268cb7cb5107d0abe888ffb740ec1b3b61ba605805b070b64889260116b"
+    },
+    "takt/ic.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/ic.log",
+      "source_bytes": 3965,
+      "source_sha256": "8a1587b148cd319139ac9deab87fe6679bebaa33cab3f6611184f42c1e1d3921",
+      "archived_bytes": 1471,
+      "archived_sha256": "80aaf179621d5bef30fde2ae605785fbd880754fdd8f37bb8beaada5de280b27"
+    },
+    "takt/source-before.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/source-before.json",
+      "source_bytes": 61518,
+      "source_sha256": "2cf8b748de89ebfd847c1d6fd05ae732569b0699c10e2a68d72961c7104f135e",
+      "archived_bytes": 61518,
+      "archived_sha256": "2cf8b748de89ebfd847c1d6fd05ae732569b0699c10e2a68d72961c7104f135e"
+    },
+    "takt/ic-report.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/ic-report.json",
+      "source_bytes": 4089,
+      "source_sha256": "3093b3524a83bb19519b07f57302d746fcece477b8eb959634b02b3398327088",
+      "archived_bytes": 4089,
+      "archived_sha256": "3093b3524a83bb19519b07f57302d746fcece477b8eb959634b02b3398327088"
+    },
+    "takt/build-v1.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/build-v1.log",
+      "source_bytes": 16852,
+      "source_sha256": "dbb4e454e9b2491ff68ce7265c5ffdea878540321be079371960e8fcc6e5196e",
+      "archived_bytes": 2996,
+      "archived_sha256": "1317ff67c926a910913c07345d84ae911de2d05b3b8b140741f3afbd8d75e637"
+    },
+    "takt/runner-reuse.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/runner-reuse.json",
+      "source_bytes": 1768,
+      "source_sha256": "df622534150b19b7c367e62c535b389f92fe061f2910b587605aac1c0e5455da",
+      "archived_bytes": 1768,
+      "archived_sha256": "df622534150b19b7c367e62c535b389f92fe061f2910b587605aac1c0e5455da"
+    },
+    "takt/pocketic.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/pocketic.log",
+      "source_bytes": 99,
+      "source_sha256": "33434cac94e120a31d56b1f951e4711a6b730b0bd48861fdbe1f209aa5cdbaa1",
+      "archived_bytes": 110,
+      "archived_sha256": "99f4cf8e310ee8c2083e0e29b443d55e4fe32a1293a5f69ee5611fd00dc1f29b"
+    },
+    "takt/build-bad.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/build-bad.log",
+      "source_bytes": 6717,
+      "source_sha256": "2f21b6f46257ec57c0cd9b9a39872d7bf1cc3b4fc36f57ff5a1fcbc7a0f2f090",
+      "archived_bytes": 1296,
+      "archived_sha256": "6c22c76da1398eaf6a4ec2dab57c32e2b380b2fff622a59a01da0e3ea59f27ab"
+    },
+    "takt/ic-launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/ic-launch.json",
+      "source_bytes": 1508,
+      "source_sha256": "81d63fc7c66c55d76768e52772271916fb6703e3549a486b1948c0bd91764d21",
+      "archived_bytes": 1508,
+      "archived_sha256": "81d63fc7c66c55d76768e52772271916fb6703e3549a486b1948c0bd91764d21"
+    },
+    "takt/build-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/build-receipt.json",
+      "source_bytes": 64025,
+      "source_sha256": "df9ab8b41c8084c6847126dbe5578b85cabe8fcfaae92c8e134d25b5d8145be4",
+      "archived_bytes": 64025,
+      "archived_sha256": "df9ab8b41c8084c6847126dbe5578b85cabe8fcfaae92c8e134d25b5d8145be4"
+    },
+    "takt/source-before.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/source-before.json.gz",
+      "source_bytes": 1150032,
+      "source_sha256": "f876e140bd2a5678ef913bab6afecebfeefbacf7dc3fee200a8fe6e171c1f14d",
+      "archived_bytes": 1150032,
+      "archived_sha256": "f876e140bd2a5678ef913bab6afecebfeefbacf7dc3fee200a8fe6e171c1f14d"
+    },
+    "takt/ic-process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/ic-process-receipt.json",
+      "source_bytes": 1594,
+      "source_sha256": "7b5ff23819199f65f3c6345fadcee9a7bfc664c58574e0a873126bb8ac497dcc",
+      "archived_bytes": 1594,
+      "archived_sha256": "7b5ff23819199f65f3c6345fadcee9a7bfc664c58574e0a873126bb8ac497dcc"
+    },
+    "takt/build-changed.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/build-changed.log",
+      "source_bytes": 6777,
+      "source_sha256": "1fd7f12e2b080549a55ecc8a737c44adcebaa5e61eb4511562b80b10452859ef",
+      "archived_bytes": 1297,
+      "archived_sha256": "8c82e6d82ab7fea6ce7bd02ffbba6017b3929d1c4221636729fae25d892612d6"
+    },
+    "takt/v1/rrt-takt-probe.toolchain.txt.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v1/rrt-takt-probe.toolchain.txt",
+      "source_bytes": 214,
+      "source_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "archived_bytes": 176,
+      "archived_sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+    },
+    "takt/v1/rrt-takt-probe.build.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v1/rrt-takt-probe.build.json",
+      "source_bytes": 1408,
+      "source_sha256": "bc6e50ce2c86235204adbd52320dcd565691b87e644b979f098bc01179de73ba",
+      "archived_bytes": 693,
+      "archived_sha256": "aaab6ee3f3cc94f170842451cdd94e0e4701e596b92cd7284c5e91eb85e9061c"
+    },
+    "takt/v1/rrt-takt-probe.wasm.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v1/rrt-takt-probe.wasm",
+      "source_bytes": 2646913,
+      "source_sha256": "7075f0b8af2d1b09664dd8e412bcf05fcf984cf01e27dbcbc1dee3842954948a",
+      "archived_bytes": 683867,
+      "archived_sha256": "da79bec0ee46b2126513b2fbea60a62ab91f2bf86cea6948f6c446ef9659e7b9"
+    },
+    "takt/v1/rrt-takt-probe.did.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v1/rrt-takt-probe.did",
+      "source_bytes": 1666,
+      "source_sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "archived_bytes": 628,
+      "archived_sha256": "23b1c33949f69c0d69335e2033017d0aaf1eb9085d37833d0e2c6ef84c633747"
+    },
+    "takt/v1/rrt-takt-probe.memory.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v1/rrt-takt-probe.memory.json",
+      "source_bytes": 626,
+      "source_sha256": "45105eabbc0faed586ded381db1fe07a39f1206e723656177ae824b5f888b99d",
+      "archived_bytes": 368,
+      "archived_sha256": "d2b86eb01e52a9b5977bb90761ac64e6c88910383e5a7023f0016aa3191438f1"
+    },
+    "takt/v1/rrt-takt-probe.inspect.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v1/rrt-takt-probe.inspect.json",
+      "source_bytes": 60,
+      "source_sha256": "91ee12502942e08ad847fd066972a3151cf35a2d3939553ff374c1d8331af631",
+      "archived_bytes": 70,
+      "archived_sha256": "884922fbd9090bb60d76428c1beb33de268e24f40f270a8c02421db881f98606"
+    },
+    "takt/v1/rrt-takt-probe.SHA256SUMS.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v1/rrt-takt-probe.SHA256SUMS",
+      "source_bytes": 545,
+      "source_sha256": "a2550f4afb08922f952e30d28aa623ded8e9afaf6edc8cc0f05b4fa72ee27a3b",
+      "archived_bytes": 329,
+      "archived_sha256": "2b2e214384d3d93c8215c10a168398d9ec6d093e1452daefc83e6e4aed28da14"
+    },
+    "takt/v2/rrt-takt-probe.toolchain.txt.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v2/rrt-takt-probe.toolchain.txt",
+      "source_bytes": 214,
+      "source_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "archived_bytes": 176,
+      "archived_sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+    },
+    "takt/v2/rrt-takt-probe.build.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v2/rrt-takt-probe.build.json",
+      "source_bytes": 1470,
+      "source_sha256": "ae29b0bcb748e09f7cad89fc181dc80e1cb87f751400b4c57617754c8a5ac303",
+      "archived_bytes": 709,
+      "archived_sha256": "b7d5dd9e32f0bf91c6b4f55b5cae2811c7c6e2750d73abf5b36c930b25e1ab0d"
+    },
+    "takt/v2/rrt-takt-probe.wasm.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v2/rrt-takt-probe.wasm",
+      "source_bytes": 3162374,
+      "source_sha256": "e32c1b4592edb664a7d8700e138aa5c664ce33a516497713258dc9ce60456cb2",
+      "archived_bytes": 811336,
+      "archived_sha256": "74b4bdca310a4a119c04d6493a98ed26a8dcacc98f8525dff7bcb94133599531"
+    },
+    "takt/v2/rrt-takt-probe.did.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v2/rrt-takt-probe.did",
+      "source_bytes": 1666,
+      "source_sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "archived_bytes": 628,
+      "archived_sha256": "23b1c33949f69c0d69335e2033017d0aaf1eb9085d37833d0e2c6ef84c633747"
+    },
+    "takt/v2/rrt-takt-probe.memory.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v2/rrt-takt-probe.memory.json",
+      "source_bytes": 626,
+      "source_sha256": "da1d4d9f4d3c8500824437416b544a942468cada4e8632d38ba063c2b7c50d37",
+      "archived_bytes": 368,
+      "archived_sha256": "ffcdbfa42482510630d750e545ddfff04ee6069885a16c9a92b889d85e78cee1"
+    },
+    "takt/v2/rrt-takt-probe.inspect.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v2/rrt-takt-probe.inspect.json",
+      "source_bytes": 61,
+      "source_sha256": "a5a603e8b3d50ffbc73d122e8066fde1924317a73b42a0945dee3b406ab948b1",
+      "archived_bytes": 71,
+      "archived_sha256": "310be9f43bcb889ac9a0afa32ac507ed5c804246b0c1e74aff5b29b53ec7d596"
+    },
+    "takt/v2/rrt-takt-probe.SHA256SUMS.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/v2/rrt-takt-probe.SHA256SUMS",
+      "source_bytes": 545,
+      "source_sha256": "1e1a44af018f0e73ddcff76b0cb29b74dc198893480c97c930d2dd754d955183",
+      "archived_bytes": 328,
+      "archived_sha256": "af00741ce3e6336b8c596f7db2f0159c2e8e1bb6e8d0e94c3ba3814385610a7d"
+    },
+    "takt/bad/rrt-takt-probe.toolchain.txt.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/bad/rrt-takt-probe.toolchain.txt",
+      "source_bytes": 214,
+      "source_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "archived_bytes": 176,
+      "archived_sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+    },
+    "takt/bad/rrt-takt-probe.build.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/bad/rrt-takt-probe.build.json",
+      "source_bytes": 1470,
+      "source_sha256": "1693061150369b18e4fc565a922c9c8c3359cc317648e7c2f1577e76c613d4a6",
+      "archived_bytes": 710,
+      "archived_sha256": "4b0df19e549cfe0f0597a0ebdd3dbc2edb29e6b021554e8d5db5fb0716dc87ff"
+    },
+    "takt/bad/rrt-takt-probe.wasm.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/bad/rrt-takt-probe.wasm",
+      "source_bytes": 2647001,
+      "source_sha256": "6f9f45d21d2893ad6feb58c59295d110cd4f83e231eca05a0e926ec3b3931c65",
+      "archived_bytes": 683833,
+      "archived_sha256": "d5ecd353be4424e056eccc021511746c769806ce4a370d1917fca767762f7a85"
+    },
+    "takt/bad/rrt-takt-probe.did.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/bad/rrt-takt-probe.did",
+      "source_bytes": 1666,
+      "source_sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "archived_bytes": 628,
+      "archived_sha256": "23b1c33949f69c0d69335e2033017d0aaf1eb9085d37833d0e2c6ef84c633747"
+    },
+    "takt/bad/rrt-takt-probe.memory.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/bad/rrt-takt-probe.memory.json",
+      "source_bytes": 626,
+      "source_sha256": "45105eabbc0faed586ded381db1fe07a39f1206e723656177ae824b5f888b99d",
+      "archived_bytes": 368,
+      "archived_sha256": "d2b86eb01e52a9b5977bb90761ac64e6c88910383e5a7023f0016aa3191438f1"
+    },
+    "takt/bad/rrt-takt-probe.inspect.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/bad/rrt-takt-probe.inspect.json",
+      "source_bytes": 60,
+      "source_sha256": "3c55e995711ccb0f9329e7f45de6264e02fea8b5ebc71369b897cfc1c70ae4d9",
+      "archived_bytes": 70,
+      "archived_sha256": "ca56d7029250e136f0564de088b8433d2754c310f4219d86fc65e8170d0998b6"
+    },
+    "takt/bad/rrt-takt-probe.SHA256SUMS.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/bad/rrt-takt-probe.SHA256SUMS",
+      "source_bytes": 545,
+      "source_sha256": "ae68e3e75fedb9a310b3522775e46ee5d1768f7301facf11a1c2b502ad090fa6",
+      "archived_bytes": 326,
+      "archived_sha256": "b447eb36d5ba24cf93231d1c241a23df249f39efd54628629016e378dfba1f40"
+    },
+    "takt/changed/rrt-takt-probe.toolchain.txt.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/changed/rrt-takt-probe.toolchain.txt",
+      "source_bytes": 214,
+      "source_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "archived_bytes": 176,
+      "archived_sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+    },
+    "takt/changed/rrt-takt-probe.build.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/changed/rrt-takt-probe.build.json",
+      "source_bytes": 1482,
+      "source_sha256": "d576a268c40969082dc888ea3df10cfdbe6c0efe48140b9cdddfbf18eb79b136",
+      "archived_bytes": 710,
+      "archived_sha256": "943eb99aba305e92340e7de466c1921752ca82545f3b313d7b9f4dd029e59c8c"
+    },
+    "takt/changed/rrt-takt-probe.wasm.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/changed/rrt-takt-probe.wasm",
+      "source_bytes": 2646909,
+      "source_sha256": "5634cf8a3355288955c22c19c244bee78705bad9baf306c05ebe9c7743209d35",
+      "archived_bytes": 683725,
+      "archived_sha256": "f3360c6e01db16868c69da43f9676be2cf6656a0bf3ece5d0ec28083ce1408a6"
+    },
+    "takt/changed/rrt-takt-probe.did.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/changed/rrt-takt-probe.did",
+      "source_bytes": 1666,
+      "source_sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5",
+      "archived_bytes": 628,
+      "archived_sha256": "23b1c33949f69c0d69335e2033017d0aaf1eb9085d37833d0e2c6ef84c633747"
+    },
+    "takt/changed/rrt-takt-probe.memory.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/changed/rrt-takt-probe.memory.json",
+      "source_bytes": 626,
+      "source_sha256": "45105eabbc0faed586ded381db1fe07a39f1206e723656177ae824b5f888b99d",
+      "archived_bytes": 368,
+      "archived_sha256": "d2b86eb01e52a9b5977bb90761ac64e6c88910383e5a7023f0016aa3191438f1"
+    },
+    "takt/changed/rrt-takt-probe.inspect.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/changed/rrt-takt-probe.inspect.json",
+      "source_bytes": 60,
+      "source_sha256": "69ee5c3ec457e164f217ce60f89673ce51eba780f763f1fcc4f74387d060e3c1",
+      "archived_bytes": 70,
+      "archived_sha256": "3454f1e3d99356616804018c6d6c92c48c06c0db7c0701421e6405bf615e1881"
+    },
+    "takt/changed/rrt-takt-probe.SHA256SUMS.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/changed/rrt-takt-probe.SHA256SUMS",
+      "source_bytes": 545,
+      "source_sha256": "0fea1b736a61222fe89927cbaf61f7cf3f7462d60250e8021e9c74305b6d0aa8",
+      "archived_bytes": 329,
+      "archived_sha256": "84b66fd03d99bd6d774373702d31709f60769245b1dd02e76e4cc534d3fc5eb2"
+    },
+    "chat/ordinary-receipts/run.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-ordinary-100k-250/run.log",
+      "source_bytes": 6980,
+      "source_sha256": "69890879cbedd878354bf6ca2358906173bf4582d0c163fff164c3a140441bd8",
+      "archived_bytes": 1842,
+      "archived_sha256": "e595fb784c3052f270db559ad86655e5d5046fb5c0399abe0de31b078291f31d"
+    },
+    "chat/ordinary-receipts/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-ordinary-100k-250/launch.json",
+      "source_bytes": 1530,
+      "source_sha256": "a410458015943d3e9f174183ffdffd098f0ea151183d4cda65c06f83dade122f",
+      "archived_bytes": 1530,
+      "archived_sha256": "a410458015943d3e9f174183ffdffd098f0ea151183d4cda65c06f83dade122f"
+    },
+    "chat/ordinary-receipts/comparison.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-ordinary-100k-250/comparison.json",
+      "source_bytes": 10930,
+      "source_sha256": "eaf75921bbf80b9a07e42459dbeb38afad4693eacf9a5b5c19d3a1dc26d652f0",
+      "archived_bytes": 10930,
+      "archived_sha256": "eaf75921bbf80b9a07e42459dbeb38afad4693eacf9a5b5c19d3a1dc26d652f0"
+    },
+    "chat/ordinary-receipts/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-ordinary-100k-250/process-receipt.json",
+      "source_bytes": 1586,
+      "source_sha256": "54f03398a2f198c6a6b9a674c7ae2dc0f62928930c62db921089cce63609c1ce",
+      "archived_bytes": 1586,
+      "archived_sha256": "54f03398a2f198c6a6b9a674c7ae2dc0f62928930c62db921089cce63609c1ce"
+    },
+    "chat/ordinary-raw/2026-10-19T02-07-34-645Z-summary.md.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-100k-250/2026-10-19T02-07-34-645Z-summary.md",
+      "source_bytes": 2329,
+      "source_sha256": "bf172058d255d50cd1e35f5ae7f8da91709cd8fcaf54f7a50fd19c37c0141556",
+      "archived_bytes": 1214,
+      "archived_sha256": "291aae4a0bbd9a210f6465dbbcc02e3c7dd442a7e66f03910d80cc7e7c510a5a"
+    },
+    "chat/ordinary-raw/2026-10-19T02-07-34-645Z-100000users-250rate-333ms.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-100k-250/2026-10-19T02-07-34-645Z-100000users-250rate-333ms.json",
+      "source_bytes": 6495782,
+      "source_sha256": "2e3523e8908cc8a0e645de73fbe25891546ad4df784811f1213befefffa28816",
+      "archived_bytes": 365102,
+      "archived_sha256": "388d6e97d9390d84e428d053128c12794d18ae4c33c89547d1bfa2750485782e"
+    },
+    "chat/ordinary-raw/2026-10-19T02-07-34-645Z-summary.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-100k-250/2026-10-19T02-07-34-645Z-summary.json",
+      "source_bytes": 348041,
+      "source_sha256": "d487bcad7a9284d6054cfee185068aad7a7fc840da6017c5903e28a21b43e65a",
+      "archived_bytes": 31042,
+      "archived_sha256": "850c4d961cbd266928a3755dcd560dff33fb75e9564af9442123d4e205000630"
+    },
+    "chat/ordinary-raw/2026-10-19T02-07-34-645Z-harness.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-100k-250/2026-10-19T02-07-34-645Z-harness.json",
+      "source_bytes": 81425,
+      "source_sha256": "04a1822660bbfe654414164cca4478c2cbf9e78466eb55812c2469721e2af0ca",
+      "archived_bytes": 24157,
+      "archived_sha256": "9fa6bfbcb7c050bb724b513b0005078573e85d721d14ce24797bde665e1f4e13"
+    },
+    "chat/ordinary-raw/2026-10-19T02-07-34-645Z-100000users-0population.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-100k-250/2026-10-19T02-07-34-645Z-100000users-0population.json",
+      "source_bytes": 251493,
+      "source_sha256": "67ad149c049eb059a287ff4bbedc5389ed188ec4feb687339c123a08921dab01",
+      "archived_bytes": 24054,
+      "archived_sha256": "e222dd94fd5fe9e88bed9937a2382fa14b1a44f9086f4c806a6833179f8d9dac"
+    },
+    "chat/discarded-ordinary-harness-observer/2026-10-19T02-07-34-648Z-harness.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer-100k-250/2026-10-19T02-07-34-648Z-harness.json",
+      "source_bytes": 81425,
+      "source_sha256": "b7bfcbafbb2d3b09524cfc646a18a858c7f261383a2d016e5651a5bb7b46fa4f",
+      "archived_bytes": 24157,
+      "archived_sha256": "29d26948b5342254b281e8fab283b607252c8f84d07629cdd79db67b37aa19ea"
+    },
+    "chat/discarded-ordinary-harness-observer/run.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer-100k-250/run.log",
+      "source_bytes": 4620,
+      "source_sha256": "1249b0ff1aac56b8e040570d7bdc51086b81a13f920f145cb7ff9ac21afe8ebc",
+      "archived_bytes": 1215,
+      "archived_sha256": "4eb3100bbd4bba61bd513012b91fef80adde6ae238bb81f6ee16f58a936fad45"
+    },
+    "chat/discarded-ordinary-harness-observer/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer-100k-250/launch.json",
+      "source_bytes": 1553,
+      "source_sha256": "93239b1ffdbce3c2f59734f1990477a1f42a4a9b38c1470312a0cbf66925608b",
+      "archived_bytes": 1553,
+      "archived_sha256": "93239b1ffdbce3c2f59734f1990477a1f42a4a9b38c1470312a0cbf66925608b"
+    },
+    "chat/discarded-ordinary-harness-observer/invalid-attempt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer-100k-250/invalid-attempt.json",
+      "source_bytes": 393,
+      "source_sha256": "cc9d73afdb3d880123aee804c8145fc8a79ebc288efba4895ae1b8c5461471e4",
+      "archived_bytes": 393,
+      "archived_sha256": "cc9d73afdb3d880123aee804c8145fc8a79ebc288efba4895ae1b8c5461471e4"
+    },
+    "chat/discarded-ordinary-harness-observer/2026-10-19T02-07-34-648Z-100000users-0population.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer-100k-250/2026-10-19T02-07-34-648Z-100000users-0population.json",
+      "source_bytes": 255428,
+      "source_sha256": "d8e1ba59aa0e1412e180af050978f62aa4cde2465b5392fc99f4456ad1d23a71",
+      "archived_bytes": 25040,
+      "archived_sha256": "e66da7e912687a3f1b062d5ef786ad0ad30f4d1c9a2b929d7ed61c885460279c"
+    },
+    "chat/discarded-ordinary-harness-observer/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-outer-100k-250/process-receipt.json",
+      "source_bytes": 1612,
+      "source_sha256": "a733e0a1cb3e7bf2751f461c73ba816a0a384784a841de4135183d116133d143",
+      "archived_bytes": 1612,
+      "archived_sha256": "a733e0a1cb3e7bf2751f461c73ba816a0a384784a841de4135183d116133d143"
+    },
+    "chat/control-ordinary/2026-10-19T00-16-25-545Z-summary.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-100k-250/2026-10-19T00-16-25-545Z-summary.json",
+      "source_bytes": 346635,
+      "source_sha256": "d67cfe0b415039cee80c67789fd08d66f5dbce0751272670ecde670ec35d6510",
+      "archived_bytes": 30845,
+      "archived_sha256": "b07e471720bb07242bfca95f3f6e7d353b055ca97a8913da7fd12d20bee9159f"
+    },
+    "chat/control-ordinary/2026-10-19T00-16-25-545Z-100000users-250rate-333ms.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-100k-250/2026-10-19T00-16-25-545Z-100000users-250rate-333ms.json",
+      "source_bytes": 6494344,
+      "source_sha256": "91d0135edcf25a954dcef8f933c53c54b774baca48942ad2f8a6b052bade29b0",
+      "archived_bytes": 365387,
+      "archived_sha256": "473a76dd3a0940685033b187c15cc99f324920255e615552a577b824db410076"
+    },
+    "chat/control-ordinary/2026-10-19T00-16-25-545Z-harness.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-100k-250/2026-10-19T00-16-25-545Z-harness.json",
+      "source_bytes": 81425,
+      "source_sha256": "8ad1c3f0267d6593a274e9e9bb93efddeb48387c8c10133f6123e4a1c7789952",
+      "archived_bytes": 24157,
+      "archived_sha256": "1a87774d6ccc4442718738620fa390b928c7ab37a6dbeb6d74cdbf748981c62a"
+    },
+    "chat/control-ordinary/2026-10-19T00-16-25-545Z-100000users-0population.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-100k-250/2026-10-19T00-16-25-545Z-100000users-0population.json",
+      "source_bytes": 250098,
+      "source_sha256": "f55dd2c3dfcc3386f5edc1a6e6d1b70075394f748478d7d5c9d35de8dac71e6b",
+      "archived_bytes": 23860,
+      "archived_sha256": "49faa674c4f3e5a753389e72961ff4b85d02d3f58adc5e6c30cec7b7f5aac840"
+    },
+    "chat/observer/2026-10-19T02-11-48-975Z-summary.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/2026-10-19T02-11-48-975Z-summary.json",
+      "source_bytes": 1071542,
+      "source_sha256": "26a047c57bd1f41a2d7dba57fe069261b17f01d1a23a195b0a4a1592b8868db9",
+      "archived_bytes": 63855,
+      "archived_sha256": "b11675fc9a77efa14d055295dbfee654f1ee2e7d1bc85c2b2f920ac1959f9d38"
+    },
+    "chat/observer/run.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/run.log",
+      "source_bytes": 7020,
+      "source_sha256": "84358367c188a4a61f8191e8e9b1c295801586045acd04311ccba1df5eff7b0c",
+      "archived_bytes": 1836,
+      "archived_sha256": "a5139109f61b96fe045e66f43c92ef41bb90d4af38ae9af40f3d0c747a5e4669"
+    },
+    "chat/observer/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/launch.json",
+      "source_bytes": 4655,
+      "source_sha256": "d5971ea442d0c7ffefbfbd7022df31e2aa01e10471aaa0d885f6138e3803d7f2",
+      "archived_bytes": 4655,
+      "archived_sha256": "d5971ea442d0c7ffefbfbd7022df31e2aa01e10471aaa0d885f6138e3803d7f2"
+    },
+    "chat/observer/comparison.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/comparison.json",
+      "source_bytes": 13085,
+      "source_sha256": "797a54f9f2305f730926576c67bcf0f37d021763f6680b06e23e49d99dcaf433",
+      "archived_bytes": 13085,
+      "archived_sha256": "797a54f9f2305f730926576c67bcf0f37d021763f6680b06e23e49d99dcaf433"
+    },
+    "chat/observer/2026-10-19T02-11-48-975Z-100000users-0population.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/2026-10-19T02-11-48-975Z-100000users-0population.json",
+      "source_bytes": 272849,
+      "source_sha256": "a4264565f13b3f68da1155bb53bef470e6995d9cb140592d171d3fc081757b18",
+      "archived_bytes": 28542,
+      "archived_sha256": "f7b2e7c548fecce4407c0c6ff3f942bcb37031204932d287756566a4191f2280"
+    },
+    "chat/observer/audit.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/audit.py",
+      "source_bytes": 4987,
+      "source_sha256": "b3e93a4188ce2431ccdc6b42482fc8a2ae625009b4e0a88cf93d102ebc044990",
+      "archived_bytes": 4987,
+      "archived_sha256": "b3e93a4188ce2431ccdc6b42482fc8a2ae625009b4e0a88cf93d102ebc044990"
+    },
+    "chat/observer/2026-10-19T02-11-48-975Z-100000users-250rate-333ms.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/2026-10-19T02-11-48-975Z-100000users-250rate-333ms.json",
+      "source_bytes": 7176815,
+      "source_sha256": "5bfd0d2ff4cb76403f76d223886f96078447cf2a47e0b47a4b4e9273bce1c4aa",
+      "archived_bytes": 397356,
+      "archived_sha256": "d374a3edd67639d67dffc59c215dd9ae6ca8f70e2ea57d516168e9e792d870cf"
+    },
+    "chat/observer/2026-10-19T02-11-48-975Z-summary.md.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/2026-10-19T02-11-48-975Z-summary.md",
+      "source_bytes": 2329,
+      "source_sha256": "b9b328a78a7940d2d7aca0e421f31c191f2b3a49571ebb4b0b213b29b541c038",
+      "archived_bytes": 1214,
+      "archived_sha256": "a24153108d4d73e59cb8d2294c30ba6b6e3647c62284d6e5b85343d17274c283"
+    },
+    "chat/observer/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/process-receipt.json",
+      "source_bytes": 4744,
+      "source_sha256": "29a10283f91cc4a864395039de63976ffe2dcf7946bcf4f211106f8e47567697",
+      "archived_bytes": 4744,
+      "archived_sha256": "29a10283f91cc4a864395039de63976ffe2dcf7946bcf4f211106f8e47567697"
+    },
+    "chat/observer/2026-10-19T02-11-48-975Z-harness.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/2026-10-19T02-11-48-975Z-harness.json",
+      "source_bytes": 87925,
+      "source_sha256": "53e9f1042fd45d1f9aa5a2162a56938322802fa3b4340d8c450c32c482aaa319",
+      "archived_bytes": 25940,
+      "archived_sha256": "8ad82cd1ee21de51ef213fe64e431cefdd0855d6dd453e7084f03736580be7e0"
+    },
+    "chat/control-observer/2026-10-19T00-16-25-549Z-summary.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer-100k-250/2026-10-19T00-16-25-549Z-summary.json",
+      "source_bytes": 1069914,
+      "source_sha256": "8a31e268b1570095510ecf6cc2d81456afa924ab7b0b8d1cdae614006fbd6184",
+      "archived_bytes": 63600,
+      "archived_sha256": "e747ad64f20fd26e61fba64dc3be792b022e943093d511257538e9b86117faeb"
+    },
+    "chat/control-observer/2026-10-19T00-16-25-549Z-100000users-250rate-333ms.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer-100k-250/2026-10-19T00-16-25-549Z-100000users-250rate-333ms.json",
+      "source_bytes": 7175100,
+      "source_sha256": "67ea965bab3625f660f70551a0a8531499ef209667f0524fe867cca20a8a8126",
+      "archived_bytes": 397180,
+      "archived_sha256": "ce1321aa66d9a712130a02673bda105bf421379a59c6b629ade500159045389e"
+    },
+    "chat/control-observer/2026-10-19T00-16-25-549Z-harness.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer-100k-250/2026-10-19T00-16-25-549Z-harness.json",
+      "source_bytes": 87925,
+      "source_sha256": "4fa1d70bdc2e78800d4a17bb1113f9a5539f3148096ee8057c5851d46e487ee1",
+      "archived_bytes": 25940,
+      "archived_sha256": "00ec2558c4569691263d1080f460f5a2f3d4f8a034dea2b0d0c3e98a8cec6d84"
+    },
+    "chat/control-observer/2026-10-19T00-16-25-549Z-100000users-0population.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-chat-outer-100k-250/2026-10-19T00-16-25-549Z-100000users-0population.json",
+      "source_bytes": 271287,
+      "source_sha256": "7ef941ada4a091d8892448cf697c8fe402f767be7414001363425a9d0e851af3",
+      "archived_bytes": 28317,
+      "archived_sha256": "dcde914eca612cf81305fd7a1c8b53fb9397a663892e1422294961e61ae112c9"
+    },
+    "takt/independent-ic-review.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-takt-lifecycle/independent-ic-review.json",
+      "source_bytes": 4794,
+      "source_sha256": "e215da224f557e3e30a605a0c60316fadb241919d30a83df06ec9d56f7fe0c9b",
+      "archived_bytes": 4794,
+      "archived_sha256": "e215da224f557e3e30a605a0c60316fadb241919d30a83df06ec9d56f7fe0c9b"
+    },
+    "integration.json": {
+      "archived_bytes": 2382,
+      "archived_sha256": "a55ba8a506c7e873cc209db727ebe77e81e1cba3ede49d3058d8eb1a0789e3eb"
+    },
+    "integration-net.patch.gz": {
+      "archived_bytes": 18037,
+      "archived_sha256": "451a5572c91ac9bf1d1e64a3aec7fbed89c1e3f3a3ffbe523b4e2526d99dcaae"
+    },
+    "post-gates-source-guard.json": {
+      "archived_bytes": 226,
+      "archived_sha256": "929b193c0cb0338dd057efb9ff17baa7149975afe4a733f11297cda48fe59ad9"
+    },
+    "chat/observer/independent-ic-review.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-chat-observer-100k-250/independent-ic-review.json",
+      "source_bytes": 7115,
+      "source_sha256": "0ee0a5f151fd8f07cab6ec3b3e139e641f66b6b79595130ca0ddc225ff5151fa",
+      "archived_bytes": 7115,
+      "archived_sha256": "0ee0a5f151fd8f07cab6ec3b3e139e641f66b6b79595130ca0ddc225ff5151fa"
+    },
+    "research-history.tar.gz": {
+      "archived_bytes": 599017,
+      "archived_sha256": "b85239811c244572a37d6ad793aa0f5c340f67ff6e02479c9c19023adaacb187"
+    },
+    "research-history.json": {
+      "archived_bytes": 29581,
+      "archived_sha256": "fba1916571801a5975838e3be7cfc14cbb7775e12287ee315f33a259b9508519"
+    }
+  },
+  "integration_native_gate_parent_report": {
+    "primitive_adapter_tests": 10,
+    "primitive_compile_seconds": 14.62,
+    "takt_tests": 60,
+    "takt_groups": 8,
+    "takt_compile_seconds": 98,
+    "takt_test_seconds": 0.3,
+    "scope": "Parent-reported main integration with exactten selected files plusmain unsafeauthority; actualIC artifacts remainfrozen87e.",
+    "no_extra_runtime_qualification_claim": true
+  },
+  "research_history_import": "research-history.json"
+}

@@ -1,0 +1,49 @@
+import os, subprocess, pathlib, hashlib, json, time, datetime, sys
+base=pathlib.Path('/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/takt-coordinated-inline')
+out=pathlib.Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=False)
+target='/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair'
+roots=['ver1/crates','ver1/tools','rrt/crates','rrt/bench','rrt/examples','rrt/tests','hrrt/crates','hrrt/bench','hrrt/examples']
+def pins():
+    names=set()
+    for root in roots:
+        for p in (base/root).rglob('*'):
+            if p.is_file() and not p.is_symlink() and not any(n in p.parts for n in ['target','node_modules','.git','tmp']): names.add(p)
+    for ws in ['ver1','rrt','hrrt']:
+        for name in ['Cargo.toml','Cargo.lock','rust-toolchain.toml','.cargo/config.toml']:
+            p=base/ws/name
+            if p.is_file():names.add(p)
+    return {str(p.relative_to(base)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(names)}
+# The checkout is under tmp; exclude by relative path, not absolute path.
+def pins():
+    names=set()
+    for root in roots:
+        for p in (base/root).rglob('*'):
+            rel=p.relative_to(base)
+            if p.is_file() and not p.is_symlink() and not any(n in rel.parts for n in ['target','node_modules','.git','tmp']): names.add(p)
+    for ws in ['ver1','rrt','hrrt']:
+        for name in ['Cargo.toml','Cargo.lock','rust-toolchain.toml','.cargo/config.toml']:
+            p=base/ws/name
+            if p.is_file():names.add(p)
+    return {str(p.relative_to(base)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(names)}
+receipt={'source_head':subprocess.check_output(['git','rev-parse','HEAD'],cwd=base,text=True).strip(),'source_root':str(base),'target':target,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'source_before':pins(),'stages':[]}
+def save(): (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+save()
+stages=[]
+for ws in ['hrrt','rrt']:
+ for arch in ['x86_64-unknown-linux-gnu','wasm64-unknown-unknown']:
+  stages.append((ws,f'{ws}-metadata-{arch}',['cargo','metadata','--locked','--offline','--format-version','1','--filter-platform',arch]))
+stages += [('hrrt','hrrt-takt-tests',['cargo','test','--release','--locked','--offline','-p','hrrt-takt','--lib','--tests','-j','16']),('rrt','rrt-takt-tests',['cargo','test','--release','--locked','--offline','-p','cdk-rsx-takt','--lib','--tests','-j','16'])]
+env=os.environ.copy();env['CARGO_TARGET_DIR']=target;env['TMPDIR']=str(out/'tmp');(out/'tmp').mkdir()
+for ws,name,command in stages:
+ log=out/(name+'.log');started=time.monotonic()
+ shell='source /srv/shared/code/icrustmem/ver1/tools/env.sh\nexec '+ ' '.join(command)
+ print('START',name,flush=True)
+ with log.open('wb') as f:
+  p=subprocess.run(['bash','-c',shell],cwd=base/ws,env=env,stdout=f,stderr=subprocess.STDOUT)
+ stage={'name':name,'command':command,'cwd':str(base/ws),'status':p.returncode,'seconds':round(time.monotonic()-started,4),'log_sha256':hashlib.sha256(log.read_bytes()).hexdigest()}
+ receipt['stages'].append(stage);save();print('END',json.dumps(stage),flush=True)
+ if p.returncode:
+  print(log.read_text(errors='replace')[-14000:],flush=True);break
+receipt['source_after']=pins();receipt['unchanged']=receipt['source_before']==receipt['source_after'];receipt['finished_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat();save()
+print('SOURCE_UNCHANGED',receipt['unchanged'],'COUNT',len(receipt['source_before']),flush=True)
+sys.exit(0 if all(s['status']==0 for s in receipt['stages']) and len(receipt['stages'])==len(stages) and receipt['unchanged'] else 1)

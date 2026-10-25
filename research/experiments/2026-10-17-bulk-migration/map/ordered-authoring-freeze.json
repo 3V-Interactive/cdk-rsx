@@ -1,0 +1,34 @@
+{
+  "source_commit": "63959132aabb057df02aa9112d40dedf82a73b1b",
+  "based_on_isolated_source": "ad36f0c108c702f7d5b87b6d9dd633ccca4ac300",
+  "status": "9 focused and48 existing native tests passed; actual IC construction/post-operation qualification pending",
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-collections/src/map.rs": "30f17d20f5cb5bc12523d079bd66801818f11e60a6a97388902d27bd9f30f20c",
+    "ver1/crates/cdk-rsx-collections/src/map/bulk.rs": "2fb8c859a045fa53475db4333d1245bc65bb65e06e46a39587a2520a21c275d1",
+    "ver1/crates/cdk-rsx-collections/src/map/sorted_writer.rs": "c74c0c04a48c6111c591204bde6e707735599e51d8a8d0becc3e210b2e85c0ff",
+    "ver1/crates/cdk-rsx-collections/src/map/sorted_writer/tests.rs": "3e62c6e59cedec1566cd28321fb83efe58e9da98264549b1f32b8b98af971a2e",
+    "ver1/crates/cdk-rsx-collections/src/upgrade.rs": "116d4625f475c0f63ee4810213895bac953f192fafd4592952fded333ae9237e"
+  },
+  "native_receipt_sha256": {
+    "research/experiments/2026-10-17-bulk-migration/map/evidence/ordered-authoring-native.log": "61ce1ab5d7be5f25837a4cb5edfccb71be6996c89900e6291b8343faf580a3ee",
+    "research/experiments/2026-10-17-bulk-migration/map/evidence/ordered-authoring-semantics.log": "6b37cd3729fbec84f9cfde03e389a149999f72cfbccb6d6a0eed8abf6a86eb1c"
+  },
+  "new_public_api": false,
+  "changed_existing_apis": [
+    "Map::copied",
+    "Set::copied",
+    "Set::union",
+    "Set::intersection",
+    "Set::difference"
+  ],
+  "unaffected_arbitrary_order_apis": [
+    "Map/Set::from_iter",
+    "Map/Set::extend",
+    "Map::filter_map"
+  ],
+  "environment": "same pinned native compiler; own target; jobs6/debug0/incremental0; explicit x86_64 target and cleared flags",
+  "commands": [
+    "cargo test -p cdk-rsx-collections --target x86_64-unknown-linux-gnu --lib map::sorted_writer::tests --offline --locked -- --nocapture",
+    "cargo test -p cdk-rsx-collections --target x86_64-unknown-linux-gnu --test map_bulk --test scoped_ordered --test dynamic_upgrade --test module_ref_upgrade --test new_collection_upgrades --test upgrade --offline --locked"
+  ]
+}

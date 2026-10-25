@@ -1,0 +1,64 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/rrt/bench/fourcans/Cargo.toml",
+  "package": "rrt-fourcans-canister",
+  "library": "rrt_fourcans_canister",
+  "features": [],
+  "feature_options": [],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=16842752",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/const-sha/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+  "raw_wasm_sha256": "3f6e670c81650ed40e032109fdf324141d6269602c2dd8aa3c9adb16490b7a7b",
+  "wasm_tool_sha256": "dfba9acc91f348f73aeb4df9f64c8832d0520145a61ad8a364b9ac9770dcafec",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "wire_source": "root::wire_interface() from the application's native rlib",
+  "cargo_fingerprint": "content",
+  "stage_experiment": {
+    "mode": "parallel",
+    "stages": {
+      "native": {
+        "seconds": 95.18058690696489,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "interface_sha256": "146335d482eea0e013678422115e6876bcdb651bcbf215660896ee448abc83a7"
+      },
+      "wasm": {
+        "seconds": 141.7663911639247,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/const-sha/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+        "raw_sha256": "3f6e670c81650ed40e032109fdf324141d6269602c2dd8aa3c9adb16490b7a7b"
+      }
+    },
+    "native_target": "/srv/shared/code/icrustmem/ver1/target",
+    "wasm_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/const-sha",
+    "input_manifest": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/shared-pages-deferred-ingress/frozen-inputs.json",
+    "input_manifest_sha256": "c73649d809f8bbd49353d83a5a518aa8e323f96d3f0df3a1e1eae8ded9250180"
+  }
+}

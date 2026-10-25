@@ -1,0 +1,35 @@
+{
+  "format": "class-facts-boot-source-freeze-v1",
+  "baseCommit": "32d14cb678a6438e852cd3c8c9b593479b946ac8",
+  "sourceRoot": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/measurement/candidate-source-v3",
+  "runtimePatch": {
+    "path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/class-facts/frozen/candidate.patch",
+    "sha256": "07c151bc63a54ddeb9d700ff143ba7c3ad7f91d226f0d4d1b77f784e3a90ed54"
+  },
+  "bootPatch": {
+    "path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/boot/bounded-reset-formatted.patch",
+    "sha256": "b1caa91c4be543956a1290a0d42ac8473e4ea8365897990c8d2b0b3251f039c6"
+  },
+  "files": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/measurement/candidate-source-v3/ver1/crates/cdk-rsx-platform/src/transient.rs",
+      "bytes": 30951,
+      "sha256": "8530e1a039e43d319416097f599dfbc7e5152262937a9921a7e375ec36026180"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/measurement/candidate-source-v3/ver1/crates/cdk-rsx-platform/src/wasm.rs",
+      "bytes": 21186,
+      "sha256": "f9d0ba8c88f78c1feeeed66d82f1fed0c400233128f63218f1e9dd16cce1dce4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/measurement/candidate-source-v3/ver1/crates/cdk-rsx-wasm/src/lib.rs",
+      "bytes": 35330,
+      "sha256": "f31c0498794c47053e00250d5dcf9d2371376f4d9b1e5a1013e377c30ce3bd99"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/measurement/candidate-source-v3/ver1/crates/cdk-rsx-wasm/tests/profile.rs",
+      "bytes": 24664,
+      "sha256": "df73de338654908d46718c8ec0e00f2a87d7975a1d5e3d1134c348feeee9d41d"
+    }
+  ]
+}

@@ -1,0 +1,1825 @@
+{
+  "scope": "Completed fresh Motoko source control at original 3000/s/subnet high-load point. Full count/content/drain qualification passes; finite-window sustainability fails. Retry after separately preserved host ENOSPC failure; original workload/settings unchanged.",
+  "files": {
+    "motoko-chat-100k-3000.json.gz": {
+      "sha256": "bdc41d8b2a533173a852679fa8966b4da62e6be627afc837705111d784d1e835",
+      "bytes": 893500
+    },
+    "motoko-chat-100k-3000.harness.json.gz": {
+      "sha256": "cfd6ff92e5cb4b4cce8c3326c236f39f5a731df561047c20d60b162f10c06b82",
+      "bytes": 24156
+    }
+  },
+  "run_id": "2026-10-18T20-20-55-135Z",
+  "artifact": {
+    "format": 1,
+    "createdAt": "2026-10-18T17:54:55.430Z",
+    "root": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat",
+    "compiler": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/moc",
+      "bytes": 31418008,
+      "sha256": "24d8d0b951c4d2928c505ed6e91503750c83cf754d9518dcda9a265a8842beb2",
+      "version": "Motoko compiler (source 2.0.0-16-g9f6ebeedc)",
+      "launch": {
+        "binary": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/moc",
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/moc"
+        ],
+        "loader": "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/ld-linux-x86-64.so.2",
+        "libraryPath": []
+      },
+      "arguments": [
+        "--enhanced-orthogonal-persistence",
+        "--idl",
+        "--stable-types",
+        "-o",
+        "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/build/chat.wasm",
+        "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/main.mo"
+      ]
+    },
+    "rts": {
+      "release": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/mo-rts.wasm",
+        "bytes": 203637,
+        "sha256": "8456e47e527bbd584ee2d5d867b0c93f5596d2bcdaa87bba53c04281562c820f"
+      },
+      "debug": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/mo-rts-debug.wasm",
+        "bytes": 7636686,
+        "sha256": "f87c1f4a8b15e6e5949f618195cd303bd0d07fc85f1f73e9f0a244eacecb24c9"
+      }
+    },
+    "plugins": [
+      {
+        "name": "candidx",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/candidx",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/candidx/build.json",
+            "bytes": 82712,
+            "sha256": "33115074d030a01c86e0bae3628abb4d4c58b24692680f4785b821363606910c",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/candidx/plugin.cmxs",
+            "bytes": 344632,
+            "sha256": "7235368764b232c06c429e352204614de7d6bfb0f98d205d4237d6905b6efccb",
+            "relative": "plugin.cmxs"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/candidx/runtime.wasm",
+            "bytes": 23486,
+            "sha256": "56aa3b8adf35ce10751b6f815dbefaceb03cebbb8c5d421e56635a17f964d33a",
+            "relative": "runtime.wasm"
+          }
+        ]
+      },
+      {
+        "name": "sha256",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/sha256",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/sha256/build.json",
+            "bytes": 82258,
+            "sha256": "5a4ce97623b90fd5007f20f34fee1efba57290140a83b8c0f4515f382a922d8b",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/sha256/plugin.cmxs",
+            "bytes": 51552,
+            "sha256": "483ab9ad52c7c3c6fabd2e19ff8279b6e6b749b7500018062eb1bcb2c9285025",
+            "relative": "plugin.cmxs"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/sha256/runtime.wasm",
+            "bytes": 29453,
+            "sha256": "1ac37ddbda7f90b3154bef3214882079b97d00e53a6494a5a24791c9b6759a78",
+            "relative": "runtime.wasm"
+          }
+        ]
+      },
+      {
+        "name": "mutable-map",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/mutable-map",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/mutable-map/build.json",
+            "bytes": 30765,
+            "sha256": "9490c69757b08635c2f1d7f9a33748572a682b0627aea3f2fef1bec7e893076e",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/mutable-map/plugin.cmxs",
+            "bytes": 289752,
+            "sha256": "a51a3d6946d5815cf4cf99929d1bc6cb59912f765fe884cdcf3685e22e247fa5",
+            "relative": "plugin.cmxs"
+          }
+        ]
+      },
+      {
+        "name": "json",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/json",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/json/build.json",
+            "bytes": 82340,
+            "sha256": "05f156c48fd14da767ddfbe272542c03a3f557960d741e76e887576827ac40c2",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/json/plugin.cmxs",
+            "bytes": 236512,
+            "sha256": "3fbc2174dca9635cf436ca2fb2874294dedaff78f6835afa073a80a5c2c9f51f",
+            "relative": "plugin.cmxs"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/json/runtime.wasm",
+            "bytes": 99434,
+            "sha256": "f6c0ea9e7cb2d2249e17492711b2a34ebb5e88ae3d1c0d4f33eb63b1442a4a9e",
+            "relative": "runtime.wasm"
+          }
+        ]
+      },
+      {
+        "name": "cbor",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/cbor",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/cbor/build.json",
+            "bytes": 82340,
+            "sha256": "fe1b995b15ce561770ab9673e7a5c24309ac8b0f610ceaf36fd248a3d3e2f945",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/cbor/plugin.cmxs",
+            "bytes": 223040,
+            "sha256": "c6d73acc2a065608a26ee1c0ad0efa84b699e599f3b6c5afc3906d07fe415fad",
+            "relative": "plugin.cmxs"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/cbor/runtime.wasm",
+            "bytes": 29993,
+            "sha256": "8bf647c60cb899f76df4774ff722174c66b921ab9a47298d3fcabd2d6bf687fd",
+            "relative": "runtime.wasm"
+          }
+        ]
+      },
+      {
+        "name": "pure-map",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/pure-map",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/pure-map/build.json",
+            "bytes": 30747,
+            "sha256": "a65643c8eb2c15a5666f157b494e2bd3e1f6200f3c79918b0a038f7813e4e018",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/pure-map/plugin.cmxs",
+            "bytes": 237008,
+            "sha256": "9797191364133514e1d8842c195cac5be1fa527b8a9c17b07ba159a87c51c52b",
+            "relative": "plugin.cmxs"
+          }
+        ]
+      },
+      {
+        "name": "mutable-set",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/mutable-set",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/mutable-set/build.json",
+            "bytes": 30765,
+            "sha256": "1ab08f9cf4c1a59fb137811c2073d888c64136626b536e5d7c27d409a75f48c8",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/mutable-set/plugin.cmxs",
+            "bytes": 281392,
+            "sha256": "b511e219f103cd1f9eaac9d37b0a1325aea87bb42343099407533eee1d2a0a3d",
+            "relative": "plugin.cmxs"
+          }
+        ]
+      },
+      {
+        "name": "pure-set",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/pure-set",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/pure-set/build.json",
+            "bytes": 30747,
+            "sha256": "05f707bf796d24e1154a7aadfdd825f99d717b05189f996bb4d6f461e0aee78b",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/pure-set/plugin.cmxs",
+            "bytes": 204408,
+            "sha256": "814a494a371c1d17181341b7dc872ef1498a1729985ec7d22b80f26e0bc44592",
+            "relative": "plugin.cmxs"
+          }
+        ]
+      },
+      {
+        "name": "queue",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/queue",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/queue/build.json",
+            "bytes": 30729,
+            "sha256": "7ba1817d2c2f635e7aa7e28b1185fde727eac8b016ccf478b6840a05aa3b530d",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/queue/plugin.cmxs",
+            "bytes": 136560,
+            "sha256": "43b2f83dc83731f3415cf1bb2729b3bd948d34eb8a9ea59c0be6287e95caeee7",
+            "relative": "plugin.cmxs"
+          }
+        ]
+      },
+      {
+        "name": "history-ring",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/history-ring",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/history-ring/build.json",
+            "bytes": 30771,
+            "sha256": "f72db39158dea4bfc8f4f8677932c2574d4ce3ea86bca578cdf403c1b67df16b",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/history-ring/plugin.cmxs",
+            "bytes": 197096,
+            "sha256": "26beeca5dafe6d973a93a20c36b19e82751c32db1b870225951282a2c55e306b",
+            "relative": "plugin.cmxs"
+          }
+        ]
+      },
+      {
+        "name": "indexed-priority-queue",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/indexed-priority-queue",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/indexed-priority-queue/build.json",
+            "bytes": 30831,
+            "sha256": "2d77c3b59ead6b4781cd74d9a3ef6242b80621f2569d0fa435e24fea0598bef6",
+            "relative": "build.json"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/indexed-priority-queue/plugin.cmxs",
+            "bytes": 215104,
+            "sha256": "23e569dce39ceb1e638a3e521f76aa1fad26421960bb823c1cef6db0f2835939",
+            "relative": "plugin.cmxs"
+          }
+        ]
+      }
+    ],
+    "packages": [
+      {
+        "name": "core",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Array.mo",
+            "bytes": 34235,
+            "sha256": "5d8491709620bd9551a87f59b200a3733bfae788a51183a3cd8df521a7280358",
+            "relative": "Array.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Base64.mo",
+            "bytes": 7666,
+            "sha256": "0d70a221a21a1bfb7ad79da30271f6e1f892a4148f8c844975b108c2e052ea3f",
+            "relative": "Base64.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Blob.mo",
+            "bytes": 8181,
+            "sha256": "2276e03774079e755f30838c68fa2b3d20f1af09afd53e9f994f1dd04a31b44a",
+            "relative": "Blob.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Bool.mo",
+            "bytes": 3432,
+            "sha256": "9f23eb2aea065c9588446846f3b7c0f0e4b33ccf5825675afbb98cad2ab042ac",
+            "relative": "Bool.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/CallerAttributes.mo",
+            "bytes": 1847,
+            "sha256": "7ac5ea306f7e4393a7830a1dd522583d3388b8dd4667db132ee77ba9ae131f66",
+            "relative": "CallerAttributes.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/CertifiedData.mo",
+            "bytes": 1823,
+            "sha256": "d1e0561889cf2ba6dd49166e98d35b874c1ee7d5ac54251adcc9e24c2cb01788",
+            "relative": "CertifiedData.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Char.mo",
+            "bytes": 6729,
+            "sha256": "864809c40ac907dc4f7f525769c7d4d4d66b278ad639da1d18e6201b1c60c7fc",
+            "relative": "Char.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Cycles.mo",
+            "bytes": 5556,
+            "sha256": "9f5c1fceea47f05c43f22a1c25e8753fb7e552e36106d27bceef24b1310f4cbc",
+            "relative": "Cycles.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Debug.mo",
+            "bytes": 1250,
+            "sha256": "526c3f9d94e4a682917febb7b0021831a7cc345a2aa63e2499ddeda33cf63b3e",
+            "relative": "Debug.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Error.mo",
+            "bytes": 3079,
+            "sha256": "004f5f233aaf1234b0c4011fb9975f7a975caaf11e61897996f5eaf1167d9a70",
+            "relative": "Error.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Float.mo",
+            "bytes": 25700,
+            "sha256": "5cedfd9b42f79d6a4c5d984dd895542b70b1b23afc704486595d6247d81e2438",
+            "relative": "Float.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Float32.mo",
+            "bytes": 26196,
+            "sha256": "f18868603519d69289e049367f12fda160480dc44bc917b911b29a8cf84cef50",
+            "relative": "Float32.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Func.mo",
+            "bytes": 1376,
+            "sha256": "82734ba207ef38e5ff6cfcf3df8315e587316df3d3cdf2803e76df982547daf7",
+            "relative": "Func.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Int.mo",
+            "bytes": 20188,
+            "sha256": "afb421101c46dc2ab28433451b2969847c38564067b2be300d111ad393b86ad9",
+            "relative": "Int.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Int16.mo",
+            "bytes": 25607,
+            "sha256": "a6b33d80f900e8f94bf317727fb6d4777191d0304430cd9e08af34ada00ca339",
+            "relative": "Int16.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Int32.mo",
+            "bytes": 26343,
+            "sha256": "06a69a5fdb5224b5f6184bd35c1d1bd756fc197527ca9262bd19ea3b304ebb7e",
+            "relative": "Int32.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Int64.mo",
+            "bytes": 26721,
+            "sha256": "e3c3a0355f3c0ea3c8c70d9bc6e300b19a318a71ae0e475cfe4012d0b41d0fce",
+            "relative": "Int64.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Int8.mo",
+            "bytes": 25574,
+            "sha256": "e29df82bf43aca0c657c8c1c6e77c72605cf64b774a42f267369f9001b1620b1",
+            "relative": "Int8.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/internal/BTreeHelper.mo",
+            "bytes": 15270,
+            "sha256": "f7cf4edc038962111ab091b5ba214dc9091f35ee76f83c6a72fe1c00e7aee83f",
+            "relative": "internal/BTreeHelper.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/internal/PRNG.mo",
+            "bytes": 2190,
+            "sha256": "8a93e87baa2b12f613c82394a4a05b425e44a695bbace4ca36f9a1f78be26442",
+            "relative": "internal/PRNG.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/internal/SortHelper.mo",
+            "bytes": 36679,
+            "sha256": "fff4f2eec5c59a3db13e46eeb69152bb1b98931f45cb58ac481439a0cd0d10bb",
+            "relative": "internal/SortHelper.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/InternetComputer.mo",
+            "bytes": 4527,
+            "sha256": "969951411beb5caf7d60ba6d5e906a5c70a3b466cee42e1135d1cd3d791cb3a1",
+            "relative": "InternetComputer.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Iter.mo",
+            "bytes": 28419,
+            "sha256": "0c9b698035a925daac34b16381dfc59227117ad13e8abe4a32323340ff2497af",
+            "relative": "Iter.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/List.mo",
+            "bytes": 94173,
+            "sha256": "32352b84395aef041314ec0715a1f299726d110ab8a383a3b04c67d410c1952d",
+            "relative": "List.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Map.mo",
+            "bytes": 99145,
+            "sha256": "dd47b29e2e877431f373195d8859bc510e841a2dd67a26bd6094359ae87b3205",
+            "relative": "Map.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Nat.mo",
+            "bytes": 20823,
+            "sha256": "52fb40a9849674df1fcf60ca78de9761270071f5ee9c72acb23d2e216fd4eea0",
+            "relative": "Nat.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Nat16.mo",
+            "bytes": 22743,
+            "sha256": "ff3682d1b233721065d9157e4587e8cbd100b882033621d01d1b47cb67ce68fa",
+            "relative": "Nat16.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Nat32.mo",
+            "bytes": 23656,
+            "sha256": "6886e8148867a10fa58f94b31cd6de84322cc274cc06b758ddc1784445648259",
+            "relative": "Nat32.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Nat64.mo",
+            "bytes": 23604,
+            "sha256": "fc295f4fb2542b8777e81e7b7fc6f1624a3ee67b52db5c756664fe59a93cfdb7",
+            "relative": "Nat64.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Nat8.mo",
+            "bytes": 22901,
+            "sha256": "c08a40665121fd2b26764bc1cde3ac19ee075d4416a0091ddae446d539ee94a9",
+            "relative": "Nat8.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Option.mo",
+            "bytes": 5185,
+            "sha256": "8f36b84062850449bc4a36686d0d9b44d65d1e73b02ee9f1388348bedfb71139",
+            "relative": "Option.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Order.mo",
+            "bytes": 1464,
+            "sha256": "6c21e905e1e8c2b40cd50438218230c207d0bbec0d2514779edd76f9f84a812c",
+            "relative": "Order.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Principal.mo",
+            "bytes": 46189,
+            "sha256": "3279a8246b19429c312df62ac6b3a75b87d5010d61ae11a99af715f6a0f32fc7",
+            "relative": "Principal.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/PriorityQueue.mo",
+            "bytes": 8533,
+            "sha256": "9da3d0a3db71dc8388dc07e9833fe7a591404c2aae9faf3617e0f2de7ee007ac",
+            "relative": "PriorityQueue.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/pure/List.mo",
+            "bytes": 30951,
+            "sha256": "dfce35e644aaea4c7f43a7320a5e8ee7bcc1022b3205801dc30af3e7f04b5a4f",
+            "relative": "pure/List.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/pure/Map.mo",
+            "bytes": 52985,
+            "sha256": "3537759bd39ae188430b69610f1f2b22baa4dd85b2b2a0f50f26262551d3e95f",
+            "relative": "pure/Map.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/pure/Queue.mo",
+            "bytes": 20569,
+            "sha256": "6436a3c07dcaba9df113c04b289f4f1f75599cdccf8a34b266187212e37927ed",
+            "relative": "pure/Queue.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/pure/RealTimeQueue.mo",
+            "bytes": 44313,
+            "sha256": "1a80e071b0282c608ebaa26544dea6bd747915c8023d86b7da7614febf23c7a5",
+            "relative": "pure/RealTimeQueue.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/pure/Set.mo",
+            "bytes": 51620,
+            "sha256": "a5317cfdf0b4aeaa19008d4d5dc3dc744cb631fc4de0d43f2d18360e56707e0a",
+            "relative": "pure/Set.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Queue.mo",
+            "bytes": 20688,
+            "sha256": "3399d7b8255339e1c732fc396f666e18227b8540bdb471148307bb210cd545ea",
+            "relative": "Queue.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Random.mo",
+            "bytes": 14516,
+            "sha256": "b60f8a72134bab5f527da3c929e63f4ade612ad0799fba576c218f73cbdfad88",
+            "relative": "Random.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Region.mo",
+            "bytes": 17578,
+            "sha256": "b64c3481db5a9dbb2d3a97941830d909a11fe99309a57a3287568420e94051ed",
+            "relative": "Region.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Result.mo",
+            "bytes": 10952,
+            "sha256": "c5589dac636511dfb72ebd6e4abba37fe8ade3fc53e012b982d17490f81fdb6d",
+            "relative": "Result.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Runtime.mo",
+            "bytes": 2242,
+            "sha256": "d221bd16b45cb717cb4ef4fd698fa8632a415aecbbb5a6fdc8b5cd4bc50a9e56",
+            "relative": "Runtime.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Set.mo",
+            "bytes": 101975,
+            "sha256": "6ec9674e38c75cd53ab0d9d5859e25d2425509c6fe9cd002ce5d82e6f5655679",
+            "relative": "Set.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Stack.mo",
+            "bytes": 23183,
+            "sha256": "c188967547cd644aa40a47c7e7178eb3a7a58b2527397ff08859afb0608d7064",
+            "relative": "Stack.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Text.mo",
+            "bytes": 27198,
+            "sha256": "57aea0e82985cbddc59bd13bb3528f9283941803e65479533d04284179b24c6a",
+            "relative": "Text.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Time.mo",
+            "bytes": 2197,
+            "sha256": "aa2c5c4f2c9f175c1bd1b5733f49a2e896bb13488b6ec8ef30041b84de02e387",
+            "relative": "Time.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Timer.mo",
+            "bytes": 4551,
+            "sha256": "428c991db49b4cd81724bb515f77bb29d45342296e2cdfbb14530d213b19f71b",
+            "relative": "Timer.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Tuples.mo",
+            "bytes": 15245,
+            "sha256": "d5eb192be7c3cd7fba85cc2083c4c5311448033be778abc9c7e8feb2df3da2e2",
+            "relative": "Tuples.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/Types.mo",
+            "bytes": 4018,
+            "sha256": "00dc0132996b3bb3eaf5cc4413be78ca860137ef26f5b472b0e7b3ef68f6652f",
+            "relative": "Types.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/VarArray.mo",
+            "bytes": 41093,
+            "sha256": "71012765b75edc65c027a0a9c6823bdb03af9404b11b49cc614307e3ea851e18",
+            "relative": "VarArray.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/core/WeakReference.mo",
+            "bytes": 1978,
+            "sha256": "f48c3e9a7635fcb5aea72fcede698843d4650e90f7b64add7ad3e633ee825d09",
+            "relative": "WeakReference.mo"
+          }
+        ]
+      },
+      {
+        "name": "base",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Array.mo",
+            "bytes": 24348,
+            "sha256": "b3ca9eb2cc3511958dabbc72d06131c47529688b645e84e1fa9208a772cfb803",
+            "relative": "Array.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/AssocList.mo",
+            "bytes": 12646,
+            "sha256": "f883783cdd34b3cdcd2770350f04704fd0dfb46e0285952ae71fb415e58ff722",
+            "relative": "AssocList.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Blob.mo",
+            "bytes": 8033,
+            "sha256": "4d570def0afde7873ef66cedb8d9f0384631763dba5081dbe55ead4c522331a5",
+            "relative": "Blob.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Bool.mo",
+            "bytes": 1261,
+            "sha256": "65faf01dc6e3609ed2f729b813811506951adcce71c081fc6edcdbae4c8b1169",
+            "relative": "Bool.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Buffer.mo",
+            "bytes": 70215,
+            "sha256": "7ad75dec25ea37e964c536d6bb86ed90cc48047feedb57c9ded359bea49045f7",
+            "relative": "Buffer.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/CertifiedData.mo",
+            "bytes": 1827,
+            "sha256": "51a205989529f6b4fe788f78be0de2da1cb96f6532aac8accccbf4421cce3d06",
+            "relative": "CertifiedData.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Char.mo",
+            "bytes": 2295,
+            "sha256": "2894bf141479e883f0d1d039d622867f2488994acccb2d4def4a62cea833fa64",
+            "relative": "Char.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Debug.mo",
+            "bytes": 1742,
+            "sha256": "3bc1b92c7e849ae09bd5bc43397d625c07ce80d1089cfe12cde6e6fee6a6ab7b",
+            "relative": "Debug.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Deque.mo",
+            "bytes": 7417,
+            "sha256": "bc2f1039d080d21087049cd259dd166cf07b4d12a6bbb949b7de2dca723b1e5b",
+            "relative": "Deque.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Error.mo",
+            "bytes": 1899,
+            "sha256": "988e300efcdf69d08338a506b47da2536a376187542a731dcc83b427c711a23d",
+            "relative": "Error.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/ExperimentalCycles.mo",
+            "bytes": 5938,
+            "sha256": "c7d13828ad82efe3a9eae039c77e27958edebea494a99a9488c3fdeb96a04658",
+            "relative": "ExperimentalCycles.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/ExperimentalInternetComputer.mo",
+            "bytes": 2636,
+            "sha256": "99c0c00972dac65deeb244615fce16b5949084c62cdc228e4776b028631675f1",
+            "relative": "ExperimentalInternetComputer.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/ExperimentalStableMemory.mo",
+            "bytes": 12795,
+            "sha256": "321e66a336d7bed50e524af828b75073226a3f56cd4119defbdba08eac2ec857",
+            "relative": "ExperimentalStableMemory.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Float.mo",
+            "bytes": 24666,
+            "sha256": "29e8fc8a33477ff696c28adf997f08f70eb48fa73edc565ddd5518f0cde73e53",
+            "relative": "Float.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Func.mo",
+            "bytes": 1389,
+            "sha256": "bea8bcb92707a255814e0a7d79c238e490860c38001438612948704027f05bec",
+            "relative": "Func.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Hash.mo",
+            "bytes": 2324,
+            "sha256": "99d7add2ed6e82cf482593ac85edd231d507ef542608cd42fec1cc6d764906e9",
+            "relative": "Hash.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/HashMap.mo",
+            "bytes": 13711,
+            "sha256": "f663ba1b3eeaa04379f597e232ba9fcb88c5fbc6b32d14f5546fb6fc9459d4ed",
+            "relative": "HashMap.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Heap.mo",
+            "bytes": 6259,
+            "sha256": "517b746ca16d80b9b7cf3fc6c2883854d4cb240bd494a888fb65ac02441f769b",
+            "relative": "Heap.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Int.mo",
+            "bytes": 11726,
+            "sha256": "cd355c51602f31a1df9ca776ba666de5684a68604d2f79a43d0d374cf12bf9d6",
+            "relative": "Int.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Int16.mo",
+            "bytes": 13974,
+            "sha256": "5a96ca098350acf2e31c59403071ff360c450ffc5a5d6299916a685a598785b9",
+            "relative": "Int16.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Int32.mo",
+            "bytes": 14070,
+            "sha256": "e7875766950cfbfa98f057c98e608e859eac832381710402380bd5a1d9ae8dab",
+            "relative": "Int32.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Int64.mo",
+            "bytes": 14173,
+            "sha256": "96c197083d4dfad45971c9cc2dccd43dc5349f55d4b044d666209b0c0b8cf8c7",
+            "relative": "Int64.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Int8.mo",
+            "bytes": 13580,
+            "sha256": "5d31542a6356465f5cc434bfe90f65e118b264991748dcd2184efb8d7cffa197",
+            "relative": "Int8.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Iter.mo",
+            "bytes": 6209,
+            "sha256": "09764b555cbac9c990535647c1c0f6d25b309bf7140cbd249f040bbaecd821a4",
+            "relative": "Iter.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/IterType.mo",
+            "bytes": 127,
+            "sha256": "1b6361f1b7ee81d1974719c8464c8c574aaee992c37c3c7b6c39f107a58af01c",
+            "relative": "IterType.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/List.mo",
+            "bytes": 23938,
+            "sha256": "3f17cb46e29967689a73edefacb9cb3cb1fd99d037740712badca8e19544ff74",
+            "relative": "List.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Nat.mo",
+            "bytes": 10216,
+            "sha256": "037a961c4f1079537556752a66e9401674c7c7fd8229d8609f03690d8dbe9b04",
+            "relative": "Nat.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Nat16.mo",
+            "bytes": 5018,
+            "sha256": "fca3755df57174fdb49f6babb8478df7f56f816908c6cd3fbab687eb63042d00",
+            "relative": "Nat16.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Nat32.mo",
+            "bytes": 5018,
+            "sha256": "b9420c6398c4ce396d3618dcab027b8967a4ba08e9157963fe7e6672ffbf6c1b",
+            "relative": "Nat32.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Nat64.mo",
+            "bytes": 5018,
+            "sha256": "3034c2c53af9ab3e0f77fd54b40c426fff3c7af18167d58e3fdf0e1d177cb15b",
+            "relative": "Nat64.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Nat8.mo",
+            "bytes": 4907,
+            "sha256": "0207789b367fd1595358a21d142c375ae709dc9c7901ef164d5290115510fd09",
+            "relative": "Nat8.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/None.mo",
+            "bytes": 516,
+            "sha256": "b204a4964519117e6fa8ee82da5653376988cf618fc397205dfc8ea58f60d2d1",
+            "relative": "None.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Option.mo",
+            "bytes": 4567,
+            "sha256": "aaefe7cdea6f44cfb1d8d2129779f79904ae62a5d15128509521f45765a2adeb",
+            "relative": "Option.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Order.mo",
+            "bytes": 917,
+            "sha256": "d8c76128271612469d052520f10af726556df78688729f9856b62ea292e0f43f",
+            "relative": "Order.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Prelude.mo",
+            "bytes": 864,
+            "sha256": "7b4ea84cb683203c68d6135b524ca5587a1b23436d6733e0aaf723d36be4aa85",
+            "relative": "Prelude.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Principal.mo",
+            "bytes": 9666,
+            "sha256": "6c32c95375f48c5ed82a88f4c9a0fa782e76b1dc1ff1e0700517d5052baea05f",
+            "relative": "Principal.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Random.mo",
+            "bytes": 8585,
+            "sha256": "15f6fd50d10a9eb401c3f18f19874fb334fec309e94499a46a0a876037dca266",
+            "relative": "Random.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/RBTree.mo",
+            "bytes": 21883,
+            "sha256": "943cea32dd41c37da182e7ae70047cac010d7649f351e8ea29d59fa14c69c0c8",
+            "relative": "RBTree.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Result.mo",
+            "bytes": 6133,
+            "sha256": "bfe7b8340c9d0a2ead312d9715958f7dd63951ade2a13e27baaeb2313bbfb6d7",
+            "relative": "Result.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Stack.mo",
+            "bytes": 1947,
+            "sha256": "d374d9db2719758242ccf10a1db633ee82393e5b6630b37315b635f1623604da",
+            "relative": "Stack.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Text.mo",
+            "bytes": 22451,
+            "sha256": "2a30a34a4a3925a16c1041732d29e067c434992dddf3ee056886f28c6b66f9ae",
+            "relative": "Text.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Time.mo",
+            "bytes": 1344,
+            "sha256": "4e2a6126d0a2b0b862735adbde93620a70cb388af25a87c7b853650abd0743ab",
+            "relative": "Time.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Timer.mo",
+            "bytes": 2051,
+            "sha256": "edac888c18e75fb6b6dc535949cb641462c2470b078fc31aba095966e07af666",
+            "relative": "Timer.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/Trie.mo",
+            "bytes": 54846,
+            "sha256": "7ad3cc1f906cf7befb0730e7ccdfdcfa3e309855e703a3b88e29184b69b549b4",
+            "relative": "Trie.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/TrieMap.mo",
+            "bytes": 11789,
+            "sha256": "47e484b3509c7806ee186a03ee50084a2a5029d3b5b2cc1b86da2b3311fd7845",
+            "relative": "TrieMap.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/base/TrieSet.mo",
+            "bytes": 4462,
+            "sha256": "8e8172b4af4c2d8dfce352a23c8fef02f917f47866ccd75102a6869ceb1255ff",
+            "relative": "TrieSet.mo"
+          }
+        ]
+      },
+      {
+        "name": "fast",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Base58.mo",
+            "bytes": 1061,
+            "sha256": "c2d44a5afe16603e3a56990ab6fd30a297f23fc57905ffe4000b2877bd50411d",
+            "relative": "Base58.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Base58Check.mo",
+            "bytes": 1845,
+            "sha256": "3abbe07cbfed4047981f0445114e8f536a1d10252031765111d9c0d227d567b8",
+            "relative": "Base58Check.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Bech32.mo",
+            "bytes": 1215,
+            "sha256": "88b4e16b430b21d2c9e75a35fbe62f2143eaad642e60e936e2b7a1477ccbdca1",
+            "relative": "Bech32.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Bitcoin/Address.mo",
+            "bytes": 9292,
+            "sha256": "37a6dbb022ab69d1a1e014e234c67511484f9ed59fa0084c4de05fd102cc1df6",
+            "relative": "Bitcoin/Address.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Bitcoin/Bip32.mo",
+            "bytes": 9799,
+            "sha256": "74d02626c9ce51be25f502be934b07399c5cdab318f6bd7f0e6abb867a8c2abb",
+            "relative": "Bitcoin/Bip32.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Bitcoin/Hash.mo",
+            "bytes": 1395,
+            "sha256": "20602cc02a2cd23c592121dcd3055c8c3c02cbad7931c9519cb8a34b55650fda",
+            "relative": "Bitcoin/Hash.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Bitcoin/Script.mo",
+            "bytes": 5399,
+            "sha256": "12f1f8b80b8c313b196a485723dde5ad9f7fa07ebb3062538d564089829d250d",
+            "relative": "Bitcoin/Script.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Bitcoin/Transaction.mo",
+            "bytes": 23182,
+            "sha256": "ce396f0a6b0cd18fa6020ff5d7540cc3bca39a927da3154b383daa1a3d09ae47",
+            "relative": "Bitcoin/Transaction.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/BLAKE3.mo",
+            "bytes": 2053,
+            "sha256": "2dc77b9555c34823bfacb8055d8238d717a701c0a72d034702b07e7a0c959b09",
+            "relative": "BLAKE3.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/BLS12381.mo",
+            "bytes": 8180,
+            "sha256": "96b308fb93c0491d3a62b44312aded8d9c67b4da28f7937830d5bc0eb5c36e31",
+            "relative": "BLS12381.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/CandidX.mo",
+            "bytes": 1114,
+            "sha256": "451f12f3f5c71efcfd388b9606782279ff66dadc993f7f6572caa4c98e20821a",
+            "relative": "CandidX.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/CBOR.mo",
+            "bytes": 643,
+            "sha256": "15b7a8cddae233bbdffa7e3187b95476acdad25104e00ebb81739475f44eee67",
+            "relative": "CBOR.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Ed25519.mo",
+            "bytes": 3416,
+            "sha256": "21bf8d94133590517bcad958b03837cb257054864482fcacc8cf218c90df7b6b",
+            "relative": "Ed25519.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/HistoryRing.mo",
+            "bytes": 3364,
+            "sha256": "cafb40b98dc36841d056ed978680b32ac66fc4d7030e0707401eb8f4526e516d",
+            "relative": "HistoryRing.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/HMAC.mo",
+            "bytes": 2884,
+            "sha256": "d98bba208e6eb0ada77eb0fdb73e177865154cda40c8d3d3b1ec4e0c5980939c",
+            "relative": "HMAC.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/IndexedPriorityQueue.mo",
+            "bytes": 3854,
+            "sha256": "644a461af0cfea3291baedbc735c844f43421cb06ec6e3c6273dc92f248d6ccd",
+            "relative": "IndexedPriorityQueue.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/JSON.mo",
+            "bytes": 615,
+            "sha256": "4c295e25c580c776a25b124704ec3ddaf83127ef60c355821a24031d2a764d05",
+            "relative": "JSON.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Map.mo",
+            "bytes": 20951,
+            "sha256": "f57f9ee44ad65baca58d8ff2b6c2e4d06fba1e099750e3c5332a5a92dbecd3e5",
+            "relative": "Map.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/MLDSA.mo",
+            "bytes": 3387,
+            "sha256": "4ec33412777442b5d3ed6e2f8f09dd9d21617e4aebd5e405f64b7c94cd4cea45",
+            "relative": "MLDSA.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/P256.mo",
+            "bytes": 2547,
+            "sha256": "ddefb9aa24746f5646afec78cac16d2bbf612bb489d0427cb5086886410cb368",
+            "relative": "P256.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/pure/Map.mo",
+            "bytes": 38146,
+            "sha256": "edc725f3c913fad92dce54c8746b4c1b742f51f749aa1cf1a93299e2331d0f2e",
+            "relative": "pure/Map.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/pure/Set.mo",
+            "bytes": 22361,
+            "sha256": "db0e61bf1e2d3eb4c481ac848e506071f3ca4982c4550d065e8a842009379e4e",
+            "relative": "pure/Set.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Queue.mo",
+            "bytes": 8750,
+            "sha256": "558f7ddcb66cd9b636b9449fc4d5dc180639baa69edaf37e90f3e43d74ba3ca8",
+            "relative": "Queue.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/RIPEMD160.mo",
+            "bytes": 1572,
+            "sha256": "3d55a0c13a5831efef341b6eefe7000b8a9d35d2b00bacbb4a8bc8d3a9fc53d6",
+            "relative": "RIPEMD160.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/RSA.mo",
+            "bytes": 4671,
+            "sha256": "013a144a66b1d6227c6455cee16242ec4373b171f6a778429b880cc3bc647e41",
+            "relative": "RSA.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Secp256k1.mo",
+            "bytes": 5173,
+            "sha256": "453d7598f6ffa8b40829d61433c4748eb19fd6ac5dfa129404c19ffcfde830a4",
+            "relative": "Secp256k1.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Segwit.mo",
+            "bytes": 2309,
+            "sha256": "669fd8e7f45ca10b1ac6efa63a066a8a26c2b9cad9394070dec2cffe13aa4f76",
+            "relative": "Segwit.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/Set.mo",
+            "bytes": 20184,
+            "sha256": "2fc58f156b63fb792c3872b17ede3819b6d5055a5c62e0c139505ad427644cf4",
+            "relative": "Set.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/SHA256.mo",
+            "bytes": 174,
+            "sha256": "c1bb093285230a594ad37d756e67fe41148e548716e0efaff28df325f961aa80",
+            "relative": "SHA256.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/fast/SHA512.mo",
+            "bytes": 1823,
+            "sha256": "898202f11688c01407d574452e83111013927f43bc10b001969639ff74647195",
+            "relative": "SHA512.mo"
+          }
+        ]
+      },
+      {
+        "name": "mosup",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/mosup",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/mosup/lib.mo",
+            "bytes": 862,
+            "sha256": "af33d70d6505dc556aac65e0974769a4db59e1fdddecad8847e78439e8dd891e",
+            "relative": "lib.mo"
+          }
+        ]
+      },
+      {
+        "name": "n-takt",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/adapters/Reactor.mo",
+            "bytes": 4450,
+            "sha256": "cf40ba702cbf6d3078eda08f9111d70efb0f0b27d37ee712ec8fa0cc09382638",
+            "relative": "adapters/Reactor.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/adapters/ReactorCoordination.mo",
+            "bytes": 9032,
+            "sha256": "1d41a00c8c020b04b4b01deb3fc541c40b6a120a4b78fd91e12da58adbd48629",
+            "relative": "adapters/ReactorCoordination.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/adapters/Rechain.mo",
+            "bytes": 6315,
+            "sha256": "4981ff94a202b4b787c68123d191ef48d50eecf332a83ae44d81ab7bdc2ea8b6",
+            "relative": "adapters/Rechain.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/adapters/RechainCleanup.mo",
+            "bytes": 1774,
+            "sha256": "fab371de86b12c96f1ea70a45405a91cc2c564bd17ea167d2eedfc39839efcee",
+            "relative": "adapters/RechainCleanup.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Authoring.mo",
+            "bytes": 1117,
+            "sha256": "d532b0ddf1873f8e85859c8f7e63ddf1562416bd68e2c5b73d7fbffc26233d0e",
+            "relative": "Authoring.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Calls.mo",
+            "bytes": 602,
+            "sha256": "5ff3af81573e9fc7142d0b2c17b2b1ef8266d3bcdd6261eddee89d4a7e529805",
+            "relative": "Calls.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Coordination.mo",
+            "bytes": 172,
+            "sha256": "c84ce7503eb63b83564e1568e51a0374d2e9397cff24c27acb3f512ccb9a4b60",
+            "relative": "Coordination.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Definition.mo",
+            "bytes": 5618,
+            "sha256": "60ed6496544fbe919c7c95fadea0c9c95044c01ae97c8a5ea79e50fa0862ad12",
+            "relative": "Definition.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Engine.mo",
+            "bytes": 73183,
+            "sha256": "1b86aa44161a4e8cabaed3b51e84d28a6e009d8569ac841bd4ba465563711209",
+            "relative": "Engine.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Events.mo",
+            "bytes": 292,
+            "sha256": "fa62d891fe718df77d971f074375dfe60a459cc535672cc14ca2c89d5d973b96",
+            "relative": "Events.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Graph.mo",
+            "bytes": 29087,
+            "sha256": "9bc4c7c7994dd2527d03c74bdb3effaece2677ac6c187867d0e25549fb94ed94",
+            "relative": "Graph.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Inspection.mo",
+            "bytes": 12896,
+            "sha256": "0faec4d83c20ed673d0d3b77a9cd230ecd2f3103885317ab6d3403d9ba1c1b4e",
+            "relative": "Inspection.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Inspector.mo",
+            "bytes": 10972,
+            "sha256": "6260c2ecd299f4b6bffeba76d9ecd2f7f73989ce7ce137ca2d62bbbf23fb77d7",
+            "relative": "Inspector.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/lib.mo",
+            "bytes": 4433,
+            "sha256": "f6d77b27ce351a8b9aadaaf2b74553d3369e86a5af867f02d6c614103076539a",
+            "relative": "lib.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/memory/lib.mo",
+            "bytes": 3392,
+            "sha256": "6e48df7854c644cdb6ecfbfe3cad9839b46ad3b219ed81bfdcc7d73d221b19a3",
+            "relative": "memory/lib.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/memory/v1.mo",
+            "bytes": 15062,
+            "sha256": "7edab252746e89bb21ea936c3f866782b05b8e3e5e73d1f2b348cb5d8736bbcb",
+            "relative": "memory/v1.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Memory.mo",
+            "bytes": 691,
+            "sha256": "efbf786687560911bc264b780ecdb61daf6babb650dc8df573cd5368af417de7",
+            "relative": "Memory.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Migration.mo",
+            "bytes": 58569,
+            "sha256": "ab2b3a83358768f6fd46db526a23588ed9a22ba372a71882308fe30ffc0f1b33",
+            "relative": "Migration.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/MigrationHistory.mo",
+            "bytes": 6319,
+            "sha256": "b05bfd227ec56a096e5d5d850489f14019fc0f818ef2345562de559baec21686",
+            "relative": "MigrationHistory.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Operations.mo",
+            "bytes": 4057,
+            "sha256": "709d318c6132c4eb1e9b216ddac9f6804eb3c909d4b16235ddc9f673242f2710",
+            "relative": "Operations.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Performance.mo",
+            "bytes": 1013,
+            "sha256": "984e55d91593847c6e5a8252538258c360a115f4744c628abfc13c1dc6e00826",
+            "relative": "Performance.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Runtime.mo",
+            "bytes": 13116,
+            "sha256": "d3f335d75b1b911305d76403093da4bff14834b756dfc927007bcc01e19da6cb",
+            "relative": "Runtime.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Trace.mo",
+            "bytes": 13797,
+            "sha256": "e3fee98c71030391cefa8e201306ebbcdb117c386814c0eb55b1a331b38d1762",
+            "relative": "Trace.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/src/Types.mo",
+            "bytes": 7498,
+            "sha256": "9a4ba94a98075503a1418fb65bebe648292df45f16ed9401898248c85234da14",
+            "relative": "Types.mo"
+          }
+        ]
+      },
+      {
+        "name": "n-reactor",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/n-reactor",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/n-reactor/Events.mo",
+            "bytes": 3943,
+            "sha256": "c8239aaeb1ba88190a986e7ff5ae36ab63af0cb307664eb74316ef233f66c463",
+            "relative": "Events.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/n-reactor/lib.mo",
+            "bytes": 2983,
+            "sha256": "df1bc6833bc5883ad01d42b75d9d2bbdb305eafd467dbb672d79c7c6bc151377",
+            "relative": "lib.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/n-reactor/memory/v1.mo",
+            "bytes": 3737,
+            "sha256": "dc4a7dcdc815925b7030452edcaf0e5334b46a4e772a22eed8beace082dde28b",
+            "relative": "memory/v1.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/n-reactor/Scheduler.mo",
+            "bytes": 18798,
+            "sha256": "0b8023aabf52eb2e905b92bb0390105f78e903d83e1e752347070da2d32f91ed",
+            "relative": "Scheduler.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/n-reactor/Transport.mo",
+            "bytes": 31448,
+            "sha256": "cf86036fbfece78b494ed8a5c74b1e872a257a3d02273818746e835ad5e78f93",
+            "relative": "Transport.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/n-reactor/Typed.mo",
+            "bytes": 2650,
+            "sha256": "b586c4d8038c59131ebdf2f68a6004fe389be69a940232c62b58d4a92d63c363",
+            "relative": "Typed.mo"
+          }
+        ]
+      },
+      {
+        "name": "rechain",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/Block.mo",
+            "bytes": 2310,
+            "sha256": "076b539f27dc0a1da361ba50822091485b0a925317928e470cfcf6eb9f75861e",
+            "relative": "Block.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/internal/archive.mo",
+            "bytes": 5995,
+            "sha256": "2c371c7503d3fdff368176c1e87cb6d852fb9f172a8df64f3cf7edfc90c52d63",
+            "relative": "internal/archive.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/internal/ArchiveManager.mo",
+            "bytes": 32238,
+            "sha256": "7e9e5a806f871c23c1b1225bafa0cd7b9fe4e3562de9ee9b71594f9a90243f0c",
+            "relative": "internal/ArchiveManager.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/internal/TipCertification.mo",
+            "bytes": 6980,
+            "sha256": "4fc3b89e1731470ad97d40cb6c2e4e3509004f55b570168d3062a33bbe986830",
+            "relative": "internal/TipCertification.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/lib.mo",
+            "bytes": 15325,
+            "sha256": "f2ded5fd3ebfcacc2983e53eef166694ceda66aa878263cb7316d0bfc1299c00",
+            "relative": "lib.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/memory/reader/v2.mo",
+            "bytes": 613,
+            "sha256": "64072e17f0e740f2d3cfb253aeeaf7e3a836d143d8ab997112dc4c4aea48e8c0",
+            "relative": "memory/reader/v2.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/memory/rechain/v2.mo",
+            "bytes": 4278,
+            "sha256": "4cae5f7b4298fa2a7853e6c1ff5ec30a30bb1f82c7b6f425f7438cf7852c4f84",
+            "relative": "memory/rechain/v2.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/reader.mo",
+            "bytes": 14550,
+            "sha256": "b91235c5ac4ded5cd8eb1be402e501c404bb53924e2ab263ef387524235cea85",
+            "relative": "reader.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/reducers/idempotency/Fingerprint.mo",
+            "bytes": 2036,
+            "sha256": "a5eadb64b28c14480e83e22c98e09b94966b933ac805d504a9d32f9a22aafe0f",
+            "relative": "reducers/idempotency/Fingerprint.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/reducers/idempotency/lib.mo",
+            "bytes": 6756,
+            "sha256": "7371e8d2e29c06fc22d18eb90910832cab79e9ddb3bb60fdaeba256904bc866f",
+            "relative": "reducers/idempotency/lib.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/reducers/idempotency/memory/v2.mo",
+            "bytes": 628,
+            "sha256": "23bb7b467ccfa2099d10ea57bf2f60e5a5c915bf73064c12413ce624854b60d7",
+            "relative": "reducers/idempotency/memory/v2.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/reducers/idempotency/selectors/lib.mo",
+            "bytes": 758,
+            "sha256": "c1bb91d2e6f0991a69901e36cd2704387861602be79edae80d328eeaeea9d948",
+            "relative": "reducers/idempotency/selectors/lib.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/storage/Arena.mo",
+            "bytes": 7061,
+            "sha256": "0c1ff1f48f8df4fac73ec5ffb65bfbaa992c7f125e2b04df774be6a7212c4901",
+            "relative": "storage/Arena.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/storage/BlockReader.mo",
+            "bytes": 1469,
+            "sha256": "f00f4b0e9b56ec75485cfd3f8f255fa94444bca52d42f19927c05ab0cb43f794",
+            "relative": "storage/BlockReader.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/storage/RegionLog.mo",
+            "bytes": 8006,
+            "sha256": "3f502f4350a596bd6a87cbe64e76099bec8f317cf8ab8f7c6d4bbf6e8a115efe",
+            "relative": "storage/RegionLog.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/storage/Transactions.mo",
+            "bytes": 5870,
+            "sha256": "d98868f1b3d57b3a59817a7ff5fd228134649e3d5ff298fa8dfcabd2466beadf",
+            "relative": "storage/Transactions.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/types.mo",
+            "bytes": 5103,
+            "sha256": "919c6fc101d1afb865bb8769faa26de81500ba42293561024fdf20affea898d8",
+            "relative": "types.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/rechain/utils.mo",
+            "bytes": 526,
+            "sha256": "d93ccd38dcf6728c8352cea9c9c99fb1e30818de5aa6a234c342e51ae8655353",
+            "relative": "utils.mo"
+          }
+        ]
+      },
+      {
+        "name": "ic-certification",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/ic-certification",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/ic-certification/CertTree.mo",
+            "bytes": 3604,
+            "sha256": "a2afeb4bbf13e08b78a17f5f6245a79a9f99e8ebaae8dc483f3ea336c2be2c6a",
+            "relative": "CertTree.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/ic-certification/Dyadic.mo",
+            "bytes": 3109,
+            "sha256": "d03fdcc331aa8c8f969c3f4e38ea0ec0e11f59a3a337dbcbad69f1cfac332b81",
+            "relative": "Dyadic.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/ic-certification/MerkleTree.mo",
+            "bytes": 21872,
+            "sha256": "ffb09231a6acdcd09a17562abb129439e3d92373fc369ae173b1627f0aa6063c",
+            "relative": "MerkleTree.mo"
+          }
+        ]
+      },
+      {
+        "name": "candidx",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/candidx",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/candidx/lib.mo",
+            "bytes": 26106,
+            "sha256": "848090dcec21745fc97035b05395e51bf277ac9d7e58d3c93e2c9ac9cadd48e9",
+            "relative": "lib.mo"
+          }
+        ]
+      },
+      {
+        "name": "dcid",
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/dcid",
+        "files": [
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/dcid/internal/Canister.mo",
+            "bytes": 1800,
+            "sha256": "db09a2f21579035394007e6d28fa3ef5920c2bc30739d163e96c5bd1628bae1e",
+            "relative": "internal/Canister.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/dcid/lib.mo",
+            "bytes": 3597,
+            "sha256": "ed609d060a042064bf43864867e6212d2e3bd996825fc51c499bb79ffe3b149b",
+            "relative": "lib.mo"
+          },
+          {
+            "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/packages/dcid/Types.mo",
+            "bytes": 223,
+            "sha256": "b398fd84b4b01e789c88c84f557e36e7778b03d6023ef4b40bbd9d44be10bed6",
+            "relative": "Types.mo"
+          }
+        ]
+      }
+    ],
+    "application": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/actorschema/lib.mo",
+        "bytes": 2183,
+        "sha256": "901a828216ba0e6a67b0bf76bd9124bfaa4a04af449662b38c50752eed1fd903",
+        "relative": "actorschema/lib.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/Endpoints.mo",
+        "bytes": 528,
+        "sha256": "87006b411f99fed9a7f7fa849b2cb07c8b1714c05baf42e2ea37f1408ddea32b",
+        "relative": "Endpoints.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/main.mo",
+        "bytes": 6731,
+        "sha256": "9fd0bdd6210e30758babafc634153662bc29132c18a1d7c6fff72c5b420ded7e",
+        "relative": "main.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/rechain/lib.mo",
+        "bytes": 1629,
+        "sha256": "52ef80a77df046d327d62ba40dadd6e8ca261a70d10b06df7d1c4743e426fbed",
+        "relative": "rechain/lib.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/rechain/reducers/chat/lib.mo",
+        "bytes": 7947,
+        "sha256": "b120035914b15aa1db685dfd31ae9769088ddb8c498e1e4b4d10822314f3e285",
+        "relative": "rechain/reducers/chat/lib.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/rechain/reducers/chat/memory/lib.mo",
+        "bytes": 52,
+        "sha256": "ccee906af43bc9bb2dfb4d076d8f0be33fed77242a1bd7b3d12058a4ee59150e",
+        "relative": "rechain/reducers/chat/memory/lib.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/rechain/reducers/chat/memory/v1.mo",
+        "bytes": 2356,
+        "sha256": "35ff26cdf2cbdf86a186ccbddc3d0fdc8ef7780170b37dc6fcae83fa3f87c8d4",
+        "relative": "rechain/reducers/chat/memory/v1.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/rechain/reducers/chat/selectors/lib.mo",
+        "bytes": 2607,
+        "sha256": "01da67d397dd7b66fef27454cb2c801f9ce95aefe5a91b2243203a34a74d0749",
+        "relative": "rechain/reducers/chat/selectors/lib.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/wire/lib.mo",
+        "bytes": 182,
+        "sha256": "55bbe9a05cd38a52207160bf5de81588d931137a1751d5bd0c92a11b7e218636",
+        "relative": "wire/lib.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/projects.json",
+        "bytes": 72,
+        "sha256": "a5a81d3d6d3b1728e3f60d6f2e1b2a9466bd368b45fac5e94f4ed107c9d23571",
+        "relative": "workflows/projects.json"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/send/.takt/send/data.mo",
+        "bytes": 422,
+        "sha256": "8cab766591c67fad2bab8acda7119db7689bfcc328034149560f09f6ee2800bd",
+        "relative": "workflows/send/.takt/send/data.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/send/.takt/send/data.mo.map.json",
+        "bytes": 1216,
+        "sha256": "71677710511719bbb3027ac19efb12c4a24774e362e36970ca6bee4fdf6ebc4f",
+        "relative": "workflows/send/.takt/send/data.mo.map.json"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/send/.takt/send/lib.mo",
+        "bytes": 5710,
+        "sha256": "d3d9c4eea563672be435e5d7830ddcc982e8999365b0ba4aa50ae3978f5904f6",
+        "relative": "workflows/send/.takt/send/lib.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/send/.takt/send/lib.mo.map.json",
+        "bytes": 10428,
+        "sha256": "2b198d15121b6e3afa8c193eb20e2aa6551fe405bd77997c7bf612f46bd2e980",
+        "relative": "workflows/send/.takt/send/lib.mo.map.json"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/send/memory/lib.mo",
+        "bytes": 52,
+        "sha256": "ccee906af43bc9bb2dfb4d076d8f0be33fed77242a1bd7b3d12058a4ee59150e",
+        "relative": "workflows/send/memory/lib.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/send/memory/v1.mo",
+        "bytes": 786,
+        "sha256": "5a2e4a77d511d9f26f0eedd6400af8f66705e44896b32bac4d20073e8d61c9d5",
+        "relative": "workflows/send/memory/v1.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/send/Operations.mo",
+        "bytes": 3089,
+        "sha256": "bbdefc25952c51a034ec1c6e4b6666868c3473827d5fd1e2bbf10e224c6a0ff2",
+        "relative": "workflows/send/Operations.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/send/Rules.mo",
+        "bytes": 1675,
+        "sha256": "7cd5b888fbe3e9785dd1910aa371f9fd916b4db336f838a940fad689d195f8e7",
+        "relative": "workflows/send/Rules.mo"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/src/workflows/send/send.takt.json",
+        "bytes": 1652,
+        "sha256": "da6be17417083ab9009098104c0cca57e29c1c55fafefbeba0ba64cfedcbbf99",
+        "relative": "workflows/send/send.takt.json"
+      }
+    ],
+    "generator": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/generate-all.mjs",
+        "bytes": 904,
+        "sha256": "27a0b8a2fec27c2e87160c8f63631fd017734e7de84df79be475414bb820d9ee",
+        "relative": "generate-all.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/index.mjs",
+        "bytes": 53571,
+        "sha256": "2d83dbdcf0030fbfb7dd4a0a7bc9c3a8d854767e9e383c3e9a49842df9d02a4b",
+        "relative": "index.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/inspection.mjs",
+        "bytes": 11609,
+        "sha256": "f8ab3b4a24d6990a1fc676f3f91f70c8a0ce4b3b1313397c673384c7b5962ffd",
+        "relative": "inspection.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/projects.json",
+        "bytes": 3847,
+        "sha256": "1b2b9a0295461f1d211373a7bbfe82b80c3dd2516c6d0e1bc070ea2d48a5957f",
+        "relative": "projects.json"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/schema/workflow-v1.schema.json",
+        "bytes": 34565,
+        "sha256": "20f7135ed46e687dc473b3d06b7d03dd23604585c88f76d136a18499901497ac",
+        "relative": "schema/workflow-v1.schema.json"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/cancellation.test.mjs",
+        "bytes": 1826,
+        "sha256": "ad584bf5c931e1223cd8bf9db5f70af841a3d22fac5bfbdf72de5d6186ff8004",
+        "relative": "test/cancellation.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/carrier-tags.test.mjs",
+        "bytes": 6363,
+        "sha256": "8be86612fe602c7ecc39e20f237cf9beae6e5e8b036341c7edc53a3b66d75d0c",
+        "relative": "test/carrier-tags.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/compiler.test.mjs",
+        "bytes": 19872,
+        "sha256": "2cac2ae9bf4202b03acd97b4e11843de1ca980c777ce061bdeb768e1f659fc52",
+        "relative": "test/compiler.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/coordination.test.mjs",
+        "bytes": 19704,
+        "sha256": "f1c3f8c70e414c16cc726c17674a9d2d6fe822810b70f6b2e6a2292d9d82bc8c",
+        "relative": "test/coordination.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/effect-bindings.test.mjs",
+        "bytes": 12018,
+        "sha256": "2aac7aafd185b750a7b8e0dffc71716d56247aec556ae2158bc450dbd1d17f7b",
+        "relative": "test/effect-bindings.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/fuzz.test.mjs",
+        "bytes": 5002,
+        "sha256": "17d079d0e15f485fb145741589d8b2c006f7687cd80c9a96abcfff94f528b218",
+        "relative": "test/fuzz.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/handlers.test.mjs",
+        "bytes": 18691,
+        "sha256": "990aafad085c08e8ef5b3bd9f22ee7d81eb004ca4beadda667fa94bbc53fabdb",
+        "relative": "test/handlers.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/inspection-mixin.test.mjs",
+        "bytes": 10165,
+        "sha256": "a1f81e6bf8ec8da68e612087436b270e5a1aa05d670421fbb9832d206f5db1ce",
+        "relative": "test/inspection-mixin.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/inspection.test.mjs",
+        "bytes": 4532,
+        "sha256": "0bded697ac250b4c79cb8f5c0693bf2b10a009ee3efd56358656f39a4c445a75",
+        "relative": "test/inspection.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/local-migration.test.mjs",
+        "bytes": 2200,
+        "sha256": "f5dd2576b2a9d016dbc2aa9248dab3fd47c7d93da585e256e49cd2c50d08360c",
+        "relative": "test/local-migration.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/ports.test.mjs",
+        "bytes": 1575,
+        "sha256": "267625fd9273186ff1586f0dcb4a58277071c24f823965623897dba1f7aca588",
+        "relative": "test/ports.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/progress.test.mjs",
+        "bytes": 17599,
+        "sha256": "da507d8f8ace7325a038f65a1d33cd68b789a7e60c9fe227a03e6d67b99079ec",
+        "relative": "test/progress.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/reactor-migration-types.test.mjs",
+        "bytes": 2300,
+        "sha256": "eb2168fea6a8b4f5917518eba20fc8c0020281e75e21d6423a32e8b39756a438",
+        "relative": "test/reactor-migration-types.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/reactor-recipes.test.mjs",
+        "bytes": 4088,
+        "sha256": "fe8088030e868361c03b63518bfb90c18b838bb0890641f1c476daac50a24182",
+        "relative": "test/reactor-recipes.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/recipes.test.mjs",
+        "bytes": 7696,
+        "sha256": "a42b87d35f5aec3efe57e424df0318bde333ba538192977eebab7ba19521ff33",
+        "relative": "test/recipes.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/storage.test.mjs",
+        "bytes": 6865,
+        "sha256": "bc4250815ccacf05f522a73ac793a12c08b02119bab7604c6444138ae541efde",
+        "relative": "test/storage.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/support.mjs",
+        "bytes": 2498,
+        "sha256": "4f49483cade197285afa56e9e16afc4fd5eb2f90fb2523a7bd1c9843a0026ca1",
+        "relative": "test/support.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/validation.test.mjs",
+        "bytes": 12846,
+        "sha256": "1e982b108d3527c0e67db862b6f4113c7bc29d3085080596b7f2509cbfd7a9a5",
+        "relative": "test/validation.test.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/generator/test/workflow-memory.test.mjs",
+        "bytes": 14044,
+        "sha256": "5be1253ef19a9099a6d7d98393edbed1b149eb7dd431f6a82093a74c1fb97dfa",
+        "relative": "test/workflow-memory.test.mjs"
+      }
+    ],
+    "tooling": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/scripts/analyze-bench.mjs",
+        "bytes": 21898,
+        "sha256": "5fb85372b32d2164818649465ebde34993d8ecfec689fe67dd6a61a4ee3e947c",
+        "relative": "analyze-bench.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/scripts/moc.py",
+        "bytes": 2174,
+        "sha256": "364cf10126644cef97254aeda55833a42e624855c50d205cc8242762d058d4eb",
+        "relative": "moc.py"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/scripts/native.py",
+        "bytes": 2700,
+        "sha256": "1afbce490e05a59a18569438b01c8617ae16c17ab34733a89bc8617a8e79ca42",
+        "relative": "native.py"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/scripts/plot-bench.py",
+        "bytes": 4156,
+        "sha256": "0f49fe8d4668a65d61fd9e9c86e45a5f99e41307b1876448eb0812755ddbf6aa",
+        "relative": "plot-bench.py"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/scripts/pocket-ic.py",
+        "bytes": 527,
+        "sha256": "ed7c187293dbb1d3126849b92888c56126cedd9c39972924de574a7ab2aaa7d7",
+        "relative": "pocket-ic.py"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/scripts/verify-build.mjs",
+        "bytes": 1834,
+        "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f",
+        "relative": "verify-build.mjs"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/build.mjs",
+        "bytes": 5412,
+        "sha256": "52b06a1612305c40ee221a58bdf72023d849a4a3296f49bb34449604d6471566"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/mops.toml",
+        "bytes": 361,
+        "sha256": "7e2f9fc7d25dbe637c9e3e1cdf4e053ff3c47d09a08b3784508fbe1153d2cabd"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/package.json",
+        "bytes": 582,
+        "sha256": "1960a113b68e5b3fb974b90a6cddbd3570695fb0e808cf252178551692937710"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/package-lock.json",
+        "bytes": 11105,
+        "sha256": "9ba828656a208814fdb3b43592ea38820a5155ff7cf3e73e45e89635925679a0"
+      }
+    ],
+    "dcidTypescript": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/dcid/typescript/dist/candid.d.ts",
+        "bytes": 232,
+        "sha256": "c31ccb2d38427888e41952b301d734601998c791ea6e4b402d235e8c2ebd38f9",
+        "relative": "candid.d.ts"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/dcid/typescript/dist/candid.js",
+        "bytes": 483,
+        "sha256": "d371e3f47309435fc1caf35f0a670e94b3c82841ba211e36858e702d5a9c2305",
+        "relative": "candid.js"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/dcid/typescript/dist/index.d.ts",
+        "bytes": 1679,
+        "sha256": "737ffdb137071a4fdb8165373e097a8d46513c2424fd08733ebe8870ed9b31dc",
+        "relative": "index.d.ts"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/dcid/typescript/dist/index.js",
+        "bytes": 5048,
+        "sha256": "3fadc9d8f1d73d30b7a315129971800c0e7eede79ace3c6d1c76e07b416c49bd",
+        "relative": "index.js"
+      }
+    ],
+    "versions": {
+      "node": "v24.11.1",
+      "npm": "11.6.2",
+      "mops": "CLI 1.12.0\nAPI 1.3",
+      "didc": "didc 0.5.3"
+    },
+    "pocketIc": null,
+    "outputs": [
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/build/chat.wasm",
+        "bytes": 3214752,
+        "sha256": "1429db2bd5e7fa26edc838c6471c1ac1d722bbec034b314241ba39873b85ab24"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/build/chat.did",
+        "bytes": 7071,
+        "sha256": "12c19d59126456e96156a3806b19d171113161e8bdf6577fac15ee40c30e1e68"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/build/chat.idl.mjs",
+        "bytes": 9204,
+        "sha256": "09eb5f12506814e123ae0a84df73a2c3ab70353f903d4c9ad8d6e88b7e1cbe74"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/fkinchat/build/chat.most",
+        "bytes": 20125,
+        "sha256": "bcca3a7315426dfbb3eb7069a740dd76bf78d52cbe8177d2235e7fc5bb5180c1"
+      }
+    ]
+  },
+  "query_only_diagnostic": "chat-motoko-high-live-1.json.gz, query observer added no time changes or ticks"
+}

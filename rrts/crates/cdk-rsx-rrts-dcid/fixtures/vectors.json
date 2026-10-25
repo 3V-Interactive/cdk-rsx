@@ -1,0 +1,182 @@
+[
+  {
+    "principal": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+    "principalHex": "00000000000000000101",
+    "canister": "0",
+    "objectId": "0",
+    "key": "0",
+    "hex": "0x0",
+    "candidHex": "4449444c00017d00"
+  },
+  {
+    "principal": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+    "principalHex": "00000000000000000101",
+    "canister": "0",
+    "objectId": "1",
+    "key": "2048",
+    "hex": "0x800",
+    "candidHex": "4449444c00017d8010"
+  },
+  {
+    "principal": "rrkah-fqaaa-aaaaa-aaaaq-cai",
+    "principalHex": "00000000000000010101",
+    "canister": "1",
+    "objectId": "0",
+    "key": "8",
+    "hex": "0x8",
+    "candidHex": "4449444c00017d08"
+  },
+  {
+    "principal": "ryjl3-tyaaa-aaaaa-aaaba-cai",
+    "principalHex": "00000000000000020101",
+    "canister": "2",
+    "objectId": "234242",
+    "key": "479727632",
+    "hex": "0x1c981010",
+    "candidHex": "4449444c00017d90a0e0e401"
+  },
+  {
+    "principal": "rdmx6-jaaaa-aaaaa-aaadq-cai",
+    "principalHex": "00000000000000070101",
+    "canister": "7",
+    "objectId": "234242",
+    "key": "479727672",
+    "hex": "0x1c981038",
+    "candidHex": "4449444c00017db8a0e0e401"
+  },
+  {
+    "principal": "un4fu-tqaaa-aaaab-qadjq-cai",
+    "principalHex": "00000000003000d30101",
+    "canister": "3145939",
+    "objectId": "42",
+    "key": "5662312090",
+    "hex": "0x15180069a",
+    "candidHex": "4449444c00017d9a8d808c15"
+  },
+  {
+    "principal": "un4fu-tqaaa-aaaab-qadjq-cai",
+    "principalHex": "00000000003000d30101",
+    "canister": "3145939",
+    "objectId": "234242",
+    "key": "31439454209690",
+    "hex": "0x1c981180069a",
+    "candidHex": "4449444c00017d9a8d808c819307"
+  },
+  {
+    "principal": "mxzaz-hqaaa-aaaar-qaada-cai",
+    "principalHex": "00000000023000060101",
+    "canister": "36700166",
+    "objectId": "234242",
+    "key": "8048494128398387",
+    "hex": "0x1c981011800033",
+    "candidHex": "4449444c00017db380808c8182a60e"
+  },
+  {
+    "principal": "ss2fx-dyaaa-aaaar-qacoq-cai",
+    "principalHex": "000000000230009d0101",
+    "canister": "36700317",
+    "objectId": "234242",
+    "key": "8048494128399595",
+    "hex": "0x1c9810118004eb",
+    "candidHex": "4449444c00017deb89808c8182a60e"
+  },
+  {
+    "principal": "37pka-5h777-77777-7777q-cai",
+    "principalHex": "ffffffffffffffff0101",
+    "canister": "18446744073709551615",
+    "objectId": "18446744073709551615",
+    "key": "2722258935367507707706996859454145691647",
+    "hex": "0x7ffffffffffffffffffffffffffffffff",
+    "candidHex": "4449444c00017dffffffffffffffffffffffffffffffffffff1f"
+  },
+  {
+    "principal": "rwlgt-iiaaa-aaaaa-aaaaa-cai",
+    "principalHex": "00000000000000000101",
+    "canister": "0",
+    "objectId": "115792089237316195423570985008687907853269984665640564039457584007913129639936",
+    "key": "237142198758023568227473377297792835283496928595231875152809132048206089502588928",
+    "hex": "0x8000000000000000000000000000000000000000000000000000000000000000000",
+    "candidHex": "4449444c00017d808080808080808080808080808080808080808080808080808080808080808080808080808002"
+  },
+  {
+    "principal": "37pka-5h777-77777-7777q-cai",
+    "principalHex": "ffffffffffffffff0101",
+    "canister": "18446744073709551615",
+    "objectId": "179769313486231590772930519078902473361797697894230657273430081157732675805500963132708477322407536021120113879871393357658789768814416622492847430639474124377767893424865485276302219601246094119453082952085005768838150682342462881473913110540827237163350510684586298239947245938479716304835356329624224137258",
+    "key": "26529268145495817368698270085141929269599489197885635737275774799371349467856286107823031412514766781833160669831733170849685010826630722599913180357032477972433131834778106116763406531571642052278978829152779641626559444867441321393272043031646641368702655727187888642763445320447492427898726319213249332950613549001962634084351",
+    "hex": "0x80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000157ffffffffffffffff",
+    "candidHex": "4449444c00017dffffffffffffffffffaf8580808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808040"
+  },
+  {
+    "principal": "gmhf2-taaaa-aaaaa-aad7q-cai",
+    "principalHex": "00000000000000ff0101",
+    "canister": "255",
+    "objectId": "234242",
+    "key": "479729656",
+    "hex": "0x1c9817f8",
+    "candidHex": "4449444c00017df8afe0e401"
+  },
+  {
+    "principal": "5ufvx-piaaa-aaaaa-a777q-cai",
+    "principalHex": "000000000000ffff0101",
+    "canister": "65535",
+    "objectId": "234242",
+    "key": "122810793977",
+    "hex": "0x1c9817fff9",
+    "candidHex": "4449444c00017df9ffdfc0c903"
+  },
+  {
+    "principal": "e5xzy-miaaa-aaaah-7777q-cai",
+    "principalHex": "0000000000ffffff0101",
+    "canister": "16777215",
+    "objectId": "234242",
+    "key": "31439563259898",
+    "hex": "0x1c9817fffffa",
+    "candidHex": "4449444c00017dfaffffbf819307"
+  },
+  {
+    "principal": "yovtp-7iaaa-aab77-7777q-cai",
+    "principalHex": "00000000ffffffff0101",
+    "canister": "4294967295",
+    "objectId": "234242",
+    "key": "8048528194535419",
+    "hex": "0x1c9817fffffffb",
+    "candidHex": "4449444c00017dfbffffffff82a60e"
+  },
+  {
+    "principal": "kgox3-tiaaa-ap777-7777q-cai",
+    "principalHex": "000000ffffffffff0101",
+    "canister": "1099511627775",
+    "objectId": "234242",
+    "key": "2060423217801068540",
+    "hex": "0x1c9817fffffffffc",
+    "candidHex": "4449444c00017dfcffffffffff85cc1c"
+  },
+  {
+    "principal": "o7lhw-kyaad-77777-7777q-cai",
+    "principalHex": "0000ffffffffffff0101",
+    "canister": "281474976710655",
+    "objectId": "234242",
+    "key": "527468343757073547261",
+    "hex": "0x1c9817fffffffffffd",
+    "candidHex": "4449444c00017dfdffffffffffff8b9839"
+  },
+  {
+    "principal": "h2mxo-yaa77-77777-7777q-cai",
+    "principalHex": "00ffffffffffffff0101",
+    "canister": "72057594037927935",
+    "objectId": "234242",
+    "key": "135031896001810828099582",
+    "hex": "0x1c9817fffffffffffffe",
+    "candidHex": "4449444c00017dfeffffffffffffff97b072"
+  },
+  {
+    "principal": "37pka-5h777-77777-7777q-cai",
+    "principalHex": "ffffffffffffffff0101",
+    "canister": "18446744073709551615",
+    "objectId": "234242",
+    "key": "34568165376463571993493503",
+    "hex": "0x1c9817ffffffffffffffff",
+    "candidHex": "4449444c00017dffffffffffffffffffafe0e401"
+  }
+]

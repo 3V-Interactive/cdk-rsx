@@ -1,0 +1,949 @@
+{
+  "draft": true,
+  "date": "2026-10-24",
+  "selection": {
+    "main": "SELECTED_APP_CACHE_PLUS_DENSE_NATIVEGRAPH",
+    "optionalSdk616f": "REJECTED_DEFAULT_BROADER_RRT_HYLIX_TRADEOFFS",
+    "scope": "Final fresh Large measurements of the exact prepared artifacts. Selected Main code matches5b292e; later Main changes are docs/research only per root. SDK616f is not promoted despite forum-only gains."
+  },
+  "artifacts": {
+    "baseline": {
+      "commit": "5ada1dee2a2e24bf3bbb328d86d663f0fb23a4ca",
+      "wasmSha256": "f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824",
+      "installationPayloadSha256": "2d9880116e24c4a1c64d82959e7ea3200f1b712cb84be5d77fbcf66c9a6b844d",
+      "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+      "manifestSha256": "2ba8172065a1ebc8fe69360a24e11fdbea354f2ae1721b10b2c02925fe4923cc"
+    },
+    "cache": {
+      "commit": "d87db1e0e9a3f203c6313748d2ff32a9831e4db7",
+      "wasmSha256": "34f8b3442b290d8dc217484f470f45efaac9ec85872a2421064755aadc5451f3",
+      "installationPayloadSha256": "b4a49a1d16ee51b69f40b31502482398fda05e4b0d07176533a99e7838d75510",
+      "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+      "manifestSha256": "8ef4468d001d7fc7a11b02e547b698fb1c1caf22d2e1a59427eb589b8f676863"
+    },
+    "selected": {
+      "commit": "625308c132f1c7a6e28dcdccee7ea737073ccc29",
+      "wasmSha256": "5b292e689b9cddcf2ba6e0ac06a7178259576f7e2d421a126b54504ff7b486f6",
+      "installationPayloadSha256": "fd4470eae7107e48f070f54ced0b75bd9f111dd1d12214485a5ab7217f125f37",
+      "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+      "manifestSha256": "1f69d369ee869e81cfd51423801d9ca51348268e990e0d47fd11a5a8e4d32829"
+    },
+    "rejected_sdk": {
+      "commit": "ef6bc370cd667cf30b9072503267ddd2fee065c1",
+      "wasmSha256": "616f368650e8645851347124236494ad8c8da2eb90448b1a7c5c95e0303fd04f",
+      "installationPayloadSha256": "b62c80f2e2417d93b51703184a6e9e8d20564a0c2bf37a0f414dc94d1dd77fa9",
+      "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+      "manifestSha256": "0bf7640157a6520a2941154229f01579cc2683640c5bd091b47ea73116a67c56"
+    }
+  },
+  "inputs": [
+    {
+      "role": "baseline_run_result",
+      "local_path": "playground/forum-graph-opt-20261024/results/baseline-300k-01/results.json",
+      "bytes": 7972213,
+      "sha256": "715fa042ab22980eca2ab652b9b741fb6254bca91027d48cdb9bdeffe8f02e98"
+    },
+    {
+      "role": "baseline_immutable_manifest",
+      "local_path": "playground/forum-community-20261023/results/artifacts-community-combined-01/forum-analytics-bench.manifest.json",
+      "bytes": 2336178,
+      "sha256": "2ba8172065a1ebc8fe69360a24e11fdbea354f2ae1721b10b2c02925fe4923cc"
+    },
+    {
+      "role": "cache_run_result",
+      "local_path": "playground/forum-graph-opt-20261024/results/topic-visibility-300k-root-01/results.json",
+      "bytes": 7981991,
+      "sha256": "a76dee5daf40118fd32fde0d8242b92c436c619ef5e275b5b7953dde9bff55dd"
+    },
+    {
+      "role": "cache_immutable_manifest",
+      "local_path": "playground/forum-graph-opt-20261024/results/artifacts-topic-visibility-01/forum-analytics-bench.manifest.json",
+      "bytes": 2338648,
+      "sha256": "8ef4468d001d7fc7a11b02e547b698fb1c1caf22d2e1a59427eb589b8f676863"
+    },
+    {
+      "role": "selected_run_result",
+      "local_path": "playground/forum-graph-opt-20261024/results/combined-final-300k-root-01/results.json",
+      "bytes": 7980496,
+      "sha256": "2bcfee7ffc1beabefc47c94c8be9d2cd4a89d919056320d8f3229bd600e087e6"
+    },
+    {
+      "role": "selected_immutable_manifest",
+      "local_path": "playground/forum-graph-opt-20261024/results/artifacts-combined-preview-01/forum-analytics-bench.manifest.json",
+      "bytes": 2339176,
+      "sha256": "1f69d369ee869e81cfd51423801d9ca51348268e990e0d47fd11a5a8e4d32829"
+    },
+    {
+      "role": "rejected_sdk_run_result",
+      "local_path": "playground/forum-graph-opt-20261024/results/static-config-final-300k-root-01/results.json",
+      "bytes": 7984315,
+      "sha256": "a2f7953f586a5fd66e26378de0e5eabb17576e95d33ac92c6d6fccd45479c2b5"
+    },
+    {
+      "role": "rejected_sdk_immutable_manifest",
+      "local_path": "playground/forum-graph-opt-20261024/results/artifacts-static-config-01/forum-analytics-bench.manifest.json",
+      "bytes": 2339123,
+      "sha256": "0bf7640157a6520a2941154229f01579cc2683640c5bd091b47ea73116a67c56"
+    },
+    {
+      "role": "baseline_to_selected_direct_exact_comparison",
+      "local_path": "playground/forum-graph-opt-20261024/results/combined-final-300k-root-01/comparison.json",
+      "bytes": 88834,
+      "sha256": "c3a10b760e292ece30644029678c2889eb85d3590ece26f5bf92e8b5834baffb"
+    },
+    {
+      "role": "cache_to_selected_direct_exact_comparison",
+      "local_path": "playground/forum-graph-opt-20261024/results/combined-final-300k-root-01/comparison-to-cache.json",
+      "bytes": 88615,
+      "sha256": "5de0e82c88b51b0ec5bfa271952f0a0adfd7b0e326ecf25fc0b5e80fdffc48e9"
+    },
+    {
+      "role": "selected_to_rejected_sdk_direct_exact_comparison",
+      "local_path": "playground/forum-graph-opt-20261024/results/static-config-final-300k-root-01/comparison-to-selected.json",
+      "bytes": 88454,
+      "sha256": "be589e08b3e11a6a931b1a194c03379e3d595a59842cfd795d2d0fadb3614ece"
+    },
+    {
+      "role": "current_main_403_code_input_match",
+      "local_path": "playground/forum-graph-opt-20261024/final-large-publication/main-source-match.json",
+      "bytes": 77101,
+      "sha256": "97cc992caf92f29c42431d8e17bd4f92f2b4157bee4a7edf249a44cddc81424d"
+    },
+    {
+      "role": "setup_cost_scope_review",
+      "local_path": "playground/forum-graph-opt-20261024/host-quiet-phase-review.md",
+      "bytes": 9585,
+      "sha256": "06ce3f92c9b06f36c1af7ce7dd5ac55af7ca99476894e47cbc5032fb1de26d98"
+    },
+    {
+      "role": "rejected_sdk_source_notes",
+      "local_path": "playground/forum-graph-opt-20261024/static-config-notes.md",
+      "bytes": 4503,
+      "sha256": "6c12b451286f3c6cd8cf52779892081492038d006e808d0d5452b2f107b5c955"
+    },
+    {
+      "role": "rejected_sdk_source_review",
+      "local_path": "playground/forum-graph-opt-20261024/static-config-peer-review.md",
+      "bytes": 3512,
+      "sha256": "d219d8546b93e2c8564797fc6781e0b77341c195d9b1493185a38a76aa130cab"
+    },
+    {
+      "role": "rejected_sdk_broad_heavy16_comparison",
+      "local_path": "playground/forum-graph-opt-20261024/results/static-config-heavy16-comparison.json",
+      "bytes": 17052,
+      "sha256": "fd78e0c457dd409a327dd278bf191a4fdbe0918b31efa73e483633929a79fb93"
+    },
+    {
+      "role": "heavy16_control_source_proof",
+      "local_path": "playground/forum-graph-opt-20261024/results/static-config-controls-source-proof.json",
+      "bytes": 4813,
+      "sha256": "ef76cf61c33951cd746e792dfdc4e68007be73ddeea8bb74f843bd5af1a8f4c3"
+    },
+    {
+      "role": "heavy16_control_build_class",
+      "local_path": "playground/forum-graph-opt-20261024/results/static-config-control-build-class.json",
+      "bytes": 1714,
+      "sha256": "1ce09e37e1b7e674120351671d5b85d69bdd0d7c9d5a0ee2b30bbb17d132252d"
+    },
+    {
+      "role": "selected_existing_native_gate",
+      "local_path": "playground/forum-graph-opt-20261024/results/combined-preview-forum-native-01.log",
+      "bytes": 106777,
+      "sha256": "526f31e5319735e77710613354d8fa07049cd819b2d565dd734c451803d40c39"
+    }
+  ],
+  "csvs": [
+    {
+      "role": "complete_107_row_baseline_selected_rejected_sdk",
+      "local_path": "playground/forum-graph-opt-20261024/final-large-publication/comparison.csv",
+      "bytes": 26397,
+      "sha256": "d067bc06f24e09fd2cbed032135405c39d7e95fbdd84cba00a251c351670e67d"
+    },
+    {
+      "role": "complete_107_row_cache_to_selected",
+      "local_path": "playground/forum-graph-opt-20261024/final-large-publication/cache-to-selected.csv",
+      "bytes": 16913,
+      "sha256": "bd77dd58fb6cfb8d19b031f134634357920bfdd8d0662c06482588cb5336e690"
+    }
+  ],
+  "qualification": {
+    "fixture": "populated-scale",
+    "initialConfig": {
+      "users": "300000",
+      "categories": "64",
+      "topics": "100000",
+      "posts": "1000000",
+      "likes": "3000000"
+    },
+    "samples": 16,
+    "rowsPerFreshRun": 134,
+    "primaryRows": 107,
+    "primarySamplesPerArm": 1667,
+    "primaryPhysicalCallsPerArm": 2147,
+    "lifecycleRowsPerArm": 21,
+    "baselineToSelected": {
+      "status": "PASS_EXACT_BUSINESS_AND_PROTOCOL_COMPARISON",
+      "mode": "exact",
+      "cheaper": 37,
+      "tied": 42,
+      "costlier": 28
+    },
+    "cacheToSelected": {
+      "status": "PASS_EXACT_BUSINESS_AND_PROTOCOL_COMPARISON",
+      "mode": "exact",
+      "cheaper": 27,
+      "tied": 55,
+      "costlier": 25
+    },
+    "selectedToRejectedSdk": {
+      "status": "PASS_EXACT_BUSINESS_AND_PROTOCOL_COMPARISON",
+      "mode": "exact",
+      "cheaper": 87,
+      "tied": 19,
+      "costlier": 1
+    },
+    "allRawAndBusinessRepliesExact": true,
+    "allCountersExact": true,
+    "sameArtifactKeepRollbackAndFreshWork": "PASS_PER_ARM",
+    "largeFullStableByteExport": "NOT_RUN_FULL_STABLE_EXPORT",
+    "largeKeepScope": "Exact bounded owner/text/private snapshot matches; full scale stable-byte export was explicitly not run.",
+    "crossArtifactKeep": "NOT_ATTEMPTED_CHANGED_PRIVATE_CONTRACTS",
+    "lifecycle": [
+      {
+        "name": "stable-body-replacement",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "stable-bio-replacement",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "existing-private-thread-text-nonce-notice",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "new-private-thread-text-nonce-notice",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "private-notification-watermark",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "private-thread-watermark",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "reply-complete-hooks",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "like-private-notification",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "valid-normal-work-after-eight-traps",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "actual-trap-probe_session_then_trap",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "actual-trap-probe_report_then_trap",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "actual-trap-probe_resolve_then_trap",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "actual-graph-trap-follow-addition",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "actual-graph-trap-follow-removal",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "actual-graph-trap-topic-tags",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "actual-graph-trap-citations",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "actual-graph-trap-reply-parent",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "populated-same-artifact-keep-community-state",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "stable-text-private-fresh-work-after-keep",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "fresh-reading-report-and-resolution-after-keep",
+        "statusAcrossFourArms": "PASS"
+      },
+      {
+        "name": "fresh-network-taxonomy-conversation-work-after-keep",
+        "statusAcrossFourArms": "PASS"
+      }
+    ],
+    "hostProcesses": "Root confirmed both final hosts exited0; no server call/process attachment by this reviewer."
+  },
+  "mainSourceMatch": {
+    "status": "PASS_MAIN_CODE_MATCHES_PREPARED_5B292E",
+    "checkedMainInputs": 403,
+    "applicationRustCargoInputs": 109,
+    "sdkRustCargoInputs": 294,
+    "source": {
+      "role": "full_hash_only_code_match_receipt",
+      "local_path": "playground/forum-graph-opt-20261024/final-large-publication/main-source-match.json",
+      "bytes": 77101,
+      "sha256": "97cc992caf92f29c42431d8e17bd4f92f2b4157bee4a7edf249a44cddc81424d"
+    },
+    "scope": "Current Main application Rust/Cargo inputs and SDK crate Rust/Cargo inputs captured by the immutable artifact. Documentation and external compiler/vendor inputs are not part of this Main-code assertion. No new build or server call."
+  },
+  "hostAndBuild": {
+    "pin": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "hostInputsExactAcrossFourArms": true,
+    "publicWireSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+    "buildClass": "All3 direct existing comparators passed exact canonical source path/compiler/target/profile/flags/features and replica/profiling settings.",
+    "hostInputs": {
+      "run.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/run.mjs",
+        "bytes": 47328,
+        "sha256": "527954c88af67c5c5f35832ca931ff3e0735cfb7d244da34a312e2ca45eb79d9"
+      },
+      "retained-session.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/retained-session.mjs",
+        "bytes": 6317,
+        "sha256": "265365267e261e5b6c1cf9668e84dd1e4f73bea903c4472cb26e675690a4a8b4"
+      },
+      "model.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/model.mjs",
+        "bytes": 14517,
+        "sha256": "04ca5d5c8e7f5507609c5d5107de8b39918db23e3ebf718a5b1ed209d532c480"
+      },
+      "analytics.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/analytics.mjs",
+        "bytes": 9466,
+        "sha256": "66829e89e31f71377ead16602642b8f10cede23292ab42bc6cca29019545cddd"
+      },
+      "useful.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/useful.mjs",
+        "bytes": 26072,
+        "sha256": "00e6b6480b1b460090238be5a8c9789751d778dd12bf27cd5841288be73bce46"
+      },
+      "growth.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/growth.mjs",
+        "bytes": 35723,
+        "sha256": "87143797773aa89f32ec8d5646ccd82799f9c1671c6246ae3a597704a5c89af2"
+      },
+      "graphs.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/graphs.mjs",
+        "bytes": 28558,
+        "sha256": "958b68abf7827c107f2e3a7784003253721a2aa0608271068529369b673ff66e"
+      },
+      "graph-oracles.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/graph-oracles.mjs",
+        "bytes": 19698,
+        "sha256": "75e968cdb1410b21165a6501223c92e27c220db80dfa6c00e1c212a47f2e0109"
+      },
+      "community-model.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/community-model.mjs",
+        "bytes": 13529,
+        "sha256": "8fef2e3bc73e0a76ef635900e75397cad617892a031e15fe60a245e3dc036f70"
+      },
+      "community.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/community.mjs",
+        "bytes": 29880,
+        "sha256": "2ccbfdbcaa176c2444807a34f76eaf6dd08dceba5709e3e20d3dc8cbaafd9d87"
+      },
+      "profile-scenarios.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/profile-scenarios.mjs",
+        "bytes": 12758,
+        "sha256": "14acdbcff66b8ca96da78ef5863e6db47be4efbecf5cbedca32fa09f9b65dd8c"
+      },
+      "measurement.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/forum-analytics/measurement.mjs",
+        "bytes": 9151,
+        "sha256": "4a3d5ef0f23f59c3baea3a88c51287ca581465b54482bd162e0e1e186d2e17a2"
+      },
+      "../minima-graph/artifacts.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/minima-graph/artifacts.mjs",
+        "bytes": 7268,
+        "sha256": "a2b27a8cedcf2dd75f2bb6d248f8bf92ebfb6016c29de74fc853af65eab55307"
+      },
+      "../minima-graph/measurement.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/minima-graph/measurement.mjs",
+        "bytes": 7883,
+        "sha256": "de05ecbe3e2c0b7670de471d5ea048de343c35adc14ec8a1ddec442f4336a408"
+      },
+      "../minima/measurement.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/minima/measurement.mjs",
+        "bytes": 17461,
+        "sha256": "492b200af329592a20d6b9661fa8af6f50885f25ef51c7acdf37cd162027a4fc"
+      },
+      "../minima/pic-http.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/bench/minima/pic-http.mjs",
+        "bytes": 2642,
+        "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+      },
+      "../../ver1/tools/wire-client.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/ver1/tools/wire-client.mjs",
+        "bytes": 5414,
+        "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+      },
+      "../../ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+        "bytes": 16657,
+        "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+      },
+      "../../rrt/bench/chat-rsx/scripts/verify-build.mjs": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+        "bytes": 1834,
+        "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+      },
+      "../../rrt/bench/chat-rsx/package-lock.json": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/harness/rrt/bench/chat-rsx/package-lock.json",
+        "bytes": 25396,
+        "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+      }
+    }
+  },
+  "populationAndSetup": {
+    "declaredMeasuredSeedPhases": [
+      {
+        "phase": "population",
+        "calls": 8801,
+        "baselineInstructions": "523959809040",
+        "cacheInstructions": "524013009040",
+        "selectedInstructions": "523516929040",
+        "rejected_sdkInstructions": "523440793060",
+        "baselineToSelectedDelta": "-442880000",
+        "selectedToRejectedSdkDelta": "-76135980"
+      },
+      {
+        "phase": "graphPopulation",
+        "calls": 5398,
+        "baselineInstructions": "87970329506",
+        "cacheInstructions": "87126980904",
+        "selectedInstructions": "75001847812",
+        "rejected_sdkInstructions": "74996532883",
+        "baselineToSelectedDelta": "-12968481694",
+        "selectedToRejectedSdkDelta": "-5314929"
+      },
+      {
+        "phase": "communityPopulation",
+        "calls": 938,
+        "baselineInstructions": "20860662901",
+        "cacheInstructions": "20860662901",
+        "selectedInstructions": "20842104827",
+        "rejected_sdkInstructions": "20838531103",
+        "baselineToSelectedDelta": "-18558074",
+        "selectedToRejectedSdkDelta": "-3573724"
+      }
+    ],
+    "declaredSeedCallsOnly": 15137,
+    "growthSetupSeparate": {
+      "baseline": {
+        "calls": 2560,
+        "traceWindows": 80,
+        "instructions": "4569198487",
+        "includedHeapFees": "3576160000"
+      },
+      "cache": {
+        "calls": 2560,
+        "traceWindows": 80,
+        "instructions": "4569198487",
+        "includedHeapFees": "3576160000"
+      },
+      "selected": {
+        "calls": 2560,
+        "traceWindows": 80,
+        "instructions": "4575917949",
+        "includedHeapFees": "3582880000"
+      },
+      "rejected_sdk": {
+        "calls": 2560,
+        "traceWindows": 80,
+        "instructions": "4575917564",
+        "includedHeapFees": "3582880000"
+      }
+    },
+    "unpricedOrdinarySetup": {
+      "acceptedWatchReadViewWrites": 776,
+      "dedicatedWholeInstructionTotal": "UNAVAILABLE",
+      "scope": "These setup writes plus validation queries executed outside the3 declared seed phases; they have no dedicated trace/result total. Full initialization cost is therefore unavailable. No work was skipped."
+    },
+    "scope": "Do not call15137 all initialization. No first-growth fixture, verification/clock host requests, growthSetup or ordinary setup is silently absorbed into those seed totals."
+  },
+  "capacity": {
+    "scope": "IC allocated/accounting values, not live graph bytes or host RSS. Heap and stable are separate; default3GiB limit applies to Wasm heap alone.",
+    "checkpoints": {
+      "baseline": {
+        "communityPopulated": {
+          "heapBytes": "1207042048",
+          "stableBytes": "1683488768",
+          "icAccountedTotalBytes": "2891151837"
+        },
+        "beforeLifecycle": {
+          "heapBytes": "1207369728",
+          "stableBytes": "1693777920",
+          "icAccountedTotalBytes": "2901768669"
+        },
+        "afterLifecycle": {
+          "heapBytes": "1207369728",
+          "stableBytes": "1693777920",
+          "icAccountedTotalBytes": "2901768861"
+        }
+      },
+      "cache": {
+        "communityPopulated": {
+          "heapBytes": "1207042048",
+          "stableBytes": "1683488768",
+          "icAccountedTotalBytes": "2891152209"
+        },
+        "beforeLifecycle": {
+          "heapBytes": "1207369728",
+          "stableBytes": "1693777920",
+          "icAccountedTotalBytes": "2901769041"
+        },
+        "afterLifecycle": {
+          "heapBytes": "1207369728",
+          "stableBytes": "1693777920",
+          "icAccountedTotalBytes": "2901769233"
+        }
+      },
+      "selected": {
+        "communityPopulated": {
+          "heapBytes": "1212088320",
+          "stableBytes": "1683488768",
+          "icAccountedTotalBytes": "2896201735"
+        },
+        "beforeLifecycle": {
+          "heapBytes": "1212416000",
+          "stableBytes": "1693777920",
+          "icAccountedTotalBytes": "2906818567"
+        },
+        "afterLifecycle": {
+          "heapBytes": "1212416000",
+          "stableBytes": "1693777920",
+          "icAccountedTotalBytes": "2906818759"
+        }
+      },
+      "rejected_sdk": {
+        "communityPopulated": {
+          "heapBytes": "1212088320",
+          "stableBytes": "1683488768",
+          "icAccountedTotalBytes": "2896201772"
+        },
+        "beforeLifecycle": {
+          "heapBytes": "1212416000",
+          "stableBytes": "1693777920",
+          "icAccountedTotalBytes": "2906818604"
+        },
+        "afterLifecycle": {
+          "heapBytes": "1212416000",
+          "stableBytes": "1693777920",
+          "icAccountedTotalBytes": "2906818796"
+        }
+      }
+    }
+  },
+  "rejectedSdkEvidence": {
+    "sourceMechanism": "Four inline(always) hints on allocator functions in2 platform source files. App Rust source matches selected Main; no post/DM/bio body-storage inlining or relocation.",
+    "changedSdkRecords": [
+      "cdk-rsx-platform/src/memory/page_pool.rs",
+      "cdk-rsx-platform/src/wasm.rs"
+    ],
+    "broadStatus": "PASS_EXACT_FULL_HEAVY16_COMPARISON",
+    "completeInstructionNonregressionBothEngines": false,
+    "engines": [
+      {
+        "engine": "nyxus",
+        "completeInstructionNonregression": true,
+        "measured": {
+          "primary": {
+            "replicated": {
+              "executions": {
+                "before": 25088,
+                "after": 25088,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "before": 91439581956,
+                "after": 91393647013,
+                "delta": -45934943,
+                "percent": -0.05023529418813899
+              },
+              "pageAccessInstructions": {
+                "before": 47279680000,
+                "after": 47279680000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "access64": {
+                "before": 313867,
+                "after": 313867,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirty64": {
+                "before": 277129,
+                "after": 277129,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "discarded": {
+              "executions": {
+                "before": 762,
+                "after": 762,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "before": 377155310,
+                "after": 376786502,
+                "delta": -368808,
+                "percent": -0.09778677118452705
+              },
+              "pageAccessInstructions": {
+                "before": 322880000,
+                "after": 322880000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "access64": {
+                "before": 4036,
+                "after": 4036,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirty64": {
+                "before": 0,
+                "after": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          },
+          "complete": {
+            "replicated": {
+              "executions": {
+                "before": 25091,
+                "after": 25091,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "before": 91441531990,
+                "after": 91395596761,
+                "delta": -45935229,
+                "percent": -0.050234535664850366
+              },
+              "pageAccessInstructions": {
+                "before": 47281280000,
+                "after": 47281280000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "access64": {
+                "before": 313878,
+                "after": 313878,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirty64": {
+                "before": 277138,
+                "after": 277138,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "discarded": {
+              "executions": {
+                "before": 19181,
+                "after": 19181,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "before": 8706780754,
+                "after": 8704666707,
+                "delta": -2114047,
+                "percent": -0.024280466681425583
+              },
+              "pageAccessInstructions": {
+                "before": 7891200000,
+                "after": 7891200000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "access64": {
+                "before": 98640,
+                "after": 98640,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirty64": {
+                "before": 0,
+                "after": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        "latencyMillis": {
+          "p50": {
+            "before": 4800,
+            "after": 4800,
+            "delta": 0,
+            "percent": 0.0
+          },
+          "p95": {
+            "before": 11400,
+            "after": 11400,
+            "delta": 0,
+            "percent": 0.0
+          },
+          "maximum": {
+            "before": 18600,
+            "after": 18600,
+            "delta": 0,
+            "percent": 0.0
+          }
+        },
+        "fleet16CapacityAfterDrainBytes": {
+          "wasm_memory_size": {
+            "before": 269484032,
+            "after": 269484032,
+            "delta": 0,
+            "percent": 0.0
+          },
+          "stable_memory_size": {
+            "before": 0,
+            "after": 0,
+            "delta": 0,
+            "percent": null
+          }
+        },
+        "physicalCalls": {
+          "before": 2434,
+          "after": 2434,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "completeSimulatedMillis": {
+          "before": 29400,
+          "after": 29400,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      {
+        "engine": "hylix",
+        "completeInstructionNonregression": false,
+        "measured": {
+          "primary": {
+            "replicated": {
+              "executions": {
+                "before": 24214,
+                "after": 24118,
+                "delta": -96,
+                "percent": -0.39646485504253315
+              },
+              "instructions": {
+                "before": 370891885534,
+                "after": 370902425251,
+                "delta": 10539717,
+                "percent": 0.0028417221867194087
+              },
+              "pageAccessInstructions": {
+                "before": 52245280000,
+                "after": 52808720000,
+                "delta": 563440000,
+                "percent": 1.0784514888234842
+              },
+              "access64": {
+                "before": 348102,
+                "after": 351598,
+                "delta": 3496,
+                "percent": 1.0043033363784204
+              },
+              "dirty64": {
+                "before": 304964,
+                "after": 308511,
+                "delta": 3547,
+                "percent": 1.1630881022022255
+              }
+            },
+            "discarded": {
+              "executions": {
+                "before": 1032,
+                "after": 988,
+                "delta": -44,
+                "percent": -4.263565891472865
+              },
+              "instructions": {
+                "before": 1579525992,
+                "after": 1524565326,
+                "delta": -54960666,
+                "percent": -3.4795670522907107
+              },
+              "pageAccessInstructions": {
+                "before": 1320880000,
+                "after": 1277680000,
+                "delta": -43200000,
+                "percent": -3.270546908121863
+              },
+              "access64": {
+                "before": 16511,
+                "after": 15971,
+                "delta": -540,
+                "percent": -3.270546908121863
+              },
+              "dirty64": {
+                "before": 0,
+                "after": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          },
+          "complete": {
+            "replicated": {
+              "executions": {
+                "before": 24220,
+                "after": 24124,
+                "delta": -96,
+                "percent": -0.3963666391412102
+              },
+              "instructions": {
+                "before": 370896428086,
+                "after": 370907688275,
+                "delta": 11260189,
+                "percent": 0.0030359389164624773
+              },
+              "pageAccessInstructions": {
+                "before": 52249120000,
+                "after": 52813280000,
+                "delta": 564160000,
+                "percent": 1.0797502426835193
+              },
+              "access64": {
+                "before": 348128,
+                "after": 351628,
+                "delta": 3500,
+                "percent": 1.00537733247541
+              },
+              "dirty64": {
+                "before": 304986,
+                "after": 308538,
+                "delta": 3552,
+                "percent": 1.1646436229859836
+              }
+            },
+            "discarded": {
+              "executions": {
+                "before": 19454,
+                "after": 19411,
+                "delta": -43,
+                "percent": -0.22103423460471117
+              },
+              "instructions": {
+                "before": 16749259458,
+                "after": 16957294837,
+                "delta": 208035379,
+                "percent": 1.2420571758510413
+              },
+              "pageAccessInstructions": {
+                "before": 13593680000,
+                "after": 13816720000,
+                "delta": 223040000,
+                "percent": 1.640762471972268
+              },
+              "access64": {
+                "before": 169921,
+                "after": 172709,
+                "delta": 2788,
+                "percent": 1.640762471972268
+              },
+              "dirty64": {
+                "before": 0,
+                "after": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        "latencyMillis": {
+          "p50": {
+            "before": 21600,
+            "after": 19800,
+            "delta": -1800,
+            "percent": -8.333333333333337
+          },
+          "p95": {
+            "before": 28800,
+            "after": 28200,
+            "delta": -600,
+            "percent": -2.083333333333337
+          },
+          "maximum": {
+            "before": 31200,
+            "after": 31200,
+            "delta": 0,
+            "percent": 0.0
+          }
+        },
+        "fleet16CapacityAfterDrainBytes": {
+          "wasm_memory_size": {
+            "before": 269484032,
+            "after": 269484032,
+            "delta": 0,
+            "percent": 0.0
+          },
+          "stable_memory_size": {
+            "before": 272891904,
+            "after": 275513344,
+            "delta": 2621440,
+            "percent": 0.9606147934678289
+          }
+        },
+        "physicalCalls": {
+          "before": 2061,
+          "after": 2032,
+          "delta": -29,
+          "percent": -1.4070839398350299
+        },
+        "completeSimulatedMillis": {
+          "before": 40200,
+          "after": 39000,
+          "delta": -1200,
+          "percent": -2.985074626865669
+        }
+      }
+    ],
+    "scope": "Same actual6a9 and fixed ordinary complete-trace Heavy16 work. Before uses reviewed immutable NEW_PIN_REPLAY_BINDING; after uses original fresh current-live verifier/runner/audit. All maintenance and discarded-query costs remain. PageAccessInstructions is the heap access+dirty fee column, not all page fees; whole instructions include all charges. Capacity sums16canisters, not live allocation/RSS. Latency uses simulated admission-to-completion time. No origin profile completeness or cross-artifact KEEP claim.",
+    "decision": "REJECTED_DEFAULT: forum87cheaper/19ties/1loss does not outweigh shared RRT/Hylix instruction/capacity regressions."
+  },
+  "costPolicy": {
+    "wholeCall": "Inclusive instructions; heap-fee columns are already included; separate ordinary stable fees unavailable, not zero.",
+    "percentages": "Computed from exact totals to six decimals; tiny nonzero deltas retain exact disposition.",
+    "noSyntheticThroughput": true,
+    "noHostCpuThroughputClaim": true,
+    "noSourceAttributionFromWholeCallLedgers": true
+  },
+  "reviewActions": "Existing static exact comparators and read-only source/hash checks only. No builds/tests/API/server calls or source/tracked-doc changes. Raw fixture replies, raw SDK source and large raw result JSON remain local."
+}

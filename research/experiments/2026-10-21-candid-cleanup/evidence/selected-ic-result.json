@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "checks": [
+    "committed updates warm every codec root; real raw_rand callback completes; reset/refill trap rolls back data, caches and module",
+    "trap after generic codec cleanup rolls back old module and committed cache ownership; old codec remains reusable",
+    "two same-code KEEP upgrades pass the unchanged real live-block gate and preserve retained data; cold/warm Candid and management calls work again",
+    "admitted restoration trap after app save restores old retained state and caches; a successful KEEP retry remains usable",
+    "timer future Drop can initialize Candid for the first time; library cleanup follows timer/executor destruction",
+    "unresolved physical callback still rejects KEEP; original call completes normally and drained KEEP succeeds"
+  ],
+  "failures": [
+    {
+      "name": "update rollback",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional update trap after Candid reset/refill'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncandid_probe_canister::reset_and_trap\ncanister_update reset_and_trap\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "cleanup rollback",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional failure after Candid cache cleanup'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\n<candid_probe_canister::codec::AFTER_CANDID::__RUST_STD_INTERNAL_INIT::{closure#0} as core::ops::function::FnOnce<()>>::call_once\ncdk_rsx_executor::lifecycle::clear_providers\ncdk_rsx::transient::shutdown_sdk\ncanister_pre_upgrade\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "restore rollback",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional restore trap after save'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncandid_probe_canister::root::__cdk_rsx_restore_root\ncandid_probe_canister::root::__cdk_rsx_post_upgrade::{closure#0}\ncdk_rsx_executor::machinery::enter_current_method::<(), cdk_rsx_executor::machinery::in_tracking_executor_context<(), candid_probe_canister::root::__cdk_rsx_post_upgrade::{closure#0}>::{closure#1}>\ncanister_post_upgrade\nunknown function at index 1415\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "unresolved physical callback",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'typed-root KEEP requires drained callbacks and executor tasks'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncdk_rsx::assert_upgrade_ready\ncanister_pre_upgrade\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    }
+  ],
+  "snapshots": {
+    "warm": [
+      "2",
+      "1",
+      "9",
+      "9",
+      "9",
+      "3",
+      "2"
+    ],
+    "final": [
+      "2",
+      "1",
+      "9",
+      "9",
+      "9",
+      "3",
+      "2"
+    ]
+  },
+  "server": {
+    "path": "/home/devbox/.local/bin/pocket-ic",
+    "sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f"
+  },
+  "ownedInstance": "/instances/0",
+  "artifacts": {
+    "normal": {
+      "commit": "4df0aa5a9a3c6f083e94a9ba4d04548870720321",
+      "wasm_sha256": "19cb97b5d86e4f9a94ec0ac9f245eccd37e4208a6299bc01bd83da7ac6922fb7",
+      "files_checked": 346
+    },
+    "trap-after-save": {
+      "commit": "4df0aa5a9a3c6f083e94a9ba4d04548870720321",
+      "wasm_sha256": "4cd91f89b46eaa304451e19f5de4f208cccdca908e8849e9f7d2e6e93ee93245",
+      "files_checked": 346
+    }
+  },
+  "runner_sha256": "c1c9e9092499d7c0dd358ff3f415317adc6d5518c4cf8287d9975ca494b77823"
+}

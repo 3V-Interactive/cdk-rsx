@@ -1,0 +1,31 @@
+{
+  "command": [
+    "bun",
+    "bench/diagnostic.mjs",
+    "--canisters=8",
+    "--workload=heavy",
+    "--rates=1000",
+    "--arrival-rounds=30",
+    "--round-ms=600",
+    "--batches=1024",
+    "--budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=40",
+    "--max-rounds=1000",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-full-observer-8"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/bench/fourcans-rsx",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-outer",
+  "wasm_sha256": "e23ddd35d5cf021badcafdc399006f00634e72168f31cc9c0587407f67b5c78e",
+  "started_at": "2026-10-19T06:11:26.510809+00:00",
+  "runtime": [
+    "7e7f9601",
+    "584133b4",
+    "44babe7b"
+  ],
+  "base": "8b239b71",
+  "scope": "Exact matched full8 gate, unchanged qualified artifacts; ordinary/observer independent fresh PIC servers run concurrently. No host-wall comparison to sequential control.",
+  "returncode": 0,
+  "wall_seconds": 131.97653537098086,
+  "changed_inputs": []
+}

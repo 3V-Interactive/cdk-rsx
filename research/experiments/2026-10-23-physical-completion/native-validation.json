@@ -1,0 +1,89 @@
+{
+  "format": "showtime-sdk-physical-completion-native-v1",
+  "status": "passed-native-only",
+  "finished": "2026-10-23T11:46:08.197422+00:00",
+  "baseRevision": "bb1e51680ba5e06dde5d897e8e273f17460cb064",
+  "branch": "showtime/sdk-production-fixes-20261023",
+  "compiler": {
+    "path": "/srv/shared/code/icrustmem-showtime-sdk/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "version": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+    "sha256": "e0f499c302dd85756cd712f6da9d122937559c320a3d73af073c4433589204c2"
+  },
+  "environment": {
+    "CARGO_HOME": "/tmp/showtime-xchacha-cargo",
+    "CARGO_TARGET_DIR": "/tmp/showtime-sdk-physical-target",
+    "TMPDIR": "/tmp/showtime-sdk-physical-tmp",
+    "jobs": 2,
+    "freshness": "source ver1/tools/env.sh; checksum/content freshness"
+  },
+  "commands": [
+    "cargo metadata --manifest-path ver1/Cargo.toml --format-version 1 --offline --locked",
+    "cargo metadata --manifest-path rrt/Cargo.toml --format-version 1 --offline --locked",
+    "cargo metadata --manifest-path rrts/Cargo.toml --format-version 1 --offline --locked",
+    "cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx --lib rejection_origin_tests --offline --locked",
+    "cargo test --manifest-path rrt/Cargo.toml -p cdk-rsx-reactor --lib --offline --locked",
+    "cargo test --manifest-path rrts/Cargo.toml -p cdk-rsx-rrts-reactor --lib --offline --locked"
+  ],
+  "metadata": {
+    "ver1": {
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/ver1/Cargo.toml",
+      "sha256": "3c3a35a96a6cf3edde51b249c2c01d18e3e7b700166b299b716f1c4a72166787",
+      "packages": 141,
+      "targetDirectory": "/tmp/showtime-sdk-physical-target"
+    },
+    "rrt": {
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/rrt/Cargo.toml",
+      "sha256": "558c31237dd2cfc243af1b5050b44b761d4e4c63bb7418a1992889c40dd14353",
+      "packages": 180,
+      "targetDirectory": "/tmp/showtime-sdk-physical-target"
+    },
+    "rrts": {
+      "manifest": "/srv/shared/code/icrustmem-showtime-sdk/rrts/Cargo.toml",
+      "sha256": "cf727cfe16569efe6ef8f690d4040327ec2cd72e4cd4caaa960ab3f0643c5458",
+      "packages": 175,
+      "targetDirectory": "/tmp/showtime-sdk-physical-target"
+    }
+  },
+  "tests": {
+    "core": {
+      "path": "research/experiments/2026-10-23-physical-completion/core-tests.log",
+      "sha256": "b86b9bea498a982a42810a600b8fe9a598dba824ed17ac63e3b1974b10330873",
+      "passed": 2,
+      "failed": 0,
+      "nativeTestExecutable": "/tmp/showtime-sdk-physical-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx/77c7b68120414a00/out/cdk_rsx-77c7b68120414a00",
+      "nativeTestExecutableSha256": "3e75d297d01d9330509eb0c21e493049d669a26a43aa9841cc1485a653b309b0"
+    },
+    "rrt": {
+      "path": "research/experiments/2026-10-23-physical-completion/rrt-tests.log",
+      "sha256": "dd7b36ce9a89f58898028d0c574467b4a277acaa3288bb5d4d3cfdfff7a56fc3",
+      "passed": 43,
+      "failed": 0,
+      "nativeTestExecutable": "/tmp/showtime-sdk-physical-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-reactor/5d453e885ba08daf/out/cdk_rsx_reactor-5d453e885ba08daf",
+      "nativeTestExecutableSha256": "32b63b43da6e371232a6dd661d8a0ebd944d3fad42fd7c660f66111daeaff48d"
+    },
+    "rrts": {
+      "path": "research/experiments/2026-10-23-physical-completion/rrts-tests.log",
+      "sha256": "f8c402d7d2dcc281e700649f9d63260564edc32f59ce46d725a94849f13ea490",
+      "passed": 46,
+      "failed": 0,
+      "nativeTestExecutable": "/tmp/showtime-sdk-physical-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-reactor/4a91c8f06eca3f44/out/cdk_rsx_reactor-4a91c8f06eca3f44",
+      "nativeTestExecutableSha256": "e202865be3935b1712882eddc9b52e27e6d7a5487893335e887236fc18f403e0"
+    }
+  },
+  "totalNativeTestsPassed": 91,
+  "sourceSha256": {
+    "ver1/crates/cdk-rsx/src/call.rs": "2585c749c2848dfa7b93764707fb47d6428761c9768366507b952da9221d16fd",
+    "rrt/crates/cdk-rsx-reactor/src/ic.rs": "bb3d8a5d8def5e5a24dc1d6a7eb003f5a92698f61846b8100c8e2e604d45ef70",
+    "rrts/crates/cdk-rsx-rrts-reactor/src/ic.rs": "17889271b0a50b6cff2425534f0a18f46416b3d41ff2f2c9dc28f8feae0f5df0",
+    "rrt/examples/chat/src/lib.rs": "dc0757b31dbf41b2a6efb6b1c4525f4686e189802949a624ccd6ff28409a6a29",
+    "rrt/examples/rechain-basic/src/lib.rs": "80455a04d1cf322cafd08c6e223fe93947ab5d7a56f365a69bf8c5d65ab23fdd",
+    "rrt/bench/fourcans/src/lib.rs": "dffcac1a43d57469e3b05b6d0d070e1e6c394e9c3f1ee42dc8630643bf77b3c6",
+    "rrt/tests/callback-probe/src/probe.rs": "ccdbd11c2c02425073ea146af138368a14e89ca4241c0d121c68fff2655e3839",
+    "rrt/tests/pending-local-probe/src/runtime.rs": "abb142a6a6423fa3b7513fa23eee8d7cee9f5028281553ff774ed044abf2c32e",
+    "rrts/bench/fourcans/src/lib.rs": "68299ff2598417b6276c48b796db3f5a39019882a1519ed3fa8d32c4e76d00ce",
+    "docs/rrt.md": "8d48c588992bcafce3fc1b42698819a467bd9ebf6a253e01d782595a6165cd4f",
+    "docs/kernel.md": "916f3d293ba2517638a7fe7544784774544b4064f186a0033d7ee927c0ad4fff",
+    "docs/initpath.md": "f4f2845638910e6c00d031b3b8a8395174ce4ea2cf3ec598b9eb834e90d45c70"
+  },
+  "scope": "Core cleanup-origin metadata and both RRT/RRts Reactor native suites. All six manual host call sites were updated and source-reviewed. No actual Wasm install/callback/cleanup/KEEP or Heavy16 performance qualification; no application quota proof. Guard and frame placement unchanged. HRRT untouched."
+}

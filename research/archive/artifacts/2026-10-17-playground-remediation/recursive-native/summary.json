@@ -1,0 +1,27 @@
+{
+  "scope": "native recursive fixture tests; separate from actual PocketIC receipts",
+  "tests": {
+    "contracts": {
+      "passed": 8,
+      "failed": 0,
+      "log": "contracts.log.gz"
+    },
+    "v1-native": {
+      "passed": 5,
+      "failed": 0,
+      "log": "v1-native.log.gz"
+    },
+    "v2-native": {
+      "passed": 6,
+      "failed": 0,
+      "log": "v2-native.log.gz"
+    }
+  },
+  "evidence": {
+    "contracts.log.gz": "8a72274f3a57be4da68eccc9db8caa27f8bb432b1c0a920bce19337b31ef3b7d",
+    "v1-native.log.gz": "5bc92c40d558ed813a07c3c3665506416b5e0dc62c34cac14e7613bfbca40c4b",
+    "v2-native.log.gz": "a285536259552da87e77cc5b18f71d9507a9b0bb2837c9e4054b543c5504b258",
+    "compiler.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+    "source.sha256": "edd16e906c6592cf252bb1718df83441e3193376520c25a35bc7f8b43b4f92c0"
+  }
+}

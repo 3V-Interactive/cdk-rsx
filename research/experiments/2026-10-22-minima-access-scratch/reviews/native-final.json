@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "source": "614c714f",
+  "rustPassed": 382,
+  "rustFailed": 0,
+  "rustIgnored": 1,
+  "nodePassed": 16,
+  "logSha256": "682bbe292ad3ac3b3154dacb47689030e669c01ad9f4de0059ecd107ed0a1d3b",
+  "scope": "Collections-Minima complete package unit/integration/doc tests, paper/write fixtures, four Node host suites. Full locked offline metadata with dependencies and checksum/content freshness; shared target lease; no source mutation during tests."
+}

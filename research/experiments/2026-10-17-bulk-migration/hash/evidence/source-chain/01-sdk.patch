@@ -1,0 +1,1170 @@
+From c622e979703e886e613779eb9ef45bbf12258e72 Mon Sep 17 00:00:00 2001
+From: Anvil <vtsukev@gmail.com>
+Date: Sun, 18 Oct 2026 00:10:07 +0000
+Subject: [PATCH] Group bounded hash batches and reuse frozen migration source
+ entries
+
+---
+ .../cdk-rsx-collections/src/binding/hash.rs   |   7 +
+ .../src/binding/hash_set.rs                   |   7 +
+ .../cdk-rsx-collections/src/hash_map.rs       |   9 +-
+ .../cdk-rsx-collections/src/hash_map/bulk.rs  | 346 ++++++++++++
+ .../src/hash_map/upgrade_scan.rs              |  83 +++
+ .../crates/cdk-rsx-collections/src/upgrade.rs |  41 +-
+ .../cdk-rsx-collections/tests/hash_bulk.rs    | 501 ++++++++++++++++++
+ .../cdk-rsx-collections/tests/scoped_hash.rs  |  28 +
+ 8 files changed, 1000 insertions(+), 22 deletions(-)
+ create mode 100644 ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs
+ create mode 100644 ver1/crates/cdk-rsx-collections/src/hash_map/upgrade_scan.rs
+ create mode 100644 ver1/crates/cdk-rsx-collections/tests/hash_bulk.rs
+
+diff --git a/ver1/crates/cdk-rsx-collections/src/binding/hash.rs b/ver1/crates/cdk-rsx-collections/src/binding/hash.rs
+index fe93134..a713eb5 100644
+--- a/ver1/crates/cdk-rsx-collections/src/binding/hash.rs
++++ b/ver1/crates/cdk-rsx-collections/src/binding/hash.rs
+@@ -224,6 +224,13 @@ impl<K: StableHash + Eq, V: Codec, A: MutAccess> Collection<HashMap<K, V>, A> {
+             .write(|write| self.scope.handle().remove(write, key))
+     }
+ 
++    /// Insert an owned array of at most 64 entries with shared hash-prefix work.
++    /// Equal keys preserve the stored representative and keep the last value.
++    pub fn extend_batch<const N: usize>(&self, entries: [(K, V); N]) -> Result<u64> {
++        self.scope
++            .write(|write| self.scope.handle().extend_batch(write, entries))
++    }
++
+     /// Insert a stream, counting newly added keys. Advance the input outside
+     /// the writer borrow so adapters may use other scoped collections.
+     pub fn extend(&self, entries: impl IntoIterator<Item = (K, V)>) -> Result<u64> {
+diff --git a/ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs b/ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs
+index 19acbae..fd072c3 100644
+--- a/ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs
++++ b/ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs
+@@ -110,6 +110,13 @@ impl<K: StableHash + Eq, A: MutAccess> Collection<HashSet<K>, A> {
+             .write(|write| self.scope.handle().take(write, key))
+     }
+ 
++    /// Insert an owned array of at most 64 keys with shared hash-prefix work.
++    /// Equal duplicates preserve the existing representative without mutation.
++    pub fn extend_batch<const N: usize>(&self, keys: [K; N]) -> Result<u64> {
++        self.scope
++            .write(|write| self.scope.handle().extend_batch(write, keys))
++    }
++
+     /// Count newly inserted keys. Advance the input outside the writer borrow.
+     pub fn extend(&self, keys: impl IntoIterator<Item = K>) -> Result<u64> {
+         let mut inserted = 0;
+diff --git a/ver1/crates/cdk-rsx-collections/src/hash_map.rs b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+index 5511924..d733ae7 100644
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map.rs
+@@ -18,6 +18,11 @@ use cdk_rsx_store::{
+ };
+ use core::marker::PhantomData;
+ 
++mod bulk;
++mod upgrade_scan;
++pub(crate) use bulk::GroupedWriter;
++pub(crate) use upgrade_scan::{FrozenScan, SourceEntry};
++
+ const KIND: u32 = 40;
+ const BRANCH_FANOUT: usize = 16;
+ const LEAF_CAPACITY: usize = 32;
+@@ -1765,16 +1770,16 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+     }
+     // Upgrade continuations save an owned logical key, never a private address.
+     // Their source remains unchanged until conversion finishes.
+-    pub(crate) fn cursor_after<S: StoreRead + ?Sized>(
++    fn cursor_after_hash<S: StoreRead + ?Sized>(
+         &self,
+         store: &S,
+         after: &K,
++        hash: u64,
+     ) -> Result<HashMapCursor<K, V>> {
+         let meta = self.meta(store)?;
+         let Some(root) = meta.root else {
+             return Err(Error::Corrupt("upgrade source entry disappeared"));
+         };
+-        let hash = after.stable_hash()?;
+         let mut link = Link::Root(root);
+         let mut pending = Vec::new();
+         for depth in 0..=16 {
+diff --git a/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs b/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs
+new file mode 100644
+index 0000000..bb2eec1
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs
+@@ -0,0 +1,346 @@
++//! Bounded hash-prefix grouping over the ordinary persistent representation.
++use super::*;
++
++const BATCH: usize = 64;
++const _: () = assert!(BATCH > 0 && BATCH <= 64);
++
++struct Pending<K, V> {
++    hash: u64,
++    key: K,
++    value: V,
++}
++
++#[derive(Default)]
++struct Change {
++    added: u64,
++    changed: bool,
++}
++impl Change {
++    fn combine(&mut self, other: Self) {
++        self.added += other.added;
++        self.changed |= other.changed;
++    }
++}
++
++/// Session-local output for a fresh key-preserving conversion. The engine emits
++/// every frozen source key once and flushes before persisting its continuation.
++pub(crate) struct GroupedWriter<K, V> {
++    map: HashMap<K, V>,
++    pending: Vec<Pending<K, V>>,
++}
++impl<K: StableHash + Eq, V: Codec> GroupedWriter<K, V> {
++    pub(crate) fn new(map: HashMap<K, V>) -> Self {
++        Self {
++            map,
++            pending: Vec::with_capacity(BATCH),
++        }
++    }
++    pub(crate) fn push(
++        &mut self,
++        write: &mut dyn StoreWrite,
++        hash: u64,
++        key: K,
++        value: V,
++    ) -> Result<()> {
++        self.pending.push(Pending { hash, key, value });
++        if self.pending.len() == BATCH {
++            self.flush(write)?;
++        }
++        Ok(())
++    }
++    fn flush(&mut self, write: &mut dyn StoreWrite) -> Result<()> {
++        if !self.pending.is_empty() {
++            let entries = core::mem::replace(&mut self.pending, Vec::with_capacity(BATCH));
++            self.map.write_batch::<true, true, _>(write, entries)?;
++        }
++        Ok(())
++    }
++    pub(crate) fn finish(mut self, write: &mut dyn StoreWrite) -> Result<()> {
++        self.flush(write)
++    }
++}
++
++impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
++    /// Insert an owned batch of at most 64 entries, returning the new-key count.
++    /// Equal keys keep their first stored representative and last supplied value.
++    /// The entire array is owned before borrowing storage; no input callback runs
++    /// under the writer. Larger streams can submit consecutive bounded arrays.
++    ///
++    /// ```compile_fail,E0080
++    /// use cdk_rsx_collections::HashMap;
++    /// use cdk_rsx_store::{OwnerId, Store, VecMemory};
++    /// let mut store = Store::format(VecMemory::new()).unwrap();
++    /// store.write(OwnerId(1), |write| {
++    ///     let map = HashMap::<u64, u64>::new(write)?;
++    ///     map.extend_batch(write, [(0, 0); 65])
++    /// }).unwrap();
++    /// ```
++    pub fn extend_batch<const N: usize, S: StoreWrite + ?Sized>(
++        &self,
++        write: &mut S,
++        entries: [(K, V); N],
++    ) -> Result<u64> {
++        const {
++            assert!(N <= BATCH, "HashMap batch exceeds 64 entries");
++        }
++        let () = Self::VALIDATE;
++        mutation(write, |write| {
++            let entries = entries
++                .into_iter()
++                .map(|(key, value)| {
++                    Ok(Pending {
++                        hash: key.stable_hash()?,
++                        key,
++                        value,
++                    })
++                })
++                .collect::<Result<Vec<_>>>()?;
++            self.write_batch::<false, true, _>(write, entries)
++        })
++    }
++
++    fn write_batch<const UNIQUE: bool, const OVERWRITE: bool, S: StoreWrite + ?Sized>(
++        &self,
++        write: &mut S,
++        entries: Vec<Pending<K, V>>,
++    ) -> Result<u64> {
++        if entries.is_empty() {
++            return Ok(0);
++        }
++        let mut meta = self.meta(write)?;
++        let change = match meta.root {
++            Some(root) => {
++                self.batch_node::<UNIQUE, OVERWRITE, _>(write, Link::Root(root), 0, entries)?
++            }
++            None => {
++                let mut groups = Vec::new();
++                let change = self
++                    .batch_leaf::<UNIQUE, OVERWRITE, _>(write, &mut groups, entries)?
++                    .0;
++                let node = self.split(write, groups, 0)?;
++                meta.root = Some(write.alloc_initialized(
++                    self.id,
++                    NODE_BYTES as u64,
++                    &node_bytes(&node),
++                )?);
++                change
++            }
++        };
++        if change.changed {
++            meta.len = meta.len.checked_add(change.added).ok_or(Error::Overflow)?;
++            write.set_meta(self.id, meta)?;
++        }
++        Ok(change.added)
++    }
++
++    fn batch_node<const UNIQUE: bool, const OVERWRITE: bool, S: StoreWrite + ?Sized>(
++        &self,
++        write: &mut S,
++        link: Link,
++        depth: usize,
++        entries: Vec<Pending<K, V>>,
++    ) -> Result<Change> {
++        match self.read_node(write, link)? {
++            Node::Leaf(mut groups) => {
++                let (change, dirty) =
++                    self.batch_leaf::<UNIQUE, OVERWRITE, _>(write, &mut groups, entries)?;
++                if dirty {
++                    let node = self.split(write, groups, depth)?;
++                    self.write_node(write, link, &node)?;
++                }
++                Ok(change)
++            }
++            Node::Branch(mut children) => {
++                if depth == 16 {
++                    return Err(Error::Corrupt("hash directory height"));
++                }
++                let mut buckets: [Vec<Pending<K, V>>; BRANCH_FANOUT] =
++                    core::array::from_fn(|_| Vec::new());
++                for entry in entries {
++                    buckets[nibble(entry.hash, depth)].push(entry);
++                }
++                let mut change = Change::default();
++                let mut dirty = false;
++                for (index, bucket) in buckets.into_iter().enumerate() {
++                    if bucket.is_empty() {
++                        continue;
++                    }
++                    if children[index] == 0 {
++                        let mut groups = Vec::new();
++                        let part = self
++                            .batch_leaf::<UNIQUE, OVERWRITE, _>(write, &mut groups, bucket)?
++                            .0;
++                        let node = self.split(write, groups, depth + 1)?;
++                        children[index] = self.alloc_node(write, &node)?;
++                        dirty = true;
++                        change.combine(part);
++                    } else {
++                        change.combine(self.batch_node::<UNIQUE, OVERWRITE, _>(
++                            write,
++                            Link::Child(children[index]),
++                            depth + 1,
++                            bucket,
++                        )?);
++                    }
++                }
++                if dirty {
++                    self.write_node(write, link, &Node::Branch(children))?;
++                }
++                Ok(change)
++            }
++        }
++    }
++
++    fn batch_leaf<const UNIQUE: bool, const OVERWRITE: bool, S: StoreWrite + ?Sized>(
++        &self,
++        write: &mut S,
++        groups: &mut Vec<Group>,
++        entries: Vec<Pending<K, V>>,
++    ) -> Result<(Change, bool)> {
++        let mut change = Change::default();
++        let mut dirty = false;
++        for Pending { hash, key, value } in entries {
++            let Some(index) = groups.iter().position(|group| group.hash == hash) else {
++                let prepared = Self::prepare(&key, &value, EntryId::default())?;
++                groups.push(Group {
++                    hash,
++                    data: self.allocate_group(write, prepared)?,
++                });
++                change.added += 1;
++                change.changed = true;
++                dirty = true;
++                continue;
++            };
++            let group = &mut groups[index];
++            if !UNIQUE {
++                match group.data {
++                    GroupData::Inline(pair) => {
++                        let stored = Self::inline_key(&pair)?;
++                        if stored == key {
++                            if OVERWRITE {
++                                let Prepared::Inline(pair) =
++                                    Self::prepare(&stored, &value, EntryId::default())?
++                                else {
++                                    unreachable!("compiled inline profile");
++                                };
++                                group.data = GroupData::Inline(pair);
++                                change.changed = true;
++                                dirty = true;
++                            }
++                            continue;
++                        }
++                    }
++                    GroupData::Chain(mut entry) => {
++                        let mut previous = EntryId::default();
++                        let mut found = false;
++                        while !entry.is_none() {
++                            let (header, stored) = self.read_header_key(write, entry)?;
++                            if stored == key {
++                                if OVERWRITE {
++                                    let prepared = Self::prepare(&stored, &value, header.next)?;
++                                    dirty |= self.batch_replace(
++                                        write, group, entry, header, previous, prepared,
++                                    )?;
++                                    change.changed = true;
++                                }
++                                found = true;
++                                break;
++                            }
++                            previous = entry;
++                            entry = header.next;
++                        }
++                        if found {
++                            continue;
++                        }
++                    }
++                }
++            }
++            let mut head = group.data.chain();
++            if let GroupData::Inline(pair) = group.data {
++                head = self.allocate_entry(
++                    write,
++                    &Self::external(Prepared::Inline(pair), EntryId::default()),
++                )?;
++            }
++            let prepared = Self::external(Self::prepare(&key, &value, head)?, head);
++            group.data = GroupData::Chain(self.allocate_entry(write, &prepared)?);
++            change.added += 1;
++            change.changed = true;
++            dirty = true;
++        }
++        Ok((change, dirty))
++    }
++
++    fn batch_replace<S: StoreWrite + ?Sized>(
++        &self,
++        write: &mut S,
++        group: &mut Group,
++        entry: EntryId,
++        header: EntryHeader,
++        previous: EntryId,
++        prepared: Prepared,
++    ) -> Result<bool> {
++        let mut prepared = Self::external(prepared, header.next);
++        if prepared.bytes.len() <= header.capacity {
++            let old_refs = self.entry_refs(write, entry, header)?;
++            for id in &prepared.refs {
++                write.retain(self.id, *id)?;
++            }
++            prepared.bytes[28..32].copy_from_slice(&(header.capacity as u32).to_le_bytes());
++            // SAFETY: this live entry's recorded capacity contains the complete
++            // replacement and ledger; no callback can invalidate its address.
++            unsafe {
++                write.write_private_blocks(
++                    self.id,
++                    &[PrivateWrite {
++                        address: entry.payload()?,
++                        offset: 0,
++                        data: &prepared.bytes,
++                    }],
++                    None,
++                )?;
++            }
++            for id in old_refs {
++                write.release(self.id, id)?;
++            }
++            return Ok(false);
++        }
++        let replacement = self.allocate_entry(write, &prepared)?;
++        let dirty = previous.is_none();
++        if dirty {
++            group.data = GroupData::Chain(replacement);
++        } else {
++            self.write_next(write, previous, replacement)?;
++        }
++        self.release_entry(write, entry, header)?;
++        Ok(dirty)
++    }
++}
++
++impl<K: StableHash + Eq> HashSet<K> {
++    /// Insert an owned batch of at most 64 keys. Equal duplicates preserve the
++    /// stored representative without changing the set or invalidating a cursor.
++    pub fn extend_batch<const N: usize, S: StoreWrite + ?Sized>(
++        &self,
++        write: &mut S,
++        keys: [K; N],
++    ) -> Result<u64> {
++        const {
++            assert!(N <= BATCH, "HashSet batch exceeds 64 entries");
++        }
++        let () = Self::VALIDATE;
++        mutation(write, |write| {
++            let entries = keys
++                .into_iter()
++                .map(|key| {
++                    Ok(Pending {
++                        hash: key.stable_hash()?,
++                        key,
++                        value: (),
++                    })
++                })
++                .collect::<Result<Vec<_>>>()?;
++            self.0.write_batch::<false, false, _>(write, entries)
++        })
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-collections/src/hash_map/upgrade_scan.rs b/ver1/crates/cdk-rsx-collections/src/hash_map/upgrade_scan.rs
+new file mode 100644
+index 0000000..7afa895
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map/upgrade_scan.rs
+@@ -0,0 +1,83 @@
++//! A source admitted once for an immutable conversion session.
++use super::*;
++
++pub(crate) struct SourceEntry(EntryValue);
++
++pub(crate) struct FrozenScan<K, V> {
++    cursor: HashMapCursor<K, V>,
++    hash: u64,
++}
++
++impl<K: StableHash + Eq, V: Codec> FrozenScan<K, V> {
++    pub(crate) fn resume(
++        map: HashMap<K, V>,
++        read: &dyn StoreRead,
++        after: Option<&K>,
++    ) -> Result<Self> {
++        let hash = after.map(StableHash::stable_hash).transpose()?.unwrap_or(0);
++        let cursor = match after {
++            Some(key) => map.cursor_after_hash(read, key, hash)?,
++            None => map.cursor(read)?,
++        };
++        Ok(Self { cursor, hash })
++    }
++
++    pub(crate) fn next(&mut self, read: &dyn StoreRead) -> Result<Option<(K, u64, SourceEntry)>> {
++        // The conversion engine keeps the source immutable for this session.
++        // Ordinary public cursors retain their per-step admission/revision checks.
++        loop {
++            if !self.cursor.entry.is_none() {
++                let entry = self.cursor.entry;
++                let (header, key) = self.cursor.map.read_header_key(read, entry)?;
++                self.cursor.entry = header.next;
++                return Ok(Some((
++                    key,
++                    self.hash,
++                    SourceEntry(EntryValue::External { entry, header }),
++                )));
++            }
++            if let Some(group) = self.cursor.groups.pop() {
++                self.hash = group.hash;
++                match group.data {
++                    GroupData::Inline(pair) => {
++                        return Ok(Some((
++                            HashMap::<K, V>::inline_key(&pair)?,
++                            group.hash,
++                            SourceEntry(EntryValue::Inline(pair)),
++                        )));
++                    }
++                    GroupData::Chain(head) => self.cursor.entry = head,
++                }
++                continue;
++            }
++            let Some(link) = self.cursor.pending.pop() else {
++                return Ok(None);
++            };
++            match self.cursor.map.read_node(read, link)? {
++                Node::Leaf(groups) => self.cursor.groups = groups,
++                Node::Branch(children) => {
++                    for address in children.into_iter().rev().filter(|address| *address != 0) {
++                        self.cursor.pending.push(Link::Child(address));
++                    }
++                }
++            }
++        }
++    }
++
++    pub(crate) fn read(
++        map: HashMap<K, V>,
++        read: &dyn StoreRead,
++        cursor: &K,
++        entry: Option<SourceEntry>,
++    ) -> Result<V> {
++        match entry {
++            Some(SourceEntry(EntryValue::Inline(pair))) => HashMap::<K, V>::inline_value(&pair),
++            Some(SourceEntry(EntryValue::External { entry, header })) => {
++                map.read_value(read, entry, header)
++            }
++            None => map
++                .get(read, cursor)?
++                .ok_or(Error::Corrupt("upgrade source entry disappeared")),
++        }
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-collections/src/upgrade.rs b/ver1/crates/cdk-rsx-collections/src/upgrade.rs
+index 2eb7c59..ebc72d8 100644
+--- a/ver1/crates/cdk-rsx-collections/src/upgrade.rs
++++ b/ver1/crates/cdk-rsx-collections/src/upgrade.rs
+@@ -6,7 +6,9 @@
+ 
+ use crate::{
+     cell::Cell,
+-    hash_map::{HashMap, HashMapCursor},
++    hash_map::{
++        FrozenScan as HashFrozenScan, GroupedWriter, HashMap, SourceEntry as HashSourceEntry,
++    },
+     hashing::StableHash,
+     map::{FrozenScan, Map, SourceEntry},
+     nodes::NodeStore,
+@@ -277,8 +279,8 @@ where
+     type Cursor = K;
+     type Old = V;
+     type New = U;
+-    type Session = (HashMapCursor<K, V>, HashMap<K, U>);
+-    type Entry = ();
++    type Session = (HashFrozenScan<K, V>, GroupedWriter<K, U>, Option<u64>);
++    type Entry = HashSourceEntry;
+ 
+     fn source_id(source: Self::Source) -> ResourceId {
+         source.id()
+@@ -304,11 +306,9 @@ where
+         after: Option<&Self::Cursor>,
+     ) -> Result<Self::Session> {
+         Ok((
+-            match after {
+-                Some(key) => source.cursor_after(write, key)?,
+-                None => source.cursor(write)?,
+-            },
+-            target,
++            HashFrozenScan::resume(source, write, after)?,
++            GroupedWriter::new(target),
++            None,
+         ))
+     }
+ 
+@@ -316,18 +316,19 @@ where
+         session: &mut Self::Session,
+         read: &dyn StoreRead,
+     ) -> Result<Option<(Self::Cursor, Self::Entry)>> {
+-        Ok(session.0.next_key(read)?.map(|key| (key, ())))
++        Ok(session.0.next(read)?.map(|(key, hash, entry)| {
++            session.2 = Some(hash);
++            (key, entry)
++        }))
+     }
+ 
+     fn read(
+         source: Self::Source,
+         read: &dyn StoreRead,
+         cursor: &Self::Cursor,
+-        _: Option<Self::Entry>,
++        entry: Option<Self::Entry>,
+     ) -> Result<Self::Old> {
+-        source
+-            .get(read, cursor)?
+-            .ok_or(Error::Corrupt("upgrade source entry disappeared"))
++        HashFrozenScan::read(source, read, cursor, entry)
+     }
+ 
+     fn insert(
+@@ -336,15 +337,15 @@ where
+         cursor: Self::Cursor,
+         value: Self::New,
+     ) -> Result<()> {
+-        let target = session.1;
+-        if target.contains_key(write, &cursor)? {
+-            return Err(Error::Corrupt("upgrade target entry already exists"));
+-        }
+-        target.put(write, cursor, value)
++        let hash = match session.2.take() {
++            Some(hash) => hash,
++            None => cursor.stable_hash()?, // One active entry can replay after reopening.
++        };
++        session.1.push(write, hash, cursor, value)
+     }
+ 
+-    fn finish(_: Self::Session, _: &mut dyn StoreWrite) -> Result<()> {
+-        Ok(())
++    fn finish(session: Self::Session, write: &mut dyn StoreWrite) -> Result<()> {
++        session.1.finish(write)
+     }
+ 
+     fn validate(source: Self::Source, target: Self::Target, read: &dyn StoreRead) -> Result<()> {
+diff --git a/ver1/crates/cdk-rsx-collections/tests/hash_bulk.rs b/ver1/crates/cdk-rsx-collections/tests/hash_bulk.rs
+new file mode 100644
+index 0000000..4525f30
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/hash_bulk.rs
+@@ -0,0 +1,501 @@
++mod support;
++use cdk_rsx_collections::{HashMap, HashSet, blob::Blob, hashing::StableHash};
++use cdk_rsx_store::{
++    Codec, Error, HybridMemory, OwnerId, Result, Storage, Store, StoreRead, StoreWrite, VecMemory,
++    codec::BoundedBytes,
++};
++use std::collections::BTreeMap;
++const OWNER: OwnerId = OwnerId(0x6861736862756c6b);
++
++#[test]
++fn bounded_batches_match_successive_inserts_through_growth_and_variable_replacement() -> Result<()>
++{
++    type Value = BoundedBytes<4000>;
++    for storage in [Storage::Retained, Storage::Stable] {
++        let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++        let (map, ordinary) = store.write(OWNER, |write| {
++            write.with_storage(storage, |write| {
++                Ok((
++                    HashMap::<u64, Value>::new(write)?,
++                    HashMap::<u64, Value>::new(write)?,
++                ))
++            })
++        })?;
++        let mut expected = BTreeMap::new();
++        for batch in 0..81u64 {
++            let entries: [(u64, Value); 64] = core::array::from_fn(|index| {
++                let key = (batch * 53 + index as u64 * 7) % 2003;
++                let length = [0, 1, 63, 64, 128, 512, 1024, 4000][(batch as usize + index) % 8];
++                (key, Value::new(vec![key as u8; length]).unwrap())
++            });
++            let added = entries
++                .iter()
++                .filter(|(key, _)| !expected.contains_key(key))
++                .map(|(key, _)| *key)
++                .collect::<std::collections::BTreeSet<_>>()
++                .len() as u64;
++            store.write(OWNER, |write| {
++                for (key, value) in &entries {
++                    ordinary.put(write, *key, value.clone())?;
++                    expected.insert(*key, value.clone());
++                }
++                assert_eq!(map.extend_batch(write, entries)?, added);
++                Ok(())
++            })?;
++            if batch % 13 == 0 {
++                store = Store::open(store.into_memory())?;
++            }
++        }
++        store.read(OWNER, |read| {
++            assert_eq!(map.len(read)?, expected.len() as u64);
++            let mut found = BTreeMap::new();
++            let mut cursor = map.cursor(read)?;
++            while let Some((key, value)) = cursor.next(read)? {
++                assert!(found.insert(key, value).is_none());
++            }
++            assert_eq!(found, expected);
++            for (key, value) in expected {
++                assert_eq!(map.get(read, &key)?, Some(value.clone()));
++                assert_eq!(ordinary.get(read, &key)?, Some(value));
++            }
++            Ok(())
++        })?;
++        store.write(OWNER, |write| {
++            assert_eq!(map.extend_batch(write, [])?, 0);
++            for key in 0..2003 {
++                map.remove(write, &key)?;
++            }
++            assert!(map.is_empty(write)?);
++            assert_eq!(
++                map.extend_batch(write, [(7, Value::new(vec![9; 4000])?)])?,
++                1
++            );
++            Ok(())
++        })?;
++        assert_eq!(
++            store
++                .read(OWNER, |read| map.get(read, &7))?
++                .unwrap()
++                .as_slice(),
++            &[9; 4000]
++        );
++    }
++    Ok(())
++}
++
++#[derive(Clone, Copy, Debug)]
++struct Collision {
++    identity: u64,
++    decoration: u64,
++}
++impl PartialEq for Collision {
++    fn eq(&self, other: &Self) -> bool {
++        self.identity == other.identity
++    }
++}
++impl Eq for Collision {}
++impl Codec for Collision {
++    const SCHEMA: u64 = 0x68617368636f6c6c;
++    const MAX_SIZE: usize = 16;
++    const FIXED_SIZE: Option<usize> = Some(16);
++    const REFERENCE_DEPTH: Option<u32> = Some(0);
++    fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++        self.identity.encode(out)?;
++        self.decoration.encode(out)
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        if bytes.len() != 16 {
++            return Err(Error::Codec("collision key extent"));
++        }
++        Ok(Self {
++            identity: u64::decode(&bytes[..8])?,
++            decoration: u64::decode(&bytes[8..])?,
++        })
++    }
++}
++impl StableHash for Collision {
++    const HASH_SCHEMA: u64 = 0x68617368636f6c31;
++    fn stable_hash(&self) -> Result<u64> {
++        Ok(0)
++    }
++}
++
++#[test]
++fn duplicate_and_collision_batches_preserve_representatives_references_and_cursors() -> Result<()> {
++    for storage in [Storage::Retained, Storage::Stable] {
++        let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++        let (map, set, a, b) = store.write(OWNER, |write| {
++            write.with_storage(storage, |write| {
++                Ok((
++                    HashMap::<Collision, Blob>::new(write)?,
++                    HashSet::<Collision>::new(write)?,
++                    Blob::new(write, b"a")?,
++                    Blob::new(write, b"b")?,
++                ))
++            })
++        })?;
++        store.write(OWNER, |write| {
++            assert_eq!(
++                map.extend_batch(
++                    write,
++                    core::array::from_fn::<_, 64, _>(|index| (
++                        Collision {
++                            identity: index as u64 % 17,
++                            decoration: index as u64
++                        },
++                        a
++                    ))
++                )?,
++                17
++            );
++            assert_eq!(
++                set.extend_batch(
++                    write,
++                    core::array::from_fn::<_, 64, _>(|index| Collision {
++                        identity: index as u64 % 17,
++                        decoration: index as u64
++                    })
++                )?,
++                17
++            );
++            Ok(())
++        })?;
++        let mut cursor = store.read(OWNER, |read| set.cursor(read))?;
++        store.write(OWNER, |write| {
++            assert_eq!(
++                set.extend_batch(
++                    write,
++                    core::array::from_fn::<_, 64, _>(|index| Collision {
++                        identity: index as u64 % 17,
++                        decoration: 999
++                    })
++                )?,
++                0
++            );
++            Ok(())
++        })?;
++        assert!(store.read(OWNER, |read| cursor.next(read))?.is_some());
++        store.write(OWNER, |write| {
++            assert_eq!(
++                map.extend_batch(
++                    write,
++                    [
++                        (
++                            Collision {
++                                identity: 4,
++                                decoration: 999
++                            },
++                            b
++                        ),
++                        (
++                            Collision {
++                                identity: 4,
++                                decoration: 1000
++                            },
++                            a
++                        ),
++                        (
++                            Collision {
++                                identity: 4,
++                                decoration: 1001
++                            },
++                            b
++                        )
++                    ]
++                )?,
++                0
++            );
++            Ok(())
++        })?;
++        store = Store::open(store.into_memory())?;
++        store.read(OWNER, |read| {
++            assert_eq!(read.inbound_refs(a.resource_id())?, 16);
++            assert_eq!(read.inbound_refs(b.resource_id())?, 1);
++            for index in 0..17 {
++                let key = Collision {
++                    identity: index,
++                    decoration: 0,
++                };
++                let (saved, value) = map.get_key_value(read, &key)?.unwrap();
++                assert_eq!(saved.decoration, index);
++                assert_eq!(
++                    value.resource_id(),
++                    if index == 4 {
++                        b.resource_id()
++                    } else {
++                        a.resource_id()
++                    }
++                );
++                assert_eq!(set.get(read, &key)?.unwrap().decoration, index);
++            }
++            Ok(())
++        })?;
++        store.write(OWNER, |write| {
++            while !map.is_empty(write)? {
++                map.clear_step(write, 3)?;
++            }
++            assert_eq!(
++                map.extend_batch(
++                    write,
++                    [(
++                        Collision {
++                            identity: 4,
++                            decoration: 42
++                        },
++                        a
++                    )]
++                )?,
++                1
++            );
++            Ok(())
++        })?;
++        assert_eq!(
++            store.read(OWNER, |read| read.inbound_refs(a.resource_id()))?,
++            1
++        );
++        assert_eq!(
++            store.read(OWNER, |read| read.inbound_refs(b.resource_id()))?,
++            0
++        );
++    }
++    Ok(())
++}
++
++#[derive(Debug)]
++struct Failing(u64);
++impl Codec for Failing {
++    const SCHEMA: u64 = 0x686173686661696c;
++    const MAX_SIZE: usize = 8;
++    const FIXED_SIZE: Option<usize> = Some(8);
++    const REFERENCE_DEPTH: Option<u32> = Some(0);
++    fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++        if self.0 == 13 {
++            return Err(Error::Codec("intentional batch failure"));
++        }
++        self.0.encode(out)
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        u64::decode(bytes).map(Self)
++    }
++}
++
++#[test]
++fn late_batch_encoder_failure_uses_the_host_execution_rollback() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    let map = store.write(OWNER, |write| HashMap::<u64, Failing>::new(write))?;
++    let before = store.stats()?;
++    assert_eq!(
++        support::write(&mut store, OWNER, |write| map.extend_batch(
++            write,
++            core::array::from_fn::<_, 32, _>(|index| (index as u64, Failing(index as u64)))
++        )),
++        Err(Error::Codec("intentional batch failure"))
++    );
++    assert_eq!(store.stats()?, before);
++    assert_eq!(store.read(OWNER, |read| map.len(read))?, 0);
++    store.write(OWNER, |write| map.extend_batch(write, [(7, Failing(9))]))?;
++    assert_eq!(store.read(OWNER, |read| map.get(read, &7))?.unwrap().0, 9);
++    Ok(())
++}
++
++#[derive(Clone, Copy)]
++struct RefKey {
++    identity: u64,
++    representative: Blob,
++}
++impl PartialEq for RefKey {
++    fn eq(&self, other: &Self) -> bool {
++        self.identity == other.identity
++    }
++}
++impl Eq for RefKey {}
++impl Codec for RefKey {
++    const SCHEMA: u64 = 0x686173687265666b;
++    const MAX_SIZE: usize = 8 + Blob::MAX_SIZE;
++    const FIXED_SIZE: Option<usize> = Some(Self::MAX_SIZE);
++    const REFERENCE_DEPTH: Option<u32> = Blob::REFERENCE_DEPTH;
++    fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++        self.identity.encode(out)?;
++        self.representative.encode(out)
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        if bytes.len() != Self::MAX_SIZE {
++            return Err(Error::Codec("reference key extent"));
++        }
++        Ok(Self {
++            identity: u64::decode(&bytes[..8])?,
++            representative: Blob::decode(&bytes[8..])?,
++        })
++    }
++    fn visit_references(&self, visit: &mut dyn FnMut(cdk_rsx_store::ResourceId)) {
++        self.representative.visit_references(visit);
++    }
++}
++impl StableHash for RefKey {
++    const HASH_SCHEMA: u64 = 0x6861736872656631;
++    fn stable_hash(&self) -> Result<u64> {
++        Ok(self.identity)
++    }
++}
++
++#[test]
++fn batch_duplicates_retain_only_the_stored_key_reference() -> Result<()> {
++    for storage in [Storage::Retained, Storage::Stable] {
++        let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++        let (map, set, a, b) = store.write(OWNER, |write| {
++            write.with_storage(storage, |write| {
++                Ok((
++                    HashMap::<RefKey, u64>::new(write)?,
++                    HashSet::<RefKey>::new(write)?,
++                    Blob::new(write, b"saved")?,
++                    Blob::new(write, b"ignored")?,
++                ))
++            })
++        })?;
++        store.write(OWNER, |write| {
++            let saved = RefKey {
++                identity: 7,
++                representative: a,
++            };
++            let ignored = RefKey {
++                identity: 7,
++                representative: b,
++            };
++            assert_eq!(
++                map.extend_batch(write, [(saved, 1), (ignored, 2), (ignored, 3)])?,
++                1
++            );
++            assert_eq!(set.extend_batch(write, [saved, ignored, ignored])?, 1);
++            Ok(())
++        })?;
++        store = Store::open(store.into_memory())?;
++        store.read(OWNER, |read| {
++            assert_eq!(read.inbound_refs(a.resource_id())?, 2);
++            assert_eq!(read.inbound_refs(b.resource_id())?, 0);
++            let key = RefKey {
++                identity: 7,
++                representative: b,
++            };
++            let (saved, value) = map.get_key_value(read, &key)?.unwrap();
++            assert_eq!(saved.representative.resource_id(), a.resource_id());
++            assert_eq!(value, 3);
++            assert_eq!(
++                set.get(read, &key)?.unwrap().representative.resource_id(),
++                a.resource_id()
++            );
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++
++#[cfg(feature = "derive")]
++mod conversion {
++    use super::*;
++    use cdk_rsx_collections::UpgradeCollections;
++    use cdk_rsx_store::module::{MigrationPhase, Module, UpgradeContext, UpgradePlan, WorkBudget};
++    use cdk_rsx_store::{MemoryContract, Persistent};
++    type Value = BoundedBytes<4000>;
++    #[derive(Persistent)]
++    struct Old {
++        map: HashMap<Collision, Value>,
++        alias: HashMap<Collision, Value>,
++        adopted: HashMap<Collision, Value>,
++    }
++    impl MemoryContract for Old {
++        const VERSION: u32 = 1;
++    }
++    #[derive(Persistent)]
++    struct New {
++        map: HashMap<Collision, u64>,
++        alias: HashMap<Collision, u64>,
++        adopted: HashMap<Collision, Value>,
++    }
++    impl MemoryContract for New {
++        const VERSION: u32 = 2;
++    }
++    fn convert(cx: &mut UpgradeContext<'_>, old: &Old) -> Result<New> {
++        Ok(New {
++            map: cx.rebuild_hash_map(old.map, |value| Ok(value.as_slice().len() as u64))?,
++            alias: cx.rebuild_hash_map(old.alias, |value| Ok(value.as_slice().len() as u64))?,
++            adopted: old.adopted,
++        })
++    }
++    const PLAN: UpgradePlan<Old, New> = UpgradePlan::new([0x71; 32], convert);
++    #[test]
++    fn frozen_collision_conversion_reopens_and_preserves_shared_and_adopted_indexes() -> Result<()>
++    {
++        for storage in [Storage::Retained, Storage::Stable] {
++            for budget in [1, 67] {
++                let mut store =
++                    Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++                let old = Module::create(&mut store, |write| {
++                    write.with_storage(storage, |write| {
++                        let map = HashMap::new(write)?;
++                        let adopted = HashMap::new(write)?;
++                        for index in 0..97 {
++                            map.put(
++                                write,
++                                Collision {
++                                    identity: index,
++                                    decoration: index + 100,
++                                },
++                                Value::new(vec![index as u8; index as usize * 37])?,
++                            )?;
++                            adopted.put(
++                                write,
++                                Collision {
++                                    identity: index,
++                                    decoration: index + 100,
++                                },
++                                Value::new(vec![index as u8; index as usize * 37])?,
++                            )?;
++                        }
++                        Ok(Old {
++                            map,
++                            alias: map,
++                            adopted,
++                        })
++                    })
++                })?;
++                let adopted_id = old.read(&store, |_, saved| Ok(saved.adopted.id()))?;
++                support::call(&mut store, |store| PLAN.begin(&old, store))?;
++                loop {
++                    store = Store::open(store.into_memory())?;
++                    let job = PLAN.open(&store)?;
++                    if support::call(&mut store, |store| {
++                        job.step(store, WorkBudget::new(budget, 1024 * 1024))
++                    })?
++                    .phase
++                        == MigrationPhase::Complete
++                    {
++                        break;
++                    }
++                }
++                Module::<New>::open(&store)?.read(&store, |read, saved| {
++                    assert_eq!(saved.map.id(), saved.alias.id());
++                    assert_ne!(saved.map.id(), saved.adopted.id());
++                    assert_eq!(saved.adopted.id(), adopted_id);
++                    assert_eq!(saved.map.len(read)?, 97);
++                    for index in 0..97 {
++                        let key = Collision {
++                            identity: index,
++                            decoration: 0,
++                        };
++                        assert_eq!(saved.map.get(read, &key)?, Some(index * 37));
++                        assert_eq!(
++                            saved.adopted.get(read, &key)?.unwrap().as_slice(),
++                            vec![index as u8; index as usize * 37]
++                        );
++                        assert_eq!(
++                            saved.map.get_key_value(read, &key)?.unwrap().0.decoration,
++                            index + 100
++                        );
++                    }
++                    Ok(())
++                })?;
++            }
++        }
++        Ok(())
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-collections/tests/scoped_hash.rs b/ver1/crates/cdk-rsx-collections/tests/scoped_hash.rs
+index a3bddb5..5e0abc1 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/scoped_hash.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/scoped_hash.rs
+@@ -58,6 +58,34 @@ fn setup(storage: Storage) -> Result<(Store<Backing>, Actor<Root, Services>)> {
+     Ok((store, actor))
+ }
+ 
++#[test]
++fn owned_hash_batches_share_work_without_holding_input_callbacks() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let (mut store, actor) = setup(placement)?;
++        actor.update(&mut store, |app| {
++            let mut unchanged = app.set().iter()?;
++            assert_eq!(app.set().extend_batch([0; 64])?, 0);
++            assert!(unchanged.try_next()?.is_some());
++            let entries =
++                core::array::from_fn::<_, 32, _>(|index| (80 + index as u64, 1000 + index as u64));
++            assert_eq!(app.map().extend_batch(entries)?, 16);
++            assert_eq!(
++                app.set()
++                    .extend_batch(core::array::from_fn::<_, 32, _>(|index| 80 + index as u64))?,
++                16
++            );
++            for index in 0..32 {
++                assert_eq!(app.map().get(&(80 + index))?, Some(1000 + index));
++                assert!(app.set().contains(&(80 + index))?);
++            }
++            assert_eq!(app.map().extend_batch([(80, 11), (80, 12), (80, 13)])?, 0);
++            assert_eq!(app.map().get(&80)?, Some(13));
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++
+ #[test]
+ fn scoped_hash_streams_release_borrows_for_callbacks_and_input_adapters() -> Result<()> {
+     for placement in [Storage::Retained, Storage::Stable] {
+-- 
+2.50.1
+

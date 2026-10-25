@@ -1,0 +1,137 @@
+{
+  "kind": "source-audit-and-deterministic-geometry-only",
+  "date": "2026-10-19",
+  "selected_runtime": "8b239b717060c9ac1431cdbbcd6649eb0540465c",
+  "qualified_composition": "d117e8519c62a00faffe3370cae05663273db7d8",
+  "selected_source_sha256": {
+    "rrt/crates/cdk-rsx-takt/src/memory/v1.rs": "7ccca08a6db6a93dde8034bb57a681a1a41fd9cb1eab8c660b9bc8ffa440524a",
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": "2335470c6db88d35e9afc869d39765bc38433b42bceae9aa0df8409b6e50ca2f",
+    "rrt/crates/cdk-rsx-takt/src/migration.rs": "46ba095d8203883022d25282acf955115a6c9c2510ffddda2a8fbe7905d207d0",
+    "rrt/crates/cdk-rsx-takt/src/driver.rs": "02202c9fd7510928ef61a09676a5b3f856c6c76141203d5f995d5ddd01b4fd45",
+    "rrt/crates/cdk-rsx-takt/src/coordination.rs": "dc7da542f8e0d4cffb92c0238661fbc63a6e2bb06cc1c10d6bc38c67e7b84162",
+    "ver1/crates/cdk-rsx-collections/src/retained/native_map.rs": "29f31e953b99dd038e65d645c9e9214c24a537fe919370bdd20897c72fbf82f4",
+    "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs": "51663a1569d77b3e5b96db6fdd75ef36fd362b1b794af2c12dab325870d1dd1b",
+    "ver1/crates/cdk-rsx-collections/src/retained/map.rs": "7a60859fb9dea859bd2d0db6beb95d417bdc48606a05316e858a2795548fdc71",
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "6e3c5ea21f0813c9328794c7a37cc4826105c6f90de7682cb8443f9b4397a015",
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "fd064c7b6b9c3c127cf75993c20faff3c8760558951fb74307eddf2731e64d9f",
+    "ver1/crates/cdk-rsx-store/src/storage/graph.rs": "7d7caf81565ad726101c644c15a8a4a9d16c57a497f17224cf7370499477ac87",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "695240bff9a39af386f4083aa90f9e298a2904aa2859e06a1b3ebe4acfc94b65"
+  },
+  "qualified_source_sha256": {
+    "rrt/crates/cdk-rsx-takt/src/memory/v1.rs": "7ccca08a6db6a93dde8034bb57a681a1a41fd9cb1eab8c660b9bc8ffa440524a",
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": "2335470c6db88d35e9afc869d39765bc38433b42bceae9aa0df8409b6e50ca2f",
+    "rrt/crates/cdk-rsx-takt/src/migration.rs": "46ba095d8203883022d25282acf955115a6c9c2510ffddda2a8fbe7905d207d0",
+    "rrt/crates/cdk-rsx-takt/src/driver.rs": "02202c9fd7510928ef61a09676a5b3f856c6c76141203d5f995d5ddd01b4fd45",
+    "rrt/crates/cdk-rsx-takt/src/coordination.rs": "dc7da542f8e0d4cffb92c0238661fbc63a6e2bb06cc1c10d6bc38c67e7b84162",
+    "ver1/crates/cdk-rsx-collections/src/retained/native_map.rs": "29f31e953b99dd038e65d645c9e9214c24a537fe919370bdd20897c72fbf82f4",
+    "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs": "51663a1569d77b3e5b96db6fdd75ef36fd362b1b794af2c12dab325870d1dd1b",
+    "ver1/crates/cdk-rsx-collections/src/retained/map.rs": "7a60859fb9dea859bd2d0db6beb95d417bdc48606a05316e858a2795548fdc71",
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "69351a43188238e7d5772ad9c931507fe0378ebc11e3ecafb9305d0eca1caa8c",
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "fd064c7b6b9c3c127cf75993c20faff3c8760558951fb74307eddf2731e64d9f",
+    "ver1/crates/cdk-rsx-store/src/storage/graph.rs": "7d7caf81565ad726101c644c15a8a4a9d16c57a497f17224cf7370499477ac87",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "695240bff9a39af386f4083aa90f9e298a2904aa2859e06a1b3ebe4acfc94b65"
+  },
+  "source_differences": [
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/storage.rs",
+      "scope": "cfg(test) hybrid_allocator_tests only; preceding production bytes identical"
+    }
+  ],
+  "production_bytes_identical": true,
+  "new_runtime_edits": false,
+  "builds_or_timing_runs": 0,
+  "slot_sizes_provenance": "rrt/research/qualification/takt-embedded-payloads/head-layout.csv; unchanged selected ValueSlot/native head layouts",
+  "geometry": {
+    "slab_bytes": 4096,
+    "allocation_header_bytes": 64,
+    "slab_header_bytes": 64,
+    "usable_bytes": 3968,
+    "private_class_control_extent_bytes": 256,
+    "descriptor_record_bytes": 240,
+    "minimum_populated_local_node_map_backing_bytes": 4864,
+    "slots": [
+      {
+        "name": "Node",
+        "slot_bytes": 1632,
+        "stride_bytes": 1632,
+        "capacity": 2,
+        "unused_payload_bytes": 704
+      },
+      {
+        "name": "Execution",
+        "slot_bytes": 968,
+        "stride_bytes": 968,
+        "capacity": 4,
+        "unused_payload_bytes": 96
+      },
+      {
+        "name": "Outcome",
+        "slot_bytes": 392,
+        "stride_bytes": 392,
+        "capacity": 10,
+        "unused_payload_bytes": 48
+      }
+    ],
+    "index_key_layouts": [
+      {
+        "label": "local-u32",
+        "key_bytes": 4,
+        "leaf_stride": 184,
+        "branch_stride": 248
+      },
+      {
+        "label": "global-execution-node",
+        "key_bytes": 16,
+        "leaf_stride": 364,
+        "branch_stride": 428
+      },
+      {
+        "label": "global-execution-node-branch-visit",
+        "key_bytes": 24,
+        "leaf_stride": 484,
+        "branch_stride": 548
+      }
+    ],
+    "dense_packing_only": [
+      {
+        "executions": 128,
+        "nodes_per_execution": 1,
+        "local_slabs": 128,
+        "local_slab_bytes": 524288,
+        "dense_shared_slabs": 64,
+        "dense_shared_slab_bytes": 262144
+      },
+      {
+        "executions": 128,
+        "nodes_per_execution": 2,
+        "local_slabs": 128,
+        "local_slab_bytes": 524288,
+        "dense_shared_slabs": 128,
+        "dense_shared_slab_bytes": 524288
+      },
+      {
+        "executions": 128,
+        "nodes_per_execution": 13,
+        "local_slabs": 896,
+        "local_slab_bytes": 3670016,
+        "dense_shared_slabs": 832,
+        "dense_shared_slab_bytes": 3407872
+      }
+    ]
+  },
+  "decision": "nodes-only existing-NativeMap mechanism first; fork-only bounded prefix count and full-Execution maintained-count costs explicit; no global results/shared slab/forest implementation",
+  "profile_reference": {
+    "report": "rrt/research/selected-coarse-profile-2026-10-19.md",
+    "evidence_commit": "87a84567",
+    "source": "8b239b71+ca3a0d3f diagnostic",
+    "probe_overhead_percent": 14.8768,
+    "ordinary_control_rounds": 18,
+    "diagnostic_rounds": 20,
+    "interpretation": "spans include nested index/value work; no additive savings forecast"
+  },
+  "commands": [
+    "git show 8b239b71:<path> and d117e851:<path> byte comparison for every source_sha256 path; cfg(test)-only exception recorded",
+    "source reads: memory/v1.rs, engine.rs, migration.rs, native_map.rs, map/indirect.rs, map.rs, storage.rs, storage/pool.rs, storage/graph.rs",
+    "prior compiled widths reused; Python integer geometry arithmetic; no Cargo or IC execution"
+  ]
+}

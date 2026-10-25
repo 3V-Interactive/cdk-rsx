@@ -1,0 +1,27 @@
+{
+  "kinds": [
+    "native-map",
+    "native-hash",
+    "native-vec",
+    "stable-map",
+    "stable-hash",
+    "stable-deque",
+    "encoded-retained-map",
+    "encoded-retained-hash",
+    "encoded-retained-deque",
+    "heap-btree-map",
+    "heap-hash-map",
+    "heap-vec",
+    "heap-native-map",
+    "heap-native-hash",
+    "heap-native-vec"
+  ],
+  "mode": "consecutive",
+  "sizes": [
+    100,
+    10000,
+    100000
+  ],
+  "status": "running",
+  "trials": 3
+}

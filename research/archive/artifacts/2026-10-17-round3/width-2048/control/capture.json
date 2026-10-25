@@ -1,0 +1,15 @@
+{
+  "baseline_commit": "1f0076f4e40a2863da31446490a54646f12af445",
+  "canonical_inputs_verified_before_source_handoff": true,
+  "captured_source_count": 244,
+  "evidence_sha256": {
+    "archived-sources.json": "fe78914d23214e4f74a7be511b681991a2c65a6c9ece1329014d1607bbba87c8",
+    "artifacts.json": "413f69357cebb27868df3052b2a860dd314d6566ebeddd11042818e869e3ce48",
+    "compiler-inputs.json": "7607649e39eac3a211dc5d52faee0306abf2d2c776448b18353ccd95847aeea9",
+    "preparation.json": "78906a22d334559eb31622917548e8df61e05a08dbaf04c9d6fa7ea1ea41c608",
+    "source-archive.json": "549526f25ba00bec8528b6bfb3c81bd5b870337001cd4255ec95cf4a2ffbc2b4",
+    "source-snapshot.tar.gz": "23ae424cd3dbc36e319c22ef9a621ffafb4c6f4c44bacd75db528d6fb03776c9",
+    "sources.json": "99960d06aa122c95924934764300c45dc63b0bb8f6cead53e5030e39f11fa390"
+  },
+  "status": "complete"
+}

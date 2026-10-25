@@ -1,0 +1,13 @@
+{
+  "command": "bash ver1/tools/run-examples.sh",
+  "cwd": "/srv/shared/code/icrustmem",
+  "started_at": "2026-10-17T15:29:38.753088+00:00",
+  "environment": {
+    "CARGO_BUILD_JOBS": "4",
+    "CARGO_NET_OFFLINE": "true",
+    "POCKET_IC_BIN": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic"
+  },
+  "source_manifest_sha256": "a95d0f3a6d6c647c5a082da05fe7d2918ecd464655d5146727a8cb945ca494fc",
+  "source_files": 347,
+  "scope": "Fresh canonical build of ten app revisions followed by existing four-application and async PocketIC qualification; complete source manifest adds runner manifests and Rust sources to SDK build inputs."
+}

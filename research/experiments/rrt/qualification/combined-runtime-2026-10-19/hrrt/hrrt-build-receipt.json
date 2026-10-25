@@ -1,0 +1,34 @@
+{
+  "command": [
+    "python3",
+    "hrrt/tools/build.py",
+    "--app",
+    "fourcans",
+    "--features",
+    "codec-locality",
+    "--target-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/hrrt/takt-native-target",
+    "--output",
+    "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-combined-candid-wire-admission",
+    "--pocket-ic",
+    "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "--block-verifier",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-peer-wire/canonical/rrt-fourcans-wire-verify"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/combined-candid-wire-admission",
+  "runtime": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+  "sourceCommit": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+  "startedAt": "2026-10-19T14:12:17.320028+00:00",
+  "environment": {
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/takt-native-target",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "RUSTFLAGS": null,
+    "CARGO_ENCODED_RUSTFLAGS": null
+  },
+  "sourceInputs": 335,
+  "returncode": 0,
+  "wallSeconds": 59.223315340001136,
+  "changedInputs": []
+}

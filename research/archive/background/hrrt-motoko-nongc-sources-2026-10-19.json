@@ -1,0 +1,123 @@
+{
+  "date": "2026-10-19",
+  "scope": "Read-only compiler/runtime and saved evidence audit; no build or measurement executed.",
+  "research_base": "7fafe069e4a25d5deb443a6916e2757c538c6a21",
+  "source_revisions": {
+    "motoko": "9f6ebeedc547e389a0529b4c91442e46b88fcbe0",
+    "plugins_current_checkout": "d635e59a6dcb23f0ca7a89ddc12b6ec93845e1b3",
+    "plugins_linked_recipe": "f6285effc7db6aee6ebd5915284266202fecdc7b dirty=true; source hash match, not revision-only proof",
+    "hrrt_four": "cbd5bc27440b693cb0b044897d9d6e88b859f1aa",
+    "hrrt_chat_measured": "bcda133a412feb3efed0894d26f9e16c5778d0cc",
+    "hrrt_chat_format_only": "b40d59539b76eaf9dcea56e83a6d637593602dfa",
+    "rrt_helper_crosscheck": "f297780a7911b4e55a5e36f59a5cdda8da340490",
+    "ic_metering": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+    "candid_vcs": "10423fae0c84f6a3f13abf1042f28f2ae40ac3af"
+  },
+  "files": [
+    {
+      "path": "/srv/shared/code/motoko_experiments/motoko_sha/src/codegen/compile.ml",
+      "sha256": "bcc433801a346e283900e241de781660620cff7b2d2554641891cf4f0a5f51f6",
+      "bytes": 551461
+    },
+    {
+      "path": "/srv/shared/code/motoko_experiments/motoko_sha/src/codegen/plugin_codegen.mli",
+      "sha256": "010650cc47b0ac1799382a6d6084a5829bc0c25a69c5dc246d90ebe5bb987a11",
+      "bytes": 10586
+    },
+    {
+      "path": "/srv/shared/code/motoko_experiments/motoko_sha/rts/motoko-rts/src/types.rs",
+      "sha256": "3175db649bebacd15e438cb1383b0e87a26058684d3d299b19e8ce45b5bcd0be",
+      "bytes": 32576
+    },
+    {
+      "path": "/srv/shared/code/motoko_experiments/motoko_sha/rts/motoko-rts/src/memory.rs",
+      "sha256": "1fb55e4b36389dbf1af84ca5f01d7b01b55399b3fc724e88b44edb6c3a350e75",
+      "bytes": 4965
+    },
+    {
+      "path": "/srv/shared/code/motoko_experiments/motoko_sha/rts/motoko-rts/src/gc/incremental/partitioned_heap.rs",
+      "sha256": "4166cf48f196c461fd01c18d4232a8c6d9da531f8930c18a2dc946ce52ae602c",
+      "bytes": 42096
+    },
+    {
+      "path": "/srv/shared/code/motoko_experiments/plugins/plugins/mutable-map/compiler/generator.ml",
+      "sha256": "cd9eb6975c71e0675733566f65b7dfbed1ca921468a47c3c7dd0388b0adab2b7",
+      "bytes": 24075
+    },
+    {
+      "path": "/srv/shared/code/motoko_experiments/plugins/packages/fast/src/Map.mo",
+      "sha256": "f57f9ee44ad65baca58d8ff2b6c2e4d06fba1e099750e3c5332a5a92dbecd3e5",
+      "bytes": 20951
+    },
+    {
+      "path": "/srv/shared/code/motoko_experiments/plugins/packages/fast/src/Queue.mo",
+      "sha256": "558f7ddcb66cd9b636b9449fc4d5dc180639baa69edaf37e90f3e43d74ba3ca8",
+      "bytes": 8750
+    },
+    {
+      "path": "/srv/shared/code/motoko_experiments/plugins/packages/fast/src/HistoryRing.mo",
+      "sha256": "cafb40b98dc36841d056ed978680b32ac66fc4d7030e0707401eb8f4526e516d",
+      "bytes": 3364
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38/src/de.rs",
+      "sha256": "32e166efe5e6eb9bf1db0e952b3cb4f0518891dfc2264a164bcf377d4da327d6",
+      "bytes": 77620
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38/src/ser.rs",
+      "sha256": "8f0b1b71eac4a801cff8a9e95cb0587d50b05b472858a9225284a267cd533aac",
+      "bytes": 15943
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38/src/types/mod.rs",
+      "sha256": "6fa7682a6f2f3139966f98a70b675e25f25a90446075405015729927e5b6dc25",
+      "bytes": 4680
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38/src/types/internal.rs",
+      "sha256": "0f11c5f26f4b3a43aefc327d468ba3fb45f417f8e0bda03509250c309c42143d",
+      "bytes": 26091
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38/src/types/number.rs",
+      "sha256": "11f11a66fa1f623f8bf93326e87310c9c4cf5588976684c7f280dbc6edb6b24e",
+      "bytes": 20687
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38/Cargo.toml",
+      "sha256": "6be341ff5155921f9da9e21997f2459ab2a0d4956643816d7261ca98000bf584",
+      "bytes": 2890
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38/.cargo_vcs_info.json",
+      "sha256": "75f4ae62e3fea459adb79358dd583fa4a1fad7baab4efb0ce69a1430d3835c78",
+      "bytes": 105
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/toolchain/plugins/mutable-map/build.json",
+      "sha256": "9490c69757b08635c2f1d7f9a33748572a682b0627aea3f2fef1bec7e893076e",
+      "bytes": 30765
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-full8-comparison.json",
+      "sha256": "e25eb86ce0ca870e4449d8f63d619bb1e5dfc119537f614a299e224aaadb2adc",
+      "bytes": 28932
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate1-comparison.json",
+      "sha256": "2ec95cb244223f2b1f34170da3ff39daf28fea67e2dc923b3ad85eb4720aadc0",
+      "bytes": 1005933
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-bulk-migration/ic/body-counter-metering-review.md",
+      "sha256": "a1c71b6f407517001a4f564be731928c9bab01112d1a6d6a4ad61e5a23553d6a",
+      "bytes": 3047
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-investigation/ic-runtime/source/rs/memory_tracker/src/deterministic.rs",
+      "sha256": "720dfa0f9c8bcf1eb9ef5da5244b53324e2ad0630fa7c5aa835c88cde9abc7db",
+      "bytes": 22950
+    }
+  ]
+}

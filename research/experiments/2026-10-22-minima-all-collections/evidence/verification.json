@@ -1,0 +1,18 @@
+{
+  "status": "PASS_RETAINED_MEMBER_SHA_AND_PATH_CHECKS",
+  "archiveSha256": "02cd437e9c1d5804014b4f86b563b6e74118abd48f4a58503331e5ffbeda2a4b",
+  "archiveBytes": 71161484,
+  "members": 14807,
+  "regularPayloads": 13573,
+  "hardlinks": 1234,
+  "parts": 2,
+  "boundedExtractedMembers": [
+    "minima-all-2026-10-22/README.md",
+    "minima-all-2026-10-22/derived-traces/main/papers-run/traces/profile-exaloglog/trace-without-modules.json",
+    "minima-all-2026-10-22/repository/playground/minima-all-20261022/results/main/papers-comparison.csv",
+    "minima-all-2026-10-22/repository/playground/minima-all-20261022/results/main/papers-run/traces/profile-exaloglog/trace.json.gz",
+    "minima-all-2026-10-22/tools/project-traces.py",
+    "minima-all-2026-10-22/tools/verify.py"
+  ],
+  "scope": "Verifies every retained payload/path and part/concatenation hash. It does not replay IC runs, prove an omitted original trace transformation independently, reconstruct omitted module/source/debug maps, or run unchanged absolute-path auditors."
+}

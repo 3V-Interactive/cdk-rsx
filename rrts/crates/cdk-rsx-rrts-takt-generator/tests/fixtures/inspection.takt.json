@@ -1,0 +1,152 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {
+    "Id": "fixture.typed_controls",
+    "Version": 1
+  },
+  "Modules": {
+    "M": "./memory/lib",
+    "R": "./Rules",
+    "O": "./Operations"
+  },
+  "Types": {
+    "Data": "M.Progress",
+    "Error": "M.Error",
+    "Memory": "M.Memory",
+    "Operations": "O.Operations"
+  },
+  "Progress": {
+    "Start": "M.Start",
+    "Intermediate": "M.Intermediate",
+    "First": "M.First",
+    "Second": "M.Second",
+    "Result": "M.Result",
+    "Failure": "M.Failure"
+  },
+  "Defaults": {
+    "Retry": [
+      {
+        "When": "R.all",
+        "Backoff": {
+          "IntervalMillis": 2,
+          "MaxDelayMillis": 100,
+          "MaxRetries": 3
+        }
+      }
+    ]
+  },
+  "StartAt": "Prepare",
+  "States": {
+    "Prepare": {
+      "Type": "Transform",
+      "Input": "Start",
+      "Output": "Intermediate",
+      "Handler": "R.prepare",
+      "Next": "Apply"
+    },
+    "Apply": {
+      "Type": "Local",
+      "Input": "Intermediate",
+      "Output": "Intermediate",
+      "Handler": "ops.apply",
+      "SafeUntil": "R.safe_until",
+      "Capabilities": [
+        "State"
+      ],
+      "Next": "Decide",
+      "Catch": [
+        {
+          "When": "R.all",
+          "Map": "R.failure",
+          "Next": "Failed"
+        }
+      ]
+    },
+    "Decide": {
+      "Type": "Choice",
+      "Input": "Intermediate",
+      "Routes": [
+        {
+          "Select": "R.ready",
+          "Next": "Delay"
+        },
+        {
+          "Select": "R.rejected",
+          "Next": "Failed"
+        }
+      ]
+    },
+    "Delay": {
+      "Type": "Wait",
+      "Input": "First",
+      "Delay": "R.delay",
+      "Next": "Fork"
+    },
+    "Fork": {
+      "Type": "Parallel",
+      "Input": "Second",
+      "Branches": [
+        {
+          "StartAt": "BranchOne",
+          "Result": "First",
+          "Merge": "R.merge"
+        },
+        {
+          "StartAt": "BranchTwo",
+          "Result": "Second",
+          "Merge": "R.merge"
+        }
+      ],
+      "Next": "Event"
+    },
+    "BranchOne": {
+      "Type": "Transform",
+      "Input": "First",
+      "Output": "Second",
+      "Handler": "R.branch_one",
+      "Next": "ReturnOne"
+    },
+    "ReturnOne": {
+      "Type": "Succeed",
+      "Input": "Second"
+    },
+    "BranchTwo": {
+      "Type": "Read",
+      "Input": "Second",
+      "Output": "First",
+      "Handler": "R.branch_two",
+      "Capabilities": [
+        "Read"
+      ],
+      "Next": "ReturnTwo"
+    },
+    "ReturnTwo": {
+      "Type": "Succeed",
+      "Input": "First"
+    },
+    "Event": {
+      "Type": "AwaitEvent",
+      "Input": "Result",
+      "Event": "R.finished",
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed",
+      "Input": "Result"
+    },
+    "Failed": {
+      "Type": "Fail",
+      "Input": "Failure",
+      "Error": "R.error"
+    }
+  },
+  "Inspection": {
+    "Tag": "Controls",
+    "Authorize": "R.authorize",
+    "Details": "R.details",
+    "Error": "R.error_text",
+    "StatusType": "R.Status",
+    "Status": "R.status",
+    "ArchiveAccess": "CurrentOwner"
+  }
+}

@@ -1,0 +1,3 @@
+Publication navigation: [file manifest](allocator-v2.manifest.json), [evidence packet](allocator-v2.tar.xz), [offline verifier](../verify.py). The exact original note is packet member `allocator-v2/notes.md`. This presentation copy remaps local Markdown links to the manifest; its commands and paths retain original provenance. See [publication errata](publication-errata.md) for qualifications.
+
+The complete study notes are [../allocator/notes.md](allocator-v2.manifest.json). This folder contains distinct v2 safety/reuse artifacts, source snapshots, profiles, and successful run1 results. Primary v1 artifacts remain unchanged in ../allocator/artifacts/.

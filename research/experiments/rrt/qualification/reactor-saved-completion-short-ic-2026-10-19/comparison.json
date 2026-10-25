@@ -1,0 +1,127 @@
+{
+  "control_runtime": "87e836c42a64d11b16ab4bc604e124b378662d75",
+  "reactor_runtime": "1ee070bf",
+  "frozen_source": "db1fcc9c",
+  "qualified_build_dependency": "dacd875f base",
+  "exact_work": {
+    "rootWorkflows": 1800,
+    "childWorkflows": 120,
+    "totalWorkflows": 1920,
+    "workflowSteps": 59400,
+    "processedEndpointMessages": "18000",
+    "dispatches": 2760,
+    "wireItems": "36000",
+    "ingressSubmitted": 1800,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "20280",
+    "requestItems": "17880",
+    "resultItems": "17880",
+    "scheduleItems": "120",
+    "eventItems": "120",
+    "wireFramesOffered": "36000",
+    "reofferedFrames": "0",
+    "verifiedCanonicalBlocks": 512
+  },
+  "configuration": {
+    "canisters": 8,
+    "workloadName": "heavy",
+    "roundMillis": 600,
+    "budget": "500000000",
+    "concurrency": 4096,
+    "batchBytes": 1900000,
+    "callbacks": 40,
+    "rates": [
+      1000
+    ],
+    "arrivalRounds": 3,
+    "maxRounds": 1000,
+    "batchSizes": [
+      1024
+    ],
+    "crossSubnet": false
+  },
+  "all_work_matches": true,
+  "all_tails_zero": true,
+  "all_errors_rejections_traps_zero": true,
+  "ordinary_observer_placement_and_latency_equal": true,
+  "control_ordinary": {
+    "rounds": 18,
+    "simulatedMillis": 10800,
+    "physicalCalls": "503",
+    "cyclesCharged": 224321603552,
+    "wallMillis": 10676.171153000001,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 7200,
+      "p95": 8400,
+      "maximum": 9000
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e667a344.json",
+    "sha256": "d6525b76a76ed5ff8edd798d91aef4f2aa07cb7fb035f2742ed8aafde778d632",
+    "wasm_sha256": "e667a344428b3f468fdf0e4e2e814365b91d4662a597524e555bed6872cac45e"
+  },
+  "control_observer": {
+    "rounds": 18,
+    "simulatedMillis": 10800,
+    "physicalCalls": "503",
+    "cyclesCharged": 224323131474,
+    "wallMillis": 10670.822607999999,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 7200,
+      "p95": 8400,
+      "maximum": 9000
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ee760e76.json",
+    "sha256": "3ee34bc1eef50d5c5d706f8832ae56b2a0102646e10a17108d4b2449471d7814",
+    "wasm_sha256": "ee760e76239c0c937b3b1a7921313b5dfe9a7fa0a2f20a9bf02ea255accbfafb",
+    "instructions": "100180282363",
+    "returningEntries": "3258"
+  },
+  "candidate_ordinary": {
+    "rounds": 19,
+    "simulatedMillis": 11400,
+    "physicalCalls": "493",
+    "cyclesCharged": 219848184546,
+    "wallMillis": 10803.921287,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 7800,
+      "p95": 9000,
+      "maximum": 9600
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ed7dd20d.json",
+    "sha256": "7f19f7f3dcf016083a6b85aba5125fe0ac9d961ea05c4cbfb90d88f12b58a430",
+    "wasm_sha256": "ed7dd20df87d406c8463fd4640a67989aadeb841e4908b011ff6f1ff1030f7ec"
+  },
+  "candidate_observer": {
+    "rounds": 19,
+    "simulatedMillis": 11400,
+    "physicalCalls": "493",
+    "cyclesCharged": 219849708670,
+    "wallMillis": 10873.604177000001,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 7800,
+      "p95": 9000,
+      "maximum": 9600
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-41164a08.json",
+    "sha256": "86fa1b661c8fcb8124326166f9e95503dc244c24f4c45438eb26a59011fd3e7a",
+    "wasm_sha256": "41164a082c164c7d6b7012a8068a3967e0ebb4b0ac75ccbebd8fa2db83be50bb",
+    "instructions": "97966146463",
+    "returningEntries": "3250"
+  },
+  "instruction_change_percent": -2.210151386853898,
+  "ordinary_cycle_charge_change_percent": -1.994198924742896,
+  "scope": "Short exact-work screen, not full throughput/lifecycle qualification. Whole returning-entry Counter0 includes encoding, runtime and transport work plus matched observer overhead; ordinary cycles remain separate. Fresh instances, no cross-contract saved-state reuse."
+}

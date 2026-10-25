@@ -1,0 +1,28 @@
+{
+  "review": "read-only source review; actual PocketIC results remain the shared campaign responsibility",
+  "reviewed_inputs": {
+    "bench/four-way/runner/src/main.rs": "089594b145ad1e6a6ec87ae4de6db008374d6182a7a2910cd7c69df007e2486a",
+    "bench/four-way/runner/src/lifecycle.rs": "9f43b2b54e78c4d04dc0441d65c9ccbdb8e030410cdc59ee568357bfd88c6510",
+    "bench/retained-native/runner/src/main.rs": "92091869844b93cb886ac63540257988db89d5f877dd3c9c284fdf632f34a355",
+    "bench/four-way/prepare.py": "2f43204bd5b92dd8d4ef24b517d36082da91818c3d20c360b2c5363562177f28",
+    "bench/four-way/run.sh": "4b38fe0d65a5990528dd6394643e2d3b917da631ab5b0e8834633802e153d428",
+    "bench/four-way/fingerprint.py": "bf704778967aab07f085520753ecf8ca21947681c5cacc6d422186c5e9e37f37"
+  },
+  "result": "no source-review blocker after snapshot/lifecycle corrections",
+  "closed_findings": [
+    "Raw sequences restore the populated snapshot before each 32-call sequence and execute exactly one noop before the cycle baseline.",
+    "First post-upgrade lookup checks the latest custom value before status/state/other diagnostics.",
+    "Upgrade transitions explicitly distinguish V1-to-identical-V1, changed business V2, and identical V2; heap is repopulated before every round."
+  ],
+  "reviewed_invariants": [
+    "Ordinary controls use exact shared population/shuffle/order/batches/keytraces.",
+    "Body/hot counters and observed whole-call cycle debit remain separate.",
+    "Every reply freshly decoded and outcome checked; raw three-Nat64 reply uses decode_args.",
+    "Source/artifact reuse verifies every compiled input hash againstassembled tree and installed module hashes."
+  ],
+  "caveats": [
+    "Upstream wasm32 vs RSX wasm64 is a deployed stack comparison, not isolated storage causal attribution.",
+    "The upstream heap control initializes an empty StableBTreeMap too; map_region_capacity_bytes measures stable backing, not heap allocation.",
+    "Fixed-stack diagnostic bypasses normal Candid/executor allocation and must remain a separate table."
+  ]
+}

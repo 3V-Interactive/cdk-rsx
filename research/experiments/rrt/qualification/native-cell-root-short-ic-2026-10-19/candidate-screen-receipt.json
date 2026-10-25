@@ -1,0 +1,116 @@
+{
+  "scope": "Separate three-arrival-round exact-work screening workload; same limits, topology, timing, budget, callbacks and full drain checks as heavy final gate. Small scheduling wins can rank differently at full scale; this screen does not qualify final behavior or capacity.",
+  "command": [
+    "bun",
+    "bench/diagnostic.mjs",
+    "--canisters=8",
+    "--workload=heavy",
+    "--rates=1000",
+    "--arrival-rounds=3",
+    "--round-ms=600",
+    "--batches=1024",
+    "--budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=40",
+    "--max-rounds=1000",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase6-cell-short-observer"
+  ],
+  "artifactDirectory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase6-fourcans-cell-outer",
+  "compilationPerformed": false,
+  "screenProcessHostMillis": 18203.8141330122,
+  "timing": "Host execution and optional process wall time are separate from simulated IC milliseconds; source compilation time is recorded by the canonical build guard.",
+  "scriptSha256": "4defd6a94e1fd200638c1013e9d69e41ac3eb1189b94d941e0e724ac1eda0155",
+  "summary": {
+    "work": {
+      "rootWorkflows": 1800,
+      "childWorkflows": 120,
+      "totalWorkflows": 1920,
+      "workflowSteps": 59400,
+      "processedEndpointMessages": "18000",
+      "dispatches": 2760,
+      "wireItems": "36000",
+      "ingressSubmitted": 1800,
+      "ingressRejected": 0,
+      "traps": 0
+    },
+    "instructions": "105453059981",
+    "returningEntries": "3302",
+    "rounds": 25,
+    "simulatedMillis": 15000,
+    "measuredExecutionHostMillis": 13477.737453,
+    "batches": "502",
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 10800,
+      "p95": 12000,
+      "maximum": 13200
+    },
+    "endpointEntries": [
+      {
+        "label": "canister_update reactor_receive",
+        "instructions": "8960562035",
+        "count": "502",
+        "mean": 17849725.16932271
+      },
+      {
+        "label": "canister_update reactor_turn",
+        "instructions": "80559767226",
+        "count": "164",
+        "mean": 491218092.8414634
+      },
+      {
+        "label": "canister_update start",
+        "instructions": "5403338728",
+        "count": "1800",
+        "mean": 3001854.848888889
+      },
+      {
+        "label": "canister_global_timer",
+        "instructions": "64518396",
+        "count": "82",
+        "mean": 786809.7073170731
+      },
+      {
+        "label": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "4540969008",
+        "count": "44",
+        "mean": 103203841.0909091
+      },
+      {
+        "label": "cdk_reply_or_reject",
+        "instructions": "5889419187",
+        "count": "666",
+        "mean": 8842971.752252253
+      },
+      {
+        "label": "timer_scope_reply_or_reject",
+        "instructions": "34485401",
+        "count": "44",
+        "mean": 783759.1136363636
+      }
+    ],
+    "callbackCounts": {
+      "canister_update addPeer": 0,
+      "canister_update reactor_receive": 502,
+      "canister_update reactor_turn": 164,
+      "canister_update rechain_reconcile_no_archive_created": 0,
+      "canister_update rechain_retry_maintenance": 0,
+      "canister_update setEndpointTelemetry": 0,
+      "canister_update setWorkflowTracing": 0,
+      "canister_update start": 1800,
+      "canister_update test_reject_next": 0,
+      "canister_global_timer": 82,
+      "canister_update <cdk-rsx internal> timer_executor": 44,
+      "cdk_reply_or_reject": 666,
+      "cdk_cleanup": 0,
+      "timer_scope_reply_or_reject": 44,
+      "timer_scope_cleanup": 0
+    },
+    "result": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase6-cell-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-329ef6c6.json",
+      "sha256": "14561a4a7c432f39e706305f2b0dfc991f899f49ea247aae148c586438805fb8"
+    }
+  }
+}

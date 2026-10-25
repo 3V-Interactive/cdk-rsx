@@ -1,0 +1,57 @@
+{
+  "artifacts": {
+    "v1_sha256": "8b09e2506a3110973dd8e1705166ca6d60a2779850ece72e228b0d2ca264ed5c",
+    "v2_sha256": "b71f9f518559a57f45efbfaf438ff998160e40a77d47c9e786831ef3b092d9af"
+  },
+  "before_trap_memory": {
+    "main_bytes": "16842752",
+    "stable_bytes": "65536"
+  },
+  "canister": "xp3jw-ot777-77777-aaaaa-cai",
+  "capacity": 749,
+  "checks": {
+    "capacity_rejection_no_change": true,
+    "changed_binary_keep": true,
+    "exact_append_ids": true,
+    "full_value_oracle": true,
+    "replace_initialized_only": true,
+    "retired_cached_appender_rejected": true,
+    "rollover_rollback": true
+  },
+  "final_memory": {
+    "main_bytes": "16842752",
+    "stable_bytes": "65536"
+  },
+  "full": {
+    "len": 749,
+    "sha256": "402200067bdd3a91dff95be0f47603dbd4518964b2767dec8403ce3ad7bf71f3"
+  },
+  "initial_memory": {
+    "main_bytes": "16842752",
+    "stable_bytes": "65536"
+  },
+  "passed": true,
+  "prefix_after_keep_sha256": "f8f302dcb9146763ff3a8bb9633d2f1fcb59966cc42c703790f7041c3068a010",
+  "prefix_before_keep": {
+    "len": 372,
+    "sha256": "f8f302dcb9146763ff3a8bb9633d2f1fcb59966cc42c703790f7041c3068a010"
+  },
+  "prefix_before_trap": {
+    "len": 370,
+    "sha256": "33417d9e3a7c4ff18e54ff964448274aa76dcd387b1800839b2ff407a3695dd1"
+  },
+  "record_bytes": 176,
+  "replacement": {
+    "generation": 2,
+    "len": 373,
+    "sha256": "083c69ed02816ac9011bb48bf321d183519f8b732f11905c8726af9ea0614106"
+  },
+  "rollback_error": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional PageLog rollover rollback'\\nCanister Backtrace:\\ncdk_rsx::api::trap::<&str>\\ncanister_update page_log_append\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+  "runner_sha256": "1889e0e4e468687f94f17dca618b75b6bfdf2b9006bfe67c85473b66e25464cd",
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+  },
+  "slots_per_page": 371,
+  "source_contract": "PageLog<[u64;22]>; unchanged root across revision-two"
+}

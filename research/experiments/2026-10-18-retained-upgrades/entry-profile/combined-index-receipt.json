@@ -1,0 +1,13 @@
+{
+  "sdk_commit": "83ef596",
+  "diagnostic_commit": "863e2bc",
+  "baseline_diagnostic": "a5b5ae6",
+  "fixture_unchanged": true,
+  "main_sdk_merged": false,
+  "source_guards_equal": true,
+  "files": {
+    "combined-index.json": "93eaf28cdc56870eee00492e33320f0c0e77ebdfeddbe3b008c5b5775b14146d",
+    "combined-index-source.json": "41c5dd7ed1102d4b71e7d902bd24d0b7c6ccadc2147e022d2a6cc8aecb7759d5",
+    "combined-index-artifacts.txt": "bbc20020849f6909c4dbdcc0e4ec332885e4dc6abff3cdc130ea6c340aad5f22"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "foundation": [
+    "8b4cde2d",
+    "81606116"
+  ],
+  "fixture": "1ac71002",
+  "base": "825dea4e",
+  "scope": "SDK native correctness and actual canonical Wasm compilation only. No actual IC calls or performance claim. Joint heavy RRT/HRRT qualification remains pending.",
+  "sourceInputs": 330,
+  "sourceUnchanged": true,
+  "nativePassed": {
+    "unitChecks": 20,
+    "doctests": 5,
+    "source": "8b4cde2d; subsequent service-only constructor metadata fix is verified by fresh canonical fixture"
+  },
+  "rawMethods": {
+    "<cdk-rsx internal> timer_executor": "update",
+    "echo": "update",
+    "echo_async": "update",
+    "peek": "query"
+  },
+  "publicDid": "service : { arm_timer : () -> (); protocol_version : () -> (nat32) query }",
+  "stageSeconds": {
+    "wasm": 2.752833937993273,
+    "native": 7.137444216001313
+  },
+  "workersReaped": true,
+  "archive": {
+    "file": "canonical.tar.gz",
+    "bytes": 748249,
+    "sha256": "42915244dc8311149c23317ba8a0f6acaa082507f7d67f3cd03a7c964cdb236c",
+    "members": {
+      "build.log": "1e6a0f99528960f63b2d1caa1e7ec478441320d1d2992cde8a363c5703d8eb97",
+      "canonical/.cdk-rsx-build-locks/b6dff9a1a6ee9a735a922f89fd03c5788d8e236c657747aeec444e1738244151.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "canonical/wire-sdk-probe.SHA256SUMS": "5a813649f9a54ba89dc6c5c87f15fc53f7d611422d2b894d43a6e6b8bb975da6",
+      "canonical/wire-sdk-probe.build.json": "8b72736ff0343178d20d8fb50bad9b286b6cff2e7749a8d860f6144db8ebbf25",
+      "canonical/wire-sdk-probe.did": "37bbe61ea64e9c02219279868cd60349c4d00d810ab5dd36d504c260f99730d5",
+      "canonical/wire-sdk-probe.inspect.json": "b94ded95e2d8809227e118fc05ddaf6916ca63abc0532fd7a75ff6936c50c5f1",
+      "canonical/wire-sdk-probe.memory.json": "5bf01d9cb21c3a2eb65bc23834c2f2cca51d13ecd8756bf81cd10d1bca82c790",
+      "canonical/wire-sdk-probe.toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "canonical/wire-sdk-probe.wasm": "b7c22e05497abdbd9516fb8d0e8917fbd460c4624e3ea410d61c34164e3e0a96",
+      "frozen-inputs.json": "438ad01ae743cc41937710550caeb3fcabda41a224155c5990b9efb6e7707785",
+      "initial-fixture-build.log": "b34623136b2dbff4e7049e6da93308c40e86aec5b728bf1799e4dcc1c55e3d93",
+      "initial-native-metadata-test.log": "ca10147ca5bf89320c6430f01f82b3ecfb7675ae97989ab324a8e27fee4e52dd",
+      "initial-native-stale-lock.log": "69762dfc943190de91f3ad6731afe0f9588bbe99237a015d11f25f949bc548ca",
+      "native-tests-passed.log": "29bd9e3107f112bbc9063c849c992cb86732874f6a99ea3417791cad450133c9",
+      "raw.wasm": "a3f79e790144a4856b1f777182bb423d839ff3fc91c8e0a6a1c5a38208c10748",
+      "stages/events.jsonl": "408dffc5eeb79479777ae3ec43018af073d34fea702fc36a462c05950ca73cd9",
+      "stages/native-cargo.json": "0611231eb06d0ea8458d26e3d987f6ce67e7a2ce27a44d95623b08c21e0558de",
+      "stages/native-success.did": "37bbe61ea64e9c02219279868cd60349c4d00d810ab5dd36d504c260f99730d5",
+      "stages/wasm-cargo.json": "29f54bfbbb693bc92acd26cb679eee73dc319d6646182fcd0435ac8f8fab15ef",
+      "stages/wasm-success.raw.wasm": "a3f79e790144a4856b1f777182bb423d839ff3fc91c8e0a6a1c5a38208c10748"
+    }
+  },
+  "reviewSha256": "c62282b4ee3d5120d4a501a48c24d8e272efa6ebed162d596451872299987b8e"
+}

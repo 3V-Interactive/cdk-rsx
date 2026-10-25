@@ -1,0 +1,81 @@
+{
+  "status": "PASS_FINAL_INDEPENDENT_SOURCE_RUNTIME_REPORT_AND_PORTABLE_PACKET_REVIEW",
+  "recordedUtc": "2026-10-23T01:49:35.907660+00:00",
+  "packet": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/harness/publication/experiment",
+    "inventorySha256": "a94ac738b854ac4bb3314a65bc21d20d40cb82260df9f2e15778bbf98ab8ec19",
+    "inventoryEntries": 307,
+    "inventoryPayloadBytes": 30848310,
+    "actualFilesIncludingInventory": 308,
+    "actualBytesIncludingInventory": 30899630
+  },
+  "report": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/harness/publication/growth-2026-10-23.md",
+    "sha256": "35cb1f12fdc36e103eb4983b321467251ea4f4a378731747732df9ddaf72be2a"
+  },
+  "portableVerification": {
+    "status": "PASS",
+    "packetStatus": "COMPLETE",
+    "files": 307,
+    "ledgerTraces": 2562,
+    "ledgerExecutions": 69557,
+    "forumPrimaryRowsIncludingRejectedVariants": 700,
+    "minimaCases": 596,
+    "minimaBusinessReplyRowsEqual": 595,
+    "minimaOutcomes": {
+      "tie": 592,
+      "cheaper": 4
+    },
+    "canonicalManifestInputRows": 118330,
+    "localSourceSnapshots": 170,
+    "publishedForumRows": 116
+  },
+  "portableVerifier": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/harness/publication/experiment/verify.py",
+    "sha256": "e1fbfc2386c72d6eee5b7309e850c3880ebe98b7661d48fdc29e541e9f416c78"
+  },
+  "sourceCommit": "bf45d776f9b3b8949b8db31f2d17c40b8f5fea49",
+  "mainCodeCommit": "eedd3e27172d3f93665fd1bd403f08e218da9760",
+  "preparedWasmSha256": "7b34b7a09ca45df00222a489f7cda84903e01da1a4a90f57868289a094a23c7d",
+  "supportingReviews": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/selected-feature-source-review.json",
+      "sha256": "e90d852460ae0334eb36138fb48f748fb9d6ff7859d4f51d5de5b90281ce8550"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/selected-source-exclusion.json",
+      "sha256": "f48836532b179089193a4a2dde2198082b4c351f45375569f773d95af57d8877"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/final-report-table-review.json",
+      "sha256": "0ccede5da2794143a854035e6f62ae1a7810815d1a42b885c80cd151a0b33087"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/small-selected-independent-cost-review.json",
+      "sha256": "5d1befe1a036b0ad681d5b3c1d409a35e61670a19c2e60439dee03420a4fa21a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/large-selected-independent-cost-review.json",
+      "sha256": "f514829d64aa2905b827d1960208c5489fedc65782fd32c40aa19a12c2f1ea98"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/report-growth-selected-independent-cost-review.json",
+      "sha256": "a01da6085054193b76fc923a32af30182550c7f063fa17ce02b4b397cc2b8e22"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/batches-primary-independent-review.json",
+      "sha256": "4752e1fd07616343301ff99c8f16fcd3c918f5d6876c1f42915145ef1b2d6296"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/operations-primary-independent-review.json",
+      "sha256": "f77444e619aadd83c391a119b6e2ff69b3d2fcdf5c6a543d80431c5cd6b5f51c"
+    }
+  ],
+  "findings": [],
+  "resolvedFindings": [
+    "4032-byte helper scratch correctly identifies504-byte references plus3528-byte results.",
+    "Reported Wasm-binary storage metric is distinguished from prepared/raw bytes;u16 identifier corrected."
+  ],
+  "scope": "Every selected source/output binding, all504 committed blobs, actual final Small/Large/report-growth raw rows and replies, broad596-case portable ledgers, published tables and both fresh actual RRT controls pass. Diagnostic failures/NOT_RUN scopes, rejected variants, virtual IC versus host time and capacity/accuracy limits remain explicit. Earlier source-only review pending runtime items are resolved by these final actual results.",
+  "priorNestedRrtVerification": "PASS on identical included RRT payload,87900rows; no subsequent RRT payload edits."
+}

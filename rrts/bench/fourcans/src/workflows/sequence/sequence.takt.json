@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../../../generator/schema/workflow-v1.schema.json",
+  "FormatVersion": 1,
+  "Workflow": {
+    "Id": "reactor.fourcans.sequence",
+    "Version": 1
+  },
+  "Modules": {
+    "M": "./memory/v1",
+    "R": "./Rules",
+    "O": "./Operations"
+  },
+  "Types": {
+    "Memory": "M.Memory",
+    "Data": "M.Progress",
+    "Error": "M.Error",
+    "Operations": "O.Operations"
+  },
+  "Progress": {
+    "Request": "M.Request"
+  },
+  "Inspection": {
+    "Tag": "Sequence",
+    "Authorize": "R.authorized",
+    "Details": "R.details",
+    "Error": "R.error",
+    "StatusType": "R.Status",
+    "Status": "R.status"
+  },
+  "Defaults": {
+    "OnExhausted": "Pause",
+    "TimeoutMillis": 30000,
+    "Retry": [
+      {
+        "When": "R.retryable",
+        "Backoff": {
+          "IntervalMillis": 250,
+          "MaxDelayMillis": 2000,
+          "MaxRetries": 5
+        }
+      }
+    ]
+  },
+  "States": {
+    "Reserve": {
+      "Type": "Remote",
+      "Operation": "ops.reserveRemote",
+      "Contract": "R.contract",
+      "Next": "Deliver",
+      "Catch": [
+        {
+          "When": "R.rejected",
+          "Map": "R.failed",
+          "Next": "Rejected"
+        }
+      ]
+    },
+    "Deliver": {
+      "Type": "Local",
+      "Input": "Request",
+      "Output": "Request",
+      "Handler": "ops.deliver",
+      "Next": "CloseRemote",
+      "Capabilities": [
+        "Dispatch",
+        "Clock"
+      ]
+    },
+    "CloseRemote": {
+      "Type": "Remote",
+      "Operation": "ops.closeRemote",
+      "Contract": "R.contract",
+      "Next": "Audit"
+    },
+    "Audit": {
+      "Type": "Local",
+      "Input": "Request",
+      "Output": "Request",
+      "Handler": "ops.audit",
+      "Next": "Done",
+      "Capabilities": [
+        "Dispatch",
+        "Clock"
+      ]
+    },
+    "Done": {
+      "Type": "Succeed",
+      "Input": "Request"
+    },
+    "Rejected": {
+      "Type": "Fail",
+      "Input": "Request",
+      "Error": "R.rejection"
+    }
+  },
+  "StartAt": "Reserve"
+}

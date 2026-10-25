@@ -1,0 +1,25 @@
+{
+  "status": "NO_SOURCE_BLOCKER",
+  "scope": "Independent read-only review of isolated native immutable bytes/text origin reuse. Source2672a433 plus explicit-contract/test followup34e2fa05 on selected8b; no final623 composition or IC qualification inferred.",
+  "revision": "34e2fa05c04042a6e7994b640836cc179f90a084",
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "14b75038b2325d75ddce3903e5b9ab599feb6e724a75e00a41fb3d865ab8d208",
+    "ver1/crates/cdk-rsx-store/src/codec.rs": "e67ca914d023705cb533ad54e4cea5492e33fd97bdd7bcab1a50560ba5741288",
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "45e09a792981b578a2e0dac9ab9c68f09ec7f30720bee7a34ca20b732a648e12"
+  },
+  "facts": [
+    "NativeOrigin is private transient hint only: session/full ResourceId/revision. Vec/String remain complete authoritative owned data; Clone still deep and no view crosses await. Constructors/decoders clear hints; Eq/Ord/Hash/Debug/Display and codecs observe only values.",
+    "Only builtin BoundedBytes/String lift/lower use hints; no vector/custom conversion shortcut. Length<=32 follows existing inline path. External hits require same nonzero session+StoreId, fresh full source admission/owner/liveness/revision, expected kind/schema/len/retained storage/current generational root extent.",
+    "Known WrongOwner/WrongStore/StaleHandle/Retired/NotFound are soft misses; revision/session mismatch copies owned bytes. Other backend/corruption errors propagate. No inbound>0 test or hidden persistent pin prevents supported zero-inbound same-scope reattach.",
+    "Store opening obtains process-unique nonwrapping AtomicU64 token; exhausted counter disables reuse. Native rollback hosts reopen restored Store and get a new token, preventing a surviving detached snapshot from trusting reissued identical resource IDs. IC heap rollback restores owned hints with original state; no host pointer/session persists across upgrade.",
+    "Actual Read/Write return the underlying session. Birth/Migration/custom adapters defaultNone, preserving constructor/migration provenance and safe fallback. Normal ReferenceChanges/publication/finalization/positive-before-negative behavior remains.",
+    "Safe raw writes/root/block mutable APIs/set_meta publish resource revision and invalidate old hints. Unsafe no-revision with_retained_arena_mut now explicitly says detached owned/deep-cloned NativeBytes hints are observers: raw mutation of immutable backing must publish that resource revision. No global invalidation is needed for mutations of other NativeMap payload resources.",
+    "No persisted format/Native ABI/Codec framing change. Owned wrapper grows24\u219272 bytes and Store adds8 bytes; aliases/inbound changes also increment revisions and conservatively miss."
+  ],
+  "author_reported_tests": "11 integration cases plus Birth/Migration defaultNone and exhaustion unit cases passed; reviewer ran no tests/builds.",
+  "limits": [
+    "Original native matrix is separate evidence and does not predict target instructions or whole workflow/Chat throughput. Empty/small regressions and increased wrapper copies/allocations must remain visible.",
+    "No independent writable Memory forks or continuation after failed mutation are supported; the existing unique Memory/native host rollback contract is unchanged.",
+    "Before SDK/Chat qualification, review actual final623 composition, including ByteSlot INLINE adaptation and all scoped adapter forwarding."
+  ]
+}

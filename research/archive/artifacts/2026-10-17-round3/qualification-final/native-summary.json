@@ -1,0 +1,42 @@
+{
+  "status": "complete",
+  "prior_broad_native": {
+    "path": "research/artifacts/2026-10-17-round3/qualification-2048-formatted/native-summary.json",
+    "sha256": "a055396ba70dcb188fa3db1ad7fd2852687b2e2b4ecf8bd2e5fc0acaf6bdcff3",
+    "passing_executions": 1116,
+    "existing_ignored_doc_tests": 3
+  },
+  "source_lineage": {
+    "previous_manifest_sha256": "80147467e5d67b7b7c1836f3e3bfe49b74382ddc5c93c994466ebe0321dd75c0",
+    "final_manifest_sha256": "beecc5bfd7c9f5baa2508e86be39d435c34ec96556ef8db4be34cdc7abd2bbc2",
+    "changed_shared_inputs": {
+      "ver1/crates/cdk-rsx-collections/src/radix.rs": {
+        "before": "5f0289632b4085b055fe0b13326320e88a9d9d1d72c91e07f9e456625edffbad",
+        "after": "a8bbf14f3182dda5f05e691d75f1dcd6f45cab05e27d08555fd865b87d942e09"
+      },
+      "ver1/crates/cdk-rsx-collections/tests/radix_pooled_values.rs": {
+        "before": "455b86f00d4dc8150b80171de6bac0f3d4e2c54eaa798f832dc179b02ec3731d",
+        "after": "2cd3ea165357c566e1fbfc15fb695e59f5142ec6986e9010be8069fd49333d81"
+      }
+    },
+    "freeze_helper_relocation_only": true
+  },
+  "affected_final_native": {
+    "passing_executions": 42,
+    "test_binary_counts": [
+      21,
+      2,
+      12,
+      4,
+      3
+    ],
+    "log": "research/artifacts/2026-10-17-round3/qualification-final/affected-native.log",
+    "log_sha256": "6b3d959bc16954debf707be104c7c9cb71354c15e459c5467f59fbdbba6d393f",
+    "scope": "Collections library, raw/scoped Radix, pooled boundary/reference tests and collection upgrades at final1024 cutoff"
+  },
+  "format": {
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "count_scope": "1116 prior broad passing executions plus42 affected-final reruns overlap; not unique coverage. Prior static/source-policy checks apply unchanged outside reviewed cutoff/test delta."
+}

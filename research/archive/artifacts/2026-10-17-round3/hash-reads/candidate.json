@@ -1,0 +1,29 @@
+{
+  "label": "hash-reads",
+  "base_commit": "1f0076f4e40a2863da31446490a54646f12af445",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round3/baseline.json",
+    "sha256": "80d2de8e809043d1f5960d4051063d35227a9925d8a4eb7b951661b70d9ea914"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round3/hash-reads/candidate.patch": "6d4d76e42be0cf2b3d53649fb827069937d0eb9c45020382f4dfa8e58abe97bb"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "cfce9bf2ad2edc40992e884bf308675921e9af0cecb444b24c0668fb79024ea3"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round3/profiles/hash.json",
+  "trials": 1,
+  "native": {
+    "exit_code": 0,
+    "passed_executions": 41,
+    "test_binary_counts": [
+      21,
+      14,
+      2,
+      4
+    ],
+    "log_sha256": "9a545a24d7643d8eea6922559316ee8c15f7cd1e9e51f0f26efa529ee40d8d6f"
+  },
+  "benchmark_contract_preflight": "All pinned benchmark source files and runner match exact022339 control before build."
+}

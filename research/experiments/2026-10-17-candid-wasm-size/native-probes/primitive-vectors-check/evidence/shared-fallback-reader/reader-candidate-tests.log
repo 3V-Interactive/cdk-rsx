@@ -1,0 +1,31 @@
+   Compiling candid v0.10.38 (/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/artifacts-outlining-work/primitive/probe/candid)
+   Compiling candid-primitive-hoist-probe v0.0.0 (/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/artifacts-outlining-work/primitive/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.27s
+     Running unittests src/lib.rs (research/experiments/2026-10-17-candid-wasm-size/artifacts-outlining-work/primitive/probe/target/x86_64-unknown-linux-gnu/debug/build/candid-primitive-hoist-probe/36482229534e757f/out/candid_primitive_hoist_probe-36482229534e757f)
+
+running 7 tests
+test element_contract::ignoring_seed_still_validates_bool_and_advances_before_error ... ok
+test element_contract::requested_scalar_width_does_not_reject_serde_numeric_conversion ... ok
+test fallback_contract::fallback_reader_preserves_all_wire_scalar_visits ... ok
+test tests::all_primitive_vectors ... bool: quota=50
+u8: quota=50
+i8: quota=50
+u16: quota=53
+i16: quota=53
+u32: quota=59
+i32: quota=59
+u64: quota=71
+i64: quota=71
+f32: quota=59
+f64: quota=71
+empty_u64: quota=38
+ok
+test tests::nan_payload_bits_and_quota_failure ... quota_failure: 38
+ok
+test tests::nested_newtypes_and_bool_error ... newtype: quota=60
+bad_bool: quota=50
+ok
+test tests::partial_consumption_on_success_and_error ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

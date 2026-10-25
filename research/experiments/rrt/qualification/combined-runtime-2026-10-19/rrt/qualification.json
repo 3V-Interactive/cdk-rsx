@@ -1,0 +1,1159 @@
+{
+  "format": "rrt-heavy16-candid-wire-admission-qualification-v1",
+  "scope": "Matched actual 16-canister heavy workload, selected optimized Candid control and two-factor RRT source ablation. Primary workload and normal publication tail remain separate. No forced collector/flush or policy/work reduction.",
+  "controls_rebuilt": false,
+  "settings": {
+    "canisters": 16,
+    "workload": "heavy",
+    "rate_per_second": 1000,
+    "arrival_rounds": 30,
+    "round_ms": 600,
+    "instruction_budget": 500000000,
+    "concurrency": 4096,
+    "batch_items": 1024,
+    "batch_bytes": 1900000,
+    "callbacks": 40,
+    "max_primary_rounds": 1000,
+    "max_tail_rounds": 100
+  },
+  "arms": [
+    {
+      "label": "candid-control",
+      "source": "553d134dc262f2ca9f4c1a4b7ef603a37982fbad",
+      "build_seconds": 151.83007475099294,
+      "guarded_source_files": 885,
+      "artifacts": {
+        "ordinary": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/candid-production-rrt/fourcans/reactor_cell.wasm",
+          "bytes": 5029061,
+          "sha256": "a034f387264bb65f51683b5febafe9662e5078e757e9e8d9cb58543fc6570846"
+        },
+        "observer": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/candid-production-rrt/fourcans-outer/reactor_cell.wasm",
+          "bytes": 5030644,
+          "sha256": "5d74ba5157c6c5cac98c39a48903a9a5bfffa2acb9baec96cfec7c3d9400647f"
+        },
+        "block_verifier": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/candid-production-rrt/canonical/rrt-fourcans-wire-verify",
+          "bytes": 899200,
+          "sha256": "deff027568a09209b6df1021f2c2b1938eb93ab0cc228310c30d1fbec5d8d7af"
+        },
+        "source_guarded": 885,
+        "fresh_native_interface": true,
+        "observer_original_bodies_unchanged": true
+      },
+      "runs": {
+        "ordinary": {
+          "primary_rounds": 86,
+          "tail_rounds": 2,
+          "complete_rounds": 88,
+          "complete_millis": 52800,
+          "complete_cycles": 1252184855820,
+          "primary_counter0": null,
+          "tail_counter0": null,
+          "complete_counter0": null,
+          "physical_calls": 2591,
+          "latency_millis": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 32400,
+            "p95": 45000,
+            "maximum": 48000
+          },
+          "primary_certified_prefixes": [
+            "1671",
+            "1199",
+            "1548",
+            "1685",
+            "1724",
+            "1724",
+            "1414",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1594",
+            "1724",
+            "1724",
+            "1724",
+            "1251"
+          ],
+          "final_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "logical_wasm_bytes_initial": 17235443712,
+          "logical_wasm_bytes_after_administrative_inspection": 17811111936,
+          "whole_entry_totals": null,
+          "raw": {
+            "file": "candid-control-ordinary.json.gz",
+            "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+            "bytes": 42198,
+            "sha256": "7e7e407c6d84fb0a44a281db4d6e45422b4ff326a135307b01975083f6207e13",
+            "uncompressed_bytes": 307957,
+            "uncompressed_sha256": "56cd1041e459e4d675f256ce3da610c50e45442ff91ff0e35de9fda1bf30afd4"
+          }
+        },
+        "observer": {
+          "primary_rounds": 87,
+          "tail_rounds": 1,
+          "complete_rounds": 88,
+          "complete_millis": 52800,
+          "complete_cycles": 1252348870900,
+          "primary_counter0": 531850779376,
+          "tail_counter0": 3229195,
+          "complete_counter0": 531854008571,
+          "physical_calls": 2593,
+          "latency_millis": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 32400,
+            "p95": 45000,
+            "maximum": 48000
+          },
+          "primary_certified_prefixes": [
+            "1671",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "final_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "logical_wasm_bytes_initial": 17235443712,
+          "logical_wasm_bytes_after_administrative_inspection": 17811111936,
+          "whole_entry_totals": {
+            "canister_update reactor_receive": {
+              "instructions": 28699550916,
+              "count": 2593
+            },
+            "canister_update reactor_turn": {
+              "instructions": 389520004379,
+              "count": 781
+            },
+            "canister_update start": {
+              "instructions": 86943604160,
+              "count": 18000
+            },
+            "canister_global_timer": {
+              "instructions": 445432384,
+              "count": 499
+            },
+            "canister_update <cdk-rsx internal> timer_executor": {
+              "instructions": 14125272433,
+              "count": 259
+            },
+            "cdk_reply_or_reject": {
+              "instructions": 11901374022,
+              "count": 3374
+            },
+            "timer_scope_reply_or_reject": {
+              "instructions": 218770277,
+              "count": 259
+            }
+          },
+          "raw": {
+            "file": "candid-control-observer.json.gz",
+            "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+            "bytes": 63749,
+            "sha256": "98b000720f276be515f7800a8a55650f1cbd6ce4635a6a909a5579b985fa392b",
+            "uncompressed_bytes": 714700,
+            "uncompressed_sha256": "68af61bc7e7a1b70d8e688b16beb4daf6a0dd84186985bc0efad42ce16357adf"
+          }
+        }
+      },
+      "ordinary_observer_placement_exact": false,
+      "source_manifest": {
+        "file": "candid-control-source-manifest.json.gz",
+        "kind": "Original canonical frozen input hashes; no source archive",
+        "bytes": 39447,
+        "sha256": "4ff1fd6d4af29f2129be9abaac77819239c86df2db1e650cbcca7cfa77b59faf",
+        "uncompressed_bytes": 108679,
+        "uncompressed_sha256": "1b5c049cadb96a852f7aa39cff36af9a0b694f2cc33a02662046e4cba60ac780"
+      },
+      "observer_proof": {
+        "file": "candid-control-observer-proof.json.gz",
+        "kind": "Original observer body/layout proof receipt",
+        "bytes": 5325,
+        "sha256": "36911b9bd0f1fec458bf6f21b38ad13264981b794c3085668db7bac11d42b7ec",
+        "uncompressed_bytes": 22958,
+        "uncompressed_sha256": "efaf30953c44cee8ca915dc0934b4453e2fcad3933e2443a3ca46e10c85c9416"
+      },
+      "independent_review": {
+        "file": "candid-control-independent-review.json.gz",
+        "kind": "Original independent source/work/accounting review",
+        "bytes": 2672,
+        "sha256": "11254605c4eda4ff925dd7439cbd37d877b9170749dfc5efe4d11c7961a5835f",
+        "uncompressed_bytes": 9510,
+        "uncompressed_sha256": "5fab51b5894721e10b53e68b39e55b846717fde70db72b9e91f8a549d8649bb2"
+      },
+      "process_receipts": {
+        "file": "candid-control-process-receipts.json.gz",
+        "kind": "Original canonical and run source guard/process receipts",
+        "bytes": 1900,
+        "sha256": "8c188f174e8a3c1838d77d3482b6a278646f906285e6c0bf5cc8e3b3ea3c6f6a",
+        "uncompressed_bytes": 6705,
+        "uncompressed_sha256": "709783bda7489daaeba1f1e9edb79205dd0127158d8a18640f343df4e092fa84"
+      },
+      "delta_vs_candid_control_percent": {
+        "complete_counter0": 0.0,
+        "ordinary_complete_cycles": 0.0
+      }
+    },
+    {
+      "label": "combined",
+      "source": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+      "build_seconds": 175.72285443200963,
+      "guarded_source_files": 927,
+      "artifacts": {
+        "ordinary": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission-rrt/fourcans/reactor_cell.wasm",
+          "bytes": 5055584,
+          "sha256": "4333bf1712d8d3348dfad8ed93996d598aa5be8c1195d2088d9f6727ff7b0f8d"
+        },
+        "observer": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission-rrt/fourcans-outer/reactor_cell.wasm",
+          "bytes": 5057167,
+          "sha256": "b8d1a6cb3741901591a5e8e2e1046f14a80592797931336308de6007e6982f58"
+        },
+        "block_verifier": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission-rrt/canonical/rrt-fourcans-wire-verify",
+          "bytes": 905288,
+          "sha256": "e8313e58ea84e596f657741bf323510dfba70863d77167d208eb294784b6b4cd"
+        },
+        "source_guarded": 927,
+        "fresh_native_interface": true,
+        "observer_original_bodies_unchanged": true
+      },
+      "runs": {
+        "ordinary": {
+          "primary_rounds": 90,
+          "tail_rounds": 2,
+          "complete_rounds": 92,
+          "complete_millis": 55200,
+          "complete_cycles": 1232653330546,
+          "primary_counter0": null,
+          "tail_counter0": null,
+          "complete_counter0": null,
+          "physical_calls": 2373,
+          "latency_millis": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 34200,
+            "p95": 46200,
+            "maximum": 51600
+          },
+          "primary_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1710",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "final_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "logical_wasm_bytes_initial": 17235443712,
+          "logical_wasm_bytes_after_administrative_inspection": 17839423488,
+          "whole_entry_totals": null,
+          "raw": {
+            "file": "combined-ordinary.json.gz",
+            "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+            "bytes": 42403,
+            "sha256": "09c51a91bc4977288bb2993cc6455584c8897eb40079c59f6f3b83ed62dc5c4f",
+            "uncompressed_bytes": 311830,
+            "uncompressed_sha256": "18a0cf8403e650d4f9a5454d6ae3241e1f9513f49a4e5c626e3f3b7f7492e1b3"
+          }
+        },
+        "observer": {
+          "primary_rounds": 90,
+          "tail_rounds": 2,
+          "complete_rounds": 92,
+          "complete_millis": 55200,
+          "complete_cycles": 1232665097132,
+          "primary_counter0": 523678659092,
+          "tail_counter0": 9093904,
+          "complete_counter0": 523687752996,
+          "physical_calls": 2373,
+          "latency_millis": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 34200,
+            "p95": 46200,
+            "maximum": 51600
+          },
+          "primary_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1710",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "final_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "logical_wasm_bytes_initial": 17235443712,
+          "logical_wasm_bytes_after_administrative_inspection": 17839423488,
+          "whole_entry_totals": {
+            "canister_update reactor_receive": {
+              "instructions": 26399623771,
+              "count": 2373
+            },
+            "canister_update reactor_turn": {
+              "instructions": 361917837254,
+              "count": 731
+            },
+            "canister_update start": {
+              "instructions": 102298738141,
+              "count": 18000
+            },
+            "canister_global_timer": {
+              "instructions": 409649341,
+              "count": 474
+            },
+            "canister_update <cdk-rsx internal> timer_executor": {
+              "instructions": 21067060123,
+              "count": 217
+            },
+            "cdk_reply_or_reject": {
+              "instructions": 11410549354,
+              "count": 3104
+            },
+            "timer_scope_reply_or_reject": {
+              "instructions": 184295012,
+              "count": 217
+            }
+          },
+          "raw": {
+            "file": "combined-observer.json.gz",
+            "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+            "bytes": 64244,
+            "sha256": "5b15fc5df99c9cdbfec99b992a832a4e257c94940f6ccd27504751d4aeaf5e55",
+            "uncompressed_bytes": 718554,
+            "uncompressed_sha256": "80ac81bc890a4b0797fab90e3e40f59c664e6a043d3b9cfe2354dd6da5c4ed5b"
+          }
+        }
+      },
+      "ordinary_observer_placement_exact": true,
+      "source_manifest": {
+        "file": "combined-source-manifest.json.gz",
+        "kind": "Original canonical frozen input hashes; no source archive",
+        "bytes": 41453,
+        "sha256": "808a45c9bbbb21f6c4ff31ab8720206d6d16c1a028f2ec7cad65ef625179be76",
+        "uncompressed_bytes": 113452,
+        "uncompressed_sha256": "cab783e74a735348a0b39abf0b04de64213eee817c687c6789a291b10e4e3827"
+      },
+      "observer_proof": {
+        "file": "combined-observer-proof.json.gz",
+        "kind": "Original observer body/layout proof receipt",
+        "bytes": 5325,
+        "sha256": "358f877cf1b5882d15414d308182528a456a0ce144ddad84afeab404ceac3822",
+        "uncompressed_bytes": 22958,
+        "uncompressed_sha256": "d1994b3206740cdebacadada92020ebe08b9eb431f2db1fbb7f9876fd55dc75c"
+      },
+      "independent_review": {
+        "file": "combined-independent-review.json.gz",
+        "kind": "Original independent source/work/accounting review",
+        "bytes": 2858,
+        "sha256": "b8aca5e5a01e7b98d95df1b3a07510dcf0ba89b5d9a79fa75dc644bc0ae33325",
+        "uncompressed_bytes": 9596,
+        "uncompressed_sha256": "3f3f4c0df8c1fcfafdce6a597c465e598050c395cdcbeefa674556a9c62e00c8"
+      },
+      "process_receipts": {
+        "file": "combined-process-receipts.json.gz",
+        "kind": "Original canonical and run source guard/process receipts",
+        "bytes": 1915,
+        "sha256": "d9bbe0ed45546b14370622296e631a21bd5c711c86528499ed22b3b6b7708fee",
+        "uncompressed_bytes": 6980,
+        "uncompressed_sha256": "6e79836de68aad7e6ba3da0dc92b678293d1ebbd18ae54c6ddedf764f3d63df0"
+      },
+      "delta_vs_candid_control_percent": {
+        "complete_counter0": -1.5354317995912676,
+        "ordinary_complete_cycles": -1.5597956789862049
+      }
+    },
+    {
+      "label": "direct-wire-only",
+      "source": "91db23333443401defd6c1fcf86d3695e06f7312",
+      "build_seconds": 157.69785440096166,
+      "guarded_source_files": 926,
+      "artifacts": {
+        "ordinary": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-direct-wire/fourcans/reactor_cell.wasm",
+          "bytes": 4994433,
+          "sha256": "811d70843042233753aa5a170f6ac488e9bb60f73c7debdcf732fa034588eaab"
+        },
+        "observer": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-direct-wire/fourcans-outer/reactor_cell.wasm",
+          "bytes": 4996016,
+          "sha256": "8136b464a2ecc855318075c193c97d06723567d425d263626feb31d2ade84da0"
+        },
+        "block_verifier": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-direct-wire/canonical/rrt-fourcans-wire-verify",
+          "bytes": 905288,
+          "sha256": "884465e06128e953615edbf69da9b8e8dbc034469fe02bf05331521200e63f0a"
+        },
+        "source_guarded": 926,
+        "fresh_native_interface": true,
+        "observer_original_bodies_unchanged": true
+      },
+      "runs": {
+        "ordinary": {
+          "primary_rounds": 84,
+          "tail_rounds": 2,
+          "complete_rounds": 86,
+          "complete_millis": 51600,
+          "complete_cycles": 1244167836886,
+          "primary_counter0": null,
+          "tail_counter0": null,
+          "complete_counter0": null,
+          "physical_calls": 2530,
+          "latency_millis": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 31800,
+            "p95": 43800,
+            "maximum": 47400
+          },
+          "primary_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1424",
+            "1477",
+            "1724",
+            "1724",
+            "1724",
+            "1198",
+            "1724"
+          ],
+          "final_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "logical_wasm_bytes_initial": 17235443712,
+          "logical_wasm_bytes_after_administrative_inspection": 17827889152,
+          "whole_entry_totals": null,
+          "raw": {
+            "file": "direct-wire-only-ordinary.json.gz",
+            "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+            "bytes": 42179,
+            "sha256": "66f31bfe19da01436a68dee7a58513c90fe7e6c8588b944fdf1c219b61e2ef9a",
+            "uncompressed_bytes": 306579,
+            "uncompressed_sha256": "4c04a807e0d143dadc774714b004f7740e4faa89467cc6d86813809e637d721e"
+          }
+        },
+        "observer": {
+          "primary_rounds": 84,
+          "tail_rounds": 2,
+          "complete_rounds": 86,
+          "complete_millis": 51600,
+          "complete_cycles": 1244169314966,
+          "primary_counter0": 528357734935,
+          "tail_counter0": 14425686,
+          "complete_counter0": 528372160621,
+          "physical_calls": 2530,
+          "latency_millis": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 31800,
+            "p95": 43800,
+            "maximum": 47400
+          },
+          "primary_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1428",
+            "1477",
+            "1724",
+            "1724",
+            "1724",
+            "1199",
+            "1724"
+          ],
+          "final_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "logical_wasm_bytes_initial": 17235443712,
+          "logical_wasm_bytes_after_administrative_inspection": 17827889152,
+          "whole_entry_totals": {
+            "canister_update reactor_receive": {
+              "instructions": 26809522669,
+              "count": 2530
+            },
+            "canister_update reactor_turn": {
+              "instructions": 384954363121,
+              "count": 771
+            },
+            "canister_update start": {
+              "instructions": 90755826886,
+              "count": 18000
+            },
+            "canister_global_timer": {
+              "instructions": 414315134,
+              "count": 466
+            },
+            "canister_update <cdk-rsx internal> timer_executor": {
+              "instructions": 13397687166,
+              "count": 230
+            },
+            "cdk_reply_or_reject": {
+              "instructions": 11841629570,
+              "count": 3301
+            },
+            "timer_scope_reply_or_reject": {
+              "instructions": 198816075,
+              "count": 230
+            }
+          },
+          "raw": {
+            "file": "direct-wire-only-observer.json.gz",
+            "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+            "bytes": 63893,
+            "sha256": "d6d8625574bb224367662fcfbb6b7f3f7c7ba264dced97e1da920d58c4b7a845",
+            "uncompressed_bytes": 713151,
+            "uncompressed_sha256": "03e4e1007c2ceb3f14cbb34b09e50f4ed3e62bc592706bba226b48c0452af359"
+          }
+        }
+      },
+      "ordinary_observer_placement_exact": false,
+      "source_manifest": {
+        "file": "direct-wire-only-source-manifest.json.gz",
+        "kind": "Original canonical frozen input hashes; no source archive",
+        "bytes": 41410,
+        "sha256": "b6cce6c059a837690445b48678f64aeb21e622923bb815db53fc46a009952c81",
+        "uncompressed_bytes": 113325,
+        "uncompressed_sha256": "86d8a512b8fa49d37c92d1b81fac2482214457cc613fb5d09b84cd5f8a47e557"
+      },
+      "observer_proof": {
+        "file": "direct-wire-only-observer-proof.json.gz",
+        "kind": "Original observer body/layout proof receipt",
+        "bytes": 5325,
+        "sha256": "5e5c7b9394683eed4f81acaefc363c45f509fad1f9e18491fcf51c28c7470283",
+        "uncompressed_bytes": 22958,
+        "uncompressed_sha256": "7fba7afd3adfec9c18e21b526cbda7c4cf051ca8b74ee76378ca771671e4532d"
+      },
+      "independent_review": {
+        "file": "direct-wire-only-independent-review.json.gz",
+        "kind": "Original independent source/work/accounting review",
+        "bytes": 3122,
+        "sha256": "867303d4bb13feb9d26471260ce0405ae1664ed9c0d49d181ea862907fb8e048",
+        "uncompressed_bytes": 10438,
+        "uncompressed_sha256": "cd733c1d511403a1b7d209641a4feb1c7379e3a3aca00f61934776295cd1b683"
+      },
+      "process_receipts": {
+        "file": "direct-wire-only-process-receipts.json.gz",
+        "kind": "Original canonical and run source guard/process receipts",
+        "bytes": 1947,
+        "sha256": "1ad2cebe24a97a4f30045d6d45cbf83463858269c4f3108b8e576495e6ee5494",
+        "uncompressed_bytes": 6957,
+        "uncompressed_sha256": "13de8a1201fa7cb85c30c886f71a7dc6a3bd11690c399dc106e51539cebb7be5"
+      },
+      "delta_vs_candid_control_percent": {
+        "complete_counter0": -0.6546623497969161,
+        "ordinary_complete_cycles": -0.6402424447746584
+      }
+    },
+    {
+      "label": "admission-only",
+      "source": "14ac8f9ca04d36a56a5a4fb661727e75a3984021",
+      "build_seconds": 196.4188757580123,
+      "guarded_source_files": 825,
+      "artifacts": {
+        "ordinary": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-admission-only/fourcans/reactor_cell.wasm",
+          "bytes": 5089542,
+          "sha256": "4e9846f5c25dd2863927f69804c57c3bf14a9e0865b190ef680fe317bf2739b1"
+        },
+        "observer": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-admission-only/fourcans-outer/reactor_cell.wasm",
+          "bytes": 5091125,
+          "sha256": "47993f850532b7f7736666e6f6ecb9849aff4b687813ad7bd9d8824f9e9cae16"
+        },
+        "block_verifier": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-admission-only/canonical/rrt-fourcans-wire-verify",
+          "bytes": 899200,
+          "sha256": "4f78a39f3a710a8944de33b0988a19d23865e059555d5c35da1eb3de0e87bf60"
+        },
+        "source_guarded": 825,
+        "fresh_native_interface": true,
+        "observer_original_bodies_unchanged": true
+      },
+      "runs": {
+        "ordinary": {
+          "primary_rounds": 85,
+          "tail_rounds": 2,
+          "complete_rounds": 87,
+          "complete_millis": 52200,
+          "complete_cycles": 1236035145306,
+          "primary_counter0": null,
+          "tail_counter0": null,
+          "complete_counter0": null,
+          "physical_calls": 2341,
+          "latency_millis": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 33000,
+            "p95": 45000,
+            "maximum": 48000
+          },
+          "primary_certified_prefixes": [
+            "1724",
+            "1724",
+            "1677",
+            "1724",
+            "1416",
+            "1724",
+            "1477",
+            "1724",
+            "1724",
+            "1724",
+            "1239",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "final_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "logical_wasm_bytes_initial": 17235443712,
+          "logical_wasm_bytes_after_administrative_inspection": 17843617792,
+          "whole_entry_totals": null,
+          "raw": {
+            "file": "admission-only-ordinary.json.gz",
+            "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+            "bytes": 42245,
+            "sha256": "d7414065b6d2c0d215bfa2cb7e252c1f0d666704f7fb17acd166252ea06a47fc",
+            "uncompressed_bytes": 307141,
+            "uncompressed_sha256": "c7bac5ec14e67b63cfcf09f0b601e380eba2d0440d13cfa7b19f4b7114d25821"
+          }
+        },
+        "observer": {
+          "primary_rounds": 85,
+          "tail_rounds": 2,
+          "complete_rounds": 87,
+          "complete_millis": 52200,
+          "complete_cycles": 1236046855250,
+          "primary_counter0": 525670971460,
+          "tail_counter0": 17654059,
+          "complete_counter0": 525688625519,
+          "physical_calls": 2341,
+          "latency_millis": {
+            "scope": "admission-to-completion",
+            "retainedExecutions": 19200,
+            "totalExecutions": 19200,
+            "p50": 33000,
+            "p95": 45000,
+            "maximum": 48000
+          },
+          "primary_certified_prefixes": [
+            "1724",
+            "1724",
+            "1677",
+            "1724",
+            "1416",
+            "1724",
+            "1477",
+            "1724",
+            "1724",
+            "1724",
+            "1239",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "final_certified_prefixes": [
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724",
+            "1724"
+          ],
+          "logical_wasm_bytes_initial": 17235443712,
+          "logical_wasm_bytes_after_administrative_inspection": 17843617792,
+          "whole_entry_totals": {
+            "canister_update reactor_receive": {
+              "instructions": 27776133558,
+              "count": 2341
+            },
+            "canister_update reactor_turn": {
+              "instructions": 359894798933,
+              "count": 726
+            },
+            "canister_update start": {
+              "instructions": 105349109177,
+              "count": 18000
+            },
+            "canister_global_timer": {
+              "instructions": 385028184,
+              "count": 445
+            },
+            "canister_update <cdk-rsx internal> timer_executor": {
+              "instructions": 20708386574,
+              "count": 208
+            },
+            "cdk_reply_or_reject": {
+              "instructions": 11400646847,
+              "count": 3067
+            },
+            "timer_scope_reply_or_reject": {
+              "instructions": 174522246,
+              "count": 208
+            }
+          },
+          "raw": {
+            "file": "admission-only-observer.json.gz",
+            "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+            "bytes": 64004,
+            "sha256": "19c9cf750141ac907cedb8f65ce6bc4b738f97307ff7fb1d9aab007583f275b2",
+            "uncompressed_bytes": 713949,
+            "uncompressed_sha256": "dea72e476ab5e87c65db14d1de5174841d24b0633fb58dc9f30f97f164972fd0"
+          }
+        }
+      },
+      "ordinary_observer_placement_exact": true,
+      "source_manifest": {
+        "file": "admission-only-source-manifest.json.gz",
+        "kind": "Original canonical frozen input hashes; no source archive",
+        "bytes": 36570,
+        "sha256": "1852666b83c2c4924aa20a2a45238237641b77e8d33eaa90036343441d9ed033",
+        "uncompressed_bytes": 102001,
+        "uncompressed_sha256": "6c7b7fa9878ef11594547bffa759f01331fdfc7dbc9b4baf73c8bdf401c3c8dd"
+      },
+      "observer_proof": {
+        "file": "admission-only-observer-proof.json.gz",
+        "kind": "Original observer body/layout proof receipt",
+        "bytes": 5325,
+        "sha256": "25526ab01317015da9bcbb67ecee5fb624ebe7c5c3ae1f1580187f5cb3521b16",
+        "uncompressed_bytes": 22958,
+        "uncompressed_sha256": "8f4873552d8d15d01feac2a791f25a5257f80b70df0953c2a2c44bac61018b16"
+      },
+      "independent_review": {
+        "file": "admission-only-independent-review.json.gz",
+        "kind": "Original independent source/work/accounting review",
+        "bytes": 3115,
+        "sha256": "061d00a04800f74b5500309c69eabbd2b101b4b04b44f6caa73571de8f9ae615",
+        "uncompressed_bytes": 10451,
+        "uncompressed_sha256": "001335ed71d559216da3caf4009aa671661f60554e1112fda2f5ba9fc30dfae4"
+      },
+      "producer_index": {
+        "file": "admission-only-producer-index.json.gz",
+        "kind": "Original admission-only exact producer index; large archives/binaries not duplicated",
+        "bytes": 3535,
+        "sha256": "07b5aab937992833bedbb86510d627cdff49a9ff1771713bd0770cc8e3eca836",
+        "uncompressed_bytes": 13687,
+        "uncompressed_sha256": "3f4b09cdd4d4139b03a25b3027711f7999d774f19c070e4259f538ff00729cd8"
+      },
+      "process_receipts": {
+        "file": "admission-only-process-receipts.json.gz",
+        "kind": "Original canonical and run source guard/process receipts",
+        "bytes": 1920,
+        "sha256": "414f166e693e78db1f3ffa647a468c0b0709c1f4c356b17ca7657a2c194198b4",
+        "uncompressed_bytes": 6920,
+        "uncompressed_sha256": "e8cdbad99b1c6bbd4dde5a9b9ee94518313818d92f35f2ee9f3708568d919da0"
+      },
+      "delta_vs_candid_control_percent": {
+        "complete_counter0": -1.1592247031408716,
+        "ordinary_complete_cycles": -1.2897225548558704
+      }
+    }
+  ],
+  "assets": [
+    {
+      "file": "candid-control-ordinary.json.gz",
+      "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+      "bytes": 42198,
+      "sha256": "7e7e407c6d84fb0a44a281db4d6e45422b4ff326a135307b01975083f6207e13",
+      "uncompressed_bytes": 307957,
+      "uncompressed_sha256": "56cd1041e459e4d675f256ce3da610c50e45442ff91ff0e35de9fda1bf30afd4"
+    },
+    {
+      "file": "candid-control-observer.json.gz",
+      "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+      "bytes": 63749,
+      "sha256": "98b000720f276be515f7800a8a55650f1cbd6ce4635a6a909a5579b985fa392b",
+      "uncompressed_bytes": 714700,
+      "uncompressed_sha256": "68af61bc7e7a1b70d8e688b16beb4daf6a0dd84186985bc0efad42ce16357adf"
+    },
+    {
+      "file": "candid-control-source-manifest.json.gz",
+      "kind": "Original canonical frozen input hashes; no source archive",
+      "bytes": 39447,
+      "sha256": "4ff1fd6d4af29f2129be9abaac77819239c86df2db1e650cbcca7cfa77b59faf",
+      "uncompressed_bytes": 108679,
+      "uncompressed_sha256": "1b5c049cadb96a852f7aa39cff36af9a0b694f2cc33a02662046e4cba60ac780"
+    },
+    {
+      "file": "candid-control-observer-proof.json.gz",
+      "kind": "Original observer body/layout proof receipt",
+      "bytes": 5325,
+      "sha256": "36911b9bd0f1fec458bf6f21b38ad13264981b794c3085668db7bac11d42b7ec",
+      "uncompressed_bytes": 22958,
+      "uncompressed_sha256": "efaf30953c44cee8ca915dc0934b4453e2fcad3933e2443a3ca46e10c85c9416"
+    },
+    {
+      "file": "candid-control-independent-review.json.gz",
+      "kind": "Original independent source/work/accounting review",
+      "bytes": 2672,
+      "sha256": "11254605c4eda4ff925dd7439cbd37d877b9170749dfc5efe4d11c7961a5835f",
+      "uncompressed_bytes": 9510,
+      "uncompressed_sha256": "5fab51b5894721e10b53e68b39e55b846717fde70db72b9e91f8a549d8649bb2"
+    },
+    {
+      "file": "candid-control-process-receipts.json.gz",
+      "kind": "Original canonical and run source guard/process receipts",
+      "bytes": 1900,
+      "sha256": "8c188f174e8a3c1838d77d3482b6a278646f906285e6c0bf5cc8e3b3ea3c6f6a",
+      "uncompressed_bytes": 6705,
+      "uncompressed_sha256": "709783bda7489daaeba1f1e9edb79205dd0127158d8a18640f343df4e092fa84"
+    },
+    {
+      "file": "combined-ordinary.json.gz",
+      "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+      "bytes": 42403,
+      "sha256": "09c51a91bc4977288bb2993cc6455584c8897eb40079c59f6f3b83ed62dc5c4f",
+      "uncompressed_bytes": 311830,
+      "uncompressed_sha256": "18a0cf8403e650d4f9a5454d6ae3241e1f9513f49a4e5c626e3f3b7f7492e1b3"
+    },
+    {
+      "file": "combined-observer.json.gz",
+      "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+      "bytes": 64244,
+      "sha256": "5b15fc5df99c9cdbfec99b992a832a4e257c94940f6ccd27504751d4aeaf5e55",
+      "uncompressed_bytes": 718554,
+      "uncompressed_sha256": "80ac81bc890a4b0797fab90e3e40f59c664e6a043d3b9cfe2354dd6da5c4ed5b"
+    },
+    {
+      "file": "combined-source-manifest.json.gz",
+      "kind": "Original canonical frozen input hashes; no source archive",
+      "bytes": 41453,
+      "sha256": "808a45c9bbbb21f6c4ff31ab8720206d6d16c1a028f2ec7cad65ef625179be76",
+      "uncompressed_bytes": 113452,
+      "uncompressed_sha256": "cab783e74a735348a0b39abf0b04de64213eee817c687c6789a291b10e4e3827"
+    },
+    {
+      "file": "combined-observer-proof.json.gz",
+      "kind": "Original observer body/layout proof receipt",
+      "bytes": 5325,
+      "sha256": "358f877cf1b5882d15414d308182528a456a0ce144ddad84afeab404ceac3822",
+      "uncompressed_bytes": 22958,
+      "uncompressed_sha256": "d1994b3206740cdebacadada92020ebe08b9eb431f2db1fbb7f9876fd55dc75c"
+    },
+    {
+      "file": "combined-independent-review.json.gz",
+      "kind": "Original independent source/work/accounting review",
+      "bytes": 2858,
+      "sha256": "b8aca5e5a01e7b98d95df1b3a07510dcf0ba89b5d9a79fa75dc644bc0ae33325",
+      "uncompressed_bytes": 9596,
+      "uncompressed_sha256": "3f3f4c0df8c1fcfafdce6a597c465e598050c395cdcbeefa674556a9c62e00c8"
+    },
+    {
+      "file": "combined-process-receipts.json.gz",
+      "kind": "Original canonical and run source guard/process receipts",
+      "bytes": 1915,
+      "sha256": "d9bbe0ed45546b14370622296e631a21bd5c711c86528499ed22b3b6b7708fee",
+      "uncompressed_bytes": 6980,
+      "uncompressed_sha256": "6e79836de68aad7e6ba3da0dc92b678293d1ebbd18ae54c6ddedf764f3d63df0"
+    },
+    {
+      "file": "direct-wire-only-ordinary.json.gz",
+      "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+      "bytes": 42179,
+      "sha256": "66f31bfe19da01436a68dee7a58513c90fe7e6c8588b944fdf1c219b61e2ef9a",
+      "uncompressed_bytes": 306579,
+      "uncompressed_sha256": "4c04a807e0d143dadc774714b004f7740e4faa89467cc6d86813809e637d721e"
+    },
+    {
+      "file": "direct-wire-only-observer.json.gz",
+      "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+      "bytes": 63893,
+      "sha256": "d6d8625574bb224367662fcfbb6b7f3f7c7ba264dced97e1da920d58c4b7a845",
+      "uncompressed_bytes": 713151,
+      "uncompressed_sha256": "03e4e1007c2ceb3f14cbb34b09e50f4ed3e62bc592706bba226b48c0452af359"
+    },
+    {
+      "file": "direct-wire-only-source-manifest.json.gz",
+      "kind": "Original canonical frozen input hashes; no source archive",
+      "bytes": 41410,
+      "sha256": "b6cce6c059a837690445b48678f64aeb21e622923bb815db53fc46a009952c81",
+      "uncompressed_bytes": 113325,
+      "uncompressed_sha256": "86d8a512b8fa49d37c92d1b81fac2482214457cc613fb5d09b84cd5f8a47e557"
+    },
+    {
+      "file": "direct-wire-only-observer-proof.json.gz",
+      "kind": "Original observer body/layout proof receipt",
+      "bytes": 5325,
+      "sha256": "5e5c7b9394683eed4f81acaefc363c45f509fad1f9e18491fcf51c28c7470283",
+      "uncompressed_bytes": 22958,
+      "uncompressed_sha256": "7fba7afd3adfec9c18e21b526cbda7c4cf051ca8b74ee76378ca771671e4532d"
+    },
+    {
+      "file": "direct-wire-only-independent-review.json.gz",
+      "kind": "Original independent source/work/accounting review",
+      "bytes": 3122,
+      "sha256": "867303d4bb13feb9d26471260ce0405ae1664ed9c0d49d181ea862907fb8e048",
+      "uncompressed_bytes": 10438,
+      "uncompressed_sha256": "cd733c1d511403a1b7d209641a4feb1c7379e3a3aca00f61934776295cd1b683"
+    },
+    {
+      "file": "direct-wire-only-process-receipts.json.gz",
+      "kind": "Original canonical and run source guard/process receipts",
+      "bytes": 1947,
+      "sha256": "1ad2cebe24a97a4f30045d6d45cbf83463858269c4f3108b8e576495e6ee5494",
+      "uncompressed_bytes": 6957,
+      "uncompressed_sha256": "13de8a1201fa7cb85c30c886f71a7dc6a3bd11690c399dc106e51539cebb7be5"
+    },
+    {
+      "file": "admission-only-ordinary.json.gz",
+      "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+      "bytes": 42245,
+      "sha256": "d7414065b6d2c0d215bfa2cb7e252c1f0d666704f7fb17acd166252ea06a47fc",
+      "uncompressed_bytes": 307141,
+      "uncompressed_sha256": "c7bac5ec14e67b63cfcf09f0b601e380eba2d0440d13cfa7b19f4b7114d25821"
+    },
+    {
+      "file": "admission-only-observer.json.gz",
+      "kind": "Exact original raw run: manifest, round series, final states, primary/tail and full entry before/after counters",
+      "bytes": 64004,
+      "sha256": "19c9cf750141ac907cedb8f65ce6bc4b738f97307ff7fb1d9aab007583f275b2",
+      "uncompressed_bytes": 713949,
+      "uncompressed_sha256": "dea72e476ab5e87c65db14d1de5174841d24b0633fb58dc9f30f97f164972fd0"
+    },
+    {
+      "file": "admission-only-source-manifest.json.gz",
+      "kind": "Original canonical frozen input hashes; no source archive",
+      "bytes": 36570,
+      "sha256": "1852666b83c2c4924aa20a2a45238237641b77e8d33eaa90036343441d9ed033",
+      "uncompressed_bytes": 102001,
+      "uncompressed_sha256": "6c7b7fa9878ef11594547bffa759f01331fdfc7dbc9b4baf73c8bdf401c3c8dd"
+    },
+    {
+      "file": "admission-only-observer-proof.json.gz",
+      "kind": "Original observer body/layout proof receipt",
+      "bytes": 5325,
+      "sha256": "25526ab01317015da9bcbb67ecee5fb624ebe7c5c3ae1f1580187f5cb3521b16",
+      "uncompressed_bytes": 22958,
+      "uncompressed_sha256": "8f4873552d8d15d01feac2a791f25a5257f80b70df0953c2a2c44bac61018b16"
+    },
+    {
+      "file": "admission-only-independent-review.json.gz",
+      "kind": "Original independent source/work/accounting review",
+      "bytes": 3115,
+      "sha256": "061d00a04800f74b5500309c69eabbd2b101b4b04b44f6caa73571de8f9ae615",
+      "uncompressed_bytes": 10451,
+      "uncompressed_sha256": "001335ed71d559216da3caf4009aa671661f60554e1112fda2f5ba9fc30dfae4"
+    },
+    {
+      "file": "admission-only-producer-index.json.gz",
+      "kind": "Original admission-only exact producer index; large archives/binaries not duplicated",
+      "bytes": 3535,
+      "sha256": "07b5aab937992833bedbb86510d627cdff49a9ff1771713bd0770cc8e3eca836",
+      "uncompressed_bytes": 13687,
+      "uncompressed_sha256": "3f4b09cdd4d4139b03a25b3027711f7999d774f19c070e4259f538ff00729cd8"
+    },
+    {
+      "file": "admission-only-process-receipts.json.gz",
+      "kind": "Original canonical and run source guard/process receipts",
+      "bytes": 1920,
+      "sha256": "414f166e693e78db1f3ffa647a468c0b0709c1f4c356b17ca7657a2c194198b4",
+      "uncompressed_bytes": 6920,
+      "uncompressed_sha256": "e8cdbad99b1c6bbd4dde5a9b9ee94518313818d92f35f2ee9f3708568d919da0"
+    },
+    {
+      "file": "direct-wire-only-setup-failures.json.gz",
+      "kind": "Preserved pre-Cargo canonical setup failure/correction receipts",
+      "bytes": 1348,
+      "sha256": "a9f0c933c2ee5bb00d05b414cc6738986a58e9d81162be0036883d3e7ecffcc9",
+      "uncompressed_bytes": 3436,
+      "uncompressed_sha256": "35bf0b6cf3c2599931b60516de688dc27a8f7a848cace734cd1f34b9e1bf410f"
+    }
+  ],
+  "interpretation": [
+    "Complete Counter0 includes original external observer overhead in successful returning entries; cycles and latency use ordinary runs.",
+    "Raw primary certificate prefixes are preserved. All arms finish every final prefix1724 through normal600ms scheduled tail ticks.",
+    "Logical Wasm memory is sampled administratively after the measured tail and includes retained-memory reservation. It is neither live payload nor RSS.",
+    "The combined source contains HRRT-only borrowed receive changes; they do not contribute to this RRT binary. RRT direct-only restores all Reactor/Takt runtime sources to selected2851.",
+    "Direct-only pre-Cargo setup failure receipts are exported; native test failures belong to the enclosing qualification packet and are not duplicated here. No canister workload result was replaced.",
+    "Performance selection and main integration belong to the accompanying root narrative; a whole instruction reduction alone does not establish a latency improvement."
+  ],
+  "setup_failure_evidence": {
+    "file": "direct-wire-only-setup-failures.json.gz",
+    "kind": "Preserved pre-Cargo canonical setup failure/correction receipts",
+    "bytes": 1348,
+    "sha256": "a9f0c933c2ee5bb00d05b414cc6738986a58e9d81162be0036883d3e7ecffcc9",
+    "uncompressed_bytes": 3436,
+    "uncompressed_sha256": "35bf0b6cf3c2599931b60516de688dc27a8f7a848cace734cd1f34b9e1bf410f"
+  }
+}

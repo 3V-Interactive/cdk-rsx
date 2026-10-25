@@ -1,0 +1,19 @@
+{
+  "source_commit": "6f9b6bac",
+  "wasm_sha256": "f1c8ac137a2f2a6a508358348cb18792e2fd1d3eab54500c903fd0fd651988f1",
+  "source_unchanged_during_build": true,
+  "public_wire_equal": true,
+  "canonical_manifest": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/artifact-singleton/manifest.json",
+  "canonical_manifest_sha256": "fb1114a98fbbd8ad56dd7d5e4220c5bdb04cf17e227573c49324abe1aa9dcbc9",
+  "lifecycle_checks": {
+    "heavy_graphs_and_typed_block_bytes": true,
+    "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+    "fresh_heavy_work_after_keep": true,
+    "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+    "original_wait_continues_then_drained_keep_succeeds": true
+  },
+  "lifecycle_result": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/lifecycle-singleton/result.json",
+  "lifecycle_result_sha256": "42d7a9c19049658c67deb05b32e299e40d75ec6ef4048251e2fc71e5cde91cdc",
+  "rollback_scope": "Pending-work pre-upgrade trap rejects KEEP and preserves the exact original workflow snapshot; original work then completes and drained KEEP succeeds. This is actual installation/pre-upgrade rollback, not a new ordinary-update trap endpoint.",
+  "limitations": "Actual same-artifact KEEP of fresh development representation. Does not claim migration from the old NodeTable format or unresolved remote-work upgrades."
+}

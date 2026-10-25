@@ -1,0 +1,6 @@
+{
+  "status": "shortlisted",
+  "decision": "Root selected smaller immutable Read cache provisionally for combined qualification; retain NodeStore scan regression controls",
+  "evidence": "report.md",
+  "baseline": "../baseline.json"
+}

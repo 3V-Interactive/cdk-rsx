@@ -1,0 +1,31 @@
+{
+  "command": [
+    "bun",
+    "bench/diagnostic.mjs",
+    "--canisters=16",
+    "--workload=heavy",
+    "--rates=1000",
+    "--arrival-rounds=30",
+    "--round-ms=600",
+    "--batches=1024",
+    "--budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=40",
+    "--max-rounds=1000",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/final-off/hrrt/full-observer-16",
+    "--expected-wasm-sha256=e148ac878f675ebab6a7b2885c7b119c1f7e9f666d42127902dbc413d6608beb"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration/rrt/bench/fourcans-rsx",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/fourcans-page-profile-final-off-outer",
+  "wasm_sha256": "e148ac878f675ebab6a7b2885c7b119c1f7e9f666d42127902dbc413d6608beb",
+  "runtime": "da571347bfbe8a8ba549edd74e3218c1e7de775f",
+  "source_root": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration",
+  "control_launch": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/hrrt/full-observer-16/launch.json",
+  "control_launch_sha256": "be0a163a8378f663ec125b5ffdbfb5905ca8719568daa441b2693936479ee83a",
+  "RRT_PIC_STATE_DIR": "/srv/shared/code/icrustmem/rrt/tmp/pic",
+  "started_at": "2026-10-19T15:57:13.474686+00:00",
+  "scope": "Final page profiler DEFAULT OFF: internal direct blocks restored before monomorphization, promoted tool ordinary path. No markers, scratch reservation or artifact page transformation. Fresh DID/canonical build and exact heavy16, normal primary plus publication tail. Original selected control reused by hash. Exact coherent source and locked dependencies; qualified selected control reused unchanged.",
+  "returncode": 0,
+  "wall_seconds": 77.86354202206712,
+  "changed_inputs": []
+}

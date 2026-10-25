@@ -1,0 +1,87 @@
+{
+  "status": "PASS_SELECTED_MAIN_EXISTING426",
+  "sourceCommit": "2512e70ea26cf466d612e3302151fc38eafeec0d",
+  "qualifiedControlSource": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+  "summary": {
+    "families": 26,
+    "rows": 426,
+    "targetFamilyRows": 383,
+    "controlRows": 43,
+    "savedRepliesCompared": 13600,
+    "primaryPhysicalExecutionsPerSide": 13632,
+    "instructions": {
+      "lower": 37,
+      "equal": 367,
+      "higher": 22
+    },
+    "heapPageFees": {
+      "lower": 0,
+      "equal": 426,
+      "higher": 0
+    },
+    "accessedHeapRegions": {
+      "lower": 0,
+      "equal": 426,
+      "higher": 0
+    },
+    "dirtyHeapRegions": {
+      "lower": 0,
+      "equal": 426,
+      "higher": 0
+    },
+    "bodyCounter0": {
+      "lower": 37,
+      "equal": 366,
+      "higher": 22
+    }
+  },
+  "primaryTraceLedgers": {
+    "tracesAudited": 852,
+    "physicalExecutionsBothSides": 27264,
+    "allCompleteCommittedUpdateReplies": true
+  },
+  "controls": {
+    "rows": 43,
+    "instructionAndPageMetricsExactlyEqual": true
+  },
+  "exactBusinessRequestsAndSavedRepliesMatch": true,
+  "publicWireCompilerSourceHostRuntimeIdentitiesMatchPlan": true,
+  "boundedProfiles": {
+    "perSide": 48,
+    "observerInstructionDeltasAllZero": true,
+    "fullProfileStackAndModelAttributionSeparatelyScoped": true
+  },
+  "outputs": [
+    {
+      "path": "playground/minima-writes-20261022/results/papers/final-existing426-comparison/comparison.json",
+      "bytes": 6197988,
+      "sha256": "0f775e643748b84cd694f8c9a67a7d3ce92202bf5a3c8b708f84a3c8947cc601"
+    },
+    {
+      "path": "playground/minima-writes-20261022/results/papers/final-existing426-comparison/functions.csv",
+      "bytes": 90357,
+      "sha256": "c6c6cc8ea5241261eebe88f838a05e1b8fcd76c153eec3afaee1206a45323796"
+    },
+    {
+      "path": "playground/minima-writes-20261022/results/papers/final-existing426-comparison/coverage.md",
+      "bytes": 2702,
+      "sha256": "681fa0fcc7c02bdd7e2b1229ecf398e2b42aad8c7eb73e10b211414d5a66a82d"
+    }
+  ],
+  "sourcePlan": {
+    "path": "playground/minima-writes-20261022/results/papers/main-v3-existing-tools/comparison-plan.json",
+    "bytes": 150128,
+    "sha256": "39396c674bf9472ab892d8a4e32e882c1920c1aa2868bca1b61cf1796a56f729"
+  },
+  "sourceProof": {
+    "path": "playground/minima-writes-20261022/results/papers/main-v3-existing-comparison-peer-proof.json",
+    "bytes": 14712,
+    "sha256": "08c6bbc05187d41b9f4fd66ac9b320c6f7b79eee2bc113998c8ab46517274ddf"
+  },
+  "runtimeReuseProof": {
+    "path": "playground/minima-writes-20261022/results/papers/final-main-v3-runtime-protection.json",
+    "bytes": 12051,
+    "sha256": "514737a541d26eda3074804f9a8ac170e2ab91f9ec09e56539b5564416debc0d"
+  },
+  "scope": "Fresh selected Main2512 versus qualified53f7 controls. No C or f8 result substitution, no new benchmark/build/native run by comparator. Exact32 complete primary updates per row and all13,600 saved business replies per side audited. Page metrics derive from trace data, without a fixed per-page constant. Full bounded-profile stack/model attribution remains separate."
+}

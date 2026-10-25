@@ -1,0 +1,10 @@
+2026-10-19T04:21:41.460083Z  INFO pocket_ic_server: The PocketIC server is listening on port 37849
+cell-retained n=100 trial=1 get: 99467 body / 95153 inner, verified
+cell-retained n=100 trial=1 set_same_size: 176916 body / 93125 inner, verified
+cell-retained n=100 trial=1 set_grow: 178017 body / 94226 inner, verified
+cell-retained n=100 trial=1 set_shrink: 177477 body / 93686 inner, verified
+cell-retained n=100 trial=1 set_empty: 176308 body / 92913 inner, verified
+cell-retained n=100 trial=1 replace_same_size: 181031 body / 97240 inner, verified
+cell-retained n=100 trial=1 replace_grow: 181876 body / 98085 inner, verified
+cell-retained n=100 trial=1 edit_each_byte: 180359 body / 96568 inner, verified
+PASS: 9 verified samples; /srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-cache-align/bench/results/2026-10-19-042034/workers/worker-0015/api.json

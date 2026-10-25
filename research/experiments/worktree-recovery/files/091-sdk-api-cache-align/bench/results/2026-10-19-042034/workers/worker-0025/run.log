@@ -1,0 +1,19 @@
+2026-10-19T04:21:47.361864Z  INFO pocket_ic_server: The PocketIC server is listening on port 44283
+bloom-filter-retained n=100 trial=1 capacity: 12346 body / 8311 inner, verified
+bloom-filter-retained n=100 trial=1 is_empty_populated: 12341 body / 8306 inner, verified
+bloom-filter-retained n=100 trial=1 contains_hit_single: 98276 body / 94097 inner, verified
+bloom-filter-retained n=100 trial=1 contains_hit_batch32: 182496 body / 178207 inner, verified
+bloom-filter-retained n=100 trial=1 contains_miss_single: 97892 body / 93713 inner, verified
+bloom-filter-retained n=100 trial=1 contains_miss_batch32: 169956 body / 165667 inner, verified
+bloom-filter-retained n=100 trial=1 contains_miss_batch4096: 9472050 body / 9467620 inner, verified
+bloom-filter-retained n=100 trial=1 info: 12495 body / 8460 inner, verified
+bloom-filter-retained n=100 trial=1 insert_duplicate_single: 93662 body / 9924 inner, verified
+bloom-filter-retained n=100 trial=1 insert_new_single: 176288 body / 92550 inner, verified
+bloom-filter-retained n=100 trial=1 extend_duplicates32: 169634 body / 85896 inner, verified
+bloom-filter-retained n=100 trial=1 extend_new32: 333666 body / 249928 inner, verified
+bloom-filter-retained n=100 trial=1 clear: 168714 body / 85372 inner, verified
+bloom-filter-retained n=100 trial=1 is_empty_cleared: 12341 body / 8306 inner, verified
+bloom-filter-retained n=100 trial=1 insert_after_clear: 176300 body / 92562 inner, verified
+bloom-filter-retained n=100 trial=1 new_empty: 253425 body / 168608 inner, verified
+bloom-filter-retained n=100 trial=1 with_config: 253522 body / 168705 inner, verified
+PASS: 18 verified samples; /srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-cache-align/bench/results/2026-10-19-042034/workers/worker-0025/api.json

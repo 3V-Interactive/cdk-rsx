@@ -1,0 +1,332 @@
+[
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.038100735982879996
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.03729725000448525
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12245438701938838
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12200878001749516
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.30503548303386196
+  },
+  {
+    "pair": 0,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.30182071996387094
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.03649140300694853
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.03754296904662624
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12491591600701213
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12313225498655811
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.3033928229706362
+  },
+  {
+    "pair": 1,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.30517394497292116
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.037265179969836026
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.03751659899717197
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12166917201830074
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12074323702836409
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.30542347504524514
+  },
+  {
+    "pair": 2,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.29836641903966665
+  },
+  {
+    "pair": 3,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.036719103052746505
+  },
+  {
+    "pair": 3,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.037614279019180685
+  },
+  {
+    "pair": 3,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12132470501819625
+  },
+  {
+    "pair": 3,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12185565201798454
+  },
+  {
+    "pair": 3,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.2999798430246301
+  },
+  {
+    "pair": 3,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.3079315950162709
+  },
+  {
+    "pair": 4,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.03736166999442503
+  },
+  {
+    "pair": 4,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "16",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.037325760000385344
+  },
+  {
+    "pair": 4,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12109752598917112
+  },
+  {
+    "pair": 4,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "1024",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.12177434301702306
+  },
+  {
+    "pair": 4,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "take",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.30488203099230304
+  },
+  {
+    "pair": 4,
+    "command": [
+      "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/takt-mailbox-discard/rrt/tmp/mailbox-discard/mailbox_ack.bin",
+      "fence",
+      "65536",
+      "256"
+    ],
+    "exit_code": 0,
+    "elapsed_s": 0.2997099560452625
+  }
+]

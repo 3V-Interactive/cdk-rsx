@@ -1,0 +1,142 @@
+commit acad67167203c9bce23c886869a8816883d83036
+Author:     Anvil <vtsukev@gmail.com>
+AuthorDate: Thu Oct 22 08:52:43 2026 +0000
+Commit:     Anvil <vtsukev@gmail.com>
+CommitDate: Thu Oct 22 08:52:43 2026 +0000
+
+    Co-locate Minima paper scratch in transient service
+
+diff --git a/bench/minima-papers/src/lab/mod.rs b/bench/minima-papers/src/lab/mod.rs
+index 9829b15e..cfcdf9f3 100644
+--- a/bench/minima-papers/src/lab/mod.rs
++++ b/bench/minima-papers/src/lab/mod.rs
+@@ -24,24 +24,18 @@ use cdk_rsx_store::{Access, Error, ModuleRef, Result, Scope};
+ use core::cell::Cell;
+ use memory::current as Mem;
+ use std::cell::{RefCell, RefMut};
+-type ScratchAllocator = std::alloc::Global;
+-type ScratchBox = std::boxed::Box<[NodeBuffer; 2], ScratchAllocator>;
+ 
+ /// Fixed transient workspace, owned only by the bound service. Bytes retain no
+ /// authority and are overwritten by each operation's normal reads/encodes.
+-pub(crate) struct ScratchPool(RefCell<ScratchBox>);
++pub(crate) struct ScratchPool(RefCell<[NodeBuffer; 2]>);
+ impl ScratchPool {
+-    pub(crate) fn new_in(allocator: ScratchAllocator) -> Self {
+-        // Initialization runs once at binding, never when an existing pool is
+-        // borrowed. Both slots are valid initialized bytes before any loan.
+-        let buffers = ScratchBox::new_in([NodeBuffer::new(), NodeBuffer::new()], allocator);
+-        Self(RefCell::new(buffers))
++    pub(crate) fn new() -> Self {
++        // The bound service initializes both slots once. The inline storage
++        // shares its lifetime and is never retained independently.
++        Self(RefCell::new([NodeBuffer::new(), NodeBuffer::new()]))
+     }
+     fn borrow(&self) -> RefMut<'_, [NodeBuffer; 2]> {
+-        RefMut::map(
+-            self.0.try_borrow_mut().expect("nested Minima scratch loan"),
+-            |buffers| &mut **buffers,
+-        )
++        self.0.try_borrow_mut().expect("nested Minima scratch loan")
+     }
+ }
+ pub(crate) const N: u32 = 2048;
+@@ -1189,7 +1183,7 @@ fn rateless_step(
+ #[cfg(all(test, not(target_family = "wasm")))]
+ mod scratch_tests {
+     use super::*;
+-    use std::{any::TypeId, panic::AssertUnwindSafe, rc::Rc};
++    use std::{panic::AssertUnwindSafe, rc::Rc};
+ 
+     #[test]
+     fn grouped_paper_endpoints_match_scalar_queries_in_original_order() {
+@@ -1201,11 +1195,7 @@ mod scratch_tests {
+                 memory::new(scope, &mut *provider.borrow_mut())
+             })
+             .unwrap();
+-        let lab = Lab::bind(
+-            actor.root(),
+-            provider,
+-            ScratchPool::new_in(ScratchAllocator::default()),
+-        );
++        let lab = Lab::bind(actor.root(), provider, ScratchPool::new());
+         actor
+             .with(|scope, _| {
+                 let view = lab.view(scope);
+@@ -1244,6 +1234,7 @@ mod scratch_tests {
+                         Ok(sum)
+                     })
+                     .unwrap();
++                lab.scratch.borrow()[0].0.fill(0xa5);
+                 let quantiles = actor
+                     .with(|scope, _| lab.view(scope).measure(7, 0, start, count))
+                     .unwrap();
+@@ -1259,8 +1250,8 @@ mod scratch_tests {
+     }
+ 
+     #[test]
+-    fn slots_reuse_initialized_bytes_and_the_selected_allocator() {
+-        let pool = ScratchPool::new_in(ScratchAllocator::default());
++    fn slots_reuse_initialized_bytes_inside_their_service_pool() {
++        let pool = ScratchPool::new();
+         let pointer;
+         {
+             let mut slots = pool.borrow();
+@@ -1270,13 +1261,11 @@ mod scratch_tests {
+                     .all(|slot| slot.0.iter().all(|byte| *byte == 0))
+             );
+             pointer = slots[0].0.as_ptr() as usize;
+-            let retained = cdk_rsx_engine_nyxus::contains(
+-                pointer..pointer + core::mem::size_of::<[NodeBuffer; 2]>(),
+-            );
+-            assert_eq!(
+-                retained,
+-                TypeId::of::<ScratchAllocator>() == TypeId::of::<cdk_rsx_engine_nyxus::Nyxus>(),
+-            );
++            let start = core::ptr::from_ref(&pool) as usize;
++            let end = start + core::mem::size_of_val(&pool);
++            assert!(pointer >= start);
++            assert!(pointer + core::mem::size_of::<[NodeBuffer; 2]>() <= end);
++            assert_eq!(slots[1].0.as_ptr() as usize, pointer + 4096);
+             let [first, second] = &mut *slots;
+             first.workspace().bytes_mut().fill(3);
+             second.workspace().bytes_mut().fill(7);
+@@ -1289,7 +1278,7 @@ mod scratch_tests {
+ 
+     #[test]
+     fn a_nested_loan_rejects_without_replacing_live_scratch() {
+-        let pool = ScratchPool::new_in(ScratchAllocator::default());
++        let pool = ScratchPool::new();
+         let mut outer = pool.borrow();
+         outer[0].0[0] = 19;
+         assert!(std::panic::catch_unwind(AssertUnwindSafe(|| pool.borrow())).is_err());
+@@ -1311,11 +1300,7 @@ mod scratch_tests {
+         let descriptor = provider.borrow().root();
+         let image = provider.borrow().with_memory(Clone::clone);
+         let weak = Rc::downgrade(&provider);
+-        let lab = Lab::bind(
+-            actor.root(),
+-            provider,
+-            ScratchPool::new_in(ScratchAllocator::default()),
+-        );
++        let lab = Lab::bind(actor.root(), provider, ScratchPool::new());
+         lab.scratch.borrow()[0].0[0] = 23;
+         assert!(weak.upgrade().is_some());
+         drop(lab);
+diff --git a/bench/minima-papers/src/root/mod.rs b/bench/minima-papers/src/root/mod.rs
+index dddbcfa0..56a24810 100644
+--- a/bench/minima-papers/src/root/mod.rs
++++ b/bench/minima-papers/src/root/mod.rs
+@@ -38,11 +38,7 @@ impl App {
+                 .lab
+                 .reference(scope)?
+                 .ok_or(Error::NotInstalled)?;
+-            Ok(Lab::bind(
+-                reference,
+-                provider,
+-                ScratchPool::new_in(std::alloc::Global),
+-            ))
++            Ok(Lab::bind(reference, provider, ScratchPool::new()))
+         })?;
+         Ok(Self::new(actor, lab))
+     }

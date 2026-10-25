@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "valid_exact_variant": "PASS",
+  "negative_controls": [
+    {
+      "case": "wrong target",
+      "status": "REJECTED_AS_REQUIRED"
+    },
+    {
+      "case": "extra compiler flag",
+      "status": "REJECTED_AS_REQUIRED"
+    },
+    {
+      "case": "wrong stack",
+      "status": "REJECTED_AS_REQUIRED"
+    },
+    {
+      "case": "missing global base",
+      "status": "REJECTED_AS_REQUIRED"
+    },
+    {
+      "case": "unknown source",
+      "status": "REJECTED_AS_REQUIRED"
+    },
+    {
+      "case": "wrong source hash",
+      "status": "REJECTED_AS_REQUIRED"
+    },
+    {
+      "case": "application source change",
+      "status": "REJECTED_AS_REQUIRED"
+    }
+  ],
+  "scope": "Source/flag adapter checks only; existing raw/session/business/metric checks stay unchanged."
+}

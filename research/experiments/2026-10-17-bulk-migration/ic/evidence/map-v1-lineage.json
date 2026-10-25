@@ -1,0 +1,14 @@
+[
+  {
+    "destination": "artifacts/map-candidate/retained-v1.wasm",
+    "origin": "artifacts/baseline/retained-v1.wasm",
+    "sha256": "6732ca888aed0e37c7eb0c70aa08ca7cb916edaa3ab96fa0d4024269e5d1acf7",
+    "lineage": "fresh baseline1eadee2 V1; reused unchanged for individual Map candidate"
+  },
+  {
+    "destination": "artifacts/map-candidate/stable-v1.wasm",
+    "origin": "artifacts/baseline/stable-v1.wasm",
+    "sha256": "eb326c8a29d790737d8ac24175cbfeba06b24ec3aa06efd7c032d3d6d1ce591a",
+    "lineage": "fresh baseline1eadee2 V1; reused unchanged for individual Map candidate"
+  }
+]

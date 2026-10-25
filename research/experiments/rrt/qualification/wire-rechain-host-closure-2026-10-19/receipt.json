@@ -1,0 +1,83 @@
+{
+  "base_revision": "3e5ba89a9b408fe51148640fbaa90c928cb9297e",
+  "scope": "Unmeasured Wire lifecycle host closure fix; no IC runs, benches, schema-free validator or legacy payload decoder. Prior heavy evidence is unchanged and is not requalified by these native checks.",
+  "change": "Host imports the producer-owned concrete Action declarations as DTO-only source modules, then uses block::decode<T> per chain. Public get_blocks and archive query callbacks remain Candid, with independent parent/hash/certificate checks unchanged.",
+  "checked_binary_targets": [
+    "reader-protocol",
+    "rechain-examples",
+    "rrt-rechain-ic"
+  ],
+  "action_declarations_identical_to_previous_source": true,
+  "checks": {
+    "hosts": {
+      "command": [
+        "cargo",
+        "check",
+        "--manifest-path",
+        "rrt/Cargo.toml",
+        "--locked",
+        "--offline",
+        "-p",
+        "rrt-rechain-ic",
+        "--bins",
+        "--target",
+        "x86_64-unknown-linux-gnu"
+      ],
+      "source_root": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/worktrees/rrt-wire-followup",
+      "elapsed_seconds": 19.17241965304129,
+      "exit_code": 0,
+      "source_files": 477,
+      "changed": [],
+      "jobs": 16,
+      "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-inline-native-target",
+      "freshness": {
+        "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+        "CARGO_BUILD_FINGERPRINT": "content"
+      },
+      "scope": "Native compile check of all three Rechain lifecycle runner binaries plus shared producer DTO library. No IC runs or benchmarks."
+    },
+    "producer_libraries": {
+      "command": [
+        "cargo",
+        "check",
+        "--manifest-path",
+        "rrt/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--lib",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "-p",
+        "rrt-rechain-basic-canister",
+        "-p",
+        "rrt-rechain-ledger-canister",
+        "-p",
+        "rrt-rechain-multichain-canister"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 3.213686792005319,
+      "changed": [],
+      "scope": "Focused native check of the three producer libraries after moving identical action DTO declarations into shared source modules."
+    }
+  },
+  "records": [
+    {
+      "path": "check.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rechain-wire-host-check/check.log",
+      "bytes": 8338,
+      "sha256": "c417a43efa3c854f91cf78898459460ed8510706ef7e0e902871ed237cbd6b57"
+    },
+    {
+      "path": "producer-check.log",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rechain-wire-host-check/producer-check.log",
+      "bytes": 1999,
+      "sha256": "06652c0b60cd0026e541e596e8e8e498d1fa830b5274a07ad57e3de28690e469"
+    },
+    {
+      "path": "source-before.json",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round6/rechain-wire-host-check/source-before.json",
+      "bytes": 58295,
+      "sha256": "ed36ed4fb9ceeca47aac60aeab161401507988cc8564c6789957e1ed2648ae3a"
+    }
+  ]
+}

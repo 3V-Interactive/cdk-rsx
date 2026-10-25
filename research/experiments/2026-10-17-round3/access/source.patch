@@ -1,0 +1,173 @@
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -1007,33 +1007,70 @@
+         cache.blocks.insert(key, access);
+         Ok(access)
+     }
+-    fn object(&self, resource: ResourceId, layout: ObjectType) -> Result<ObjectAccess> {
+-        if let Some(access) = self.cache.borrow().objects.get(&resource) {
+-            if access.layout == layout {
+-                return Ok(*access);
+-            }
+-        }
+-        let meta = self.meta(resource)?;
++    fn read_object(
++        &self,
++        resource: ResourceId,
++        layout: ObjectType,
++        offset: usize,
++        len: usize,
++        f: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<()> {
++        let cached = self.cache.borrow().objects.get(&resource).copied();
++        if let Some(access) = cached.filter(|access| access.layout == layout) {
++            return with_object(&self.store.memory, &self.scratch, access, offset, len, f);
++        }
++        let (meta, storage) = self.descriptor_field(resource, |d| (d.meta.clone(), d.storage))?;
+         check_object(&meta, layout)?;
+-        if let Some(root) = meta.root {
+-            let (len, flags) = self.block_access(resource, root)?;
+-            if flags != 0 {
+-                return Err(Error::WrongKind);
+-            }
+-            if len < layout.size as u64 {
+-                return Err(Error::Bounds);
+-            }
+-        }
+         let access = ObjectAccess {
+             layout,
+             root: meta.root,
+         };
+-        let mut cache = self.cache.borrow_mut();
+-        if cache.objects.len() == 64 {
+-            cache.objects.pop_first();
+-        }
+-        cache.objects.insert(resource, access);
+-        Ok(access)
++        let mut read = false;
++        if let Some(root) = meta.root {
++            if storage == Storage::Stable
++                && !self.cache.borrow().blocks.contains_key(&(resource, root))
++            {
++                if let Some(block) = self.store.with_cold_object(
++                    resource,
++                    root,
++                    layout,
++                    offset,
++                    len,
++                    &self.scratch,
++                    f,
++                )? {
++                    let mut cache = self.cache.borrow_mut();
++                    if cache.blocks.len() == 128 {
++                        cache.blocks.pop_first();
++                    }
++                    cache
++                        .blocks
++                        .insert((resource, root), (block.len, block.flags));
++                    read = true;
++                }
++            }
++            if !read {
++                let (capacity, flags) = self.block_access(resource, root)?;
++                if flags != 0 {
++                    return Err(Error::WrongKind);
++                }
++                if capacity < layout.size as u64 {
++                    return Err(Error::Bounds);
++                }
++            }
++        }
++        {
++            let mut cache = self.cache.borrow_mut();
++            if cache.objects.len() == 64 {
++                cache.objects.pop_first();
++            }
++            cache.objects.insert(resource, access);
++        }
++        if read {
++            Ok(())
++        } else {
++            with_object(&self.store.memory, &self.scratch, access, offset, len, f)
++        }
+     }
+ }
+ pub struct Write<'a, M: Memory> {
+@@ -1555,6 +1592,60 @@
+         }
+         result
+     }
++    // Fixed-field projection admits the same public allocation as an ordinary
++    // object read. Only a cold stable read benefits from copying its header and
++    // requested prefix together; retained and already admitted blocks stay narrow.
++    fn with_cold_object(
++        &self,
++        resource: ResourceId,
++        id: BlockId,
++        layout: ObjectType,
++        offset: usize,
++        len: usize,
++        scratch: &RefCell<Vec<u8>>,
++        f: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<Option<Block>> {
++        check_object_range(layout, offset, len)?;
++        let end = offset + len;
++        if end > 3968 {
++            return Ok(None);
++        }
++        if Storage::of_address(id.offset) != Storage::Stable {
++            return Err(Error::StaleHandle);
++        }
++        let arena = self.live_arena(id.offset)?;
++        let total = BLOCK_HEADER + end as u64;
++        if total > ARENA_DATA - arena.relative {
++            return Ok(None);
++        }
++        // Grown backing bytes are initialized, even if this bounded prefix
++        // includes another allocation. Only the admitted field reaches f.
++        let mut bytes = std::mem::take(&mut *scratch.borrow_mut());
++        let result = self
++            .memory
++            .with_bytes(id.offset, total as usize, &mut bytes, |bytes| {
++                let block = self.decode_block(id.offset, arena, &bytes[..BLOCK_HEADER as usize])?;
++                if block.incarnation != id.incarnation {
++                    return Err(Error::StaleHandle);
++                }
++                if block.resource != resource {
++                    return Err(Error::WrongOwner);
++                }
++                if block.flags != 0 {
++                    return Err(Error::WrongKind);
++                }
++                if block.len < layout.size as u64 {
++                    return Err(Error::Bounds);
++                }
++                f(&bytes[BLOCK_HEADER as usize + offset..total as usize])?;
++                Ok(Some(block))
++            });
++        let mut cached = scratch.borrow_mut();
++        if bytes.capacity() > cached.capacity() {
++            *cached = bytes;
++        }
++        result
++    }
+     fn block(&self, resource: ResourceId, id: BlockId) -> Result<Block> {
+         self.check_identity(resource)?;
+         let descriptor = self.descriptor_slot(resource.slot)?;
+@@ -1690,14 +1781,7 @@
+         len: usize,
+         f: &mut dyn FnMut(&[u8]) -> Result<()>,
+     ) -> Result<()> {
+-        with_object(
+-            &self.store.memory,
+-            &self.scratch,
+-            self.object(resource, layout)?,
+-            offset,
+-            len,
+-            f,
+-        )
++        self.read_object(resource, layout, offset, len, f)
+     }
+     unsafe fn read_private_block(
+         &self,

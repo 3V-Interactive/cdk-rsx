@@ -1,0 +1,37 @@
+{
+  "kind": "standalone wasm64 memory-region microprobe; no Store or production dependencies",
+  "wasm_build_command": "source ver1/tools/wasm-retain/env.sh; export CARGO_TARGET_DIR=\"$ICRUSTMEM_VER1/tmp/region-probe/target\"; cargo build --manifest-path ver1/tmp/region-probe/canister/Cargo.toml --release --target wasm64-unknown-unknown -Z build-std=core,panic_abort",
+  "native_build_command": "source ver1/tools/env.sh; export CARGO_TARGET_DIR=\"$ICRUSTMEM_VER1/tmp/region-probe/target\"; RUSTFLAGS=\"\" cargo build --manifest-path ver1/tmp/region-probe/runner/Cargo.toml --release --target \"$ICRUSTMEM_HOST_TARGET\"",
+  "run_command": "TMPDIR=/srv/shared/code/icrustmem/ver1/tmp/region-probe/tmp ver1/tmp/region-probe/target/x86_64-unknown-linux-gnu/release/region-probe-runner",
+  "wasm_rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=16842752",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "wasm_artifact_transform": "none",
+  "instrumentation": "performance_counter(0) before/after each inline-never loop; initial endpoint and final message accounting excluded",
+  "initialization": "128 heap regions at16MiB and128 stable regions; nonzero u64 committed every4096bytes; writes restore same expected values",
+  "verification": "all378rows verified, 126 distinct cases each3identical trials; 8B values checked during reads and after both timed passes",
+  "sha256": {
+    "README.md": "1c152d43c6ecc1964b36f8f1b1e90ef3e0c82c60c1ee5871764da61965f819fb",
+    "canister/Cargo.lock": "453a8e6a943548179a5fbb49a2b1fd28e4a726b0177b504f992da298e59e2896",
+    "canister/Cargo.toml": "8113fd3dea19a4b85e4587e4959b68bac660dfc0c5d4e98b06dfadb7c1186132",
+    "canister/src/lib.rs": "792ed053f97459ea1aa8804463652712fc5826e0a4dfa44a825062a358ac7bc5",
+    "probe.wasm": "72bac06027b4d080deb7f92f9e422151cadf1a06c576755e5115cd7d73ad4780",
+    "results.csv": "8f70f6a8451e20c8a180af8f4b29287bf9b1f3d752f22e8b9dc49db806a4c1fc",
+    "results.json": "044fbe49daac4cc6c150268bee7bb55304cc8e9ee57471efda1146df7ddf4b08",
+    "run.log": "c227c40eaf2db25b25cd57be3e83034fd1f791636a6ebd847984de45e3eae4c8",
+    "runner/Cargo.lock": "9be41134f5ef81452059077811ea5ff18a71c356227e66fcd291b08704827cf3",
+    "runner/Cargo.toml": "48ac0860c21ce29d31c7f919f214df911a050e2c1f9eed423ff6ab5cd4e7895e",
+    "runner/src/main.rs": "4853f3909aadad84cdb8a5caa24de63fe1186d1efbd2a58742d534a89a5eee86",
+    "toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  }
+}

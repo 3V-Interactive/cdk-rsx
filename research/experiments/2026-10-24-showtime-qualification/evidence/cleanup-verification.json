@@ -1,0 +1,235 @@
+{
+  "recorded_utc": "2026-10-24T19:29:52.729653+00:00",
+  "protected_paths": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/measurement",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/integration",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/callback",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/wasm32",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/evidence",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/integration-fast-checks",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/main-native",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/native.lock",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/page-bins/target.lock",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/server/pocket-ic",
+      "exists": true,
+      "symlink": false
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/segments/server/pocket-ic",
+      "exists": true,
+      "symlink": false
+    }
+  ],
+  "all_protected_paths_exist": true,
+  "retained_binaries": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/server/pocket-ic",
+      "sha256_previously_verified": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "same_inode_device_size": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/shared/pocket-ic-2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+      "sha256_previously_verified": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+      "same_inode_device_size": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-graphs-20261023/results/server/pocket-ic",
+      "sha256_previously_verified": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67",
+      "same_inode_device_size": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/server/pocket-ic",
+      "sha256_previously_verified": "d34f1f5621047f368e048f2c153cc19e2260361b73b1ca1e89269ec2a609fb1f",
+      "same_inode_device_size": true
+    }
+  ],
+  "removed_heads_retained_by_refs": [
+    {
+      "head": "c5c905dc2b3b7da6b9888336bd084d38c244cad3",
+      "branch": null,
+      "containing_refs": [
+        "refs/heads/experiment/sdk-bulk-transient-recovery"
+      ]
+    },
+    {
+      "head": "eb91093694ffdb2e406baf0f15c3f921627db05a",
+      "branch": "refs/heads/experiment/forum-community-harness-20261023",
+      "containing_refs": [
+        "refs/heads/experiment/community-candidate-harness-20261023",
+        "refs/heads/experiment/forum-community-harness-20261023"
+      ]
+    },
+    {
+      "head": "61fc00f0f9c84f98895bb34a195659c918dbcca2",
+      "branch": null,
+      "containing_refs": [
+        "refs/heads/experiment/showtime-integration-20261024",
+        "refs/heads/fix/forumx-generated-build-boundaries",
+        "refs/heads/main"
+      ]
+    },
+    {
+      "head": "7dab54dba1121ff88f16244697b27c8d04f4b5a3",
+      "branch": null,
+      "containing_refs": [
+        "refs/heads/experiment/forum-moderation-abuse-20261024",
+        "refs/heads/experiment/forum-moderation-accounts-20261024",
+        "refs/heads/experiment/forum-moderation-board-20261024",
+        "refs/heads/experiment/forum-moderation-board-pre-native03-20261024",
+        "refs/heads/experiment/forum-moderation-cases-20261024",
+        "refs/heads/experiment/forum-moderation-cases-owner-20261024",
+        "refs/heads/experiment/forum-moderation-qualification-20261024",
+        "refs/heads/experiment/showtime-integration-20261024",
+        "refs/heads/fix/forumx-generated-build-boundaries",
+        "refs/heads/main"
+      ]
+    },
+    {
+      "head": "23693efb5d1b2ff82d8e08c13e02a4e09341a970",
+      "branch": "refs/heads/experiment/forum-moderation-abuse-20261024",
+      "containing_refs": [
+        "refs/heads/experiment/forum-moderation-abuse-20261024"
+      ]
+    },
+    {
+      "head": "1e01172b992f361dcd623af178926a0272ac13c9",
+      "branch": "refs/heads/experiment/forum-moderation-cases-20261024",
+      "containing_refs": [
+        "refs/heads/experiment/forum-moderation-cases-20261024"
+      ]
+    },
+    {
+      "head": "116d0445374178ac52dd0bece1570e45d42be567",
+      "branch": "refs/heads/experiment/forum-moderation-qualification-20261024",
+      "containing_refs": [
+        "refs/heads/experiment/forum-moderation-qualification-20261024"
+      ]
+    },
+    {
+      "head": "9d16258250c64a9e71aec96b0a90d28a7628ecfa",
+      "branch": "refs/heads/experiment/minima-graph-harness-20261023",
+      "containing_refs": [
+        "refs/heads/experiment/minima-graph-harness-20261023"
+      ]
+    },
+    {
+      "head": "12783c7cf21638e50672246265c3f0fc85080d36",
+      "branch": "refs/heads/experiment/rrt-engine-exact-guards-20261022",
+      "containing_refs": [
+        "refs/heads/experiment/rrt-engine-exact-guards-20261022"
+      ]
+    },
+    {
+      "head": "c109f07de672760857a6e729758a94d314c10f85",
+      "branch": "refs/heads/experiment/rrt-engine-hylix-rounds-20261022",
+      "containing_refs": [
+        "refs/heads/experiment/rrt-engine-hylix-rounds-20261022"
+      ]
+    },
+    {
+      "head": "409ce120d502ae3f4b269addb5e66f3b65c69a54",
+      "branch": "refs/heads/experiment/rrt-engine-minima-payloads-20261022",
+      "containing_refs": [
+        "refs/heads/experiment/rrt-engine-minima-payloads-20261022"
+      ]
+    },
+    {
+      "head": "52c15c9525a4d0ac94af5c6229fb8928ae05f40c",
+      "branch": "refs/heads/experiment/rrt-engine-hotroot-control-20261022",
+      "containing_refs": [
+        "refs/heads/experiment/rrt-engine-hotroot-control-20261022"
+      ]
+    },
+    {
+      "head": "885ba762bc5ba4eeeb8148f669662ea3fee5b251",
+      "branch": "refs/heads/experiment/scoped-resolution-20261022",
+      "containing_refs": [
+        "refs/heads/experiment/scoped-resolution-20261022"
+      ]
+    },
+    {
+      "head": "6c601cb6a810a02dbc88a32372dc93a70e2c226f",
+      "branch": "refs/heads/sdk-entry-compact-app-20261022",
+      "containing_refs": [
+        "refs/heads/sdk-entry-compact-app-20261022"
+      ]
+    },
+    {
+      "head": "72d5341d2100f1dd703f083cc31ca396c8dc9e48",
+      "branch": "refs/heads/experiment/community-candidate-harness-20261023",
+      "containing_refs": [
+        "refs/heads/experiment/community-candidate-harness-20261023"
+      ]
+    }
+  ],
+  "protected_pic_processes": [
+    {
+      "pid": 4056539,
+      "exe": "/srv/shared/code/icrustmem/playground/segments/server/pocket-ic",
+      "cwd": "/srv/shared/code/icrustmem"
+    },
+    {
+      "pid": 4056634,
+      "exe": "/srv/shared/code/icrustmem/playground/segments/server/pocket-ic",
+      "cwd": "/srv/shared/code/icrustmem"
+    }
+  ],
+  "all_approved_removals_verified": true
+}

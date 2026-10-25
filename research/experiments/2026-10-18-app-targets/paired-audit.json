@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "source_commit": "2f1a09e2d49a5ba301a0ac90432c6d8f1a77e8b2",
+  "sources": 325,
+  "same_source_fingerprints": true,
+  "same_actions_setup_outcomes_and_affected_state": true,
+  "upstream_original_and_observed_wasm_byte_identity": true,
+  "upstream_instruction_cycle_samples_exact": true,
+  "repeat_groups": 192,
+  "intervals": 576,
+  "measured_updates": 5136,
+  "original_artifact_smoke_updates": 856,
+  "archives": {
+    "32": "wasm32-2026-10-18-143100",
+    "64": "wasm64-2026-10-18-142908"
+  },
+  "independent_ic_peer_review": "passed: source/artifacts/counters, independently reconstructed wasm32 transitions, exact paired actions/state, smoke identity and report arithmetic"
+}

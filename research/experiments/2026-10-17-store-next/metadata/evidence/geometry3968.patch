@@ -1,0 +1,19 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/map.rs b/ver1/crates/cdk-rsx-collections/src/map.rs
+index c9d1fd7..8c4eb80 100644
+--- a/ver1/crates/cdk-rsx-collections/src/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/map.rs
+@@ -27,12 +27,12 @@ pub use bulk::{BulkProgress, RetainProgress};
+ pub use navigation::MapReverseCursor;
+ 
+ const KIND: u32 = 1;
+-const MAP_SCHEMA: u64 = 0x4d41_505f_5350_0004;
++const MAP_SCHEMA: u64 = 0x4d41_505f_5350_0005;
+ const MAGIC: u32 = 0x534d_5042;
+ const HEADER: usize = 48;
+ const MAX_KEY_BYTES: usize = 512;
+ const MAX_VALUE_BYTES: usize = 4096;
+-const TARGET_NODE_BYTES: usize = 4096;
++const TARGET_NODE_BYTES: usize = 3968;
+ const COMPACT_ENTRIES: usize = 8;
+ const MAX_HEIGHT: usize = 64;
+ // Cursor prefetch is byte bounded even when a leaf holds large values.

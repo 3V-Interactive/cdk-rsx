@@ -1,0 +1,208 @@
+--- a/research/experiments/2026-10-17-round3/qualification/README.md
++++ b/research/experiments/2026-10-17-round3/qualification/README.md
+@@ -7,13 +7,14 @@
+ 
+ The two Wasms select retained or stable placement. A declarative root attaches
+ one opaque probe module. Its saved Radix values contain two counted references
+-and variable bytes, with complete encoded allocation sizes of 256, 2,048 or
+-2,049 bytes. Both encoded size and exact reference multiplicity are checked.
++and variable bytes, with complete encoded allocation sizes of 256, 1,024, 1,025, 2,048 or 2,049 bytes. Both encoded size and exact reference multiplicity are checked.
+ 
+ The host checks ordinary→pooled→ordinary→pooled transitions and their private
+ slot counts/capacities. It then traps after replacing ownership and moving a
+ value, checks unchanged logical state, reference counts, Store statistics, IC
+ memory capacities and the full stable image, and retries successfully. A
++bounded reclamation pass settles the retired old Cell before taking the
++pre-upgrade baseline; exact values and reference counts are checked again. A
+ same-artifact KEEP upgrade verifies the persisted pooled payload and rebuilt
+ bindings. Bounded clear and reclamation release all map-owned references and
+ private slots. Retained payload evidence is logical state and Store counters,
+@@ -84,3 +85,9 @@
+ copies serve later verification and are never compiler inputs. It does not check
+ out or change canonical sources itself.
+ Timing uses at most four owned PocketIC workers and separate execution receipts.
++
++The final 1,024-byte correctness-boundary successor was applied only after the
++matched width timing runs completed. Their byte-identical timing fixtures remain
++preserved in `qualification-releases/timing-canonical-2048` and
++`qualification-releases/timing-canonical-1024`; final correctness artifacts are
++built separately and are not substituted into those comparisons.
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/README.md
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/README.md
+@@ -8,14 +8,17 @@
+ A RadixMap value holds two independently counted aliases of the same Cell and a
+ bounded byte payload. Complete allocation length is checked as `8 + 2*32 +
+ encoded_value.len()`, including the reference ledger. Its fixed overhead is 136
+-bytes. Exactly 2048 belongs to the private pool, 2049 is ordinary, 256 is pooled.
++bytes. Exactly 1024 belongs to the private pool; 1025, 2048 and 2049 use ordinary
++allocations. The 256-byte case is pooled.
+ Replacement allocates a fresh payload; the fixture makes no in-place reuse claim.
+ 
+-The child separately owns spare Cell b=22. `prepare` creates Cell a=11 retained
++The child separately owns spare Cell b=22. `prepare` creates a complete 1025-byte value with Cell a=11 retained
+ only by the map's two aliases. Saved raw a identity bytes are diagnostic and do
+ not retain it. `replace` preserves those aliases while crossing allocation size
+ classes and asserts exact global private-slot count/capacity differences for the
+-unchanged key. `transition_trap` changes both aliases to b, inserts a second b,b
++unchanged key. Correctness replacements cover 256, 1024, 1025, 2048 and 2049
++complete bytes; the two larger sizes retain ordinary-allocation coverage.
++`transition_trap` changes both aliases to b, inserts a second b,b
+ value, moves that value within the same frame, finalizes a's retirement, then
+ traps. The host must compare every state/statistic before and after rejection.
+ Successful `transition` performs the same work; after its scope ends, a must be
+@@ -47,7 +50,7 @@
+ 
+ | State | Expected vector (`s` is 0 retained, 1 stable) |
+ | --- | --- |
+-| Prepared | `[1,1, 2049,1,2,1,11,22,s]` |
++| Prepared | `[1,1,1025,1,2,1,11,22,s]` |
+ | Replaced | `[1,1,size,revision,2,1,11,22,s]` |
+ | Transitioned | `[2,2, 256,10,0,5,0,22,s]` |
+ | First clear | `[2,1, 256,10,0,3,0,22,s]` |
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/manifest.json
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/manifest.json
+@@ -1,16 +1,16 @@
+ {
+   "schema": 1,
+   "built": false,
+-  "verified": "Six-width, one/32-replacement timing source inspection and pinned rustfmt only; compilation and actual IC execution delegated.",
++  "verified": "Cutoff1024 correctness successor; isolated source inspection and pinned rustfmt only; not applied or executed.",
+   "files": {
+     "Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+-    "README.md": "1c660793968840d804bd9f4f55a6917b6d8e65785cf37c3c48a2129d637ca3bb",
++    "README.md": "d1b3ffc6db685b5d3f48a32e25cbce474bc4c4f7974032315f81b8484cd7ccc3",
+     "src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+-    "src/lib.rs": "da45e30613c72e23e866e7d9c11152361bd258f0b0f3d39f72addbb37627cf34",
++    "src/lib.rs": "d4493ddf0302542d553abaefb52472d1aacf70bf11007b1280bd3c6496dd3f16",
+     "src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+     "src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+     "src/probe/memory/v1.rs": "f700b498851fb1b0470c2166573572c7962ffd4c56e2f6c9b82c2940052c4471",
+-    "src/probe/mod.rs": "17222a07e93fa0f65cad7826ac6708977fed1068e8abf9ec0a6a4042085f4a08",
++    "src/probe/mod.rs": "dc4f778ecf1d5a3be603a702b2b6d5da1252aff1d835f3b887d17cb4585b3059",
+     "src/probe/timing.rs": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+     "src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+     "src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/lib.rs
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/lib.rs
+@@ -13,8 +13,8 @@
+     let old_size = root::with(|probe| probe.replace(encoded_size, revision));
+     let after = cdk_rsx::checked(cdk_rsx::storage_statistics()).0;
+     assert_eq!(
+-        after.private_slots + u64::from(old_size <= 2048),
+-        before.private_slots + u64::from(encoded_size <= 2048)
++        after.private_slots + u64::from(old_size <= 1024),
++        before.private_slots + u64::from(encoded_size <= 1024)
+     );
+     assert_eq!(
+         after.private_slot_bytes + probe::pool_capacity(old_size),
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/mod.rs
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/mod.rs
+@@ -22,9 +22,9 @@
+ }
+ 
+ fn held(cell: Cell<u64>, encoded_size: u64, revision: u8) -> Result<Mem::Held> {
+-    if !matches!(encoded_size, 256 | 2048 | 2049) {
++    if !matches!(encoded_size, 256 | 1024 | 1025 | 2048 | 2049) {
+         return Err(Error::InvalidInput(
+-            "expected complete size 256, 2048 or 2049",
++            "expected complete size 256, 1024, 1025, 2048 or 2049",
+         ));
+     }
+     let overhead = 8 + 2 * ResourceId::MAX_SIZE + 2 * Cell::<u64>::MAX_SIZE;
+@@ -41,7 +41,7 @@
+ }
+ 
+ pub(crate) fn pool_capacity(size: u64) -> u64 {
+-    if size <= 2048 {
++    if size <= 1024 {
+         size.next_power_of_two().max(64)
+     } else {
+         0
+@@ -97,11 +97,11 @@
+         let a = self.memory.create(|tx| Cell::new(tx, 11u64))?;
+         let mut a_id = [0; 32];
+         a.resource().encode_fixed(&mut a_id)?;
+-        self.memory.data()?.put(b"existing", held(a, 2049, 1)?)?;
++        self.memory.data()?.put(b"existing", held(a, 1025, 1)?)?;
+         self.memory.edit(|state| {
+             state.a_id = a_id;
+             state.phase = 1;
+-            state.encoded_size = 2049;
++            state.encoded_size = 1025;
+             state.revision = 1;
+             Ok(())
+         })
+--- a/research/experiments/2026-10-17-round3/qualification/runner/src/main.rs
++++ b/research/experiments/2026-10-17-round3/qualification/runner/src/main.rs
+@@ -149,22 +149,22 @@
+     update_unit(&pic, cid, "prepare", ());
+     assert_eq!(
+         query::<Vec<u64>, _>(&pic, cid, "verify", ()),
+-        [1, 1, 2049, 1, 2, 1, 11, 22, stable]
++        [1, 1, 1025, 1, 2, 1, 11, 22, stable]
+     );
+     let ordinary_stats: Vec<u64> = query(&pic, cid, "stats", ());
+     let mut transitions = Vec::new();
+-    for (size, revision) in [(2048u64, 2u8), (2049, 3), (256, 4), (2049, 5)] {
++    for (size, revision) in [(1024u64, 2u8), (1025, 3), (256, 4), (2048, 5), (2049, 6)] {
+         update_unit(&pic, cid, "replace", (size, revision));
+         assert_eq!(
+             query::<Vec<u64>, _>(&pic, cid, "verify", ()),
+             [1, 1, size, u64::from(revision), 2, 1, 11, 22, stable]
+         );
+         let stats: Vec<u64> = query(&pic, cid, "stats", ());
+-        assert_eq!(stats[0], ordinary_stats[0] + u64::from(size <= 2048));
++        assert_eq!(stats[0], ordinary_stats[0] + u64::from(size <= 1024));
+         assert_eq!(
+             stats[1],
+             ordinary_stats[1]
+-                + if size <= 2048 {
++                + if size <= 1024 {
+                     size.next_power_of_two().max(64)
+                 } else {
+                     0
+@@ -202,6 +202,8 @@
+     update_unit(&pic, cid, "transition", ());
+     let transitioned: Vec<u64> = query(&pic, cid, "verify", ());
+     assert_eq!(transitioned, [2, 2, 256, 10, 0, 5, 0, 22, stable]);
++    reclaim(&pic, cid);
++    assert_eq!(query::<Vec<u64>, _>(&pic, cid, "verify", ()), transitioned);
+     let before_reopen = memory(&pic, cid);
+     let stable_before_reopen = pic.get_stable_memory(cid);
+     for _ in 0..64 {
+--- a/research/experiments/2026-10-17-round3/qualification/source-ready.json
++++ b/research/experiments/2026-10-17-round3/qualification/source-ready.json
+@@ -1,19 +1,19 @@
+ {
+-  "README.md": "5adac77c695cfcefe7a5aa10c93d39fd175e4f8f4d0ff81d75a12800db3e1def",
++  "README.md": "324ec8e3a117877ce0d7a7ca9bb8d081d80d6022f19ad4c3b7e3432a9f6b02db",
+   "archive-sources.py": "b674650a35e2e9e6569e72f24f934b85c9b62e787be425ab4a7115a9426789a0",
+   "build-control.sh": "02bd023f83dcfe3a13663da029f6f5e285bb7dccf17983fc9d0750e71c9e0d90",
+   "build.sh": "caae43e3c22119304f3be68495851f9df599b6f3e9a306f3b227f69a2e8ef030",
+   "freeze.py": "0040da7c89749b9328358a7adf3a8c7ade5f80974ebbae764c475f19a6aa7df5",
+   "pooling-canister/Cargo.lock": "42e74f61441aa6d5e7fb9f5986662274670d51f5f23cdc87168ce1675b477ac4",
+   "pooling-canister/Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+-  "pooling-canister/README.md": "1c660793968840d804bd9f4f55a6917b6d8e65785cf37c3c48a2129d637ca3bb",
+-  "pooling-canister/manifest.json": "9e7742afc5415a89dbec8e000fedb736c3cf50c18da92f85b90944b1c8bc7cc7",
++  "pooling-canister/README.md": "d1b3ffc6db685b5d3f48a32e25cbce474bc4c4f7974032315f81b8484cd7ccc3",
++  "pooling-canister/manifest.json": "fd4b2c24d83ec20de9b14b861d4f0daf34fde0a65cac16269c083c46275ac1ca",
+   "pooling-canister/src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+-  "pooling-canister/src/lib.rs": "da45e30613c72e23e866e7d9c11152361bd258f0b0f3d39f72addbb37627cf34",
++  "pooling-canister/src/lib.rs": "d4493ddf0302542d553abaefb52472d1aacf70bf11007b1280bd3c6496dd3f16",
+   "pooling-canister/src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+   "pooling-canister/src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+   "pooling-canister/src/probe/memory/v1.rs": "f700b498851fb1b0470c2166573572c7962ffd4c56e2f6c9b82c2940052c4471",
+-  "pooling-canister/src/probe/mod.rs": "17222a07e93fa0f65cad7826ac6708977fed1068e8abf9ec0a6a4042085f4a08",
++  "pooling-canister/src/probe/mod.rs": "dc4f778ecf1d5a3be603a702b2b6d5da1252aff1d835f3b887d17cb4585b3059",
+   "pooling-canister/src/probe/timing.rs": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+   "pooling-canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+   "pooling-canister/src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+@@ -22,7 +22,7 @@
+   "run.py": "8537e43941e862ffd139c4db74e11cef8254e2ca67b6fa0b7392249cf4b12a97",
+   "runner/Cargo.lock": "8f92ecd3107ec4ecadc0003342bdf62e3ee912ae9e2434c1faae80130b76cf55",
+   "runner/Cargo.toml": "01b7070b2bda6846361d6059e0258ca8ac544682bf452a22b5492de2c65c2bc2",
+-  "runner/src/main.rs": "eaeb0fd262fab37a8982c36134b3fa5c089491f20809b6f04cc50eae9b0439c9",
++  "runner/src/main.rs": "fb74c631e731a67ebd7ee9108ad9ffa513bc5921a131809a0fba557749e22ac4",
+   "runner/src/timing.rs": "4a950658bdef935a38f99628da5d39b3b203e192981cd99c96c9b42cf9713959",
+   "summarize-timing.py": "40f3294eb4cabfcd8e1fc925256ccc522c1d0b94209a7d030e4e4b5e3904ec76"
+ }

@@ -1,0 +1,27 @@
+commit d22d98f07bc3b7d1e1813a4f2d1906e02d5accdd
+Author:     Anvil <vtsukev@gmail.com>
+AuthorDate: Thu Oct 22 00:15:20 2026 +0000
+Commit:     Anvil <vtsukev@gmail.com>
+CommitDate: Thu Oct 22 00:15:20 2026 +0000
+
+    Remove incidental vertex-vector allocation from bounded graph probe
+
+diff --git a/bench/minima-papers/src/lab/mod.rs b/bench/minima-papers/src/lab/mod.rs
+index fc483acf..f6d85de8 100644
+--- a/bench/minima-papers/src/lab/mod.rs
++++ b/bench/minima-papers/src/lab/mod.rs
+@@ -636,12 +636,12 @@ impl View<'_, Scope<'_>> {
+             }
+             11 => {
+                 let mut scratch = CutScratch::new();
++                let vertices: [u32; 64] = core::array::from_fn(|i| i as u32);
+                 for i in 0..count {
+                     let end = start.wrapping_add(u64::from(i) * 17) % 63 + 1;
+-                    let vertices: Vec<_> = (0..end as u32).collect();
+                     let e = d
+                         .graph
+-                        .sample_cut(&s, &vertices, &mut scratch, &mut w)
++                        .sample_cut(&s, &vertices[..end as usize], &mut scratch, &mut w)
+                         .expect("graph cut sample");
+                     if let CutSample::Edge { u, v } = e.sample {
+                         checksum = checksum.wrapping_add((u64::from(u) << 32) | u64::from(v));

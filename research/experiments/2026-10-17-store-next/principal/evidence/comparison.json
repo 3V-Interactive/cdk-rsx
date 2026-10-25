@@ -1,0 +1,3837 @@
+{
+  "status": "complete",
+  "changed_production": [
+    "ver1/crates/cdk-rsx-store/src/codec/principal.rs"
+  ],
+  "same_canister_source": true,
+  "same_runner_binary": true,
+  "pocket_ic_version": "pocket-ic-server 16.0.0",
+  "pocket_ic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "wasm_sha256": {
+    "baseline": "99eed4be146d6f0e6d0a9607dcd2afbcc41cc6d9f3875492ff9653a97e3b7ea1",
+    "candidate": "06d6b19280a375f2baafcff4624a9df2500df3f3335e2ac720ed873046c6c09e"
+  },
+  "runner_sha256": "a7f26d7947e0972d774e8bf5b70205ace2c478c71dbd0c0daf7d099406fba3a0",
+  "source_manifest_sha256": {
+    "baseline": "ecf08992cddd1db071902e2c686e3200b397daf0f1d58621ecabfaa3990801d2",
+    "candidate": "9a7ccdc244ecf197e25b9aa72e80cf0fe40b38239495355d2deecfe07e9b2884"
+  },
+  "cases_per_artifact": 12,
+  "samples_per_artifact": 456,
+  "compared_rows": 152,
+  "measure": "performance_counter(0) delta around the root read/write scope; excludes ingress decoding and reply serialization",
+  "native_counts_are_not_instruction_measurements": true,
+  "control_worst_delta_percent": 0.0,
+  "principal_worst_delta_percent": 75.63419042976685,
+  "all_regressions": [
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        196944,
+        196944,
+        196944
+      ],
+      "candidate_samples": [
+        345901,
+        345901,
+        345901
+      ],
+      "baseline_median": 196944,
+      "candidate_median": 345901,
+      "delta": 148957,
+      "delta_percent": 75.63419042976685
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "principal_insert",
+      "count": 1,
+      "baseline_samples": [
+        780769,
+        780769,
+        780769
+      ],
+      "candidate_samples": [
+        810437,
+        810437,
+        810437
+      ],
+      "baseline_median": 780769,
+      "candidate_median": 810437,
+      "delta": 29668,
+      "delta_percent": 3.7998434876384657
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "principal_replace",
+      "count": 1,
+      "baseline_samples": [
+        408706,
+        408706,
+        408706
+      ],
+      "candidate_samples": [
+        597872,
+        597872,
+        597872
+      ],
+      "baseline_median": 408706,
+      "candidate_median": 597872,
+      "delta": 189166,
+      "delta_percent": 46.28412599766092
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        197041,
+        197041,
+        197041
+      ],
+      "candidate_samples": [
+        345998,
+        345998,
+        345998
+      ],
+      "baseline_median": 197041,
+      "candidate_median": 345998,
+      "delta": 148957,
+      "delta_percent": 75.59695697849686
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        189683,
+        189683,
+        189683
+      ],
+      "candidate_samples": [
+        193005,
+        193005,
+        193005
+      ],
+      "baseline_median": 189683,
+      "candidate_median": 193005,
+      "delta": 3322,
+      "delta_percent": 1.751343030213559
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        667145,
+        667145,
+        667145
+      ],
+      "candidate_samples": [
+        700537,
+        700537,
+        700537
+      ],
+      "baseline_median": 667145,
+      "candidate_median": 700537,
+      "delta": 33392,
+      "delta_percent": 5.005208762712754
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update",
+      "operation": "principal_remove",
+      "count": 1,
+      "baseline_samples": [
+        412853,
+        412853,
+        412853
+      ],
+      "candidate_samples": [
+        417154,
+        417154,
+        417154
+      ],
+      "baseline_median": 412853,
+      "candidate_median": 417154,
+      "delta": 4301,
+      "delta_percent": 1.041775159681535
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        190043,
+        190043,
+        190043
+      ],
+      "candidate_samples": [
+        193365,
+        193365,
+        193365
+      ],
+      "baseline_median": 190043,
+      "candidate_median": 193365,
+      "delta": 3322,
+      "delta_percent": 1.7480254468725587
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        667038,
+        667038,
+        667038
+      ],
+      "candidate_samples": [
+        700430,
+        700430,
+        700430
+      ],
+      "baseline_median": 667038,
+      "candidate_median": 700430,
+      "delta": 33392,
+      "delta_percent": 5.006011651510112
+    }
+  ],
+  "instructions": [
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "denied_auth",
+      "count": 1,
+      "baseline_samples": [
+        132395,
+        132395,
+        132395
+      ],
+      "candidate_samples": [
+        90779,
+        90779,
+        90779
+      ],
+      "baseline_median": 132395,
+      "candidate_median": 90779,
+      "delta": -41616,
+      "delta_percent": -31.43321122398882
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "owner_auth",
+      "count": 1,
+      "baseline_samples": [
+        109692,
+        109692,
+        109692
+      ],
+      "candidate_samples": [
+        88877,
+        88877,
+        88877
+      ],
+      "baseline_median": 109692,
+      "candidate_median": 88877,
+      "delta": -20815,
+      "delta_percent": -18.975859679830798
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        182617,
+        182617,
+        182617
+      ],
+      "candidate_samples": [
+        181235,
+        181235,
+        181235
+      ],
+      "baseline_median": 182617,
+      "candidate_median": 181235,
+      "delta": -1382,
+      "delta_percent": -0.7567751085605368
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        555268,
+        555268,
+        555268
+      ],
+      "candidate_samples": [
+        511044,
+        511044,
+        511044
+      ],
+      "baseline_median": 555268,
+      "candidate_median": 511044,
+      "delta": -44224,
+      "delta_percent": -7.964442395383853
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_miss",
+      "count": 1,
+      "baseline_samples": [
+        204274,
+        204274,
+        204274
+      ],
+      "candidate_samples": [
+        179704,
+        179704,
+        179704
+      ],
+      "baseline_median": 204274,
+      "candidate_median": 179704,
+      "delta": -24570,
+      "delta_percent": -12.027962442601602
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_miss",
+      "count": 32,
+      "baseline_samples": [
+        1248292,
+        1248292,
+        1248292
+      ],
+      "candidate_samples": [
+        462052,
+        462052,
+        462052
+      ],
+      "baseline_median": 1248292,
+      "candidate_median": 462052,
+      "delta": -786240,
+      "delta_percent": -62.98526306344989
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "scalar_get",
+      "count": 1,
+      "baseline_samples": [
+        88198,
+        88198,
+        88198
+      ],
+      "candidate_samples": [
+        88198,
+        88198,
+        88198
+      ],
+      "baseline_median": 88198,
+      "candidate_median": 88198,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "scalar_get",
+      "count": 32,
+      "baseline_samples": [
+        124499,
+        124499,
+        124499
+      ],
+      "candidate_samples": [
+        124499,
+        124499,
+        124499
+      ],
+      "baseline_median": 124499,
+      "candidate_median": 124499,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "summary_get",
+      "count": 1,
+      "baseline_samples": [
+        115098,
+        115098,
+        115098
+      ],
+      "candidate_samples": [
+        114607,
+        114607,
+        114607
+      ],
+      "baseline_median": 115098,
+      "candidate_median": 114607,
+      "delta": -491,
+      "delta_percent": -0.42659299032129505
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "summary_get",
+      "count": 32,
+      "baseline_samples": [
+        985299,
+        985299,
+        985299
+      ],
+      "candidate_samples": [
+        969587,
+        969587,
+        969587
+      ],
+      "baseline_median": 985299,
+      "candidate_median": 969587,
+      "delta": -15712,
+      "delta_percent": -1.594642844456351
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "u64_hit",
+      "count": 1,
+      "baseline_samples": [
+        175778,
+        175778,
+        175778
+      ],
+      "candidate_samples": [
+        175778,
+        175778,
+        175778
+      ],
+      "baseline_median": 175778,
+      "candidate_median": 175778,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "u64_hit",
+      "count": 32,
+      "baseline_samples": [
+        336420,
+        336420,
+        336420
+      ],
+      "candidate_samples": [
+        336420,
+        336420,
+        336420
+      ],
+      "baseline_median": 336420,
+      "candidate_median": 336420,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "u64_miss",
+      "count": 1,
+      "baseline_samples": [
+        175281,
+        175281,
+        175281
+      ],
+      "candidate_samples": [
+        175281,
+        175281,
+        175281
+      ],
+      "baseline_median": 175281,
+      "candidate_median": 175281,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "u64_miss",
+      "count": 32,
+      "baseline_samples": [
+        320516,
+        320516,
+        320516
+      ],
+      "candidate_samples": [
+        320516,
+        320516,
+        320516
+      ],
+      "baseline_median": 320516,
+      "candidate_median": 320516,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "query",
+      "operation": "writer_auth",
+      "count": 1,
+      "baseline_samples": [
+        132395,
+        132395,
+        132395
+      ],
+      "candidate_samples": [
+        90779,
+        90779,
+        90779
+      ],
+      "baseline_median": 132395,
+      "candidate_median": 90779,
+      "delta": -41616,
+      "delta_percent": -31.43321122398882
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update",
+      "operation": "owner_set",
+      "count": 1,
+      "baseline_samples": [
+        197053,
+        197053,
+        197053
+      ],
+      "candidate_samples": [
+        173701,
+        173701,
+        173701
+      ],
+      "baseline_median": 197053,
+      "candidate_median": 173701,
+      "delta": -23352,
+      "delta_percent": -11.850618869035234
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update",
+      "operation": "principal_insert",
+      "count": 1,
+      "baseline_samples": [
+        329840,
+        329840,
+        329840
+      ],
+      "candidate_samples": [
+        274946,
+        274946,
+        274946
+      ],
+      "baseline_median": 329840,
+      "candidate_median": 274946,
+      "delta": -54894,
+      "delta_percent": -16.64261460101868
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update",
+      "operation": "principal_remove",
+      "count": 1,
+      "baseline_samples": [
+        326004,
+        326004,
+        326004
+      ],
+      "candidate_samples": [
+        325601,
+        325601,
+        325601
+      ],
+      "baseline_median": 326004,
+      "candidate_median": 325601,
+      "delta": -403,
+      "delta_percent": -0.12361811511515386
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update",
+      "operation": "principal_replace",
+      "count": 1,
+      "baseline_samples": [
+        328622,
+        328622,
+        328622
+      ],
+      "candidate_samples": [
+        273900,
+        273900,
+        273900
+      ],
+      "baseline_median": 328622,
+      "candidate_median": 273900,
+      "delta": -54722,
+      "delta_percent": -16.651958785473887
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update",
+      "operation": "scalar_set",
+      "count": 1,
+      "baseline_samples": [
+        170765,
+        170765,
+        170765
+      ],
+      "candidate_samples": [
+        170764,
+        170764,
+        170764
+      ],
+      "baseline_median": 170765,
+      "candidate_median": 170764,
+      "delta": -1,
+      "delta_percent": -0.0005856000936943495
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update",
+      "operation": "u64_insert",
+      "count": 1,
+      "baseline_samples": [
+        266711,
+        266711,
+        266711
+      ],
+      "candidate_samples": [
+        266710,
+        266710,
+        266710
+      ],
+      "baseline_median": 266711,
+      "candidate_median": 266710,
+      "delta": -1,
+      "delta_percent": -0.00037493766661400585
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update",
+      "operation": "u64_remove",
+      "count": 1,
+      "baseline_samples": [
+        292531,
+        292531,
+        292531
+      ],
+      "candidate_samples": [
+        292530,
+        292530,
+        292530
+      ],
+      "baseline_median": 292531,
+      "candidate_median": 292530,
+      "delta": -1,
+      "delta_percent": -0.00034184411225046674
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update",
+      "operation": "u64_replace",
+      "count": 1,
+      "baseline_samples": [
+        264668,
+        264668,
+        264668
+      ],
+      "candidate_samples": [
+        264667,
+        264667,
+        264667
+      ],
+      "baseline_median": 264668,
+      "candidate_median": 264667,
+      "delta": -1,
+      "delta_percent": -0.00037783184971829087
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "denied_auth",
+      "count": 1,
+      "baseline_samples": [
+        130991,
+        130991,
+        130991
+      ],
+      "candidate_samples": [
+        90627,
+        90627,
+        90627
+      ],
+      "baseline_median": 130991,
+      "candidate_median": 90627,
+      "delta": -40364,
+      "delta_percent": -30.81433075554809
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "owner_auth",
+      "count": 1,
+      "baseline_samples": [
+        109692,
+        109692,
+        109692
+      ],
+      "candidate_samples": [
+        88877,
+        88877,
+        88877
+      ],
+      "baseline_median": 109692,
+      "candidate_median": 88877,
+      "delta": -20815,
+      "delta_percent": -18.975859679830798
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        182714,
+        182714,
+        182714
+      ],
+      "candidate_samples": [
+        181332,
+        181332,
+        181332
+      ],
+      "baseline_median": 182714,
+      "candidate_median": 181332,
+      "delta": -1382,
+      "delta_percent": -0.7563733485118851
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        555157,
+        555157,
+        555157
+      ],
+      "candidate_samples": [
+        510933,
+        510933,
+        510933
+      ],
+      "baseline_median": 555157,
+      "candidate_median": 510933,
+      "delta": -44224,
+      "delta_percent": -7.966034833389468
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_miss",
+      "count": 1,
+      "baseline_samples": [
+        204163,
+        204163,
+        204163
+      ],
+      "candidate_samples": [
+        179593,
+        179593,
+        179593
+      ],
+      "baseline_median": 204163,
+      "candidate_median": 179593,
+      "delta": -24570,
+      "delta_percent": -12.034501844114754
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_miss",
+      "count": 32,
+      "baseline_samples": [
+        1248181,
+        1248181,
+        1248181
+      ],
+      "candidate_samples": [
+        461941,
+        461941,
+        461941
+      ],
+      "baseline_median": 1248181,
+      "candidate_median": 461941,
+      "delta": -786240,
+      "delta_percent": -62.9908643057377
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "scalar_get",
+      "count": 1,
+      "baseline_samples": [
+        88087,
+        88087,
+        88087
+      ],
+      "candidate_samples": [
+        88087,
+        88087,
+        88087
+      ],
+      "baseline_median": 88087,
+      "candidate_median": 88087,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "scalar_get",
+      "count": 32,
+      "baseline_samples": [
+        124388,
+        124388,
+        124388
+      ],
+      "candidate_samples": [
+        124388,
+        124388,
+        124388
+      ],
+      "baseline_median": 124388,
+      "candidate_median": 124388,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "summary_get",
+      "count": 1,
+      "baseline_samples": [
+        115814,
+        115814,
+        115814
+      ],
+      "candidate_samples": [
+        115323,
+        115323,
+        115323
+      ],
+      "baseline_median": 115814,
+      "candidate_median": 115323,
+      "delta": -491,
+      "delta_percent": -0.4239556530298616
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "summary_get",
+      "count": 32,
+      "baseline_samples": [
+        1011652,
+        1011652,
+        1011652
+      ],
+      "candidate_samples": [
+        995940,
+        995940,
+        995940
+      ],
+      "baseline_median": 1011652,
+      "candidate_median": 995940,
+      "delta": -15712,
+      "delta_percent": -1.5531032410354584
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "u64_hit",
+      "count": 1,
+      "baseline_samples": [
+        175667,
+        175667,
+        175667
+      ],
+      "candidate_samples": [
+        175667,
+        175667,
+        175667
+      ],
+      "baseline_median": 175667,
+      "candidate_median": 175667,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "u64_hit",
+      "count": 32,
+      "baseline_samples": [
+        336309,
+        336309,
+        336309
+      ],
+      "candidate_samples": [
+        336309,
+        336309,
+        336309
+      ],
+      "baseline_median": 336309,
+      "candidate_median": 336309,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "u64_miss",
+      "count": 1,
+      "baseline_samples": [
+        175170,
+        175170,
+        175170
+      ],
+      "candidate_samples": [
+        175170,
+        175170,
+        175170
+      ],
+      "baseline_median": 175170,
+      "candidate_median": 175170,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "u64_miss",
+      "count": 32,
+      "baseline_samples": [
+        320405,
+        320405,
+        320405
+      ],
+      "candidate_samples": [
+        320405,
+        320405,
+        320405
+      ],
+      "baseline_median": 320405,
+      "candidate_median": 320405,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "writer_auth",
+      "count": 1,
+      "baseline_samples": [
+        132880,
+        132880,
+        132880
+      ],
+      "candidate_samples": [
+        90640,
+        90640,
+        90640
+      ],
+      "baseline_median": 132880,
+      "candidate_median": 90640,
+      "delta": -42240,
+      "delta_percent": -31.78807947019867
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "denied_auth",
+      "count": 1,
+      "baseline_samples": [
+        132395,
+        132395,
+        132395
+      ],
+      "candidate_samples": [
+        90779,
+        90779,
+        90779
+      ],
+      "baseline_median": 132395,
+      "candidate_median": 90779,
+      "delta": -41616,
+      "delta_percent": -31.43321122398882
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "owner_auth",
+      "count": 1,
+      "baseline_samples": [
+        109692,
+        109692,
+        109692
+      ],
+      "candidate_samples": [
+        88877,
+        88877,
+        88877
+      ],
+      "baseline_median": 109692,
+      "candidate_median": 88877,
+      "delta": -20815,
+      "delta_percent": -18.975859679830798
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        196944,
+        196944,
+        196944
+      ],
+      "candidate_samples": [
+        345901,
+        345901,
+        345901
+      ],
+      "baseline_median": 196944,
+      "candidate_median": 345901,
+      "delta": 148957,
+      "delta_percent": 75.63419042976685
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        1013422,
+        1013422,
+        1013422
+      ],
+      "candidate_samples": [
+        820046,
+        820046,
+        820046
+      ],
+      "baseline_median": 1013422,
+      "candidate_median": 820046,
+      "delta": -193376,
+      "delta_percent": -19.081488264513702
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "principal_miss",
+      "count": 1,
+      "baseline_samples": [
+        405248,
+        405248,
+        405248
+      ],
+      "candidate_samples": [
+        264168,
+        264168,
+        264168
+      ],
+      "baseline_median": 405248,
+      "candidate_median": 264168,
+      "delta": -141080,
+      "delta_percent": -34.81325015792799
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "principal_miss",
+      "count": 32,
+      "baseline_samples": [
+        2719150,
+        2719150,
+        2719150
+      ],
+      "candidate_samples": [
+        684590,
+        684590,
+        684590
+      ],
+      "baseline_median": 2719150,
+      "candidate_median": 684590,
+      "delta": -2034560,
+      "delta_percent": -74.82338230697093
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "scalar_get",
+      "count": 1,
+      "baseline_samples": [
+        88198,
+        88198,
+        88198
+      ],
+      "candidate_samples": [
+        88198,
+        88198,
+        88198
+      ],
+      "baseline_median": 88198,
+      "candidate_median": 88198,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "scalar_get",
+      "count": 32,
+      "baseline_samples": [
+        124499,
+        124499,
+        124499
+      ],
+      "candidate_samples": [
+        124499,
+        124499,
+        124499
+      ],
+      "baseline_median": 124499,
+      "candidate_median": 124499,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "summary_get",
+      "count": 1,
+      "baseline_samples": [
+        115098,
+        115098,
+        115098
+      ],
+      "candidate_samples": [
+        114607,
+        114607,
+        114607
+      ],
+      "baseline_median": 115098,
+      "candidate_median": 114607,
+      "delta": -491,
+      "delta_percent": -0.42659299032129505
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "summary_get",
+      "count": 32,
+      "baseline_samples": [
+        985299,
+        985299,
+        985299
+      ],
+      "candidate_samples": [
+        969587,
+        969587,
+        969587
+      ],
+      "baseline_median": 985299,
+      "candidate_median": 969587,
+      "delta": -15712,
+      "delta_percent": -1.594642844456351
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "u64_hit",
+      "count": 1,
+      "baseline_samples": [
+        336022,
+        336022,
+        336022
+      ],
+      "candidate_samples": [
+        256022,
+        256022,
+        256022
+      ],
+      "baseline_median": 336022,
+      "candidate_median": 256022,
+      "delta": -80000,
+      "delta_percent": -23.807964954675587
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "u64_hit",
+      "count": 32,
+      "baseline_samples": [
+        503918,
+        503918,
+        503918
+      ],
+      "candidate_samples": [
+        423918,
+        423918,
+        423918
+      ],
+      "baseline_median": 503918,
+      "candidate_median": 423918,
+      "delta": -80000,
+      "delta_percent": -15.87559880774253
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "u64_miss",
+      "count": 1,
+      "baseline_samples": [
+        255542,
+        255542,
+        255542
+      ],
+      "candidate_samples": [
+        255542,
+        255542,
+        255542
+      ],
+      "baseline_median": 255542,
+      "candidate_median": 255542,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "u64_miss",
+      "count": 32,
+      "baseline_samples": [
+        408558,
+        408558,
+        408558
+      ],
+      "candidate_samples": [
+        408558,
+        408558,
+        408558
+      ],
+      "baseline_median": 408558,
+      "candidate_median": 408558,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "query",
+      "operation": "writer_auth",
+      "count": 1,
+      "baseline_samples": [
+        132395,
+        132395,
+        132395
+      ],
+      "candidate_samples": [
+        90779,
+        90779,
+        90779
+      ],
+      "baseline_median": 132395,
+      "candidate_median": 90779,
+      "delta": -41616,
+      "delta_percent": -31.43321122398882
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "owner_set",
+      "count": 1,
+      "baseline_samples": [
+        197053,
+        197053,
+        197053
+      ],
+      "candidate_samples": [
+        173701,
+        173701,
+        173701
+      ],
+      "baseline_median": 197053,
+      "candidate_median": 173701,
+      "delta": -23352,
+      "delta_percent": -11.850618869035234
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "principal_insert",
+      "count": 1,
+      "baseline_samples": [
+        780769,
+        780769,
+        780769
+      ],
+      "candidate_samples": [
+        810437,
+        810437,
+        810437
+      ],
+      "baseline_median": 780769,
+      "candidate_median": 810437,
+      "delta": 29668,
+      "delta_percent": 3.7998434876384657
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "principal_remove",
+      "count": 1,
+      "baseline_samples": [
+        580027,
+        580027,
+        580027
+      ],
+      "candidate_samples": [
+        470660,
+        470660,
+        470660
+      ],
+      "baseline_median": 580027,
+      "candidate_median": 470660,
+      "delta": -109367,
+      "delta_percent": -18.855501554237996
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "principal_replace",
+      "count": 1,
+      "baseline_samples": [
+        408706,
+        408706,
+        408706
+      ],
+      "candidate_samples": [
+        597872,
+        597872,
+        597872
+      ],
+      "baseline_median": 408706,
+      "candidate_median": 597872,
+      "delta": 189166,
+      "delta_percent": 46.28412599766092
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "scalar_set",
+      "count": 1,
+      "baseline_samples": [
+        170765,
+        170765,
+        170765
+      ],
+      "candidate_samples": [
+        170764,
+        170764,
+        170764
+      ],
+      "baseline_median": 170765,
+      "candidate_median": 170764,
+      "delta": -1,
+      "delta_percent": -0.0005856000936943495
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "u64_insert",
+      "count": 1,
+      "baseline_samples": [
+        593412,
+        593412,
+        593412
+      ],
+      "candidate_samples": [
+        593411,
+        593411,
+        593411
+      ],
+      "baseline_median": 593412,
+      "candidate_median": 593411,
+      "delta": -1,
+      "delta_percent": -0.0001685169831455724
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "u64_remove",
+      "count": 1,
+      "baseline_samples": [
+        443117,
+        443117,
+        443117
+      ],
+      "candidate_samples": [
+        443116,
+        443116,
+        443116
+      ],
+      "baseline_median": 443117,
+      "candidate_median": 443116,
+      "delta": -1,
+      "delta_percent": -0.00022567403191731117
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update",
+      "operation": "u64_replace",
+      "count": 1,
+      "baseline_samples": [
+        584624,
+        584624,
+        584624
+      ],
+      "candidate_samples": [
+        424623,
+        424623,
+        424623
+      ],
+      "baseline_median": 584624,
+      "candidate_median": 424623,
+      "delta": -160001,
+      "delta_percent": -27.368188784586334
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "denied_auth",
+      "count": 1,
+      "baseline_samples": [
+        130991,
+        130991,
+        130991
+      ],
+      "candidate_samples": [
+        90627,
+        90627,
+        90627
+      ],
+      "baseline_median": 130991,
+      "candidate_median": 90627,
+      "delta": -40364,
+      "delta_percent": -30.81433075554809
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "owner_auth",
+      "count": 1,
+      "baseline_samples": [
+        109692,
+        109692,
+        109692
+      ],
+      "candidate_samples": [
+        88877,
+        88877,
+        88877
+      ],
+      "baseline_median": 109692,
+      "candidate_median": 88877,
+      "delta": -20815,
+      "delta_percent": -18.975859679830798
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        197041,
+        197041,
+        197041
+      ],
+      "candidate_samples": [
+        345998,
+        345998,
+        345998
+      ],
+      "baseline_median": 197041,
+      "candidate_median": 345998,
+      "delta": 148957,
+      "delta_percent": 75.59695697849686
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        1013311,
+        1013311,
+        1013311
+      ],
+      "candidate_samples": [
+        819935,
+        819935,
+        819935
+      ],
+      "baseline_median": 1013311,
+      "candidate_median": 819935,
+      "delta": -193376,
+      "delta_percent": -19.083578486762697
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "principal_miss",
+      "count": 1,
+      "baseline_samples": [
+        405137,
+        405137,
+        405137
+      ],
+      "candidate_samples": [
+        264057,
+        264057,
+        264057
+      ],
+      "baseline_median": 405137,
+      "candidate_median": 264057,
+      "delta": -141080,
+      "delta_percent": -34.82278834073412
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "principal_miss",
+      "count": 32,
+      "baseline_samples": [
+        2719039,
+        2719039,
+        2719039
+      ],
+      "candidate_samples": [
+        684479,
+        684479,
+        684479
+      ],
+      "baseline_median": 2719039,
+      "candidate_median": 684479,
+      "delta": -2034560,
+      "delta_percent": -74.82643684036897
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "scalar_get",
+      "count": 1,
+      "baseline_samples": [
+        88087,
+        88087,
+        88087
+      ],
+      "candidate_samples": [
+        88087,
+        88087,
+        88087
+      ],
+      "baseline_median": 88087,
+      "candidate_median": 88087,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "scalar_get",
+      "count": 32,
+      "baseline_samples": [
+        124388,
+        124388,
+        124388
+      ],
+      "candidate_samples": [
+        124388,
+        124388,
+        124388
+      ],
+      "baseline_median": 124388,
+      "candidate_median": 124388,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "summary_get",
+      "count": 1,
+      "baseline_samples": [
+        115814,
+        115814,
+        115814
+      ],
+      "candidate_samples": [
+        115323,
+        115323,
+        115323
+      ],
+      "baseline_median": 115814,
+      "candidate_median": 115323,
+      "delta": -491,
+      "delta_percent": -0.4239556530298616
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "summary_get",
+      "count": 32,
+      "baseline_samples": [
+        1011652,
+        1011652,
+        1011652
+      ],
+      "candidate_samples": [
+        995940,
+        995940,
+        995940
+      ],
+      "baseline_median": 1011652,
+      "candidate_median": 995940,
+      "delta": -15712,
+      "delta_percent": -1.5531032410354584
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "u64_hit",
+      "count": 1,
+      "baseline_samples": [
+        335911,
+        335911,
+        335911
+      ],
+      "candidate_samples": [
+        255911,
+        255911,
+        255911
+      ],
+      "baseline_median": 335911,
+      "candidate_median": 255911,
+      "delta": -80000,
+      "delta_percent": -23.8158321698307
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "u64_hit",
+      "count": 32,
+      "baseline_samples": [
+        503807,
+        503807,
+        503807
+      ],
+      "candidate_samples": [
+        423807,
+        423807,
+        423807
+      ],
+      "baseline_median": 503807,
+      "candidate_median": 423807,
+      "delta": -80000,
+      "delta_percent": -15.879096558801287
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "u64_miss",
+      "count": 1,
+      "baseline_samples": [
+        255431,
+        255431,
+        255431
+      ],
+      "candidate_samples": [
+        255431,
+        255431,
+        255431
+      ],
+      "baseline_median": 255431,
+      "candidate_median": 255431,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "u64_miss",
+      "count": 32,
+      "baseline_samples": [
+        408447,
+        408447,
+        408447
+      ],
+      "candidate_samples": [
+        408447,
+        408447,
+        408447
+      ],
+      "baseline_median": 408447,
+      "candidate_median": 408447,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "writer_auth",
+      "count": 1,
+      "baseline_samples": [
+        132880,
+        132880,
+        132880
+      ],
+      "candidate_samples": [
+        90640,
+        90640,
+        90640
+      ],
+      "baseline_median": 132880,
+      "candidate_median": 90640,
+      "delta": -42240,
+      "delta_percent": -31.78807947019867
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "denied_auth",
+      "count": 1,
+      "baseline_samples": [
+        226375,
+        226375,
+        226375
+      ],
+      "candidate_samples": [
+        172188,
+        172188,
+        172188
+      ],
+      "baseline_median": 226375,
+      "candidate_median": 172188,
+      "delta": -54187,
+      "delta_percent": -23.936830480397575
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "owner_auth",
+      "count": 1,
+      "baseline_samples": [
+        199282,
+        199282,
+        199282
+      ],
+      "candidate_samples": [
+        170154,
+        170154,
+        170154
+      ],
+      "baseline_median": 199282,
+      "candidate_median": 170154,
+      "delta": -29128,
+      "delta_percent": -14.616473138567454
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        189683,
+        189683,
+        189683
+      ],
+      "candidate_samples": [
+        193005,
+        193005,
+        193005
+      ],
+      "baseline_median": 189683,
+      "candidate_median": 193005,
+      "delta": 3322,
+      "delta_percent": 1.751343030213559
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        667145,
+        667145,
+        667145
+      ],
+      "candidate_samples": [
+        700537,
+        700537,
+        700537
+      ],
+      "baseline_median": 667145,
+      "candidate_median": 700537,
+      "delta": 33392,
+      "delta_percent": 5.005208762712754
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_miss",
+      "count": 1,
+      "baseline_samples": [
+        211237,
+        211237,
+        211237
+      ],
+      "candidate_samples": [
+        191371,
+        191371,
+        191371
+      ],
+      "baseline_median": 211237,
+      "candidate_median": 191371,
+      "delta": -19866,
+      "delta_percent": -9.404602413402952
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "principal_miss",
+      "count": 32,
+      "baseline_samples": [
+        1356873,
+        1356873,
+        1356873
+      ],
+      "candidate_samples": [
+        648249,
+        648249,
+        648249
+      ],
+      "baseline_median": 1356873,
+      "candidate_median": 648249,
+      "delta": -708624,
+      "delta_percent": -52.22478448609414
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "scalar_get",
+      "count": 1,
+      "baseline_samples": [
+        169399,
+        169399,
+        169399
+      ],
+      "candidate_samples": [
+        169399,
+        169399,
+        169399
+      ],
+      "baseline_median": 169399,
+      "candidate_median": 169399,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "scalar_get",
+      "count": 32,
+      "baseline_samples": [
+        209110,
+        209110,
+        209110
+      ],
+      "candidate_samples": [
+        209110,
+        209110,
+        209110
+      ],
+      "baseline_median": 209110,
+      "candidate_median": 209110,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "summary_get",
+      "count": 1,
+      "baseline_samples": [
+        204688,
+        204688,
+        204688
+      ],
+      "candidate_samples": [
+        204173,
+        204173,
+        204173
+      ],
+      "baseline_median": 204688,
+      "candidate_median": 204173,
+      "delta": -515,
+      "delta_percent": -0.25160243883374234
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "summary_get",
+      "count": 32,
+      "baseline_samples": [
+        1210979,
+        1210979,
+        1210979
+      ],
+      "candidate_samples": [
+        1194871,
+        1194871,
+        1194871
+      ],
+      "baseline_median": 1210979,
+      "candidate_median": 1194871,
+      "delta": -16108,
+      "delta_percent": -1.3301634462695056
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "u64_hit",
+      "count": 1,
+      "baseline_samples": [
+        185724,
+        185724,
+        185724
+      ],
+      "candidate_samples": [
+        185724,
+        185724,
+        185724
+      ],
+      "baseline_median": 185724,
+      "candidate_median": 185724,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "u64_hit",
+      "count": 32,
+      "baseline_samples": [
+        484905,
+        484905,
+        484905
+      ],
+      "candidate_samples": [
+        484905,
+        484905,
+        484905
+      ],
+      "baseline_median": 484905,
+      "candidate_median": 484905,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "u64_miss",
+      "count": 1,
+      "baseline_samples": [
+        185124,
+        185124,
+        185124
+      ],
+      "candidate_samples": [
+        185124,
+        185124,
+        185124
+      ],
+      "baseline_median": 185124,
+      "candidate_median": 185124,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "u64_miss",
+      "count": 32,
+      "baseline_samples": [
+        465705,
+        465705,
+        465705
+      ],
+      "candidate_samples": [
+        465705,
+        465705,
+        465705
+      ],
+      "baseline_median": 465705,
+      "candidate_median": 465705,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "query",
+      "operation": "writer_auth",
+      "count": 1,
+      "baseline_samples": [
+        226375,
+        226375,
+        226375
+      ],
+      "candidate_samples": [
+        172188,
+        172188,
+        172188
+      ],
+      "baseline_median": 226375,
+      "candidate_median": 172188,
+      "delta": -54187,
+      "delta_percent": -23.936830480397575
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update",
+      "operation": "owner_set",
+      "count": 1,
+      "baseline_samples": [
+        366550,
+        366550,
+        366550
+      ],
+      "candidate_samples": [
+        333446,
+        333446,
+        333446
+      ],
+      "baseline_median": 366550,
+      "candidate_median": 333446,
+      "delta": -33104,
+      "delta_percent": -9.031237211840127
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update",
+      "operation": "principal_insert",
+      "count": 1,
+      "baseline_samples": [
+        416371,
+        416371,
+        416371
+      ],
+      "candidate_samples": [
+        366181,
+        366181,
+        366181
+      ],
+      "baseline_median": 416371,
+      "candidate_median": 366181,
+      "delta": -50190,
+      "delta_percent": -12.05415362741401
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update",
+      "operation": "principal_remove",
+      "count": 1,
+      "baseline_samples": [
+        412853,
+        412853,
+        412853
+      ],
+      "candidate_samples": [
+        417154,
+        417154,
+        417154
+      ],
+      "baseline_median": 412853,
+      "candidate_median": 417154,
+      "delta": 4301,
+      "delta_percent": 1.041775159681535
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update",
+      "operation": "principal_replace",
+      "count": 1,
+      "baseline_samples": [
+        415153,
+        415153,
+        415153
+      ],
+      "candidate_samples": [
+        365135,
+        365135,
+        365135
+      ],
+      "baseline_median": 415153,
+      "candidate_median": 365135,
+      "delta": -50018,
+      "delta_percent": -12.048088295158655
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update",
+      "operation": "scalar_set",
+      "count": 1,
+      "baseline_samples": [
+        330510,
+        330510,
+        330510
+      ],
+      "candidate_samples": [
+        330509,
+        330509,
+        330509
+      ],
+      "baseline_median": 330510,
+      "candidate_median": 330509,
+      "delta": -1,
+      "delta_percent": -0.00030256270612261105
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update",
+      "operation": "u64_insert",
+      "count": 1,
+      "baseline_samples": [
+        356347,
+        356347,
+        356347
+      ],
+      "candidate_samples": [
+        356346,
+        356346,
+        356346
+      ],
+      "baseline_median": 356347,
+      "candidate_median": 356346,
+      "delta": -1,
+      "delta_percent": -0.00028062534551676066
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update",
+      "operation": "u64_remove",
+      "count": 1,
+      "baseline_samples": [
+        382260,
+        382260,
+        382260
+      ],
+      "candidate_samples": [
+        382259,
+        382259,
+        382259
+      ],
+      "baseline_median": 382260,
+      "candidate_median": 382259,
+      "delta": -1,
+      "delta_percent": -0.0002616020509549344
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update",
+      "operation": "u64_replace",
+      "count": 1,
+      "baseline_samples": [
+        354304,
+        354304,
+        354304
+      ],
+      "candidate_samples": [
+        354303,
+        354303,
+        354303
+      ],
+      "baseline_median": 354304,
+      "candidate_median": 354303,
+      "delta": -1,
+      "delta_percent": -0.0002822434971072596
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "denied_auth",
+      "count": 1,
+      "baseline_samples": [
+        224971,
+        224971,
+        224971
+      ],
+      "candidate_samples": [
+        172008,
+        172008,
+        172008
+      ],
+      "baseline_median": 224971,
+      "candidate_median": 172008,
+      "delta": -52963,
+      "delta_percent": -23.54214543207791
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "owner_auth",
+      "count": 1,
+      "baseline_samples": [
+        199282,
+        199282,
+        199282
+      ],
+      "candidate_samples": [
+        170154,
+        170154,
+        170154
+      ],
+      "baseline_median": 199282,
+      "candidate_median": 170154,
+      "delta": -29128,
+      "delta_percent": -14.616473138567454
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        190043,
+        190043,
+        190043
+      ],
+      "candidate_samples": [
+        193365,
+        193365,
+        193365
+      ],
+      "baseline_median": 190043,
+      "candidate_median": 193365,
+      "delta": 3322,
+      "delta_percent": 1.7480254468725587
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        667038,
+        667038,
+        667038
+      ],
+      "candidate_samples": [
+        700430,
+        700430,
+        700430
+      ],
+      "baseline_median": 667038,
+      "candidate_median": 700430,
+      "delta": 33392,
+      "delta_percent": 5.006011651510112
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_miss",
+      "count": 1,
+      "baseline_samples": [
+        211130,
+        211130,
+        211130
+      ],
+      "candidate_samples": [
+        191264,
+        191264,
+        191264
+      ],
+      "baseline_median": 211130,
+      "candidate_median": 191264,
+      "delta": -19866,
+      "delta_percent": -9.409368635437886
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "principal_miss",
+      "count": 32,
+      "baseline_samples": [
+        1356766,
+        1356766,
+        1356766
+      ],
+      "candidate_samples": [
+        648142,
+        648142,
+        648142
+      ],
+      "baseline_median": 1356766,
+      "candidate_median": 648142,
+      "delta": -708624,
+      "delta_percent": -52.22890314173556
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "scalar_get",
+      "count": 1,
+      "baseline_samples": [
+        169063,
+        169063,
+        169063
+      ],
+      "candidate_samples": [
+        169063,
+        169063,
+        169063
+      ],
+      "baseline_median": 169063,
+      "candidate_median": 169063,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "scalar_get",
+      "count": 32,
+      "baseline_samples": [
+        208774,
+        208774,
+        208774
+      ],
+      "candidate_samples": [
+        208774,
+        208774,
+        208774
+      ],
+      "baseline_median": 208774,
+      "candidate_median": 208774,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "summary_get",
+      "count": 1,
+      "baseline_samples": [
+        205404,
+        205404,
+        205404
+      ],
+      "candidate_samples": [
+        204889,
+        204889,
+        204889
+      ],
+      "baseline_median": 205404,
+      "candidate_median": 204889,
+      "delta": -515,
+      "delta_percent": -0.25072539970010244
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "summary_get",
+      "count": 32,
+      "baseline_samples": [
+        1237332,
+        1237332,
+        1237332
+      ],
+      "candidate_samples": [
+        1221224,
+        1221224,
+        1221224
+      ],
+      "baseline_median": 1237332,
+      "candidate_median": 1221224,
+      "delta": -16108,
+      "delta_percent": -1.3018332993893322
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "u64_hit",
+      "count": 1,
+      "baseline_samples": [
+        185617,
+        185617,
+        185617
+      ],
+      "candidate_samples": [
+        185617,
+        185617,
+        185617
+      ],
+      "baseline_median": 185617,
+      "candidate_median": 185617,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "u64_hit",
+      "count": 32,
+      "baseline_samples": [
+        484798,
+        484798,
+        484798
+      ],
+      "candidate_samples": [
+        484798,
+        484798,
+        484798
+      ],
+      "baseline_median": 484798,
+      "candidate_median": 484798,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "u64_miss",
+      "count": 1,
+      "baseline_samples": [
+        185017,
+        185017,
+        185017
+      ],
+      "candidate_samples": [
+        185017,
+        185017,
+        185017
+      ],
+      "baseline_median": 185017,
+      "candidate_median": 185017,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "u64_miss",
+      "count": 32,
+      "baseline_samples": [
+        465598,
+        465598,
+        465598
+      ],
+      "candidate_samples": [
+        465598,
+        465598,
+        465598
+      ],
+      "baseline_median": 465598,
+      "candidate_median": 465598,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "mode": "update_read",
+      "operation": "writer_auth",
+      "count": 1,
+      "baseline_samples": [
+        226860,
+        226860,
+        226860
+      ],
+      "candidate_samples": [
+        172021,
+        172021,
+        172021
+      ],
+      "baseline_median": 226860,
+      "candidate_median": 172021,
+      "delta": -54839,
+      "delta_percent": -24.173058273825266
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "denied_auth",
+      "count": 1,
+      "baseline_samples": [
+        226375,
+        226375,
+        226375
+      ],
+      "candidate_samples": [
+        172188,
+        172188,
+        172188
+      ],
+      "baseline_median": 226375,
+      "candidate_median": 172188,
+      "delta": -54187,
+      "delta_percent": -23.936830480397575
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "owner_auth",
+      "count": 1,
+      "baseline_samples": [
+        199282,
+        199282,
+        199282
+      ],
+      "candidate_samples": [
+        170154,
+        170154,
+        170154
+      ],
+      "baseline_median": 199282,
+      "candidate_median": 170154,
+      "delta": -29128,
+      "delta_percent": -14.616473138567454
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        365705,
+        365705,
+        365705
+      ],
+      "candidate_samples": [
+        197671,
+        197671,
+        197671
+      ],
+      "baseline_median": 365705,
+      "candidate_median": 197671,
+      "delta": -168034,
+      "delta_percent": -45.947963522511316
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        1339539,
+        1339539,
+        1339539
+      ],
+      "candidate_samples": [
+        929539,
+        929539,
+        929539
+      ],
+      "baseline_median": 1339539,
+      "candidate_median": 929539,
+      "delta": -410000,
+      "delta_percent": -30.607544834454238
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "principal_miss",
+      "count": 1,
+      "baseline_samples": [
+        253906,
+        253906,
+        253906
+      ],
+      "candidate_samples": [
+        195835,
+        195835,
+        195835
+      ],
+      "baseline_median": 253906,
+      "candidate_median": 195835,
+      "delta": -58071,
+      "delta_percent": -22.871062519200013
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "principal_miss",
+      "count": 32,
+      "baseline_samples": [
+        2881971,
+        2881971,
+        2881971
+      ],
+      "candidate_samples": [
+        870787,
+        870787,
+        870787
+      ],
+      "baseline_median": 2881971,
+      "candidate_median": 870787,
+      "delta": -2011184,
+      "delta_percent": -69.78501865563533
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "scalar_get",
+      "count": 1,
+      "baseline_samples": [
+        169399,
+        169399,
+        169399
+      ],
+      "candidate_samples": [
+        169399,
+        169399,
+        169399
+      ],
+      "baseline_median": 169399,
+      "candidate_median": 169399,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "scalar_get",
+      "count": 32,
+      "baseline_samples": [
+        209110,
+        209110,
+        209110
+      ],
+      "candidate_samples": [
+        209110,
+        209110,
+        209110
+      ],
+      "baseline_median": 209110,
+      "candidate_median": 209110,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "summary_get",
+      "count": 1,
+      "baseline_samples": [
+        204688,
+        204688,
+        204688
+      ],
+      "candidate_samples": [
+        204173,
+        204173,
+        204173
+      ],
+      "baseline_median": 204688,
+      "candidate_median": 204173,
+      "delta": -515,
+      "delta_percent": -0.25160243883374234
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "summary_get",
+      "count": 32,
+      "baseline_samples": [
+        1210979,
+        1210979,
+        1210979
+      ],
+      "candidate_samples": [
+        1194871,
+        1194871,
+        1194871
+      ],
+      "baseline_median": 1210979,
+      "candidate_median": 1194871,
+      "delta": -16108,
+      "delta_percent": -1.3301634462695056
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "u64_hit",
+      "count": 1,
+      "baseline_samples": [
+        185968,
+        185968,
+        185968
+      ],
+      "candidate_samples": [
+        185968,
+        185968,
+        185968
+      ],
+      "baseline_median": 185968,
+      "candidate_median": 185968,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "u64_hit",
+      "count": 32,
+      "baseline_samples": [
+        652403,
+        652403,
+        652403
+      ],
+      "candidate_samples": [
+        652403,
+        652403,
+        652403
+      ],
+      "baseline_median": 652403,
+      "candidate_median": 652403,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "u64_miss",
+      "count": 1,
+      "baseline_samples": [
+        185385,
+        185385,
+        185385
+      ],
+      "candidate_samples": [
+        185385,
+        185385,
+        185385
+      ],
+      "baseline_median": 185385,
+      "candidate_median": 185385,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "u64_miss",
+      "count": 32,
+      "baseline_samples": [
+        553747,
+        553747,
+        553747
+      ],
+      "candidate_samples": [
+        553747,
+        553747,
+        553747
+      ],
+      "baseline_median": 553747,
+      "candidate_median": 553747,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "query",
+      "operation": "writer_auth",
+      "count": 1,
+      "baseline_samples": [
+        226375,
+        226375,
+        226375
+      ],
+      "candidate_samples": [
+        172188,
+        172188,
+        172188
+      ],
+      "baseline_median": 226375,
+      "candidate_median": 172188,
+      "delta": -54187,
+      "delta_percent": -23.936830480397575
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update",
+      "operation": "owner_set",
+      "count": 1,
+      "baseline_samples": [
+        366550,
+        366550,
+        366550
+      ],
+      "candidate_samples": [
+        333446,
+        333446,
+        333446
+      ],
+      "baseline_median": 366550,
+      "candidate_median": 333446,
+      "delta": -33104,
+      "delta_percent": -9.031237211840127
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update",
+      "operation": "principal_insert",
+      "count": 1,
+      "baseline_samples": [
+        1026589,
+        1026589,
+        1026589
+      ],
+      "candidate_samples": [
+        821553,
+        821553,
+        821553
+      ],
+      "baseline_median": 1026589,
+      "candidate_median": 821553,
+      "delta": -205036,
+      "delta_percent": -19.97254987146755
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update",
+      "operation": "principal_remove",
+      "count": 1,
+      "baseline_samples": [
+        508571,
+        508571,
+        508571
+      ],
+      "candidate_samples": [
+        482213,
+        482213,
+        482213
+      ],
+      "baseline_median": 508571,
+      "candidate_median": 482213,
+      "delta": -26358,
+      "delta_percent": -5.182757176480768
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update",
+      "operation": "principal_replace",
+      "count": 1,
+      "baseline_samples": [
+        576932,
+        576932,
+        576932
+      ],
+      "candidate_samples": [
+        449107,
+        449107,
+        449107
+      ],
+      "baseline_median": 576932,
+      "candidate_median": 449107,
+      "delta": -127825,
+      "delta_percent": -22.155990654011216
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update",
+      "operation": "scalar_set",
+      "count": 1,
+      "baseline_samples": [
+        330510,
+        330510,
+        330510
+      ],
+      "candidate_samples": [
+        330509,
+        330509,
+        330509
+      ],
+      "baseline_median": 330510,
+      "candidate_median": 330509,
+      "delta": -1,
+      "delta_percent": -0.00030256270612261105
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update",
+      "operation": "u64_insert",
+      "count": 1,
+      "baseline_samples": [
+        602452,
+        602452,
+        602452
+      ],
+      "candidate_samples": [
+        602451,
+        602451,
+        602451
+      ],
+      "baseline_median": 602452,
+      "candidate_median": 602451,
+      "delta": -1,
+      "delta_percent": -0.00016598832770498007
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update",
+      "operation": "u64_remove",
+      "count": 1,
+      "baseline_samples": [
+        452846,
+        452846,
+        452846
+      ],
+      "candidate_samples": [
+        452845,
+        452845,
+        452845
+      ],
+      "baseline_median": 452846,
+      "candidate_median": 452845,
+      "delta": -1,
+      "delta_percent": -0.00022082562284309049
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update",
+      "operation": "u64_replace",
+      "count": 1,
+      "baseline_samples": [
+        594260,
+        594260,
+        594260
+      ],
+      "candidate_samples": [
+        594259,
+        594259,
+        594259
+      ],
+      "baseline_median": 594260,
+      "candidate_median": 594259,
+      "delta": -1,
+      "delta_percent": -0.00016827651196926752
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "denied_auth",
+      "count": 1,
+      "baseline_samples": [
+        224971,
+        224971,
+        224971
+      ],
+      "candidate_samples": [
+        172008,
+        172008,
+        172008
+      ],
+      "baseline_median": 224971,
+      "candidate_median": 172008,
+      "delta": -52963,
+      "delta_percent": -23.54214543207791
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "owner_auth",
+      "count": 1,
+      "baseline_samples": [
+        199282,
+        199282,
+        199282
+      ],
+      "candidate_samples": [
+        170154,
+        170154,
+        170154
+      ],
+      "baseline_median": 199282,
+      "candidate_median": 170154,
+      "delta": -29128,
+      "delta_percent": -14.616473138567454
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 1,
+      "baseline_samples": [
+        366065,
+        366065,
+        366065
+      ],
+      "candidate_samples": [
+        198031,
+        198031,
+        198031
+      ],
+      "baseline_median": 366065,
+      "candidate_median": 198031,
+      "delta": -168034,
+      "delta_percent": -45.902776829251636
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "principal_hit",
+      "count": 32,
+      "baseline_samples": [
+        1339432,
+        1339432,
+        1339432
+      ],
+      "candidate_samples": [
+        929432,
+        929432,
+        929432
+      ],
+      "baseline_median": 1339432,
+      "candidate_median": 929432,
+      "delta": -410000,
+      "delta_percent": -30.609989906169176
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "principal_miss",
+      "count": 1,
+      "baseline_samples": [
+        253799,
+        253799,
+        253799
+      ],
+      "candidate_samples": [
+        195728,
+        195728,
+        195728
+      ],
+      "baseline_median": 253799,
+      "candidate_median": 195728,
+      "delta": -58071,
+      "delta_percent": -22.880704809711627
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "principal_miss",
+      "count": 32,
+      "baseline_samples": [
+        2881864,
+        2881864,
+        2881864
+      ],
+      "candidate_samples": [
+        870680,
+        870680,
+        870680
+      ],
+      "baseline_median": 2881864,
+      "candidate_median": 870680,
+      "delta": -2011184,
+      "delta_percent": -69.78760968595326
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "scalar_get",
+      "count": 1,
+      "baseline_samples": [
+        169063,
+        169063,
+        169063
+      ],
+      "candidate_samples": [
+        169063,
+        169063,
+        169063
+      ],
+      "baseline_median": 169063,
+      "candidate_median": 169063,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "scalar_get",
+      "count": 32,
+      "baseline_samples": [
+        208774,
+        208774,
+        208774
+      ],
+      "candidate_samples": [
+        208774,
+        208774,
+        208774
+      ],
+      "baseline_median": 208774,
+      "candidate_median": 208774,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "summary_get",
+      "count": 1,
+      "baseline_samples": [
+        205404,
+        205404,
+        205404
+      ],
+      "candidate_samples": [
+        204889,
+        204889,
+        204889
+      ],
+      "baseline_median": 205404,
+      "candidate_median": 204889,
+      "delta": -515,
+      "delta_percent": -0.25072539970010244
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "summary_get",
+      "count": 32,
+      "baseline_samples": [
+        1237332,
+        1237332,
+        1237332
+      ],
+      "candidate_samples": [
+        1221224,
+        1221224,
+        1221224
+      ],
+      "baseline_median": 1237332,
+      "candidate_median": 1221224,
+      "delta": -16108,
+      "delta_percent": -1.3018332993893322
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "u64_hit",
+      "count": 1,
+      "baseline_samples": [
+        185861,
+        185861,
+        185861
+      ],
+      "candidate_samples": [
+        185861,
+        185861,
+        185861
+      ],
+      "baseline_median": 185861,
+      "candidate_median": 185861,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "u64_hit",
+      "count": 32,
+      "baseline_samples": [
+        652296,
+        652296,
+        652296
+      ],
+      "candidate_samples": [
+        652296,
+        652296,
+        652296
+      ],
+      "baseline_median": 652296,
+      "candidate_median": 652296,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "u64_miss",
+      "count": 1,
+      "baseline_samples": [
+        185278,
+        185278,
+        185278
+      ],
+      "candidate_samples": [
+        185278,
+        185278,
+        185278
+      ],
+      "baseline_median": 185278,
+      "candidate_median": 185278,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "u64_miss",
+      "count": 32,
+      "baseline_samples": [
+        553640,
+        553640,
+        553640
+      ],
+      "candidate_samples": [
+        553640,
+        553640,
+        553640
+      ],
+      "baseline_median": 553640,
+      "candidate_median": 553640,
+      "delta": 0,
+      "delta_percent": 0.0
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "mode": "update_read",
+      "operation": "writer_auth",
+      "count": 1,
+      "baseline_samples": [
+        226860,
+        226860,
+        226860
+      ],
+      "candidate_samples": [
+        172021,
+        172021,
+        172021
+      ],
+      "baseline_median": 226860,
+      "candidate_median": 172021,
+      "delta": -54839,
+      "delta_percent": -24.173058273825266
+    }
+  ],
+  "memory": [
+    {
+      "placement": "retained",
+      "population": 40,
+      "phase": "after",
+      "baseline": {
+        "stable_capacity_bytes": 65536,
+        "store_stats": [
+          1328128,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "candidate": {
+        "stable_capacity_bytes": 65536,
+        "store_stats": [
+          1328128,
+          30,
+          45568,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "capacity_deltas": {
+        "wasm_capacity_bytes": 0,
+        "stable_capacity_bytes": 0
+      },
+      "store_stat_deltas": [
+        0,
+        0,
+        2048,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 40,
+      "phase": "before",
+      "baseline": {
+        "stable_capacity_bytes": 65536,
+        "store_stats": [
+          1328128,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "candidate": {
+        "stable_capacity_bytes": 65536,
+        "store_stats": [
+          1328128,
+          30,
+          45568,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "capacity_deltas": {
+        "wasm_capacity_bytes": 0,
+        "stable_capacity_bytes": 0
+      },
+      "store_stat_deltas": [
+        0,
+        0,
+        2048,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "phase": "after",
+      "baseline": {
+        "stable_capacity_bytes": 65536,
+        "store_stats": [
+          1328128,
+          281,
+          303616,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "candidate": {
+        "stable_capacity_bytes": 65536,
+        "store_stats": [
+          1328128,
+          278,
+          299520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "capacity_deltas": {
+        "wasm_capacity_bytes": 0,
+        "stable_capacity_bytes": 0
+      },
+      "store_stat_deltas": [
+        0,
+        -3,
+        -4096,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 1024,
+      "phase": "before",
+      "baseline": {
+        "stable_capacity_bytes": 65536,
+        "store_stats": [
+          1328128,
+          277,
+          299520,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "candidate": {
+        "stable_capacity_bytes": 65536,
+        "store_stats": [
+          1328128,
+          274,
+          295424,
+          5,
+          0,
+          1327616,
+          512,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "capacity_deltas": {
+        "wasm_capacity_bytes": 0,
+        "stable_capacity_bytes": 0
+      },
+      "store_stat_deltas": [
+        0,
+        -3,
+        -4096,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "phase": "after",
+      "baseline": {
+        "stable_capacity_bytes": 1376256,
+        "store_stats": [
+          2655232,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "candidate": {
+        "stable_capacity_bytes": 1376256,
+        "store_stats": [
+          2655232,
+          30,
+          45568,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "capacity_deltas": {
+        "wasm_capacity_bytes": 0,
+        "stable_capacity_bytes": 0
+      },
+      "store_stat_deltas": [
+        0,
+        0,
+        2048,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 40,
+      "phase": "before",
+      "baseline": {
+        "stable_capacity_bytes": 1376256,
+        "store_stats": [
+          2655232,
+          30,
+          43520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "candidate": {
+        "stable_capacity_bytes": 1376256,
+        "store_stats": [
+          2655232,
+          30,
+          45568,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "capacity_deltas": {
+        "wasm_capacity_bytes": 0,
+        "stable_capacity_bytes": 0
+      },
+      "store_stat_deltas": [
+        0,
+        0,
+        2048,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "phase": "after",
+      "baseline": {
+        "stable_capacity_bytes": 1376256,
+        "store_stats": [
+          2655232,
+          281,
+          303616,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "candidate": {
+        "stable_capacity_bytes": 1376256,
+        "store_stats": [
+          2655232,
+          278,
+          299520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "capacity_deltas": {
+        "wasm_capacity_bytes": 0,
+        "stable_capacity_bytes": 0
+      },
+      "store_stat_deltas": [
+        0,
+        -3,
+        -4096,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 1024,
+      "phase": "before",
+      "baseline": {
+        "stable_capacity_bytes": 1376256,
+        "store_stats": [
+          2655232,
+          277,
+          299520,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "candidate": {
+        "stable_capacity_bytes": 1376256,
+        "store_stats": [
+          2655232,
+          274,
+          295424,
+          5,
+          0,
+          1327616,
+          1327616,
+          0,
+          0,
+          0
+        ],
+        "wasm_capacity_bytes": 18153472
+      },
+      "capacity_deltas": {
+        "wasm_capacity_bytes": 0,
+        "stable_capacity_bytes": 0
+      },
+      "store_stat_deltas": [
+        0,
+        -3,
+        -4096,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

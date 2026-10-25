@@ -1,0 +1,68 @@
+From d135ec590a630aec6f7a86c964b7cf88fa0b3284 Mon Sep 17 00:00:00 2001
+From: Anvil <vtsukev@gmail.com>
+Date: Sun, 18 Oct 2026 00:34:17 +0000
+Subject: [PATCH] Keep inline hash batches on their narrow sequential profile
+
+---
+ ver1/crates/cdk-rsx-collections/src/binding/hash.rs     | 3 ++-
+ ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs | 3 ++-
+ ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs    | 8 ++++----
+ 3 files changed, 8 insertions(+), 6 deletions(-)
+
+diff --git a/ver1/crates/cdk-rsx-collections/src/binding/hash.rs b/ver1/crates/cdk-rsx-collections/src/binding/hash.rs
+index a713eb5..5753bd8 100644
+--- a/ver1/crates/cdk-rsx-collections/src/binding/hash.rs
++++ b/ver1/crates/cdk-rsx-collections/src/binding/hash.rs
+@@ -224,7 +224,8 @@ impl<K: StableHash + Eq, V: Codec, A: MutAccess> Collection<HashMap<K, V>, A> {
+             .write(|write| self.scope.handle().remove(write, key))
+     }
+ 
+-    /// Insert an owned array of at most 64 entries with shared hash-prefix work.
++    /// Insert an owned array of at most 64 entries under one writer borrow.
++    /// External entries share hash-prefix work; inline entries use narrow writes.
+     /// Equal keys preserve the stored representative and keep the last value.
+     pub fn extend_batch<const N: usize>(&self, entries: [(K, V); N]) -> Result<u64> {
+         self.scope
+diff --git a/ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs b/ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs
+index fd072c3..ab67fb5 100644
+--- a/ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs
++++ b/ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs
+@@ -110,7 +110,8 @@ impl<K: StableHash + Eq, A: MutAccess> Collection<HashSet<K>, A> {
+             .write(|write| self.scope.handle().take(write, key))
+     }
+ 
+-    /// Insert an owned array of at most 64 keys with shared hash-prefix work.
++    /// Insert an owned array of at most 64 keys under one writer borrow.
++    /// External keys share hash-prefix work; inline keys use narrow writes.
+     /// Equal duplicates preserve the existing representative without mutation.
+     pub fn extend_batch<const N: usize>(&self, keys: [K; N]) -> Result<u64> {
+         self.scope
+diff --git a/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs b/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs
+index 53ab33e..cf85ea7 100644
+--- a/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hash_map/bulk.rs
+@@ -91,9 +91,9 @@ impl<K: StableHash + Eq, V: Codec> HashMap<K, V> {
+         }
+         let () = Self::VALIDATE;
+         mutation(write, |write| {
+-            // Small inline windows reuse the ordinary narrow mutation path;
+-            // their grouping/owned-node cost exceeds the shared-prefix savings.
+-            if const { N <= 1 || (Self::INLINE_WIDTHS.is_some() && N <= 16) } {
++            // Inline point mutations already publish narrow pair windows. Keep
++            // their allocation order while sharing the owned batch's writer.
++            if const { N <= 1 || Self::INLINE_WIDTHS.is_some() } {
+                 return entries.into_iter().try_fold(0, |added, (key, value)| {
+                     Ok(added + u64::from(self.put_inner(write, key, value, false, true)?.0))
+                 });
+@@ -430,7 +430,7 @@ impl<K: StableHash + Eq> HashSet<K> {
+         }
+         let () = Self::VALIDATE;
+         mutation(write, |write| {
+-            if const { N <= 1 || (HashMap::<K, ()>::INLINE_WIDTHS.is_some() && N <= 16) } {
++            if const { N <= 1 || HashMap::<K, ()>::INLINE_WIDTHS.is_some() } {
+                 return keys.into_iter().try_fold(0, |added, key| {
+                     Ok(added + u64::from(self.0.put_inner(write, key, (), false, false)?.0))
+                 });
+-- 
+2.50.1
+

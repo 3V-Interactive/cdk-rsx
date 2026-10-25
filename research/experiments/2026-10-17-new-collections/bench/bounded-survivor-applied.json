@@ -1,0 +1,14 @@
+{
+  "patch": "research/experiments/2026-10-17-new-collections/bench/bounded-survivor-host-followup.patch",
+  "patch_sha256": "fdd35c0d05034c086c5990b3e1fab6affb6b12927221f5ad46d3373e3c5d4018",
+  "review_receipt_sha256": "1332bee1c93a9a39e84a58015418b0dbe86a501aa084d962792bc3fb592b317e",
+  "canonical_after_hashes_verified": {
+    "bench/candid/tests/api_cases.rs": "2f4f5d8bdd9e491ecf00db03f31bf3153230e543c2ee0869b6fff4870db61eb9",
+    "bench/runner/src/api_cases/hash_map.rs": "fd455465c012e533af060597a98cc4be8853207f2c0a1cdfc6b41f4d65cb3d0d",
+    "bench/runner/src/api_cases/hash_set.rs": "7d83cf478cd7839f986615b9ac3bfc496eb41d54b32cdf38dd2c4c77922524db",
+    "bench/runner/src/api_cases/mod.rs": "a5ba0c455d5183e02b3876eefe6c5704cb7bb5e2f3ddff130149503b7132873d",
+    "bench/runner/src/api_cases/new_common.rs": "dc520c981112501cd8cce6f66c91a0396fabcbdac0d58e18b18c603c1974dd61",
+    "bench/runner/src/bin/api.rs": "2a86ef04d1d2ca78f82012421826d1175513badce02493fe06fc7c6857755ff8"
+  },
+  "status": "applied with measurement source grant; canonical sources refrozen; native Candid test and actual PocketIC smoke pending"
+}

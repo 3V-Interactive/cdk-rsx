@@ -1,0 +1,8 @@
+{
+  "same_tool_reproduces_saved_control_observer_bytes": true,
+  "instrumenter_sha256": "1fbcdbf4e9867e9e43e43e4774ef584e00475c975bb4c4cd6997963f52d599ba",
+  "ordinary_control_sha256": "7008dad6af2541132faa95e36f46649290cddf9ad9ac5ecdae8feb49d257e08e",
+  "saved_observer_control_sha256": "11a5c0eb2c501ac7c7aa0c60c3e66f210705cf588bbf77c27f6d8b5e0c424d5f",
+  "reproduced_observer_control_sha256": "11a5c0eb2c501ac7c7aa0c60c3e66f210705cf588bbf77c27f6d8b5e0c424d5f",
+  "observer_did_sha256": "fda91c51eba753b707a8a7264f201b6a854acbdecd1c1cc1e27dfbc6b333f30d"
+}

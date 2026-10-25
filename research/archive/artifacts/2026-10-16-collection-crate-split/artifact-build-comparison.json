@@ -1,0 +1,146 @@
+[
+  {
+    "path": "inputs/collections/append-log-retained.wasm",
+    "before": "3d3432a366deaca82f65d8782466c5bd83d6ffccd161ee4f3cc33cf2c182483e",
+    "after": "8d1aeeb3ed3d6f9d41b20403223d7069166a398f1bc12985e0035f2787ea81f2",
+    "identical": false,
+    "before_bytes": 986742,
+    "after_bytes": 986449
+  },
+  {
+    "path": "inputs/collections/append-log-stable.wasm",
+    "before": "8952bf2fa6c2035bd6ec84bb9eae126a0691f9e3ec89b56bbb7b82e58d531563",
+    "after": "42f728a1d1dda93edb32eed550e5107b0213822a0b27b64ea956f183cce8dc11",
+    "identical": false,
+    "before_bytes": 986776,
+    "after_bytes": 986483
+  },
+  {
+    "path": "inputs/collections/blob-retained.wasm",
+    "before": "3a5f897acc51f349f73f26399b19013706d83a2ae92cbbd5800122c47ec0e5cf",
+    "after": "478d7f2071ea84c2110c2617931b509072c389ed9bcd137bfe607977ebb48959",
+    "identical": false,
+    "before_bytes": 939638,
+    "after_bytes": 939917
+  },
+  {
+    "path": "inputs/collections/blob-stable.wasm",
+    "before": "72c70bd047ec6fc3a8ed84a537a0fb442c888b818148a78c7bf47802a992edf9",
+    "after": "34e7ff2e5e5b2a3ebb921c470f3aceef527b594d3b17759ba0f5d65871c76839",
+    "identical": false,
+    "before_bytes": 939662,
+    "after_bytes": 939941
+  },
+  {
+    "path": "inputs/collections/cell-retained.wasm",
+    "before": "f980d1e8ee50588b1477d9744d24d47f18dba6243c033d45b46572b26ffb056b",
+    "after": "e79790e28ce21a7836b1a320a9f443eb1c96c65b91c654165c5850252b4e7655",
+    "identical": false,
+    "before_bytes": 939240,
+    "after_bytes": 938942
+  },
+  {
+    "path": "inputs/collections/cell-stable.wasm",
+    "before": "3aa9334736cece1f28248ee8ce5576c850b91dce967406ba7786c548d3983c63",
+    "after": "05e0b54ce969984a27703edda519d6a27d6a775a560b80c98abbbfe555710fbd",
+    "identical": false,
+    "before_bytes": 939274,
+    "after_bytes": 938976
+  },
+  {
+    "path": "inputs/collections/deque-retained.wasm",
+    "before": "cad348245c21c2621edae8d0714ce268c8fa4096f57fbffa0879bf709a21bc49",
+    "after": "913c71757ac47cabdf4fb69000db1cb01657c12d4122b7fd0c46ca7e4c498418",
+    "identical": false,
+    "before_bytes": 986217,
+    "after_bytes": 986065
+  },
+  {
+    "path": "inputs/collections/deque-stable.wasm",
+    "before": "76f39f242ee0cae06a4549dc0f71abb3012eb4f7d88679b3e46045df030ab69a",
+    "after": "961987941b2bbe96151b1f79f697c43f8f7e826c8bcf1cbd302d319c8e1c69fd",
+    "identical": false,
+    "before_bytes": 986251,
+    "after_bytes": 986099
+  },
+  {
+    "path": "inputs/collections/history-ring-retained.wasm",
+    "before": "1475f952195cfadd5409b8268a8030ea5e02927dd4bddb0098521d6af41e9cd1",
+    "after": "6d8bff9520b90c344a727881077ea711f45880685120c76380192a3296fbb67a",
+    "identical": false,
+    "before_bytes": 983532,
+    "after_bytes": 983315
+  },
+  {
+    "path": "inputs/collections/history-ring-stable.wasm",
+    "before": "b4673877bcb071d8bdd0b4bf191023789ccf61a68578f97107714bb0fbcfe3aa",
+    "after": "f1a03775824caa342c46c64a8488682a7d3dbb1ed29237e66a9c216432e55f91",
+    "identical": false,
+    "before_bytes": 983566,
+    "after_bytes": 983349
+  },
+  {
+    "path": "inputs/collections/node-store-retained.wasm",
+    "before": "e365442116a3e30a51f6a0c9da8b12e2de487e79224a156b888cb8033ea804d8",
+    "after": "38e4354747d1e7dad3ca39fcd641d51538cd0fcd80965ad8bbc0efdf698c09a4",
+    "identical": false,
+    "before_bytes": 1006665,
+    "after_bytes": 1006996
+  },
+  {
+    "path": "inputs/collections/node-store-stable.wasm",
+    "before": "0da21e07220cfa1505c1017fc3104973617146df65f7ebbbaa57bcc3cc386caa",
+    "after": "0ef5aa67d0bcc4403b5af7961b8c00812f2ada8e1cba19f8f834fdad091b51d4",
+    "identical": false,
+    "before_bytes": 1006689,
+    "after_bytes": 1007020
+  },
+  {
+    "path": "inputs/collections/rtree-retained.wasm",
+    "before": "878f9c8ee7ff834d074d796f3ee77bd550b393f38c2b567814c00e139ddb134b",
+    "after": "9fcc881250d27078b0d929f70b2a67e774100762e275e09aa46ea267e376cf80",
+    "identical": false,
+    "before_bytes": 960285,
+    "after_bytes": 961079
+  },
+  {
+    "path": "inputs/collections/rtree-stable.wasm",
+    "before": "c3dafc2c125d33098dfa56322d49c128fd54c075835ffaeb821f8581d509f33b",
+    "after": "f925f471133f1cfc76acd192c2b0805c69d631a90cde558b65390b5a99cf281f",
+    "identical": false,
+    "before_bytes": 960309,
+    "after_bytes": 961103
+  },
+  {
+    "path": "inputs/collections/set-retained.wasm",
+    "before": "35d7a07b6c92474ee03936db05f7388f676c3a98f5e36bba74a5d304ebafe444",
+    "after": "bad18e3df3a8c52e1d837c1766c5b76b258335f9bf2339502a4fc198b704244d",
+    "identical": false,
+    "before_bytes": 983974,
+    "after_bytes": 984520
+  },
+  {
+    "path": "inputs/collections/set-stable.wasm",
+    "before": "818de511c4f1acc23cdb72cf155768454fdcc6216e0fb6660fd02e865d91baea",
+    "after": "77a12f3bb70bf18ef68a98bfe359d3b6597d949fa1ef053f751bd38e4e4e557f",
+    "identical": false,
+    "before_bytes": 984356,
+    "after_bytes": 984554
+  },
+  {
+    "path": "inputs/rsx-retained.wasm",
+    "before": "90fe3604fbcd07a77bf44f8656ab301f05495b67da28de5bd704a07da397996c",
+    "after": "983f0bdb6869d21caec2a9b0d66c5ef64fa82cff48eb26eaa96e56f3c12d452c",
+    "identical": false,
+    "before_bytes": 1005432,
+    "after_bytes": 1005962
+  },
+  {
+    "path": "inputs/rsx-stable.wasm",
+    "before": "4a9e680718a838d5c3325c20beb4ef4d5f30e981fabd6454ec76aa273e17664a",
+    "after": "edeb55296432c1880200d25deb453b5f7680a8ed5733c7172a880cd643bec6c3",
+    "identical": false,
+    "before_bytes": 1004725,
+    "after_bytes": 1005252
+  }
+]

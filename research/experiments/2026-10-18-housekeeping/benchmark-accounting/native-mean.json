@@ -1,0 +1,6 @@
+{
+  "status": "passed",
+  "source_revision": "c8053774c570b717d78f573a459511cfeb1a1853",
+  "fixture": "Synthetic32 calls: first body3200/cycles6400, remaining31 zero. Primary mean100/200; separate calls2\u201332 mean0.",
+  "all_calls_in_primary_denominator": true
+}

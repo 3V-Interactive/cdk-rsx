@@ -1,0 +1,61 @@
+Minima range/filter direct-read candidate, 2026-10-21
+
+Worktree: playground/minima-opt-20261021/worktrees/ranges
+Baseline: 9ede538d
+Owned files: collections-minima/src/{aeris,memento,breadcrumb}.rs and their tests.
+
+Behavior and representation
+- No persisted layout, fingerprint, hash, run, compression, marker or geometry changes.
+- Aeris read-only queries probe only the selected quotient run. Complete decoded
+  boxes remain on mutation paths for insertion, exact-authorized deletion and
+  complete backing-key validation/refinement. Refusal still precedes writes.
+- Memento read-only queries count occupied/run-end metadata words, select the
+  matching quotient run, then stream its existing keepsake encoding without Vecs.
+  The streaming decoder retains touched-run ordering/count/padding checks.
+- Breadcrumb uses unary delimiter selection and binary bounds on encoded tags.
+  Its full (mini,remainder) overflow threshold follows existing prefix eviction
+  and promotion invariants. Full decoding remains on mutations/enumeration.
+- All queries validate collection/provider ownership, including empty results.
+- No unsafe pointers, durable cache, heap scratch image, journal or migration.
+
+Read accounting
+- Metadata ends before Geometry.data_at, which is rounded to 4 KiB. Metadata and
+  payload never share a logical source page; a narrow metadata read does not
+  consume the selected payload page's first-read eligibility.
+- Payload reads use the target run's needed bounding span within each logical
+  node. Two adjacent decoded scalar slots cover compression lookahead and
+  packed fixed slots that cross a node edge, without retaining borrowed bytes.
+- At q12 each filter's metadata fits one logical node and is read once per
+  metadata borrow. Larger-q metadata can be fetched again by nonmonotonic
+  target-occupied check, prefix rank and run-end select. No universal read-once
+  claim or complete IC performance claim is made.
+- Scalar calls deliberately retain no automatic cache between calls. Thus
+  repeated source-page reads inside one physical execution can use mapped
+  fallback, exactly as the IC accounting guide describes.
+- Breadcrumb scan coalesces bounded adjacent buckets per logical node and tier;
+  small tiers occupy separately aligned nodes in the existing representation.
+
+Native validation
+- native-final.log: 221 unit tests passed, 1 existing ignored benchmark test;
+  20 integration tests and 14 documentation tests passed.
+- Added full Memento codec/query equivalence across all supported memento widths,
+  fingerprint widths 1/4/8/32, counts through257, repeated mementos, r=0 and
+  packed payloads crossing a logical node edge.
+- Added q16 multi-node metadata equivalence to independently constructed serial
+  run locations, including displaced runs and Aeris intermediate keepsake ends.
+- Added Aeris direct-query equivalence across committed refinement/deletion
+  states and direct128-bit fingerprint query fixtures.
+- Added encoded Breadcrumb counts versus fully decoded buckets across every
+  mini-bucket and every occupancy, alongside existing multiset/promotion tests.
+- traffic.log uses q12/max_shift256 and128 inserted sequential keys, distinct
+  from the full paper fixture's max_shift4096 and dataset. It records point
+  reads Memento [(0,1088),(10030,15)] and Aeris
+  [(0,1632),(9548,12)]. Each uses only metadata and its selected run, no full image.
+- The full paper q12/max_shift4096 geometry has2048B Memento metadata and3072B
+  Aeris metadata; both still fit one logical metadata node.
+- Breadcrumb384-bucket enumeration uses6 reads of4096B instead of384 reads64B.
+- The first final-added test run exposed overflow in test arithmetic lower+16-1
+  at u64::MAX. Corrected to lower+(16-1); failed evidence retained as
+  native-range-test-overflow.log. No product failure found.
+
+Actual canonical wasm64 / IC endpoint / profile measurement belongs to root.

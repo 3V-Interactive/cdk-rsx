@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "checks": [
+    "due-wake pop and saved-node mutation roll back together"
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   1,\n-   2,\n    null,\n+   null\n-   {\n-     some: 1620335830000000000n\n-   }\n  ]\n",
+  "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   1,\n-   2,\n    null,\n+   null\n-   {\n-     some: 1620335830000000000n\n-   }\n  ]\n\n    at file:///srv/shared/code/icrustmem/research/experiments/2026-10-20-compute-reset/scheduler-rollback-strengthened.mjs:69:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)",
+  "wasmSha256": "b4ccbea38ed93ceb77b1f0c683a8951e32deb70298d8461adc3036e130a1cdff",
+  "wireSha256": "b7e49ff7ea0b5512af4c677f13b5ff31e61eaf4181946d0e876cde0201aa8e69"
+}

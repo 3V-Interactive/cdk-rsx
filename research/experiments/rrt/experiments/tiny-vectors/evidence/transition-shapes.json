@@ -1,0 +1,183 @@
+{
+  "scope": "Source-derived successful entered-state payload lengths, not measured Native::lower/allocation counts. Heavy units1 takes odd Scheduled route; Child spawns one Scheduled. Reply has no blocks vector. No retries/errors in the successful workload.",
+  "runtime": "76a54fcf622112bb4698945728078f1e3254f430",
+  "states": {
+    "local": {
+      "Open": 0,
+      "Audit": 1,
+      "Done": 2
+    },
+    "sequence": {
+      "Reserve": 0,
+      "Deliver": 1,
+      "CloseRemote": 2,
+      "Audit": 3,
+      "Done": 4
+    },
+    "parallel": {
+      "Fork": 0,
+      "Left": 0,
+      "Right": 0,
+      "Reserve": 0,
+      "Deliver": 0,
+      "LeftDone": null,
+      "RightDone": null,
+      "Close": 2,
+      "Done": 3
+    },
+    "scheduled": {
+      "Delay": 0,
+      "Route": 0,
+      "Audit": 0,
+      "Done": 1
+    },
+    "child": {
+      "Prepare": 0,
+      "Schedule": 0,
+      "AwaitBlock": 0,
+      "Close": 1,
+      "Done": 2
+    },
+    "relay": {
+      "A0": 0,
+      "B1": 1,
+      "B1Dispatch": 1,
+      "A2": 2,
+      "C3": 3,
+      "C3Dispatch": 3,
+      "A4": 4,
+      "D5": 5,
+      "D5Dispatch": 5,
+      "C6": 6,
+      "C6Dispatch": 6,
+      "B7": 7,
+      "B7Dispatch": 7,
+      "Done": 8
+    },
+    "fanout": {
+      "Fork": 0,
+      "Prepare0": 0,
+      "Prepare1": 0,
+      "Prepare2": 0,
+      "Prepare3": 0,
+      "Prepare4": 0,
+      "Prepare5": 0,
+      "Prepare6": 0,
+      "Prepare7": 0,
+      "Prepare8": 0,
+      "Prepare9": 0,
+      "Prepare10": 0,
+      "Prepare11": 0,
+      "Call0": 0,
+      "Call1": 0,
+      "Call2": 0,
+      "Call3": 0,
+      "Call4": 0,
+      "Call5": 0,
+      "Call6": 0,
+      "Call7": 0,
+      "Call8": 0,
+      "Call9": 0,
+      "Call10": 0,
+      "Call11": 0,
+      "Done0": null,
+      "Done1": null,
+      "Done2": null,
+      "Done3": null,
+      "Done4": null,
+      "Done5": null,
+      "Done6": null,
+      "Done7": null,
+      "Done8": null,
+      "Done9": null,
+      "Done10": null,
+      "Done11": null,
+      "Close": 0,
+      "Done": 1
+    }
+  },
+  "scheduled_even_alternative": {
+    "Delay": 0,
+    "Route": 0,
+    "RemoteAudit": 0,
+    "Audit": 1,
+    "Done": 2
+  },
+  "heavy_cycle_workflow_weights_including_child": {
+    "fanout": 12,
+    "relay": 1,
+    "scheduled": 2,
+    "child": 1
+  },
+  "heavy_entered_state_histogram": {
+    "0": 322,
+    "1": 17,
+    "2": 2,
+    "3": 2,
+    "4": 1,
+    "5": 2,
+    "6": 2,
+    "7": 2,
+    "8": 1,
+    "absent": 144
+  },
+  "heavy_visits_per_cycle": 495,
+  "full_cycles": 1200,
+  "full_visits": 594000,
+  "source_pins": {
+    "rrt/bench/fourcans/src/workflows/local/local.takt.json": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
+    "rrt/bench/fourcans/src/workflows/local/rules.rs": "8457fc88b239ce068c27578c9ec254b975f269e6f3cbcc9e3538431f9ec84c49",
+    "rrt/bench/fourcans/src/workflows/local/operations.rs": "a78d14cda115cf77c2f9b9c034666edd359ace432db8d9030f8f73ef21a52fb7",
+    "rrt/bench/fourcans/src/workflows/local/memory/v1.rs": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa",
+    "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7",
+    "rrt/bench/fourcans/src/workflows/sequence/rules.rs": "c6925d01a791328ff076a581b2a93e8b249b0efa8d5d4bb04d3e168cffea297f",
+    "rrt/bench/fourcans/src/workflows/sequence/operations.rs": "ffaaa505416f58134f84e72e2b2004222ec45e6e5387c25a73b94457e9f40dae",
+    "rrt/bench/fourcans/src/workflows/sequence/memory/v1.rs": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa",
+    "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0",
+    "rrt/bench/fourcans/src/workflows/parallel/rules.rs": "1190494607b5e2aaff25d3f7ea1aae5b9c9b626a349035beed4594a087c36c9d",
+    "rrt/bench/fourcans/src/workflows/parallel/operations.rs": "53300300b229f97da7894a24968f20a19548954ee1fe3f1524405c477bc15d8c",
+    "rrt/bench/fourcans/src/workflows/parallel/memory/v1.rs": "85772f02b273ea0c526faecf514cb2242cab8656abe515db0c6b53abd2314bee",
+    "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
+    "rrt/bench/fourcans/src/workflows/scheduled/rules.rs": "ba9ad0263c22f25ac3702e405fa15d23a125a4ecc60e96ebc2386feb08fe97eb",
+    "rrt/bench/fourcans/src/workflows/scheduled/operations.rs": "8e19e7854d872bfdbd49f924188e93ab17a222a7220b16b49621793a2cf85bda",
+    "rrt/bench/fourcans/src/workflows/scheduled/memory/v1.rs": "a7ea42cb371b46d01f8115c85bf03af79c7fcc063a8fc9205617c5bb58017f77",
+    "rrt/bench/fourcans/src/workflows/child/child.takt.json": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
+    "rrt/bench/fourcans/src/workflows/child/rules.rs": "4d8ad85ed1807be106316feb0d53d6e836079848ef07b5c24c5e97a7cc4ee1ee",
+    "rrt/bench/fourcans/src/workflows/child/operations.rs": "d9b7da36d654533dbd8db1828d58bcfd0b442a52357116603ca0558fd8a6eac2",
+    "rrt/bench/fourcans/src/workflows/child/memory/v1.rs": "71ac796d9b7bc037052a57ef515f54a14d3a202bbd51e9e7b99b66f3ccbc14aa",
+    "rrt/bench/fourcans/src/workflows/relay/relay.takt.json": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db",
+    "rrt/bench/fourcans/src/workflows/relay/rules.rs": "140ca8f36c9f871f9b731f72fc5455ad85c5095e5529ede1e008a09df693c449",
+    "rrt/bench/fourcans/src/workflows/relay/operations.rs": "ef5b4aa4a07bbdc8f99bdd654a06c27d380386d66c245376fb2d3eda0d3e7dbf",
+    "rrt/bench/fourcans/src/workflows/relay/memory/v1.rs": "a93b5e74ab420b8e2d88ae58d5e3ada8edcf983864a83a7972a38a63834c984f",
+    "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
+    "rrt/bench/fourcans/src/workflows/fanout/rules.rs": "4e4c483355e0f82e9fbb24e23cb18a9460da5354df1b9b715c569cae72aa5b23",
+    "rrt/bench/fourcans/src/workflows/fanout/operations.rs": "7febfc547e7d163e82ccbea4904a351d60c89fe98d41bd28bc8c3c0322a16a92",
+    "rrt/bench/fourcans/src/workflows/fanout/memory/v1.rs": "d88a4b93818bcf1642b6badfc116d09acd0552f8b771abe46d59aa1d7fcb7144",
+    "ver1/crates/cdk-rsx-store/src/retained/inline.rs": "193b69223bb5c7219da80d48d47f56a4c483d0b274ae21d5b75f67ff5dba9f53",
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "d72c90c1a5536541fb1b4d715ca4443c4acf132b5cfb42b91e8f3d738f2270d1",
+    "ver1/crates/cdk-rsx-store-derive/src/native.rs": "e0d6316d700e27f4e47b6c8e17fd6ef410264e052cd5e10a041f94ca3aa23475",
+    "rrt/crates/cdk-rsx-takt/src/memory/v1.rs": "a72485435e2763045ca0f7dd92c9b344e7b43c68c54275b43179c55a4d56abce"
+  },
+  "calculated_progress_slot_bytes": {
+    "payload32": {
+      "simple": 264,
+      "parallel": 304,
+      "relay": 304,
+      "fanout": 320
+    },
+    "payload64": {
+      "simple": 296,
+      "parallel": 336,
+      "relay": 336,
+      "fanout": 352
+    },
+    "payload96": {
+      "simple": 328,
+      "parallel": 368,
+      "relay": 368,
+      "fanout": 384
+    }
+  },
+  "calculated_not_compiler_measured": true,
+  "capacity_decision": "Do not widen. Only7/495 additional state entries can benefit from64;96 adds no fresh-success eligibility. Fixed384 ValueSlot prevents Takt head widening up to this limit, but direct vector slots elsewhere grow and empty lowering writes more bytes."
+}

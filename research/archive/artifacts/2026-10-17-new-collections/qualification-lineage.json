@@ -1,0 +1,17 @@
+{
+  "method": "Reconstructed source-ready JSON bytes from recorded reviewed source hashes and the two narrow fixture deltas; each reconstructed byte stream exactly matches its already frozen SHA256 in that attempt sources.json. Original build/execution receipts remain unchanged.",
+  "snapshots": [
+    {
+      "attempt": "qualification",
+      "path": "qualification/source-ready-snapshot.json",
+      "sha256": "acc326c0f906222ec5c049aabc29f2735d9565771b206754de551272f6947514",
+      "files": 20
+    },
+    {
+      "attempt": "qualification-retry",
+      "path": "qualification-retry/source-ready-snapshot.json",
+      "sha256": "cef85076ed01d32193e1f0a14133bbb0d5cd3f33c3372920a5909c26512d609e",
+      "files": 22
+    }
+  ]
+}

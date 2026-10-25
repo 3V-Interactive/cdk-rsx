@@ -1,0 +1,26 @@
+[
+  {
+    "revision": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+    "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/config/src/subnet_config.rs",
+    "path": "rrt/tmp/ic-source/verified_fc218-subnet_config.rs",
+    "bytes": 31584,
+    "sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6",
+    "sameAsEarlierCachedFile": true
+  },
+  {
+    "revision": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+    "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/memory_tracker/src/deterministic.rs",
+    "path": "rrt/tmp/ic-source/verified_fc218-deterministic.rs",
+    "bytes": 22950,
+    "sha256": "720dfa0f9c8bcf1eb9ef5da5244b53324e2ad0630fa7c5aa835c88cde9abc7db",
+    "sameAsEarlierCachedFile": true
+  },
+  {
+    "revision": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+    "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/config/src/embedders.rs",
+    "path": "rrt/tmp/ic-source/verified_fc218-embedders.rs",
+    "bytes": 14186,
+    "sha256": "6934d663261e600c5b89ca0533f0feb922c8a4cd1be79ce55a34ad9e15e63de9",
+    "sameAsEarlierCachedFile": true
+  }
+]

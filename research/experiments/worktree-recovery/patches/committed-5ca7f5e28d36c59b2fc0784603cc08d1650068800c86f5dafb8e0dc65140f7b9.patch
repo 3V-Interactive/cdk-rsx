@@ -1,0 +1,88 @@
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/backend.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/backend.rs
+index 333ae2671e009b3b83aedf42321eceb7c03db88f..87d72c5305bf049c013dcba61bc2f968bb614343 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/backend.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/backend.rs
+@@ -1,5 +1,7 @@
+ use crate::*;
+ use std::boxed::Box as NativeBox;
++#[cfg(target_family = "wasm")]
++use std::ptr::NonNull;
+ #[cfg(not(target_family = "wasm"))]
+ use std::{cell::{Cell, RefCell}, collections::BTreeMap, rc::Rc};
+ 
+@@ -68,6 +70,10 @@ impl Drop for Core {
+ pub struct Image {
+     #[cfg(not(target_family = "wasm"))]
+     core: Rc<Core>,
++    // Admission fixes this address for the opening. The Directory Box never
++    // moves or retires; growing its slots Vec replaces only that Vec's buffer.
++    #[cfg(target_family = "wasm")]
++    directory: NonNull<PhysicalDirectory>,
+ }
+ impl Default for Image {
+     fn default() -> Self {
+@@ -87,8 +93,8 @@ impl Image {
+     #[cfg(target_family = "wasm")]
+     pub fn initialize() -> Result<Self> {
+         srrt_arena::initialize().map_err(|_| Error::Arena)?;
+-        wasm::initialize()?;
+-        Ok(Self {})
++        let directory = wasm::initialize()?;
++        Ok(Self { directory })
+     }
+     /// # Safety
+     /// The canonical startup guard must already have accepted platform, arena,
+@@ -96,8 +102,8 @@ impl Image {
+     #[cfg(target_family = "wasm")]
+     pub unsafe fn reopen() -> Result<Self> {
+         unsafe { srrt_arena::reopen() }.map_err(|_| Error::Arena)?;
+-        unsafe { wasm::reopen() }?;
+-        Ok(Self {})
++        let directory = unsafe { wasm::reopen() }?;
++        Ok(Self { directory })
+     }
+     pub(crate) fn healthy(&self) -> Result<()> {
+         #[cfg(not(target_family = "wasm"))]
+@@ -115,7 +121,9 @@ impl Image {
+         {
+             // SAFETY: only internal short closures use this mutable reference;
+             // none invoke user code or preserve a directory reference across it.
+-            unsafe { f(&mut *wasm::pointer()) }
++            // The private Image field exists only after guarded admission and
++            // stays pinned even when individual module cells are converted.
++            unsafe { f(&mut *self.directory.as_ptr()) }
+         }
+     }
+     pub(crate) fn root(&self) -> Identity { self.directory(|d| d.root) }
+@@ -253,26 +261,21 @@ pub(crate) unsafe fn destroy<M: ModuleMemory>(pointer: usize) {
+ #[cfg(target_family = "wasm")]
+ mod wasm {
+     use super::*;
+-    use std::cell::Cell;
+     const BASE: usize = cdk_rsx_platform::profile::BOOTSTRAP_BASE + 4096;
+     const MAGIC: u64 = u64::from_le_bytes(*b"SRTMOD02");
+-    thread_local! { static OPEN: Cell<bool> = const { Cell::new(false) }; }
+-    pub(super) fn initialize() -> Result<()> {
++    pub(super) fn initialize() -> Result<NonNull<PhysicalDirectory>> {
+         if unsafe { (BASE as *const u64).read() } != 0 { return Err(Error::AlreadyInstalled); }
+         let directory = NativeBox::new_in(PhysicalDirectory::empty(1), Retained);
+         let (pointer, _) = NativeBox::into_raw_with_allocator(directory);
+         unsafe { (BASE as *mut u64).write(MAGIC); ((BASE + 8) as *mut usize).write(pointer.expose_provenance()); }
+-        OPEN.set(true); Ok(())
++        Ok(NonNull::new(pointer).expect("allocated directory is nonnull"))
+     }
+-    pub(super) unsafe fn reopen() -> Result<()> {
++    pub(super) unsafe fn reopen() -> Result<NonNull<PhysicalDirectory>> {
+         if unsafe { (BASE as *const u64).read() } != MAGIC { return Err(Error::WrongPhysical); }
+         let pointer = unsafe { ((BASE + 8) as *const usize).read() };
+         let end = pointer.checked_add(std::mem::size_of::<PhysicalDirectory>()).ok_or(Error::WrongPhysical)?;
+         if !pointer.is_multiple_of(std::mem::align_of::<PhysicalDirectory>()) || !srrt_arena::contains(pointer..end) { return Err(Error::WrongPhysical); }
+-        OPEN.set(true); Ok(())
+-    }
+-    pub(super) fn pointer() -> *mut PhysicalDirectory {
+-        assert!(OPEN.get(), "retained directory is not guarded/open");
+-        unsafe { std::ptr::with_exposed_provenance_mut::<PhysicalDirectory>(((BASE + 8) as *const usize).read()) }
++        NonNull::new(std::ptr::with_exposed_provenance_mut::<PhysicalDirectory>(pointer))
++            .ok_or(Error::WrongPhysical)
+     }
+ }

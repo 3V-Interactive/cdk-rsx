@@ -1,0 +1,288 @@
+commit 61be946212b41f8e534b83c87c39d655f4054596
+Author:     Anvil <vtsukev@gmail.com>
+AuthorDate: Wed Oct 21 23:35:22 2026 +0000
+Commit:     Anvil <vtsukev@gmail.com>
+CommitDate: Wed Oct 21 23:35:22 2026 +0000
+
+    experiment: reuse actor-owned initialized node scratch with Global
+
+diff --git a/bench/minima-papers/src/lab/mod.rs b/bench/minima-papers/src/lab/mod.rs
+index 8252ffb5..c32ed34c 100644
+--- a/bench/minima-papers/src/lab/mod.rs
++++ b/bench/minima-papers/src/lab/mod.rs
+@@ -19,6 +19,27 @@ use cdk_rsx_store::{Access, Error, ModuleRef, Result, Scope};
+ #[cfg(feature = "io-counts")]
+ use core::cell::Cell;
+ use memory::current as Mem;
++use std::cell::{RefCell, RefMut};
++type ScratchAllocator = std::alloc::Global;
++type ScratchBox = std::boxed::Box<[NodeBuffer; 2], ScratchAllocator>;
++
++/// Fixed transient workspace, owned only by the bound service. Bytes retain no
++/// authority and are overwritten by each operation's normal reads/encodes.
++pub(crate) struct ScratchPool(RefCell<ScratchBox>);
++impl ScratchPool {
++    pub(crate) fn new_in(allocator: ScratchAllocator) -> Self {
++        // Initialization runs once at binding, never when an existing pool is
++        // borrowed. Both slots are valid initialized bytes before any loan.
++        let buffers = ScratchBox::new_in([NodeBuffer::new(), NodeBuffer::new()], allocator);
++        Self(RefCell::new(buffers))
++    }
++    fn borrow(&self) -> RefMut<'_, [NodeBuffer; 2]> {
++        RefMut::map(
++            self.0.try_borrow_mut().expect("nested Minima scratch loan"),
++            |buffers| &mut **buffers,
++        )
++    }
++}
+ pub(crate) const N: u32 = 2048;
+ const EXTRA_INDEX: u64 = N as u64 + 17;
+ 
+@@ -193,6 +214,7 @@ fn report(
+ #[cdk_rsx::service(memory=Mem,view=View)]
+ pub(crate) struct Lab {
+     provider: Provider,
++    scratch: ScratchPool,
+ }
+ 
+ pub(crate) fn descriptor<A: Access>(scope: &A, reference: ModuleRef<Mem::Memory>) -> Result<Root> {
+@@ -247,7 +269,8 @@ impl<A: Access> View<'_, A> {
+         }
+         let d = self.memory.read()?;
+         let a = self.service.provider.borrow();
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         let p = d.phobic.as_ref().ok_or(Error::NotInstalled)?;
+         Ok((start..start + u32::from(count))
+@@ -261,7 +284,8 @@ impl<A: Access> View<'_, A> {
+     pub(crate) fn rateless_difference(&self) -> Result<Vec<SignedId>> {
+         let d = self.memory.read()?;
+         let a = self.service.provider.borrow();
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         let decoder = d.decoder.as_ref().ok_or(Error::NotInstalled)?;
+         if decoder.status() != DecodeStatus::Complete {
+@@ -284,7 +308,8 @@ impl<A: Access> View<'_, A> {
+             return Ok(vec![0]);
+         }
+         let a = self.service.provider.borrow();
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         Ok(vec![
+             d.probe_query,
+@@ -324,7 +349,8 @@ impl View<'_, Scope<'_>> {
+         }
+         let mut a = self.service.provider.borrow_mut();
+         let mut s = MeasuredStorage::new(&mut *a);
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         for i in start..start + u32::from(count) {
+             let id = key(u64::from(i));
+@@ -384,7 +410,8 @@ impl View<'_, Scope<'_>> {
+         }
+         let mut a = self.service.provider.borrow_mut();
+         let mut s = MeasuredStorage::new(&mut *a);
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         build_statics(&mut d, &mut s, &mut w);
+         let edges: Vec<_> = (0..63)
+@@ -433,7 +460,8 @@ impl View<'_, Scope<'_>> {
+         }
+         let mut a = self.service.provider.borrow_mut();
+         let mut s = MeasuredStorage::new(&mut *a);
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let [buffer, other_buffer] = &mut *scratch;
+         let mut w = buffer.workspace();
+         let (mut checksum, mut found, mut estimate, mut auxiliary, mut work, mut state) =
+             (0u64, 0u32, 0.0, 0.0, 0u32, 0u8);
+@@ -479,7 +507,6 @@ impl View<'_, Scope<'_>> {
+                         found += 1;
+                     }
+                 } else if mode == 2 {
+-                    let mut other_buffer = NodeBuffer::new();
+                     let mut other_w = other_buffer.workspace();
+                     let e = d
+                         .set
+@@ -642,7 +669,8 @@ impl View<'_, Scope<'_>> {
+     pub(crate) fn rateless_reset(&self) -> Result<()> {
+         let mut d = self.memory.write()?;
+         let mut a = self.service.provider.borrow_mut();
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         let mut source = RatelessEncoder::new(&mut *a, 40, 109, 96, 256).expect("source owner");
+         let mut target = RatelessEncoder::new(&mut *a, 41, 109, 96, 256).expect("target owner");
+@@ -677,7 +705,8 @@ impl View<'_, Scope<'_>> {
+         let mut d = self.memory.write()?;
+         let mut a = self.service.provider.borrow_mut();
+         let mut s = MeasuredStorage::new(&mut *a);
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         let p = d
+             .graph
+@@ -700,7 +729,8 @@ impl View<'_, Scope<'_>> {
+             return Err(Error::Arena);
+         }
+         let mut a = self.service.provider.borrow_mut();
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         let id = key(EXTRA_INDEX);
+         assert_eq!(
+@@ -758,7 +788,8 @@ impl View<'_, Scope<'_>> {
+             return Err(Error::Arena);
+         }
+         let mut a = self.service.provider.borrow_mut();
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         d.static_epoch = d.static_epoch.checked_add(1).expect("static epoch");
+         build_statics(&mut d, &mut *a, &mut w);
+@@ -773,7 +804,8 @@ impl View<'_, Scope<'_>> {
+             return Err(Error::NotInstalled);
+         }
+         let mut a = self.service.provider.borrow_mut();
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         let id = key(17);
+         let mut backing: Vec<_> = (0..u64::from(N)).map(key).collect();
+@@ -848,7 +880,8 @@ impl View<'_, Scope<'_>> {
+             return Err(Error::NotInstalled);
+         }
+         let mut a = self.service.provider.borrow_mut();
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         let epoch = d.static_epoch;
+         let ribbon = d.ribbon.as_mut().unwrap().replace(
+@@ -890,7 +923,8 @@ impl View<'_, Scope<'_>> {
+     pub(crate) fn refine_probe(&self) -> Result<Vec<u64>> {
+         let mut d = self.memory.write()?;
+         let mut a = self.service.provider.borrow_mut();
+-        let mut buffer = NodeBuffer::new();
++        let mut scratch = self.service.scratch.borrow();
++        let buffer = &mut scratch[0];
+         let mut w = buffer.workspace();
+         if !d.probe_ready {
+             return Err(Error::NotInstalled);
+@@ -1004,3 +1038,75 @@ fn rateless_step(
+     }
+     (p.work, decoder_state(decoder.status()))
+ }
++
++#[cfg(all(test, not(target_family = "wasm")))]
++mod scratch_tests {
++    use super::*;
++    use std::{any::TypeId, panic::AssertUnwindSafe, rc::Rc};
++
++    #[test]
++    fn slots_reuse_initialized_bytes_and_the_selected_allocator() {
++        let pool = ScratchPool::new_in(ScratchAllocator::default());
++        let pointer;
++        {
++            let mut slots = pool.borrow();
++            assert!(
++                slots
++                    .iter()
++                    .all(|slot| slot.0.iter().all(|byte| *byte == 0))
++            );
++            pointer = slots[0].0.as_ptr() as usize;
++            let retained = cdk_rsx_engine_nyxus::contains(
++                pointer..pointer + core::mem::size_of::<[NodeBuffer; 2]>(),
++            );
++            assert_eq!(
++                retained,
++                TypeId::of::<ScratchAllocator>() == TypeId::of::<cdk_rsx_engine_nyxus::Nyxus>(),
++            );
++            let [first, second] = &mut *slots;
++            first.workspace().bytes_mut().fill(3);
++            second.workspace().bytes_mut().fill(7);
++        }
++        let slots = pool.borrow();
++        assert_eq!(slots[0].0.as_ptr() as usize, pointer);
++        assert!(slots[0].0.iter().all(|byte| *byte == 3));
++        assert!(slots[1].0.iter().all(|byte| *byte == 7));
++    }
++
++    #[test]
++    fn a_nested_loan_rejects_without_replacing_live_scratch() {
++        let pool = ScratchPool::new_in(ScratchAllocator::default());
++        let mut outer = pool.borrow();
++        outer[0].0[0] = 19;
++        assert!(std::panic::catch_unwind(AssertUnwindSafe(|| pool.borrow())).is_err());
++        assert_eq!(outer[0].0[0], 19);
++        drop(outer);
++        assert_eq!(pool.borrow()[0].0[0], 19);
++    }
++
++    #[test]
++    fn dropping_the_transient_service_releases_its_provider_lease() {
++        let provider = Rc::new(RefCell::new(
++            cdk_rsx_engine_minima::Arena::format(cdk_rsx_platform::VecMemory::new()).unwrap(),
++        ));
++        let actor = cdk_rsx_store::Store::default()
++            .install(&Mem::KEY, |scope| {
++                memory::new(scope, &mut *provider.borrow_mut())
++            })
++            .unwrap();
++        let descriptor = provider.borrow().root();
++        let image = provider.borrow().with_memory(Clone::clone);
++        let weak = Rc::downgrade(&provider);
++        let lab = Lab::bind(
++            actor.root(),
++            provider,
++            ScratchPool::new_in(ScratchAllocator::default()),
++        );
++        lab.scratch.borrow()[0].0[0] = 23;
++        assert!(weak.upgrade().is_some());
++        drop(lab);
++        assert!(weak.upgrade().is_none());
++        let reopened = cdk_rsx_engine_minima::Arena::open(image, descriptor).unwrap();
++        drop(reopened);
++    }
++}
+diff --git a/bench/minima-papers/src/root/mod.rs b/bench/minima-papers/src/root/mod.rs
+index cad53897..dddbcfa0 100644
+--- a/bench/minima-papers/src/root/mod.rs
++++ b/bench/minima-papers/src/root/mod.rs
+@@ -1,7 +1,7 @@
+ //! Declarative attachments and sole-provider startup/restoration wiring.
+ #[cdk_rsx::root(state = App, init = install, restore = reopen)]
+ pub mod memory;
+-use crate::lab::{self, Lab};
++use crate::lab::{self, Lab, ScratchPool};
+ use cdk_rsx_engine_minima::Arena;
+ use cdk_rsx_store::{Actor, Error, Result, Store};
+ use memory::current as Mem;
+@@ -38,7 +38,11 @@ impl App {
+                 .lab
+                 .reference(scope)?
+                 .ok_or(Error::NotInstalled)?;
+-            Ok(Lab::bind(reference, provider))
++            Ok(Lab::bind(
++                reference,
++                provider,
++                ScratchPool::new_in(std::alloc::Global),
++            ))
+         })?;
+         Ok(Self::new(actor, lab))
+     }

@@ -1,0 +1,651 @@
+{
+  "format": "cdk-rsx-sdk-and-lifecycle-qualification-v1",
+  "sources": {
+    "sdk": "3d8ca030fac013f5dfcb218716ed2f107a6ed45b",
+    "runtime": "4318e9da"
+  },
+  "counts": {
+    "canonical_artifacts": 8,
+    "native_unit": 21,
+    "native_docs": 10,
+    "actual_ic_named_scenarios": {
+      "sdk": 3,
+      "arena": 13,
+      "callback": 11,
+      "timer": 5
+    },
+    "actual_ic_named_scenarios_total": 32
+  },
+  "artifacts": {
+    "quickstart": {
+      "source_commit": "3d8ca030fac013f5dfcb218716ed2f107a6ed45b",
+      "features": [],
+      "source_pins": 242,
+      "wasm_sha256": "cb4ea24c8029e813852ef41a6e7fa79eeabfe37dfd19cba12c9d688a92681726",
+      "original_artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/promotion-sdk/build1",
+      "source_archive": {
+        "path": "source-archives/1f3ebc8d22d35d7bafcc327bfa36dc25880690f84ff9eb883a4bd4d0f387a725.json.gz",
+        "bytes": 665191,
+        "sha256": "1f3ebc8d22d35d7bafcc327bfa36dc25880690f84ff9eb883a4bd4d0f387a725"
+      },
+      "metadata": {
+        "path": "metadata/26378b031dbdb7ed0d88ee9adc9eb6271d7bedec87f1b4d913069985b16b92d4.json.gz",
+        "bytes": 87284,
+        "sha256": "26378b031dbdb7ed0d88ee9adc9eb6271d7bedec87f1b4d913069985b16b92d4"
+      },
+      "manifest": {
+        "path": "artifacts/quickstart/manifest.json.gz",
+        "bytes": 14077,
+        "sha256": "abdb122018479bc09e6fa923e1d4c38155281aa1f6f912f29eda7788018492cf"
+      },
+      "supporting_records": [
+        {
+          "path": "artifacts/quickstart/build.json.gz",
+          "bytes": 832,
+          "sha256": "7693e5c78d03e04bafbbe9d36328b0f4dda245f4d7d2a67995ecadb522a1c63f"
+        },
+        {
+          "path": "artifacts/quickstart/inspect.json.gz",
+          "bytes": 121,
+          "sha256": "433a159aa00173fd0b17b3cd72f60c3a4531c9fd5e92a36a32df4972169fb1af"
+        },
+        {
+          "path": "artifacts/quickstart/memory.json.gz",
+          "bytes": 566,
+          "sha256": "877f9871f6852b7675956fbbbce8d5e01b42f35bdcc00dbb8aceb23e12b63180"
+        },
+        {
+          "path": "artifacts/quickstart/source-before.json.gz",
+          "bytes": 12226,
+          "sha256": "9da9cad1f176298e4cc990c5fd4bf9c9504b1d21618d1e5e8dbac592500401c6"
+        },
+        {
+          "path": "artifacts/quickstart/toolchain.txt.gz",
+          "bytes": 176,
+          "sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+        },
+        {
+          "path": "artifacts/quickstart/SHA256SUMS.gz",
+          "bytes": 737,
+          "sha256": "a128289f68dc14af1c50e2a303bea11f713076f9628175c59641daa7c987c5ef"
+        }
+      ]
+    },
+    "shop": {
+      "source_commit": "3d8ca030fac013f5dfcb218716ed2f107a6ed45b",
+      "features": [],
+      "source_pins": 242,
+      "wasm_sha256": "aae1ff9ddf429e2b02a8a806ada1bba36d26052e74f7ce6b5a817cd5d0b828b8",
+      "original_artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/promotion-sdk/build1",
+      "source_archive": {
+        "path": "source-archives/1f3ebc8d22d35d7bafcc327bfa36dc25880690f84ff9eb883a4bd4d0f387a725.json.gz",
+        "bytes": 665191,
+        "sha256": "1f3ebc8d22d35d7bafcc327bfa36dc25880690f84ff9eb883a4bd4d0f387a725"
+      },
+      "metadata": {
+        "path": "metadata/697255f041bc20d7586a0ecad6524ecc5df447094b5e9016ace41389328fe5ee.json.gz",
+        "bytes": 87283,
+        "sha256": "697255f041bc20d7586a0ecad6524ecc5df447094b5e9016ace41389328fe5ee"
+      },
+      "manifest": {
+        "path": "artifacts/shop/manifest.json.gz",
+        "bytes": 14072,
+        "sha256": "dac8507cec5b2b0d957ceb61790d445bac3377850baf6eaae1a71aa3dba8abfe"
+      },
+      "supporting_records": [
+        {
+          "path": "artifacts/shop/build.json.gz",
+          "bytes": 823,
+          "sha256": "b11030b4c5a1870186bf08659b3b73261be4c20f1ec0edde69519cd36a1acd70"
+        },
+        {
+          "path": "artifacts/shop/inspect.json.gz",
+          "bytes": 123,
+          "sha256": "99ca430dbc12ab4b0e4d12fc7fe411e1ea2dd9d988ba9e031f5fa27c2d13d2e9"
+        },
+        {
+          "path": "artifacts/shop/memory.json.gz",
+          "bytes": 566,
+          "sha256": "743f92ecb08f2d8f0f4c9156962dec84ce3634594c61f0c962dbb2d4b812f87a"
+        },
+        {
+          "path": "artifacts/shop/source-before.json.gz",
+          "bytes": 12226,
+          "sha256": "9da9cad1f176298e4cc990c5fd4bf9c9504b1d21618d1e5e8dbac592500401c6"
+        },
+        {
+          "path": "artifacts/shop/toolchain.txt.gz",
+          "bytes": 176,
+          "sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+        },
+        {
+          "path": "artifacts/shop/SHA256SUMS.gz",
+          "bytes": 728,
+          "sha256": "d6b9a1fdd15f405700c1838b24ae34599fd508a5433ff84eaed2fd5147df63bb"
+        }
+      ]
+    },
+    "async-probe": {
+      "source_commit": "3d8ca030fac013f5dfcb218716ed2f107a6ed45b",
+      "features": [],
+      "source_pins": 242,
+      "wasm_sha256": "ce0da17b1f8ad2ff7068ec2becf8ceeaebc4a878760bde4fae5fefb9c346c2a3",
+      "original_artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/promotion-sdk/build1",
+      "source_archive": {
+        "path": "source-archives/1f3ebc8d22d35d7bafcc327bfa36dc25880690f84ff9eb883a4bd4d0f387a725.json.gz",
+        "bytes": 665191,
+        "sha256": "1f3ebc8d22d35d7bafcc327bfa36dc25880690f84ff9eb883a4bd4d0f387a725"
+      },
+      "metadata": {
+        "path": "metadata/79a4f785f76295dc53207fc9cef83fdba056b3f0f7f7942142f6fd62b821f08d.json.gz",
+        "bytes": 87282,
+        "sha256": "79a4f785f76295dc53207fc9cef83fdba056b3f0f7f7942142f6fd62b821f08d"
+      },
+      "manifest": {
+        "path": "artifacts/async-probe/manifest.json.gz",
+        "bytes": 14078,
+        "sha256": "f9552fc4700f91c88656b82dbc04e86ef51c048e1107dc2983d46d2152fcd4ce"
+      },
+      "supporting_records": [
+        {
+          "path": "artifacts/async-probe/build.json.gz",
+          "bytes": 831,
+          "sha256": "fe8f6014485baafca49193623d38e4b0d71e143dea047c8421f3a5d55e6dbf1f"
+        },
+        {
+          "path": "artifacts/async-probe/inspect.json.gz",
+          "bytes": 124,
+          "sha256": "08a265271a6a56a9f97bb9ff50b56475c1ed0a80769124f41280ce3f804898dd"
+        },
+        {
+          "path": "artifacts/async-probe/memory.json.gz",
+          "bytes": 566,
+          "sha256": "ff02cd36af069a289979c3630b791cd0b3b38459b6cd9b2e89c64269fef8bbae"
+        },
+        {
+          "path": "artifacts/async-probe/source-before.json.gz",
+          "bytes": 12226,
+          "sha256": "9da9cad1f176298e4cc990c5fd4bf9c9504b1d21618d1e5e8dbac592500401c6"
+        },
+        {
+          "path": "artifacts/async-probe/toolchain.txt.gz",
+          "bytes": 176,
+          "sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+        },
+        {
+          "path": "artifacts/async-probe/SHA256SUMS.gz",
+          "bytes": 739,
+          "sha256": "6bc17bf3fe84a3db221a6deca9cc954343b79082d8fd14940d7a3e3c3358c91f"
+        }
+      ]
+    },
+    "arena-v1": {
+      "source_commit": "4318e9dad4a44bb954d6357b36a0b30ac771d86b",
+      "features": [],
+      "source_pins": 508,
+      "wasm_sha256": "18d9e9f85f87a95169d08685b2878e5c9a2d0b827bbbcf1fe60ba62ca3bea8ab",
+      "original_artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/arena-v1",
+      "source_archive": {
+        "path": "source-archives/a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96.json.gz",
+        "bytes": 1138083,
+        "sha256": "a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96"
+      },
+      "metadata": {
+        "path": "metadata/4aea643726dece52fbc73e647ac05802ffb7fad16e4007ebd75c63f0afe6398c.json.gz",
+        "bytes": 101663,
+        "sha256": "4aea643726dece52fbc73e647ac05802ffb7fad16e4007ebd75c63f0afe6398c"
+      },
+      "manifest": {
+        "path": "artifacts/arena-v1/manifest.json.gz",
+        "bytes": 27430,
+        "sha256": "2333156c9fa395753392cccd747d12001470e7e5c005c89ec8cf0d6ea695698a"
+      },
+      "supporting_records": [
+        {
+          "path": "artifacts/arena-v1/build.json.gz",
+          "bytes": 836,
+          "sha256": "50a354a091aaa01f3785c21faf5aa672c7c08da075dd5190f40c6719d38eb5d1"
+        },
+        {
+          "path": "artifacts/arena-v1/inspect.json.gz",
+          "bytes": 124,
+          "sha256": "c409e232f30f063a29d49b016caac3e357230abd86497b4f3cd6b93e5ed3da97"
+        },
+        {
+          "path": "artifacts/arena-v1/memory.json.gz",
+          "bytes": 566,
+          "sha256": "188a31ca9a437c8dc06371073fc7f821aaf07c8a110e70dd114e24277a57ed9c"
+        },
+        {
+          "path": "artifacts/arena-v1/source-before.json.gz",
+          "bytes": 24874,
+          "sha256": "888322a474687d9b97d9c3fa0cf2b05fba4a6eef7ec72bfeef1734a1d7b12e5a"
+        },
+        {
+          "path": "artifacts/arena-v1/toolchain.txt.gz",
+          "bytes": 176,
+          "sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+        },
+        {
+          "path": "artifacts/arena-v1/SHA256SUMS.gz",
+          "bytes": 740,
+          "sha256": "ccdd8f5dd2f99e555fc224655f53870257fee68f92040010726605c00107a9a0"
+        },
+        {
+          "path": "artifacts/arena-v1/canonical-manifest.json.gz",
+          "bytes": 26784,
+          "sha256": "26f416993e1508f47b43f01df671ffe933b9c93178bfc4f0641a2acf84aa4bb4"
+        }
+      ]
+    },
+    "arena-business": {
+      "source_commit": "4318e9dad4a44bb954d6357b36a0b30ac771d86b",
+      "features": [
+        "business-two"
+      ],
+      "source_pins": 508,
+      "wasm_sha256": "fb3168dc27d7b0fa75fef4d52e093e85c160db36e892740a87251c8a9f8ba5b9",
+      "original_artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/arena-business",
+      "source_archive": {
+        "path": "source-archives/a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96.json.gz",
+        "bytes": 1138083,
+        "sha256": "a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96"
+      },
+      "metadata": {
+        "path": "metadata/4aea643726dece52fbc73e647ac05802ffb7fad16e4007ebd75c63f0afe6398c.json.gz",
+        "bytes": 101663,
+        "sha256": "4aea643726dece52fbc73e647ac05802ffb7fad16e4007ebd75c63f0afe6398c"
+      },
+      "manifest": {
+        "path": "artifacts/arena-business/manifest.json.gz",
+        "bytes": 27470,
+        "sha256": "2f7c7739d2ec90d75cc6b72f34355d458135bf195f48d4f1fb09b4b64fc21044"
+      },
+      "supporting_records": [
+        {
+          "path": "artifacts/arena-business/build.json.gz",
+          "bytes": 850,
+          "sha256": "68b74ffb7a28aa274c78e9d3b2cde251b357cf5ecef6580f4fd7d814d310d725"
+        },
+        {
+          "path": "artifacts/arena-business/inspect.json.gz",
+          "bytes": 124,
+          "sha256": "c409e232f30f063a29d49b016caac3e357230abd86497b4f3cd6b93e5ed3da97"
+        },
+        {
+          "path": "artifacts/arena-business/memory.json.gz",
+          "bytes": 566,
+          "sha256": "188a31ca9a437c8dc06371073fc7f821aaf07c8a110e70dd114e24277a57ed9c"
+        },
+        {
+          "path": "artifacts/arena-business/source-before.json.gz",
+          "bytes": 24874,
+          "sha256": "888322a474687d9b97d9c3fa0cf2b05fba4a6eef7ec72bfeef1734a1d7b12e5a"
+        },
+        {
+          "path": "artifacts/arena-business/toolchain.txt.gz",
+          "bytes": 176,
+          "sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+        },
+        {
+          "path": "artifacts/arena-business/SHA256SUMS.gz",
+          "bytes": 743,
+          "sha256": "ce0a95931bb181fdfaa70ef5c2b4086751fd43681bebe4fd714da96a5d643a1c"
+        },
+        {
+          "path": "artifacts/arena-business/canonical-manifest.json.gz",
+          "bytes": 26811,
+          "sha256": "5aee1271cbff212741769f2f01514f2c80111e2877cdd9c6dcd5b18d74f63890"
+        }
+      ]
+    },
+    "arena-v2": {
+      "source_commit": "4318e9dad4a44bb954d6357b36a0b30ac771d86b",
+      "features": [
+        "revision-two"
+      ],
+      "source_pins": 508,
+      "wasm_sha256": "b464f65f74e736b492e5016e4c911d270afaa155d21e6aabb67fa16a5f258131",
+      "original_artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/arena-v2",
+      "source_archive": {
+        "path": "source-archives/a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96.json.gz",
+        "bytes": 1138083,
+        "sha256": "a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96"
+      },
+      "metadata": {
+        "path": "metadata/4aea643726dece52fbc73e647ac05802ffb7fad16e4007ebd75c63f0afe6398c.json.gz",
+        "bytes": 101663,
+        "sha256": "4aea643726dece52fbc73e647ac05802ffb7fad16e4007ebd75c63f0afe6398c"
+      },
+      "manifest": {
+        "path": "artifacts/arena-v2/manifest.json.gz",
+        "bytes": 27468,
+        "sha256": "53b175898b4f6764bbee23208951057d202590d7874b9d25eb9ffedc35afa9ab"
+      },
+      "supporting_records": [
+        {
+          "path": "artifacts/arena-v2/build.json.gz",
+          "bytes": 850,
+          "sha256": "68a5e76461a1ea7ff8b249859e659f99cd486b5e66823cc75b015d952c5301e4"
+        },
+        {
+          "path": "artifacts/arena-v2/inspect.json.gz",
+          "bytes": 125,
+          "sha256": "520edcf1227c9a079a869cf45e66a0defacc9da1d3e0b3507e1b68b8baf45e89"
+        },
+        {
+          "path": "artifacts/arena-v2/memory.json.gz",
+          "bytes": 566,
+          "sha256": "01d822824e715526c08578042b9976d778c25c8393a8ab887a0fd7492becdbd9"
+        },
+        {
+          "path": "artifacts/arena-v2/source-before.json.gz",
+          "bytes": 24874,
+          "sha256": "888322a474687d9b97d9c3fa0cf2b05fba4a6eef7ec72bfeef1734a1d7b12e5a"
+        },
+        {
+          "path": "artifacts/arena-v2/toolchain.txt.gz",
+          "bytes": 176,
+          "sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+        },
+        {
+          "path": "artifacts/arena-v2/SHA256SUMS.gz",
+          "bytes": 740,
+          "sha256": "c951b0dd7d1b7bfad95a80c412efc88547f07704472bf5770e88ce1578c4b6d9"
+        },
+        {
+          "path": "artifacts/arena-v2/canonical-manifest.json.gz",
+          "bytes": 26801,
+          "sha256": "32e11fb908037c1e2b4175cffc6fa7de2d01cb30d376bdd5aecbe65fa05b2e1f"
+        }
+      ]
+    },
+    "arena-bad": {
+      "source_commit": "4318e9dad4a44bb954d6357b36a0b30ac771d86b",
+      "features": [
+        "incompatible-layout"
+      ],
+      "source_pins": 508,
+      "wasm_sha256": "032baf90d6de492e4f34dcbffd5ec6c38cd400a218c9886b899241f4b693752b",
+      "original_artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/arena-bad",
+      "source_archive": {
+        "path": "source-archives/a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96.json.gz",
+        "bytes": 1138083,
+        "sha256": "a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96"
+      },
+      "metadata": {
+        "path": "metadata/4aea643726dece52fbc73e647ac05802ffb7fad16e4007ebd75c63f0afe6398c.json.gz",
+        "bytes": 101663,
+        "sha256": "4aea643726dece52fbc73e647ac05802ffb7fad16e4007ebd75c63f0afe6398c"
+      },
+      "manifest": {
+        "path": "artifacts/arena-bad/manifest.json.gz",
+        "bytes": 27480,
+        "sha256": "fc1400ac44b9b664ec04da5517b4afcc94f01580364b8251fc72e43a17926dc4"
+      },
+      "supporting_records": [
+        {
+          "path": "artifacts/arena-bad/build.json.gz",
+          "bytes": 856,
+          "sha256": "d84f66d9e5c45d065b928232eb2caafac925e3794aef9f6cb15d3a37cc1a0ff4"
+        },
+        {
+          "path": "artifacts/arena-bad/inspect.json.gz",
+          "bytes": 123,
+          "sha256": "f913421cbda66caba2ab4b0d6f3b658ab91164a6cd55e2fa173b792a67c23fac"
+        },
+        {
+          "path": "artifacts/arena-bad/memory.json.gz",
+          "bytes": 563,
+          "sha256": "76e574e24ad84095bbaa85ed39048b7f9cf7e16a8836849ed481f920fd109eca"
+        },
+        {
+          "path": "artifacts/arena-bad/source-before.json.gz",
+          "bytes": 24874,
+          "sha256": "888322a474687d9b97d9c3fa0cf2b05fba4a6eef7ec72bfeef1734a1d7b12e5a"
+        },
+        {
+          "path": "artifacts/arena-bad/toolchain.txt.gz",
+          "bytes": 176,
+          "sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+        },
+        {
+          "path": "artifacts/arena-bad/SHA256SUMS.gz",
+          "bytes": 743,
+          "sha256": "a920149dfad5fc0c112ad7e9110224532919297f558f90854eb22f7f6f79349c"
+        },
+        {
+          "path": "artifacts/arena-bad/canonical-manifest.json.gz",
+          "bytes": 26807,
+          "sha256": "6f8a84f0e6fcacbbe0564eea31d3d07edd0de07452531a28e6ad59e01c60e0c0"
+        }
+      ]
+    },
+    "callback": {
+      "source_commit": "4318e9dad4a44bb954d6357b36a0b30ac771d86b",
+      "features": [],
+      "source_pins": 508,
+      "wasm_sha256": "e468bc652f56aa864e377203648765c5d38118fe300ec267826813c6f6cf028c",
+      "original_artifact_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/promotion/callback",
+      "source_archive": {
+        "path": "source-archives/a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96.json.gz",
+        "bytes": 1138083,
+        "sha256": "a87332127b046de61c3202602ee3456765997f0f343b1fa0651e7ede8ab97c96"
+      },
+      "metadata": {
+        "path": "metadata/b6c31bbf92352248eee73f400280ac4ff46e746911a8be21c4dda48183e60d26.json.gz",
+        "bytes": 101664,
+        "sha256": "b6c31bbf92352248eee73f400280ac4ff46e746911a8be21c4dda48183e60d26"
+      },
+      "manifest": {
+        "path": "artifacts/callback/manifest.json.gz",
+        "bytes": 27430,
+        "sha256": "5486e25d1e7aa1801d07038364b4c0d38a78c9495db887ae24517e4866c5ed00"
+      },
+      "supporting_records": [
+        {
+          "path": "artifacts/callback/build.json.gz",
+          "bytes": 840,
+          "sha256": "1712bc07ea3419fef1c09c0cca4f6ad00ff6cd1c7adbcd9369287fdd675c131a"
+        },
+        {
+          "path": "artifacts/callback/inspect.json.gz",
+          "bytes": 159,
+          "sha256": "2c46b57066f0ce453a2cce5cdcb60f38c2ab907a06a112c6fa19fabce540089c"
+        },
+        {
+          "path": "artifacts/callback/memory.json.gz",
+          "bytes": 598,
+          "sha256": "1dda1dd2fc0779f3bffaab344dfe7c044a7242d77239a2a90f5f940b080fd12b"
+        },
+        {
+          "path": "artifacts/callback/source-before.json.gz",
+          "bytes": 24874,
+          "sha256": "888322a474687d9b97d9c3fa0cf2b05fba4a6eef7ec72bfeef1734a1d7b12e5a"
+        },
+        {
+          "path": "artifacts/callback/toolchain.txt.gz",
+          "bytes": 176,
+          "sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+        },
+        {
+          "path": "artifacts/callback/SHA256SUMS.gz",
+          "bytes": 743,
+          "sha256": "376936dad9d4ee6665872ab5e92164a18b5ff3e0df6ecb1aaf5430cfab73bb10"
+        },
+        {
+          "path": "artifacts/callback/canonical-manifest.json.gz",
+          "bytes": 26784,
+          "sha256": "82c651380b49d6eba524d76cb465b93a8b564b407084c4ab6b58ee959baabd42"
+        }
+      ]
+    }
+  },
+  "native": {
+    "receipt": {
+      "path": "native/receipt.json",
+      "bytes": 7737,
+      "sha256": "87891380243ddbd6e6108b5bb973230e9c2e8a2e54f8a0044f7b0b23d167ae98"
+    },
+    "log": {
+      "path": "native/sdk-examples-native.log.gz",
+      "bytes": 1631,
+      "sha256": "cefb990a5b17e40932f3a449a932a625e3683d03b8976cd54521189994aa1f76"
+    },
+    "own_source_pins_match_canonical_sdk": 56
+  },
+  "runs": {
+    "sdk": [
+      {
+        "path": "results/sdk/result.json",
+        "bytes": 1306,
+        "sha256": "462768e7dca6a56a10f51ecdd93692108c6fd51514215dd4d3ab675d6837ba1e"
+      }
+    ],
+    "arena": [
+      {
+        "path": "results/arena/result.json",
+        "bytes": 8605,
+        "sha256": "9e030d0018ebfc676abc3ba6b4238944ff445c8d791cfbab4aa222d8f34eb661"
+      }
+    ],
+    "callback": [
+      {
+        "path": "results/callback/actual-ic.json",
+        "bytes": 11182,
+        "sha256": "70fe4e4acec5c01afc34ca2b937da76d983017db087c7c914f0f784095bc807f"
+      },
+      {
+        "path": "results/callback/callback-trap-logs.json",
+        "bytes": 3975,
+        "sha256": "a7edcfedc1e0dedf197dfb81d27c11220f029bff7c5a9316e1ff042e05b636ac"
+      }
+    ],
+    "timer": [
+      {
+        "path": "results/timer/actual-ic.json",
+        "bytes": 3587,
+        "sha256": "e41df199af74c9a7a41888c349908deceead2ee919de4dfd5ca486110ff4bc6c"
+      },
+      {
+        "path": "results/timer/timer-trap-logs.json",
+        "bytes": 2283,
+        "sha256": "1c35bb653547a577223f2191ff2f22900465578fd9b6efae32d4e9a6bd56e8e9"
+      },
+      {
+        "path": "results/timer/cancelled-timer-trace.json.gz",
+        "bytes": 267,
+        "sha256": "4072b8d7bb77fd24805ba2067bcb7b65a7eb39b17313fd123da89d05e6e34e44"
+      }
+    ]
+  },
+  "harness": {
+    "rrt/tools/sdk-lifecycle.mjs": {
+      "path": "harness/rrt/tools/sdk-lifecycle.mjs",
+      "bytes": 5280,
+      "sha256": "2911c870b56735480575650c433d242cff2438ee26510710f846b9de75a28eb9"
+    },
+    "rrt/tools/arena-lifecycle.mjs": {
+      "path": "harness/rrt/tools/arena-lifecycle.mjs",
+      "bytes": 9887,
+      "sha256": "28de0b5917cc9c4ca195ec24f9b676fe0c566fa3615c6aac18d471543b1342a9"
+    },
+    "rrt/tools/callback-safety.mjs": {
+      "path": "harness/rrt/tools/callback-safety.mjs",
+      "bytes": 11763,
+      "sha256": "970bdce90687f24d431e2942f6c4d426e0cab7f10fa44ef3fcf8b122c6542cc1"
+    },
+    "rrt/tools/callback-safety-logs.mjs": {
+      "path": "harness/rrt/tools/callback-safety-logs.mjs",
+      "bytes": 3171,
+      "sha256": "45c494644a770575310be5e37f9689af49bb8d42fbe896c26e3da9edb7e2a4e3"
+    },
+    "rrt/tools/timer-cancellation.mjs": {
+      "path": "harness/rrt/tools/timer-cancellation.mjs",
+      "bytes": 6531,
+      "sha256": "3c7126809192a21459df1b63fc4165afb9b0033ad69920eb9b8a89b4f0b39ef9"
+    },
+    "rrt/tools/timer-trap-logs.mjs": {
+      "path": "harness/rrt/tools/timer-trap-logs.mjs",
+      "bytes": 3277,
+      "sha256": "ba099487dd90961f71769df37f9f9c3e255594d6020e1a56a8ff3385f5ca31fe"
+    },
+    "rrt/bench/chat-rsx/bench/session.mjs": {
+      "path": "harness/rrt/bench/chat-rsx/bench/session.mjs",
+      "bytes": 4240,
+      "sha256": "b3dc4946fc216808f3af66943b943cd43998d0e37a89b74767bfa94c32ba4829"
+    },
+    "rrt/bench/chat-rsx/bench/strict-tick.mjs": {
+      "path": "harness/rrt/bench/chat-rsx/bench/strict-tick.mjs",
+      "bytes": 2170,
+      "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955"
+    },
+    "rrt/bench/chat-rsx/scripts/verify-build.mjs": {
+      "path": "harness/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+      "bytes": 1834,
+      "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+    },
+    "rrt/bench/fourcans-rsx/bench/native-memory-trace.mjs": {
+      "path": "harness/rrt/bench/fourcans-rsx/bench/native-memory-trace.mjs",
+      "bytes": 5884,
+      "sha256": "0768fd541a2dc9bed8032cecca9ea4acf84ead5ad19bafffbbfbbe40f1bbc084"
+    },
+    "ver1/tools/wire-client.mjs": {
+      "path": "harness/ver1/tools/wire-client.mjs",
+      "bytes": 5414,
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+    }
+  },
+  "logs": [
+    {
+      "path": "logs/sdk-build.log.gz",
+      "bytes": 2838,
+      "sha256": "28a90972e3b064d2b96e2726ef799dacb4e239497ba415712a32d4b36b638c66"
+    },
+    {
+      "path": "logs/sdk-ic.log.gz",
+      "bytes": 185,
+      "sha256": "c2ef00b60c5d1c34757723b6909306b27a5b1f68c7632413ee28eeaabdd88ef0"
+    },
+    {
+      "path": "logs/arena-v1-build.log.gz",
+      "bytes": 1629,
+      "sha256": "22a645af94ee11e8739bd8648af6c732a2a74eb1d2032c9dd6f6011d4327a0b7"
+    },
+    {
+      "path": "logs/arena-business-build.log.gz",
+      "bytes": 1384,
+      "sha256": "e0a690c83f54ec6ef329757bcddaf4dc8533f9e8df92b7286402ea576c059ff0"
+    },
+    {
+      "path": "logs/arena-v2-build.log.gz",
+      "bytes": 1382,
+      "sha256": "7206b872d3e0eceef15a3d2b1aa8d6d1c46dde2d20624c0569bc56de985d02ef"
+    },
+    {
+      "path": "logs/arena-bad-build.log.gz",
+      "bytes": 1389,
+      "sha256": "e719f87324ee4b4e0b02358bbc48b834e37f71d664e646560a3e5a94e5c1d9aa"
+    },
+    {
+      "path": "logs/callback-build.log.gz",
+      "bytes": 1418,
+      "sha256": "1d0127462c047ac1a98aa939c33cea226ae3498413e82a3b8cf8705a490371d7"
+    },
+    {
+      "path": "logs/arena-ic1.log.gz",
+      "bytes": 448,
+      "sha256": "930d1e343dbd2642ef51874a34a834f44e981072cb187597e0e2b7b25f852c67"
+    },
+    {
+      "path": "logs/callback-ic1.log.gz",
+      "bytes": 606,
+      "sha256": "dc7749c264483e09ae2d82b486ebd93222916d37f2ceecd7f920a15b7adac246"
+    },
+    {
+      "path": "logs/timer-ic1.log.gz",
+      "bytes": 340,
+      "sha256": "a7d4f27a77b8356adcd5abd6d841f05825ec5aaac10ac22c782cb4a6956fbe80"
+    }
+  ]
+}

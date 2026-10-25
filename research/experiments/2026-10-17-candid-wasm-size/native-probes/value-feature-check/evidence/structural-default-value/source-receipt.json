@@ -1,0 +1,131 @@
+{
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "cargo": "cargo 1.101.0-nightly (3960fa69b 2026-10-12)",
+  "packages": [
+    {
+      "name": "candid",
+      "version": "0.10.38",
+      "source": null,
+      "manifest_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/vendor/candid/Cargo.toml",
+      "features": [
+        "bignum",
+        "default",
+        "printer",
+        "serde_bytes",
+        "value"
+      ]
+    },
+    {
+      "name": "candid_derive",
+      "version": "0.10.38",
+      "source": null,
+      "manifest_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/vendor/candid_derive/Cargo.toml",
+      "features": []
+    },
+    {
+      "name": "serde",
+      "version": "1.0.229",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifest_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/Cargo.toml",
+      "features": [
+        "default",
+        "derive",
+        "serde_derive",
+        "std"
+      ]
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.229",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifest_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/Cargo.toml",
+      "features": [
+        "result",
+        "std"
+      ]
+    }
+  ],
+  "source_sha256": {
+    "vendor/candid/src/de.rs": "b692ff30877077894d7d923347351bf1bb8ec5a52a3ef2d7bbc72fde1fea5e65",
+    "vendor/candid/src/ser.rs": "927dbe85b5f1e8cd3acadc61775c2bc317976906de2f52665856f377c842acf0",
+    "vendor/candid/src/types/internal.rs": "00ead49cdb77e00819c1e0e58fd22210d157bab30012ab0dd0ef7909e540855b",
+    "vendor/candid/src/types/mod.rs": "6cc2e8df1886d4811f7caac9059531c711636c6e24d3314ca8e33577c4ca6da8",
+    "vendor/candid/src/types/static_type.rs": "65cb0ad0e6966411a84a207cabe92da0b21b9ed0abcd26db82ccfe162542e7b3",
+    "vendor/candid_derive/src/derive.rs": "aa44713f80d4a50df55512486e827a2c19a04f8e6cf5c8ed9ef7b7ef233ef518"
+  },
+  "probe_sha256": {
+    "Cargo.toml": "5f0ba195a16cb52da6f9f02ab83fa277782291fd8bc8732786ec1482eaec26fd",
+    "Cargo.lock": "f7bf309e8e6e3b0c95f97d7e577c7af48ffc99117e47115d555cd50558931937",
+    "src/lib.rs": "0592f82142b1791b639f72de10a997e73ee7c611ec9cff90d435e2a61bc992ec",
+    "run.sh": "6e6af587511f74d5852c676256f9726b1df18ab4e7c6c1d04bf934331189143e"
+  },
+  "command": "bash research/experiments/2026-10-17-candid-wasm-size/artifacts-compatibility-work/value-feature-check/run.sh",
+  "scope": "Native Candid default features plus value. Isolated target. No canister build or active source edits.",
+  "registry_baseline_packages": [
+    {
+      "name": "candid",
+      "version": "0.10.38",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifest_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38/Cargo.toml",
+      "features": [
+        "bignum",
+        "default",
+        "printer",
+        "serde_bytes",
+        "value"
+      ]
+    },
+    {
+      "name": "candid_derive",
+      "version": "0.10.38",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifest_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid_derive-0.10.38/Cargo.toml",
+      "features": []
+    },
+    {
+      "name": "serde",
+      "version": "1.0.229",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifest_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/Cargo.toml",
+      "features": [
+        "default",
+        "derive",
+        "serde_derive",
+        "std"
+      ]
+    },
+    {
+      "name": "serde_core",
+      "version": "1.0.229",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifest_path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/Cargo.toml",
+      "features": [
+        "result",
+        "std"
+      ]
+    }
+  ],
+  "results": {
+    "candidate": {
+      "passed": 6,
+      "failed": 0,
+      "exit_code": 0
+    },
+    "registry_baseline": {
+      "passed": 6,
+      "failed": 0,
+      "exit_code": 0
+    }
+  },
+  "logs_sha256": {
+    "test-output.log": "865a8b3a1a384ea699a425da313ba301f874942c8a26263c4d54ee7d8e35036f",
+    "registry-baseline/test-output.log": "1f6f6d5a88d9378c6a8c10f77f3f294747eeca5fb1cd7e1a9cbc64adfcb434f1",
+    "initial-candidate-output.log": "2604cd98af43ff9b747c005a48bceaef28b9617721df97736ab2ac84a1dee8a7",
+    "registry-baseline/initial-output.log": "fd62115c821facf66a119a55bd40bb165072d878bb2ce4552289564224ae07ed"
+  },
+  "qualification": "Targeted native default+value checks. Initial untyped nested-vector inference assumption failed identically on upstream; final test explicitly preserves the schema. Not exhaustive conformance or IC instruction evidence.",
+  "target_removed": {
+    "path": "target",
+    "bytes_before_removal": 137228097
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "status": "pass",
+  "samples": 668,
+  "compared_fields": "Every sample field including nested steps, requests, outputs, instruction counts and memory snapshots.",
+  "serial_path": "bench/results/2026-10-16-204839/api.json",
+  "serial_sha256": "2db7d4e7fd5b3a16cb0fe52527a5695257082f9f87761ac75b5577684350c5fd",
+  "parallel_path": "bench/results/2026-10-16-214941/merged/api.json",
+  "parallel_sha256": "320b1c28a8dcf8dccab49197187826e917959dc2518892ea967d97973843cb78",
+  "identical_wasm_artifacts": 18
+}

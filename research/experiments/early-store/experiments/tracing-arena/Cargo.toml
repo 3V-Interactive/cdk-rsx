@@ -1,0 +1,18 @@
+[package]
+name = "tracing-arena-experiment"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+incompatible-trace = []
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[dependencies]
+cdk-rsx-store = { path = "../../../crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../../../crates/cdk-rsx-collections" }

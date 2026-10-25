@@ -1,0 +1,81 @@
+Paper-family access/scratch candidates, round 3, 2026-10-22
+
+Source worktree: playground/minima-access-r3-20261022/worktrees/papers
+Base: 93b6d778 (compiled baseline source unchanged from 6ad75439).
+Scope is collection source/tests only. No Main, engine/Workspace, fixture,
+Wasm, PIC, neighboring repository or protected untracked document changes.
+
+Selectable commits:
+474f52bd282bacefe19a710b3cd4adea5d7a0f15
+  Stream Aeris mutation decoding through one payload workspace.
+19b573eed9e7355877afcb382cd7de6de2b6caea
+  Release static paper builder scratch before publication.
+  This commit is independent of the Aeris source changes.
+
+Ranked source findings:
+1. Aeris read_boxes copied the full padded physical image, then decoded all
+   slots to Vec<u64>, while materializing the complete Keepsake/memento output.
+   Read only compact metadata directly, then stream monotonically through
+   payload nodes via the existing operation-scoped SlotReader. Decode packed
+   bits using its bounded shift/mask path. Complete canonical/keepsake scan,
+   fingerprint ordering, displacements, admitted count, used slots and complete
+   authoritative backing checks remain. Output/fixed stable bytes are identical.
+   In the canonical q=12/shift=4096/r=8/m=4 fixture, removed simultaneous
+   backing is 20,480 padded-image + 65,536 decoded-slot - 3,072 metadata =
+   82,944 bytes. This is source arithmetic, not measured heap-region savings.
+   Reading every payload node reduces stable copied bytes only by 1,024 bytes;
+   an untouched payload node remains eligible for its one first read. No data
+   cache survives the call. The small per-reader adjacent-slot cache is existing
+   SlotReader behavior for packed slots crossing logical nodes.
+2. Static builder lifetimes overlap now-dead preparation with output/verification:
+   PHOBIC releases placement records/occupied/positions before compressed seed
+   and verification allocations, raw seeds before verification, and seen/keys/
+   transient prefix before retained-owner publication. Ribbon releases keys and
+   coefficients after complete solution verification. ZOR extracts its verified
+   solution/stats and drops the entire peeling graph and input before allocating
+   retained directories/publication. No work/admission bound, statistics, chosen
+   seeds, verification, encoded byte or algorithm changes. Earlier deallocation
+   may change allocator/page layout; actual complete IC screening must decide.
+
+Other family scan:
+- Memento already keeps compact metadata plus selected-run/cluster scratch.
+- Breadcrumb read paths already probe encoded buckets; mutation copies are
+  bounded tiny primary/two-overflow images needed to reject Full unchanged.
+- Set/Q/Exa estimates and pair operations already stream node registers.
+  No cutoff cache, changed-span tracking or statistical-model changes attempted.
+- Omni queries already stream bounded per-cell samples; no query rewrite.
+- DDS queries stream bins; merge's proposed counters are needed for arithmetic
+  preflight before any publication, so left intact.
+- Ribbon/PHOBIC/ZOR reads already consume bounded payload spans; only static
+  scratch lifetimes selected above, not their hashes/encodings.
+- Rateless durable narrow FixedVec operations offer possible source reuse but
+  require a broader heap/peeling API design; no algorithm/session edits made.
+- Graph already shares bounded page reads and 2KiB XOR accumulator/prefix work.
+  No graph-statistics, flush/order/recovery changes.
+
+Validation:
+Commands, canonical lease and environment are recorded in native-screen.sh.
+Full locked offline metadata uses explicit ver1 or fixture manifest paths.
+Initial metadata command without a manifest failed before compilation because
+the repository root has no Cargo.toml; corrected explicit manifest succeeded.
+Source stayed frozen at 19b573ee during the native batch.
+Native screen outcome is recorded separately after completion in RESULT.txt.
+No independent Wasm/PIC builds or performance qualification claims.
+
+Added behavior/traffic tests:
+- Full Aeris read codec round-trip at all 1..8-byte slot widths, including
+  growing fingerprints, packed slot boundaries, multiple source nodes and
+  a poisoned reused NodeBuffer. Existing bit fixtures are independent controls.
+- Complete Aeris preflight (real admitted keys, no-false-positive refinement)
+  validates all backing state through a storage wrapper that forbids writes,
+  counts actual reads, requires a source node be visited once, requires compact
+  metadata (not padded image) and checks backing/state unchanged.
+- Existing full collection, paper-owner native and write-lifecycle tests run
+  in one leased batch, including rejection/Full, statistical outputs, exact
+  static verification/stats, fault boundaries and durable progress semantics.
+
+Qualification boundary:
+Native source/traffic screening is not actual first-read API/page accounting,
+KEEP, rollback or IC instruction evidence. Parent owns canonical Wasm, pinned
+PIC and exact-source/binary selection. Reuse qualified unchanged baseline by
+hash; do not infer cross-family gains from an aggregate or scratch byte count.

@@ -1,0 +1,25 @@
+--- a/src/de.rs
++++ b/src/de.rs
+@@ -426,13 +426,20 @@
+         };
+         let mut reader = Cursor::new(bytes);
+         reader.set_position(header_len as u64);
++        // get_value installs both types before decoding an argument. Reuse an
++        // already owned header type for the nonempty initial state; empty input
++        // keeps Unknown for the existing trailing-input diagnostics.
++        let (wire_type, expect_type) = match types.first() {
++            Some(ty) => (ty.clone(), ty.clone()),
++            None => (TypeInner::Unknown.into(), TypeInner::Unknown.into()),
++        };
+         Ok(Deserializer {
+             input: reader,
+             table,
+             types,
+             type_index: 0,
+-            wire_type: TypeInner::Unknown.into(),
+-            expect_type: TypeInner::Unknown.into(),
++            wire_type,
++            expect_type,
+             gamma: Gamma::default(),
+             field_name: None,
+             is_untyped: false,

@@ -1,0 +1,129 @@
+{
+  "control_runtime": "30620aa9ddfb555a5e67c35aa5bb5ecdffc04b30",
+  "reactor_runtime": "1ee070bf",
+  "frozen_source": "d117e851",
+  "qualified_build_dependency": "selected cache306 main ab4c53ac + private join outcomes4cf66eba",
+  "exact_work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "202800",
+    "requestItems": "178800",
+    "resultItems": "178800",
+    "scheduleItems": "1200",
+    "eventItems": "1200",
+    "wireFramesOffered": "360000",
+    "reofferedFrames": "0",
+    "verifiedCanonicalBlocks": 512
+  },
+  "configuration": {
+    "canisters": 8,
+    "workloadName": "heavy",
+    "roundMillis": 600,
+    "budget": "500000000",
+    "concurrency": 4096,
+    "batchBytes": 1900000,
+    "callbacks": 40,
+    "rates": [
+      1000
+    ],
+    "arrivalRounds": 30,
+    "maxRounds": 1000,
+    "batchSizes": [
+      1024
+    ],
+    "crossSubnet": false
+  },
+  "all_work_matches": true,
+  "all_tails_zero": true,
+  "all_errors_rejections_traps_zero": true,
+  "ordinary_observer_placement_and_latency_equal": true,
+  "control_ordinary": {
+    "rounds": 187,
+    "simulatedMillis": 112200,
+    "physicalCalls": "3477",
+    "cyclesCharged": 2130589247690,
+    "wallMillis": 155033.104532,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 97200,
+      "p95": 106200,
+      "maximum": 108600
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/cache-aligned-main-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-44663b3b.json",
+    "sha256": "efaef90011865eb816d612777570875a45d7a5ce232bce2748e4684a1dd614d9",
+    "wasm_sha256": "44663b3b4124037b271a63be86fd60b6417cbbc5a3d420e1c79fcc608f7c84bf"
+  },
+  "control_observer": {
+    "rounds": 187,
+    "simulatedMillis": 112200,
+    "physicalCalls": "3477",
+    "cyclesCharged": 2130602593963,
+    "wallMillis": 155272.49498699998,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 97200,
+      "p95": 106200,
+      "maximum": 108600
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/cache-aligned-main-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-371e7258.json",
+    "sha256": "8ef6e40f22333824ff33c09a3ccbd082c8931c2e5bcdc84cc065739878c75fbe",
+    "wasm_sha256": "371e725858dbb3e6b69dade4e8d72d3f5bb28575f03f37a1e287c18cba8b30b7",
+    "instructions": "956011275696",
+    "returningEntries": "28488"
+  },
+  "candidate_ordinary": {
+    "rounds": 174,
+    "simulatedMillis": 104400,
+    "physicalCalls": "3545",
+    "cyclesCharged": 2018559070368,
+    "wallMillis": 144679.232124,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 89400,
+      "p95": 98400,
+      "maximum": 101400
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-a33fe548.json",
+    "sha256": "8c79e729a1d5a06e71959456eb83f4824d5398d63737416a984d8bd9ead4f3cf",
+    "wasm_sha256": "a33fe548d02a58a2119b73053979f3d623da2da65a55d4b41ca54e2ceb1ba9db"
+  },
+  "candidate_observer": {
+    "rounds": 174,
+    "simulatedMillis": 104400,
+    "physicalCalls": "3545",
+    "cyclesCharged": 2018572372396,
+    "wallMillis": 145752.916018,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 89400,
+      "p95": 98400,
+      "maximum": 101400
+    },
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/join-results-full-observer-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4d445a49.json",
+    "sha256": "50389135e96e8507eaa939ef3cef0c9445612eeec63e7aebf055a0f12cc7450f",
+    "wasm_sha256": "4d445a4931cdc724d5792d1ab273c185a0fe207de444407799dfeb7bc0adbe7b",
+    "instructions": "900225108868",
+    "returningEntries": "28394"
+  },
+  "control_placement_equal": true,
+  "candidate_placement_equal": true,
+  "instruction_change_percent": -5.835304273726926,
+  "ordinary_cycle_charge_change_percent": -5.25817810464706,
+  "scope": "Full8 exact-work candidate gate against qualified immutable cache306 ordinary/observer controls; layout/lifecycle qualification separate. Whole returning-entry Counter0 includes encoding, runtime and transport work plus matched observer overhead; ordinary cycles remain separate. Fresh instances, no cross-contract saved-state reuse."
+}

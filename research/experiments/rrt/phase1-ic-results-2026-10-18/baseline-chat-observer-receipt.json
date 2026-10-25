@@ -1,0 +1,272 @@
+{
+  "callback_element_references_redirected": {
+    "2799": 3877,
+    "2800": 3878,
+    "2881": 3880,
+    "2882": 3879
+  },
+  "callback_table_slots": [
+    {
+      "original": 2799,
+      "slot": 959,
+      "table": 0,
+      "wrapper": 3877
+    },
+    {
+      "original": 2800,
+      "slot": 960,
+      "table": 0,
+      "wrapper": 3878
+    },
+    {
+      "original": 2882,
+      "slot": 976,
+      "table": 0,
+      "wrapper": 3879
+    },
+    {
+      "original": 2881,
+      "slot": 977,
+      "table": 0,
+      "wrapper": 3880
+    }
+  ],
+  "callsites": [
+    {
+      "function": 2798,
+      "function_name": "_RNvMsi_NtCs9Ea65XBRvk0_7cdk_rsx4callNtB5_4Call7perform",
+      "import": "call_new",
+      "offset": 2534982,
+      "preceding_operators": [
+        "Block { blockty: Empty }",
+        "LocalGet { local_index: 1 }",
+        "I64Eqz",
+        "LocalTee { local_index: 9 }",
+        "BrIf { relative_depth: 0 }",
+        "LocalGet { local_index: 4 }",
+        "LocalGet { local_index: 3 }",
+        "LocalGet { local_index: 8 }",
+        "LocalGet { local_index: 7 }",
+        "I64Const { value: 959 }",
+        "LocalGet { local_index: 1 }",
+        "I64Const { value: 16 }",
+        "I64Add",
+        "LocalTee { local_index: 10 }",
+        "I64Const { value: 959 }",
+        "LocalGet { local_index: 10 }"
+      ]
+    },
+    {
+      "function": 2798,
+      "function_name": "_RNvMsi_NtCs9Ea65XBRvk0_7cdk_rsx4callNtB5_4Call7perform",
+      "import": "call_on_cleanup",
+      "offset": 2535001,
+      "preceding_operators": [
+        "LocalTee { local_index: 9 }",
+        "BrIf { relative_depth: 0 }",
+        "LocalGet { local_index: 4 }",
+        "LocalGet { local_index: 3 }",
+        "LocalGet { local_index: 8 }",
+        "LocalGet { local_index: 7 }",
+        "I64Const { value: 959 }",
+        "LocalGet { local_index: 1 }",
+        "I64Const { value: 16 }",
+        "I64Add",
+        "LocalTee { local_index: 10 }",
+        "I64Const { value: 959 }",
+        "LocalGet { local_index: 10 }",
+        "Call { function_index: 8 }",
+        "I64Const { value: 960 }",
+        "LocalGet { local_index: 10 }"
+      ]
+    },
+    {
+      "function": 2798,
+      "function_name": "_RNvMsi_NtCs9Ea65XBRvk0_7cdk_rsx4callNtB5_4Call7perform",
+      "import": "call_new",
+      "offset": 2535026,
+      "preceding_operators": [
+        "I64Const { value: 959 }",
+        "LocalGet { local_index: 10 }",
+        "Call { function_index: 8 }",
+        "I64Const { value: 960 }",
+        "LocalGet { local_index: 10 }",
+        "Call { function_index: 9 }",
+        "Br { relative_depth: 1 }",
+        "End",
+        "LocalGet { local_index: 4 }",
+        "LocalGet { local_index: 3 }",
+        "LocalGet { local_index: 8 }",
+        "LocalGet { local_index: 7 }",
+        "I64Const { value: -1 }",
+        "I64Const { value: -1 }",
+        "I64Const { value: -1 }",
+        "I64Const { value: -1 }"
+      ]
+    },
+    {
+      "function": 2893,
+      "function_name": "canister_global_timer",
+      "import": "call_new",
+      "offset": 2567425,
+      "preceding_operators": [
+        "I64LtU",
+        "LocalGet { local_index: 13 }",
+        "LocalGet { local_index: 15 }",
+        "I64Eq",
+        "Select",
+        "BrIf { relative_depth: 19 }",
+        "LocalGet { local_index: 0 }",
+        "I64Const { value: 24 }",
+        "I64Add",
+        "LocalGet { local_index: 8 }",
+        "I64Const { value: 1154255 }",
+        "I64Const { value: 33 }",
+        "I64Const { value: 976 }",
+        "LocalGet { local_index: 1 }",
+        "I64Const { value: 976 }",
+        "LocalGet { local_index: 1 }"
+      ]
+    },
+    {
+      "function": 2893,
+      "function_name": "canister_global_timer",
+      "import": "call_on_cleanup",
+      "offset": 2567444,
+      "preceding_operators": [
+        "I64Eq",
+        "Select",
+        "BrIf { relative_depth: 19 }",
+        "LocalGet { local_index: 0 }",
+        "I64Const { value: 24 }",
+        "I64Add",
+        "LocalGet { local_index: 8 }",
+        "I64Const { value: 1154255 }",
+        "I64Const { value: 33 }",
+        "I64Const { value: 976 }",
+        "LocalGet { local_index: 1 }",
+        "I64Const { value: 976 }",
+        "LocalGet { local_index: 1 }",
+        "Call { function_index: 8 }",
+        "I64Const { value: 977 }",
+        "LocalGet { local_index: 1 }"
+      ]
+    }
+  ],
+  "candid_metadata": "Only observer query added to diagnostic metadata; original business signatures unchanged. Other custom sections unchanged.",
+  "counter_order": "sum,count,last,maximum",
+  "data_memory_table_definitions_imports_unchanged": true,
+  "entries": [
+    {
+      "callback": false,
+      "global_offset": 0,
+      "label": "canister_update admin_configure",
+      "original_function": 1643,
+      "wrapper_function": 3867
+    },
+    {
+      "callback": false,
+      "global_offset": 4,
+      "label": "canister_update admin_populate_channels",
+      "original_function": 1644,
+      "wrapper_function": 3868
+    },
+    {
+      "callback": false,
+      "global_offset": 8,
+      "label": "canister_update admin_populate_memberships",
+      "original_function": 1645,
+      "wrapper_function": 3869
+    },
+    {
+      "callback": false,
+      "global_offset": 12,
+      "label": "canister_update admin_populate_users",
+      "original_function": 1646,
+      "wrapper_function": 3870
+    },
+    {
+      "callback": false,
+      "global_offset": 16,
+      "label": "canister_update reactor_receive",
+      "original_function": 1647,
+      "wrapper_function": 3871
+    },
+    {
+      "callback": false,
+      "global_offset": 20,
+      "label": "canister_update reactor_turn",
+      "original_function": 1648,
+      "wrapper_function": 3872
+    },
+    {
+      "callback": false,
+      "global_offset": 24,
+      "label": "canister_update rechain_retry_maintenance",
+      "original_function": 1649,
+      "wrapper_function": 3873
+    },
+    {
+      "callback": false,
+      "global_offset": 28,
+      "label": "canister_update send",
+      "original_function": 1650,
+      "wrapper_function": 3874
+    },
+    {
+      "callback": false,
+      "global_offset": 32,
+      "label": "canister_global_timer",
+      "original_function": 2893,
+      "wrapper_function": 3875
+    },
+    {
+      "callback": false,
+      "global_offset": 36,
+      "label": "canister_update <cdk-rsx internal> timer_executor",
+      "original_function": 2894,
+      "wrapper_function": 3876
+    },
+    {
+      "callback": true,
+      "global_offset": 40,
+      "label": "cdk_reply_or_reject",
+      "original_function": 2799,
+      "wrapper_function": 3877
+    },
+    {
+      "callback": true,
+      "global_offset": 44,
+      "label": "cdk_cleanup",
+      "original_function": 2800,
+      "wrapper_function": 3878
+    },
+    {
+      "callback": true,
+      "global_offset": 48,
+      "label": "timer_scope_reply_or_reject",
+      "original_function": 2882,
+      "wrapper_function": 3879
+    },
+    {
+      "callback": true,
+      "global_offset": 52,
+      "label": "timer_scope_cleanup",
+      "original_function": 2881,
+      "wrapper_function": 3880
+    }
+  ],
+  "format": "rrt-complete-message-observer-v1",
+  "input_bytes": 3954097,
+  "input_sha256": "93614f0da936a4e26b4404cba811a1bc0a45a77c209bcd8bc0dc5869ec9f09d6",
+  "observer_candid": "type Acknowledgement = variant { Rejected : Rejection; Accepted : vec Prefix };\ntype ArchiveInfo = record { end : nat; canister_id : principal; start : nat };\ntype ArchivedBlocks = record {\n  args : vec TransactionRange;\n  chain : nat8;\n  callback : func (vec TransactionRange, opt nat8) -> (Result) query;\n};\ntype Batch = record { segments : vec Segment; version : nat };\ntype Block = record { phash : opt blob; payload : blob };\ntype CertifiedTip = record { tip : Tip; chain : nat8 };\ntype ChainError = variant { UnknownChain : nat8 };\ntype ChainInfo = record {\n  local_records : nat;\n  local_bytes : nat;\n  chain : ChainMetadata;\n  first_index : nat;\n  next_archive : opt principal;\n  log_length : nat;\n  chains : vec ChainMetadata;\n  archives : vec ArchiveInfo;\n  format : Format;\n};\ntype ChainMetadata = record {\n  id : nat8;\n  name : text;\n  description : text;\n  settings : ChainSettings;\n};\ntype ChainSettings = record {\n  maxRecordsToArchive : nat;\n  maxTransactionBytes : nat;\n  archiveAfterSeconds : opt nat;\n  maxActiveBytes : opt nat;\n  maxLocalPayloadBytes : nat;\n  settleToRecords : nat;\n  archiveDelayNanos : nat;\n  archiveEnabled : bool;\n  archiveDelaySeconds : nat;\n  settleToBytes : opt nat;\n  maxLocalRecords : nat;\n  maxActiveRecords : nat;\n  archiveAfterNanos : opt nat;\n  recordTransactions : bool;\n};\ntype ChannelInput = record { id : nat };\ntype DataCertificate = record {\n  certificate : blob;\n  tips : vec CertifiedTip;\n  hash_tree : blob;\n};\ntype Format = record {\n  block_hash : text;\n  version : nat;\n  payload_encoding : text;\n  payload_profile : text;\n};\ntype Frame = record {\n  origin : Origin;\n  sequence : nat;\n  payload : Payload;\n  requiredReader : nat;\n};\ntype GetBlocksResult = record {\n  chain : nat8;\n  log_length : nat;\n  blocks : vec ServiceBlock;\n  archived_blocks : Vec;\n};\ntype GetBlocksResult_1 = record {\n  chain : nat8;\n  log_length : nat;\n  blocks : vec ServiceBlock;\n  archived_blocks : vec ArchivedBlocks;\n};\ntype GetChainInfoArgs = record { from : opt principal };\ntype Latency = record {\n  maxNanos : nat;\n  count : nat;\n  sumNanos : nat;\n  buckets : vec nat;\n};\ntype MemberInput = record {\n  \"principal\" : principal;\n  user : nat;\n  channel : nat;\n};\ntype Message = record {\n  body : blob;\n  sender : nat;\n  target : nat;\n  nonce : nat;\n  timestamp : int;\n  committedAt : int;\n  sequence : nat;\n};\ntype Origin = record {\n  issuer : principal;\n  operation : blob;\n  caller : principal;\n};\ntype Outcome = variant { ok : nat; err : text };\ntype Outcome_1 = variant { Reply : blob; Expired };\ntype Payload = variant {\n  Event : record { id : nat; body : blob };\n  Request : record { id : nat; expiresAt : opt int; body : blob; route : text };\n  Notify : record { body : blob; route : text };\n  Response : record { id : nat; outcome : Outcome_1; route : text };\n};\ntype Prefix = record { priority : Priority; accepted : nat };\ntype Priority = variant { Interactive; Maintenance; Control };\ntype Rejection = variant { TooLarge; Version; Unauthorized };\ntype Result = variant { Ok : GetBlocksResult; Err : ChainError };\ntype Result_1 = variant { Ok : GetBlocksResult_1; Err : ChainError };\ntype Result_2 = variant { Ok : ChainInfo; Err : ChainError };\ntype Result_3 = variant { Ok : opt DataCertificate; Err : ChainError };\ntype Scheduler = record {\n  instructionYields : nat;\n  turns : nat;\n  permits : nat;\n  steps : nat;\n  drivers : nat;\n  immediateArmed : nat;\n  callbackUnits : nat;\n  ready : nat;\n};\ntype Segment = record { frames : vec Frame; priority : Priority };\ntype SendInput = record {\n  body : blob;\n  sender : nat;\n  target : nat;\n  nonce : nat;\n};\ntype ServiceBlock = record { id : nat; block : Block };\ntype Stats = record {\n  scheduler : Scheduler;\n  workflow : Workflow;\n  pending : nat;\n  metrics : TransportMetrics;\n  admitted : nat;\n  transport : Transport;\n  evicted : nat;\n  completed : nat;\n  directCopies : nat;\n  latency : Latency;\n  channels : nat;\n  users : nat;\n  channelMessages : nat;\n  rejected : nat;\n  directMessages : nat;\n  retainedMessages : nat;\n  failed : nat;\n  memberships : nat;\n};\ntype Tip = variant {\n  Tip : record { hash : blob; index : nat };\n  Empty;\n  Unrecorded;\n};\ntype TransactionRange = record { start : nat; length : nat };\ntype Transport = record {\n  completions : nat;\n  incoming : nat;\n  peakActiveCalls : nat;\n  activeCalls : nat;\n  outgoing : nat;\n};\ntype TransportMetrics = record {\n  sentNotifications : nat;\n  sentRequests : nat;\n  processedNotifications : nat;\n  callFailures : nat;\n  acceptedFrames : nat;\n  sentResults : nat;\n  processedRequests : nat;\n  acknowledgements : nat;\n  receivedBatches : nat;\n  duplicateFrames : nat;\n  sentEvents : nat;\n  sentBatches : nat;\n};\ntype UserInput = record { id : nat; \"principal\" : principal };\ntype Vec = vec record {\n  args : vec record { start : nat; length : nat };\n  chain : nat8;\n  callback : func (vec record { start : nat; length : nat }, opt nat8) -> (\n      variant {\n        Ok : record {\n          chain : nat8;\n          log_length : nat;\n          blocks : vec record {\n            id : nat;\n            block : record { phash : opt blob; payload : blob };\n          };\n          archived_blocks : Vec;\n        };\n        Err : variant { UnknownChain : nat8 };\n      },\n    ) query;\n};\ntype WindowInfo = record { members : nat; next : nat; retained : nat };\ntype Workflow = record {\n  admitted : nat;\n  completed : nat;\n  attempts : nat;\n  entered : nat;\n  failedExecutions : nat;\n  failed : nat;\n  succeeded : nat;\n};\ntype WorkflowStatus = variant {\n  Missing;\n  Failed : text;\n  Done : record { target : nat; sequence : nat };\n  Pending;\n};\nservice : (principal, nat, nat64, nat, nat, nat) -> {\n  admin_configure : (vec principal) -> (bool);\n  admin_populate_channels : (vec ChannelInput) -> (Outcome);\n  admin_populate_memberships : (vec MemberInput) -> (Outcome);\n  admin_populate_users : (vec UserInput) -> (Outcome);\n  get_blocks : (vec TransactionRange, opt nat8) -> (Result_1) query;\n  get_chain_info : (GetChainInfoArgs, opt nat8) -> (Result_2) query;\n  get_format : () -> (Format) query;\n  get_tip_certificate : (opt nat8) -> (Result_3) query;\n  history : (nat, nat, nat) -> (vec Message) query;\n  membership : (nat, nat) -> (bool) query;\n  reactor_receive : (Batch) -> (Acknowledgement);\n  reactor_turn : () -> (bool);\n  rechain_maintenance_error : () -> (opt text) query;\n  rechain_retry_maintenance : () -> ();\n  send : (SendInput) -> (Outcome);\n  stats : () -> (Stats) query;\n  window_info : (nat) -> (WindowInfo) query;\n  workflow_status : (nat) -> (WorkflowStatus) query;\n  benchmark_message_instructions : () -> (vec nat64) query;\n}\n",
+  "observer_candid_sha256": "f941c91761c175300c5890e8adf97a44fbaf8ce0c079341b8f377a18f80f614f",
+  "observer_memory_writes": "measured updates write only new Wasm globals; query grows one temporary page discarded after query",
+  "original_candid_sha256": "14faa987d13b3d2d2066bbdbf0b3234ce902529052c27db7bb76f2f55b967427",
+  "original_function_bodies_unchanged": true,
+  "output_bytes": 3955589,
+  "output_sha256": "5033c5c3f44dec416532d4581826dbf0915b13760c038b8d23967b32ce04716d",
+  "query_export": "canister_query benchmark_message_instructions",
+  "query_wire": "one vec nat64, four values per receipt entry",
+  "scope": "Counter0 after complete original function returns; includes entry/memory tracking/encoding/executor teardown and small wrapper/counter overhead. Later observer bookkeeping and replica-only accounting excluded. Trapped executions roll back counters; not reported as complete failed-attempt accounting."
+}

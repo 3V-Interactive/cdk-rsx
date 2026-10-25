@@ -1,0 +1,741 @@
+{
+  "constructor": {
+    "request": {
+      "k": "unit"
+    },
+    "requestAllocation": 67108864,
+    "requestBytes": 2097152,
+    "requestDepth": 64,
+    "requestNodes": 9437184
+  },
+  "encoding": "postcard",
+  "format": "cdk-rsx-wire-v1",
+  "methods": [
+    {
+      "mode": "update",
+      "name": "completion_capture",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "completion_launch",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "bits": 64,
+        "k": "u"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "completion_release",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "completion_retry",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "text"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "completion_state",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "ref",
+        "name": "Type0"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "completion_step",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "effect_snapshot",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "items": [
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "item": {
+              "items": [
+                {
+                  "k": "principal"
+                },
+                {
+                  "bits": 64,
+                  "k": "u"
+                }
+              ],
+              "k": "tuple"
+            },
+            "k": "option"
+          },
+          {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "list"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "item": {
+              "item": {
+                "bits": 8,
+                "k": "u"
+              },
+              "k": "list"
+            },
+            "k": "option"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        ],
+        "k": "tuple"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "handler_echo",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "handler_gate",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "handler_release",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "handler_snapshot",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "items": [
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "large_effect",
+      "request": {
+        "items": [
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "err": {
+          "k": "text"
+        },
+        "k": "result",
+        "ok": {
+          "bits": 64,
+          "k": "u"
+        }
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "large_release",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "readonly_effect",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "err": {
+          "k": "text"
+        },
+        "k": "result",
+        "ok": {
+          "bits": 64,
+          "k": "u"
+        }
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "readonly_release",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "request_fixture_revision",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "bits": 32,
+        "k": "u"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "snapshot",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "items": [
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "bits": 32,
+            "k": "u"
+          },
+          {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          },
+          {
+            "item": {
+              "bits": 128,
+              "k": "u"
+            },
+            "k": "option"
+          },
+          {
+            "bits": 64,
+            "k": "u"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "start_handler",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "list"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "item": {
+          "bits": 64,
+          "k": "u"
+        },
+        "k": "list"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "unresolved_effect",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "err": {
+          "k": "text"
+        },
+        "k": "result",
+        "ok": {
+          "bits": 64,
+          "k": "u"
+        }
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "wait_until",
+      "request": {
+        "items": [
+          {
+            "bits": 64,
+            "k": "u"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "err": {
+          "k": "text"
+        },
+        "k": "result",
+        "ok": {
+          "bits": 64,
+          "k": "u"
+        }
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    }
+  ],
+  "types": {
+    "Type0": {
+      "fields": [
+        {
+          "name": "status",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "phase",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "uncertain",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "key",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "attempt",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "address",
+          "value": {
+            "item": {
+              "items": [
+                {
+                  "k": "principal"
+                },
+                {
+                  "bits": 64,
+                  "k": "u"
+                }
+              ],
+              "k": "tuple"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "request",
+          "value": {
+            "item": {
+              "item": {
+                "bits": 8,
+                "k": "u"
+              },
+              "k": "list"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "wake",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "deadline",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "value",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "pending",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "logical",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "physical",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "mailbox",
+          "value": {
+            "item": {
+              "item": {
+                "bits": 8,
+                "k": "u"
+              },
+              "k": "list"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "completions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "mapped",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "route_replies",
+          "value": {
+            "bits": 32,
+            "k": "u"
+          }
+        },
+        {
+          "name": "sent_requests",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    }
+  }
+}

@@ -1,0 +1,1202 @@
+{
+  "status": "complete",
+  "checked_unix_ms": 1792247296159,
+  "production_unchanged_since_final_freeze": true,
+  "qualification_source": {
+    "path": "research/artifacts/2026-10-17-round8/qualification/source.json",
+    "sha256": "39856fd5597f5923ce1750b2614f5fcecb69dc2eeffa9653d014806a54d705f5",
+    "bytes": 41727
+  },
+  "qualification_inputs_verified": 348,
+  "benchmark_source": {
+    "path": "bench/results/2026-10-17-141508/source-before-build.json",
+    "sha256": "4fa869edd6caff48304f038ec6c1008355bf5ade489c94c52dbfcbe4f6f75b75",
+    "bytes": 48606
+  },
+  "benchmark_inputs_verified": 428,
+  "canonical_final_benchmark_wasms": {
+    "bench/artifacts/api/append-log-retained.wasm": "8e64eb58242e47c492b747c83851b2d5530767bcfa91a9b7675d26f515ca6b21",
+    "bench/artifacts/api/append-log-stable.wasm": "ec5a5ad162d269fb3d39e83564b9beac492227d70ab80286c663a392c9be88a8",
+    "bench/artifacts/api/blob-retained.wasm": "d286fc3ae7826985912a0415ce76aaea68a40b78246816a185b079c85a9a7f2e",
+    "bench/artifacts/api/blob-stable.wasm": "40ec5b9f631412e28ccd1c9350411a8af9ec5ed38b4ac1b1aa447b1974787fca",
+    "bench/artifacts/api/bloom-filter-retained.wasm": "7eb7aa5e445ebb8b01568e736d79b6820fc0a6aebfd90019ba11821f086c7d31",
+    "bench/artifacts/api/bloom-filter-stable.wasm": "a9a33630e0952ec4c2902263d9e5083f61c99017121736c9e46cb979a1fcb147",
+    "bench/artifacts/api/cell-retained.wasm": "35a616f5069d7a6d57dbdcd932ce1eb82d7caf08edad964302d3b7c992a8c58c",
+    "bench/artifacts/api/cell-stable.wasm": "1995bb3cf9038a357bb6402064c5e9dd5973f5e1714325f711286e4d82aa8794",
+    "bench/artifacts/api/deque-retained.wasm": "abadd44358636311700d2f3206c44d2c7144112b0c6e421da7c1a7e2f49cc3ee",
+    "bench/artifacts/api/deque-stable.wasm": "313f9770e7ad8f8a8e7a02a30e3bfba915efbafd4f51b8dd65569731bc1c5b61",
+    "bench/artifacts/api/hash-map-retained.wasm": "cbc3e88291f556a132fc6ba854eccb4cf5e6290a71141d2ac3ffa7db215904af",
+    "bench/artifacts/api/hash-map-stable.wasm": "77ec676e06493ce0c7c2ea8349650e490a5ffb33ae93d9440aebd8883e0e3f79",
+    "bench/artifacts/api/hash-set-retained.wasm": "40600393f8d58f0d848e646d07b4f2a32ce9bb8645c8c59fbbb7895c2fdf6663",
+    "bench/artifacts/api/hash-set-stable.wasm": "560c166d488f3f0a6ea405d6b95b8c1189c46c2f26ce4fa3401af8211c6a6578",
+    "bench/artifacts/api/history-ring-retained.wasm": "5dc05c2c32cab7ed51621b588785c1464a3a256ab35d66159a96afb1cf6e0cc8",
+    "bench/artifacts/api/history-ring-stable.wasm": "b089c04473033d237ff875fbec1ec055b4f69105d09912d2682024f119b6a736",
+    "bench/artifacts/api/map-retained.wasm": "54ea53b7304565bc1e4e00817dd0f06e74cc6a5e74d3ef6ef21ad361de49e373",
+    "bench/artifacts/api/map-stable.wasm": "12de2b4b83eb7c228074ed81cf684c77abb8b99b035eb8aec64bfc143316586f",
+    "bench/artifacts/api/node-store-retained.wasm": "606eeb87c2f2558f344c1da3abdf318f730048a1a9ef5d76c5150c00b92c53af",
+    "bench/artifacts/api/node-store-stable.wasm": "5678c707305e0060b214e75768d231d6d67d02e086f4658c27f6c11b625a366e",
+    "bench/artifacts/api/radix-map-retained.wasm": "b674213a546520867b8381767a0c6ecae671fbe78965c461683c533da9a7c1f2",
+    "bench/artifacts/api/radix-map-stable.wasm": "1c1c66cb5c1c384d7957bed9afcede1419565ccb4b4c85827d4abb4eb62387d3",
+    "bench/artifacts/api/rtree-retained.wasm": "31857454ecb062f34f7476567a2b14b947b3eefb77dc860c9899fb186507baf6",
+    "bench/artifacts/api/rtree-stable.wasm": "225120b36560c8d5bf0730231f5fd312f4bea82da78ef6feb813478860421ced",
+    "bench/artifacts/api/set-retained.wasm": "403804519e26a309867764474857c8080cdee63a08052793ac1d91392c13d538",
+    "bench/artifacts/api/set-stable.wasm": "15e34baa80ae1a5bf7ceafcfc8beae6e76020676a4ecbfbaf342205cde417769"
+  },
+  "composition": {
+    "path": "research/artifacts/2026-10-17-round8/combined/composition.json",
+    "sha256": "b9a42aab5b3d5e633defaa479c844d762dd4d396a75b08e4dbec47caefd0df7b",
+    "bytes": 2477
+  },
+  "cleanup": [
+    {
+      "receipt": {
+        "path": "bench/results/2026-10-17-141508/execution.json",
+        "sha256": "e2c17d966530c3f66248ab8c4f7afc990f7a621372a937a818d38a2e43b6afbf",
+        "bytes": 89576
+      },
+      "workers": [
+        {
+          "label": "map-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2733972,
+              "start": "34661711",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "map-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2734107,
+              "start": "34661712",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "set-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2734106,
+              "start": "34661712",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "set-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2734108,
+              "start": "34661712",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "deque-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2734118,
+              "start": "34661712",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "deque-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2734223,
+              "start": "34661712",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "history-ring-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2734105,
+              "start": "34661712",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "history-ring-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2734173,
+              "start": "34661712",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "append-log-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2737169,
+              "start": "34664464",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "append-log-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2737222,
+              "start": "34664468",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "node-store-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2737496,
+              "start": "34664604",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "node-store-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2737549,
+              "start": "34664620",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "rtree-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2738925,
+              "start": "34667271",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "rtree-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2738978,
+              "start": "34667297",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "cell-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2739245,
+              "start": "34667548",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "cell-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2739299,
+              "start": "34667599",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "blob-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2739672,
+              "start": "34668351",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "blob-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2739725,
+              "start": "34668395",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "radix-map-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2740277,
+              "start": "34669026",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "radix-map-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2740436,
+              "start": "34669065",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-map-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2741776,
+              "start": "34671340",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-map-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2741867,
+              "start": "34671400",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-set-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2742944,
+              "start": "34673060",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-set-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2742997,
+              "start": "34673097",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "bloom-filter-retained-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2744121,
+              "start": "34674944",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "bloom-filter-stable-100000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2744280,
+              "start": "34675057",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "map-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2745582,
+              "start": "34676893",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "map-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2745639,
+              "start": "34676949",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "set-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2746248,
+              "start": "34677524",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "set-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2746407,
+              "start": "34677639",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "deque-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2746763,
+              "start": "34678104",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "deque-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2746921,
+              "start": "34678204",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "history-ring-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2747383,
+              "start": "34679155",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "history-ring-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2747558,
+              "start": "34679264",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "append-log-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2747870,
+              "start": "34679787",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "append-log-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2748015,
+              "start": "34679866",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "node-store-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2748319,
+              "start": "34680125",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "node-store-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2748432,
+              "start": "34680146",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "rtree-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2748484,
+              "start": "34680147",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "rtree-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2748537,
+              "start": "34680150",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "cell-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2748866,
+              "start": "34680208",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "cell-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2749186,
+              "start": "34680359",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "blob-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2749582,
+              "start": "34680560",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "blob-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2749793,
+              "start": "34680689",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "radix-map-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2749849,
+              "start": "34680726",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "radix-map-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2750150,
+              "start": "34680810",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-map-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2750342,
+              "start": "34680948",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-map-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2750395,
+              "start": "34680961",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-set-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2750675,
+              "start": "34681076",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-set-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2750728,
+              "start": "34681096",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "bloom-filter-retained-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2751008,
+              "start": "34681180",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "bloom-filter-stable-10000",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2751184,
+              "start": "34681318",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "map-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2751831,
+              "start": "34681850",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "map-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2752059,
+              "start": "34681998",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "set-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2752384,
+              "start": "34682257",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "set-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2752437,
+              "start": "34682269",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "deque-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2752490,
+              "start": "34682297",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "deque-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2752858,
+              "start": "34682402",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "history-ring-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2753036,
+              "start": "34682580",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "history-ring-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2753089,
+              "start": "34682594",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "append-log-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2753544,
+              "start": "34683157",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "append-log-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2753885,
+              "start": "34683264",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "node-store-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2753958,
+              "start": "34683272",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "node-store-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2754047,
+              "start": "34683293",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "rtree-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2754580,
+              "start": "34683747",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "rtree-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2754636,
+              "start": "34683770",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "cell-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2755039,
+              "start": "34683927",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "cell-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2755216,
+              "start": "34684014",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "blob-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2755286,
+              "start": "34684032",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "blob-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2755339,
+              "start": "34684053",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "radix-map-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2755451,
+              "start": "34684074",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "radix-map-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2756056,
+              "start": "34684221",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-map-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2756109,
+              "start": "34684236",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-map-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2756424,
+              "start": "34684323",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-set-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2756514,
+              "start": "34684346",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-set-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2756578,
+              "start": "34684379",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "bloom-filter-retained-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2757044,
+              "start": "34684662",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "bloom-filter-stable-100",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2757097,
+              "start": "34684683",
+              "state_now": "gone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": {
+        "path": "research/artifacts/2026-10-17-round8/qualification/execution.json",
+        "sha256": "d597123db16cc0e615d44a06c6fde4734c91cc45af81636a6d491b96c6162e18",
+        "bytes": 20783
+      },
+      "workers": [
+        {
+          "label": "apps",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2763352,
+              "start": "34701454",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "ic",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2763299,
+              "start": "34701452",
+              "state_now": "gone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": {
+        "path": "research/artifacts/2026-10-17-round8/new-collection-qualification/execution.json",
+        "sha256": "bba32fa62ecd2f64fab3a650f283961399e35b3457b654fa9acd32af89756a80",
+        "bytes": 8930
+      },
+      "workers": [
+        {
+          "label": "radix-map-retained",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2759699,
+              "start": "34690599",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "radix-map-stable",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2759827,
+              "start": "34690601",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-map-retained",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2759843,
+              "start": "34690601",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-map-stable",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2759816,
+              "start": "34690600",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-set-retained",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2759855,
+              "start": "34690601",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "hash-set-stable",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2759835,
+              "start": "34690601",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "bloom-filter-retained",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2759838,
+              "start": "34690601",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "bloom-filter-stable",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2759873,
+              "start": "34690601",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "conversion-retained",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2760868,
+              "start": "34690886",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "conversion-stable",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2760921,
+              "start": "34690929",
+              "state_now": "gone"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "receipt": {
+        "path": "research/artifacts/2026-10-17-round8/clear-qualification/execution.json",
+        "sha256": "5f86aef92a96b022ebc9995157f177bdc56d5a387dbda884632554fee9786dca",
+        "bytes": 1890
+      },
+      "workers": [
+        {
+          "label": "pooling-retained",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2762992,
+              "start": "34701105",
+              "state_now": "gone"
+            }
+          ]
+        },
+        {
+          "label": "pooling-stable",
+          "driver_reaped": true,
+          "temporary_absent": true,
+          "servers": [
+            {
+              "pid": 2762993,
+              "start": "34701105",
+              "state_now": "gone"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "owned_final_workers": 92,
+  "all_final_build_and_runtime_leases_released": true,
+  "unrelated_worktree_and_processes": "Preserved tmp/worktrees/candid-wasm-size and all unrelated processes.",
+  "supplemental_log_inventory": {
+    "path": "research/artifacts/2026-10-17-round8/ignored-log-inventory.json",
+    "sha256": "88c805ddd675a60a851614e9eb8f965a548dea283d36a5fef24b84f4f4e15dc2",
+    "bytes": 23806
+  },
+  "disk_available_bytes": 9795768320,
+  "no_staging_commit_or_push": true
+}

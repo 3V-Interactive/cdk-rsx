@@ -1,0 +1,31 @@
+{
+  "status": "BOUNDED_EARLY_REJECTION_OBSERVATION_CONFIRMED_NOT_WHOLE_GATE_PASS",
+  "reviewedUtc": "2026-10-22T14:59:16.788384+00:00",
+  "source": "af832c1108c03397ff9bda5b473e02d89cd59dd6",
+  "observation": {
+    "path": "playground/sdk-entry-20261022/results/allocator-affinity/candidate/ABI-OBSERVATION.json",
+    "sha256": "3874dd394c869da5b184986fd6c47a3c94afef24b54100f8c7a8321d313a3e22",
+    "evidencePinsRehashed": 13
+  },
+  "checks": {
+    "candidateModuleHash": "a49c275aaf6dc161f30a1306ab4ec8b801db0509ab06c1de7a5e8cbdc7f8b951",
+    "outerTraceComplete": true,
+    "recordedStaticBlocks": 368,
+    "staticInstructionsReconciled": 22698454,
+    "admissionFunction2282Observed": true,
+    "wrapperFunction3624Body400to401ObservedOnce": true,
+    "originalPostUpgrade2284Observed": false,
+    "officialWabt": {
+      "path": "playground/sdk-entry-20261022/results/allocator-affinity/candidate/abi-reject-nyxus-profiled/exact-admission-and-wrapper.wat.txt",
+      "sha256": "afffcc411dd9531c325adc3e768f4d444470534e77ab1db4f756593c171be5ca"
+    },
+    "symbolizedBlocks": 368
+  },
+  "conclusion": "The exact Fourcans manual admission returns i32::from(saved catalog==target catalog); canonical prepared wrapper compares it against1 and traps before calling original postupgrade. The recorded wrapper rejection endpoint and absence of original postupgrade blocks localize this candidate attempt to compiled-catalog rejection rather than an earlier bootstrap/CLEAN guard. This route never promised the root-macro textual trap.",
+  "limits": [
+    "Profile flag and physical-stack flag remain truncated because runtime origin/stack dictionaries are bounded. External exact WABT/source/DWARF resolves recorded blocks; this does not claim a complete runtime origin dictionary.",
+    "Old module/application/history equality were completed in-process assertions, not serialized raw before/after values. This peer cannot independently recompute those equalities from the retained failure-only artifact.",
+    "The longer gate remains FAILURE_RETAINED_UNCHANGED: subsequent old KEEP was rate limited and fresh heavy work did not run afterward. No full-gate PASS or post-rejection KEEP success is inferred.",
+    "Read-only offline inspection; no fresh calls, builds, tests or Main edits."
+  ]
+}

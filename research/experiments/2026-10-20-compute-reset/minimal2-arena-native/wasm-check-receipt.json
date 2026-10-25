@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "source_commit": "6d6c6be1ed9a53c254b7bddc49ac15376b85814f",
+  "native_receipt": "receipt.json",
+  "native_source": "1b5bafbf87afa04fe196ccef4de8308906aa1151",
+  "source_delta": "wasm64-only simd_wasm64 feature gate; native code unchanged",
+  "wasm_check": {
+    "result": "pass",
+    "target": "wasm64-unknown-unknown",
+    "profile": "release",
+    "build_std": "std,panic_abort",
+    "offline": true,
+    "locked": true,
+    "log": "minimal-arena-wasm-check.log",
+    "log_sha256": "05bbc7fe45c7106c2d958bd5c6a7b165fc3ab95e0f7a5cc431c1e4d0253efe3e"
+  },
+  "scope": "Pinned wasm64 source/type check only; actual IC growth/trap/KEEP remains composed lifecycle fixture gate."
+}

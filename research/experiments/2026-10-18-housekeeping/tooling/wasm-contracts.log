@@ -1,0 +1,8 @@
+PASS: read_cannot_write rejected during wasm32-unknown-unknown compilation
+PASS: lease_cannot_cross_await rejected during wasm32-unknown-unknown compilation
+PASS: runtime_must_be_synchronous rejected during wasm32-unknown-unknown compilation
+PASS: scoped read releases Store before suspension on wasm32-unknown-unknown
+PASS: read_cannot_write rejected during wasm64-unknown-unknown compilation
+PASS: lease_cannot_cross_await rejected during wasm64-unknown-unknown compilation
+PASS: runtime_must_be_synchronous rejected during wasm64-unknown-unknown compilation
+PASS: scoped read releases Store before suspension on wasm64-unknown-unknown

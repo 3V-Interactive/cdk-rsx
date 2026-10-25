@@ -1,0 +1,39 @@
+{
+  "canonical_marker_files_verified": 6,
+  "fresh_native_did_equal_phase4": true,
+  "shared_sdk_rrt_inputs_match_four": 243,
+  "wasm_sha256": "27e8545400dc1b2002fcae84fb742ba864282556f07a2665f9ebc4170ba4de1d",
+  "did_sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2",
+  "artifacts": [
+    {
+      "name": "rrt-chat-canister.wasm",
+      "sha256": "27e8545400dc1b2002fcae84fb742ba864282556f07a2665f9ebc4170ba4de1d",
+      "bytes": 4029838
+    },
+    {
+      "name": "rrt-chat-canister.did",
+      "sha256": "2dffbc04c36b91f38c336d47df02b74026118334696b45a59821cba017d2b3e2",
+      "bytes": 6802
+    },
+    {
+      "name": "rrt-chat-canister.memory.json",
+      "sha256": "cb050e4bf28d94e7d9c00007051a5c651c752cd486a786a8895f77a5131f739e",
+      "bytes": 626
+    },
+    {
+      "name": "rrt-chat-canister.inspect.json",
+      "sha256": "cf755e88a9923420dbedecbc9c8097670fd78f93ace86486e686c6919c867f51",
+      "bytes": 61
+    },
+    {
+      "name": "rrt-chat-canister.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    {
+      "name": "rrt-chat-canister.build.json",
+      "sha256": "05aef315fe76390855d76e03452851bec07385dfa9176733e0848aa99b7b104c",
+      "bytes": 2450
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "status": "aborted before instance creation",
+  "owned_client_pid": 16029,
+  "owned_server_pid": 16079,
+  "owned_server_port": 37891,
+  "observed_instances": [],
+  "elapsed_seconds_at_abort": "over 180",
+  "hypothesis": "long default TMPDIR from deep worktree; retry uses short explicit RRT_PIC_STATE_DIR; cause not established",
+  "source_unchanged": true
+}

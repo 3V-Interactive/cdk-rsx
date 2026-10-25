@@ -1,0 +1,50 @@
+{
+  "class-facts.tar.xz": {
+    "bytes": 4786740,
+    "sha256": "eb5a418734a3a60ac7260203a6495feb61be18df0002767e654b9cf3a3095b89"
+  },
+  "compact-v2.tar.xz": {
+    "bytes": 6190768,
+    "sha256": "e6900ebf8026951f8d21e6de96d581e2133a603d02c70be0ca2f8431c8eed868"
+  },
+  "dense-v2-heavy16.tar.xz": {
+    "bytes": 15656764,
+    "sha256": "e3f039713ad3c7e1640a20b23af04f6ebb3a807cdcd0e985b25b0fa0c50fec98"
+  },
+  "rejected-caches.tar.xz": {
+    "bytes": 8453224,
+    "sha256": "e823baa7698943604d81d8abb2d3705aa734d0e89389bf545c4116e2624ef5ec"
+  },
+  "rejected-lazy.tar.xz": {
+    "bytes": 2696360,
+    "sha256": "fdc468037ccef12e34ab7627f87b181f1b4ea389715aa0d3797882d0da5e75eb"
+  },
+  "startup.tar.xz": {
+    "bytes": 10326540,
+    "sha256": "cafb9cc469347fbf423f5708dc8224e34857238ca778fe5bc75adf8db88ce73d"
+  },
+  "verify-caches.py": {
+    "bytes": 1743,
+    "sha256": "682c0488e5d99ad183b73da26ec128c8f224ed71a259c2461aed31df23e9d4f8"
+  },
+  "verify-class-facts.py": {
+    "bytes": 6156,
+    "sha256": "80c3da620815a4edd6ef7a09d78c0fe0375ad932d984158203ab579df9a35ce9"
+  },
+  "verify-compact.py": {
+    "bytes": 3553,
+    "sha256": "1412ee4fe7a10af12a660e2e33d5a09a87d3f09abe6117d24624a5340d50cde8"
+  },
+  "verify-dense-v2-heavy16.py": {
+    "bytes": 19794,
+    "sha256": "1a3da3d94a4484298db58368cc585991b491b863f8fa84c0777010e54c58b657"
+  },
+  "verify-lazy.py": {
+    "bytes": 1412,
+    "sha256": "09ea6d0e076ec91a3c766432e99ec550c6f9e474a16348a54575972aee3ff10e"
+  },
+  "verify-startup.py": {
+    "bytes": 23504,
+    "sha256": "b8fcdd1d9abc950e1667fff1ce7470c1e5db01b37a57bb5ec19d725092587aee"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "source_commit": "0eb0cf31",
+  "base_commit": "318ec7de",
+  "dependency_commits": [
+    "32f6c69a",
+    "95ce9d7c"
+  ],
+  "scope": "hll.rs and hll_tests.rs only; root owns module exports and IC integration",
+  "research_sources": [
+    {
+      "url": "https://oertl.github.io/hyperloglog-sketch-estimation-paper/paper/paper.pdf",
+      "used": "Algorithm 1 highest-p index and remaining q-bit rank; Algorithm 6 histogram improved raw estimator, sigma and tau; alpha infinity justified for p>=8"
+    },
+    {
+      "url": "https://research.google.com/pubs/archive/40671.pdf",
+      "download": "https://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/40671.pdf",
+      "used": "section 2 relative standard error 1.04/sqrt(m), section 5.1 64-bit hash/rank geometry and finite hash space"
+    },
+    {
+      "url": "https://github.com/oertl/hyperloglog-sketch-estimation-paper",
+      "revision": "31285f34935798bb3a789f7bd458379dd6d905b2",
+      "used": "unmodified original C++ ImprovedRawEstimator::estimate_on_demand independent estimator oracle"
+    },
+    {
+      "url": "https://github.com/Cyan4973/xxHash/blob/v0.8.3/xxhash.h",
+      "used": "official C XXH64; explicit little-endian u64 bytes in independent oracle"
+    }
+  ],
+  "native_validation": {
+    "metadata_command": "cargo metadata --manifest-path ver1/Cargo.toml --offline --locked --format-version 1",
+    "metadata_package_count": 141,
+    "test_command": "cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx-collections-minima --offline --locked -- --nocapture",
+    "result": "16 passed; 0 failed; 14 HLL and 2 shared-hash tests; 2.51 seconds execution, unoptimized+debuginfo",
+    "test_log": "native-tests.log",
+    "format": "pinned rustfmt --edition 2024 on owned modules; git diff --check clean",
+    "oracle_build": "c++ -std=c++17 -O2 -ffp-contract=off oracle.cpp -o oracle",
+    "oracle_vectors": "63 keyed cardinality/fingerprint vectors plus 12 histogram vectors generated; 9 n=100000 vectors and all 12 histogram outcomes exercised in Rust",
+    "ensemble": [
+      {
+        "precision": 12,
+        "distinct_keys": 100000,
+        "seeds": "0..24 exclusive",
+        "trials": 24,
+        "mean_relative_error": 0.000881421,
+        "rms_relative_error": 0.010968735,
+        "nominal_relative_error": 0.01625
+      },
+      {
+        "precision": 14,
+        "distinct_keys": 100000,
+        "seeds": "0..12 exclusive",
+        "trials": 12,
+        "mean_relative_error": 0.001688968,
+        "rms_relative_error": 0.006190649,
+        "nominal_relative_error": 0.008125
+      },
+      {
+        "precision": 16,
+        "distinct_keys": 100000,
+        "seeds": "0..12 exclusive",
+        "trials": 12,
+        "mean_relative_error": 0.000705504,
+        "rms_relative_error": 0.002490763,
+        "nominal_relative_error": 0.0040625
+      }
+    ]
+  },
+  "pinned_environment": {
+    "rustup_symlink": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/worktrees/hll/ver1/.rustup",
+    "cargo_home_symlink": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/worktrees/hll/ver1/.cargo-home",
+    "physical_rustup": "/srv/shared/code/icrustmem/ver1/.rustup",
+    "physical_cargo_home": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "isolated_target": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/hll",
+    "checksum_freshness": true,
+    "sdk_full_build": false
+  },
+  "file_sha256": {
+    "worktrees/hll/ver1/crates/cdk-rsx-collections-minima/src/hll.rs": "423c4e4b5977cafea6d3dfce32789b6b48f7e14fba731e223ea7f83dd63fec35",
+    "worktrees/hll/ver1/crates/cdk-rsx-collections-minima/src/hll_tests.rs": "abf399c024817e09f10b3d1d30321d048bb0342027fa17d5d8ed0447efb5e472",
+    "worktrees/hll/ver1/crates/cdk-rsx-collections-minima/src/hash.rs": "eebbe67d447465d8966a057c5ced583e278c1e42562c34303bf96ab22075ab23",
+    "results/hll/ertl.pdf": "73a82794491145c6caf8f86fae0481376762643c0dcab89234f0e2e0b4ed4261",
+    "results/hll/hllplusplus.pdf": "ab2cffe4498dcacbc4ce9c404e7a4a7372e91f107cb7168f3eb8b65c979e849f",
+    "results/hll/oracle/cardinality_estimation.hpp": "6d694a60c3434f9d8cac85ae75f1d736e0801786dd200ac5ec3b9ceac0e49ff8",
+    "results/hll/oracle/oracle.cpp": "e5a489fb9f93e2ec3cc4a3342d2c8b1d6505798cd6384600509251979d699108",
+    "results/hll/oracle/vectors.csv": "0653f3fd16b7b2ef078ffacfac8a745d39a8e5558ba75d50c6015322afb8abbf",
+    "results/filters/oracle/xxhash-v0.8.3.h": "17973c0dc49d9854ca26caa191f0e12f7a424b68858d9a78de3860d959d85e4b"
+  },
+  "limitations": [
+    "Native provider counts are not IC instructions, latency or page tracking charges. Root performs actual selected-artifact canister qualification.",
+    "Ensemble uses deterministic integer keys and XXH64 seeds; it does not prove a confidence bound or adversarial behavior.",
+    "Nominal error is a standard-error reference in the usual operating range. Finite hash space and saturation degrade information.",
+    "Every nonempty sketch consumes one exclusive 64KiB stable block, even P12/P14. Clearing releases allocator ownership; physical stable capacity cannot shrink.",
+    "No membership, delete, sparse representation, empirical HLL++ bias tables or hash-policy adapters.",
+    "No standalone IC KEEP or rollback qualification by this agent. Native tests dispose images after simulated mutation aborts."
+  ]
+}

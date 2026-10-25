@@ -1,0 +1,19 @@
+[package]
+name = "store-next-ic-migration-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[workspace]
+resolver = "3"
+[lib]
+crate-type = ["cdylib", "rlib"]
+[features]
+revision-two = []
+stable = []
+fail-after-conversion = []
+[dependencies]
+cdk-rsx = { path = "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1/crates/cdk-rsx-collections" }
+candid = "=0.10.38"
+serde = { version = "1", features = ["derive"] }

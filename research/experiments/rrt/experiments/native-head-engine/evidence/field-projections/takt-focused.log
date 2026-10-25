@@ -1,0 +1,114 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/crates/cdk-rsx-reactor)
+   Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-native-projection/rrt/crates/cdk-rsx-takt)
+    Finished `release` profile [optimized] target(s) in 2m 41s
+     Running unittests src/lib.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-takt/cbb3bcd9ab32eae5/out/cdk_rsx_takt-cbb3bcd9ab32eae5)
+
+running 4 tests
+test coordination::tests::nat_wire_addresses_are_checked_and_topic_identity_is_typed ... ok
+test driver::tests::due_visits_retain_completion_order_and_dedup_until_consumed ... ok
+test coordination::tests::receiver_subscribes_before_child_admission_and_cleans_busy_subscription ... ok
+test coordination::tests::rejected_child_event_retains_exact_delivery_across_reopen_until_signal_succeeds ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/embedded_payloads.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-takt/e0e0bde9a54a83fa/out/embedded_payloads-e0e0bde9a54a83fa)
+
+running 2 tests
+test huge_fixed_native_slot_contract_does_not_enlarge_the_engine_head ... ok
+test fixed_slot_fallback_preserves_input_error_recovery_and_cleanup ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/engine.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-takt/9f1368704af8a238/out/engine-9f1368704af8a238)
+
+running 45 tests
+test admission_caps_shared_across_typed_engines ... ok
+test authoritative_resolution_fences_late_success_from_started_attempts ... ok
+test bounded_history_and_result_expiry ... ok
+test caught_failure_counts_failed_visit_once_and_successful_recovery_separately ... ok
+test engine_physical_ceiling_still_allows_reactor_and_local_work ... ok
+test definition_migration_preserves_absolute_wait_and_namespace ... ok
+test changed_graph_blocks_then_original_recovery_restores_wait_and_ready_indexes ... ok
+test due_timeout_still_precedes_prepared_calls_and_ready_work ... ok
+test early_handler_reply_finishes_logical_work_but_retains_physical_slot_until_exit ... ok
+test alternation_survives_continuously_replenished_local_ready_work ... ok
+test eligible_native_and_reactor_lanes_alternate_ahead_of_ready_work ... ok
+test changed_graph_cannot_consume_ready_or_entered_event_before_original_recovery ... ok
+test actual_upgrade_context_copies_history_and_retires_source_only_at_root_cutover ... ok
+test branch_ids_terminal_payload_and_history_survive_each_scoped_transition ... ok
+test execution_pages_use_inclusive_continuation_without_duplicates ... ok
+test inspector_auth_and_untrusted_cursors_cannot_skip_private_rows_or_overflow ... ok
+test metrics_count_visits_attempts_and_terminal_executions_without_history ... ok
+test inline_local_and_transition_share_scope ... ok
+test ordinary_rejection_cannot_erase_prior_uncertainty ... ok
+test late_positive_old_attempt_settles_same_unfenced_operation ... ok
+test migration_reorders_parallel_completed_results_and_unfinished_children_together ... ok
+test event_checks_exact_producer_visit_and_version ... ok
+test event_and_recovery_errors_preserve_source_lookup_order ... ok
+test other_engine_occupies_shared_capacity_without_blocking_local_progress ... ok
+test history_cursor_and_metadata_remain_exact_after_ring_wrap ... ok
+test parallel_siblings_join_in_declared_order ... ok
+test migration_pins_entered_and_ready_external_event_waits ... ok
+test ready_event_rejects_wrong_producer_before_returning_pending ... ok
+test native_physical_limit_does_not_block_reactor_launch_or_local_work ... ok
+test migration_carries_exact_request_old_effect_identity_and_narrows_deadline ... ok
+test rejected_migration_leaves_source_executable ... ok
+test replay_horizon_checked_when_local_node_actually_runs ... ok
+test prepared_call_starts_before_a_sustained_admission_backlog ... ok
+test retry_keeps_exact_request_and_operation_key ... ok
+test retry_execution_rejects_unresolved_address_and_forget_rejects_active_work ... ok
+test retry_execution_preflights_all_branches_before_any_resume ... ok
+test readonly_timeout_keeps_exact_durable_address_across_reopen_and_late_evidence ... ok
+test terminal_expiry_does_not_lose_physical_callback_accounting ... ok
+test recovery_reconciles_only_this_engines_logical_count_and_rebinds_exact_addresses ... ok
+test tracing_changes_future_default_without_erasing_existing_execution_history ... ok
+test timeout_keeps_physical_slot_until_callback_exits ... ok
+test dynamic_node_ids_outlive_the_active_node_bound_without_reusing_a_removed_head ... ok
+test wait_deadline_survives_reopen_without_restarting ... ok
+test unavailable_logical_capacity_does_not_block_local_progress ... ok
+test workflow_namespaces_are_automatic_unique_and_stable ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/native_migration.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-takt/fefa55f48df789fc/out/native_migration-fefa55f48df789fc)
+
+running 1 test
+test completed_branch_error_rejects_tighter_bound_before_any_native_allocation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native_payloads.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-takt/07fd26654a57eca9/out/native_payloads-07fd26654a57eca9)
+
+running 2 tests
+test waking_an_unchanged_wait_neither_lifts_nor_reallocates_the_payload ... ok
+test consuming_a_saved_reply_reuses_its_payload_slot ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payloads.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-takt/6afd0cd4d23e98c2/out/payloads-6afd0cd4d23e98c2)
+
+running 3 tests
+test declared_payloads_larger_than_map_values_live_in_owned_cells ... ok
+test oversized_event_rejects_without_changing_the_wait_or_acknowledging_delivery ... ok
+test oversized_authoritative_resolution_rejects_before_mutation_and_survives_reopen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/reactor_addresses.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-takt/8e1f420cc0f73a7c/out/reactor_addresses-8e1f420cc0f73a7c)
+
+running 2 tests
+test authoritative_resolution_fences_only_the_address_owned_by_its_key ... ok
+test completed_mailbox_retires_after_late_evidence_without_decoding_blocked_or_stale_targets ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/result_retention.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/takt-terminal-nodes/rrt/tmp/target-terminal-nodes/x86_64-unknown-linux-gnu/release/build/cdk-rsx-takt/4940b55779e8f833/out/result_retention-4940b55779e8f833)
+
+running 1 test
+test late_older_completion_replaces_prior_result_and_its_expiry_at_capacity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

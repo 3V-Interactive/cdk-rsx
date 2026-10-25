@@ -1,0 +1,2582 @@
+{
+  "status": "failed",
+  "jobs": 12,
+  "effective_jobs": 12,
+  "started_unix_ms": 1792273797686,
+  "workers": [
+    {
+      "id": "map-retained-100000",
+      "status": "failed",
+      "pid": 3149433,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797744,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0001/api.json",
+      "driver_cleanup": {
+        "pid": 3149433,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p7_0jdzaf",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273799391
+    },
+    {
+      "id": "map-stable-100000",
+      "status": "failed",
+      "pid": 3149435,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797745,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0002/api.json",
+      "driver_cleanup": {
+        "pid": 3149435,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pn3ketso3",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273799381
+    },
+    {
+      "id": "set-retained-100000",
+      "status": "failed",
+      "pid": 3149437,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797745,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0003/api.json",
+      "driver_cleanup": {
+        "pid": 3149437,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pkhi_21qh",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273799373
+    },
+    {
+      "id": "set-stable-100000",
+      "status": "failed",
+      "pid": 3149440,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797746,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0004/api.json",
+      "driver_cleanup": {
+        "pid": 3149440,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pq_48bdyk",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273799367
+    },
+    {
+      "id": "deque-retained-100000",
+      "status": "failed",
+      "pid": 3149442,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797747,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "deque"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0005/api.json",
+      "driver_cleanup": {
+        "pid": 3149442,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pmf2nrck5",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273798866
+    },
+    {
+      "id": "deque-stable-100000",
+      "status": "failed",
+      "pid": 3149443,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797748,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "deque"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0006/api.json",
+      "driver_cleanup": {
+        "pid": 3149443,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pm8xjbd1s",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273798818
+    },
+    {
+      "id": "history-ring-retained-100000",
+      "status": "failed",
+      "pid": 3149446,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797749,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "history-ring"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0007/api.json",
+      "driver_cleanup": {
+        "pid": 3149446,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/ptltkk7y8",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273798827
+    },
+    {
+      "id": "history-ring-stable-100000",
+      "status": "failed",
+      "pid": 3149448,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797750,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "history-ring"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0008/api.json",
+      "driver_cleanup": {
+        "pid": 3149448,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/plpq8mtij",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273799401
+    },
+    {
+      "id": "append-log-retained-100000",
+      "status": "failed",
+      "pid": 3149451,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797750,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "append-log"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0009/api.json",
+      "driver_cleanup": {
+        "pid": 3149451,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p6v7anoft",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273799373
+    },
+    {
+      "id": "append-log-stable-100000",
+      "status": "failed",
+      "pid": 3149450,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797752,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "append-log"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0010/api.json",
+      "driver_cleanup": {
+        "pid": 3149450,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pirr0u8uj",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273799376
+    },
+    {
+      "id": "node-store-retained-100000",
+      "status": "failed",
+      "pid": 3149452,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797753,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0011/api.json",
+      "driver_cleanup": {
+        "pid": 3149452,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pqlduh_rx",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273799447
+    },
+    {
+      "id": "node-store-stable-100000",
+      "status": "failed",
+      "pid": 3149453,
+      "exit_code": 101,
+      "started_unix_ms": 1792273797755,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0012/api.json",
+      "driver_cleanup": {
+        "pid": 3149453,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pt_xnln34",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273799430
+    },
+    {
+      "id": "rtree-retained-100000",
+      "status": "failed",
+      "pid": 3149464,
+      "exit_code": 101,
+      "started_unix_ms": 1792273798818,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "rtree"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0013/api.json",
+      "driver_cleanup": {
+        "pid": 3149464,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pub04an75",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273800212
+    },
+    {
+      "id": "rtree-stable-100000",
+      "status": "failed",
+      "pid": 3149465,
+      "exit_code": 101,
+      "started_unix_ms": 1792273798827,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "rtree"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0014/api.json",
+      "driver_cleanup": {
+        "pid": 3149465,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pfczlv7j_",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273800306
+    },
+    {
+      "id": "cell-retained-100000",
+      "status": "failed",
+      "pid": 3149466,
+      "exit_code": 101,
+      "started_unix_ms": 1792273798866,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "cell"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0015/api.json",
+      "driver_cleanup": {
+        "pid": 3149466,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pzzw71_4y",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273800368
+    },
+    {
+      "id": "cell-stable-100000",
+      "status": "failed",
+      "pid": 3149467,
+      "exit_code": 101,
+      "started_unix_ms": 1792273799367,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "cell"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0016/api.json",
+      "driver_cleanup": {
+        "pid": 3149467,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pl_wibenl",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273800965
+    },
+    {
+      "id": "blob-retained-100000",
+      "status": "failed",
+      "pid": 3149469,
+      "exit_code": 101,
+      "started_unix_ms": 1792273799373,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "blob"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0017/api.json",
+      "driver_cleanup": {
+        "pid": 3149469,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p5han8rvs",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801005
+    },
+    {
+      "id": "blob-stable-100000",
+      "status": "failed",
+      "pid": 3149468,
+      "exit_code": 101,
+      "started_unix_ms": 1792273799373,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "blob"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0018/api.json",
+      "driver_cleanup": {
+        "pid": 3149468,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p7bcp_a_z",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273800857
+    },
+    {
+      "id": "radix-map-retained-100000",
+      "status": "failed",
+      "pid": 3149470,
+      "exit_code": 101,
+      "started_unix_ms": 1792273799376,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0019/api.json",
+      "driver_cleanup": {
+        "pid": 3149470,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p3ragac5o",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801008
+    },
+    {
+      "id": "radix-map-stable-100000",
+      "status": "failed",
+      "pid": 3149471,
+      "exit_code": 101,
+      "started_unix_ms": 1792273799381,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0020/api.json",
+      "driver_cleanup": {
+        "pid": 3149471,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pj1p6_b5_",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801028
+    },
+    {
+      "id": "hash-map-retained-100000",
+      "status": "failed",
+      "pid": 3149472,
+      "exit_code": 101,
+      "started_unix_ms": 1792273799391,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0021/api.json",
+      "driver_cleanup": {
+        "pid": 3149472,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pzqr2l9f1",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801058
+    },
+    {
+      "id": "hash-map-stable-100000",
+      "status": "failed",
+      "pid": 3149473,
+      "exit_code": 101,
+      "started_unix_ms": 1792273799403,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0022/api.json",
+      "driver_cleanup": {
+        "pid": 3149473,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p_827milo",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801078
+    },
+    {
+      "id": "hash-set-retained-100000",
+      "status": "failed",
+      "pid": 3149474,
+      "exit_code": 101,
+      "started_unix_ms": 1792273799430,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-set"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0023/api.json",
+      "driver_cleanup": {
+        "pid": 3149474,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p2yax2b45",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801085
+    },
+    {
+      "id": "hash-set-stable-100000",
+      "status": "failed",
+      "pid": 3149475,
+      "exit_code": 101,
+      "started_unix_ms": 1792273799447,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-set"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0024/api.json",
+      "driver_cleanup": {
+        "pid": 3149475,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pol95rnpq",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801063
+    },
+    {
+      "id": "bloom-filter-retained-100000",
+      "status": "failed",
+      "pid": 3149476,
+      "exit_code": 101,
+      "started_unix_ms": 1792273800212,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "bloom-filter"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0025/api.json",
+      "driver_cleanup": {
+        "pid": 3149476,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pqfkjr6li",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801780
+    },
+    {
+      "id": "bloom-filter-stable-100000",
+      "status": "failed",
+      "pid": 3149477,
+      "exit_code": 101,
+      "started_unix_ms": 1792273800306,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "bloom-filter"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0026/api.json",
+      "driver_cleanup": {
+        "pid": 3149477,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pbe8yd50c",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801835
+    },
+    {
+      "id": "map-retained-10000",
+      "status": "failed",
+      "pid": 3149480,
+      "exit_code": 101,
+      "started_unix_ms": 1792273800368,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0027/api.json",
+      "driver_cleanup": {
+        "pid": 3149480,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/psqqzp0as",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273801952
+    },
+    {
+      "id": "map-stable-10000",
+      "status": "failed",
+      "pid": 3149482,
+      "exit_code": 101,
+      "started_unix_ms": 1792273800857,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0028/api.json",
+      "driver_cleanup": {
+        "pid": 3149482,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pour31ixd",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273802408
+    },
+    {
+      "id": "set-retained-10000",
+      "status": "failed",
+      "pid": 3149483,
+      "exit_code": 101,
+      "started_unix_ms": 1792273800965,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0029/api.json",
+      "driver_cleanup": {
+        "pid": 3149483,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pvm_nvqst",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273802608
+    },
+    {
+      "id": "set-stable-10000",
+      "status": "failed",
+      "pid": 3149484,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801006,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0030/api.json",
+      "driver_cleanup": {
+        "pid": 3149484,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pgotj0hwf",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273802489
+    },
+    {
+      "id": "deque-retained-10000",
+      "status": "failed",
+      "pid": 3149486,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801008,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "deque"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0031/api.json",
+      "driver_cleanup": {
+        "pid": 3149486,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pf2_09e63",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273802677
+    },
+    {
+      "id": "deque-stable-10000",
+      "status": "failed",
+      "pid": 3149505,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801028,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "deque"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0032/api.json",
+      "driver_cleanup": {
+        "pid": 3149505,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p1r6teier",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273802662
+    },
+    {
+      "id": "history-ring-retained-10000",
+      "status": "failed",
+      "pid": 3149510,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801058,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "history-ring"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0033/api.json",
+      "driver_cleanup": {
+        "pid": 3149510,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pa1hw9b2z",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273802671
+    },
+    {
+      "id": "history-ring-stable-10000",
+      "status": "failed",
+      "pid": 3149511,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801063,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "history-ring"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0034/api.json",
+      "driver_cleanup": {
+        "pid": 3149511,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/ps660nexw",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273802638
+    },
+    {
+      "id": "append-log-retained-10000",
+      "status": "failed",
+      "pid": 3149512,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801078,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "append-log"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0035/api.json",
+      "driver_cleanup": {
+        "pid": 3149512,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p__vtjq7j",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273802705
+    },
+    {
+      "id": "append-log-stable-10000",
+      "status": "failed",
+      "pid": 3149513,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801085,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "append-log"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0036/api.json",
+      "driver_cleanup": {
+        "pid": 3149513,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p4e9zgaej",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273802696
+    },
+    {
+      "id": "node-store-retained-10000",
+      "status": "failed",
+      "pid": 3149514,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801780,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0037/api.json",
+      "driver_cleanup": {
+        "pid": 3149514,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pws5sn9w4",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273803416
+    },
+    {
+      "id": "node-store-stable-10000",
+      "status": "failed",
+      "pid": 3149515,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801836,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0038/api.json",
+      "driver_cleanup": {
+        "pid": 3149515,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pzpu8rxd8",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273803481
+    },
+    {
+      "id": "rtree-retained-10000",
+      "status": "failed",
+      "pid": 3149516,
+      "exit_code": 101,
+      "started_unix_ms": 1792273801952,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "rtree"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0039/api.json",
+      "driver_cleanup": {
+        "pid": 3149516,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pcaj3fcck",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273803559
+    },
+    {
+      "id": "rtree-stable-10000",
+      "status": "failed",
+      "pid": 3149517,
+      "exit_code": 101,
+      "started_unix_ms": 1792273802408,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "rtree"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0040/api.json",
+      "driver_cleanup": {
+        "pid": 3149517,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p72vsjj0o",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273803879
+    },
+    {
+      "id": "cell-retained-10000",
+      "status": "failed",
+      "pid": 3149518,
+      "exit_code": 101,
+      "started_unix_ms": 1792273802489,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "cell"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0041/api.json",
+      "driver_cleanup": {
+        "pid": 3149518,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pog2fnuf0",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273804025
+    },
+    {
+      "id": "cell-stable-10000",
+      "status": "failed",
+      "pid": 3149519,
+      "exit_code": 101,
+      "started_unix_ms": 1792273802609,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "cell"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0042/api.json",
+      "driver_cleanup": {
+        "pid": 3149519,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pctfeholl",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273804141
+    },
+    {
+      "id": "blob-retained-10000",
+      "status": "failed",
+      "pid": 3149520,
+      "exit_code": 101,
+      "started_unix_ms": 1792273802638,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "blob"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0043/api.json",
+      "driver_cleanup": {
+        "pid": 3149520,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p144x23g3",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273804207
+    },
+    {
+      "id": "blob-stable-10000",
+      "status": "failed",
+      "pid": 3149521,
+      "exit_code": 101,
+      "started_unix_ms": 1792273802662,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "blob"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0044/api.json",
+      "driver_cleanup": {
+        "pid": 3149521,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pokshazda",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273804285
+    },
+    {
+      "id": "radix-map-retained-10000",
+      "status": "failed",
+      "pid": 3149522,
+      "exit_code": 101,
+      "started_unix_ms": 1792273802671,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0045/api.json",
+      "driver_cleanup": {
+        "pid": 3149522,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/py55a24u7",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273804267
+    },
+    {
+      "id": "radix-map-stable-10000",
+      "status": "failed",
+      "pid": 3149523,
+      "exit_code": 101,
+      "started_unix_ms": 1792273802677,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0046/api.json",
+      "driver_cleanup": {
+        "pid": 3149523,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pygkgard3",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273804297
+    },
+    {
+      "id": "hash-map-retained-10000",
+      "status": "failed",
+      "pid": 3149524,
+      "exit_code": 101,
+      "started_unix_ms": 1792273802696,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0047/api.json",
+      "driver_cleanup": {
+        "pid": 3149524,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/plaett3o1",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273804332
+    },
+    {
+      "id": "hash-map-stable-10000",
+      "status": "failed",
+      "pid": 3149525,
+      "exit_code": 101,
+      "started_unix_ms": 1792273802705,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0048/api.json",
+      "driver_cleanup": {
+        "pid": 3149525,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pzuubapcz",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273804294
+    },
+    {
+      "id": "hash-set-retained-10000",
+      "status": "failed",
+      "pid": 3149533,
+      "exit_code": 101,
+      "started_unix_ms": 1792273803416,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-set"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0049/api.json",
+      "driver_cleanup": {
+        "pid": 3149533,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p7o4b0s_v",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805055
+    },
+    {
+      "id": "hash-set-stable-10000",
+      "status": "failed",
+      "pid": 3149534,
+      "exit_code": 101,
+      "started_unix_ms": 1792273803481,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-set"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0050/api.json",
+      "driver_cleanup": {
+        "pid": 3149534,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p786cc6a4",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805114
+    },
+    {
+      "id": "bloom-filter-retained-10000",
+      "status": "failed",
+      "pid": 3149535,
+      "exit_code": 101,
+      "started_unix_ms": 1792273803559,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "bloom-filter"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0051/api.json",
+      "driver_cleanup": {
+        "pid": 3149535,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p5y_mqjk2",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805224
+    },
+    {
+      "id": "bloom-filter-stable-10000",
+      "status": "failed",
+      "pid": 3149626,
+      "exit_code": 101,
+      "started_unix_ms": 1792273803879,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "bloom-filter"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0052/api.json",
+      "driver_cleanup": {
+        "pid": 3149626,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p_6wgs8zd",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805448
+    },
+    {
+      "id": "map-retained-100",
+      "status": "failed",
+      "pid": 3149627,
+      "exit_code": 101,
+      "started_unix_ms": 1792273804025,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0053/api.json",
+      "driver_cleanup": {
+        "pid": 3149627,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p_0hts9dd",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805599
+    },
+    {
+      "id": "map-stable-100",
+      "status": "failed",
+      "pid": 3149628,
+      "exit_code": 101,
+      "started_unix_ms": 1792273804141,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0054/api.json",
+      "driver_cleanup": {
+        "pid": 3149628,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pzv2jorxf",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805770
+    },
+    {
+      "id": "set-retained-100",
+      "status": "failed",
+      "pid": 3149629,
+      "exit_code": 101,
+      "started_unix_ms": 1792273804207,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0055/api.json",
+      "driver_cleanup": {
+        "pid": 3149629,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pgfr_yaxs",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805747
+    },
+    {
+      "id": "set-stable-100",
+      "status": "failed",
+      "pid": 3149630,
+      "exit_code": 101,
+      "started_unix_ms": 1792273804267,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0056/api.json",
+      "driver_cleanup": {
+        "pid": 3149630,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p4yjlr64p",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805883
+    },
+    {
+      "id": "deque-retained-100",
+      "status": "failed",
+      "pid": 3149631,
+      "exit_code": 101,
+      "started_unix_ms": 1792273804285,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "deque"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0057/api.json",
+      "driver_cleanup": {
+        "pid": 3149631,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pwkmebyt0",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805871
+    },
+    {
+      "id": "deque-stable-100",
+      "status": "failed",
+      "pid": 3149632,
+      "exit_code": 101,
+      "started_unix_ms": 1792273804294,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "deque"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0058/api.json",
+      "driver_cleanup": {
+        "pid": 3149632,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p4f9yf6ct",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805871
+    },
+    {
+      "id": "history-ring-retained-100",
+      "status": "failed",
+      "pid": 3149633,
+      "exit_code": 101,
+      "started_unix_ms": 1792273804298,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "history-ring"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0059/api.json",
+      "driver_cleanup": {
+        "pid": 3149633,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p04806n3y",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805870
+    },
+    {
+      "id": "history-ring-stable-100",
+      "status": "failed",
+      "pid": 3149634,
+      "exit_code": 101,
+      "started_unix_ms": 1792273804332,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "history-ring"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0060/api.json",
+      "driver_cleanup": {
+        "pid": 3149634,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pmp3g95us",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273805944
+    },
+    {
+      "id": "append-log-retained-100",
+      "status": "failed",
+      "pid": 3149635,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805055,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "append-log"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0061/api.json",
+      "driver_cleanup": {
+        "pid": 3149635,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pkvnsygp2",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273806685
+    },
+    {
+      "id": "append-log-stable-100",
+      "status": "failed",
+      "pid": 3149636,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805114,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "append-log"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0062/api.json",
+      "driver_cleanup": {
+        "pid": 3149636,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/piqujn7li",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273806684
+    },
+    {
+      "id": "node-store-retained-100",
+      "status": "failed",
+      "pid": 3149647,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805224,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0063/api.json",
+      "driver_cleanup": {
+        "pid": 3149647,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p71u1lhv6",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273806851
+    },
+    {
+      "id": "node-store-stable-100",
+      "status": "failed",
+      "pid": 3149656,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805448,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0064/api.json",
+      "driver_cleanup": {
+        "pid": 3149656,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/perjqvdzt",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273806978
+    },
+    {
+      "id": "rtree-retained-100",
+      "status": "failed",
+      "pid": 3149660,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805599,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "rtree"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0065/api.json",
+      "driver_cleanup": {
+        "pid": 3149660,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pmhmwkz7n",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807281
+    },
+    {
+      "id": "rtree-stable-100",
+      "status": "failed",
+      "pid": 3149661,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805747,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "rtree"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0066/api.json",
+      "driver_cleanup": {
+        "pid": 3149661,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pite15x1w",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807332
+    },
+    {
+      "id": "cell-retained-100",
+      "status": "failed",
+      "pid": 3149662,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805770,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "cell"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0067/api.json",
+      "driver_cleanup": {
+        "pid": 3149662,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p82gjb00d",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807356
+    },
+    {
+      "id": "cell-stable-100",
+      "status": "failed",
+      "pid": 3149664,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805870,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "cell"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0068/api.json",
+      "driver_cleanup": {
+        "pid": 3149664,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p93h6691x",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807463
+    },
+    {
+      "id": "blob-retained-100",
+      "status": "failed",
+      "pid": 3149665,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805871,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "blob"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0069/api.json",
+      "driver_cleanup": {
+        "pid": 3149665,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p2o2ijlp8",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807448
+    },
+    {
+      "id": "blob-stable-100",
+      "status": "failed",
+      "pid": 3149663,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805871,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "blob"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0070/api.json",
+      "driver_cleanup": {
+        "pid": 3149663,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pekfnwljs",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807352
+    },
+    {
+      "id": "radix-map-retained-100",
+      "status": "failed",
+      "pid": 3149666,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805883,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0071/api.json",
+      "driver_cleanup": {
+        "pid": 3149666,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pcmyi6mx_",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807428
+    },
+    {
+      "id": "radix-map-stable-100",
+      "status": "failed",
+      "pid": 3149667,
+      "exit_code": 101,
+      "started_unix_ms": 1792273805944,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "radix-map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0072/api.json",
+      "driver_cleanup": {
+        "pid": 3149667,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pr1dt1n1b",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807492
+    },
+    {
+      "id": "hash-map-retained-100",
+      "status": "failed",
+      "pid": 3149668,
+      "exit_code": 101,
+      "started_unix_ms": 1792273806684,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0073/api.json",
+      "driver_cleanup": {
+        "pid": 3149668,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pb_wv_n06",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807841
+    },
+    {
+      "id": "hash-map-stable-100",
+      "status": "failed",
+      "pid": 3149669,
+      "exit_code": 101,
+      "started_unix_ms": 1792273806686,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0074/api.json",
+      "driver_cleanup": {
+        "pid": 3149669,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pu3r6hnnm",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807829
+    },
+    {
+      "id": "hash-set-retained-100",
+      "status": "failed",
+      "pid": 3149670,
+      "exit_code": 101,
+      "started_unix_ms": 1792273806851,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-set"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0075/api.json",
+      "driver_cleanup": {
+        "pid": 3149670,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p01mnaj_8",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807898
+    },
+    {
+      "id": "hash-set-stable-100",
+      "status": "failed",
+      "pid": 3149671,
+      "exit_code": 101,
+      "started_unix_ms": 1792273806978,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "hash-set"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0076/api.json",
+      "driver_cleanup": {
+        "pid": 3149671,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/puu45d82i",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807928
+    },
+    {
+      "id": "bloom-filter-retained-100",
+      "status": "failed",
+      "pid": 3149676,
+      "exit_code": 101,
+      "started_unix_ms": 1792273807281,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "bloom-filter"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0077/api.json",
+      "driver_cleanup": {
+        "pid": 3149676,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p0l342gc0",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807953
+    },
+    {
+      "id": "bloom-filter-stable-100",
+      "status": "failed",
+      "pid": 3149677,
+      "exit_code": 101,
+      "started_unix_ms": 1792273807333,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "bloom-filter"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 3
+      },
+      "output": "workers/worker-0078/api.json",
+      "driver_cleanup": {
+        "pid": 3149677,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 101
+      },
+      "server_cleanup": [],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pmvp5bkac",
+      "error": "ValueError: driver exited 101; see run.log",
+      "finished_unix_ms": 1792273807958
+    }
+  ],
+  "errors": [],
+  "plan_sha256": "cbbcec7d8e4177e60ca50844189fd7d3424d7f2fc979e1a37d964309024fc426",
+  "launcher_sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+  "before": {
+    "checked_unix_ms": 1792273797687,
+    "status": "verified",
+    "plan_sha256": "cbbcec7d8e4177e60ca50844189fd7d3424d7f2fc979e1a37d964309024fc426",
+    "launcher_sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "runner_sha256": "713dd75b90d605a773e849ecd6e00a000e9a20e8795cd3da03545377b86bcf2c",
+    "source_manifest_sha256": "db82be1f4af395e6828a89bd5ea8ec052c7d0b7aa8585e523b2af8a1263957af",
+    "artifacts": {
+      "artifacts/api/map-retained.wasm": "0edc28dcfab38fc15c5427c6662e6750ea20fd0ce41311fc65a03b65da35a73e",
+      "artifacts/api/map-stable.wasm": "da9c8391e0745f7a0c2579e8b8866b3f7e73763c86b559ef678c9bd7d9d635e2",
+      "artifacts/api/set-retained.wasm": "934bf529fede3bfc8f9053f9e0a37fefbbeac9197dce529958c944dfb91f57f7",
+      "artifacts/api/set-stable.wasm": "9b0c8fea4039bce63bda62210edc9b77d4ca30d69fa217806f0cf660e37d5036",
+      "artifacts/api/deque-retained.wasm": "02bc5160c80ee31a377ac3169235ad2871b0d7bc6a765841a882f5f4717b06cd",
+      "artifacts/api/deque-stable.wasm": "c5f529a10d3eb8c6f5f930521b6eaff4db8bacc93fbcb2fd6b7d14c36d718002",
+      "artifacts/api/history-ring-retained.wasm": "c272d217109b836beb4be25549ff80453823d15f654c298a0068fdcceda9fd62",
+      "artifacts/api/history-ring-stable.wasm": "d161a3eabaadb3b990c420ed60a2d2bc800ff0c8f4cbdeee0be60ec07b45568a",
+      "artifacts/api/append-log-retained.wasm": "b763e679320bf59ddb843935a3795f9503baf35407d9559da2f268fd5cd57be6",
+      "artifacts/api/append-log-stable.wasm": "ab0c9b3ca2efe24d18068957d5eaad3375d0fc83483b1621e5156e1d8e3d2e5b",
+      "artifacts/api/node-store-retained.wasm": "f2197d2a6c8ebe8cbcf605a5a1ef5e8511f9872c648536e1fb1fa096c2546d25",
+      "artifacts/api/node-store-stable.wasm": "5656831180ff2248919695435807baff6bbef1a08d063af73e07296dff971ec1",
+      "artifacts/api/rtree-retained.wasm": "7647de339d6c25b41a362a334d0b457c4b2bb88d01370e5f3200ecdecffb1e0b",
+      "artifacts/api/rtree-stable.wasm": "8f0f5983dc8c12133cb24347377bf2800f0cc1fb06b6485f8cdf73241f6c4cdc",
+      "artifacts/api/cell-retained.wasm": "93c737c86787b4ab33ee16b76bd4d2f625d352fd8904a50793ba8c8226847e68",
+      "artifacts/api/cell-stable.wasm": "48988fbb4f8ee22a1cd78e4b6128fe4be01345ab8fcebd982afe07846b28e39e",
+      "artifacts/api/blob-retained.wasm": "0472dcd265fc46f5435978b4af5c6ec55013a5f4f5d3c537c78c580fbabc8a9c",
+      "artifacts/api/blob-stable.wasm": "8723c50f313271e2b68fdd93d4d06c9c730302e5bfb49cf22499aeb71fbfba4e",
+      "artifacts/api/radix-map-retained.wasm": "65c88dcbcd40c721906f2fbb8d09dfcf6d922198786c287d570524a36b014fab",
+      "artifacts/api/radix-map-stable.wasm": "9c388cd510175b11257355af0b184632fa4f38ff68f5a1e84bcbdd5f97fb83d8",
+      "artifacts/api/hash-map-retained.wasm": "7482216ef467a02d91fdd6d3d486fe5fe8ddab9412d61cbad867d8053b2ada62",
+      "artifacts/api/hash-map-stable.wasm": "418fefda213c18801e78540d18da098a4a9ed8786cb8a45cfde40e7352425f3e",
+      "artifacts/api/hash-set-retained.wasm": "a9cad4ae90fee197c1244fb1e272597cfc1f36266cb6d967557a6709e9086923",
+      "artifacts/api/hash-set-stable.wasm": "27fe27de7a960b8d97b7a6749b396f21411eb9605de3a4483025667c52690c77",
+      "artifacts/api/bloom-filter-retained.wasm": "c7af276ab67873f0d541d130750534042f3c3162bd1733cef9af9f72ae0356e0",
+      "artifacts/api/bloom-filter-stable.wasm": "db2d3b28de621816239f1b4720f74a85806329b6ef40e36e9afbcb9e69e09141"
+    },
+    "source_files": 434
+  },
+  "after": {
+    "checked_unix_ms": 1792273807959,
+    "status": "verified",
+    "plan_sha256": "cbbcec7d8e4177e60ca50844189fd7d3424d7f2fc979e1a37d964309024fc426",
+    "launcher_sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "runner_sha256": "713dd75b90d605a773e849ecd6e00a000e9a20e8795cd3da03545377b86bcf2c",
+    "source_manifest_sha256": "db82be1f4af395e6828a89bd5ea8ec052c7d0b7aa8585e523b2af8a1263957af",
+    "artifacts": {
+      "artifacts/api/map-retained.wasm": "0edc28dcfab38fc15c5427c6662e6750ea20fd0ce41311fc65a03b65da35a73e",
+      "artifacts/api/map-stable.wasm": "da9c8391e0745f7a0c2579e8b8866b3f7e73763c86b559ef678c9bd7d9d635e2",
+      "artifacts/api/set-retained.wasm": "934bf529fede3bfc8f9053f9e0a37fefbbeac9197dce529958c944dfb91f57f7",
+      "artifacts/api/set-stable.wasm": "9b0c8fea4039bce63bda62210edc9b77d4ca30d69fa217806f0cf660e37d5036",
+      "artifacts/api/deque-retained.wasm": "02bc5160c80ee31a377ac3169235ad2871b0d7bc6a765841a882f5f4717b06cd",
+      "artifacts/api/deque-stable.wasm": "c5f529a10d3eb8c6f5f930521b6eaff4db8bacc93fbcb2fd6b7d14c36d718002",
+      "artifacts/api/history-ring-retained.wasm": "c272d217109b836beb4be25549ff80453823d15f654c298a0068fdcceda9fd62",
+      "artifacts/api/history-ring-stable.wasm": "d161a3eabaadb3b990c420ed60a2d2bc800ff0c8f4cbdeee0be60ec07b45568a",
+      "artifacts/api/append-log-retained.wasm": "b763e679320bf59ddb843935a3795f9503baf35407d9559da2f268fd5cd57be6",
+      "artifacts/api/append-log-stable.wasm": "ab0c9b3ca2efe24d18068957d5eaad3375d0fc83483b1621e5156e1d8e3d2e5b",
+      "artifacts/api/node-store-retained.wasm": "f2197d2a6c8ebe8cbcf605a5a1ef5e8511f9872c648536e1fb1fa096c2546d25",
+      "artifacts/api/node-store-stable.wasm": "5656831180ff2248919695435807baff6bbef1a08d063af73e07296dff971ec1",
+      "artifacts/api/rtree-retained.wasm": "7647de339d6c25b41a362a334d0b457c4b2bb88d01370e5f3200ecdecffb1e0b",
+      "artifacts/api/rtree-stable.wasm": "8f0f5983dc8c12133cb24347377bf2800f0cc1fb06b6485f8cdf73241f6c4cdc",
+      "artifacts/api/cell-retained.wasm": "93c737c86787b4ab33ee16b76bd4d2f625d352fd8904a50793ba8c8226847e68",
+      "artifacts/api/cell-stable.wasm": "48988fbb4f8ee22a1cd78e4b6128fe4be01345ab8fcebd982afe07846b28e39e",
+      "artifacts/api/blob-retained.wasm": "0472dcd265fc46f5435978b4af5c6ec55013a5f4f5d3c537c78c580fbabc8a9c",
+      "artifacts/api/blob-stable.wasm": "8723c50f313271e2b68fdd93d4d06c9c730302e5bfb49cf22499aeb71fbfba4e",
+      "artifacts/api/radix-map-retained.wasm": "65c88dcbcd40c721906f2fbb8d09dfcf6d922198786c287d570524a36b014fab",
+      "artifacts/api/radix-map-stable.wasm": "9c388cd510175b11257355af0b184632fa4f38ff68f5a1e84bcbdd5f97fb83d8",
+      "artifacts/api/hash-map-retained.wasm": "7482216ef467a02d91fdd6d3d486fe5fe8ddab9412d61cbad867d8053b2ada62",
+      "artifacts/api/hash-map-stable.wasm": "418fefda213c18801e78540d18da098a4a9ed8786cb8a45cfde40e7352425f3e",
+      "artifacts/api/hash-set-retained.wasm": "a9cad4ae90fee197c1244fb1e272597cfc1f36266cb6d967557a6709e9086923",
+      "artifacts/api/hash-set-stable.wasm": "27fe27de7a960b8d97b7a6749b396f21411eb9605de3a4483025667c52690c77",
+      "artifacts/api/bloom-filter-retained.wasm": "c7af276ab67873f0d541d130750534042f3c3162bd1733cef9af9f72ae0356e0",
+      "artifacts/api/bloom-filter-stable.wasm": "db2d3b28de621816239f1b4720f74a85806329b6ef40e36e9afbcb9e69e09141"
+    },
+    "source_files": 434
+  },
+  "finished_unix_ms": 1792273808012
+}

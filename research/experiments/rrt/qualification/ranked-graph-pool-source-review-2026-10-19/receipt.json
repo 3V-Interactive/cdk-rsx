@@ -1,0 +1,35 @@
+{
+  "status": "NO_SOURCE_BLOCKER",
+  "scope": "Independent read-only source review of frozen reduced-check ranked-source graph pool. No build/test/IC execution by reviewer; native PASS119 is author-reported.",
+  "base": "8b239b71",
+  "author_worktree": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/worktrees/sdk-graph-pool",
+  "source_commit": "pending author commit; exact bytes pinned below",
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "3fc1768236a54b873af6b488f4021e9601dbad94772ce4401348681b07989c35",
+    "ver1/crates/cdk-rsx-store/src/storage/graph.rs": "cd786c6e651de61d022d6a7bfb9207e74dbb178f580b8592e12fb7716aa417cf",
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "29825b5cb4f4c833fcf295c4faa6d5ceef4321b0e47673d9b70d36d5e72fef9d"
+  },
+  "source_diff_sha256": "ccb745b21f927819c41ad3bbf1476ac67394119da8c689643a5e15db9a9be8c3",
+  "format": 12,
+  "facts": [
+    "Only ranked sources promote; targets must be ranked with strictly lower depth. Unranked graph and incoming reverse links remain ordinary generational BlockIds.",
+    "GraphLink is internal tagged address with canonical zero incarnation for private slots. Public ResourceId/BlockId APIs are unchanged; source StoreId/serial/owner/liveness/storage checks precede traversal. Root mode validates at Descriptor::decode; newly decoded children validate alignment/storage and node kind/bit/count is checked.",
+    "Current root/children or a just-allocated slot are the only private-link origins. No callback, await, compaction, or retained traversal path crosses mutations. Shared pool membership alone is not graph authority.",
+    "An absent ninth distinct target triggers promotion after duplicate lookup. Capture is bounded15 ordinary nodes/eight leaves. Copy preserves target counts; new root+mode publish before ordinary nodes free, then insertion recomputes its path.",
+    "Removal changes root/grandparent to surviving sibling before parent and leaf free. Pool release can free only an actually empty slab, so remaining live links cannot refer to freed backing. No obsolete path is followed after release.",
+    "Allocation and release can change source allocation heads/pools/revisions. Promotion and release reload current source before full descriptor publication; save_descriptor updates persistent bytes and descriptor/object caches.",
+    "Retired-source graph release is private, admits full resource identity, requires pooled/ranked mode, validates owning slab/control/live slot and stride64; public private-pool APIs remain ACTIVE-only. Graph reclaim runs before controls/slabs.",
+    "Counts, alias multiplicity, inbound custody, rank/cycle rules, overflow checks, positive-before-negative higher-level publication and immediate mutation-abort behavior remain. Revisions may include additional allocator publications; exact previous revision totals are not claimed.",
+    "Persistent descriptor remains240 bytes. Existing compile-time64-bit cache directory64/group2304/alignment8 assertions remain and cover added bool packing. Private slot/reserved bytes and backing allocations remain in shared stats. Format11 is rejected; no compatibility reader."
+  ],
+  "cost_limits": [
+    "Initial promoted class costs control256+slab4096. One warm empty class can retain4352 bytes after shrinking; no demotion.",
+    "More backing/control cleanup can change intermediate retired queues and total residual work under unchanged per-command budget8. Author one-fork128 probe reports residual3576\u21924088 and final+4352 bytes; this is not exact intermediate metadata parity. Final retired0/live initial and bounded progress require separate recorded checks.",
+    "No estimate of IC instructions, memory tracking or throughput follows from host medians/allocated bytes. No overall parity/performance/lifecycle qualification or integration recommendation."
+  ],
+  "next_gates": [
+    "Preserve focused retired-source/shared-class/promotion rollback/corruption/authority evidence with exact final source pins.",
+    "Early populated SDK regression before any heavy app build; fresh format12 actual IC rejection/KEEP/rollback and current-source async workflows only if selected.",
+    "Matched complete ordinary and whole-entry IC work/drain counts; report residual cleanup/backlog and warm-class memory honestly."
+  ]
+}

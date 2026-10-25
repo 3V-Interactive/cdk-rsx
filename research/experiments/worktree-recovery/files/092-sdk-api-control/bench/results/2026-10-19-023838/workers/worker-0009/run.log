@@ -1,0 +1,33 @@
+2026-10-19T02:44:14.332632Z  INFO pocket_ic_server: The PocketIC server is listening on port 40581
+append-log-retained n=100 trial=1 len: 12654 body / 8505 inner, verified
+append-log-retained n=100 trial=1 is_empty: 12645 body / 8496 inner, verified
+append-log-retained n=100 trial=1 get_hit_single: 94580 body / 90431 inner, verified
+append-log-retained n=100 trial=1 get_miss_single: 12880 body / 8731 inner, verified
+append-log-retained n=100 trial=1 get_hit_batch32: 170018 body / 166011 inner, verified
+append-log-retained n=100 trial=1 read_page_middle32: 99163 body / 95035 inner, verified
+append-log-retained n=100 trial=1 read_page_tail32: 95838 body / 91689 inner, verified
+append-log-retained n=100 trial=1 read_page_end: 12240 body / 8091 inner, verified
+append-log-retained n=100 trial=1 iter_full: 115935 body / 111786 inner, verified
+append-log-retained n=100 trial=1 iter_prefix32: 102149 body / 98000 inner, verified
+append-log-retained n=100 trial=1 iter_from_middle32: 102535 body / 98386 inner, verified
+append-log-retained n=100 trial=1 iter_try_next32: 101894 body / 97745 inner, verified
+append-log-retained n=100 trial=1 iter_read_page32: 99530 body / 95402 inner, verified
+append-log-retained n=100 trial=1 iter_remaining: 94363 body / 90214 inner, verified
+append-log-retained n=100 trial=1 iter_size_hint: 94189 body / 90040 inner, verified
+append-log-retained n=100 trial=1 iter_from_end: 93466 body / 89317 inner, verified
+append-log-retained n=100 trial=1 iter_find_middle: 107669 body / 103520 inner, verified
+append-log-retained n=100 trial=1 iter_find_miss: 117545 body / 113396 inner, verified
+append-log-retained n=100 trial=1 iter_any_hit: 107640 body / 103491 inner, verified
+append-log-retained n=100 trial=1 iter_any_miss: 117516 body / 113367 inner, verified
+append-log-retained n=100 trial=1 iter_all_true: 117523 body / 113374 inner, verified
+append-log-retained n=100 trial=1 iter_all_false: 107647 body / 103498 inner, verified
+append-log-retained n=100 trial=1 iter_try_fold_full: 115510 body / 111361 inner, verified
+append-log-retained n=100 trial=1 first_position: 12652 body / 8503 inner, verified
+append-log-retained n=100 trial=1 next_position: 12652 body / 8503 inner, verified
+append-log-retained n=100 trial=1 append_single: 179312 body / 93776 inner, verified
+append-log-retained n=100 trial=1 append_batch32: 352860 body / 267324 inner, verified
+append-log-retained n=100 trial=1 prune_before_noop: 94882 body / 9346 inner, verified
+append-log-retained n=100 trial=1 prune_before_single: 178735 body / 93199 inner, verified
+append-log-retained n=100 trial=1 prune_before_budget32: 190875 body / 105339 inner, verified
+append-log-retained n=100 trial=1 prune_before_budget256: 225058 body / 139522 inner, verified
+PASS: 32 verified samples; /srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-control/bench/results/2026-10-19-023838/workers/worker-0009/api.json

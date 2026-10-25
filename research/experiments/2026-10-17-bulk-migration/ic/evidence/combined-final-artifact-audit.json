@@ -1,0 +1,30 @@
+{
+  "source_manifest_sha256": "53ddf74fc172661a194002faec58abf423ea2a161273e4f61aaec06cbfa09e4f",
+  "actual_main_sdk_bytes_equal_final_freeze": true,
+  "fixture_inputs_all_checked": true,
+  "artifact_hashes_all_checked": true,
+  "fixture_inputs_metadata_only_change": "absoluteSDKdependency paths rewritten bybuild.py",
+  "checks": {
+    "retained-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "retained-fail": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-fail": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    }
+  },
+  "sdk_git_head_at_build_publication": "d4455e2ce4c516bcb34e07f6a235a3de7b067f89"
+}

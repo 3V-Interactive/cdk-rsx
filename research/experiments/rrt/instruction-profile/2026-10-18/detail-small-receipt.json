@@ -1,0 +1,73 @@
+{
+  "scope": "Corrected detail small workload, query-context suppression active before argument copy/decode; synchronous spans. Exact counts/drain/traps/canonical blocks/certificates pass. First diagnostic with query-prefix issue supplies no profile result.",
+  "artifact": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/instruction-profile/detail/reactor_cell.wasm",
+    "bytes": 6072118,
+    "sha256": "130bf72269b68da97cfe9d07d84936b447bb21d91f6fec6efa842171c8db9488"
+  },
+  "counts": {
+    "totalWorkflows": 64,
+    "workflowSteps": 1980,
+    "dispatches": 92,
+    "processedEndpointMessages": "600",
+    "physicalCalls": "82",
+    "rounds": 15,
+    "traps": 0,
+    "verifiedCanonicalBlocks": 92
+  },
+  "totalInstructions": "5583844492",
+  "exclusiveInstructions": "5368284566",
+  "unattributedInstructions": "215559926",
+  "overheadAgainstOuterOnly": {
+    "instructionsPercent": 7.567492723378022,
+    "cyclesPercent": 6.161859533117653,
+    "sameRounds": true,
+    "samePhysicalBatches": true
+  },
+  "callbackClosure": {
+    "sdkCallbacks": 82,
+    "peerBatches": 82,
+    "reactorContinuationCalls": 0,
+    "timerExecutors": 67,
+    "timerScopeCallbacks": 67,
+    "cleanupCallbacks": 0
+  },
+  "labelCorrections": {
+    "candid_cached_decode": "candid_generic_decode (registry Candid, no header cache)",
+    "candid_cached_encode": "candid_generic_encode (registry Candid, no header cache)"
+  },
+  "files": {
+    "detail-small.json.gz": {
+      "sha256": "33c6a423a29d46d0214a3b21a850e0fbb3ffa5a6c4372c83e3f4339cac09c774",
+      "bytes": 50926
+    },
+    "detail-source.json.gz": {
+      "sha256": "59dc0179acc53ec5b9b88ae2a41bfc2f9e75639364c989d0a07224bf68f7c473",
+      "bytes": 677306
+    },
+    "detail-source-receipt.json": {
+      "sha256": "620d37dc10850cb8aa34a47d9b4f749316da842de560e1b851c98eb9df20b6fa",
+      "bytes": 36063
+    },
+    "detail-source-build-receipt.json": {
+      "sha256": "3b1592fd60ba21ed573faf06eed018203b0c48735f6d02eec6b9db133b5019c8",
+      "bytes": 586
+    },
+    "detail-observer-receipt.json": {
+      "sha256": "153374ea16f916b023c76580d884ee149a55654866370edb3f52936eae6ecae4",
+      "bytes": 25073
+    },
+    "detail-inspect.json": {
+      "sha256": "ce6594587c7aab25c52f55af0a35ef7e1486aa9ba1e86587852a1937301ed3f7",
+      "bytes": 61
+    },
+    "detail-check-candid.txt": {
+      "sha256": "49206ffb114ab4cad53602b371d019180b032c25058811541dffeced43782f6b",
+      "bytes": 103
+    },
+    "detail-span-tests.txt": {
+      "sha256": "84a88d0b4d1e244360a1149f6d9a3ebb0e5d04639a93fbe52686f5b314c58675",
+      "bytes": 531
+    }
+  }
+}

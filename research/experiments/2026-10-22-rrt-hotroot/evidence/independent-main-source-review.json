@@ -1,0 +1,23 @@
+{
+  "status": "PASS_SOURCE_ARTIFACT_RUNTIME_PENDING",
+  "utc": "2026-10-22T20:16:33.993785+00:00",
+  "mainCommit": "f2de1963d4b926b036d0a26f1ec220b3ba9f6919",
+  "preparedWasmSHA256": "27c8881e9e35acf8c4fc3179573a5558b55e990a0c56c91825de5747d7643b5c",
+  "manifestSHA256": "43b5b0d58a4e920b43941633bd022c2dac441d403f71767ef8621ff179f75534",
+  "sourceRecordsChecked": 12245,
+  "outputRecordsChecked": 21,
+  "productFiles": [
+    {
+      "path": "rrt/bench/fourcans/src/root/mod.rs",
+      "sha256": "1e8810b92d10bad8eac924a8442955d25b91ee7dbf01a3bf64c8617e16e75b67"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-reactor/src/scheduler.rs",
+      "sha256": "e89facaff1398d4266b056cb8f1ffe190633fde6f140cdc2d59fa6cd1d73fc7e"
+    }
+  ],
+  "sourceUnchangedDuringBuild": true,
+  "publicWireSHA256": "b9febfa857ebfd62d1236c66b8dea4db0c45b96a317ae4b2534ce1ab688e3d88",
+  "canonicalBuildReceiptSHA256": "4531cd694937c7a4fda1f07bb64491adfb451c438301d700f58d7a8c7d2b18b7",
+  "note": "Main product source blobs match the independently reviewed branch exactly. Prepared bytes differ, so no branch runtime measurements are transferred; final Main raw runtime audit remains separate."
+}

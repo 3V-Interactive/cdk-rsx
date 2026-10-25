@@ -1,0 +1,59 @@
+diff --git a/ver1/crates/cdk-rsx-store/src/object.rs b/ver1/crates/cdk-rsx-store/src/object.rs
+index 6028431..b04afae 100644
+--- a/ver1/crates/cdk-rsx-store/src/object.rs
++++ b/ver1/crates/cdk-rsx-store/src/object.rs
+@@ -9,7 +9,7 @@
+ //! schedules retirement at scope end. Trusted infrastructure may instead request
+ //! [`Object::retire`] explicitly.
+ use crate::codec::object;
+-use crate::storage::{BlockWrite, MAX_ALLOCATION, ObjectType, mutation};
++use crate::storage::{BlockWrite, MAX_ALLOCATION, ObjectType, allocation_capacity, mutation};
+ use crate::{Codec, Error, FixedCodec, ResourceId, ResourceMeta, Result, StoreRead, StoreWrite};
+ use core::marker::PhantomData;
+ use std::collections::BTreeMap;
+@@ -79,7 +79,7 @@ impl<T: Codec> Object<T> {
+                 if !bytes.is_empty() {
+                     let block = store.alloc_initialized(
+                         object.resource,
+-                        capacity::<T>(bytes.len()) as u64,
++                        capacity::<T>(bytes.len())?,
+                         bytes,
+                     )?;
+                     meta.root = Some(block);
+@@ -276,11 +276,7 @@ impl<T: Codec> Object<T> {
+             }
+             (false, _) => {
+                 initialized = true;
+-                Some(store.alloc_initialized(
+-                    self.resource,
+-                    capacity::<T>(bytes.len()) as u64,
+-                    bytes,
+-                )?)
++                Some(store.alloc_initialized(self.resource, capacity::<T>(bytes.len())?, bytes)?)
+             }
+         };
+         // Add pins before removing any old pins. Multiplicities are meaningful:
+@@ -399,15 +395,14 @@ impl<T: Codec> Object<T> {
+     }
+ }
+ 
+-fn capacity<T: Codec>(length: usize) -> usize {
+-    // Optional growth headroom must not turn an otherwise legal allocation
+-    // into a capacity failure at the store's maximum payload boundary.
+-    length
+-        .checked_next_power_of_two()
+-        .unwrap_or(length)
+-        .min(T::OBJECT_MAX_SIZE)
+-        .min(MAX_ALLOCATION as usize)
+-        .max(length)
++fn capacity<T: Codec>(length: usize) -> Result<u64> {
++    if let Some(size) = T::OBJECT_SIZE {
++        return Ok(size as u64);
++    }
++    // Reserve initialized headroom within the smallest physical allocation
++    // class. Rounding payload bytes before accounting for the block header can
++    // unnecessarily double that class. Existing blocks still use block_len.
++    Ok(allocation_capacity(length as u64)?.min(T::OBJECT_MAX_SIZE as u64))
+ }
+ 
+ fn references<T: Codec>(value: &T) -> Result<BTreeMap<ResourceId, usize>> {

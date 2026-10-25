@@ -1,0 +1,12 @@
+{
+  "prefix": {
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-retained-upgrades/worktrees/entry/research/experiments/2026-10-18-retained-upgrades/entry-profile/run",
+    "three_source_guards_equal": true,
+    "result_sha256": "32373a8237f11ac9290ea7c28fda1aea8051bc2ad1e4b853bcc199eb489e3f68"
+  },
+  "raw": {
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-retained-upgrades/worktrees/entry/research/experiments/2026-10-18-retained-upgrades/entry-profile/raw-run",
+    "three_source_guards_equal": true,
+    "result_sha256": "6243ecc169502988ea072e7af7a96362dd44b30e5949bc45ff35371ad8a2632d"
+  }
+}

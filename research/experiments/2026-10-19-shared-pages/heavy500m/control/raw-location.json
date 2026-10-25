@@ -1,0 +1,6 @@
+{
+  "run_directory": "research/experiments/2026-10-19-page-locality/runs/rrt-public-wire-first-complete-server-1fc9",
+  "result": "research/experiments/2026-10-19-page-locality/runs/rrt-public-wire-first-complete-server-1fc9/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-396d8865-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json",
+  "result_sha256": "53ae99b492a7ac16b974ab71f8c43a06b5fba3f5f86120523c7610306d93b414",
+  "trace_directory": "research/experiments/2026-10-19-page-locality/runs/rrt-public-wire-first-complete-server-1fc9/memory-trace/1000load-1024batch/completed"
+}

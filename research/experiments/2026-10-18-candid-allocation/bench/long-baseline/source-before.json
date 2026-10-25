@@ -1,0 +1,22 @@
+{
+  "tmp/2026-10-18-candid-allocation/long-runner/Cargo.lock": "5e138624a5236a5e12ac949c5256be9a5ed7fea7c0431dda38a8bdcb7a41acee",
+  "tmp/2026-10-18-candid-allocation/long-runner/Cargo.toml": "467b38ed6bdf0b828a25571679cfdb37db4f25c3e6be4a9006e4449a49b6a4ec",
+  "tmp/2026-10-18-candid-allocation/long-runner/origin.json": "31966e65f2ab18d230345c775cd3f8f57578d398806e1525cbd583bcb261df92",
+  "tmp/2026-10-18-candid-allocation/long-runner/protocol/Cargo.toml": "5bd776f5a8923006b289dd042cadb8ba8dfb80dff0a156a09c517f9822053adf",
+  "tmp/2026-10-18-candid-allocation/long-runner/protocol/src/lib.rs": "06482fa0fa5fa9b589d20c416206bda158110120a6651d02153fd7f03f2c27c4",
+  "tmp/2026-10-18-candid-allocation/long-runner/src/main.rs": "7ed47208333f83bdc119038062fa4a55a67f6f7def08f544828bc144d83b18ab",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/rsx-retained.wasm": "62d4c30e3dd4514a42ee50ef17b124dbbea3e244abc1b99527f0346d139c386c",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/rsx-retained.original.wasm": "6c74e9911516b28842486526dd0b1ab7a89c55a7dfd4418a9b069b571cea9490",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/rsx-retained.instructions.json": "00225ff9a1c609077ef358bacb33e07f58db7dd000e63d01d5c0f702d3d21966",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/rsx-stable.wasm": "16876d6a952cbf8e75d0be120496d111af2b0b988d664bb074b28271b7605c81",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/rsx-stable.original.wasm": "e59ac7e1ee7110caed04a33b37005e5a1dac572f2c173504dae994f9422be5a4",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/rsx-stable.instructions.json": "2b0123fe0a8c733fd80c739c2ceb193e7eae0f0f7c3eceba1cbc35904037a6ce",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/rsx-heap.wasm": "66d92670cbf4463c1b333dc7a14283548d6a775ce310a83d148d83924685f7d1",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/rsx-heap.original.wasm": "401b0949d4f62e44afe682b20126bbb9fc8043910046a9eba992e63e1bd0cac1",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/rsx-heap.instructions.json": "d47f1a3a2dcfa24123584e7e49a9729f524e53439ad97daae4542f1a0de6cf74",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/upstream-stable.wasm": "e703c87f6bba41bee26d93ac4d090a62d29ecd8424f52d46ddb7df88fa4e87ca",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/upstream-stable.original.wasm": "21991bcaaf7b31a417f4c3842d9e9679ae2dc8e6bb16507c36e5b733a37c8dd9",
+  "tmp/2026-10-18-candid-allocation/baseline/inputs/upstream-stable.instructions.json": "836fbf346a3c459f1f01afe3528c7139066c90fc3f44a02e606301d189b717d1",
+  "bench/target/x86_64-unknown-linux-gnu/release/app-long-runner": "69eca4d15d4f7cef22873cb34be643b3e8d8778cb0f54ae978f2b34bcae5e736",
+  "ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+}

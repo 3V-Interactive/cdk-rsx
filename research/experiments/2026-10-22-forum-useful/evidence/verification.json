@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "files": 8535,
+  "objects": 12115,
+  "canonicalOutputInventoryChecks": 280,
+  "retainedArtifactOutputByteChecks": 184,
+  "sourceInventoryChecks": 117781,
+  "localSourceByteChecks": 7699,
+  "verifiedResultRows": 748,
+  "verifiedPhysicalExecutions": 22856,
+  "broadPrimaryCases": 596,
+  "broadOutcomes": {
+    "tie": 463,
+    "costlier": 128,
+    "cheaper": 5
+  },
+  "broadLifecycleStages": 26,
+  "cohorts": {
+    "core": 159,
+    "sketches": 156,
+    "batches": 48,
+    "operations": 37,
+    "papers": 32,
+    "writes": 156,
+    "slot": 8
+  },
+  "sourceRunnerStatuses": {
+    "core": "PRIMARY_PASS_DIAGNOSTIC_FAILED",
+    "sketches": "PRIMARY_PASS_DIAGNOSTIC_FAILED",
+    "batches": "FAIL",
+    "operations": "FAILED_PROFILE",
+    "papers": "PASS",
+    "writes": "PASS",
+    "slot": "PASS"
+  },
+  "explicitOmittedPayloads": 208,
+  "projectedSourceOrProfileFiles": 17,
+  "scope": "Portable primary-byte/source-hash/local-source/cost verification. Large binary/external source/origin payloads are omitted explicitly. Diagnostic failures remain failures; business and wrapper audits are retained."
+}

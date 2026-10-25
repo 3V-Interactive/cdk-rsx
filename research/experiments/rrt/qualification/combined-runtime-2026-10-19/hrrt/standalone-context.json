@@ -1,0 +1,255 @@
+{
+  "note": "Different qualified component arms on their declared bases; not an additive factorial estimate. Primary causal comparison is combined vs optimizedCandidOnly.",
+  "arms": {
+    "stockSelected": {
+      "ordinary": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-ready-inline-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-7df333c7.json",
+          "bytes": 346088,
+          "sha256": "ee91c6bb94e7515a2d46cab6e3d560321d9ba1f77b04d2eedeece2f78f99ee0b"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 54,
+          "simulatedMillis": 32400,
+          "cyclesCharged": 554473040958,
+          "instructions": null,
+          "messageInstructions": null
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 6000,
+          "p95": 16200,
+          "maximum": 24000
+        },
+        "physicalCalls": "2291"
+      },
+      "observer": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-ready-inline-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-b71588af.json",
+          "bytes": 730252,
+          "sha256": "c14c1e0f67300b35f8fca5496ddec29846ddcb8a80fb8670c0c4edb910acce29"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 54,
+          "simulatedMillis": 32400,
+          "cyclesCharged": 554484651380,
+          "instructions": null,
+          "messageInstructions": "185574923298"
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 6000,
+          "p95": 16200,
+          "maximum": 24000
+        },
+        "physicalCalls": "2291"
+      }
+    },
+    "directWireOnly": {
+      "ordinary": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-bounded-direct-wire-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-8d784a23.json",
+          "bytes": 349966,
+          "sha256": "97b29ce0d5d4f902a154a91dce610d8c105b2860d59e86c4530e8ba55bdd944e"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 54,
+          "simulatedMillis": 32400,
+          "cyclesCharged": 553727449276,
+          "instructions": null,
+          "messageInstructions": null
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 6000,
+          "p95": 15600,
+          "maximum": 24600
+        },
+        "physicalCalls": "2328"
+      },
+      "observer": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-bounded-direct-wire-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-133570a1.json",
+          "bytes": 734366,
+          "sha256": "ba9796a6bfc98fb5aea8a62771ad68a2e55338a7677d1f51186d1f804db0bc73"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 54,
+          "simulatedMillis": 32400,
+          "cyclesCharged": 553739100856,
+          "instructions": null,
+          "messageInstructions": "184975524092"
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 6000,
+          "p95": 15600,
+          "maximum": 24600
+        },
+        "physicalCalls": "2328"
+      }
+    },
+    "borrowedOnDirectWire": {
+      "ordinary": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-borrowed-receive-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-94c407a4.json",
+          "bytes": 352612,
+          "sha256": "9fd841e97dfad5d4d8cc185dc12f3acdb6a8822744fd65a81f1a8340b68d67ed"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 54,
+          "simulatedMillis": 32400,
+          "cyclesCharged": 501564774178,
+          "instructions": null,
+          "messageInstructions": null
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 14400,
+          "maximum": 22200
+        },
+        "physicalCalls": "2428"
+      },
+      "observer": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-borrowed-receive-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-08bbc405.json",
+          "bytes": 736996,
+          "sha256": "5be19b9011b114043799853df490024cc4538160152e7564307b9e4ac7084919"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 54,
+          "simulatedMillis": 32400,
+          "cyclesCharged": 501576560648,
+          "instructions": null,
+          "messageInstructions": "158147941040"
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 14400,
+          "maximum": 22200
+        },
+        "physicalCalls": "2428"
+      }
+    },
+    "coordinatedOnly": {
+      "ordinary": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-coordinated-inline-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-f909a9dd.json",
+          "bytes": 349742,
+          "sha256": "b23caa6f01ed2802079d5d5825a5b5fcbd772cecf71f2b7ecba7cc059ef8512e"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 55,
+          "simulatedMillis": 33000,
+          "cyclesCharged": 548878297916,
+          "instructions": null,
+          "messageInstructions": null
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 6000,
+          "p95": 15600,
+          "maximum": 24600
+        },
+        "physicalCalls": "2226"
+      },
+      "observer": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/hrrt-coordinated-inline-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-b371c9a6.json",
+          "bytes": 734187,
+          "sha256": "cf09d224a6dbf08d2a93f9c5c0e8bf467b010c1d1b7e7ca0315cfe1d688d2f89"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 55,
+          "simulatedMillis": 33000,
+          "cyclesCharged": 548889820634,
+          "instructions": null,
+          "messageInstructions": "183243578605"
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 6000,
+          "p95": 15600,
+          "maximum": 24600
+        },
+        "physicalCalls": "2226"
+      }
+    },
+    "optimizedCandidOnly": {
+      "ordinary": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/candid-production-hrrt-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-2d7c448f.json",
+          "bytes": 356185,
+          "sha256": "017be3a4334bbd52c85f44e46133cae2295b655a54797a6f266adc887b1d383c"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 53,
+          "simulatedMillis": 31800,
+          "cyclesCharged": 502226541408,
+          "instructions": null,
+          "messageInstructions": null
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 14400,
+          "maximum": 22800
+        },
+        "physicalCalls": "2444"
+      },
+      "observer": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/candid-production-hrrt-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-cee9fe21.json",
+          "bytes": 740337,
+          "sha256": "fda94132cc49077f8173ae2d486938e017e2fc42401f3279cd655e9400f9ea52"
+        },
+        "complete": {
+          "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+          "rounds": 53,
+          "simulatedMillis": 31800,
+          "cyclesCharged": 502238344730,
+          "instructions": null,
+          "messageInstructions": "158386064097"
+        },
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 14400,
+          "maximum": 22800
+        },
+        "physicalCalls": "2444"
+      }
+    }
+  }
+}

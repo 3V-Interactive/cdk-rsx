@@ -1,0 +1,15 @@
+{
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-retained.d": "15aa303869dffb58ba315f07cd84b42869369713af96bbdc926174a424432c1d",
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-retained.did": "b2c09214f7dee6475d43e7b0e2a8475b30bb9e316200d8c2e2585ae47315c590",
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-retained.inspect.json": "cad93c2a1b54ef5840d063b1478267f31c95f1d8e807dbb26719c63b71663f8c",
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-retained.memory.json": "a37a7e7d849f423e4b3b808e5e72bdc60949ca96ffb19aa2c78be4011660c4db",
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-retained.wasm": "0a391fcc43422be3ddbe0033cf3332675e0d5b651348984555651f508e28b73d",
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-stable.d": "15aa303869dffb58ba315f07cd84b42869369713af96bbdc926174a424432c1d",
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-stable.did": "b2c09214f7dee6475d43e7b0e2a8475b30bb9e316200d8c2e2585ae47315c590",
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-stable.inspect.json": "d25125f6deb0859c75cfd16043f50f43e020707888adea3a73b1b02f7dd7a724",
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-stable.memory.json": "a37a7e7d849f423e4b3b808e5e72bdc60949ca96ffb19aa2c78be4011660c4db",
+  "research/artifacts/2026-10-17-round8/map-records/control/wasm/record-stable.wasm": "60626aecf793df18f928d4cf3e1a1ec7d98e6c7e856130f16b7ba4fb4c4d3223",
+  "research/artifacts/2026-10-17-round8/map-records/control/runner.bin": "55b37ce6fc03dd230b7fea29d2e5a65894e1011a634f67bc78463944192ada8d",
+  "research/artifacts/2026-10-17-round8/map-records/control/cdk-rsx-wasm.bin": "6c3d9d368bbc90fb980eb87d995b5a283d29d04e38ae942010799bc36e65f43f",
+  "research/artifacts/2026-10-17-round8/map-records/control/toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+}

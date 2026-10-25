@@ -1,0 +1,801 @@
+{
+  "status": "PASS_SOURCE_ONLY_RRT_QUALIFICATION_REUSE",
+  "createdUtc": "2026-10-22T09:21:01.146061+00:00",
+  "priorProof": {
+    "path": "research/experiments/2026-10-22-minima-writes-round2/reviews/runtime-reuse.json",
+    "sha256": "4ca72a2f7cb73fb719ceadfc14844e2efe019c21bef71438d693a635f6cafdab"
+  },
+  "reviewed": [
+    {
+      "name": "baseline",
+      "commit": "93b6d77850525397e86e87f163867580cfe948a9",
+      "worktree": "/srv/shared/code/icrustmem",
+      "rrt": {
+        "nyxus": {
+          "dependencyRoots": [
+            {
+              "root": "rrt/bench/fourcans",
+              "tree": "2b469881dbe215f3abb4d41c53e67a4c7d8635dc"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-common",
+              "tree": "86a58b48cdd6e5c6140b70fee27047689de25e56"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-reactor",
+              "tree": "62dadf0488f44d86d814ab2f728e724a553028fd"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-rechain",
+              "tree": "bbb99f6c94b8af13272f69a36506545278688192"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-takt",
+              "tree": "5e2f3e12ba9928dcaeaa452ca5da4ec042549aad"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-takt-generator",
+              "tree": "8658efea87c9f0c2e2ee4b0815ba9e586c026d91"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx",
+              "tree": "7fa17b9c43ee0e57ec04983d63b78e96e434680f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-collections",
+              "tree": "054403f5ae11ff228f809489faa56f4ef1037296"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-const-sha256",
+              "tree": "c059ddf15faef2ceb8cc71b2958dd908fb48dc76"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix",
+              "tree": "02244147924d4861428207e9e49f40ab731d7f21"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix-derive",
+              "tree": "1d15330ce2b26d8e892a1151c662ba293964d0fa"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus",
+              "tree": "c4a83941e1c5a39c04afd4970d206ed2b1b9eedc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus-derive",
+              "tree": "4841bf42b4bdf53be6995d379b6b6293aad1945e"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-executor",
+              "tree": "bf3eaa875c2702b88f34d519b4023ce4614c508f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-ic-wire",
+              "tree": "a625908a4405049cbc372491ea046b65f579aca9"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-macros",
+              "tree": "a993a438b0f79ee747576bb1ddd5c3da18f9de56"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi",
+              "tree": "6d1ecee10c666ea4c0ac39ea217480ab527eeff8"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi-derive",
+              "tree": "59097e9684f0f0000a443f792f0c5ac013d22e0b"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-page-profile",
+              "tree": "c16db6cf37516868a9a3dae8eae4b095e69be5fc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-platform",
+              "tree": "362ca45379a3c1569a3ab3c1c7598b8bf5133735"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store",
+              "tree": "3ac3113883122acba232f816cdea0ffff57badd1"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store-derive",
+              "tree": "4a684f1578a8285b7e94413f6216f404ac342964"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-sys",
+              "tree": "e05e5498dc4d92dccf38f790fb37c6d48e49e202"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-timers",
+              "tree": "9804f92e7d4599f77e57bd9bc4c97c8243660586"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-wire",
+              "tree": "ed146b0dce1328c904ae60a1424b56db17c8e8b3"
+            }
+          ],
+          "workingClosureClean": true,
+          "qualifiedManifest": {
+            "path": "playground/allocator-papers-20261021/results/main-integration/nyxus-artifact/reactor_cell.manifest.json",
+            "bytes": 3402451,
+            "sha256": "8d6c7bb41249360b0b4cc3c1de9a2361da6cb068c39046fb0b3ca965828759cd"
+          },
+          "qualifiedInstalledWasm": {
+            "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/main-integration/nyxus-artifact/reactor_cell.wasm",
+            "bytes": 3208968,
+            "sha256": "317c45e91955ef7a1dcb30dbefa2e6e86d24960e24ebced88dc26b6e34279cc1"
+          }
+        },
+        "hylix": {
+          "dependencyRoots": [
+            {
+              "root": "rrts/bench/fourcans",
+              "tree": "eb82c4064c87e37a820ba983658394b05a695000"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-common",
+              "tree": "fa4004a52d93c7ade73aa8b89ac6d5e07649e1c4"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-reactor",
+              "tree": "d0d992326b1c4140108c1f030e5d57cf9e65f32b"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-rechain",
+              "tree": "99a168e039f3994d33ad1b0d471cbcba75b9bfa4"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-takt",
+              "tree": "306a229e1f756303b84dac55e41f0355fd6ee66e"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-takt-generator",
+              "tree": "391cb15fafcaa9af7e443295da0a00e3b8303e14"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx",
+              "tree": "7fa17b9c43ee0e57ec04983d63b78e96e434680f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-collections",
+              "tree": "054403f5ae11ff228f809489faa56f4ef1037296"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-const-sha256",
+              "tree": "c059ddf15faef2ceb8cc71b2958dd908fb48dc76"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix",
+              "tree": "02244147924d4861428207e9e49f40ab731d7f21"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix-derive",
+              "tree": "1d15330ce2b26d8e892a1151c662ba293964d0fa"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus",
+              "tree": "c4a83941e1c5a39c04afd4970d206ed2b1b9eedc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus-derive",
+              "tree": "4841bf42b4bdf53be6995d379b6b6293aad1945e"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-executor",
+              "tree": "bf3eaa875c2702b88f34d519b4023ce4614c508f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-ic-wire",
+              "tree": "a625908a4405049cbc372491ea046b65f579aca9"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-macros",
+              "tree": "a993a438b0f79ee747576bb1ddd5c3da18f9de56"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi",
+              "tree": "6d1ecee10c666ea4c0ac39ea217480ab527eeff8"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi-derive",
+              "tree": "59097e9684f0f0000a443f792f0c5ac013d22e0b"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-page-profile",
+              "tree": "c16db6cf37516868a9a3dae8eae4b095e69be5fc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-platform",
+              "tree": "362ca45379a3c1569a3ab3c1c7598b8bf5133735"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store",
+              "tree": "3ac3113883122acba232f816cdea0ffff57badd1"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store-derive",
+              "tree": "4a684f1578a8285b7e94413f6216f404ac342964"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-sys",
+              "tree": "e05e5498dc4d92dccf38f790fb37c6d48e49e202"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-timers",
+              "tree": "9804f92e7d4599f77e57bd9bc4c97c8243660586"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-wire",
+              "tree": "ed146b0dce1328c904ae60a1424b56db17c8e8b3"
+            }
+          ],
+          "workingClosureClean": true,
+          "qualifiedManifest": {
+            "path": "playground/allocator-papers-20261021/results/main-integration/hylix-artifact/reactor_cell.manifest.json",
+            "bytes": 3390181,
+            "sha256": "8724f82a5b5905966989f79c5849f0577091c61df04b0a842d26fe67e5c4e4d6"
+          },
+          "qualifiedInstalledWasm": {
+            "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/main-integration/hylix-artifact/reactor_cell.wasm",
+            "bytes": 3456137,
+            "sha256": "9dc08e735fa37e21a42ff955deb79ae1d9043515aa24db143b03e20e5aae8bc8"
+          }
+        }
+      },
+      "controls": [
+        {
+          "path": "rrt",
+          "gitObject": "2884f5a8ce1a4486cb00a63812ed0fe3301e5792"
+        },
+        {
+          "path": "rrts",
+          "gitObject": "a756b7b1acfdece2c7843b073283fa00e10be2a0"
+        },
+        {
+          "path": "ver1/Cargo.toml",
+          "gitObject": "e7a61efe9688e3c43960192fa7a32b33746b9aac"
+        },
+        {
+          "path": "ver1/Cargo.lock",
+          "gitObject": "61400bdd6f41d553352561c2be3b1ceb775f3f12"
+        },
+        {
+          "path": "ver1/tools",
+          "gitObject": "7f4635a10a975d2152deacc92d95168c70f41ad0"
+        },
+        {
+          "path": "ver1/.cargo",
+          "gitObject": "f3a6bef7116c4d90e0c9ce0eb2555042445bb49a"
+        }
+      ]
+    },
+    {
+      "name": "combined",
+      "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e",
+      "worktree": "/srv/shared/code/icrustmem/playground/ma3",
+      "rrt": {
+        "nyxus": {
+          "dependencyRoots": [
+            {
+              "root": "rrt/bench/fourcans",
+              "tree": "2b469881dbe215f3abb4d41c53e67a4c7d8635dc"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-common",
+              "tree": "86a58b48cdd6e5c6140b70fee27047689de25e56"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-reactor",
+              "tree": "62dadf0488f44d86d814ab2f728e724a553028fd"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-rechain",
+              "tree": "bbb99f6c94b8af13272f69a36506545278688192"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-takt",
+              "tree": "5e2f3e12ba9928dcaeaa452ca5da4ec042549aad"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-takt-generator",
+              "tree": "8658efea87c9f0c2e2ee4b0815ba9e586c026d91"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx",
+              "tree": "7fa17b9c43ee0e57ec04983d63b78e96e434680f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-collections",
+              "tree": "054403f5ae11ff228f809489faa56f4ef1037296"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-const-sha256",
+              "tree": "c059ddf15faef2ceb8cc71b2958dd908fb48dc76"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix",
+              "tree": "02244147924d4861428207e9e49f40ab731d7f21"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix-derive",
+              "tree": "1d15330ce2b26d8e892a1151c662ba293964d0fa"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus",
+              "tree": "c4a83941e1c5a39c04afd4970d206ed2b1b9eedc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus-derive",
+              "tree": "4841bf42b4bdf53be6995d379b6b6293aad1945e"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-executor",
+              "tree": "bf3eaa875c2702b88f34d519b4023ce4614c508f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-ic-wire",
+              "tree": "a625908a4405049cbc372491ea046b65f579aca9"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-macros",
+              "tree": "a993a438b0f79ee747576bb1ddd5c3da18f9de56"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi",
+              "tree": "6d1ecee10c666ea4c0ac39ea217480ab527eeff8"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi-derive",
+              "tree": "59097e9684f0f0000a443f792f0c5ac013d22e0b"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-page-profile",
+              "tree": "c16db6cf37516868a9a3dae8eae4b095e69be5fc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-platform",
+              "tree": "362ca45379a3c1569a3ab3c1c7598b8bf5133735"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store",
+              "tree": "3ac3113883122acba232f816cdea0ffff57badd1"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store-derive",
+              "tree": "4a684f1578a8285b7e94413f6216f404ac342964"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-sys",
+              "tree": "e05e5498dc4d92dccf38f790fb37c6d48e49e202"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-timers",
+              "tree": "9804f92e7d4599f77e57bd9bc4c97c8243660586"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-wire",
+              "tree": "ed146b0dce1328c904ae60a1424b56db17c8e8b3"
+            }
+          ],
+          "workingClosureClean": true,
+          "qualifiedManifest": {
+            "path": "playground/allocator-papers-20261021/results/main-integration/nyxus-artifact/reactor_cell.manifest.json",
+            "bytes": 3402451,
+            "sha256": "8d6c7bb41249360b0b4cc3c1de9a2361da6cb068c39046fb0b3ca965828759cd"
+          },
+          "qualifiedInstalledWasm": {
+            "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/main-integration/nyxus-artifact/reactor_cell.wasm",
+            "bytes": 3208968,
+            "sha256": "317c45e91955ef7a1dcb30dbefa2e6e86d24960e24ebced88dc26b6e34279cc1"
+          }
+        },
+        "hylix": {
+          "dependencyRoots": [
+            {
+              "root": "rrts/bench/fourcans",
+              "tree": "eb82c4064c87e37a820ba983658394b05a695000"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-common",
+              "tree": "fa4004a52d93c7ade73aa8b89ac6d5e07649e1c4"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-reactor",
+              "tree": "d0d992326b1c4140108c1f030e5d57cf9e65f32b"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-rechain",
+              "tree": "99a168e039f3994d33ad1b0d471cbcba75b9bfa4"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-takt",
+              "tree": "306a229e1f756303b84dac55e41f0355fd6ee66e"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-takt-generator",
+              "tree": "391cb15fafcaa9af7e443295da0a00e3b8303e14"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx",
+              "tree": "7fa17b9c43ee0e57ec04983d63b78e96e434680f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-collections",
+              "tree": "054403f5ae11ff228f809489faa56f4ef1037296"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-const-sha256",
+              "tree": "c059ddf15faef2ceb8cc71b2958dd908fb48dc76"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix",
+              "tree": "02244147924d4861428207e9e49f40ab731d7f21"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix-derive",
+              "tree": "1d15330ce2b26d8e892a1151c662ba293964d0fa"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus",
+              "tree": "c4a83941e1c5a39c04afd4970d206ed2b1b9eedc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus-derive",
+              "tree": "4841bf42b4bdf53be6995d379b6b6293aad1945e"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-executor",
+              "tree": "bf3eaa875c2702b88f34d519b4023ce4614c508f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-ic-wire",
+              "tree": "a625908a4405049cbc372491ea046b65f579aca9"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-macros",
+              "tree": "a993a438b0f79ee747576bb1ddd5c3da18f9de56"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi",
+              "tree": "6d1ecee10c666ea4c0ac39ea217480ab527eeff8"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi-derive",
+              "tree": "59097e9684f0f0000a443f792f0c5ac013d22e0b"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-page-profile",
+              "tree": "c16db6cf37516868a9a3dae8eae4b095e69be5fc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-platform",
+              "tree": "362ca45379a3c1569a3ab3c1c7598b8bf5133735"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store",
+              "tree": "3ac3113883122acba232f816cdea0ffff57badd1"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store-derive",
+              "tree": "4a684f1578a8285b7e94413f6216f404ac342964"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-sys",
+              "tree": "e05e5498dc4d92dccf38f790fb37c6d48e49e202"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-timers",
+              "tree": "9804f92e7d4599f77e57bd9bc4c97c8243660586"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-wire",
+              "tree": "ed146b0dce1328c904ae60a1424b56db17c8e8b3"
+            }
+          ],
+          "workingClosureClean": true,
+          "qualifiedManifest": {
+            "path": "playground/allocator-papers-20261021/results/main-integration/hylix-artifact/reactor_cell.manifest.json",
+            "bytes": 3390181,
+            "sha256": "8724f82a5b5905966989f79c5849f0577091c61df04b0a842d26fe67e5c4e4d6"
+          },
+          "qualifiedInstalledWasm": {
+            "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/main-integration/hylix-artifact/reactor_cell.wasm",
+            "bytes": 3456137,
+            "sha256": "9dc08e735fa37e21a42ff955deb79ae1d9043515aa24db143b03e20e5aae8bc8"
+          }
+        }
+      },
+      "controls": [
+        {
+          "path": "rrt",
+          "gitObject": "2884f5a8ce1a4486cb00a63812ed0fe3301e5792"
+        },
+        {
+          "path": "rrts",
+          "gitObject": "a756b7b1acfdece2c7843b073283fa00e10be2a0"
+        },
+        {
+          "path": "ver1/Cargo.toml",
+          "gitObject": "e7a61efe9688e3c43960192fa7a32b33746b9aac"
+        },
+        {
+          "path": "ver1/Cargo.lock",
+          "gitObject": "61400bdd6f41d553352561c2be3b1ceb775f3f12"
+        },
+        {
+          "path": "ver1/tools",
+          "gitObject": "7f4635a10a975d2152deacc92d95168c70f41ad0"
+        },
+        {
+          "path": "ver1/.cargo",
+          "gitObject": "f3a6bef7116c4d90e0c9ce0eb2555042445bb49a"
+        }
+      ]
+    },
+    {
+      "name": "selected-main",
+      "commit": "614c714fa372e48132ecf85006ccd43f056f3110",
+      "worktree": "/srv/shared/code/icrustmem",
+      "rrt": {
+        "nyxus": {
+          "dependencyRoots": [
+            {
+              "root": "rrt/bench/fourcans",
+              "tree": "2b469881dbe215f3abb4d41c53e67a4c7d8635dc"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-common",
+              "tree": "86a58b48cdd6e5c6140b70fee27047689de25e56"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-reactor",
+              "tree": "62dadf0488f44d86d814ab2f728e724a553028fd"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-rechain",
+              "tree": "bbb99f6c94b8af13272f69a36506545278688192"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-takt",
+              "tree": "5e2f3e12ba9928dcaeaa452ca5da4ec042549aad"
+            },
+            {
+              "root": "rrt/crates/cdk-rsx-takt-generator",
+              "tree": "8658efea87c9f0c2e2ee4b0815ba9e586c026d91"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx",
+              "tree": "7fa17b9c43ee0e57ec04983d63b78e96e434680f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-collections",
+              "tree": "054403f5ae11ff228f809489faa56f4ef1037296"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-const-sha256",
+              "tree": "c059ddf15faef2ceb8cc71b2958dd908fb48dc76"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix",
+              "tree": "02244147924d4861428207e9e49f40ab731d7f21"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix-derive",
+              "tree": "1d15330ce2b26d8e892a1151c662ba293964d0fa"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus",
+              "tree": "c4a83941e1c5a39c04afd4970d206ed2b1b9eedc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus-derive",
+              "tree": "4841bf42b4bdf53be6995d379b6b6293aad1945e"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-executor",
+              "tree": "bf3eaa875c2702b88f34d519b4023ce4614c508f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-ic-wire",
+              "tree": "a625908a4405049cbc372491ea046b65f579aca9"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-macros",
+              "tree": "a993a438b0f79ee747576bb1ddd5c3da18f9de56"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi",
+              "tree": "6d1ecee10c666ea4c0ac39ea217480ab527eeff8"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi-derive",
+              "tree": "59097e9684f0f0000a443f792f0c5ac013d22e0b"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-page-profile",
+              "tree": "c16db6cf37516868a9a3dae8eae4b095e69be5fc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-platform",
+              "tree": "362ca45379a3c1569a3ab3c1c7598b8bf5133735"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store",
+              "tree": "3ac3113883122acba232f816cdea0ffff57badd1"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store-derive",
+              "tree": "4a684f1578a8285b7e94413f6216f404ac342964"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-sys",
+              "tree": "e05e5498dc4d92dccf38f790fb37c6d48e49e202"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-timers",
+              "tree": "9804f92e7d4599f77e57bd9bc4c97c8243660586"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-wire",
+              "tree": "ed146b0dce1328c904ae60a1424b56db17c8e8b3"
+            }
+          ],
+          "workingClosureClean": true,
+          "qualifiedManifest": {
+            "path": "playground/allocator-papers-20261021/results/main-integration/nyxus-artifact/reactor_cell.manifest.json",
+            "bytes": 3402451,
+            "sha256": "8d6c7bb41249360b0b4cc3c1de9a2361da6cb068c39046fb0b3ca965828759cd"
+          },
+          "qualifiedInstalledWasm": {
+            "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/main-integration/nyxus-artifact/reactor_cell.wasm",
+            "bytes": 3208968,
+            "sha256": "317c45e91955ef7a1dcb30dbefa2e6e86d24960e24ebced88dc26b6e34279cc1"
+          }
+        },
+        "hylix": {
+          "dependencyRoots": [
+            {
+              "root": "rrts/bench/fourcans",
+              "tree": "eb82c4064c87e37a820ba983658394b05a695000"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-common",
+              "tree": "fa4004a52d93c7ade73aa8b89ac6d5e07649e1c4"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-reactor",
+              "tree": "d0d992326b1c4140108c1f030e5d57cf9e65f32b"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-rechain",
+              "tree": "99a168e039f3994d33ad1b0d471cbcba75b9bfa4"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-takt",
+              "tree": "306a229e1f756303b84dac55e41f0355fd6ee66e"
+            },
+            {
+              "root": "rrts/crates/cdk-rsx-rrts-takt-generator",
+              "tree": "391cb15fafcaa9af7e443295da0a00e3b8303e14"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx",
+              "tree": "7fa17b9c43ee0e57ec04983d63b78e96e434680f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-collections",
+              "tree": "054403f5ae11ff228f809489faa56f4ef1037296"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-const-sha256",
+              "tree": "c059ddf15faef2ceb8cc71b2958dd908fb48dc76"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix",
+              "tree": "02244147924d4861428207e9e49f40ab731d7f21"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-hylix-derive",
+              "tree": "1d15330ce2b26d8e892a1151c662ba293964d0fa"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus",
+              "tree": "c4a83941e1c5a39c04afd4970d206ed2b1b9eedc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-engine-nyxus-derive",
+              "tree": "4841bf42b4bdf53be6995d379b6b6293aad1945e"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-executor",
+              "tree": "bf3eaa875c2702b88f34d519b4023ce4614c508f"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-ic-wire",
+              "tree": "a625908a4405049cbc372491ea046b65f579aca9"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-macros",
+              "tree": "a993a438b0f79ee747576bb1ddd5c3da18f9de56"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi",
+              "tree": "6d1ecee10c666ea4c0ac39ea217480ab527eeff8"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-memory-abi-derive",
+              "tree": "59097e9684f0f0000a443f792f0c5ac013d22e0b"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-page-profile",
+              "tree": "c16db6cf37516868a9a3dae8eae4b095e69be5fc"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-platform",
+              "tree": "362ca45379a3c1569a3ab3c1c7598b8bf5133735"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store",
+              "tree": "3ac3113883122acba232f816cdea0ffff57badd1"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-store-derive",
+              "tree": "4a684f1578a8285b7e94413f6216f404ac342964"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-sys",
+              "tree": "e05e5498dc4d92dccf38f790fb37c6d48e49e202"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-timers",
+              "tree": "9804f92e7d4599f77e57bd9bc4c97c8243660586"
+            },
+            {
+              "root": "ver1/crates/cdk-rsx-wire",
+              "tree": "ed146b0dce1328c904ae60a1424b56db17c8e8b3"
+            }
+          ],
+          "workingClosureClean": true,
+          "qualifiedManifest": {
+            "path": "playground/allocator-papers-20261021/results/main-integration/hylix-artifact/reactor_cell.manifest.json",
+            "bytes": 3390181,
+            "sha256": "8724f82a5b5905966989f79c5849f0577091c61df04b0a842d26fe67e5c4e4d6"
+          },
+          "qualifiedInstalledWasm": {
+            "path": "/srv/shared/code/icrustmem/playground/allocator-papers-20261021/results/main-integration/hylix-artifact/reactor_cell.wasm",
+            "bytes": 3456137,
+            "sha256": "9dc08e735fa37e21a42ff955deb79ae1d9043515aa24db143b03e20e5aae8bc8"
+          }
+        }
+      },
+      "controls": [
+        {
+          "path": "rrt",
+          "gitObject": "2884f5a8ce1a4486cb00a63812ed0fe3301e5792"
+        },
+        {
+          "path": "rrts",
+          "gitObject": "a756b7b1acfdece2c7843b073283fa00e10be2a0"
+        },
+        {
+          "path": "ver1/Cargo.toml",
+          "gitObject": "e7a61efe9688e3c43960192fa7a32b33746b9aac"
+        },
+        {
+          "path": "ver1/Cargo.lock",
+          "gitObject": "61400bdd6f41d553352561c2be3b1ceb775f3f12"
+        },
+        {
+          "path": "ver1/tools",
+          "gitObject": "7f4635a10a975d2152deacc92d95168c70f41ad0"
+        },
+        {
+          "path": "ver1/.cargo",
+          "gitObject": "f3a6bef7116c4d90e0c9ce0eb2555042445bb49a"
+        }
+      ]
+    }
+  ],
+  "minimaCratesInActualRrtDependencyClosure": false,
+  "scope": "Reuses prior actual dependency-closure proof and qualified artifact identities; all25 dependency trees per Nyxus/Hylix match baseline, combined candidate and selected614c, and working paths are clean. No build/new Heavy/source requalification implied."
+}

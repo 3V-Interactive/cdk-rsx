@@ -1,0 +1,19 @@
+[package]
+name = "round6-range-trace"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+cdk-rsx-store = { path = "../../../../ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../../../../ver1/crates/cdk-rsx-collections" }
+
+[[bin]]
+name = "round6-range-trace"
+path = "main.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

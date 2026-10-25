@@ -1,0 +1,81 @@
+{
+  "review": "source-only; no blocking issue found",
+  "production_commit": "beb24ecb511d997201581f0858d0b1384d229726",
+  "base": "74c53af1a3b4a574f2b0991d62e5f782d1f0f05d",
+  "source_tree": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/rechain-snapshot",
+  "reviewer_tree": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership",
+  "builds_or_tests_run_by_reviewer": false,
+  "frozen_source_files": [
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/mod.rs",
+      "sha256": "5c517402c56b5762e22c61547bd08b932b13e0ef13bb8e30c1ba6738d21371ab",
+      "equals_frozen_commit": true,
+      "unchanged_from_base": false
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/memory/v1.rs",
+      "sha256": "f016d16053c5c68d724d6aceaa4462140da0c495be3593b48b4b98fcb5b573cb",
+      "equals_frozen_commit": true,
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/lib.rs",
+      "sha256": "d71b9e13c02ffe4d3c7bacc403f1d3992dea6535c9fc19325dde6787621fa2b1",
+      "equals_frozen_commit": true,
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/reducer.rs",
+      "sha256": "fafcd5de4b99d9614bc333c59170203583072326af73437b7e9d30bac35efe33",
+      "equals_frozen_commit": true,
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/binding.rs",
+      "sha256": "c8df133c9645f397a8f50fdbf31fda580ff25c60658fc42e4bedeb4305ddb556",
+      "equals_frozen_commit": true,
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/reference.rs",
+      "sha256": "100ab3e31bddfde2d032e8d40f0a3653e3ceaf5405a35fc6df73173a99310591",
+      "equals_frozen_commit": true,
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/object.rs",
+      "sha256": "f76ca0b57b414f3feb31d178786b6ae8576e68d5ef87747a531e2e3013000cfd",
+      "equals_frozen_commit": true,
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/hash_map.rs",
+      "sha256": "ef033cada71a591777dc71b88c56196b75fea2b1aab90060772f6d4247145bda",
+      "equals_frozen_commit": true,
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/map.rs",
+      "sha256": "7a60859fb9dea859bd2d0db6beb95d417bdc48606a05316e858a2795548fdc71",
+      "equals_frozen_commit": true,
+      "unchanged_from_base": true
+    }
+  ],
+  "author_source_proof_files_verified": 15,
+  "author_replay_archive": {
+    "sha256": "8234a31b66ec70674ee9c7e772f5cc601d5633f2017b156edce304eb0126ff88",
+    "members_verified": 53
+  },
+  "findings": [
+    "State fields and handles are assigned only by the idempotency constructor; each snapshot is detached and phase-local. Collection data is still read fresh through normal binding/admission.",
+    "Plan still contains only now and optional identity/until. Commit obtains a fresh State; no prepared State survives another reducer commit.",
+    "Age/future/fingerprint/duplicate/explicit-expiry/capacity/business order, metadata-free prepare bypass, identity-conditional chain equality, pruning bounds, writer reservations, and expiration-before-records writes are preserved.",
+    "Full decode can cost more than one field projection on early duplicate/expiry paths. Native improvements are not target instruction evidence."
+  ],
+  "limits": [
+    "No Wasm or actual-IC qualification by this review.",
+    "Native timing ranges overlap; future/old branches return before changed code.",
+    "No source share or whole-Fourcans throughput forecast.",
+    "Valid typed state is the behavior comparison; full decode does not promise identical error timing for malformed unrelated fields."
+  ]
+}

@@ -1,0 +1,1477 @@
+{
+  "status": "PRIMARY_COMPARISON_PASS_RAW_AUDIT_PENDING",
+  "candidate": "614c714f",
+  "rows": 590,
+  "businessRepliesCompared": {
+    "existing426": 13600,
+    "writes156": 4992,
+    "slot8": 256
+  },
+  "families": [
+    {
+      "family": "FixedVec",
+      "existing426": {
+        "rows": 17,
+        "instructions": [
+          0,
+          17,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          17,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "SlotArena",
+      "existing426": {
+        "rows": 13,
+        "instructions": [
+          0,
+          13,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          13,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "BitmapSet",
+      "existing426": {
+        "rows": 12,
+        "instructions": [
+          0,
+          12,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          12,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "FrozenHashMap",
+      "existing426": {
+        "rows": 27,
+        "instructions": [
+          0,
+          27,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          27,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "FrozenSortedMap",
+      "existing426": {
+        "rows": 30,
+        "instructions": [
+          6,
+          19,
+          5
+        ],
+        "heapPageFees": [
+          0,
+          30,
+          0
+        ],
+        "instructionPercentMin": "-1816600/122937153",
+        "instructionPercentMax": "1200/1138733"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "FrozenHashSet",
+      "existing426": {
+        "rows": 33,
+        "instructions": [
+          0,
+          33,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          33,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "FrozenPrefixSums",
+      "existing426": {
+        "rows": 12,
+        "instructions": [
+          0,
+          12,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          12,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "BlockedBloomFilter",
+      "existing426": {
+        "rows": 75,
+        "instructions": [
+          0,
+          75,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          75,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "MinimaHll",
+      "existing426": {
+        "rows": 31,
+        "instructions": [
+          0,
+          31,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          31,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "CountMinSketch",
+      "existing426": {
+        "rows": 26,
+        "instructions": [
+          0,
+          26,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          26,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "BlockedCountingBloom",
+      "existing426": {
+        "rows": 32,
+        "instructions": [
+          0,
+          32,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          32,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          2,
+          6,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "-490226000/42452159",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "CuckooFilter",
+      "existing426": {
+        "rows": 19,
+        "instructions": [
+          0,
+          19,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          19,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "FrozenBinaryFuse",
+      "existing426": {
+        "rows": 24,
+        "instructions": [
+          0,
+          24,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          24,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "FrozenRibbon",
+      "existing426": {
+        "rows": 3,
+        "instructions": [
+          0,
+          3,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          3,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "RatelessIBLT",
+      "existing426": {
+        "rows": 2,
+        "instructions": [
+          0,
+          2,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          2,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "MementoFilter",
+      "existing426": {
+        "rows": 3,
+        "instructions": [
+          0,
+          3,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          3,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "SetSketch",
+      "existing426": {
+        "rows": 3,
+        "instructions": [
+          0,
+          3,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          3,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "BreadcrumbFilter",
+      "existing426": {
+        "rows": 3,
+        "instructions": [
+          0,
+          3,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          3,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "QSketch",
+      "existing426": {
+        "rows": 2,
+        "instructions": [
+          0,
+          2,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          2,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "OmniSketch",
+      "existing426": {
+        "rows": 3,
+        "instructions": [
+          0,
+          3,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          3,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "DDSketch",
+      "existing426": {
+        "rows": 2,
+        "instructions": [
+          0,
+          2,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          2,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "ExaLogLog",
+      "existing426": {
+        "rows": 2,
+        "instructions": [
+          0,
+          2,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          2,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "FrozenZor",
+      "existing426": {
+        "rows": 2,
+        "instructions": [
+          0,
+          2,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          2,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "AerisFilter",
+      "existing426": {
+        "rows": 2,
+        "instructions": [
+          0,
+          2,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          2,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          8,
+          0,
+          0
+        ],
+        "heapPageFees": [
+          7,
+          1,
+          0
+        ],
+        "instructionPercentMin": "-8237969950/171310593",
+        "instructionPercentMax": "-1123031900/492899679"
+      }
+    },
+    {
+      "family": "ExternalGraphSketch",
+      "existing426": {
+        "rows": 3,
+        "instructions": [
+          0,
+          3,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          3,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 8,
+        "instructions": [
+          0,
+          8,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          8,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    },
+    {
+      "family": "FrozenPhobic",
+      "existing426": {
+        "rows": 2,
+        "instructions": [
+          0,
+          2,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          2,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      },
+      "writes156": {
+        "rows": 4,
+        "instructions": [
+          0,
+          4,
+          0
+        ],
+        "heapPageFees": [
+          0,
+          4,
+          0
+        ],
+        "instructionPercentMin": "0",
+        "instructionPercentMax": "0"
+      }
+    }
+  ],
+  "instructionRegressions": [
+    {
+      "lane": "batches",
+      "family": "FrozenSortedMap",
+      "label": "frozen-sorted-repeat-32-grouped",
+      "kind": 4,
+      "mode": null,
+      "count": 32,
+      "cohort": "existing426",
+      "instructions_before": "3416199/4",
+      "instructions_after": "3416235/4",
+      "instructions_delta": "9",
+      "instructions_percent": "1200/1138733",
+      "heapPageFees_before": "800000",
+      "heapPageFees_after": "800000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "6",
+      "accessedHeapRegions_after": "6",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "bodyCounter0_before": "2263787/8",
+      "bodyCounter0_after": "2263859/8",
+      "bodyCounter0_delta": "9",
+      "bodyCounter0_percent": "7200/2263787"
+    },
+    {
+      "lane": "batches",
+      "family": "FrozenSortedMap",
+      "label": "frozen-sorted-neighbor-32-grouped",
+      "kind": 4,
+      "mode": null,
+      "count": 32,
+      "cohort": "existing426",
+      "instructions_before": "1717261/2",
+      "instructions_after": "13738229/16",
+      "instructions_delta": "141/16",
+      "instructions_percent": "3525/3434522",
+      "heapPageFees_before": "800000",
+      "heapPageFees_after": "800000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "6",
+      "accessedHeapRegions_after": "6",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "bodyCounter0_before": "2300433/8",
+      "bodyCounter0_after": "4601007/16",
+      "bodyCounter0_delta": "141/16",
+      "bodyCounter0_percent": "2350/766811"
+    },
+    {
+      "lane": "operations",
+      "family": "FrozenSortedMap",
+      "label": "frozen-sorted-build-verify-drop-128",
+      "kind": 9,
+      "mode": null,
+      "count": 128,
+      "cohort": "existing426",
+      "instructions_before": "8794315/8",
+      "instructions_after": "8794403/8",
+      "instructions_delta": "11",
+      "instructions_percent": "1760/1758863",
+      "heapPageFees_before": "720000",
+      "heapPageFees_after": "720000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "5",
+      "accessedHeapRegions_after": "5",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "bodyCounter0_before": "527682",
+      "bodyCounter0_after": "527693",
+      "bodyCounter0_delta": "11",
+      "bodyCounter0_percent": "550/263841"
+    },
+    {
+      "lane": "batches",
+      "family": "FrozenSortedMap",
+      "label": "frozen-sorted-repeat-256-grouped",
+      "kind": 4,
+      "mode": null,
+      "count": 256,
+      "cohort": "existing426",
+      "instructions_before": "3968995/4",
+      "instructions_after": "3969031/4",
+      "instructions_delta": "9",
+      "instructions_percent": "720/793799",
+      "heapPageFees_before": "800000",
+      "heapPageFees_after": "800000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "6",
+      "accessedHeapRegions_after": "6",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "bodyCounter0_before": "3367123/8",
+      "bodyCounter0_after": "3367195/8",
+      "bodyCounter0_delta": "9",
+      "bodyCounter0_percent": "7200/3367123"
+    },
+    {
+      "lane": "batches",
+      "family": "FrozenSortedMap",
+      "label": "frozen-sorted-neighbor-256-grouped",
+      "kind": 4,
+      "mode": null,
+      "count": 256,
+      "cohort": "existing426",
+      "instructions_before": "8578607/8",
+      "instructions_after": "8578655/8",
+      "instructions_delta": "6",
+      "instructions_percent": "4800/8578607",
+      "heapPageFees_before": "800000",
+      "heapPageFees_after": "800000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "6",
+      "accessedHeapRegions_after": "6",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "bodyCounter0_before": "1001935/2",
+      "bodyCounter0_after": "1001947/2",
+      "bodyCounter0_delta": "6",
+      "bodyCounter0_percent": "240/200387"
+    }
+  ],
+  "pageFeeRegressions": [],
+  "slot8": [
+    {
+      "lane": null,
+      "family": "SlotArena",
+      "label": "slotarena-allocate-set-remove-reuse-1-prepare-verify-drop",
+      "kind": 1,
+      "mode": 0,
+      "count": 1,
+      "cohort": "slot8",
+      "instructions_before": "15620667/16",
+      "instructions_after": "15620667/16",
+      "instructions_delta": "0",
+      "instructions_percent": "0",
+      "bodyCounter0_before": "485836",
+      "bodyCounter0_after": "485836",
+      "bodyCounter0_delta": "0",
+      "bodyCounter0_percent": "0",
+      "heapPageFees_before": "720000",
+      "heapPageFees_after": "720000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "5",
+      "accessedHeapRegions_after": "5",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "work_before": "0",
+      "work_after": "0",
+      "work_delta": "0",
+      "work_percent": null,
+      "reservedBlocks_before": "1",
+      "reservedBlocks_after": "1",
+      "reservedBlocks_delta": "0",
+      "reservedBlocks_percent": "0",
+      "committedInstructions_before": "15620667/16",
+      "committedInstructions_after": "15620667/16",
+      "committedInstructions_delta": "0",
+      "committedInstructions_percent": "0",
+      "abortedInstructions_before": "0",
+      "abortedInstructions_after": "0",
+      "abortedInstructions_delta": "0",
+      "abortedInstructions_percent": null,
+      "committedHeapPageFees_before": "720000",
+      "committedHeapPageFees_after": "720000",
+      "committedHeapPageFees_delta": "0",
+      "committedHeapPageFees_percent": "0",
+      "abortedHeapPageFees_before": "0",
+      "abortedHeapPageFees_after": "0",
+      "abortedHeapPageFees_delta": "0",
+      "abortedHeapPageFees_percent": null,
+      "attemptCounts_before": "1",
+      "attemptCounts_after": "1",
+      "attemptCounts_delta": "0",
+      "attemptCounts_percent": "0"
+    },
+    {
+      "lane": null,
+      "family": "SlotArena",
+      "label": "slotarena-allocate-set-remove-reuse-batch-1-prepare-verify-drop",
+      "kind": 1,
+      "mode": 1,
+      "count": 1,
+      "cohort": "slot8",
+      "instructions_before": "15640859/16",
+      "instructions_after": "15640859/16",
+      "instructions_delta": "0",
+      "instructions_percent": "0",
+      "bodyCounter0_before": "487098",
+      "bodyCounter0_after": "487098",
+      "bodyCounter0_delta": "0",
+      "bodyCounter0_percent": "0",
+      "heapPageFees_before": "720000",
+      "heapPageFees_after": "720000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "5",
+      "accessedHeapRegions_after": "5",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "work_before": "0",
+      "work_after": "0",
+      "work_delta": "0",
+      "work_percent": null,
+      "reservedBlocks_before": "1",
+      "reservedBlocks_after": "1",
+      "reservedBlocks_delta": "0",
+      "reservedBlocks_percent": "0",
+      "committedInstructions_before": "15640859/16",
+      "committedInstructions_after": "15640859/16",
+      "committedInstructions_delta": "0",
+      "committedInstructions_percent": "0",
+      "abortedInstructions_before": "0",
+      "abortedInstructions_after": "0",
+      "abortedInstructions_delta": "0",
+      "abortedInstructions_percent": null,
+      "committedHeapPageFees_before": "720000",
+      "committedHeapPageFees_after": "720000",
+      "committedHeapPageFees_delta": "0",
+      "committedHeapPageFees_percent": "0",
+      "abortedHeapPageFees_before": "0",
+      "abortedHeapPageFees_after": "0",
+      "abortedHeapPageFees_delta": "0",
+      "abortedHeapPageFees_percent": null,
+      "attemptCounts_before": "1",
+      "attemptCounts_after": "1",
+      "attemptCounts_delta": "0",
+      "attemptCounts_percent": "0"
+    },
+    {
+      "lane": null,
+      "family": "SlotArena",
+      "label": "slotarena-allocate-set-remove-reuse-32-prepare-verify-drop",
+      "kind": 1,
+      "mode": 0,
+      "count": 32,
+      "cohort": "slot8",
+      "instructions_before": "8854745/8",
+      "instructions_after": "8854745/8",
+      "instructions_delta": "0",
+      "instructions_percent": "0",
+      "bodyCounter0_before": "616324",
+      "bodyCounter0_after": "616324",
+      "bodyCounter0_delta": "0",
+      "bodyCounter0_percent": "0",
+      "heapPageFees_before": "720000",
+      "heapPageFees_after": "720000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "5",
+      "accessedHeapRegions_after": "5",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "work_before": "0",
+      "work_after": "0",
+      "work_delta": "0",
+      "work_percent": null,
+      "reservedBlocks_before": "1",
+      "reservedBlocks_after": "1",
+      "reservedBlocks_delta": "0",
+      "reservedBlocks_percent": "0",
+      "committedInstructions_before": "8854745/8",
+      "committedInstructions_after": "8854745/8",
+      "committedInstructions_delta": "0",
+      "committedInstructions_percent": "0",
+      "abortedInstructions_before": "0",
+      "abortedInstructions_after": "0",
+      "abortedInstructions_delta": "0",
+      "abortedInstructions_percent": null,
+      "committedHeapPageFees_before": "720000",
+      "committedHeapPageFees_after": "720000",
+      "committedHeapPageFees_delta": "0",
+      "committedHeapPageFees_percent": "0",
+      "abortedHeapPageFees_before": "0",
+      "abortedHeapPageFees_after": "0",
+      "abortedHeapPageFees_delta": "0",
+      "abortedHeapPageFees_percent": null,
+      "attemptCounts_before": "1",
+      "attemptCounts_after": "1",
+      "attemptCounts_delta": "0",
+      "attemptCounts_percent": "0"
+    },
+    {
+      "lane": null,
+      "family": "SlotArena",
+      "label": "slotarena-allocate-set-remove-reuse-batch-32-prepare-verify-drop",
+      "kind": 1,
+      "mode": 1,
+      "count": 32,
+      "cohort": "slot8",
+      "instructions_before": "8776025/8",
+      "instructions_after": "8776025/8",
+      "instructions_delta": "0",
+      "instructions_percent": "0",
+      "bodyCounter0_before": "606484",
+      "bodyCounter0_after": "606484",
+      "bodyCounter0_delta": "0",
+      "bodyCounter0_percent": "0",
+      "heapPageFees_before": "720000",
+      "heapPageFees_after": "720000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "5",
+      "accessedHeapRegions_after": "5",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "work_before": "0",
+      "work_after": "0",
+      "work_delta": "0",
+      "work_percent": null,
+      "reservedBlocks_before": "1",
+      "reservedBlocks_after": "1",
+      "reservedBlocks_delta": "0",
+      "reservedBlocks_percent": "0",
+      "committedInstructions_before": "8776025/8",
+      "committedInstructions_after": "8776025/8",
+      "committedInstructions_delta": "0",
+      "committedInstructions_percent": "0",
+      "abortedInstructions_before": "0",
+      "abortedInstructions_after": "0",
+      "abortedInstructions_delta": "0",
+      "abortedInstructions_percent": null,
+      "committedHeapPageFees_before": "720000",
+      "committedHeapPageFees_after": "720000",
+      "committedHeapPageFees_delta": "0",
+      "committedHeapPageFees_percent": "0",
+      "abortedHeapPageFees_before": "0",
+      "abortedHeapPageFees_after": "0",
+      "abortedHeapPageFees_delta": "0",
+      "abortedHeapPageFees_percent": null,
+      "attemptCounts_before": "1",
+      "attemptCounts_after": "1",
+      "attemptCounts_delta": "0",
+      "attemptCounts_percent": "0"
+    },
+    {
+      "lane": null,
+      "family": "SlotArena",
+      "label": "slotarena-allocate-set-remove-reuse-256-prepare-verify-drop",
+      "kind": 1,
+      "mode": 0,
+      "count": 256,
+      "cohort": "slot8",
+      "instructions_before": "32655569/16",
+      "instructions_after": "32655569/16",
+      "instructions_delta": "0",
+      "instructions_percent": "0",
+      "bodyCounter0_before": "1550277",
+      "bodyCounter0_after": "1550277",
+      "bodyCounter0_delta": "0",
+      "bodyCounter0_percent": "0",
+      "heapPageFees_before": "720000",
+      "heapPageFees_after": "720000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "5",
+      "accessedHeapRegions_after": "5",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "work_before": "0",
+      "work_after": "0",
+      "work_delta": "0",
+      "work_percent": null,
+      "reservedBlocks_before": "1",
+      "reservedBlocks_after": "1",
+      "reservedBlocks_delta": "0",
+      "reservedBlocks_percent": "0",
+      "committedInstructions_before": "32655569/16",
+      "committedInstructions_after": "32655569/16",
+      "committedInstructions_delta": "0",
+      "committedInstructions_percent": "0",
+      "abortedInstructions_before": "0",
+      "abortedInstructions_after": "0",
+      "abortedInstructions_delta": "0",
+      "abortedInstructions_percent": null,
+      "committedHeapPageFees_before": "720000",
+      "committedHeapPageFees_after": "720000",
+      "committedHeapPageFees_delta": "0",
+      "committedHeapPageFees_percent": "0",
+      "abortedHeapPageFees_before": "0",
+      "abortedHeapPageFees_after": "0",
+      "abortedHeapPageFees_delta": "0",
+      "abortedHeapPageFees_percent": null,
+      "attemptCounts_before": "1",
+      "attemptCounts_after": "1",
+      "attemptCounts_delta": "0",
+      "attemptCounts_percent": "0"
+    },
+    {
+      "lane": null,
+      "family": "SlotArena",
+      "label": "slotarena-allocate-set-remove-reuse-batch-256-prepare-verify-drop",
+      "kind": 1,
+      "mode": 1,
+      "count": 256,
+      "cohort": "slot8",
+      "instructions_before": "31195649/16",
+      "instructions_after": "31195649/16",
+      "instructions_delta": "0",
+      "instructions_percent": "0",
+      "bodyCounter0_before": "1459032",
+      "bodyCounter0_after": "1459032",
+      "bodyCounter0_delta": "0",
+      "bodyCounter0_percent": "0",
+      "heapPageFees_before": "720000",
+      "heapPageFees_after": "720000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "5",
+      "accessedHeapRegions_after": "5",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "4",
+      "dirtyHeapRegions_after": "4",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "work_before": "0",
+      "work_after": "0",
+      "work_delta": "0",
+      "work_percent": null,
+      "reservedBlocks_before": "1",
+      "reservedBlocks_after": "1",
+      "reservedBlocks_delta": "0",
+      "reservedBlocks_percent": "0",
+      "committedInstructions_before": "31195649/16",
+      "committedInstructions_after": "31195649/16",
+      "committedInstructions_delta": "0",
+      "committedInstructions_percent": "0",
+      "abortedInstructions_before": "0",
+      "abortedInstructions_after": "0",
+      "abortedInstructions_delta": "0",
+      "abortedInstructions_percent": null,
+      "committedHeapPageFees_before": "720000",
+      "committedHeapPageFees_after": "720000",
+      "committedHeapPageFees_delta": "0",
+      "committedHeapPageFees_percent": "0",
+      "abortedHeapPageFees_before": "0",
+      "abortedHeapPageFees_after": "0",
+      "abortedHeapPageFees_delta": "0",
+      "abortedHeapPageFees_percent": null,
+      "attemptCounts_before": "1",
+      "attemptCounts_after": "1",
+      "attemptCounts_delta": "0",
+      "attemptCounts_percent": "0"
+    },
+    {
+      "lane": null,
+      "family": "SlotArena",
+      "label": "slotarena-allocate-set-remove-reuse-1024-prepare-verify-drop",
+      "kind": 1,
+      "mode": 0,
+      "count": 1024,
+      "cohort": "slot8",
+      "instructions_before": "45747511/8",
+      "instructions_after": "45747511/8",
+      "instructions_delta": "0",
+      "instructions_percent": "0",
+      "bodyCounter0_before": "5227640",
+      "bodyCounter0_after": "5227640",
+      "bodyCounter0_delta": "0",
+      "bodyCounter0_percent": "0",
+      "heapPageFees_before": "1200000",
+      "heapPageFees_after": "1200000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "8",
+      "accessedHeapRegions_after": "8",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "7",
+      "dirtyHeapRegions_after": "7",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "work_before": "0",
+      "work_after": "0",
+      "work_delta": "0",
+      "work_percent": null,
+      "reservedBlocks_before": "1",
+      "reservedBlocks_after": "1",
+      "reservedBlocks_delta": "0",
+      "reservedBlocks_percent": "0",
+      "committedInstructions_before": "45747511/8",
+      "committedInstructions_after": "45747511/8",
+      "committedInstructions_delta": "0",
+      "committedInstructions_percent": "0",
+      "abortedInstructions_before": "0",
+      "abortedInstructions_after": "0",
+      "abortedInstructions_delta": "0",
+      "abortedInstructions_percent": null,
+      "committedHeapPageFees_before": "1200000",
+      "committedHeapPageFees_after": "1200000",
+      "committedHeapPageFees_delta": "0",
+      "committedHeapPageFees_percent": "0",
+      "abortedHeapPageFees_before": "0",
+      "abortedHeapPageFees_after": "0",
+      "abortedHeapPageFees_delta": "0",
+      "abortedHeapPageFees_percent": null,
+      "attemptCounts_before": "1",
+      "attemptCounts_after": "1",
+      "attemptCounts_delta": "0",
+      "attemptCounts_percent": "0"
+    },
+    {
+      "lane": null,
+      "family": "SlotArena",
+      "label": "slotarena-allocate-set-remove-reuse-batch-1024-prepare-verify-drop",
+      "kind": 1,
+      "mode": 1,
+      "count": 1024,
+      "cohort": "slot8",
+      "instructions_before": "42794767/8",
+      "instructions_after": "42794767/8",
+      "instructions_delta": "0",
+      "instructions_percent": "0",
+      "bodyCounter0_before": "4858547",
+      "bodyCounter0_after": "4858547",
+      "bodyCounter0_delta": "0",
+      "bodyCounter0_percent": "0",
+      "heapPageFees_before": "1200000",
+      "heapPageFees_after": "1200000",
+      "heapPageFees_delta": "0",
+      "heapPageFees_percent": "0",
+      "accessedHeapRegions_before": "8",
+      "accessedHeapRegions_after": "8",
+      "accessedHeapRegions_delta": "0",
+      "accessedHeapRegions_percent": "0",
+      "dirtyHeapRegions_before": "7",
+      "dirtyHeapRegions_after": "7",
+      "dirtyHeapRegions_delta": "0",
+      "dirtyHeapRegions_percent": "0",
+      "work_before": "0",
+      "work_after": "0",
+      "work_delta": "0",
+      "work_percent": null,
+      "reservedBlocks_before": "1",
+      "reservedBlocks_after": "1",
+      "reservedBlocks_delta": "0",
+      "reservedBlocks_percent": "0",
+      "committedInstructions_before": "42794767/8",
+      "committedInstructions_after": "42794767/8",
+      "committedInstructions_delta": "0",
+      "committedInstructions_percent": "0",
+      "abortedInstructions_before": "0",
+      "abortedInstructions_after": "0",
+      "abortedInstructions_delta": "0",
+      "abortedInstructions_percent": null,
+      "committedHeapPageFees_before": "1200000",
+      "committedHeapPageFees_after": "1200000",
+      "committedHeapPageFees_delta": "0",
+      "committedHeapPageFees_percent": "0",
+      "abortedHeapPageFees_before": "0",
+      "abortedHeapPageFees_after": "0",
+      "abortedHeapPageFees_delta": "0",
+      "abortedHeapPageFees_percent": null,
+      "attemptCounts_before": "1",
+      "attemptCounts_after": "1",
+      "attemptCounts_delta": "0",
+      "attemptCounts_percent": "0"
+    }
+  ],
+  "scope": "All business replies match; no pooled cross-cohort mean or no-op subtraction. Exact per-function means retained."
+}

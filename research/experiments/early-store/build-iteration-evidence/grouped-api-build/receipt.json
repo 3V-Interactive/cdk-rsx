@@ -1,0 +1,15 @@
+{
+  "control_commit": "f1a1804fb2adad36d14632e4e78d83a65a826714",
+  "root_commit": "9df341e36b1f5cff435daf827f451ea1baa08604",
+  "builder_sha256": "d525c2fca2a64fe06a7adff5008275357ebac662741c18677c89d7fc4d9c305a",
+  "parallel_jobs": 16,
+  "controls": "26 prepared Wasms and Candid interfaces from SDK first-population comparison, same source checkout; target warm and last used by candidate",
+  "timing_scope": "one grouped warm build, not matched speedup",
+  "wall_seconds": 2.957036745036021,
+  "compared": 52,
+  "differences": [],
+  "all_artifact_differences": [],
+  "status": "PASS",
+  "restored_artifacts": true,
+  "restored_git_status": true
+}

@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "scope": "Actual wasm64 System API interval costs, including counter and operation-dispatch scaffolding. No SDK, scheduler, or whole-call cycle qualification.",
+  "server": {
+    "url": "http://127.0.0.1:42653",
+    "binary": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+    "version": "pocket-ic-server 16.1.0"
+  },
+  "instance": "/instances/113",
+  "canister": "xp3jw-ot777-77777-aaaaa-cai",
+  "artifact": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/ic-meter-probe/probe.wasm",
+    "sha256": "5467d9ac7ea9d89067a1bcaa5c6e17e24e2577784b583027574f199bb62f7ee9"
+  },
+  "sources": {
+    "ver1/canisters/stable-meter-probe/run.mjs": "c3f247e91508c61d7f05bfdcf2bafb920bd3004d91c60522dcfe002d571ae0ea",
+    "ver1/canisters/stable-meter-probe/probe.wat": "b6514a6d340159dd3dcf9ca0357ab839ec6a055462d6fe7f660f1be674c48725"
+  },
+  "compiler": "1.0.36",
+  "configuration": {
+    "subnet": "Application",
+    "deterministicTimeSlicing": true,
+    "benchmarkingInstructionLimits": false,
+    "heapBytesAtInstall": 8388608,
+    "stableBytesAtInstall": 16777216,
+    "initialNonzeroStableBytes": 2097152,
+    "noopBeforeMeasuredSequence": true,
+    "trialsPerCase": 3
+  },
+  "measurement_cases": 44,
+  "measurement_update_calls": 132,
+  "all_three_trial_instruction_vectors_identical": true,
+  "full_raw_results_path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/ic-meter-probe/results.json",
+  "full_raw_results_sha256": "33cee1f0c95f48ad17e956de6238c793eaa5ecbd5c70e70b056f416193e83417"
+}

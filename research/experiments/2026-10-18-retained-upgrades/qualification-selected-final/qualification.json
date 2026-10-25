@@ -1,0 +1,2899 @@
+{
+  "business_only": true,
+  "identity_preserved": [
+    [
+      "module",
+      10380,
+      13,
+      35840,
+      46
+    ],
+    [
+      "map",
+      10370,
+      3,
+      39424,
+      96
+    ],
+    [
+      "hash",
+      10371,
+      4,
+      37888,
+      158
+    ],
+    [
+      "vec",
+      10372,
+      5,
+      37376,
+      178
+    ]
+  ],
+  "lifecycle": {
+    "abi": "same fields reordered in repr(C) native Entity causes upgrade rejection; old code/state remain usable",
+    "after": [
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              234752
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 2
+        },
+        "kind": "native-map",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              234752
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 2
+        },
+        "kind": "native-hash",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              234752
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 2
+        },
+        "kind": "native-vec",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 86450,
+          "found": 100,
+          "operations": 100
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 2
+        },
+        "kind": "stable-map",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 2
+        },
+        "kind": "stable-hash",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 2
+        },
+        "kind": "stable-deque",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 86450,
+          "found": 100,
+          "operations": 100
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 2
+        },
+        "kind": "encoded-retained-map",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 2
+        },
+        "kind": "encoded-retained-hash",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 2
+        },
+        "kind": "encoded-retained-deque",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 86450,
+          "found": 100,
+          "operations": 100
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 2
+        },
+        "kind": "heap-btree-map",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 0
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 2
+        },
+        "kind": "heap-hash-map",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 0
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 2
+        },
+        "kind": "heap-vec",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 0
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 2
+        },
+        "kind": "heap-native-map",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 0
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 2
+        },
+        "kind": "heap-native-hash",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 0
+        }
+      },
+      {
+        "after_keep": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              235776
+            ],
+            [
+              "allocated_blocks",
+              99
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 2
+        },
+        "kind": "heap-native-vec",
+        "post_keep_insert": true,
+        "read": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 0
+        }
+      }
+    ],
+    "before": [
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              160256
+            ],
+            [
+              "allocated_blocks",
+              52
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "native-map",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              164096
+            ],
+            [
+              "allocated_blocks",
+              52
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "native-hash",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              165120
+            ],
+            [
+              "allocated_blocks",
+              53
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "native-vec",
+        "query": {
+          "checksum": 86450,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              177408
+            ],
+            [
+              "allocated_blocks",
+              66
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              13312
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "stable-map",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              195072
+            ],
+            [
+              "allocated_blocks",
+              72
+            ],
+            [
+              "private_slots",
+              16
+            ],
+            [
+              "private_slot_bytes",
+              12416
+            ],
+            [
+              "pool_reserved_bytes",
+              16384
+            ],
+            [
+              "group_reserved_bytes",
+              13312
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "stable-hash",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              199424
+            ],
+            [
+              "allocated_blocks",
+              74
+            ],
+            [
+              "private_slots",
+              21
+            ],
+            [
+              "private_slot_bytes",
+              13776
+            ],
+            [
+              "pool_reserved_bytes",
+              20480
+            ],
+            [
+              "group_reserved_bytes",
+              13312
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "stable-deque",
+        "query": {
+          "checksum": 86450,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              211712
+            ],
+            [
+              "allocated_blocks",
+              87
+            ],
+            [
+              "private_slots",
+              21
+            ],
+            [
+              "private_slot_bytes",
+              13776
+            ],
+            [
+              "pool_reserved_bytes",
+              20480
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "encoded-retained-map",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              229376
+            ],
+            [
+              "allocated_blocks",
+              93
+            ],
+            [
+              "private_slots",
+              37
+            ],
+            [
+              "private_slot_bytes",
+              26192
+            ],
+            [
+              "pool_reserved_bytes",
+              36864
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "encoded-retained-hash",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              233728
+            ],
+            [
+              "allocated_blocks",
+              95
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "encoded-retained-deque",
+        "query": {
+          "checksum": 86450,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              233728
+            ],
+            [
+              "allocated_blocks",
+              95
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "heap-btree-map",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              233728
+            ],
+            [
+              "allocated_blocks",
+              95
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "heap-hash-map",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              233728
+            ],
+            [
+              "allocated_blocks",
+              95
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "heap-vec",
+        "query": {
+          "checksum": 86450,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              233728
+            ],
+            [
+              "allocated_blocks",
+              95
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "heap-native-map",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              233728
+            ],
+            [
+              "allocated_blocks",
+              95
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "heap-native-hash",
+        "query": {
+          "checksum": 170600,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      },
+      {
+        "before": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              233728
+            ],
+            [
+              "allocated_blocks",
+              95
+            ],
+            [
+              "private_slots",
+              42
+            ],
+            [
+              "private_slot_bytes",
+              27552
+            ],
+            [
+              "pool_reserved_bytes",
+              40960
+            ],
+            [
+              "group_reserved_bytes",
+              26624
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100,
+          "revision": 1
+        },
+        "kind": "heap-native-vec",
+        "query": {
+          "checksum": 86450,
+          "found": 100,
+          "operations": 100
+        },
+        "rollback": true
+      }
+    ],
+    "growth_rollback_and_query_discard": true,
+    "incompatible_native_abi_rejected": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'storage mutation failed: SchemaMismatch'\\nCanister Backtrace:\\ncdk_rsx_platform::wasm::abort_storage\\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\\ncanister_post_upgrade\\nunknown function at index 1643\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+    "keep_upgrade": "root v1-to-v2 adds revision field and preserves child opaque handle; runtime heap resets",
+    "lifetime": {
+      "after": {
+        "counters": [
+          [
+            "allocated_block_bytes",
+            29184
+          ],
+          [
+            "allocated_blocks",
+            50
+          ],
+          [
+            "private_slots",
+            0
+          ],
+          [
+            "private_slot_bytes",
+            0
+          ],
+          [
+            "pool_reserved_bytes",
+            0
+          ],
+          [
+            "group_reserved_bytes",
+            0
+          ],
+          [
+            "live_resources",
+            14
+          ],
+          [
+            "retired_resources",
+            0
+          ],
+          [
+            "store_high_water_bytes",
+            2655232
+          ],
+          [
+            "retained_exposed_bytes",
+            1327616
+          ],
+          [
+            "stable_exposed_bytes",
+            1376256
+          ]
+        ],
+        "length": 0,
+        "revision": 1
+      },
+      "attached": {
+        "counters": [
+          [
+            "allocated_block_bytes",
+            392704
+          ],
+          [
+            "allocated_blocks",
+            67
+          ],
+          [
+            "private_slots",
+            0
+          ],
+          [
+            "private_slot_bytes",
+            0
+          ],
+          [
+            "pool_reserved_bytes",
+            0
+          ],
+          [
+            "group_reserved_bytes",
+            0
+          ],
+          [
+            "live_resources",
+            18
+          ],
+          [
+            "retired_resources",
+            0
+          ],
+          [
+            "store_high_water_bytes",
+            2655232
+          ],
+          [
+            "retained_exposed_bytes",
+            1327616
+          ],
+          [
+            "stable_exposed_bytes",
+            1376256
+          ]
+        ],
+        "length": 0,
+        "revision": 1
+      },
+      "before": {
+        "counters": [
+          [
+            "allocated_block_bytes",
+            29184
+          ],
+          [
+            "allocated_blocks",
+            50
+          ],
+          [
+            "private_slots",
+            0
+          ],
+          [
+            "private_slot_bytes",
+            0
+          ],
+          [
+            "pool_reserved_bytes",
+            0
+          ],
+          [
+            "group_reserved_bytes",
+            0
+          ],
+          [
+            "live_resources",
+            14
+          ],
+          [
+            "retired_resources",
+            0
+          ],
+          [
+            "store_high_water_bytes",
+            2655232
+          ],
+          [
+            "retained_exposed_bytes",
+            1327616
+          ],
+          [
+            "stable_exposed_bytes",
+            1376256
+          ]
+        ],
+        "length": 0,
+        "revision": 1
+      },
+      "before_attachment": true,
+      "last_detach_retires_segments": true,
+      "maintenance_messages": [
+        {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              390400
+            ],
+            [
+              "allocated_blocks",
+              58
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              3
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        },
+        {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      ],
+      "stable_alias_survives_primary_detach": true,
+      "stale_transient_handle_rejected": true
+    },
+    "mixed_native_entity_stable_history": true,
+    "native_value_conversion": true,
+    "status": "passed",
+    "trap_rollback": "committed collection mutated then explicit trap, length/content/store counters restored"
+  },
+  "performance": [
+    {
+      "cycle_debit": "8954008",
+      "kind": "native-map",
+      "operation": "get",
+      "sample": {
+        "body": 176227,
+        "hot": 166350,
+        "outcome": {
+          "checksum": 1700023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 1,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000303,
+        "time_before": 1620328630000000302
+      }
+    },
+    {
+      "cycle_debit": "8954008",
+      "kind": "native-map",
+      "operation": "get",
+      "sample": {
+        "body": 176227,
+        "hot": 166350,
+        "outcome": {
+          "checksum": 1700023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 2,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000308,
+        "time_before": 1620328630000000307
+      }
+    },
+    {
+      "cycle_debit": "8954008",
+      "kind": "native-map",
+      "operation": "get",
+      "sample": {
+        "body": 176227,
+        "hot": 166350,
+        "outcome": {
+          "checksum": 1700023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 3,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000313,
+        "time_before": 1620328630000000312
+      }
+    },
+    {
+      "cycle_debit": "10097758",
+      "kind": "native-map",
+      "operation": "insert",
+      "sample": {
+        "body": 747526,
+        "hot": 662473,
+        "outcome": {
+          "checksum": 3400040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 1,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000318,
+        "time_before": 1620328630000000317
+      }
+    },
+    {
+      "cycle_debit": "10097758",
+      "kind": "native-map",
+      "operation": "insert",
+      "sample": {
+        "body": 747526,
+        "hot": 662473,
+        "outcome": {
+          "checksum": 3400040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 2,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000323,
+        "time_before": 1620328630000000322
+      }
+    },
+    {
+      "cycle_debit": "10097758",
+      "kind": "native-map",
+      "operation": "insert",
+      "sample": {
+        "body": 747526,
+        "hot": 662473,
+        "outcome": {
+          "checksum": 3400040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 3,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000328,
+        "time_before": 1620328630000000327
+      }
+    },
+    {
+      "cycle_debit": "13119302",
+      "kind": "native-map",
+      "operation": "batch128",
+      "sample": {
+        "body": 1233319,
+        "hot": 1048224,
+        "outcome": {
+          "checksum": 435481472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 1,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000333,
+        "time_before": 1620328630000000332
+      }
+    },
+    {
+      "cycle_debit": "13119302",
+      "kind": "native-map",
+      "operation": "batch128",
+      "sample": {
+        "body": 1233319,
+        "hot": 1048224,
+        "outcome": {
+          "checksum": 435481472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 2,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000338,
+        "time_before": 1620328630000000337
+      }
+    },
+    {
+      "cycle_debit": "13119302",
+      "kind": "native-map",
+      "operation": "batch128",
+      "sample": {
+        "body": 1233319,
+        "hot": 1048224,
+        "outcome": {
+          "checksum": 435481472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 3,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000343,
+        "time_before": 1620328630000000342
+      }
+    },
+    {
+      "cycle_debit": "8785806",
+      "kind": "native-hash",
+      "operation": "get",
+      "sample": {
+        "body": 95500,
+        "hot": 85623,
+        "outcome": {
+          "checksum": 1700023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 1,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000348,
+        "time_before": 1620328630000000347
+      }
+    },
+    {
+      "cycle_debit": "8785806",
+      "kind": "native-hash",
+      "operation": "get",
+      "sample": {
+        "body": 95500,
+        "hot": 85623,
+        "outcome": {
+          "checksum": 1700023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 2,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000353,
+        "time_before": 1620328630000000352
+      }
+    },
+    {
+      "cycle_debit": "8785806",
+      "kind": "native-hash",
+      "operation": "get",
+      "sample": {
+        "body": 95500,
+        "hot": 85623,
+        "outcome": {
+          "checksum": 1700023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 3,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000358,
+        "time_before": 1620328630000000357
+      }
+    },
+    {
+      "cycle_debit": "9281228",
+      "kind": "native-hash",
+      "operation": "insert",
+      "sample": {
+        "body": 342635,
+        "hot": 257582,
+        "outcome": {
+          "checksum": 3400040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 1,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000363,
+        "time_before": 1620328630000000362
+      }
+    },
+    {
+      "cycle_debit": "9281228",
+      "kind": "native-hash",
+      "operation": "insert",
+      "sample": {
+        "body": 342635,
+        "hot": 257582,
+        "outcome": {
+          "checksum": 3400040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 2,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000368,
+        "time_before": 1620328630000000367
+      }
+    },
+    {
+      "cycle_debit": "9281228",
+      "kind": "native-hash",
+      "operation": "insert",
+      "sample": {
+        "body": 342635,
+        "hot": 257582,
+        "outcome": {
+          "checksum": 3400040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 3,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000373,
+        "time_before": 1620328630000000372
+      }
+    },
+    {
+      "cycle_debit": "27655042",
+      "kind": "native-hash",
+      "operation": "batch128",
+      "sample": {
+        "body": 8504563,
+        "hot": 8403015,
+        "outcome": {
+          "checksum": 435481472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 1,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000378,
+        "time_before": 1620328630000000377
+      }
+    },
+    {
+      "cycle_debit": "27655042",
+      "kind": "native-hash",
+      "operation": "batch128",
+      "sample": {
+        "body": 8504563,
+        "hot": 8403015,
+        "outcome": {
+          "checksum": 435481472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 2,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000383,
+        "time_before": 1620328630000000382
+      }
+    },
+    {
+      "cycle_debit": "27655042",
+      "kind": "native-hash",
+      "operation": "batch128",
+      "sample": {
+        "body": 8504563,
+        "hot": 8403015,
+        "outcome": {
+          "checksum": 435481472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 3,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000388,
+        "time_before": 1620328630000000387
+      }
+    },
+    {
+      "cycle_debit": "8792564",
+      "kind": "native-vec",
+      "operation": "get",
+      "sample": {
+        "body": 95292,
+        "hot": 85415,
+        "outcome": {
+          "checksum": 850023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 1,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000393,
+        "time_before": 1620328630000000392
+      }
+    },
+    {
+      "cycle_debit": "8792564",
+      "kind": "native-vec",
+      "operation": "get",
+      "sample": {
+        "body": 95292,
+        "hot": 85415,
+        "outcome": {
+          "checksum": 850023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 2,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000398,
+        "time_before": 1620328630000000397
+      }
+    },
+    {
+      "cycle_debit": "8792564",
+      "kind": "native-vec",
+      "operation": "get",
+      "sample": {
+        "body": 95292,
+        "hot": 85415,
+        "outcome": {
+          "checksum": 850023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 200
+      },
+      "trial": 3,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000403,
+        "time_before": 1620328630000000402
+      }
+    },
+    {
+      "cycle_debit": "9283842",
+      "kind": "native-vec",
+      "operation": "insert",
+      "sample": {
+        "body": 340355,
+        "hot": 255302,
+        "outcome": {
+          "checksum": 1700023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 1,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000408,
+        "time_before": 1620328630000000407
+      }
+    },
+    {
+      "cycle_debit": "9283842",
+      "kind": "native-vec",
+      "operation": "insert",
+      "sample": {
+        "body": 340355,
+        "hot": 255302,
+        "outcome": {
+          "checksum": 1700023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 2,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000413,
+        "time_before": 1620328630000000412
+      }
+    },
+    {
+      "cycle_debit": "9283842",
+      "kind": "native-vec",
+      "operation": "insert",
+      "sample": {
+        "body": 340355,
+        "hot": 255302,
+        "outcome": {
+          "checksum": 1700023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 3,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000418,
+        "time_before": 1620328630000000417
+      }
+    },
+    {
+      "cycle_debit": "11353222",
+      "kind": "native-vec",
+      "operation": "batch128",
+      "sample": {
+        "body": 350066,
+        "hot": 249513,
+        "outcome": {
+          "checksum": 217741120,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 1,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000423,
+        "time_before": 1620328630000000422
+      }
+    },
+    {
+      "cycle_debit": "11353222",
+      "kind": "native-vec",
+      "operation": "batch128",
+      "sample": {
+        "body": 350066,
+        "hot": 249513,
+        "outcome": {
+          "checksum": 217741120,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 2,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000428,
+        "time_before": 1620328630000000427
+      }
+    },
+    {
+      "cycle_debit": "11353222",
+      "kind": "native-vec",
+      "operation": "batch128",
+      "sample": {
+        "body": 350066,
+        "hot": 249513,
+        "outcome": {
+          "checksum": 217741120,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 3,
+      "warmup": {
+        "cycle_debit": "7646614",
+        "method": "benchmark_warmup",
+        "time_after": 1620328630000000433,
+        "time_before": 1620328630000000432
+      }
+    }
+  ],
+  "population_each": 100000,
+  "rejections": [
+    {
+      "error": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xi2pc-dl777-77777-aaaaq-cai: Canister called `ic0.trap` with message: 'storage mutation failed: SchemaMismatch'\\nCanister Backtrace:\\ncdk_rsx_platform::wasm::abort_storage\\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\\ncanister_post_upgrade\\nunknown function at index 1643\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+      "expected": "SchemaMismatch",
+      "identity": [
+        [
+          "module",
+          10380,
+          13,
+          35840,
+          46
+        ],
+        [
+          "map",
+          10370,
+          3,
+          39424,
+          96
+        ],
+        [
+          "hash",
+          10371,
+          4,
+          37888,
+          158
+        ],
+        [
+          "vec",
+          10372,
+          5,
+          37376,
+          178
+        ]
+      ],
+      "latest": 700001,
+      "old_hash": "cb93902196693186f3426b1ca64cb6e1a0e28d47c779c199941cc15b88a4cd18",
+      "recovery": true
+    },
+    {
+      "error": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xi2pc-dl777-77777-aaaaq-cai: Canister called `ic0.trap` with message: 'memory operation rejected: InvalidInput(\\\"qualification intentional activation failure\\\")'\\nCanister Backtrace:\\ncdk_rsx::api::trap::<alloc::string::String>\\ncanister_post_upgrade\\nunknown function at index 1762\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+      "expected": "qualification intentional activation failure",
+      "identity": [
+        [
+          "module",
+          10380,
+          13,
+          35840,
+          46
+        ],
+        [
+          "map",
+          10370,
+          3,
+          39424,
+          96
+        ],
+        [
+          "hash",
+          10371,
+          4,
+          37888,
+          158
+        ],
+        [
+          "vec",
+          10372,
+          5,
+          37376,
+          178
+        ]
+      ],
+      "latest": 700002,
+      "old_hash": "cb93902196693186f3426b1ca64cb6e1a0e28d47c779c199941cc15b88a4cd18",
+      "recovery": true
+    },
+    {
+      "error": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xi2pc-dl777-77777-aaaaq-cai: Canister called `ic0.trap` with message: 'storage mutation failed: SchemaMismatch'\\nCanister Backtrace:\\ncdk_rsx_platform::wasm::abort_storage\\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\\ncanister_post_upgrade\\nunknown function at index 1643\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+      "expected": "SchemaMismatch",
+      "identity": [
+        [
+          "module",
+          10380,
+          13,
+          35840,
+          46
+        ],
+        [
+          "map",
+          10370,
+          3,
+          39424,
+          96
+        ],
+        [
+          "hash",
+          10371,
+          4,
+          37888,
+          158
+        ],
+        [
+          "vec",
+          10372,
+          5,
+          37376,
+          178
+        ]
+      ],
+      "latest": 700012,
+      "old_hash": "cb93902196693186f3426b1ca64cb6e1a0e28d47c779c199941cc15b88a4cd18",
+      "recovery": true
+    },
+    {
+      "error": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xi2pc-dl777-77777-aaaaq-cai: Canister trapped: unreachable.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped\", error_code: CanisterTrapped, certified: true }",
+      "expected": "unreachable",
+      "identity": [
+        [
+          "module",
+          10380,
+          13,
+          35840,
+          46
+        ],
+        [
+          "map",
+          10370,
+          3,
+          39424,
+          96
+        ],
+        [
+          "hash",
+          10371,
+          4,
+          37888,
+          158
+        ],
+        [
+          "vec",
+          10372,
+          5,
+          37376,
+          178
+        ]
+      ],
+      "latest": 700013,
+      "old_hash": "cb93902196693186f3426b1ca64cb6e1a0e28d47c779c199941cc15b88a4cd18",
+      "recovery": true
+    },
+    {
+      "error": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xi2pc-dl777-77777-aaaaq-cai: Canister called `ic0.trap` with message: 'memory operation rejected: UnsupportedFormat'\\nCanister Backtrace:\\ncdk_rsx::api::trap::<alloc::string::String>\\ncdk_rsx::wasm::reopen\\ncanister_post_upgrade\\nunknown function at index 1643\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+      "expected": "UnsupportedFormat",
+      "identity": [
+        [
+          "module",
+          10380,
+          13,
+          35840,
+          46
+        ],
+        [
+          "map",
+          10370,
+          3,
+          39424,
+          96
+        ],
+        [
+          "hash",
+          10371,
+          4,
+          37888,
+          158
+        ],
+        [
+          "vec",
+          10372,
+          5,
+          37376,
+          178
+        ]
+      ],
+      "latest": 700014,
+      "old_hash": "cb93902196693186f3426b1ca64cb6e1a0e28d47c779c199941cc15b88a4cd18",
+      "recovery": true
+    },
+    {
+      "error": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xi2pc-dl777-77777-aaaaq-cai: Canister called `ic0.trap` with message: 'storage mutation failed: SchemaMismatch'\\nCanister Backtrace:\\ncdk_rsx_platform::wasm::abort_storage\\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\\ncanister_post_upgrade\\nunknown function at index 1643\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+      "expected": "SchemaMismatch",
+      "identity": [
+        [
+          "module",
+          10380,
+          13,
+          35840,
+          46
+        ],
+        [
+          "map",
+          10370,
+          3,
+          39424,
+          96
+        ],
+        [
+          "hash",
+          10371,
+          4,
+          37888,
+          158
+        ],
+        [
+          "vec",
+          10372,
+          5,
+          37376,
+          178
+        ]
+      ],
+      "latest": 700015,
+      "old_hash": "cb93902196693186f3426b1ca64cb6e1a0e28d47c779c199941cc15b88a4cd18",
+      "recovery": true
+    }
+  ],
+  "repeated_keep": true,
+  "root_add_field": true,
+  "status": "passed"
+}

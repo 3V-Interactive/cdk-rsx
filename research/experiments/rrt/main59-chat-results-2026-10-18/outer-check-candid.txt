@@ -1,0 +1,1 @@
+PASS: typed Candid metadata matches /srv/shared/code/icrustmem/rrt/tmp/perf-round1/main59-chat-outer/chat.wasm

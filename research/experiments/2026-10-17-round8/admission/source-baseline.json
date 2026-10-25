@@ -1,0 +1,11 @@
+{
+  "base_commit": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "baseline_measurement": "2026-10-17-114639",
+  "files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": {
+      "before": "c1196f67e84b22b72cbb0b8738e80f888bab8cff5ca89259445cbe4bf6884573",
+      "after": "4f0d46067b68481b0b4f221e5e84f023005def2cb6b65a9875d32a8f2bcd4071"
+    }
+  },
+  "source_patch_sha256": "68b55ee5da2bac078d4276ec8dc127d0699f7a78e6c530b807ccf9dd25fe09c6"
+}

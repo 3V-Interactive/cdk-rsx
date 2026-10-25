@@ -1,0 +1,130 @@
+{
+  "source": "Original fkinchat harness and DCID client; changes recorded in README/adaptations.patch",
+  "files": [
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/benchmark.mjs",
+      "copy": "bench/benchmark.mjs",
+      "sha256": "89baa392f52c9656da2f7e87f23bc77e3ecba8030bb50e92eb7c3b7d6bbe0aed"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/config.mjs",
+      "copy": "bench/config.mjs",
+      "sha256": "9519d2895698339837261e23e84050e6dadc290bcc98a3d8465e502f3eb2bbd7"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/correctness.mjs",
+      "copy": "bench/correctness.mjs",
+      "sha256": "46a4f56e531b6a59490b49d195ec36982ef98011bd95da7f9ceb211124603370"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/harness.test.mjs",
+      "copy": "bench/harness.test.mjs",
+      "sha256": "02f1eb02da66923ca20e8b9a766be5fbffde82aaab4e9837ef7781a23844438a"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/io.mjs",
+      "copy": "bench/io.mjs",
+      "sha256": "92dc25e2de2c993743ad4a0497a960419b4360a84dfc57eda4582e08b58320bd"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/load.mjs",
+      "copy": "bench/load.mjs",
+      "sha256": "3c93328475c74b94f4c3bf780ebdbb252916cc357581f6b84cebfad95eb8d741"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/metrics.mjs",
+      "copy": "bench/metrics.mjs",
+      "sha256": "102f32f50d1a70972285e6d7919f1848bf304bb1ba6f6ebe819fc87837d32c1f"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/report.mjs",
+      "copy": "bench/report.mjs",
+      "sha256": "c5ee6d4423c5ba969c1c515b190a0a79b1548e87f7389264f22601341c8f5278"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/session.mjs",
+      "copy": "bench/session.mjs",
+      "sha256": "d5fa15a3db205a16634217dbd79a2edf921eaf16e8cd2be69c379b9a37c418e5"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/strict-tick.mjs",
+      "copy": "bench/strict-tick.mjs",
+      "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/support.mjs",
+      "copy": "bench/support.mjs",
+      "sha256": "d69735b338e852a7168187131e0042b87c59df708738bd79825f65db930a32b5"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/verify.mjs",
+      "copy": "bench/verify.mjs",
+      "sha256": "d3b360aa806c23fd124d039725955427849bab29e8c7df5ff459b113cf1c1138"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/workload.mjs",
+      "copy": "bench/workload.mjs",
+      "sha256": "d79e4d8e959c6ba5e6fb9453986bbbaa03c82befd516776920c8b936e3695fc8"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/bench/workload.test.mjs",
+      "copy": "bench/workload.test.mjs",
+      "sha256": "eb96ba4f817a0750302b8ff8ba731ffabc215784023953b92a68cb1b10bbfe18"
+    },
+    {
+      "baseline": "rrt/bench/motoko-controls/fkinchat/scripts/verify-build.mjs",
+      "copy": "scripts/verify-build.mjs",
+      "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/typescript/dist/candid.js.map",
+      "copy": "vendor/dcid/dist/candid.js.map",
+      "sha256": "4f650567d5e270ccf4241c7e1d974b994487e3113c16eb843dcee87763f73933"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/typescript/dist/index.js.map",
+      "copy": "vendor/dcid/dist/index.js.map",
+      "sha256": "ebfc51bb65d75e8ab16f653c2b7b228407d99bf470a9e3d5bbcf39633d542ca1"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/typescript/dist/candid.js",
+      "copy": "vendor/dcid/dist/candid.js",
+      "sha256": "d371e3f47309435fc1caf35f0a670e94b3c82841ba211e36858e702d5a9c2305"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/typescript/dist/index.d.ts.map",
+      "copy": "vendor/dcid/dist/index.d.ts.map",
+      "sha256": "aa8b11b185d35f54f5887eb0f1650f9005c3a287815aa9d50a77774847d53874"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/typescript/dist/index.d.ts",
+      "copy": "vendor/dcid/dist/index.d.ts",
+      "sha256": "737ffdb137071a4fdb8165373e097a8d46513c2424fd08733ebe8870ed9b31dc"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/typescript/dist/candid.d.ts",
+      "copy": "vendor/dcid/dist/candid.d.ts",
+      "sha256": "c31ccb2d38427888e41952b301d734601998c791ea6e4b402d235e8c2ebd38f9"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/typescript/dist/candid.d.ts.map",
+      "copy": "vendor/dcid/dist/candid.d.ts.map",
+      "sha256": "7a35b18161afaa546267df225d48e9093ce69dd003ec1c35a4c22848c8245fc0"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/typescript/dist/index.js",
+      "copy": "vendor/dcid/dist/index.js",
+      "sha256": "3fadc9d8f1d73d30b7a315129971800c0e7eede79ace3c6d1c76e07b416c49bd"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/typescript/package.json",
+      "copy": "vendor/dcid/package.json",
+      "sha256": "f07e303423ae6ba99f36913620470b2ef3fe649a223e22975e0b1564db87d6d5"
+    },
+    {
+      "baseline": "/srv/shared/code/dcid/LICENSE",
+      "copy": "vendor/dcid/LICENSE",
+      "sha256": "fe550039462452f9ccbac2677ba39fb7406d3d758c0815d1c68a0573ae1524a6"
+    }
+  ]
+}

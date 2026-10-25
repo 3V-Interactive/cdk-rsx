@@ -1,0 +1,20 @@
+[
+  {
+    "label": "blanket-branch32",
+    "status": "rejected",
+    "peer_commit": "38568dd7f0af3938d97b1e466e30bd6c3b6b4ce2",
+    "files": {
+      "research/experiments/2026-10-17-store-next/metadata/principal-branch32-report.md": "63c41f8d9386a6854801a869a89fdbe800ecee55d2f06c2eeb2365f2ebaed3e4",
+      "research/experiments/2026-10-17-store-next/metadata/evidence/comparison-principal-branch32/summary.json": "211c0485f56246d2a2fd0f06af237ff81adb318db91e946b58d46ee2d3bf367b"
+    }
+  },
+  {
+    "label": "medium-tier32",
+    "status": "rejected",
+    "peer_commit": "7a7c904287870368e3d825e9a1d1568098eae66c",
+    "files": {
+      "research/experiments/2026-10-17-store-next/metadata/principal-tier-report.md": "a0f92a11eba693185bb12c9f04fdbfcbbe2045542b9ea5540074ba5cc7706181",
+      "research/experiments/2026-10-17-store-next/metadata/evidence/comparison-principal-tier/summary.json": "da87cc46d3d5c25ed03211838b485470021750f909cef8425a4b94895c2b7a55"
+    }
+  }
+]

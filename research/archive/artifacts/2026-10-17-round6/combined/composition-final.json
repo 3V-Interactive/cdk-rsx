@@ -1,0 +1,53 @@
+{
+  "label": "round6-selected-five",
+  "base_commit": "0ad1dd5d2ebc913f440fab974686982b75f28477",
+  "standalone": false,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round6/baseline.json",
+    "sha256": "7058daefe3730893e638d62afee9e21b19a3f0ae3604f5a4f8a33cd7e33a4fa9"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round6/combined/metadata-source.patch": "0f98c5f05c9d2efb6ddc0acad2a95efc14a4330bb83c70fea58ebdf97b47a995",
+    "research/artifacts/2026-10-17-round6/combined/metadata-tests.patch": "aa106c97e690b3cf4549d0573ad6efaab796d55a73df16e89064df9cdb5ef61b",
+    "research/artifacts/2026-10-17-round6/combined/allocator-source.patch": "69cf4b47b25db04fbd20fdf4cfb3dc6c053d953a616cc20b1a64ef04d3ddd67c",
+    "research/artifacts/2026-10-17-round6/combined/allocator-tests-tests.patch": "4df0002818f4e28197cad8973d27c1cb455f25907a812f41d2f546013b992643",
+    "research/artifacts/2026-10-17-round6/combined/collection-candidate-v2.patch": "56ae3c3a3736a637c05ef98e2df8a032c5873490f1a34c613d219263681d3f1d",
+    "research/artifacts/2026-10-17-round6/combined/hash-radix-candidate.patch": "4fdbf06a0a9eae7171c71434e68c1222e8e3127b837ee2ab2ed870939aa5bde0",
+    "research/artifacts/2026-10-17-round6/combined/root-admission-source.patch": "b0823d182b45a5792204126cc5f709d2cdae39801886ee8da327d32a5ee5997b",
+    "research/artifacts/2026-10-17-round6/combined/root-admission-tests.patch": "ed1df3bd8ce76c142f0580fa44fd66414726dbf855c654a31334993b14c1e757",
+    "research/artifacts/2026-10-17-round6/qualification-final-retry/test-expectation.patch": "37eb6a12a8c203a00387bd1b04aede5f172f43073316e97ad4869f699b9e7c9b"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-bench/src/bin/locality.rs": "78185dbb2bd174f59c7ed4dfc7d23b6f7e551619dbbfc10ba358361bc5fb97ee",
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "446a1179047fc966e26f106a434ff5dbd4d7db851bebf8f66c985371efedae1f",
+    "ver1/crates/cdk-rsx-collections/src/map.rs": "e0db05b1b7ecd9a9d1ead0bdd0ad8524c445b5e35f5e42a97c4f5009c5ed0dd2",
+    "ver1/crates/cdk-rsx-collections/src/map/navigation.rs": "f11d1bc25b900f740dae1c0bdfc3c019dde5c0d4d7943f28085e3e84c0ab4303",
+    "ver1/crates/cdk-rsx-collections/src/map/packed_leaf.rs": "088508ab1614d786232a2bd1a06ae9aea74d81e2e8a5df7e49030edb81629c25",
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "5ebd473dc4f7fe21767c30647d80b9d65b2f51ae0b73dc82ab5820e6347ed93e",
+    "ver1/crates/cdk-rsx-collections/tests/hash_clear.rs": "fd9f1132a9dda128be0352ec24d75d441b9ef9f1aab9e15fd25a49b254bf4f53",
+    "ver1/crates/cdk-rsx-collections/tests/map_packed_leaf.rs": "12ca86b947c3d8a6e5d1c05bc0e7d8d96cb903639c8c5bc3f9817ac502e306f1",
+    "ver1/crates/cdk-rsx-collections/tests/radix_parent_links.rs": "1a5d32a8830dfee7faf669833729551b0ec871174bc0c5f40ecfaa2415c63c3a",
+    "ver1/crates/cdk-rsx-store/src/memory.rs": "f1d32fa852d141d9358b23def98a54ec2bc6a4883b82400188f4f091ccf8fe8e",
+    "ver1/crates/cdk-rsx-store/src/module/migration.rs": "085a996dd516c08936ca91a46e265e698e7418b959e37d3a77df2c300258f548",
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "9d030fddc4652c908227806a6e950626231b8ebd68c879d312688af923adedda",
+    "ver1/crates/cdk-rsx-store/src/storage/placement.rs": "def87b924da24378e8371d0b1c649f942ea3b0abf162286a6339c758637189c7",
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "fd064c7b6b9c3c127cf75993c20faff3c8760558951fb74307eddf2731e64d9f",
+    "ver1/crates/cdk-rsx-store/tests/private_pool_batch.rs": "c7c9e845f599c6e521d70a63c76c1855c9f5c053f6333e6642e6aced0cfae2a4",
+    "ver1/crates/cdk-rsx-store/tests/root_admission.rs": "134041b0e7ede0b4e87c2c66f5023a557ece2add0848b1f4b4ae31d1135773f6",
+    "ver1/crates/cdk-rsx-store/tests/scratch_windows.rs": "7ec25c48195cba5182dbe5abfd2bb5301579bfd9b49cf3d26488e69716c75cd9",
+    "ver1/crates/cdk-rsx-collections/tests/tree_access.rs": "952449f069deb5a6c02cceacc33ae297781a085f30d0b4b5d0ee640ac89494d7"
+  },
+  "selected": [
+    "scratch high-water",
+    "private-slot batch release",
+    "packed Map fixed-key paths",
+    "Radix parent links",
+    "current-root admission"
+  ],
+  "trials": 3,
+  "scope": "Final selected production unchanged from measured055802. Native corruption test uses exact decoder-specific error expectations; full native/static/existing13 rerun pending.",
+  "parent_composition": {
+    "path": "research/artifacts/2026-10-17-round6/combined/composition.json",
+    "sha256": "31c8838bffb6636a2e1e5333064c7e2de166a716309d7f6398d45511bb1ee751"
+  }
+}

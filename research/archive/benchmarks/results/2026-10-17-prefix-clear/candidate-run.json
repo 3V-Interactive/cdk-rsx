@@ -1,0 +1,40 @@
+{
+  "scope": "4-cohort EXPLORATORY one-trial screen; not a full suite or merged publication",
+  "status": "complete",
+  "plan_sha256": "0314283ff8e267713ed5f95290f7ec260aaecfd39bcd3d4a45d356dacc4e9904",
+  "before": {
+    "source-before-build.json": "2f0f1b2ca91888636433575c484ea91b25b619a677aed03a6f7d4119ed87fb2e",
+    "source-manifest.json": "2f0f1b2ca91888636433575c484ea91b25b619a677aed03a6f7d4119ed87fb2e",
+    "source-inputs.tar.gz": "33b8fd86f12ef551b02fceff2ee2fd7da7c8d00d48d8404acb6a985c6b908258",
+    "compiler-input-audit.json": "dcb3f6452471c63a329b511fbc70ac4906e1794208efb202930e6ec43f861969",
+    "candidate-inputs/api-runner": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+    "candidate-inputs/artifacts/map-retained.wasm": "a0b8574c8d99978ab992a5e35f5b3a29e7085bfb6034f49907ead2ae63dcb855",
+    "candidate-inputs/artifacts/map-stable.wasm": "3ad4457e32e744e6dca9e40683d9d90bd7aa23093c2114af396df8ec9e4973c2",
+    "candidate-inputs/artifacts/set-retained.wasm": "6ba7c9ac0667bf2b9b9dc7a5d148bcb712693e088057ebb2cd82416624cfa2aa",
+    "candidate-inputs/artifacts/set-stable.wasm": "2f42c8bfe0aa7f33fa1a0cb104ea95a4aa8e7b990b7434eaa9ff3abf3c012e49",
+    "candidate-inputs/gate.py": "c0acab55981da296b1383db628134e26e85bde1b334b504252a9ead344ebcca6",
+    "candidate-inputs/planner.py": "47d7f170945b419aeebba0277aa014279d404e4dafaf060f6848ddcfc15860fd",
+    "candidate-inputs/launcher.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "candidate-inputs/catalog.json": "a200af9b1e64a69e88ae7b2d646ddac6b88294f6425b9745a23f636e0b7f8977",
+    "candidate-inputs/cohorts.json": "c9c88ac7e16412725efa3bc2302bbc83d7cd345df345ab91d9ebd7228bd03e79",
+    "candidate-inputs/candidate.json": "80a6133f3f3858ca442671c0ddb537705790fe9f1835c3d2e18c71a37141debd"
+  },
+  "execution_sha256": "7b6d24db36f497186de23599ccd1aeb20da72847a7d09a49dd4b076ab45d647c",
+  "after": {
+    "source-before-build.json": "2f0f1b2ca91888636433575c484ea91b25b619a677aed03a6f7d4119ed87fb2e",
+    "source-manifest.json": "2f0f1b2ca91888636433575c484ea91b25b619a677aed03a6f7d4119ed87fb2e",
+    "source-inputs.tar.gz": "33b8fd86f12ef551b02fceff2ee2fd7da7c8d00d48d8404acb6a985c6b908258",
+    "compiler-input-audit.json": "dcb3f6452471c63a329b511fbc70ac4906e1794208efb202930e6ec43f861969",
+    "candidate-inputs/api-runner": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+    "candidate-inputs/artifacts/map-retained.wasm": "a0b8574c8d99978ab992a5e35f5b3a29e7085bfb6034f49907ead2ae63dcb855",
+    "candidate-inputs/artifacts/map-stable.wasm": "3ad4457e32e744e6dca9e40683d9d90bd7aa23093c2114af396df8ec9e4973c2",
+    "candidate-inputs/artifacts/set-retained.wasm": "6ba7c9ac0667bf2b9b9dc7a5d148bcb712693e088057ebb2cd82416624cfa2aa",
+    "candidate-inputs/artifacts/set-stable.wasm": "2f42c8bfe0aa7f33fa1a0cb104ea95a4aa8e7b990b7434eaa9ff3abf3c012e49",
+    "candidate-inputs/gate.py": "c0acab55981da296b1383db628134e26e85bde1b334b504252a9ead344ebcca6",
+    "candidate-inputs/planner.py": "47d7f170945b419aeebba0277aa014279d404e4dafaf060f6848ddcfc15860fd",
+    "candidate-inputs/launcher.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "candidate-inputs/catalog.json": "a200af9b1e64a69e88ae7b2d646ddac6b88294f6425b9745a23f636e0b7f8977",
+    "candidate-inputs/cohorts.json": "c9c88ac7e16412725efa3bc2302bbc83d7cd345df345ab91d9ebd7228bd03e79",
+    "candidate-inputs/candidate.json": "80a6133f3f3858ca442671c0ddb537705790fe9f1835c3d2e18c71a37141debd"
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "label": "current",
+    "command": [
+      "bash",
+      "-c",
+      "source ver1/tools/env.sh; cargo run --offline --release --target \"$ICRUSTMEM_HOST_TARGET\" --manifest-path \"$1\"",
+      "trace",
+      "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/performance/empty-trace/current/Cargo.toml"
+    ],
+    "exit_code": 0,
+    "seconds": 7.476245880126953
+  },
+  {
+    "label": "old-object",
+    "command": [
+      "bash",
+      "-c",
+      "source ver1/tools/env.sh; cargo run --offline --release --target \"$ICRUSTMEM_HOST_TARGET\" --manifest-path \"$1\"",
+      "trace",
+      "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/performance/empty-trace/old-object/Cargo.toml"
+    ],
+    "exit_code": 0,
+    "seconds": 7.474407911300659
+  }
+]

@@ -1,0 +1,11 @@
+Implementation commit:667d9a7a
+Pinned focused cargo test result: PASS
+unit:1passed (generationMAX retirement)
+FixedVec integrations:6passed
+SlotArena integrations:6passed
+API example doctests:2passed
+compile-fail doctests:2passed
+Total:17passed,0failed
+Metadata:full workspace,offline,locked succeeded
+Formatting:cargo fmt -p cdk-rsx-collections-minima completed
+Provider counts and qualification limits:see layout.txt

@@ -1,0 +1,198 @@
+{
+  "status": "PASS independent source/artifact/final cfg-block-OFF heavy16 accounting",
+  "reviewedUtc": "2026-10-19T16:06:25.986139+00:00",
+  "scope": "Disabled source hooks only; no enabled markers or artifact page transform. This is not binary equivalence or transformed profiler qualification.",
+  "results": {
+    "hrrt": {
+      "control_ordinary": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/hrrt/full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4e1bcb52.json",
+          "bytes": 365237,
+          "sha256": "b631998b6ac95be8e6e395444ba9283502a7020e85a95a6776fc2381fac4432f"
+        },
+        "wholeInstructions": null,
+        "rounds": 52,
+        "tailRounds": 0,
+        "combinedCycles": 484114070808,
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 13800,
+          "maximum": 23400
+        },
+        "logicalMemoryAfterInspection": 239861760,
+        "currentBuildSourcePinsVerified": null
+      },
+      "control_observer": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/hrrt/full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-745051eb.json",
+          "bytes": 749543,
+          "sha256": "646ae9275b9ed0cf70bb029bf6c91e3d40222e321904fe066864c3a2d118caa6"
+        },
+        "wholeInstructions": 149790695594,
+        "rounds": 52,
+        "tailRounds": 0,
+        "combinedCycles": 484125787132,
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 13800,
+          "maximum": 23400
+        },
+        "logicalMemoryAfterInspection": 239861760,
+        "currentBuildSourcePinsVerified": null
+      },
+      "candidate_ordinary": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/final-off/hrrt/full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-11492630.json",
+          "bytes": 377755,
+          "sha256": "ea4d6b63f907975f9493c145b83b4ebe9f7161221cbca1ef711e8eda81fd8168"
+        },
+        "wholeInstructions": null,
+        "rounds": 52,
+        "tailRounds": 0,
+        "combinedCycles": 484114070808,
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 13800,
+          "maximum": 23400
+        },
+        "logicalMemoryAfterInspection": 239861760,
+        "currentBuildSourcePinsVerified": 346
+      },
+      "candidate_observer": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/final-off/hrrt/full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e148ac87.json",
+          "bytes": 761809,
+          "sha256": "2836751722f8d5f195d182cd411aa9385705617372a1e7e9c999c80eb2d697e2"
+        },
+        "wholeInstructions": 149790695594,
+        "rounds": 52,
+        "tailRounds": 0,
+        "combinedCycles": 484125787132,
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 4800,
+          "p95": 13800,
+          "maximum": 23400
+        },
+        "logicalMemoryAfterInspection": 239861760,
+        "currentBuildSourcePinsVerified": 346
+      },
+      "controlWithinPairPlacementExact": true,
+      "candidateWithinPairPlacementExact": true,
+      "configurationReportingDifference": "Candidate explicitly reports pageProfiling=false; selected control predates that reporting field. All other configuration fields match.",
+      "wholeInstructionDeltaPercent": 0.0,
+      "frozenGitSourcePinsVerified": 346,
+      "profileMarkersMetadataAndReservationAbsent": true,
+      "observerOriginalBodiesIndependentlyMatched": 2807,
+      "postTransformImportsTableMemoryDataUnchanged": true
+    },
+    "rrt": {
+      "control_ordinary": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-direct-wire/full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-811d7084.json",
+          "bytes": 306579,
+          "sha256": "4c04a807e0d143dadc774714b004f7740e4faa89467cc6d86813809e637d721e"
+        },
+        "wholeInstructions": null,
+        "rounds": 84,
+        "tailRounds": 2,
+        "combinedCycles": 1244167836886,
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 31800,
+          "p95": 43800,
+          "maximum": 47400
+        },
+        "logicalMemoryAfterInspection": 17827889152,
+        "currentBuildSourcePinsVerified": null
+      },
+      "control_observer": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-direct-wire/full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-8136b464.json",
+          "bytes": 713151,
+          "sha256": "03e4e1007c2ceb3f14cbb34b09e50f4ed3e62bc592706bba226b48c0452af359"
+        },
+        "wholeInstructions": 528372160621,
+        "rounds": 84,
+        "tailRounds": 2,
+        "combinedCycles": 1244169314966,
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 31800,
+          "p95": 43800,
+          "maximum": 47400
+        },
+        "logicalMemoryAfterInspection": 17827889152,
+        "currentBuildSourcePinsVerified": null
+      },
+      "currentlySparseOmittedDocs": [],
+      "postGuardCurrentChanges": [],
+      "frozenSnapshotEqualsExactGitSource": true,
+      "candidate_ordinary": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/final-off/rrt/full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-1f6c39fd.json",
+          "bytes": 322236,
+          "sha256": "19921d6028c03b79a2cc74a0c5be383c4644afb39a74fe66f32323a23c0ffd4d"
+        },
+        "wholeInstructions": null,
+        "rounds": 84,
+        "tailRounds": 2,
+        "combinedCycles": 1244164617647,
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 31800,
+          "p95": 43800,
+          "maximum": 47400
+        },
+        "logicalMemoryAfterInspection": 17827889152,
+        "currentBuildSourcePinsVerified": 955
+      },
+      "candidate_observer": {
+        "raw": {
+          "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/final-off/rrt/full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-d7055965.json",
+          "bytes": 728848,
+          "sha256": "6c4772ab78a80aa7d3918f620546c2a7183dcbf411b09ff921e60be9924b1961"
+        },
+        "wholeInstructions": 528370551261,
+        "rounds": 84,
+        "tailRounds": 2,
+        "combinedCycles": 1244166095763,
+        "latencyMillis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 31800,
+          "p95": 43800,
+          "maximum": 47400
+        },
+        "logicalMemoryAfterInspection": 17827889152,
+        "currentBuildSourcePinsVerified": 955
+      },
+      "controlWithinPairPlacementExact": false,
+      "candidateWithinPairPlacementExact": false,
+      "configurationReportingDifference": "Candidate explicitly reports pageProfiling=false; selected control predates that reporting field. All other configuration fields match.",
+      "wholeInstructionDeltaPercent": -0.0003045883413155259,
+      "packagedProfileMarkersMetadataAndReservationAbsent": true,
+      "observerOriginalBodiesIndependentlyMatched": 4654,
+      "postTransformImportsTableMemoryDataUnchanged": true,
+      "currentEmbeddedHarnessSourcesVerifiedPerArm": 17
+    }
+  }
+}

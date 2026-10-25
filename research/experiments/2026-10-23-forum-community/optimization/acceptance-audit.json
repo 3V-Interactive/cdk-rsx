@@ -1,0 +1,85 @@
+{
+  "status": "ACCEPTED_B_SMALL_AND_STANDALONE_FULL_SCALE_BASELINE",
+  "pin": "d34f1f5621047f368e048f2c153cc19e2260361b73b1ca1e89269ec2a609fb1f",
+  "inputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/community-full-small-01/results.json",
+      "bytes": 7744154,
+      "sha256": "fa3cafa4426184c506465af2d35a024e079b9647eab9f11d056f35ab6361282c"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/community-text-b-small-01/results.json",
+      "bytes": 7744626,
+      "sha256": "f1deac25551d104c11a3e83f8a500867ff06c3f0285056df15faa713c04ef98d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/comparison-community-text-b-small-01.json",
+      "bytes": 87156,
+      "sha256": "27e3d152d9b6642a1bed5aecb08f76750a49aaac27ac866465c0b01ec0672325"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/community-baseline-populated-scale-01/results.json",
+      "bytes": 8209684,
+      "sha256": "e171a17be8b765885b42051bab44e5bdb0ec8aab4b3a3854f9d1ec416d6ff9e3"
+    }
+  ],
+  "B": {
+    "status": "ACCEPTED_EXACT_SMALL_OPTIMIZATION",
+    "primaryRows": 107,
+    "primarySamples": 1667,
+    "primaryPhysicalCalls": 2147,
+    "exactRawBusinessReplies": true,
+    "sameFunctionAndCallDenominators": true,
+    "cheaper": 4,
+    "tied": 103,
+    "costlier": 0,
+    "lifecyclePassed": 21,
+    "sdkDelta": false,
+    "populationCostsExactTied": true,
+    "fullSmallKeepStableBytes": 9568256
+  },
+  "largeBaseline": {
+    "status": "ACCEPTED_FULL_POPULATED_SCALE_BUSINESS_AND_WHOLE_CALL_LEDGER",
+    "allRows": 150,
+    "primaryRows": 107,
+    "primarySamples": 1667,
+    "primaryPhysicalCalls": 2147,
+    "lifecyclePassed": 21,
+    "config": {
+      "users": "300000",
+      "categories": "64",
+      "topics": "100000",
+      "posts": "1000000",
+      "likes": "3000000"
+    },
+    "graphEdges": {
+      "follows": "2375264",
+      "tags": "400000",
+      "replyParents": "900000",
+      "citations": "400000"
+    },
+    "messagePlan": {
+      "users": "300000",
+      "threads": "30000",
+      "messages": "120000"
+    },
+    "derivedPrivateNotices": {
+      "reply": "900000",
+      "like": "2999946",
+      "directMessage": "120000",
+      "total": "4019946",
+      "scope": "Exact totals derived from the frozen seed formulas; private recipient states are independently sampled, not exposed as public global counters."
+    },
+    "actualGlobalPrivateNoticeEnumeration": "NOT_RUN; exact frozen formula with sampled actual recipient states",
+    "fullStableByteKeep": "NOT_RUN_FULL_STABLE_EXPORT",
+    "keepEvidence": "Actual same-artifact KEEP with exact broad owner/private/text snapshots, followed by fresh accepted work. Full stable-byte equality separately passed on the Small fixture; no full-large stable-byte claim.",
+    "originDictionaryRows": 11,
+    "physicalStackCompleteRows": 6,
+    "physicalStackPartialRows": 5,
+    "rustInlineAttribution": "NOT_PROVEN; dictionary completeness does not resolve every physical/inline source frame."
+  },
+  "sourceScope": "Original immutable canonical source archives/outputs were verified; active host receipts remained unchanged through each run. The original current-live-source checker is NOT_RUN, because canonical integration evolved while immutable guests ran. SDK47 raw source archives remain local only.",
+  "comparisonScope": "B compares completed Small against matched Small. Large is standalone baseline only; no optimized Large result exists yet and no cross-fixture or mixed-PIN win ratio is claimed.",
+  "feesScope": "Whole-call instructions include heap+stable charges. Ordinary separate page-fee column is heap-only; stable fees unavailable there. Bounded profiles retain both ledger components.",
+  "validationScope": "Acceptance reuses completed exact host assertions and saved PASS records; no new guest execution, test relaxation, profiler suppression or redundant test rerun."
+}

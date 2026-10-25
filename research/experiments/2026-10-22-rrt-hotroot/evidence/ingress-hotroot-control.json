@@ -1,0 +1,501 @@
+{
+  "scope": "32 fresh awaited Local ingress receipts after8 completed Local workflows; processing drivers unchanged and all40 workflows drain",
+  "wasmSha256": "53d52b402bd643a8e50d1bb71e5bda2387865b7a6c3b916b6f1a6c4cfc1720ee",
+  "filesChecked": 12269,
+  "starts": [
+    823602,
+    577532,
+    577680,
+    659643,
+    577532,
+    577680,
+    659643,
+    577532,
+    983395,
+    819643,
+    737532,
+    737680,
+    819643,
+    737532,
+    737680,
+    819643,
+    737532,
+    737680,
+    819643,
+    737532,
+    737680,
+    819643,
+    737532,
+    737680,
+    988482,
+    737532,
+    737680,
+    819643,
+    737532,
+    737680,
+    819643,
+    737532
+  ],
+  "pageInstructions": [
+    800000,
+    560000,
+    560000,
+    640000,
+    560000,
+    560000,
+    640000,
+    560000,
+    960000,
+    800000,
+    720000,
+    720000,
+    800000,
+    720000,
+    720000,
+    800000,
+    720000,
+    720000,
+    800000,
+    720000,
+    720000,
+    800000,
+    720000,
+    720000,
+    960000,
+    720000,
+    720000,
+    800000,
+    720000,
+    720000,
+    800000,
+    720000
+  ],
+  "total": 23804238,
+  "mean": 743882.4375,
+  "meanPageInstructions": 725000,
+  "minimum": 577532,
+  "maximum": 988482,
+  "trace": {
+    "replicated": {
+      "executions": 62,
+      "instructions": 51609790,
+      "pageAccessInstructions": 45440000,
+      "access64": 309,
+      "dirty64": 259,
+      "errors": 0
+    },
+    "discarded": {
+      "executions": 0,
+      "instructions": 0,
+      "pageAccessInstructions": 0,
+      "access64": 0,
+      "dirty64": 0,
+      "errors": 0
+    },
+    "byApi": {
+      "update": {
+        "executions": 42,
+        "instructions": 41815308,
+        "pageAccessInstructions": 35840000,
+        "access64": 249,
+        "dirty64": 199,
+        "errors": 0,
+        "measured": true
+      },
+      "global timer": {
+        "executions": 10,
+        "instructions": 4962022,
+        "pageAccessInstructions": 4800000,
+        "access64": 30,
+        "dirty64": 30,
+        "errors": 0,
+        "measured": true
+      },
+      "reply callback": {
+        "executions": 10,
+        "instructions": 4832460,
+        "pageAccessInstructions": 4800000,
+        "access64": 30,
+        "dirty64": 30,
+        "errors": 0,
+        "measured": true
+      }
+    },
+    "firstSequence": 0,
+    "lastSequence": 61
+  },
+  "replies": [
+    {
+      "tag": "ok",
+      "value": "9"
+    },
+    {
+      "tag": "ok",
+      "value": "10"
+    },
+    {
+      "tag": "ok",
+      "value": "11"
+    },
+    {
+      "tag": "ok",
+      "value": "12"
+    },
+    {
+      "tag": "ok",
+      "value": "13"
+    },
+    {
+      "tag": "ok",
+      "value": "14"
+    },
+    {
+      "tag": "ok",
+      "value": "15"
+    },
+    {
+      "tag": "ok",
+      "value": "16"
+    },
+    {
+      "tag": "ok",
+      "value": "17"
+    },
+    {
+      "tag": "ok",
+      "value": "18"
+    },
+    {
+      "tag": "ok",
+      "value": "19"
+    },
+    {
+      "tag": "ok",
+      "value": "20"
+    },
+    {
+      "tag": "ok",
+      "value": "21"
+    },
+    {
+      "tag": "ok",
+      "value": "22"
+    },
+    {
+      "tag": "ok",
+      "value": "23"
+    },
+    {
+      "tag": "ok",
+      "value": "24"
+    },
+    {
+      "tag": "ok",
+      "value": "25"
+    },
+    {
+      "tag": "ok",
+      "value": "26"
+    },
+    {
+      "tag": "ok",
+      "value": "27"
+    },
+    {
+      "tag": "ok",
+      "value": "28"
+    },
+    {
+      "tag": "ok",
+      "value": "29"
+    },
+    {
+      "tag": "ok",
+      "value": "30"
+    },
+    {
+      "tag": "ok",
+      "value": "31"
+    },
+    {
+      "tag": "ok",
+      "value": "32"
+    },
+    {
+      "tag": "ok",
+      "value": "33"
+    },
+    {
+      "tag": "ok",
+      "value": "34"
+    },
+    {
+      "tag": "ok",
+      "value": "35"
+    },
+    {
+      "tag": "ok",
+      "value": "36"
+    },
+    {
+      "tag": "ok",
+      "value": "37"
+    },
+    {
+      "tag": "ok",
+      "value": "38"
+    },
+    {
+      "tag": "ok",
+      "value": "39"
+    },
+    {
+      "tag": "ok",
+      "value": "40"
+    }
+  ],
+  "final": [
+    {
+      "admitted": "40",
+      "rejected": "0",
+      "queuedRequests": "0",
+      "reclaimPending": false,
+      "pending": "0",
+      "eventWaits": "0",
+      "counts": {
+        "open": "40",
+        "reserve": "0",
+        "deliver": "0",
+        "close": "0",
+        "audit": "40"
+      },
+      "total": "80",
+      "lastCaller": {
+        "some": {
+          "0": 10,
+          "1": 1
+        }
+      },
+      "fingerprints": "80",
+      "retryBytesMatch": true,
+      "workflow": {
+        "entered": "120",
+        "completed": "120",
+        "failed": "0",
+        "attempts": "80",
+        "admitted": "40",
+        "succeeded": "40",
+        "failedExecutions": "0"
+      },
+      "transport": {
+        "outgoing": "0",
+        "incoming": "0",
+        "completions": "0",
+        "activeCalls": "0",
+        "peakActiveCalls": "0"
+      },
+      "metrics": {
+        "sentBatches": "0",
+        "receivedBatches": "0",
+        "acknowledgements": "0",
+        "callFailures": "0",
+        "sentRequests": "0",
+        "sentResults": "0",
+        "sentNotifications": "0",
+        "sentEvents": "0",
+        "acceptedFrames": "0",
+        "duplicateFrames": "0",
+        "processedRequests": "0",
+        "processedNotifications": "0"
+      },
+      "scheduler": {
+        "drivers": "14",
+        "ready": "0",
+        "callbackUnits": "0",
+        "permits": "0",
+        "immediateArmed": "0",
+        "turns": "15",
+        "steps": "161",
+        "instructionYields": "0"
+      }
+    },
+    {
+      "admitted": "0",
+      "rejected": "0",
+      "queuedRequests": "0",
+      "reclaimPending": false,
+      "pending": "0",
+      "eventWaits": "0",
+      "counts": {
+        "open": "0",
+        "reserve": "0",
+        "deliver": "0",
+        "close": "0",
+        "audit": "0"
+      },
+      "total": "0",
+      "lastCaller": null,
+      "fingerprints": "0",
+      "retryBytesMatch": true,
+      "workflow": {
+        "entered": "0",
+        "completed": "0",
+        "failed": "0",
+        "attempts": "0",
+        "admitted": "0",
+        "succeeded": "0",
+        "failedExecutions": "0"
+      },
+      "transport": {
+        "outgoing": "0",
+        "incoming": "0",
+        "completions": "0",
+        "activeCalls": "0",
+        "peakActiveCalls": "0"
+      },
+      "metrics": {
+        "sentBatches": "0",
+        "receivedBatches": "0",
+        "acknowledgements": "0",
+        "callFailures": "0",
+        "sentRequests": "0",
+        "sentResults": "0",
+        "sentNotifications": "0",
+        "sentEvents": "0",
+        "acceptedFrames": "0",
+        "duplicateFrames": "0",
+        "processedRequests": "0",
+        "processedNotifications": "0"
+      },
+      "scheduler": {
+        "drivers": "14",
+        "ready": "0",
+        "callbackUnits": "0",
+        "permits": "0",
+        "immediateArmed": "0",
+        "turns": "1",
+        "steps": "0",
+        "instructionYields": "0"
+      }
+    },
+    {
+      "admitted": "0",
+      "rejected": "0",
+      "queuedRequests": "0",
+      "reclaimPending": false,
+      "pending": "0",
+      "eventWaits": "0",
+      "counts": {
+        "open": "0",
+        "reserve": "0",
+        "deliver": "0",
+        "close": "0",
+        "audit": "0"
+      },
+      "total": "0",
+      "lastCaller": null,
+      "fingerprints": "0",
+      "retryBytesMatch": true,
+      "workflow": {
+        "entered": "0",
+        "completed": "0",
+        "failed": "0",
+        "attempts": "0",
+        "admitted": "0",
+        "succeeded": "0",
+        "failedExecutions": "0"
+      },
+      "transport": {
+        "outgoing": "0",
+        "incoming": "0",
+        "completions": "0",
+        "activeCalls": "0",
+        "peakActiveCalls": "0"
+      },
+      "metrics": {
+        "sentBatches": "0",
+        "receivedBatches": "0",
+        "acknowledgements": "0",
+        "callFailures": "0",
+        "sentRequests": "0",
+        "sentResults": "0",
+        "sentNotifications": "0",
+        "sentEvents": "0",
+        "acceptedFrames": "0",
+        "duplicateFrames": "0",
+        "processedRequests": "0",
+        "processedNotifications": "0"
+      },
+      "scheduler": {
+        "drivers": "14",
+        "ready": "0",
+        "callbackUnits": "0",
+        "permits": "0",
+        "immediateArmed": "0",
+        "turns": "1",
+        "steps": "0",
+        "instructionYields": "0"
+      }
+    },
+    {
+      "admitted": "0",
+      "rejected": "0",
+      "queuedRequests": "0",
+      "reclaimPending": false,
+      "pending": "0",
+      "eventWaits": "0",
+      "counts": {
+        "open": "0",
+        "reserve": "0",
+        "deliver": "0",
+        "close": "0",
+        "audit": "0"
+      },
+      "total": "0",
+      "lastCaller": null,
+      "fingerprints": "0",
+      "retryBytesMatch": true,
+      "workflow": {
+        "entered": "0",
+        "completed": "0",
+        "failed": "0",
+        "attempts": "0",
+        "admitted": "0",
+        "succeeded": "0",
+        "failedExecutions": "0"
+      },
+      "transport": {
+        "outgoing": "0",
+        "incoming": "0",
+        "completions": "0",
+        "activeCalls": "0",
+        "peakActiveCalls": "0"
+      },
+      "metrics": {
+        "sentBatches": "0",
+        "receivedBatches": "0",
+        "acknowledgements": "0",
+        "callFailures": "0",
+        "sentRequests": "0",
+        "sentResults": "0",
+        "sentNotifications": "0",
+        "sentEvents": "0",
+        "acceptedFrames": "0",
+        "duplicateFrames": "0",
+        "processedRequests": "0",
+        "processedNotifications": "0"
+      },
+      "scheduler": {
+        "drivers": "14",
+        "ready": "0",
+        "callbackUnits": "0",
+        "permits": "0",
+        "immediateArmed": "0",
+        "turns": "1",
+        "steps": "0",
+        "instructionYields": "0"
+      }
+    }
+  ],
+  "runnerSha256": "a25c0d2ee865e0d3d9644e2c12a36b026435a0e608af79ba2e1842c5dd6375e8"
+}

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "flock",
+    "/srv/shared/code/icrustmem/ver1/tmp/trial-fixes-build.lock",
+    "bash",
+    "-e",
+    "-o",
+    "pipefail",
+    "-c",
+    "source ver1/tools/env.sh\nexport CARGO_ENCODED_RUSTFLAGS= RUSTFLAGS=\nbash ver1/tools/check.sh\ncargo test --offline --locked --all-features \\\n  --manifest-path ver1/tests/fixtures/recursive-folders/Cargo.toml \\\n  --target \"$ICRUSTMEM_HOST_TARGET\"\n"
+  ],
+  "started_at": "2026-10-17T19:35:05.091276+00:00",
+  "finished_at": "2026-10-17T19:40:24.869694+00:00",
+  "wall_seconds_including_build_lock": 319.7784023769782,
+  "exit_code": 1,
+  "log": "full-check.log"
+}

@@ -1,0 +1,66 @@
+{
+  "status": "PASS_SEALED_EXACT_QUALIFICATION_PACKET",
+  "selectedIntegrationCommit": "a0eea35a2091373c2341beb2a3c5c585217a4e1c",
+  "candidateSource": "c865965a5a028c2f96784f5da9d60b70188fcf50",
+  "archiveSha256": "8b171214c00ce8bff28e3efa814d207bf830d6998e521e9e2d09030ccaecdfad",
+  "archiveBytes": 258366716,
+  "parts": [
+    {
+      "path": "sdk-entry-c865-qualification-2026-10-22.tar.xz.part001",
+      "bytes": 95000000,
+      "sha256": "6f6a1868a28521f54a7c2548d4e5af53fd1753cce3c46e2098c392c5651e1fc9"
+    },
+    {
+      "path": "sdk-entry-c865-qualification-2026-10-22.tar.xz.part002",
+      "bytes": 95000000,
+      "sha256": "eda234e4cd0e294e64ebb24b1aaf9b8933c55c14b05d10e7192f81cd768f1892"
+    },
+    {
+      "path": "sdk-entry-c865-qualification-2026-10-22.tar.xz.part003",
+      "bytes": 68366716,
+      "sha256": "289de5ce6270d2c59d0b7f129ca457dbcde24b45bc6fce872e03c5aa8d9476f9"
+    }
+  ],
+  "closedInputSha256": "57ed792c7db30d996de3c52a23a48223cde113795fa6d94b9ab42d5d7f6e72cb",
+  "packetReceiptSha256": "1467c10892316ada7f2c932ba3055d9c05e5e15129c566d3bdf2a0b7e35c430b",
+  "verificationSha256": "1f78c891380f51cdf4be290c9dd5d63354112e455fc884f261006039affd96b2",
+  "qualificationBindingsSha256": "76ad880d152d5009845446edf906efcb97ad8c2350a9dc38a95ff3d5269b2b4e",
+  "externalHelpersMatchArchivedBytes": {
+    "README.md": "795d5c58dd45cf85805a07a60ddefc6564472da32c1a5aba334ba5b1cced89c8",
+    "packet.py": "5733b487aaa29f45eded57f7759345fe4fd2068af573c730a407fa9a393b4f9a",
+    "codec.py": "bc80fc35c5e06067877c65a9a74dcfe1b3dc6c9cfcc4c1bd43349685a116beca",
+    "codec-adaptation.json": "443193a495ed85da23e2ec7995fa59b38b41373d8649561769d63c84de706f3f"
+  },
+  "originalLogicalFiles": 21469,
+  "originalLogicalBytes": 3777895491,
+  "artifactBundles": 24,
+  "canonicalOutputRows": 408,
+  "rawHeavyGateRetained": "REGRESSION",
+  "partialPhysicalStacks": 35,
+  "partialRuntimeOrigins": 35,
+  "sourceSnapshotDependency": {
+    "packet": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-sdk-entry/diagnostic/sdk-entry-root-census-diagnostic-2026-10-22.tar.xz",
+      "bytes": 47087616,
+      "sha256": "abce03e58ee02dcd7585eb05ec0a5d869a06392add06a8061e8634d5d9864fb4"
+    },
+    "receipt": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-sdk-entry/diagnostic/packet.json",
+      "bytes": 1085,
+      "sha256": "1f31978b8494c2b5fd61048f8b9b4b4d40ef8fdb8907b4388995806ac2f96e10"
+    },
+    "scope": "Durable47MB diagnostic packet independently preserves exact7516/5c/c865 package source snapshots,1737 files each, RootHot native/source review and canonical core capsules. Its48c snapshots are not substituted for old2e qualification."
+  },
+  "packingOnlyRetries": [
+    {
+      "log": "pre-freeze-build.log",
+      "reason": "Restart before helper freeze after whitespace-only cleanup."
+    },
+    {
+      "log": "attempt-gzip-roundtrip.log",
+      "reason": "Strict exact-gzip reconstruction rejected an original Heavy shard. Final codec stores these original gzip files verbatim as identity objects. No guest run or canonical build occurred."
+    }
+  ],
+  "cleanup": "Own derived objects, raw tar, extracted verification scratch, index copy and Python cache removed after successful full verification. Original inputs and live viewer untouched.",
+  "scope": "Sealed original qualification evidence; publication does not rerun, reinterpret or relabel any benchmark gate. Existing separate48c diagnostic packet remains a hashed dependency. No product/source edits, builds, guest calls or protected-file reads."
+}

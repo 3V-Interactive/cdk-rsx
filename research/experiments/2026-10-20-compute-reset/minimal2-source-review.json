@@ -1,0 +1,57 @@
+{
+  "status": "source review; no new implementation or runtime qualification",
+  "checked_utc": "2026-10-20T03:24:00.731401+00:00",
+  "ic_source_commit": "ee8086a9773725fd1058832a9400297cf0990112",
+  "sources": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/minimal-upgrades/research/experiments/2026-10-20-minimal-upgrades/README.md",
+      "bytes": 18294,
+      "sha256": "58098221f2990cd7c10150256a5c31b12de0aa733abb9675be4ca763a0764265"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/mem/type_info.rs",
+      "bytes": 26202,
+      "sha256": "a86524343df380f57ccec0479590d6648cf86d08b2ac4652f267b7526348467d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/any.rs",
+      "bytes": 43453,
+      "sha256": "949842fb7fccf848f9b402f1da4b83d2218d3a5bdf4c3ed1c4375a8691ec905b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/metadata.rs",
+      "bytes": 10374,
+      "sha256": "90be519b27b46064f0bec607170ffce37aa9afb160a1edfab9c51641c8af15e2"
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/src/execution/install_code.rs",
+      "bytes": 41265,
+      "sha256": "55406106471614195987d18bd502d9d9bc689ec550c4f7615a700b547edeb0bf"
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/src/execution/upgrade.rs",
+      "bytes": 37935,
+      "sha256": "ad377fe242c9bb39fad1cd75e09766cd6620e8d737338cbc899a88b5e2a6b3b5"
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/src/hypervisor.rs",
+      "bytes": 29346,
+      "sha256": "ae73771aef27f8b072d3a5d134a14f2dffeb5e6e6346a69fd42f9511c0c0f84e"
+    }
+  ],
+  "notes": [
+    "Actual private-field compiler reflection and the replayed native alignment probe are stronger than outer-record size/alignment. Target-Wasm layout digest and early-guard qualification are still pending.",
+    "The selected frozen Heavy16 control remains f627e1f5; no minimal-upgrades measurement exists."
+  ],
+  "native_reflection_probe": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership-design/abi-feasibility.rs",
+    "source_sha256": "a6f0bee1d36b45b70f0ed4b90dbfe4f82150000cacd875ca417df6184c131b7a",
+    "executable": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/ownership-design/abi-feasibility",
+    "executable_sha256": "215d9a3ffd41d84c941ddfeba4fc2021dff00357266b8048f6f0b800d1fce835",
+    "returncode": 0,
+    "stdout": "alloc::raw_vec::RawVec<u64> size=16 align=8\nfield=inner offset=0 size=Some(16)\n",
+    "stderr": "",
+    "scope": "Reviewer inspected source and replayed existing peer-built native mechanism probe; no new compiler invocation or Wasm qualification."
+  },
+  "ownership_revision": "Versioned cells separate mutable RetainedData from private accounted ModuleChildren. User Cell/RefCell/UnsafeCell are excluded; child mutations require a write-frame capability. This is reviewed design, not implementation qualification."
+}

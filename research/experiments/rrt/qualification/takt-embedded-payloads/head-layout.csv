@@ -1,0 +1,4 @@
+case,data_slot,task_slot,node_slot,execution_slot,outcome_slot
+tiny,8,1032,1632,968,392
+medium,304,1032,1632,968,392
+fallback,1024,1032,1632,968,392

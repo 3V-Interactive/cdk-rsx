@@ -1,0 +1,14 @@
+[package]
+name = "rsx-mutation-gates-canister"
+version.workspace = true
+edition.workspace = true
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+candid = "=0.10.38"
+serde = { version = "1", features = ["derive"] }
+rsx-mutation-gates-protocol = { path = "../protocol" }
+cdk-rsx = { path = "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store" }
+[features]
+stable = []

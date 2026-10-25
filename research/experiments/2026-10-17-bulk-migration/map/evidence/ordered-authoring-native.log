@@ -1,0 +1,17 @@
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/map/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized] target(s) in 5.82s
+     Running unittests src/lib.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/66612040f6d99d55/out/cdk_rsx_collections-66612040f6d99d55)
+
+running 9 tests
+test map::sorted_writer::tests::empty_session_does_not_allocate_or_publish ... ok
+test map::sorted_writer::tests::shared_reference_ledgers_survive_reopen_split_and_clear ... ok
+test map::sorted_writer::tests::set_merges_keep_left_equal_representative_and_exact_key_references ... ok
+test map::sorted_writer::tests::later_growth_split_remove_clear_and_refill_remain_equivalent ... ok
+test map::sorted_writer::tests::scalar_and_set_topology_slots_and_allocation_addresses_match_sorted_put ... ok
+test map::sorted_writer::tests::public_set_merges_and_copy_match_ordinary_sorted_construction ... ok
+test map::sorted_writer::tests::heterogeneous_payload_and_odd_leaf_geometry_match_actual_allocation_history ... ok
+test map::sorted_writer::tests::actual_full_leaf_growth_matches_uniform_framed_and_fixed_payload_put ... ok
+test map::sorted_writer::tests::public_copies_match_ordinary_copy_allocation_history_from_nonascending_sources ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 3.84s
+

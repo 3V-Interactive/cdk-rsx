@@ -1,0 +1,4 @@
+{
+  "error": "Error: ENOENT: no such file or directory, open '/home/devbox/.local/bin/pocket-ic16.1.0'",
+  "stack": "Error: ENOENT: no such file or directory, open '/home/devbox/.local/bin/pocket-ic16.1.0'\n    at async open (node:internal/fs/promises:642:25)\n    at async readFile (node:internal/fs/promises:1279:14)\n    at async createSession (file:///srv/shared/code/icrustmem/bench/minima/measurement.mjs:33:18)\n    at async file:///srv/shared/code/icrustmem/playground/minima-opt-20261021/results/ic-review/profile-noop.mjs:58:13"
+}

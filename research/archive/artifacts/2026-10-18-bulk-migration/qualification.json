@@ -1,0 +1,230 @@
+{
+  "status": "passed",
+  "closed_utc": "2026-10-18T01:12:45.510414+00:00",
+  "selected_sdk_inventory_sha256": "08c42ef5b2cfcc73b2a1e2f7de36b8ed0635a3ec58d65d0f48da6c3b3af71215",
+  "selected_sdk_inputs": 361,
+  "rust_test_executions": 1388,
+  "rust_suites": 262,
+  "ignored_examples": 3,
+  "phases": [
+    {
+      "phase": "native",
+      "receipt": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/native.json",
+        "bytes": 1331,
+        "sha256": "7b3df01c84d3df75548e976fc2e829f15f380d012c2519c0cc9f21fab88c4f0b"
+      },
+      "processes": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/native-processes.json",
+        "bytes": 650,
+        "sha256": "7fa8e501aef6c465943c2263ec7f30edf86c8e541043127a3d9028da752a3953"
+      }
+    },
+    {
+      "phase": "apps",
+      "receipt": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/apps.json",
+        "bytes": 1318,
+        "sha256": "1a45275fbf55b5a1297ee99aad9ee33cb093ce4430667fb2ddf9510b9a5e93f5"
+      },
+      "processes": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/apps-processes.json",
+        "bytes": 1027,
+        "sha256": "4cd5a49b504e20b2bbfa0198a61eb8b11818c1cc599d8f0b4948a9515221c626"
+      }
+    },
+    {
+      "phase": "memory",
+      "receipt": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/memory.json",
+        "bytes": 1326,
+        "sha256": "8468e487f7c031227d72186378730de3067fccc63611522051fb65cd18d4bec8"
+      },
+      "processes": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/memory-processes.json",
+        "bytes": 1083,
+        "sha256": "c3d21d7b23081a76ebc02711668432f4069febf8d02c7c33f87759d09f1b9708"
+      }
+    },
+    {
+      "phase": "collections",
+      "receipt": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/collections.json",
+        "bytes": 1346,
+        "sha256": "a84ff09006240d507d9b23320f73e969d19cdae9bc9f4b8fa64d84b3789c8452"
+      },
+      "processes": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/collections-processes.json",
+        "bytes": 1443,
+        "sha256": "6f2f1a3a2d8f2c0c9c537d07c1ca1a0aea6857016f2f842a4da05d531dbe08db"
+      }
+    },
+    {
+      "phase": "raw",
+      "receipt": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/raw.json",
+        "bytes": 1314,
+        "sha256": "c755c0949ea82d99b50f937e0f4f288eb2c29f4890ab66dfdfefb5e231587ac5"
+      },
+      "processes": {
+        "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/raw-processes.json",
+        "bytes": 496,
+        "sha256": "e134fb1b5d13587de4fb8a1da01d0bf9a335001667645dcea59bcf03ad64741c"
+      }
+    }
+  ],
+  "fresh_correctness_wasms": [
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/async-probe-v1.wasm",
+      "bytes": 1071739,
+      "sha256": "c21a766b931e0bdbde5b3bac2fcd8f39d1b9014b1cae73e44acedf35245d1c6a"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/async-probe-v2.wasm",
+      "bytes": 1071739,
+      "sha256": "17422d4c7cc10160a2dbe2ea3b245132e72e1f0aea5c4618f016b995eefc75c0"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/quickstart-v1.wasm",
+      "bytes": 827977,
+      "sha256": "30488153cc3f2d5331afcbfa8cc4eb4b9973c7645adcc681d51a654c6e20e92a"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/quickstart-v2.wasm",
+      "bytes": 827977,
+      "sha256": "9f06aa3460c9f72a82504b7d68532a8e5352624efede15fc7e05cf817aeaaf93"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/shop-v1.wasm",
+      "bytes": 1132000,
+      "sha256": "ebfccfa0263e2259354e5f192ded4e29746315caa6722c0ed1fb2e6ad900bbc3"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/shop-v2.wasm",
+      "bytes": 1561109,
+      "sha256": "53542be2bed26028ad93efc5db419314f8691dc5fd787d75c4a2c10c396c3201"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/workflow-v1.wasm",
+      "bytes": 976206,
+      "sha256": "c04254b667ff0a994bfff0249a68f303683792f4fb181969b362166b8c1faf09"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/workflow-v2.wasm",
+      "bytes": 975854,
+      "sha256": "8434dded98fba1888b3b3d127026da45563ed9dc97a3673f0755c27fae0a90bc"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/world-v1.wasm",
+      "bytes": 1039222,
+      "sha256": "d913a1ab71ecbc7509c09e53d48b1428181a9c1cc1910ef21e9a45a35ee727b3"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/canonical/world-v2.wasm",
+      "bytes": 1039222,
+      "sha256": "1bddb50cc0deeb07b2ae1e40cf15c6e6738276715acaef352547ba077c8353a5"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/memory-demo-artifacts/memory-demo-stable-placement.wasm",
+      "bytes": 1539054,
+      "sha256": "09a8e38f140f76c92b02db0ebf2a8207d40fe0fde210da2670554acae5e2d6bb"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/memory-demo-artifacts/memory-demo-v1.wasm",
+      "bytes": 1539045,
+      "sha256": "f22825794d01f69e23c789878c8472c83d910e38d1c9eca5a42eac4050eb06cc"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/memory-demo-artifacts/memory-demo-v2.wasm",
+      "bytes": 1610213,
+      "sha256": "b0fe9af931716371337974d9ff7cbc7c316bf1290592baab4651dbbd55265fcc"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/bloom-filter-retained.wasm",
+      "bytes": 1068664,
+      "sha256": "35a96362943f51c328c30188090254f3ef6c2012aeb53752bdc02c7be7e35176"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/bloom-filter-stable.wasm",
+      "bytes": 1068717,
+      "sha256": "7aa414711dea432a6ccf0c8d5a3263d2c6676b2fe921082cefd108d78a4c0aef"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/conversion-retained-v1.wasm",
+      "bytes": 973488,
+      "sha256": "0325dc20b1ec81b7b9071b9123afd5fd672f3e02a5be777e380174f7e3b713dc"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/conversion-retained-v2.wasm",
+      "bytes": 1297540,
+      "sha256": "bff1de3cfcbf4c14a9d372d6fc5e9647ab1edb008bf6b0596eb9a09458e9f095"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/conversion-stable-v1.wasm",
+      "bytes": 973497,
+      "sha256": "61c125839137856ff3cf32ef94f8374410b0c86eda4b5d315365fdfdc39c68f7"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/conversion-stable-v2.wasm",
+      "bytes": 1297549,
+      "sha256": "d2a6460be0cddf56dad9a4ef0292db23f2057963bcf0cbb43733914159362b35"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/hash-map-retained.wasm",
+      "bytes": 1199953,
+      "sha256": "a49d7ca9f426069c2a7ca51dc5257d41e034b5f1ce364f6125294ce1aa9d3ee2"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/hash-map-stable.wasm",
+      "bytes": 1200006,
+      "sha256": "c61580d3e91b57025a519840ee2762245681a2f9afdb193416401f5ea2aaca8e"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/hash-set-retained.wasm",
+      "bytes": 1143329,
+      "sha256": "1a7221300769e02b76bfa2c545ea5ff30d1d578f7013fa6e6559f8df276790de"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/hash-set-stable.wasm",
+      "bytes": 1143382,
+      "sha256": "e802c4b6972440bb211b33c776f80f44b6b9e0e1b68c7bd994da48c0b674a970"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/radix-map-retained.wasm",
+      "bytes": 1151268,
+      "sha256": "52ef2b3417f0f6ca373369a713eb73f0297d1f7cfacf1f608169dcd06356069a"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/new-collections/wasm/radix-map-stable.wasm",
+      "bytes": 1151321,
+      "sha256": "b11aee7c84eee1e82ed9b3b5ca7de6c0993b01c134145352fd9073df59be743b"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/raw-lifetimes/raw-lifetimes.wasm",
+      "bytes": 794346,
+      "sha256": "37bd7a4de5491177cb7dfb465bcffd4e7ed2f21cddf860191539d38ec5f482cf"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/standalone/recursive-v1.wasm",
+      "bytes": 990552,
+      "sha256": "5654536b43bdcd51f6daec9237bc475a87d0c3d09bc24f10909fb44d06a209ec"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/standalone/recursive-v2.wasm",
+      "bytes": 1306019,
+      "sha256": "b11b87997ffb3ff12b50ca3e2f14d88c02042f2c29f304437a666f9b4ae5dd13"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/standalone/standalone-v1.wasm",
+      "bytes": 732190,
+      "sha256": "9a3fcd039ff298e2e6472d312ef08dc8fa50d41a16eec3ec5d180c83dfc21a98"
+    },
+    {
+      "path": "research/artifacts/2026-10-18-bulk-migration/selected-qualification/standalone/standalone-v2.wasm",
+      "bytes": 935262,
+      "sha256": "68cb64093586ad594839de10ee87b13406938e0827e5260fc2f630b9264a280f"
+    }
+  ],
+  "scope": "Native/static checks and thirty fresh actual PocketIC correctness Wasms; benchmark and migration performance have separate receipts.",
+  "historical_attempt": "qualification/native.json preserves the failed provisional compile (zero tests); final-qualification/ preserves successful but superseded 53dd correctness, whose Hash grouping failed performance."
+}

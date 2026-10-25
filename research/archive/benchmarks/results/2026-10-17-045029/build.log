@@ -1,0 +1,145 @@
+    Finished `release` profile [optimized] target(s) in 0.10s
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-bench-append-log v0.1.0 (/srv/shared/code/icrustmem/bench/append-log)
+   Compiling cdk-rsx-bench-hash-map v0.1.0 (/srv/shared/code/icrustmem/bench/hash-map)
+   Compiling cdk-rsx-bench-node-store v0.1.0 (/srv/shared/code/icrustmem/bench/node-store)
+   Compiling cdk-rsx-bench-cell v0.1.0 (/srv/shared/code/icrustmem/bench/cell)
+   Compiling cdk-rsx-bench-map-retained v0.1.0 (/srv/shared/code/icrustmem/bench/map-retained)
+   Compiling cdk-rsx-bench-set v0.1.0 (/srv/shared/code/icrustmem/bench/set)
+   Compiling cdk-rsx-bench-blob v0.1.0 (/srv/shared/code/icrustmem/bench/blob)
+   Compiling cdk-rsx-bench-hash-set v0.1.0 (/srv/shared/code/icrustmem/bench/hash-set)
+   Compiling cdk-rsx-bench-radix-map v0.1.0 (/srv/shared/code/icrustmem/bench/radix-map)
+   Compiling cdk-rsx-bench-deque v0.1.0 (/srv/shared/code/icrustmem/bench/deque)
+   Compiling cdk-rsx-bench-map-stable v0.1.0 (/srv/shared/code/icrustmem/bench/map-stable)
+   Compiling cdk-rsx-bench-bloom-filter v0.1.0 (/srv/shared/code/icrustmem/bench/bloom-filter)
+   Compiling cdk-rsx-bench-history-ring v0.1.0 (/srv/shared/code/icrustmem/bench/history-ring)
+   Compiling cdk-rsx-bench-rtree v0.1.0 (/srv/shared/code/icrustmem/bench/rtree)
+warning: function `prepare` is never used
+  --> append-log/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> history-ring/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> deque/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> cell/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> rtree/src/service.rs:10:8
+   |
+10 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> blob/src/service.rs:10:8
+   |
+10 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> bloom-filter/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> hash-map/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> radix-map/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> hash-set/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-bench-append-log` (lib) generated 1 warning
+warning: `cdk-rsx-bench-history-ring` (lib) generated 1 warning
+warning: function `prepare` is never used
+  --> set/src/service.rs:10:8
+   |
+10 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-bench-deque` (lib) generated 1 warning
+warning: `cdk-rsx-bench-cell` (lib) generated 1 warning
+warning: `cdk-rsx-bench-rtree` (lib) generated 1 warning
+warning: function `prepare` is never used
+  --> node-store/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-bench-blob` (lib) generated 1 warning
+warning: `cdk-rsx-bench-bloom-filter` (lib) generated 1 warning
+warning: `cdk-rsx-bench-hash-map` (lib) generated 1 warning
+warning: `cdk-rsx-bench-radix-map` (lib) generated 1 warning
+warning: `cdk-rsx-bench-hash-set` (lib) generated 1 warning
+warning: `cdk-rsx-bench-set` (lib) generated 1 warning
+warning: `cdk-rsx-bench-node-store` (lib) generated 1 warning
+   Compiling cdk-rsx-bench-candid v0.1.0 (/srv/shared/code/icrustmem/bench/candid)
+    Finished `release` profile [optimized] target(s) in 6.55s
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-bench-map-retained v0.1.0 (/srv/shared/code/icrustmem/bench/map-retained)
+    Finished `release` profile [optimized] target(s) in 9.64s
+validated and prepared artifacts/api/map-retained.wasm (1250877 bytes)
+PASS: typed Candid metadata matches artifacts/api/map-retained.wasm
+   Compiling cdk-rsx-bench-map-stable v0.1.0 (/srv/shared/code/icrustmem/bench/map-stable)
+    Finished `release` profile [optimized] target(s) in 7.53s
+validated and prepared artifacts/api/map-stable.wasm (1249881 bytes)
+PASS: typed Candid metadata matches artifacts/api/map-stable.wasm
+   Compiling cdk-rsx-bench-set v0.1.0 (/srv/shared/code/icrustmem/bench/set)
+    Finished `release` profile [optimized] target(s) in 6.98s
+validated and prepared artifacts/api/set-retained.wasm (1175894 bytes)
+PASS: typed Candid metadata matches artifacts/api/set-retained.wasm
+   Compiling cdk-rsx-bench-set v0.1.0 (/srv/shared/code/icrustmem/bench/set)
+    Finished `release` profile [optimized] target(s) in 6.94s
+validated and prepared artifacts/api/set-stable.wasm (1175966 bytes)
+PASS: typed Candid metadata matches artifacts/api/set-stable.wasm
+PASS compiler input closure: 111 local inputs
+    Finished `release` profile [optimized] target(s) in 0.14s

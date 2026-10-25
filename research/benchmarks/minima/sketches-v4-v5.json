@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "recordedUtc": "2026-10-21T21:31:42.197388+00:00",
+  "v4PacketSha256": "9e7b0a957929c279f9980048af51dba7a1d51c900faa389e39a87566f23f6c6a",
+  "v5PacketSha256": "044abef8090f90e56479a1b2b183e35cf6a1e1da7beae711eadd004fc92e00d0",
+  "matchedRows": 144,
+  "identicalEndpointBodyHeapReplyRows": 143,
+  "changed": [
+    {
+      "label": "count-min-add-128-default",
+      "v4Mean": "1657795",
+      "v5Mean": "1591986",
+      "changePercent": -3.969670556371566
+    }
+  ],
+  "addedRows": [
+    "count-min-add-256-default",
+    "count-min-add-256-dense",
+    "count-min-add-256-sparse",
+    "count-min-add-512-default",
+    "count-min-add-512-dense",
+    "count-min-add-512-sparse"
+  ],
+  "identicalProfileLedgers": 9,
+  "scope": "Compare sealed result data only; historical current-source paths are not re-read. Selected v5 has separate full independent actual qualification."
+}

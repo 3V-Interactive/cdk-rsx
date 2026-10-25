@@ -1,0 +1,2055 @@
+diff --git a/rrt/crates/cdk-rsx-reactor/src/memory/v1.rs b/rrt/crates/cdk-rsx-reactor/src/memory/v1.rs
+index 9fd0b5fcf75d5d6d7bffb34f4299ad19edf6c63d..05627ba4e826f6ed98c9edab76e35fd4627022ff 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/memory/v1.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/memory/v1.rs
+@@ -1,5 +1,5 @@
+ //! The complete initial Reactor persistence contract. No live domain imports.
+-use cdk_rsx_collections::retained::{Cell, Deque, Map, Vec as NativeVec};
++use cdk_rsx_collections::retained::{Cell, Deque, IndirectMap, Map, Vec as NativeVec};
+ use cdk_rsx_store::codec::Principal;
+ use cdk_rsx_store::module::ModuleRef;
+ use cdk_rsx_store::retained::dynamic::{ByteSlot, PrincipalSlot};
+@@ -189,6 +189,9 @@ pub enum CompletionKind {
+ /// Owed replies/publications have no transport admission quota. The batch limit
+ /// applies before new requests and on receive, never to retaining an owed output.
+ pub(crate) type SavedBytes = ByteSlot<{ usize::MAX }, false>;
++// Body policy only: routes and operation identities retain the compact slot.
++pub(crate) const BODY_INLINE: usize = 256;
++pub(crate) type SavedBody = ByteSlot<{ usize::MAX }, false, BODY_INLINE>;
+ #[repr(C)]
+ #[derive(Clone, Copy, Retained)]
+ pub(crate) struct SavedOrigin {
+@@ -198,14 +201,14 @@ pub(crate) struct SavedOrigin {
+ }
+ #[derive(Clone, Copy, Native)]
+ pub(crate) enum FrameOutcome {
+-    Reply(SavedBytes),
++    Reply(SavedBody),
+     Expired,
+ }
+ #[derive(Clone, Copy, Native)]
+ pub(crate) struct SavedRequest {
+     pub id: u64,
+     pub route: SavedBytes,
+-    pub body: SavedBytes,
++    pub body: SavedBody,
+     pub expires_at: Option<u64>,
+ }
+ #[derive(Clone, Copy, Native)]
+@@ -217,12 +220,12 @@ pub(crate) struct SavedResponse {
+ #[derive(Clone, Copy, Native)]
+ pub(crate) struct SavedNotify {
+     pub route: SavedBytes,
+-    pub body: SavedBytes,
++    pub body: SavedBody,
+ }
+ #[derive(Clone, Copy, Native)]
+ pub(crate) struct SavedEvent {
+     pub id: u64,
+-    pub body: SavedBytes,
++    pub body: SavedBody,
+ }
+ #[derive(Clone, Copy, Native)]
+ pub(crate) enum SavedPayload {
+@@ -257,7 +260,7 @@ pub(crate) struct Lane {
+     pub due: u64,
+     pub retry_millis: u32,
+     pub outgoing: Deque<SavedFrame>,
+-    pub incoming: Map<u64, Incoming>,
++    pub incoming: IndirectMap<u64, Incoming>,
+ }
+ #[repr(C)]
+ #[derive(Clone, Copy, Retained)]
+@@ -296,7 +299,7 @@ pub(crate) struct Peer {
+ }
+ #[derive(Clone, Copy, Native)]
+ pub(crate) enum SavedOutcome {
+-    Reply(SavedBytes),
++    Reply(SavedBody),
+     Expired,
+ }
+ #[repr(C)]
+@@ -312,7 +315,7 @@ pub(crate) struct Completion {
+ #[derive(Clone, Copy, Retained)]
+ pub(crate) struct Publication {
+     pub origin: SavedOrigin,
+-    pub body: SavedBytes,
++    pub body: SavedBody,
+     pub required_reader: u32,
+     pub recipients: Map<AddressKey, ()>,
+ }
+@@ -329,9 +332,9 @@ pub(crate) struct State {
+     pub settings: Settings,
+     pub peer_order: NativeVec<PrincipalSlot>,
+     pub peers: Map<PeerKey, Peer>,
+-    pub completions: Map<u64, Completion>,
++    pub completions: IndirectMap<u64, Completion>,
+     pub topics: Map<TopicKey, Map<AddressKey, ()>>,
+-    pub publications: Map<u64, Publication>,
++    pub publications: IndirectMap<u64, Publication>,
+     pub head: Cell<Head>,
+ }
+ #[repr(C)]
+@@ -348,9 +351,9 @@ pub fn new(tx: &mut impl StoreWrite, settings: Settings) -> Result<MemoryHandle>
+                 settings,
+                 peer_order: NativeVec::new(tx)?,
+                 peers: Map::new(tx)?,
+-                completions: Map::new(tx)?,
++                completions: IndirectMap::new(tx)?,
+                 topics: Map::new(tx)?,
+-                publications: Map::new(tx)?,
++                publications: IndirectMap::new(tx)?,
+                 head: Cell::new(tx, Head::default())?,
+             })
+         })?,
+diff --git a/rrt/crates/cdk-rsx-reactor/src/tests.rs b/rrt/crates/cdk-rsx-reactor/src/tests.rs
+index 0451f5acaa4a4d0d1e1c37db6c00131572f31271..caf371b0e44db09021a5e9005fc28f2038ac769e 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/tests.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/tests.rs
+@@ -200,7 +200,7 @@ fn reclaim_all(h: &mut Harness) -> Result<()> {
+ #[test]
+ fn saved_completion_keeps_the_inbox_body_identity_through_reopen_and_last_detach() -> Result<()> {
+     for kind in [CompletionKind::Response, CompletionKind::Event] {
+-        for len in [0, 16, 32, 33, 256, 65_537, 1_800_001] {
++        for len in [0, 16, 32, 33, 48, 198, 256, 257, 65_537, 1_800_001] {
+             let mut h = Harness::new(1, Settings::default())?;
+             let peer = principal(2);
+             h.peer(peer)?;
+@@ -233,7 +233,7 @@ fn saved_completion_keeps_the_inbox_body_identity_through_reopen_and_last_detach
+                 || 0
+             ))?;
+             let source = saved_reply_resources(saved_incoming_outcome(&h, peer, 1)?);
+-            assert_eq!(source.len(), usize::from(len > 32));
++            assert_eq!(source.len(), usize::from(len > memory::v1::BODY_INLINE));
+             update!(h, |r| r.process_one(
+                 Priority::Control,
+                 0,
+@@ -1825,3 +1825,110 @@ fn cached_transport_delayed_control_preempts_only_when_due() -> Result<()> {
+     assert_eq!(polls.get(), 3);
+     Ok(())
+ }
++
++#[test]
++fn wide_private_records_recover_across_pages_then_drain_in_key_order() -> Result<()> {
++    let mut h = Harness::new(
++        1,
++        Settings {
++            max_batch_items: 1024,
++            ..Default::default()
++        },
++    )?;
++    let peer = principal(2);
++    h.peer(peer)?;
++    let baseline = h.store.stats()?.live_resources;
++    fn body(index: u64) -> Vec<u8> {
++        let mut bytes = vec![0x75; 198];
++        bytes[..8].copy_from_slice(&index.to_le_bytes());
++        bytes
++    }
++    let addresses = update!(h, |r| {
++        let mut addresses = Vec::new();
++        let mut frames = Vec::new();
++        for index in 0..257 {
++            let address = r.open(peer, CompletionKind::Event)?;
++            addresses.push(address);
++            frames.push(Frame {
++                sequence: index + 1,
++                origin: origin(peer),
++                required_reader: 2,
++                payload: Payload::Event {
++                    id: address.id,
++                    body: body(index),
++                },
++            });
++            assert!(r.subscribe(
++                b"paged",
++                Address {
++                    canister: peer,
++                    id: index
++                }
++            )?);
++            r.publish(origin(h.id), b"paged", body(index))?;
++        }
++        assert_eq!(
++            r.receive(peer, packet(Priority::Control, frames), 0, || 0)?,
++            Acknowledgement::Accepted(vec![Prefix {
++                priority: Priority::Control,
++                accepted: 257,
++            }])
++        );
++        Ok(addresses)
++    })?;
++    let h = h.reopen(1)?;
++    let stats = read!(h, |r| r.stats())?;
++    assert_eq!(
++        (stats.incoming, stats.completions, stats.publications),
++        (257, 257, 257)
++    );
++    assert_eq!(stats.recipients, 257);
++    assert_eq!(h.runtime.incoming_readiness(0).priority, None);
++    let mut h = h.reopen(2)?;
++    for _ in 0..257 {
++        assert!(update!(h, |r| r.process_one(
++            Priority::Control,
++            0,
++            |_, _, _| unreachable!("events deposit directly")
++        ))?);
++        assert!(update!(h, |r| r.fanout_one(0))?);
++    }
++    assert!(!update!(h, |r| r.fanout_one(0))?);
++    let mut exchange = update!(h, |r| r.prepare_exchange(Priority::Control, 0))?.unwrap();
++    let frames = &exchange.batch.segments[0].frames;
++    assert_eq!(frames.len(), 257);
++    for (index, frame) in frames.iter().enumerate() {
++        assert_eq!(frame.sequence, index as u64 + 1);
++        assert!(matches!(
++            &frame.payload,
++            Payload::Event { id, body: saved } if *id == index as u64 && saved == &body(index as u64)
++        ));
++    }
++    update!(h, |r| r.finish_exchange(
++        &mut exchange,
++        Some(Acknowledgement::Accepted(vec![Prefix {
++            priority: Priority::Control,
++            accepted: 257,
++        }])),
++        0,
++    ))?;
++    for (index, address) in addresses.into_iter().enumerate() {
++        assert_eq!(
++            update!(h, |r| r.take_result(address))?,
++            Some(Outcome::Reply(body(index as u64)))
++        );
++        assert!(update!(h, |r| r.take_result(address))?.is_none());
++    }
++    let stats = read!(h, |r| r.stats())?;
++    assert_eq!(
++        (stats.incoming, stats.outgoing, stats.completions),
++        (0, 0, 0)
++    );
++    assert_eq!(
++        (stats.publications, stats.recipients, stats.subscriptions),
++        (0, 0, 0)
++    );
++    reclaim_all(&mut h)?;
++    assert_eq!(h.store.stats()?.live_resources, baseline);
++    Ok(())
++}
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport.rs b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+index 695f2efcc01a60eda60eebc2fc68cb0f35c34602..935641b797092ad0b437e845b53813c4548f3967 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport.rs
+@@ -5,7 +5,7 @@ use crate::{
+ };
+ use Mem::{Address, CompletionKind, Settings};
+ use candid::Principal;
+-use cdk_rsx_collections::retained::{Deque, Map, map::MapView};
++use cdk_rsx_collections::retained::{Deque, IndirectMap, Map};
+ use cdk_rsx_store::{
+     Bindings, Error, Result, Retained,
+     binding::{Access, Memory, MutAccess},
+@@ -20,11 +20,11 @@ type Alarm = (u64, u64);
+ type Wake = Rc<dyn Fn(Address)>;
+ // Native payloads are not framed Codec values: a Codec's u32 framing bound
+ // must not impose a quota on an already owed reply or committed publication.
+-struct PayloadBytes(Vec<u8>);
+-impl cdk_rsx_store::Native for PayloadBytes {
+-    type Slot = Mem::SavedBytes;
++struct PayloadBytes<const INLINE: usize = 32>(Vec<u8>);
++impl<const INLINE: usize> cdk_rsx_store::Native for PayloadBytes<INLINE> {
++    type Slot = cdk_rsx_store::retained::dynamic::ByteSlot<{ usize::MAX }, false, INLINE>;
+     fn lower(&self, write: &mut dyn cdk_rsx_store::StoreWrite) -> Result<Self::Slot> {
+-        Mem::SavedBytes::from_bytes(&self.0, write)
++        Self::Slot::from_bytes(&self.0, write)
+     }
+     fn lift(slot: Self::Slot, read: &dyn cdk_rsx_store::StoreRead) -> Result<Self> {
+         Ok(Self(slot.to_bytes(read)?))
+@@ -251,8 +251,11 @@ impl<A: Access> ReactorView<'_, A> {
+     pub fn runtime_handle(&self) -> Rc<Runtime> {
+         self.runtime().clone()
+     }
+-    fn read_bytes(&self, bytes: &Mem::SavedBytes) -> Result<Vec<u8>> {
+-        Ok(self.memory.lift::<PayloadBytes>(*bytes)?.0)
++    fn read_bytes<const INLINE: usize>(
++        &self,
++        bytes: &cdk_rsx_store::retained::dynamic::ByteSlot<{ usize::MAX }, false, INLINE>,
++    ) -> Result<Vec<u8>> {
++        Ok(self.memory.lift::<PayloadBytes<INLINE>>(*bytes)?.0)
+     }
+     fn read_origin(&self, origin: &Mem::SavedOrigin) -> Result<Origin> {
+         Ok(Origin {
+@@ -511,41 +514,58 @@ impl<A: MutAccess> ReactorView<'_, A> {
+             i.settings = settings;
+             i.epoch = epoch;
+         }
+-        walk_map(&self.memory.peers()?, |sender, peer| {
+-            let sender: Principal = sender.principal.into();
+-            for p in Priority::ALL {
+-                let lane = peer.lanes[p.rank()];
+-                self.runtime().indexes.borrow_mut().outgoing +=
+-                    self.memory.bind(lane.outgoing).len()? as u64;
+-                walk_map(&self.memory.bind(lane.incoming), |sequence, entry| {
+-                    self.runtime().indexes.borrow_mut().incoming += 1;
+-                    if !entry.blocked
+-                        && entry.frame.required_reader <= self.runtime().reader_version
+-                    {
+-                        self.runtime().receive_at(
+-                            IncomingKey {
+-                                sender,
+-                                priority: p,
+-                                sequence,
+-                            },
+-                            entry.due,
+-                            false,
+-                        );
+-                    }
+-                    Ok(())
+-                })?;
+-            }
+-            self.index_peer(sender)
+-        })?;
+-        walk_map(&self.memory.topics()?, |_, bucket| {
+-            self.runtime().indexes.borrow_mut().subscriptions += self.memory.bind(bucket).len()?;
+-            Ok(())
+-        })?;
+-        walk_map(&self.memory.publications()?, |_, publication| {
+-            self.runtime().indexes.borrow_mut().recipients +=
+-                self.memory.bind(publication.recipients).len()?;
+-            Ok(())
+-        })?;
++        let peers = self.memory.peers()?;
++        walk_map(
++            |low| peers.range(low, Bound::Unbounded, 256),
++            |sender, peer| {
++                let sender: Principal = sender.principal.into();
++                for p in Priority::ALL {
++                    let lane = peer.lanes[p.rank()];
++                    self.runtime().indexes.borrow_mut().outgoing +=
++                        self.memory.bind(lane.outgoing).len()? as u64;
++                    let incoming = self.memory.bind(lane.incoming);
++                    walk_map(
++                        |low| incoming.range(low, Bound::Unbounded, 256),
++                        |sequence, entry| {
++                            self.runtime().indexes.borrow_mut().incoming += 1;
++                            if !entry.blocked
++                                && entry.frame.required_reader <= self.runtime().reader_version
++                            {
++                                self.runtime().receive_at(
++                                    IncomingKey {
++                                        sender,
++                                        priority: p,
++                                        sequence,
++                                    },
++                                    entry.due,
++                                    false,
++                                );
++                            }
++                            Ok(())
++                        },
++                    )?;
++                }
++                self.index_peer(sender)
++            },
++        )?;
++        let topics = self.memory.topics()?;
++        walk_map(
++            |low| topics.range(low, Bound::Unbounded, 256),
++            |_, bucket| {
++                self.runtime().indexes.borrow_mut().subscriptions +=
++                    self.memory.bind(bucket).len()?;
++                Ok(())
++            },
++        )?;
++        let publications = self.memory.publications()?;
++        walk_map(
++            |low| publications.range(low, Bound::Unbounded, 256),
++            |_, publication| {
++                self.runtime().indexes.borrow_mut().recipients +=
++                    self.memory.bind(publication.recipients).len()?;
++                Ok(())
++            },
++        )?;
+         self.runtime().indexes.borrow_mut().initialized = true;
+         for kind in TransportKind::ALL {
+             self.runtime().changed(kind, now);
+@@ -556,6 +576,10 @@ impl<A: MutAccess> ReactorView<'_, A> {
+         self.memory
+             .create(|tx| Mem::SavedBytes::from_bytes(bytes, tx))
+     }
++    fn save_body(&self, bytes: &[u8]) -> Result<Mem::SavedBody> {
++        self.memory
++            .create(|tx| Mem::SavedBody::from_bytes(bytes, tx))
++    }
+     fn save_origin(&self, origin: &Origin) -> Result<Mem::SavedOrigin> {
+         Ok(Mem::SavedOrigin {
+             caller: origin.caller.into(),
+@@ -573,7 +597,7 @@ impl<A: MutAccess> ReactorView<'_, A> {
+             } => Mem::SavedPayload::Request(Mem::SavedRequest {
+                 id: *id,
+                 route: self.save_bytes(route.as_bytes())?,
+-                body: self.save_bytes(body)?,
++                body: self.save_body(body)?,
+                 expires_at: *expires_at,
+             }),
+             Payload::Response { id, route, outcome } => {
+@@ -581,18 +605,18 @@ impl<A: MutAccess> ReactorView<'_, A> {
+                     id: *id,
+                     route: self.save_bytes(route.as_bytes())?,
+                     outcome: match outcome {
+-                        Outcome::Reply(b) => Mem::FrameOutcome::Reply(self.save_bytes(b)?),
++                        Outcome::Reply(b) => Mem::FrameOutcome::Reply(self.save_body(b)?),
+                         Outcome::Expired => Mem::FrameOutcome::Expired,
+                     },
+                 })
+             }
+             Payload::Notify { route, body } => Mem::SavedPayload::Notify(Mem::SavedNotify {
+                 route: self.save_bytes(route.as_bytes())?,
+-                body: self.save_bytes(body)?,
++                body: self.save_body(body)?,
+             }),
+             Payload::Event { id, body } => Mem::SavedPayload::Event(Mem::SavedEvent {
+                 id: *id,
+-                body: self.save_bytes(body)?,
++                body: self.save_body(body)?,
+             }),
+         };
+         Ok(Mem::SavedFrame {
+@@ -618,7 +642,7 @@ impl<A: MutAccess> ReactorView<'_, A> {
+                     due: now,
+                     retry_millis: retry,
+                     outgoing: Deque::new(tx)?,
+-                    incoming: Map::new(tx)?,
++                    incoming: IndirectMap::new(tx)?,
+                 });
+             }
+             Ok(Mem::Peer {
+@@ -1428,7 +1452,7 @@ impl<A: MutAccess> ReactorView<'_, A> {
+         let id = self.memory.head()?.get()?.next_publication;
+         let next = id.checked_add(1).ok_or(Error::Overflow)?;
+         let saved_origin = self.save_origin(&origin)?;
+-        let saved_body = self.save_bytes(&payload)?;
++        let saved_body = self.save_body(&payload)?;
+         let count = self.memory.bind(bucket).len()?;
+         self.memory.publications()?.put(
+             id,
+@@ -1501,17 +1525,13 @@ fn backoff(delay: u32, settings: Settings) -> u32 {
+ 
+ // Startup reconstruction is paged: no whole-map copy or arena borrow crosses a
+ // nested collection access. Normal turns use maintained transient indexes.
+-fn walk_map<K: Retained + Ord, V: Retained, A: Access>(
+-    map: &MapView<K, V, A>,
++fn walk_map<K: Retained + Ord, V: Retained>(
++    mut page: impl FnMut(Bound<&K>) -> Result<Vec<(K, V)>>,
+     mut visit: impl FnMut(K, V) -> Result<()>,
+ ) -> Result<()> {
+     let mut after = None;
+     loop {
+-        let page = map.range(
+-            after.as_ref().map_or(Bound::Unbounded, Bound::Excluded),
+-            Bound::Unbounded,
+-            256,
+-        )?;
++        let page = page(after.as_ref().map_or(Bound::Unbounded, Bound::Excluded))?;
+         if page.is_empty() {
+             return Ok(());
+         }
+diff --git a/rrt/crates/cdk-rsx-takt/src/engine.rs b/rrt/crates/cdk-rsx-takt/src/engine.rs
+index 6b0bfb97b1a1d122863d8820bf971a3457671083..fbce65c82998d94dfda7e5a6320c4e031aefe754 100644
+--- a/rrt/crates/cdk-rsx-takt/src/engine.rs
++++ b/rrt/crates/cdk-rsx-takt/src/engine.rs
+@@ -107,7 +107,7 @@ impl<A: Access, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineView
+             .transpose()
+             .map(Option::unwrap_or_default)
+     }
+-    fn load_failure(&self, failure: Failure<ValueSlot<E, 64>>) -> Result<Failure<E>> {
++    fn load_failure(&self, failure: Failure<ValueSlot<E>>) -> Result<Failure<E>> {
+         Ok(match failure {
+             Failure::App(error) => Failure::App(self.memory.service(&error).get()?),
+             Failure::Unknown => Failure::Unknown,
+@@ -386,7 +386,7 @@ impl<A: Access, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineView
+             Ok(to_bytes(value)?.len() <= limit as usize)
+         }
+     }
+-    fn node(id: u32, step: u32, data: ValueSlot<D, 384>, parent: Option<Parent>) -> Node<D, E> {
++    fn node(id: u32, step: u32, data: ValueSlot<D>, parent: Option<Parent>) -> Node<D, E> {
+         Node {
+             id,
+             parent,
+@@ -407,7 +407,7 @@ impl<A: Access, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineView
+     }
+ }
+ impl<A: MutAccess, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineView<'_, A, D, E> {
+-    fn store_failure(&self, failure: Failure<E>) -> Result<Failure<ValueSlot<E, 64>>> {
++    fn store_failure(&self, failure: Failure<E>) -> Result<Failure<ValueSlot<E>>> {
+         Ok(match failure {
+             Failure::App(error) => {
+                 Failure::App(self.memory.create(|tx| ValueSlot::new(tx, error))?)
+@@ -603,7 +603,7 @@ impl<A: MutAccess, D: Native + Codec + Clone, E: Native + Codec + Clone> EngineV
+         &self,
+         e: &mut Execution<D, E>,
+         n: &mut Node<D, E>,
+-        data: ValueSlot<D, 384>,
++        data: ValueSlot<D>,
+         next: Option<u32>,
+         now: u64,
+         out: &mut VecDeque<Work>,
+diff --git a/rrt/crates/cdk-rsx-takt/src/memory/v1.rs b/rrt/crates/cdk-rsx-takt/src/memory/v1.rs
+index 78f1a85d61ec3a03b5071887ca8928c2c7b1f61a..3bb47716ccdbb83f8f728c0fb007f46aabccd1c0 100644
+--- a/rrt/crates/cdk-rsx-takt/src/memory/v1.rs
++++ b/rrt/crates/cdk-rsx-takt/src/memory/v1.rs
+@@ -144,7 +144,7 @@ pub struct ExternalAddress {
+ #[derive(Clone, Debug, Native)]
+ pub(crate) struct Task<D: Native, E: Native> {
+     pub key: Key,
+-    pub input: ValueSlot<D, 384>,
++    pub input: ValueSlot<D>,
+     pub safety: Safety,
+     pub safe_until: Option<u64>,
+     pub retries: [u32; 16],
+@@ -167,7 +167,7 @@ pub(crate) struct Node<D: Codec + Native, E: Codec + Native> {
+     pub id: u32,
+     pub parent: Option<Parent>,
+     pub step: u32,
+-    pub data: ValueSlot<D, 384>,
++    pub data: ValueSlot<D>,
+     pub visit: u64,
+     pub visit_finished: bool,
+     pub phase: Phase,
+@@ -185,7 +185,7 @@ pub(crate) struct Execution<D: Codec + Native, E: Codec + Native> {
+     pub id: u64,
+     pub version: u32,
+     pub signature: Option<[u8; 32]>,
+-    pub input: ValueSlot<D, 384>,
++    pub input: ValueSlot<D>,
+     pub created_at: u64,
+     pub nodes: NativeMap<u32, Node<D, E>>,
+     pub status: StoredStatus<D, E>,
+@@ -218,15 +218,15 @@ pub struct Event {
+ }
+ #[derive(Clone, Debug, Native)]
+ pub(crate) enum StoredOutcome<D: Native, E: Native> {
+-    Ok(ValueSlot<D, 384>),
+-    Err(Failure<ValueSlot<E, 64>>),
++    Ok(ValueSlot<D>),
++    Err(Failure<ValueSlot<E>>),
+ }
+ #[derive(Clone, Native)]
+ pub(crate) enum StoredStatus<D: Native, E: Native> {
+     Running,
+     DefinitionChanged,
+-    Succeeded(ValueSlot<D, 384>),
+-    Failed(Failure<ValueSlot<E, 64>>),
++    Succeeded(ValueSlot<D>),
++    Failed(Failure<ValueSlot<E>>),
+ }
+ #[repr(C)]
+ #[derive(Clone, Copy, Retained)]
+diff --git a/rrt/crates/cdk-rsx-takt/src/migration.rs b/rrt/crates/cdk-rsx-takt/src/migration.rs
+index 40598b0d1705964e94d2c72f655577688fc5c07a..13e2d6751561584336fe60831aac2fcbc00474b3 100644
+--- a/rrt/crates/cdk-rsx-takt/src/migration.rs
++++ b/rrt/crates/cdk-rsx-takt/src/migration.rs
+@@ -346,7 +346,7 @@ struct ConvertedNode<D: Native + Codec, N: Native + Codec, E: Native + Codec> {
+ }
+ fn load_failure<E: Native>(
+     read: &dyn StoreRead,
+-    value: &Failure<ValueSlot<E, 64>>,
++    value: &Failure<ValueSlot<E>>,
+ ) -> Result<Failure<E>> {
+     Ok(match value {
+         Failure::App(slot) => Failure::App(slot.get(read)?),
+@@ -378,7 +378,7 @@ fn load_status<D: Native, E: Native>(
+ fn store_failure<E: Native>(
+     write: &mut dyn StoreWrite,
+     value: Failure<E>,
+-) -> Result<Failure<ValueSlot<E, 64>>> {
++) -> Result<Failure<ValueSlot<E>>> {
+     Ok(match value {
+         Failure::App(value) => Failure::App(ValueSlot::new(write, value)?),
+         Failure::Unknown => Failure::Unknown,
+diff --git a/rrt/examples/reactor-probe/src/lib.rs b/rrt/examples/reactor-probe/src/lib.rs
+index fcf42340a701760a2bb868fdf5a33228efb57ae3..5cc634f09df6cdc8b15d00fbf1f050454c24111b 100644
+--- a/rrt/examples/reactor-probe/src/lib.rs
++++ b/rrt/examples/reactor-probe/src/lib.rs
+@@ -5,7 +5,12 @@ use candid::Principal;
+ use cdk_rsx::{query, update};
+ pub use cdk_rsx_reactor::{WorkPriority, wire};
+ use std::cell::Cell;
+-thread_local! {static FAULT_PEER:Cell<Option<Principal>>=const{Cell::new(None)};}
++thread_local! {
++    static FAULT_PEER:Cell<Option<Principal>>=const{Cell::new(None)};
++    // Disable only the lifecycle fixture's asymmetric large-body observation.
++    // Actual production encoding, ACK handling and all tracing remain active.
++    static SCREEN_MODE:Cell<bool>=const{Cell::new(false)};
++}
+ const OWED_BYTES: u32 = 1_950_001;
+ fn payload_pattern(bytes: u32) -> Vec<u8> {
+     (0..bytes).map(|n| (n % 251) as u8).collect()
+@@ -68,7 +73,7 @@ mod host {
+         }
+         fn process(&self, p: Priority, now: u64) -> Result<bool> {
+             Ok(root::with(|a| {
+-                a.reactor().process_one(p, now, |_, route, body| {
++                a.reactor().process_one(p, now, |context, route, body| {
+                     if a.probe().blocked()? {
+                         return Ok(Decision::Blocked);
+                     }
+@@ -82,6 +87,21 @@ mod host {
+                             a.probe().deliver(u64::from(OWED_BYTES))?;
+                             Ok(Decision::Reply(payload_pattern(OWED_BYTES)))
+                         }
++                        "probe.screen" => {
++                            SCREEN_MODE.with(|screen| screen.set(true));
++                            assert_eq!(context.origin.caller, Principal::anonymous());
++                            assert_eq!(context.origin.issuer, context.peer);
++                            assert_eq!(context.origin.operation.len(), 28);
++                            let delivered = a.probe().stats()?.0;
++                            assert_eq!(
++                                &context.origin.operation[..4],
++                                &(delivered as u32).to_le_bytes()
++                            );
++                            assert!(context.origin.operation[4..].iter().all(|b| *b == 0));
++                            assert!(body.iter().enumerate().all(|(n, b)| *b == (n % 251) as u8));
++                            a.probe().deliver(body.len() as u64)?;
++                            Ok(Decision::Reply(body.to_vec()))
++                        }
+                         _ => Ok(Decision::Blocked),
+                     }
+                 })
+@@ -103,7 +123,11 @@ mod host {
+                 cdk_rsx::api::trap("intentional Reactor callback finalization fault");
+             }
+             root::with(|a| {
+-                let (responses, events) = large_frames(&exchange.batch);
++                let (responses, events) = if SCREEN_MODE.with(|screen| screen.get()) {
++                    (0, 0)
++                } else {
++                    large_frames(&exchange.batch)
++                };
+                 if responses + events > 0 && ack.is_some() {
+                     assert_eq!(ack, Some(Acknowledgement::Rejected(Rejection::TooLarge)));
+                     a.probe().observe_large(responses, events, false)?;
+@@ -182,6 +206,78 @@ fn send(peer: Principal, count: u32, bytes: u32, reader: u32) {
+         Ok(())
+     });
+ }
++/// Screen setup is a committed queue ingress. It only registers the ordinary
++/// zero timer; the unchanged controller launches and encodes in later entries.
++#[update]
++fn queue_screen(
++    peer: Principal,
++    count: u32,
++    bytes: u32,
++    requests: bool,
++) -> Vec<cdk_rsx_reactor::Address> {
++    assert!(count == 1 || count == 128);
++    assert!([32, 48, 198, 304, 65_537].contains(&bytes));
++    SCREEN_MODE.with(|screen| screen.set(true));
++    root::with(|a| {
++        let mut addresses = Vec::new();
++        for n in 0..count {
++            let mut operation = vec![0; 28];
++            operation[..4].copy_from_slice(&n.to_le_bytes());
++            let origin = a.reactor().origin(cdk_rsx::api::msg_caller(), operation);
++            if requests {
++                addresses.push(
++                    a.reactor()
++                        .request_encoded_until(
++                            peer,
++                            WorkPriority::Interactive,
++                            origin,
++                            "probe.screen",
++                            1,
++                            payload_pattern(bytes),
++                            None,
++                            cdk_rsx::api::time(),
++                        )?
++                        .unwrap(),
++                );
++            } else {
++                a.reactor()
++                    .notify_encoded(
++                        peer,
++                        WorkPriority::Interactive,
++                        origin,
++                        "probe.screen",
++                        1,
++                        payload_pattern(bytes),
++                        cdk_rsx::api::time(),
++                    )?
++                    .unwrap();
++            }
++        }
++        Ok(addresses)
++    })
++}
++#[update]
++fn consume_screen(addresses: Vec<cdk_rsx_reactor::Address>, bytes: u32) -> (u64, u64) {
++    root::with(|a| {
++        let mut consumed = 0;
++        for address in addresses {
++            let Some(wire::Outcome::Reply(body)) = a.reactor().take_result(address)? else {
++                panic!("expected exact completed screen reply");
++            };
++            assert_eq!(body.len(), bytes as usize);
++            assert!(body.iter().enumerate().all(|(n, b)| *b == (n % 251) as u8));
++            assert!(a.reactor().take_result(address)?.is_none());
++            consumed += 1;
++        }
++        Ok((consumed, consumed * u64::from(bytes)))
++    })
++}
++#[update]
++fn screen_reclaim() -> (bool, u64) {
++    let progress = root::reclaim(8);
++    assert!(progress.work_units <= 8);
++    (progress.pending, progress.work_units as u64)
++}
+ #[update]
+ fn send_pair(first: Principal, second: Principal) {
+     root::with(|a| {
+diff --git a/rrt/research/experiments/join-result-slots/src/main.rs b/rrt/research/experiments/join-result-slots/src/main.rs
+index 35d3d297af7bc9daa146304b3b76fbac0ce5ec25..de4e1df7f4394a48fda0f684fbc0efbf57979787 100644
+--- a/rrt/research/experiments/join-result-slots/src/main.rs
++++ b/rrt/research/experiments/join-result-slots/src/main.rs
+@@ -45,8 +45,8 @@ enum Failure<E: Native> {
+ }
+ #[derive(Clone, Native)]
+ enum Outcome<D: Native> {
+-    Ok(ValueSlot<D, 384>),
+-    Err(Failure<ValueSlot<u32, 64>>),
++    Ok(ValueSlot<D>),
++    Err(Failure<ValueSlot<u32>>),
+ }
+ mod v1 {
+     use super::*;
+diff --git a/ver1/canisters/native-map-screen/src/lifecycle/memory/v1.rs b/ver1/canisters/native-map-screen/src/lifecycle/memory/v1.rs
+index 9c91121d1936d80bce46b246a0e70bf0dc95ef07..cb8006cd215ad24dcf92d2dd59de74af395e43d1 100644
+--- a/ver1/canisters/native-map-screen/src/lifecycle/memory/v1.rs
++++ b/ver1/canisters/native-map-screen/src/lifecycle/memory/v1.rs
+@@ -17,7 +17,7 @@ pub(in crate::lifecycle) struct LargeData {
+     pub words: [u64; 512],
+     pub bytes: BoundedBytes<MAX_BODY>,
+ }
+-pub(in crate::lifecycle) type DataSlot = ValueSlot<LargeData, 384>;
++pub(in crate::lifecycle) type DataSlot = ValueSlot<LargeData>;
+ #[derive(Clone, Native)]
+ pub(in crate::lifecycle) struct Head {
+     pub marker: Marker,
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs b/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs
+index a9351e80cea2eb0a9574eecf4f7281f4a9cd3174..149a294d279d71fbba45e0b0bace1c4035868e78 100644
+--- a/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs
++++ b/ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs
+@@ -104,6 +104,16 @@ impl<K: Retained + Ord, V: Retained> IndirectMap<K, V> {
+             })
+             .transpose()
+     }
++    pub fn first(self, read: &dyn StoreRead) -> Result<Option<(K, V)>> {
++        let () = Self::VALIDATE;
++        self.index()
++            .with_reader_for(read, Self::contract(), |r| Ok(r.first()))?
++            .map(|(key, address)| {
++                // SAFETY: the current immutable index owns this live V slot.
++                unsafe { self.value(read, address).map(|value| (key, value)) }
++            })
++            .transpose()
++    }
+     pub fn len(self, read: &dyn StoreRead) -> Result<u64> {
+         let () = Self::VALIDATE;
+         self.index()
+@@ -367,6 +377,9 @@ impl<K: Retained + Ord, V: Retained, A: Access> IndirectMapView<K, V, A> {
+     pub fn get(&self, key: &K) -> Result<Option<V>> {
+         self.scope.read(|r| self.scope.handle().get(r, key))
+     }
++    pub fn first(&self) -> Result<Option<(K, V)>> {
++        self.scope.read(|r| self.scope.handle().first(r))
++    }
+     pub fn len(&self) -> Result<u64> {
+         self.scope.read(|r| self.scope.handle().len(r))
+     }
+diff --git a/ver1/crates/cdk-rsx-collections/tests/native_map.rs b/ver1/crates/cdk-rsx-collections/tests/native_map.rs
+index cff9f0a90c289f5147455091869fa1ff4395f9d4..2c818eae3b6298843a47684692c9ac740b16918d 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/native_map.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/native_map.rs
+@@ -22,7 +22,7 @@ struct LargeData {
+ #[derive(Clone, Native)]
+ struct Head {
+     counter: u64,
+-    data: ValueSlot<LargeData, 384>,
++    data: ValueSlot<LargeData>,
+     aliases: [ByteSlot<MAX_BODY, false>; 3],
+ }
+ #[derive(Persistent)]
+diff --git a/ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs b/ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs
+index 5d94790d95313e5c02561c9d35bef754e96ab595..d9839f9cdb58da840f8104aeed5bd1d5fc58890d 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs
+@@ -73,6 +73,7 @@ fn exact_maximum_body_aliases_survive_partial_removal_replace_and_reopen() -> Re
+     let mut store = Store::format(VecMemory::new())?;
+     let root = Module::create(&mut store, |w| {
+         let map = IndirectMap::new(w)?;
++        assert!(map.first(w)?.is_none());
+         let p = body(w, MAX_BODY, 73)?;
+         for key in [0, u32::MAX - 1, u32::MAX] {
+             map.put(w, key, head(p, key as u64))?;
+@@ -81,6 +82,7 @@ fn exact_maximum_body_aliases_survive_partial_removal_replace_and_reopen() -> Re
+     })?;
+     let (map, original) = root.read(&store, |r, state| {
+         let map = state.values.unwrap();
++        assert_eq!(map.first(r)?.unwrap().0, 0);
+         let h = map.get(r, &0)?.unwrap();
+         assert_eq!(r.inbound_refs(child(h.payloads[0]))?, 9);
+         assert_eq!(
+@@ -96,6 +98,7 @@ fn exact_maximum_body_aliases_survive_partial_removal_replace_and_reopen() -> Re
+     store = Store::open(store.into_memory())?;
+     let root = Module::<Root>::open(&store)?;
+     root.read(&store, |r, _| {
++        assert_eq!(map.first(r)?.unwrap().0, u32::MAX - 1);
+         assert_eq!(r.inbound_refs(child(original))?, 6);
+         assert_eq!(original.to_bytes(r)?, vec![73; MAX_BODY]);
+         Ok(())
+@@ -175,6 +178,7 @@ fn current_keys_and_aliases_survive_detach_reattach_and_private_slot_reuse() ->
+     })?;
+     actor.read(&store, |app| {
+         assert_eq!(app.values().len()?, 1);
++        assert_eq!(app.values().first()?.unwrap().0, u32::MAX);
+         assert!(app.values().contains_key(&u32::MAX)?);
+         assert!(!app.values().contains_key(&0)?);
+         let page = app.values().range(Included(&0), Included(&u32::MAX), 4)?;
+@@ -191,6 +195,7 @@ fn current_keys_and_aliases_survive_detach_reattach_and_private_slot_reuse() ->
+     actor.update(&mut store, |app| {
+         let h = app.values().remove(&u32::MAX)?.unwrap();
+         assert!(app.values().is_empty()?);
++        assert!(app.values().first()?.is_none());
+         app.values().put(7, h)?;
+         Ok(())
+     })?;
+@@ -219,6 +224,7 @@ fn whole_container_retirement_reclaims_every_payload_with_bounded_turns() -> Res
+     })?;
+     root.read(&store, |r, _| {
+         assert!(map.get(r, &0).is_err());
++        assert!(map.first(r).is_err());
+         Ok(())
+     })?;
+     assert!(store.stats()?.retired_resources > 0);
+@@ -255,6 +261,7 @@ fn typed_value_contract_owner_and_store_admission_precede_private_access() -> Re
+     assert_eq!(size_of::<[u64; 204]>(), size_of::<Head>());
+     root.read(&store, |r, _| {
+         assert!(matches!(wrong.get(r, &1), Err(Error::SchemaMismatch)));
++        assert!(matches!(wrong.first(r), Err(Error::SchemaMismatch)));
+         assert!(matches!(
+             Map::<u32, u64>::from_id(map.id()).get(r, &1),
+             Err(Error::WrongKind)
+@@ -321,7 +328,7 @@ struct LargeData {
+ #[repr(C)]
+ #[derive(Clone, Copy, Retained)]
+ struct FallbackHead {
+-    data: ValueSlot<LargeData, 384>,
++    data: ValueSlot<LargeData>,
+     counter: u64,
+ }
+ #[derive(Persistent)]
+diff --git a/ver1/crates/cdk-rsx-store-derive/src/native.rs b/ver1/crates/cdk-rsx-store-derive/src/native.rs
+index 23f6d3cdf899703472681bfa8b5d504567081e2f..6e312d1bf9c900376f52c1d33f5ec3b74f91790c 100644
+--- a/ver1/crates/cdk-rsx-store-derive/src/native.rs
++++ b/ver1/crates/cdk-rsx-store-derive/src/native.rs
+@@ -38,7 +38,7 @@ pub fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
+     let (declarations, lower, lift) = match &input.data {
+         Data::Struct(data) => {
+             let (names, types) = field_parts(&data.fields);
+-            let declaration = record_slot(vis, &slot, &generics, &names, &types, &marker);
++            let declaration = record_slot(vis, &slot, &generics, &names, &types, &marker, true);
+             let members: Vec<_> = data
+                 .fields
+                 .iter()
+@@ -87,7 +87,7 @@ pub fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
+                 let variant_field = format_ident!("variant_{}", index);
+                 let (names, types) = field_parts(&variant.fields);
+                 declarations.push(record_slot(
+-                    vis, &payload, &generics, &names, &types, &marker,
++                    vis, &payload, &generics, &names, &types, &marker, false,
+                 ));
+                 let pattern = match &variant.fields {
+                     Fields::Named(_) => quote!(Self::#name { #(#names),* }),
+@@ -123,6 +123,7 @@ pub fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
+             }
+             let children: Vec<_> = payloads.iter().map(|p| quote!(#p #tg)).collect();
+             let (graph, references) = descriptors(&slot, &generics, &children);
++            let value_buffer = value_buffer(&slot, &generics);
+             let declaration = quote! {
+                 #(#declarations)*
+                 #[doc(hidden)] #[allow(non_camel_case_types)] #[repr(C)]
+@@ -138,6 +139,7 @@ pub fn expand(input: DeriveInput) -> syn::Result<TokenStream> {
+                 // SAFETY: an explicit tag selects a native payload. Inactive
+                 // union bytes are never interpreted as a Rust application enum.
+                 unsafe impl #ig ::cdk_rsx_store::Retained for #slot #tg #wc {
++                    #value_buffer
+                     const ABI: ::cdk_rsx_store::codec::ContractId = {
+                         let hash = ::cdk_rsx_store::codec::ContractHash::codec("native.enum.slot", 1, ::core::mem::size_of::<Self>(), None)
+                             .u64(::core::mem::align_of::<Self>() as u64)
+@@ -232,6 +234,7 @@ fn record_slot(
+     names: &[Ident],
+     types: &[Type],
+     marker: &TokenStream,
++    public_slot: bool,
+ ) -> TokenStream {
+     let (ig, tg, wc) = generics.split_for_impl();
+     let labels: Vec<_> = names.iter().map(|n| n.to_string()).collect();
+@@ -240,6 +243,11 @@ fn record_slot(
+         .map(|ty| quote!(<#ty as ::cdk_rsx_store::retained::Native>::Slot))
+         .collect();
+     let (graph, references) = descriptors(name, generics, &slots);
++    let value_buffer = if public_slot {
++        value_buffer(name, generics)
++    } else {
++        quote! {}
++    };
+     quote! {
+         #[doc(hidden)] #[allow(non_camel_case_types)] #[repr(C)]
+         #vis struct #name #generics #wc { #(#names: #slots,)* __marker: #marker }
+@@ -248,6 +256,7 @@ fn record_slot(
+         // SAFETY: every field is a compiled native slot; explicit field writes
+         // initialize padding without persisting an application's heap layout.
+         unsafe impl #ig ::cdk_rsx_store::Retained for #name #tg #wc {
++            #value_buffer
+             const ABI: ::cdk_rsx_store::codec::ContractId = {
+                 let hash = ::cdk_rsx_store::codec::ContractHash::codec("native.record.slot", 1, ::core::mem::size_of::<Self>(), None)
+                     .u64(::core::mem::align_of::<Self>() as u64);
+@@ -278,6 +287,16 @@ fn record_slot(
+     }
+ }
+ 
++fn value_buffer(name: &Ident, generics: &Generics) -> TokenStream {
++    if generics.params.is_empty() {
++        quote! { type ValueBuffer = ::cdk_rsx_store::retained::inline::ValueBytes<{
++            ::cdk_rsx_store::retained::inline::selected_value_bytes(::core::mem::size_of::<#name>())
++        }>; }
++    } else {
++        quote! {}
++    }
++}
++
+ fn descriptors(
+     name: &Ident,
+     generics: &Generics,
+diff --git a/ver1/crates/cdk-rsx-store-derive/src/retained.rs b/ver1/crates/cdk-rsx-store-derive/src/retained.rs
+index 6ec56f30519ca39ea80c2719663031fe4e729c10..6ecbc1473d737c5a54f5f748db9d421d5cf89e45 100644
+--- a/ver1/crates/cdk-rsx-store-derive/src/retained.rs
++++ b/ver1/crates/cdk-rsx-store-derive/src/retained.rs
+@@ -86,6 +86,13 @@ pub fn expand(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
+             quote! { ::cdk_rsx_store::codec::graph::ReferenceGraph::new(&const { #reference_node }) },
+         )
+     };
++    let value_buffer = if input.generics.params.is_empty() {
++        quote! { type ValueBuffer = ::cdk_rsx_store::retained::inline::ValueBytes<{
++            ::cdk_rsx_store::retained::inline::selected_value_bytes(::core::mem::size_of::<#name>())
++        }>; }
++    } else {
++        quote! {}
++    };
+     let eager = if input.generics.params.is_empty() {
+         quote! { const _: () = <#name as ::cdk_rsx_store::Retained>::NATIVE_VALIDATE; }
+     } else {
+@@ -95,6 +102,7 @@ pub fn expand(input: DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
+         // SAFETY: repr(C) fixes field order; every field separately proves the
+         // persistent native slot contract. Writes never copy struct padding.
+         unsafe impl #impl_generics ::cdk_rsx_store::Retained for #name #type_generics #where_clause {
++            #value_buffer
+             const ABI: ::cdk_rsx_store::codec::ContractId = {
+                 let hash = ::cdk_rsx_store::codec::ContractHash::codec(
+                     "retained.record.le.v1", 1, ::core::mem::size_of::<Self>(), Some(0))
+diff --git a/ver1/crates/cdk-rsx-store/src/lib.rs b/ver1/crates/cdk-rsx-store/src/lib.rs
+index e2f82ef01e4be4c9533be7c975bd29afacd68f40..591be150f8e9a221116c96cce882c01d1ca39064 100644
+--- a/ver1/crates/cdk-rsx-store/src/lib.rs
++++ b/ver1/crates/cdk-rsx-store/src/lib.rs
+@@ -1,5 +1,5 @@
+ //! Persistent allocation, typed object storage, ownership and modular upgrades.
+-#![feature(const_cmp, const_trait_impl)]
++#![feature(associated_type_defaults, const_cmp, const_trait_impl)]
+ extern crate self as cdk_rsx_store;
+ 
+ pub mod binding;
+diff --git a/ver1/crates/cdk-rsx-store/src/retained.rs b/ver1/crates/cdk-rsx-store/src/retained.rs
+index 98a6f4d2f0c3877798eec3bf4c4bac79b649ce55..081d6845959736e028d625aca795799488043dca 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained.rs
+@@ -103,6 +103,9 @@ pub const IDENTITY_ABI: ContractId = ContractHash::codec(
+ /// bytes without copying uninitialized Rust padding into the byte arena.
+ /// Implementations are trusted infrastructure. The value needs no `Codec`.
+ pub unsafe trait Retained: Copy + 'static {
++    /// Immutable ValueSlot backing; generated concrete slots select exact bytes.
++    #[doc(hidden)]
++    type ValueBuffer: inline::ValueBuffer = inline::FixedValueBuffer;
+     const ABI: ContractId;
+     const GRAPH: ContractGraph = ContractGraph::new(
+         &const {
+@@ -238,6 +241,7 @@ macro_rules! scalar {
+     ($($ty:ty),* $(,)?) => {$(
+         // SAFETY: these scalar types have no padding, references or invalid bits.
+         unsafe impl Retained for $ty {
++            type ValueBuffer = inline::ValueBytes<{ inline::selected_value_bytes(size_of::<$ty>()) }>;
+             const ABI: ContractId = ContractHash::codec("retained.scalar.le.v1", 1,
+                 size_of::<Self>(), Some(0))
+                 .u64(align_of::<Self>() as u64).bytes(stringify!($ty).as_bytes()).finish();
+@@ -268,6 +272,7 @@ scalar!(
+ // SAFETY: write initializes exactly the valid 0/1 representations; only live
+ // initialized slots may be read. bool has no owning edges or padding.
+ unsafe impl Retained for bool {
++    type ValueBuffer = inline::ValueBytes<1>;
+     const ABI: ContractId = ContractHash::codec("retained.bool.le.v1", 1, 1, Some(0)).finish();
+     #[inline(always)]
+     unsafe fn write(self, target: *mut u8) {
+diff --git a/ver1/crates/cdk-rsx-store/src/retained/dynamic.rs b/ver1/crates/cdk-rsx-store/src/retained/dynamic.rs
+index e3517e596fb78c50306409473d89a2b5b2cb193c..9913ba15cc9fb6a63e9927273acbcc78d14c61f8 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained/dynamic.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained/dynamic.rs
+@@ -493,15 +493,25 @@ unsafe impl<T: Retained, const N: usize> Retained for BoundedSlot<T, N> {
+         Ok(())
+     }
+ }
+-/// Compact byte/text slot: up to 32 bytes inline, otherwise a native byte handle.
++/// Byte/text slot with a compiled inline capacity, otherwise a native byte handle.
++/// The default capacity preserves the compact 32-byte representation.
++/// The capacity must fit the external identity and keep the repr(C) slot padding-free:
++/// ```compile_fail
++/// use cdk_rsx_store::{Retained, retained::dynamic::ByteSlot};
++/// const _: () = <ByteSlot<1024, false, 8> as Retained>::NATIVE_VALIDATE;
++/// ```
++/// ```compile_fail
++/// use cdk_rsx_store::{Retained, retained::dynamic::ByteSlot};
++/// const _: () = <ByteSlot<1024, false, 33> as Retained>::NATIVE_VALIDATE;
++/// ```
+ /// There is no allocation for empty/small values and no untyped pointer.
+ #[repr(C)]
+ #[derive(Clone, Copy)]
+-pub struct ByteSlot<const N: usize, const TEXT: bool> {
++pub struct ByteSlot<const N: usize, const TEXT: bool, const INLINE: usize = 32> {
+     len: u64,
+-    data: [u8; 32],
++    data: [u8; INLINE],
+ }
+-impl<const N: usize, const TEXT: bool> ByteSlot<N, TEXT> {
++impl<const N: usize, const TEXT: bool, const INLINE: usize> ByteSlot<N, TEXT, INLINE> {
+     /// Save a borrowed byte slice without a temporary owned buffer. Text slots
+     /// check UTF-8 at this input boundary; subsequent native reads are direct.
+     pub fn from_bytes(bytes: &[u8], store: &mut dyn StoreWrite) -> Result<Self> {
+@@ -524,15 +534,16 @@ impl<const N: usize, const TEXT: bool> ByteSlot<N, TEXT> {
+         self.lift_bytes(store)
+     }
+     fn lower_bytes(bytes: &[u8], store: &mut dyn StoreWrite) -> Result<Self> {
++        let () = Self::NATIVE_VALIDATE;
+         let mut slot = Self {
+             len: bytes.len() as u64,
+-            data: [0; 32],
++            data: [0; INLINE],
+         };
+-        if bytes.len() <= 32 {
++        if bytes.len() <= INLINE {
+             slot.data[..bytes.len()].copy_from_slice(bytes);
+         } else {
+             let value = NativeBytes::from_bytes(store, bytes)?;
+-            // SAFETY: the 32-byte field is initialized and stores the exact
++            // SAFETY: the initialized inline field is initialized and stores the exact
+             // repr(C) Store identity, with no padding or allocator pointer.
+             unsafe {
+                 slot.data
+@@ -548,7 +559,7 @@ impl<const N: usize, const TEXT: bool> ByteSlot<N, TEXT> {
+         NativeBytes::from_id(unsafe { self.data.as_ptr().cast::<ResourceId>().read_unaligned() })
+     }
+     fn lift_bytes(self, store: &dyn StoreRead) -> Result<Vec<u8>> {
+-        if self.len <= 32 {
++        if self.len <= INLINE as u64 {
+             Ok(self.data[..self.len as usize].to_vec())
+         } else {
+             self.external().to_bytes(store)
+@@ -557,14 +568,27 @@ impl<const N: usize, const TEXT: bool> ByteSlot<N, TEXT> {
+ }
+ // SAFETY: all slot bytes are initialized; external identity ownership is visited
+ // exactly when the length selects that representation. Native reads are admitted.
+-unsafe impl<const N: usize, const TEXT: bool> Retained for ByteSlot<N, TEXT> {
++unsafe impl<const N: usize, const TEXT: bool, const INLINE: usize> Retained
++    for ByteSlot<N, TEXT, INLINE>
++{
++    const NATIVE_VALIDATE: () = {
++        assert!(cfg!(target_endian = "little"));
++        assert!(
++            INLINE >= size_of::<ResourceId>(),
++            "byte slot must fit its external identity"
++        );
++        assert!(
++            INLINE.is_multiple_of(core::mem::align_of::<u64>()),
++            "byte slot capacity must preserve its padding-free layout"
++        );
++    };
+     const ABI: ContractId = ContractHash::codec("native-small-bytes", 1, size_of::<Self>(), None)
+         .u64(N as u64)
+         .u64(TEXT as u64)
+         .u64(core::mem::align_of::<Self>() as u64)
+         .u64(core::mem::offset_of!(Self, len) as u64)
+         .u64(core::mem::offset_of!(Self, data) as u64)
+-        .u64(32)
++        .u64(INLINE as u64)
+         .child(super::IDENTITY_ABI)
+         .finish();
+     const GRAPH: ContractGraph = ContractGraph::new(
+@@ -573,7 +597,7 @@ unsafe impl<const N: usize, const TEXT: bool> Retained for ByteSlot<N, TEXT> {
+                 anchor: Some(super::graph_anchor::<Self>()),
+                 value: Shape {
+                     local: Self::ABI,
+-                    children: if N <= 32 {
++                    children: if N <= INLINE {
+                         &[]
+                     } else {
+                         &[<NativeBytes as Retained>::GRAPH.value()]
+@@ -581,7 +605,7 @@ unsafe impl<const N: usize, const TEXT: bool> Retained for ByteSlot<N, TEXT> {
+                 },
+                 object: Shape {
+                     local: Self::ABI,
+-                    children: if N <= 32 {
++                    children: if N <= INLINE {
+                         &[]
+                     } else {
+                         &[<NativeBytes as Retained>::GRAPH.object()]
+@@ -595,7 +619,7 @@ unsafe impl<const N: usize, const TEXT: bool> Retained for ByteSlot<N, TEXT> {
+             ReferenceNode {
+                 anchor: Some(super::graph_anchor::<Self>()),
+                 edges: Some(0),
+-                children: if N <= 32 {
++                children: if N <= INLINE {
+                     &[]
+                 } else {
+                     &[<NativeBytes as Retained>::REFERENCE_GRAPH]
+@@ -604,7 +628,7 @@ unsafe impl<const N: usize, const TEXT: bool> Retained for ByteSlot<N, TEXT> {
+         },
+     );
+     unsafe fn write(self, target: *mut u8) {
+-        // SAFETY: repr(C) has u64 followed by exactly 32 bytes, no padding.
++        // SAFETY: the compiled capacity makes this repr(C) layout padding-free.
+         unsafe {
+             target
+                 .add(core::mem::offset_of!(Self, len))
+@@ -613,24 +637,28 @@ unsafe impl<const N: usize, const TEXT: bool> Retained for ByteSlot<N, TEXT> {
+             core::ptr::copy_nonoverlapping(
+                 self.data.as_ptr(),
+                 target.add(core::mem::offset_of!(Self, data)),
+-                32,
++                INLINE,
+             );
+         }
+     }
+     fn visit_references(&self, visit: &mut dyn FnMut(ResourceId)) {
+-        if N > 32 && self.len > 32 {
++        if N > INLINE && self.len > INLINE as u64 {
+             visit(self.external().id());
+         }
+     }
+     #[inline(always)]
+     fn same_references(&self, other: &Self) -> bool {
+-        match (N > 32 && self.len > 32, N > 32 && other.len > 32) {
++        match (
++            N > INLINE && self.len > INLINE as u64,
++            N > INLINE && other.len > INLINE as u64,
++        ) {
+             (false, false) => true,
+             (true, true) => self.external().same_references(&other.external()),
+             _ => false,
+         }
+     }
+     fn validate_bytes(bytes: &[u8]) -> Result<()> {
++        let () = Self::NATIVE_VALIDATE;
+         if bytes.len() != size_of::<Self>() {
+             return Err(Error::Codec("native bytes slot size"));
+         }
+@@ -638,7 +666,7 @@ unsafe impl<const N: usize, const TEXT: bool> Retained for ByteSlot<N, TEXT> {
+         if len > N {
+             return Err(Error::Codec("native bytes declared bound"));
+         }
+-        if TEXT && len <= 32 {
++        if TEXT && len <= INLINE {
+             core::str::from_utf8(
+                 &bytes[core::mem::offset_of!(Self, data)..core::mem::offset_of!(Self, data) + len],
+             )
+diff --git a/ver1/crates/cdk-rsx-store/src/retained/inline.rs b/ver1/crates/cdk-rsx-store/src/retained/inline.rs
+index 9191aa1457214127a2d006705e165be5345be553..265e7db19dd459f416b5996c97271953f085f5bf 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained/inline.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained/inline.rs
+@@ -5,16 +5,78 @@ use crate::codec::graph::{ContractGraph, ContractNode, ReferenceGraph, Reference
+ use crate::codec::{ContractHash, ContractId};
+ use crate::storage::{MAX_ALLOCATION, mutation, with_storage};
+ use crate::{Error, ResourceId, Result, Storage, StoreRead, StoreWrite};
++use core::marker::PhantomData;
+ 
+-#[repr(C)]
+-union Payload<T: Native, const INLINE: usize> {
+-    inline: [u8; INLINE],
+-    cell: Cell<T>,
++/// One current immutable-value policy for application payloads and errors.
++pub const INLINE_VALUE_BYTES: usize = 384;
++
++/// Generated callers use a concrete slot, with no dependent const expression.
++#[doc(hidden)]
++pub const fn selected_value_bytes(slot_bytes: usize) -> usize {
++    if slot_bytes <= INLINE_VALUE_BYTES {
++        slot_bytes
++    } else {
++        size_of::<Cell<()>>()
++    }
+ }
+-impl<T: Native, const INLINE: usize> Copy for Payload<T, INLINE> {}
+-impl<T: Native, const INLINE: usize> Clone for Payload<T, INLINE> {
+-    fn clone(&self) -> Self {
+-        *self
++
++mod sealed {
++    pub trait Sealed {}
++}
++
++/// Initialized pointer-free backing supplied by Store; grants no access.
++/// An unsafe Retained author can select a backing, but cannot understate its extent:
++/// ```compile_fail
++/// use cdk_rsx_store::{Retained, retained::{ValueSlot, inline::ValueBytes}};
++/// #[derive(Clone, Copy)]
++/// struct Bad(u64);
++/// unsafe impl Retained for Bad {
++///     type ValueBuffer = ValueBytes<1>;
++///     const ABI: cdk_rsx_store::codec::ContractId = <u64 as Retained>::ABI;
++///     unsafe fn write(self, target: *mut u8) { unsafe { self.0.write(target) } }
++/// }
++/// const _: () = <ValueSlot<Bad> as Retained>::NATIVE_VALIDATE;
++/// ```
++#[doc(hidden)]
++pub trait ValueBuffer: sealed::Sealed + Copy + 'static {
++    fn zeroed() -> Self;
++    fn as_ptr(&self) -> *const u8;
++    fn as_mut_ptr(&mut self) -> *mut u8;
++}
++
++/// Exact backing, using real Retained unaligned I/O rather than typed casts.
++#[doc(hidden)]
++#[repr(transparent)]
++#[derive(Clone, Copy)]
++pub struct ValueBytes<const N: usize>([u8; N]);
++impl<const N: usize> sealed::Sealed for ValueBytes<N> {}
++impl<const N: usize> ValueBuffer for ValueBytes<N> {
++    fn zeroed() -> Self {
++        Self([0; N])
++    }
++    fn as_ptr(&self) -> *const u8 {
++        self.0.as_ptr()
++    }
++    fn as_mut_ptr(&mut self) -> *mut u8 {
++        self.0.as_mut_ptr()
++    }
++}
++
++/// Conservative current representation for generic and custom native slots.
++#[doc(hidden)]
++#[repr(C, align(8))]
++#[derive(Clone, Copy)]
++pub struct FixedValueBuffer([u8; INLINE_VALUE_BYTES]);
++impl sealed::Sealed for FixedValueBuffer {}
++impl ValueBuffer for FixedValueBuffer {
++    fn zeroed() -> Self {
++        Self([0; INLINE_VALUE_BYTES])
++    }
++    fn as_ptr(&self) -> *const u8 {
++        self.0.as_ptr()
++    }
++    fn as_mut_ptr(&mut self) -> *mut u8 {
++        self.0.as_mut_ptr()
+     }
+ }
+ 
+@@ -27,41 +89,46 @@ impl<T: Native, const INLINE: usize> Clone for Payload<T, INLINE> {
+ /// independently mutable resource or an authority to open its containing module.
+ /// Bound projections expose only `get`, which lifts a detached application value.
+ #[repr(C)]
+-pub struct ValueSlot<T: Native, const INLINE: usize> {
+-    payload: Payload<T, INLINE>,
++pub struct ValueSlot<T: Native> {
++    payload: <T::Slot as Retained>::ValueBuffer,
++    marker: PhantomData<fn() -> T>,
+ }
+-impl<T: Native, const INLINE: usize> Copy for ValueSlot<T, INLINE> {}
+-impl<T: Native, const INLINE: usize> Clone for ValueSlot<T, INLINE> {
++impl<T: Native> Copy for ValueSlot<T> {}
++impl<T: Native> Clone for ValueSlot<T> {
+     fn clone(&self) -> Self {
+         *self
+     }
+ }
+-impl<T: Native, const INLINE: usize> core::fmt::Debug for ValueSlot<T, INLINE> {
++impl<T: Native> core::fmt::Debug for ValueSlot<T> {
+     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+         f.debug_struct("ValueSlot")
+             .field("inline", &self.is_inline())
+             .finish_non_exhaustive()
+     }
+ }
+-impl<T: Native, const INLINE: usize> ValueSlot<T, INLINE> {
++impl<T: Native> ValueSlot<T> {
+     pub fn new(write: &mut dyn StoreWrite, value: T) -> Result<Self> {
+         let () = Self::NATIVE_VALIDATE;
+         with_storage(write, Storage::Retained, |write| {
+             mutation(write, |write| {
+-                if size_of::<T::Slot>() <= INLINE {
++                if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+                     let slot = value.lower(write)?;
+-                    let mut payload = Payload {
+-                        inline: [0; INLINE],
+-                    };
++                    let mut payload = <T::Slot as Retained>::ValueBuffer::zeroed();
+                     // SAFETY: this initialized inline buffer fits
+                     // the complete Slot. Retained writes accept unaligned targets.
+-                    unsafe { slot.write(payload.inline.as_mut_ptr()) };
+-                    Ok(Self { payload })
++                    unsafe { slot.write(payload.as_mut_ptr()) };
++                    Ok(Self {
++                        payload,
++                        marker: PhantomData,
++                    })
+                 } else {
++                    let cell = Cell::new(write, value)?;
++                    let mut payload = <T::Slot as Retained>::ValueBuffer::zeroed();
++                    // SAFETY: NATIVE_VALIDATE proves the complete Cell extent.
++                    unsafe { cell.write(payload.as_mut_ptr()) };
+                     Ok(Self {
+-                        payload: Payload {
+-                            cell: Cell::new(write, value)?,
+-                        },
++                        payload,
++                        marker: PhantomData,
+                     })
+                 }
+             })
+@@ -69,19 +136,19 @@ impl<T: Native, const INLINE: usize> ValueSlot<T, INLINE> {
+     }
+ 
+     pub fn get(self, read: &dyn StoreRead) -> Result<T> {
+-        if size_of::<T::Slot>() <= INLINE {
++        if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+             // SAFETY: this type's constructor initializes inline Slot bytes;
+             // native reading is unaligned and the complete extent fits.
+-            let slot = unsafe { T::Slot::read(self.payload.inline.as_ptr()) };
++            let slot = unsafe { T::Slot::read(self.payload.as_ptr()) };
+             T::lift(slot, read)
+         } else {
+             // SAFETY: the compile-time representation is an initialized Cell.
+-            unsafe { self.payload.cell }.get(read)
++            unsafe { Cell::<T>::read(self.payload.as_ptr()) }.get(read)
+         }
+     }
+ 
+     pub const fn is_inline(&self) -> bool {
+-        size_of::<T::Slot>() <= INLINE
++        size_of::<T::Slot>() <= INLINE_VALUE_BYTES
+     }
+ }
+ 
+@@ -89,13 +156,15 @@ impl<T: Native, const INLINE: usize> ValueSlot<T, INLINE> {
+ // Inline operations follow the trusted unaligned Retained contract; fallback
+ // follows the ordinary Cell owning edge. Padding is initialized on write.
+ // No T::Slot member imposes its alignment or size on a large fallback.
+-unsafe impl<T: Native, const INLINE: usize> Retained for ValueSlot<T, INLINE> {
++unsafe impl<T: Native> Retained for ValueSlot<T> {
+     const ABI: ContractId =
+-        ContractHash::codec("native.immutable-value-slot", 1, size_of::<Self>(), None)
++        ContractHash::codec("native.immutable-value-slot", 2, size_of::<Self>(), None)
+             .u64(align_of::<Self>() as u64)
+-            .u64(INLINE as u64)
+-            .u64((size_of::<T::Slot>() <= INLINE) as u64)
+-            .child(if size_of::<T::Slot>() <= INLINE {
++            .u64(size_of::<<T::Slot as Retained>::ValueBuffer>() as u64)
++            .u64(align_of::<<T::Slot as Retained>::ValueBuffer>() as u64)
++            .u64(INLINE_VALUE_BYTES as u64)
++            .u64((size_of::<T::Slot>() <= INLINE_VALUE_BYTES) as u64)
++            .child(if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+                 T::Slot::ABI
+             } else {
+                 <Cell<T> as Retained>::ABI
+@@ -107,7 +176,7 @@ unsafe impl<T: Native, const INLINE: usize> Retained for ValueSlot<T, INLINE> {
+                 anchor: Some(super::graph_anchor::<Self>()),
+                 value: Shape {
+                     local: Self::ABI,
+-                    children: if size_of::<T::Slot>() <= INLINE {
++                    children: if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+                         &[T::Slot::GRAPH.value()]
+                     } else {
+                         &[<Cell<T> as Retained>::GRAPH.value()]
+@@ -115,7 +184,7 @@ unsafe impl<T: Native, const INLINE: usize> Retained for ValueSlot<T, INLINE> {
+                 },
+                 object: Shape {
+                     local: Self::ABI,
+-                    children: if size_of::<T::Slot>() <= INLINE {
++                    children: if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+                         &[T::Slot::GRAPH.object()]
+                     } else {
+                         &[<Cell<T> as Retained>::GRAPH.object()]
+@@ -129,7 +198,7 @@ unsafe impl<T: Native, const INLINE: usize> Retained for ValueSlot<T, INLINE> {
+             ReferenceNode {
+                 anchor: Some(super::graph_anchor::<Self>()),
+                 edges: Some(0),
+-                children: if size_of::<T::Slot>() <= INLINE {
++                children: if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+                     &[T::Slot::REFERENCE_GRAPH]
+                 } else {
+                     &[<Cell<T> as Retained>::REFERENCE_GRAPH]
+@@ -139,6 +208,19 @@ unsafe impl<T: Native, const INLINE: usize> Retained for ValueSlot<T, INLINE> {
+     );
+     const NATIVE_VALIDATE: () = {
+         let () = T::Slot::NATIVE_VALIDATE;
++        assert!(
++            size_of::<<T::Slot as Retained>::ValueBuffer>()
++                >= if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
++                    size_of::<T::Slot>()
++                } else {
++                    size_of::<Cell<T>>()
++                },
++            "native value buffer cannot hold selected representation"
++        );
++        assert!(
++            size_of::<<T::Slot as Retained>::ValueBuffer>() <= INLINE_VALUE_BYTES,
++            "native value buffer exceeds immutable inline policy"
++        );
+         assert!(
+             size_of::<T::Slot>() as u64 <= MAX_ALLOCATION,
+             "native value slot exceeds Cell allocation limit"
+@@ -147,22 +229,18 @@ unsafe impl<T: Native, const INLINE: usize> Retained for ValueSlot<T, INLINE> {
+ 
+     unsafe fn write(self, target: *mut u8) {
+         // SAFETY: the caller grants this entire writable slot. Initialize
+-        // padding without reading dormant union bytes from `self`.
++        // padding before publishing the selected initialized bytes.
+         unsafe { core::ptr::write_bytes(target, 0, size_of::<Self>()) };
+-        if size_of::<T::Slot>() <= INLINE {
++        if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+             // SAFETY: every inline array byte was initialized by construction or
+             // a live native read. Copy just the compiled slot, then leave slack
+             // zeroed; no Rust T padding is copied from an ordinary T value.
+             unsafe {
+-                core::ptr::copy_nonoverlapping(
+-                    self.payload.inline.as_ptr(),
+-                    target,
+-                    size_of::<T::Slot>(),
+-                );
++                core::ptr::copy_nonoverlapping(self.payload.as_ptr(), target, size_of::<T::Slot>());
+             }
+         } else {
+-            // SAFETY: this type uses only the initialized Cell union member.
+-            unsafe { self.payload.cell.write(target) };
++            // SAFETY: this type initializes a complete Cell image in its buffer.
++            unsafe { Cell::<T>::read(self.payload.as_ptr()).write(target) };
+         }
+     }
+ 
+@@ -170,7 +248,7 @@ unsafe impl<T: Native, const INLINE: usize> Retained for ValueSlot<T, INLINE> {
+         if bytes.len() != size_of::<Self>() {
+             return Err(Error::Codec("native value slot size"));
+         }
+-        if size_of::<T::Slot>() <= INLINE {
++        if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+             T::Slot::validate_bytes(&bytes[..size_of::<T::Slot>()])
+         } else {
+             <Cell<T> as Retained>::validate_bytes(&bytes[..size_of::<Cell<T>>()])
+@@ -178,39 +256,40 @@ unsafe impl<T: Native, const INLINE: usize> Retained for ValueSlot<T, INLINE> {
+     }
+ 
+     fn visit_references(&self, visit: &mut dyn FnMut(ResourceId)) {
+-        if size_of::<T::Slot>() <= INLINE {
++        if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+             // SAFETY: this type always uses initialized inline Slot bytes.
+-            unsafe { T::Slot::read(self.payload.inline.as_ptr()) }.visit_references(visit);
++            unsafe { T::Slot::read(self.payload.as_ptr()) }.visit_references(visit);
+         } else {
+             // SAFETY: this type always uses the initialized Cell field.
+-            unsafe { self.payload.cell }.visit_references(visit);
++            unsafe { Cell::<T>::read(self.payload.as_ptr()) }.visit_references(visit);
+         }
+     }
+ 
+     fn same_references(&self, other: &Self) -> bool {
+-        if size_of::<T::Slot>() <= INLINE {
++        if size_of::<T::Slot>() <= INLINE_VALUE_BYTES {
+             // SAFETY: both values use initialized inline Slots of this type.
+-            unsafe { T::Slot::read(self.payload.inline.as_ptr()) }
+-                .same_references(&unsafe { T::Slot::read(other.payload.inline.as_ptr()) })
++            unsafe { T::Slot::read(self.payload.as_ptr()) }
++                .same_references(&unsafe { T::Slot::read(other.payload.as_ptr()) })
+         } else {
+             // SAFETY: both values use initialized Cell handles of this type.
+-            unsafe { self.payload.cell }.same_references(&unsafe { other.payload.cell })
++            unsafe { Cell::<T>::read(self.payload.as_ptr()) }
++                .same_references(&unsafe { Cell::<T>::read(other.payload.as_ptr()) })
+         }
+     }
+ }
+ 
+-pub struct ValueSlotView<T: Native, const INLINE: usize, A: Access> {
+-    access: CollectionAccess<ValueSlot<T, INLINE>, A>,
++pub struct ValueSlotView<T: Native, A: Access> {
++    access: CollectionAccess<ValueSlot<T>, A>,
+ }
+-impl<T: Native, const INLINE: usize, A: Access> Copy for ValueSlotView<T, INLINE, A> {}
+-impl<T: Native, const INLINE: usize, A: Access> Clone for ValueSlotView<T, INLINE, A> {
++impl<T: Native, A: Access> Copy for ValueSlotView<T, A> {}
++impl<T: Native, A: Access> Clone for ValueSlotView<T, A> {
+     fn clone(&self) -> Self {
+         *self
+     }
+ }
+-impl<T: Native, const INLINE: usize> Binding for ValueSlot<T, INLINE> {
++impl<T: Native> Binding for ValueSlot<T> {
+     type View<'a, A: Access>
+-        = ValueSlotView<T, INLINE, A>
++        = ValueSlotView<T, A>
+     where
+         Self: 'a;
+     fn view<A: Access>(&self, access: A) -> Self::View<'_, A> {
+@@ -219,7 +298,7 @@ impl<T: Native, const INLINE: usize> Binding for ValueSlot<T, INLINE> {
+         }
+     }
+ }
+-impl<T: Native, const INLINE: usize, A: Access> ValueSlotView<T, INLINE, A> {
++impl<T: Native, A: Access> ValueSlotView<T, A> {
+     pub fn get(&self) -> Result<T> {
+         self.access.read(|read| self.access.handle().get(read))
+     }
+diff --git a/ver1/crates/cdk-rsx-store/tests/byte_slot_policy.rs b/ver1/crates/cdk-rsx-store/tests/byte_slot_policy.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ae5cb7eaa6897313e1ecc1faa1a12db91ec1fec
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-store/tests/byte_slot_policy.rs
+@@ -0,0 +1,143 @@
++#![cfg(feature = "derive")]
++use cdk_rsx_store::module::Module;
++use cdk_rsx_store::retained::dynamic::{ByteSlot, NativeSlice};
++use cdk_rsx_store::{Error, MemoryContract, Persistent, Result, Retained, Store, VecMemory};
++
++type Body = ByteSlot<{ usize::MAX }, false, 256>;
++mod v1 {
++    use super::*;
++    #[derive(Persistent, MemoryContract)]
++    pub(super) struct Root {
++        pub(super) left: Option<NativeSlice<Body>>,
++        pub(super) right: Option<NativeSlice<Body>>,
++    }
++}
++use v1::Root;
++fn cleanup(store: &mut Store<VecMemory>, root: &Module<Root>) -> Result<()> {
++    for _ in 0..1024 {
++        let p = store.reclaim(root.owner(), 8)?;
++        assert!(p.work_units <= 8);
++        if !p.pending {
++            return Ok(());
++        }
++    }
++    panic!("bounded cleanup did not drain")
++}
++#[test]
++fn policy_preserves_default_abi_and_changes_only_its_own_contract() {
++    type Default = ByteSlot<{ usize::MAX }, false>;
++    assert_eq!(size_of::<Default>(), 40);
++    assert_eq!(size_of::<ByteSlot<{ usize::MAX }, false, 64>>(), 72);
++    assert_eq!(size_of::<Body>(), 264);
++    assert_eq!(
++        Default::ABI,
++        [
++            226, 214, 219, 146, 201, 18, 201, 74, 217, 88, 247, 40, 59, 56, 113, 38, 72, 16, 65,
++            138, 128, 238, 15, 71, 33, 243, 124, 155, 42, 59, 227, 237
++        ]
++    );
++    assert_ne!(Default::GRAPH.contract(), Body::GRAPH.contract());
++    assert_ne!(
++        Default::GRAPH.object_contract(),
++        Body::GRAPH.object_contract()
++    );
++    assert!(Body::validate_bytes(&[0; 40]).is_err());
++    assert_eq!(Default::REFERENCE_DEPTH, Some(1));
++    assert_eq!(Body::REFERENCE_DEPTH, Some(1));
++    assert_eq!(
++        <ByteSlot<256, false, 256> as Retained>::REFERENCE_DEPTH,
++        Some(0)
++    );
++}
++#[test]
++fn configured_boundary_keeps_large_payloads_and_reclaims_the_last_alias() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    let root = Module::create(&mut store, |_| {
++        Ok(Root {
++            left: None,
++            right: None,
++        })
++    })?;
++    let baseline = store.stats()?.live_resources;
++    for len in [0usize, 32, 33, 48, 64, 65, 198, 256, 257, 65_537, 1_950_001] {
++        let bytes: Vec<_> = (0..len).map(|n| (n % 251) as u8).collect();
++        root.update(&mut store, |write, saved| {
++            let slot = Body::from_bytes(&bytes, write)?;
++            let mut references = Vec::new();
++            slot.visit_references(&mut |id| references.push(id));
++            assert_eq!(references.len(), usize::from(len > 256));
++            saved.left = Some(NativeSlice::from_slice(write, &[slot, slot])?);
++            saved.right = Some(NativeSlice::from_slice(write, &[slot])?);
++            Ok(())
++        })?;
++        assert_eq!(
++            store.stats()?.live_resources,
++            baseline + 2 + u64::from(len > 256)
++        );
++        root.update(&mut store, |_, saved| {
++            saved.left = None;
++            Ok(())
++        })?;
++        cleanup(&mut store, &root)?;
++        store = Store::open(store.into_memory())?;
++        root.read(&store, |read, saved| {
++            let slot = saved.right.unwrap().get(read, 0)?.unwrap();
++            assert_eq!(slot.len(), len);
++            assert_eq!(slot.to_bytes(read)?, bytes);
++            Ok(())
++        })?;
++        root.update(&mut store, |_, saved| {
++            saved.right = None;
++            Ok(())
++        })?;
++        cleanup(&mut store, &root)?;
++        assert_eq!(store.stats()?.live_resources, baseline);
++    }
++    Ok(())
++}
++#[test]
++fn configured_text_keeps_declared_bounds_and_utf8_admission() -> Result<()> {
++    use cdk_rsx_store::OwnerId;
++    let mut store = Store::format(VecMemory::new())?;
++    let baseline = store.stats()?.live_resources;
++    store.write(OwnerId(17), |write| {
++        assert!(matches!(
++            ByteSlot::<4, true, 64>::from_bytes(b"12345", write),
++            Err(Error::Bounds)
++        ));
++        assert!(ByteSlot::<4, true, 64>::from_bytes(&[0xff], write).is_err());
++        let valid = ByteSlot::<4, true, 64>::from_bytes("λ".as_bytes(), write)?;
++        assert_eq!(valid.to_bytes(write)?, "λ".as_bytes());
++        Ok(())
++    })?;
++    assert_eq!(store.stats()?.live_resources, baseline);
++    Ok(())
++}
++
++#[derive(Persistent)]
++struct PolicyRoot<const INLINE: usize> {
++    values: NativeSlice<ByteSlot<{ usize::MAX }, false, INLINE>>,
++}
++impl<const INLINE: usize> MemoryContract for PolicyRoot<INLINE> {
++    const VERSION: u32 = 1;
++}
++#[test]
++fn changed_policy_is_rejected_before_opening_the_saved_root() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    let bytes = vec![7; 198];
++    Module::<PolicyRoot<32>>::create(&mut store, |write| {
++        let slot = ByteSlot::from_bytes(&bytes, write)?;
++        Ok(PolicyRoot {
++            values: NativeSlice::from_slice(write, &[slot])?,
++        })
++    })?;
++    store = Store::open(store.into_memory())?;
++    assert!(matches!(
++        Module::<PolicyRoot<256>>::open(&store),
++        Err(Error::SchemaMismatch)
++    ));
++    Module::<PolicyRoot<32>>::open(&store)?.read(&store, |read, root| {
++        assert_eq!(root.values.get(read, 0)?.unwrap().to_bytes(read)?, bytes);
++        Ok(())
++    })
++}
+diff --git a/ver1/crates/cdk-rsx-store/tests/inline_values.rs b/ver1/crates/cdk-rsx-store/tests/inline_values.rs
+index 98b9031f5f416212c7a4ce6a77d02330befd41e9..21c1eb4d1627a87a323bdec39b466f88facf9050 100644
+--- a/ver1/crates/cdk-rsx-store/tests/inline_values.rs
++++ b/ver1/crates/cdk-rsx-store/tests/inline_values.rs
+@@ -20,20 +20,20 @@ fn small_values_allocate_no_resource_and_threshold_keeps_large_fallback() -> Res
+     let mut store = Store::format(VecMemory::new())?;
+     let before = store.stats()?.live_resources;
+     let (inline, fallback) = store.write(OwnerId(60), |write| {
+-        let inline = ValueSlot::<[u8; 64], 64>::new(write, [3; 64])?;
+-        let fallback = ValueSlot::<[u8; 64], 63>::new(write, [7; 64])?;
++        let inline = ValueSlot::<[u8; 384]>::new(write, [3; 384])?;
++        let fallback = ValueSlot::<[u8; 385]>::new(write, [7; 385])?;
+         assert!(inline.is_inline());
+         assert!(!fallback.is_inline());
+-        assert_eq!(inline.get(write)?, [3; 64]);
+-        assert_eq!(fallback.get(write)?, [7; 64]);
++        assert_eq!(inline.get(write)?, [3; 384]);
++        assert_eq!(fallback.get(write)?, [7; 385]);
+         assert!(references(&inline).is_empty());
+         assert_eq!(references(&fallback).len(), 1);
+         Ok((inline, fallback))
+     })?;
+     assert_eq!(store.stats()?.live_resources, before + 1);
+     store.read(OwnerId(60), |read| {
+-        assert_eq!(inline.get(read)?, [3; 64]);
+-        assert_eq!(fallback.get(read)?, [7; 64]);
++        assert_eq!(inline.get(read)?, [3; 384]);
++        assert_eq!(fallback.get(read)?, [7; 385]);
+         Ok(())
+     })
+ }
+@@ -50,7 +50,7 @@ fn inline_aliases_preserve_exact_owning_multiplicity_and_scalar_updates() -> Res
+     store.write(OwnerId(61), |write| {
+         let a = Cell::new(write, 1u64)?;
+         let b = Cell::new(write, 2u64)?;
+-        let old = ValueSlot::<Links, 96>::new(
++        let old = ValueSlot::<Links>::new(
+             write,
+             Links {
+                 counter: 0,
+@@ -93,7 +93,7 @@ fn inline_aliases_preserve_exact_owning_multiplicity_and_scalar_updates() -> Res
+ fn fallback_copies_keep_one_payload_identity_and_normal_owner_admission() -> Result<()> {
+     let mut store = Store::format(VecMemory::new())?;
+     let slot = store.write(OwnerId(62), |write| {
+-        let slot = ValueSlot::<[u8; 64], 8>::new(write, [9; 64])?;
++        let slot = ValueSlot::<[u8; 512]>::new(write, [9; 512])?;
+         let id = references(&slot)[0];
+         let a = Cell::new(write, slot)?;
+         let b = Cell::new(write, slot)?;
+@@ -114,8 +114,8 @@ struct Document {
+ }
+ #[derive(Persistent)]
+ struct Root {
+-    left: Cell<ValueSlot<Document, 128>>,
+-    right: Cell<ValueSlot<Document, 128>>,
++    left: Cell<ValueSlot<Document>>,
++    right: Cell<ValueSlot<Document>>,
+ }
+ impl MemoryContract for Root {
+     const VERSION: u32 = 1;
+@@ -181,29 +181,36 @@ fn dynamic_snapshots_stay_immutable_shared_and_reopenable_with_scoped_reads() ->
+ fn native_bytes_validate_boolean_payloads_and_zero_padding() -> Result<()> {
+     let mut store = Store::format(VecMemory::new())?;
+     store.write(OwnerId(64), |write| {
+-        let value = ValueSlot::<bool, 17>::new(write, true)?;
+-        let mut bytes = vec![0xa5; size_of::<ValueSlot<bool, 17>>()];
++        let value = ValueSlot::<bool>::new(write, true)?;
++        let mut bytes = vec![0xa5; size_of::<ValueSlot<bool>>()];
+         unsafe { value.write(bytes.as_mut_ptr()) };
+-        ValueSlot::<bool, 17>::validate_bytes(&bytes)?;
++        ValueSlot::<bool>::validate_bytes(&bytes)?;
+         let offset = 0;
+         assert_eq!(bytes[offset], 1);
+-        assert!(bytes[offset + 1..].iter().all(|byte| *byte == 0));
++        assert_eq!(bytes.len(), 1, "concrete scalar has no reserved slack");
+         bytes[offset] = 2;
+-        assert!(ValueSlot::<bool, 17>::validate_bytes(&bytes).is_err());
+-        assert!(ValueSlot::<bool, 17>::validate_bytes(&bytes[..bytes.len() - 1]).is_err());
++        assert!(ValueSlot::<bool>::validate_bytes(&bytes).is_err());
++        assert!(ValueSlot::<bool>::validate_bytes(&bytes[..bytes.len() - 1]).is_err());
+         Ok(())
+     })
+ }
+ 
+ #[test]
+-fn capacity_and_descendant_changes_discriminate_contracts() {
+-    assert_eq!(ValueSlot::<u64, 8>::REFERENCE_DEPTH, Some(0));
+-    assert_eq!(ValueSlot::<u64, 0>::REFERENCE_DEPTH, Some(1));
+-    assert_ne!(ValueSlot::<u64, 8>::ABI, ValueSlot::<u64, 9>::ABI);
++fn physical_layout_and_descendant_changes_discriminate_contracts() {
++    assert_eq!(ValueSlot::<u64>::REFERENCE_DEPTH, Some(0));
++    assert_eq!(ValueSlot::<[u8; 385]>::REFERENCE_DEPTH, Some(1));
+     assert_ne!(
+-        ValueSlot::<u64, 8>::GRAPH.contract(),
+-        ValueSlot::<u32, 8>::GRAPH.contract()
++        ValueSlot::<u64>::GRAPH.contract(),
++        ValueSlot::<u32>::GRAPH.contract()
+     );
++    let old_fixed =
++        cdk_rsx_store::codec::ContractHash::codec("native.immutable-value-slot", 1, 384, None)
++            .u64(8)
++            .u64(384)
++            .u64(1)
++            .child(u64::ABI)
++            .finish();
++    assert_ne!(ValueSlot::<u64>::ABI, old_fixed);
+ }
+ 
+ #[test]
+@@ -214,7 +221,7 @@ fn full_previous_cell_allocation_limit_still_fits_fallback() -> Result<()> {
+             const MAX: usize = cdk_rsx_store::storage::MAX_ALLOCATION as usize;
+             let mut store = Store::format(VecMemory::new())?;
+             store.write(OwnerId(65), |write| {
+-                let slot = ValueSlot::<[u8; MAX], 8>::new(write, [11; MAX])?;
++                let slot = ValueSlot::<[u8; MAX]>::new(write, [11; MAX])?;
+                 assert!(!slot.is_inline());
+                 let saved = Cell::new(write, slot)?;
+                 let value = saved.get(write)?.get(write)?;
+@@ -236,10 +243,10 @@ struct Aligned {
+ }
+ #[test]
+ fn inline_payload_supports_unaligned_native_reads_and_explicit_padding() -> Result<()> {
+-    assert!(align_of::<ValueSlot<Aligned, 64>>() < align_of::<Aligned>());
++    assert!(align_of::<ValueSlot<Aligned>>() < align_of::<Aligned>());
+     let mut store = Store::format(VecMemory::new())?;
+     store.write(OwnerId(66), |write| {
+-        let slot = ValueSlot::<Aligned, 64>::new(
++        let slot = ValueSlot::<Aligned>::new(
+             write,
+             Aligned {
+                 number: u128::MAX - 7,
+@@ -247,6 +254,11 @@ fn inline_payload_supports_unaligned_native_reads_and_explicit_padding() -> Resu
+             },
+         )?;
+         let saved = Cell::new(write, slot)?;
++        let mut bytes = vec![0xa5; size_of::<ValueSlot<Aligned>>() + 1];
++        unsafe { slot.write(bytes.as_mut_ptr().add(1)) };
++        assert!(bytes[18..].iter().all(|b| *b == 0));
++        let copied = unsafe { ValueSlot::<Aligned>::read(bytes.as_ptr().add(1)) };
++        assert_eq!(copied.get(write)?.number, u128::MAX - 7);
+         let result = saved.get(write)?.get(write)?;
+         assert_eq!(result.number, u128::MAX - 7);
+         assert!(result.active);
+@@ -254,6 +266,187 @@ fn inline_payload_supports_unaligned_native_reads_and_explicit_padding() -> Resu
+     })
+ }
+ 
++#[derive(Clone, Debug, PartialEq, Native)]
++struct Concrete304 {
++    words: [u64; 38],
++}
++#[derive(Clone, Debug, PartialEq, Native)]
++struct GenericValue<T: Native> {
++    value: T,
++}
++#[derive(Clone, Debug, PartialEq, Native)]
++enum MediumError {
++    App(Concrete304),
++    Unknown,
++}
++#[test]
++fn concrete_and_generic_choices_use_one_policy_without_application_bounds() -> Result<()> {
++    fn roundtrip<T: Native>(value: T, write: &mut dyn cdk_rsx_store::StoreWrite) -> Result<T> {
++        let slot = ValueSlot::new(write, value)?;
++        slot.get(write)
++    }
++    assert_eq!(size_of::<ValueSlot<Concrete304>>(), 304);
++    assert_eq!(align_of::<ValueSlot<Concrete304>>(), 1);
++    assert_eq!(size_of::<ValueSlot<GenericValue<u64>>>(), 384);
++    assert_eq!(align_of::<ValueSlot<GenericValue<u64>>>(), 8);
++    assert_eq!(size_of::<ValueSlot<[u64; 38]>>(), 384);
++    let mut store = Store::format(VecMemory::new())?;
++    store.write(OwnerId(68), |write| {
++        assert_eq!(
++            roundtrip(Concrete304 { words: [7; 38] }, write)?.words,
++            [7; 38]
++        );
++        assert_eq!(roundtrip(GenericValue { value: 11u64 }, write)?.value, 11);
++        Ok(())
++    })
++}
++
++#[test]
++fn medium_errors_inline_under_shared_policy_and_preserve_exact_values() -> Result<()> {
++    assert!(size_of::<<MediumError as Native>::Slot>() > 64);
++    assert!(size_of::<<MediumError as Native>::Slot>() <= 384);
++    let mut store = Store::format(VecMemory::new())?;
++    let before = store.stats()?.live_resources;
++    store.write(OwnerId(69), |write| {
++        let error = MediumError::App(Concrete304 { words: [13; 38] });
++        let slot = ValueSlot::new(write, error.clone())?;
++        assert!(slot.is_inline());
++        assert_eq!(slot.get(write)?, error);
++        assert!(references(&slot).is_empty());
++        Ok(())
++    })?;
++    assert_eq!(store.stats()?.live_resources, before);
++    Ok(())
++}
++
++#[test]
++fn zero_sized_values_support_cells_and_unaligned_io() -> Result<()> {
++    assert_eq!(size_of::<ValueSlot<()>>(), 0);
++    let mut store = Store::format(VecMemory::new())?;
++    store.write(OwnerId(70), |write| {
++        let slot = ValueSlot::new(write, ())?;
++        assert!(slot.is_inline());
++        let saved = Cell::new(write, slot)?;
++        assert_eq!(saved.get(write)?.get(write)?, ());
++        assert_eq!(ValueSlot::<()>::validate_bytes(&[]), Ok(()));
++        assert!(references(&slot).is_empty());
++        Ok(())
++    })
++}
++
++#[derive(Clone, Copy)]
++struct CustomRetained(u64);
++// SAFETY: same initialized scalar, no owning references or pointers.
++unsafe impl Retained for CustomRetained {
++    const ABI: cdk_rsx_store::codec::ContractId = u64::ABI;
++    unsafe fn write(self, target: *mut u8) {
++        unsafe { self.0.write(target) }
++    }
++}
++#[derive(Clone, Copy)]
++struct CustomAlignedBuffer(u64);
++// SAFETY: same initialized scalar; the selected byte backing is checked by ValueSlot.
++unsafe impl Retained for CustomAlignedBuffer {
++    type ValueBuffer = cdk_rsx_store::retained::inline::ValueBytes<384>;
++    const ABI: cdk_rsx_store::codec::ContractId = u64::ABI;
++    unsafe fn write(self, target: *mut u8) {
++        unsafe { self.0.write(target) }
++    }
++}
++struct CustomNative(String);
++impl Native for CustomNative {
++    type Slot = u64;
++    fn lower(&self, _: &mut dyn cdk_rsx_store::StoreWrite) -> Result<u64> {
++        Ok(self.0.parse().unwrap())
++    }
++    fn lift(slot: u64, _: &dyn cdk_rsx_store::StoreRead) -> Result<Self> {
++        Ok(Self(slot.to_string()))
++    }
++}
++#[test]
++fn custom_native_and_retained_defaults_and_alignment_enter_physical_contract() -> Result<()> {
++    assert_eq!(size_of::<ValueSlot<CustomRetained>>(), 384);
++    assert_eq!(align_of::<ValueSlot<CustomRetained>>(), 8);
++    assert_eq!(size_of::<ValueSlot<CustomAlignedBuffer>>(), 384);
++    assert_eq!(align_of::<ValueSlot<CustomAlignedBuffer>>(), 1);
++    assert_ne!(
++        ValueSlot::<CustomRetained>::ABI,
++        ValueSlot::<CustomAlignedBuffer>::ABI
++    );
++    assert_ne!(ValueSlot::<CustomRetained>::ABI, ValueSlot::<u64>::ABI);
++    let old_fixed =
++        cdk_rsx_store::codec::ContractHash::codec("native.immutable-value-slot", 1, 384, None)
++            .u64(8)
++            .u64(384)
++            .u64(1)
++            .child(u64::ABI)
++            .finish();
++    assert_ne!(
++        ValueSlot::<CustomRetained>::ABI,
++        old_fixed,
++        "unchanged fixed width still gets a new physical contract"
++    );
++    assert_eq!(size_of::<ValueSlot<CustomNative>>(), 8);
++    let mut store = Store::format(VecMemory::new())?;
++    store.write(OwnerId(71), |write| {
++        let custom = ValueSlot::new(write, CustomRetained(17))?;
++        let native = ValueSlot::new(write, CustomNative("19".into()))?;
++        let mut bytes = [0xa5; 384];
++        unsafe { custom.write(bytes.as_mut_ptr()) };
++        assert!(bytes[8..].iter().all(|b| *b == 0));
++        assert_eq!(custom.get(write)?.0, 17);
++        assert_eq!(native.get(write)?.0, "19");
++        Ok(())
++    })
++}
++
++#[derive(Native)]
++struct ConcreteMaximum {
++    bytes: [u8; cdk_rsx_store::storage::MAX_ALLOCATION as usize],
++}
++#[derive(Native)]
++struct ConcreteOverAligned {
++    value: OverAligned,
++}
++#[test]
++fn concrete_maximum_and_overaligned_fallbacks_use_only_cell_bytes() -> Result<()> {
++    assert_eq!(size_of::<ValueSlot<ConcreteMaximum>>(), 32);
++    assert_eq!(align_of::<ValueSlot<ConcreteMaximum>>(), 1);
++    assert_eq!(size_of::<ValueSlot<ConcreteOverAligned>>(), 32);
++    assert_eq!(align_of::<ValueSlot<ConcreteOverAligned>>(), 1);
++    std::thread::Builder::new()
++        .stack_size(64 * 1024 * 1024)
++        .spawn(|| {
++            let mut store = Store::format(VecMemory::new())?;
++            store.write(OwnerId(72), |write| {
++                let max = ValueSlot::new(
++                    write,
++                    ConcreteMaximum {
++                        bytes: [23; cdk_rsx_store::storage::MAX_ALLOCATION as usize],
++                    },
++                )?;
++                let aligned = ValueSlot::new(
++                    write,
++                    ConcreteOverAligned {
++                        value: OverAligned { byte: 29 },
++                    },
++                )?;
++                assert!(!max.is_inline());
++                assert!(!aligned.is_inline());
++                let a = Cell::new(write, max)?;
++                let b = Cell::new(write, aligned)?;
++                let value = a.get(write)?.get(write)?;
++                assert_eq!(value.bytes[0], 23);
++                assert_eq!(*value.bytes.last().unwrap(), 23);
++                assert_eq!(b.get(write)?.get(write)?.value.byte, 29);
++                Ok(())
++            })
++        })
++        .unwrap()
++        .join()
++        .unwrap()
++}
++
+ #[repr(C, align(524288))]
+ #[derive(Clone, Copy)]
+ struct OverAligned {
+@@ -279,9 +472,9 @@ fn large_alignment_does_not_inflate_fallback_heads() -> Result<()> {
+     #[repr(C)]
+     #[derive(Clone, Copy, Retained)]
+     struct Head {
+-        values: [ValueSlot<OverAligned, 384>; 3],
++        values: [ValueSlot<OverAligned>; 3],
+     }
+-    assert_eq!(size_of::<ValueSlot<OverAligned, 384>>(), 384);
++    assert_eq!(size_of::<ValueSlot<OverAligned>>(), 384);
+     assert_eq!(size_of::<Head>(), 3 * 384);
+     std::thread::Builder::new()
+         .stack_size(64 * 1024 * 1024)
+diff --git a/ver1/research/experiments/descriptor-cache-ic/canister/src/probe/memory/v1.rs b/ver1/research/experiments/descriptor-cache-ic/canister/src/probe/memory/v1.rs
+index a55c2fc7788bafcefd66b175246c3096e1c6fb80..5c368c3eb24b2bfc358fedcdeecc7db95090300f 100644
+--- a/ver1/research/experiments/descriptor-cache-ic/canister/src/probe/memory/v1.rs
++++ b/ver1/research/experiments/descriptor-cache-ic/canister/src/probe/memory/v1.rs
+@@ -17,8 +17,8 @@ pub(in crate::probe) struct Document {
+     pub(in crate::probe) children: [Cell<u64>; 2],
+     pub(in crate::probe) counter: Counter,
+ }
+-pub(in crate::probe) type DocumentSlot = ValueSlot<Document, 128>;
+-pub(in crate::probe) type LargeSlot = ValueSlot<[u8; 65536], 8>;
++pub(in crate::probe) type DocumentSlot = ValueSlot<Document>;
++pub(in crate::probe) type LargeSlot = ValueSlot<[u8; 65536]>;
+ 
+ #[repr(C)]
+ #[derive(Clone, Copy, Native, Default)]
+@@ -47,7 +47,7 @@ pub(in crate::probe) struct CacheTable {
+ #[derive(Persistent, MemoryContract)]
+ pub(in crate::probe) struct Memory {
+     pub(in crate::probe) head: Cell<Head>,
+-    pub(in crate::probe) scalar: Cell<ValueSlot<u64, 8>>,
++    pub(in crate::probe) scalar: Cell<ValueSlot<u64>>,
+     pub(in crate::probe) cache_cells: Cell<Option<CacheTable>>,
+ }
+ #[derive(Clone, Copy, Persistent)]
+diff --git a/ver1/research/experiments/value-slot-ic/canister/src/probe/memory/v1.rs b/ver1/research/experiments/value-slot-ic/canister/src/probe/memory/v1.rs
+index 6de09649911d336b8f7b385038266eeda199b6a2..567802b3153d154cb7e7df4bb273f0cdb25546c5 100644
+--- a/ver1/research/experiments/value-slot-ic/canister/src/probe/memory/v1.rs
++++ b/ver1/research/experiments/value-slot-ic/canister/src/probe/memory/v1.rs
+@@ -17,8 +17,8 @@ pub(in crate::probe) struct Document {
+     pub(in crate::probe) children: [Cell<u64>; 2],
+     pub(in crate::probe) counter: Counter,
+ }
+-pub(in crate::probe) type DocumentSlot = ValueSlot<Document, 128>;
+-pub(in crate::probe) type LargeSlot = ValueSlot<[u8; 65536], 8>;
++pub(in crate::probe) type DocumentSlot = ValueSlot<Document>;
++pub(in crate::probe) type LargeSlot = ValueSlot<[u8; 65536]>;
+ 
+ #[repr(C)]
+ #[derive(Clone, Copy, Native, Default)]
+@@ -41,7 +41,7 @@ impl Head {
+ #[derive(Persistent, MemoryContract)]
+ pub(in crate::probe) struct Memory {
+     pub(in crate::probe) head: Cell<Head>,
+-    pub(in crate::probe) scalar: Cell<ValueSlot<u64, 8>>,
++    pub(in crate::probe) scalar: Cell<ValueSlot<u64>>,
+ }
+ #[derive(Clone, Copy, Persistent)]
+ #[persistent(transparent)]

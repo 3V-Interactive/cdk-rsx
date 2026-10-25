@@ -1,0 +1,12 @@
+{
+  "source_commit": "6f9b6bac",
+  "command": "cargo test --manifest-path rrts/Cargo.toml --workspace --offline --locked",
+  "pinned_toolchain": "nightly-2026-10-15",
+  "target_lease": "playground/minima-opt-20261021/native.lock",
+  "test_cohorts": 33,
+  "passed": 188,
+  "failed": 0,
+  "ignored": 0,
+  "log": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/native-workspace.log",
+  "scope": "Native behavior, owner retirement, sharing, storage allocation, exact retries, uncertainty, physical callbacks, sparse IDs, generated workflow contracts. Does not establish actual Wasm behavior."
+}

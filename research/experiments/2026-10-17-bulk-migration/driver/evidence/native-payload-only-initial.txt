@@ -1,0 +1,59 @@
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/driver/ver1/crates/cdk-rsx-collections)
+error[E0277]: the trait bound `payload::v1::Memory: ActorMemory` is not satisfied
+   --> crates/cdk-rsx-collections/src/map/consuming_tests.rs:350:20
+    |
+350 |           let root = initialize_actor(&mut store, |write| {
+    |  ____________________^
+351 | |             Ok(payload::v1::Memory {
+352 | |                 changed: write.with_storage(placement, Map::new)?,
+353 | |             })
+354 | |         })?;
+    | |__________^ unsatisfied trait bound
+    |
+help: the trait `ActorMemory` is not implemented for `payload::v1::Memory`
+   --> crates/cdk-rsx-collections/src/map/consuming_tests.rs:333:9
+    |
+333 |         pub struct Memory {
+    |         ^^^^^^^^^^^^^^^^^
+help: the following other types implement trait `ActorMemory`
+   --> crates/cdk-rsx-collections/src/map/consuming_tests.rs:29:5
+    |
+ 29 |     cdk_rsx_store::actor_memory!(Memory);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `map::consuming::tests::v1::Memory`
+...
+ 40 |     cdk_rsx_store::actor_memory!(Memory, consuming from v1::Memory => upgrade);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `map::consuming::tests::v2::Memory`
+note: required by a bound in `initialize_actor`
+   --> crates/cdk-rsx-store/src/module/actor.rs:72:28
+    |
+ 72 | pub fn initialize_actor<R: ActorMemory, M: Memory>(
+    |                            ^^^^^^^^^^^ required by this bound in `initialize_actor`
+    = note: this error originates in the macro `cdk_rsx_store::actor_memory` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0689]: can't call method `to_le_bytes` on ambiguous numeric type `{integer}`
+   --> crates/cdk-rsx-collections/src/map/consuming_tests.rs:359:49
+    |
+357 |             for key in 0..n {
+    |                 --- you must specify a type for this binding, like `i32`
+358 |                 let mut bytes = [key as u8; 2048];
+359 |                 bytes[..8].copy_from_slice(&key.to_le_bytes());
+    |                                                 ^^^^^^^^^^^
+
+error[E0599]: no method named `storage` found for struct `map::Map<K, V>` in the current scope
+   --> crates/cdk-rsx-collections/src/map/consuming_tests.rs:391:37
+    |
+391 |             assert_eq!(next.changed.storage(read)?, placement);
+    |                                     ^^^^^^^ method not found in `map::Map<u64, (u64, [u8; 2048])>`
+    |
+   ::: crates/cdk-rsx-collections/src/map.rs:100:1
+    |
+100 | pub struct Map<K, V> {
+    | -------------------- method `storage` not found for this struct
+    |
+    = help: items from traits can only be used if the trait is implemented and in scope
+    = note: the following trait defines an item `storage`, perhaps you need to implement it:
+            candidate #1: `cdk_rsx_store::StoreRead`
+
+Some errors have detailed explanations: E0277, E0599, E0689.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `cdk-rsx-collections` (lib test) due to 3 previous errors

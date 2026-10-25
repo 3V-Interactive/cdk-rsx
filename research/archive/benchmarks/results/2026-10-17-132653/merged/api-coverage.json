@@ -1,0 +1,6914 @@
+{
+  "schema_version": 1,
+  "scope": "Public scoped collection methods and their fallible iterator operations; explicit application constructors and representative Rust adapters. Constructor/setup and author-only exclusions below are not claimed as timed coverage.",
+  "full_suite": {
+    "kinds": [
+      "append-log",
+      "blob",
+      "bloom-filter",
+      "cell",
+      "deque",
+      "hash-map",
+      "hash-set",
+      "history-ring",
+      "map",
+      "node-store",
+      "radix-map",
+      "rtree",
+      "set"
+    ],
+    "placements": [
+      "retained",
+      "stable"
+    ],
+    "sizes": [
+      100,
+      10000,
+      100000
+    ],
+    "trials": 3
+  },
+  "source_declarations": [
+    {
+      "method": "AppendLog::append",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "AppendLog::first_position",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "AppendLog::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "AppendLog::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "AppendLog::iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "AppendLog::iter_from",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "AppendLog::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "AppendLog::next_position",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "AppendLog::prune_before",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "AppendLog::read_page",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/log.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Blob::cursor",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Blob::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Blob::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Blob::read_range",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Blob::stats",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BlobBuilder::append",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BlobBuilder::finish",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BlobBuilder::stats",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BlobCursor::position",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BlobCursor::read",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BlobCursor::seek",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/blob.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BloomFilter::capacity",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/bloom.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BloomFilter::clear",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/bloom.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BloomFilter::contains",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/bloom.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BloomFilter::extend",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/bloom.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BloomFilter::info",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/bloom.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BloomFilter::insert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/bloom.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "BloomFilter::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/bloom.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Cell::edit",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/cell.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Cell::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/cell.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Cell::replace",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/cell.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Cell::set",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/cell.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Collection::bind",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::back",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::front",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::iter_from",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::pop_back",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::pop_front",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::push_back",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::push_front",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::read_page",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Deque::truncate_front",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::all",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::any",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::clear",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::contains_key",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::edit",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::expected_len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::extend",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::find",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::fold",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::for_each",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::get_key_value",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::insert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::keys",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::put",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::remove",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::replace",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::set_expected_len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::storage",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::swap",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::take",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::try_extend",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::upsert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMap::values",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMapCursor::keys",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMapCursor::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "HashMapCursor::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMapCursor::try_next_key",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMapCursor::values",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMapKeys::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "HashMapKeys::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashMapValues::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "HashMapValues::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::all",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::any",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::clear",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::contains",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::extend",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::find",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::fold",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::for_each",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::insert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::remove",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::storage",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::take",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSet::try_extend",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HashSetIter::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "HashSetIter::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/hash_set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::capacity",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::iter_from",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::next_sequence",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::oldest_sequence",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::push",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "HistoryRing::read_page",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::all",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::any",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::clear",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::contains_key",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::copied",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::copy_into",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::edit",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::extend",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::filter_map",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::filter_map_into",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::find",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::first",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::fold",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::for_each",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::get_key_value",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::insert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::iter_from",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::iter_rev",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::iter_rev_from",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::keys",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::keys_range",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::keys_range_rev",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::keys_rev",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::last",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::pop_first",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::pop_last",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::put",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::range",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::range_rev",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::read_keys",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::read_keys_rev",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::read_page",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::read_page_rev",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::remove",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::replace",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::retain",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::storage",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::swap",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::take",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::take_entry",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::try_extend",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::upsert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Map::values",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapCursor::keys",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapCursor::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "MapCursor::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapCursor::try_next_key",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapCursor::values",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapKeys::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "MapKeys::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapReverseCursor::keys",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapReverseCursor::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "MapReverseCursor::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapReverseCursor::try_next_key",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapReverseCursor::values",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapReverseKeys::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "MapReverseKeys::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "MapValues::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "MapValues::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/map.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeIds::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "NodeIds::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeIter::ids",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeIter::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "NodeIter::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeIter::try_next_id",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::contains",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::edit",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::ids",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::insert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::iter_from",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::remove",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "NodeStore::scan",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/nodes.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RTree::insert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/spatial.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RTree::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/spatial.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RTree::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/spatial.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RTree::remove",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/spatial.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RTree::remove_with_budget",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/spatial.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RTree::search_page",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/spatial.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixIter::keys",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixIter::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "RadixIter::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixIter::try_next_key",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixIter::values",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixKeys::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "RadixKeys::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::clear",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::contains_key",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::edit",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::first",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::insert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::keys",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::last",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::longest_prefix",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::page",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::prefix",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::prefix_iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::put",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::range",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::range_iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::remove",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::storage",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::swap",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::take",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixMap::values",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "RadixValues::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "RadixValues::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/radix.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "SequenceIter::next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "SequenceIter::read_page",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "SequenceIter::remaining",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "SequenceIter::size_hint",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "iterator_override"
+    },
+    {
+      "method": "SequenceIter::try_next",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/sequence.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::all",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::any",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::clear",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::contains",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::copied",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::copy_into",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::difference",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::difference_into",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::extend",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::find",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::first",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::fold",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::for_each",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::get",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::insert",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::intersection",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::intersection_into",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::is_empty",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::iter",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::iter_from",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::iter_rev",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::iter_rev_from",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::last",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::len",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::pop_first",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::pop_last",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::range",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::range_rev",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::read_page",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::read_page_rev",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::remove",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::retain",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::take",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::try_extend",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    },
+    {
+      "method": "Set::union",
+      "source": "ver1/crates/cdk-rsx-collections/src/binding/set.rs",
+      "declaration": "inherent"
+    }
+  ],
+  "methods": [
+    {
+      "method": "AppendLog::append",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "AppendLog::first_position",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "AppendLog::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "AppendLog::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "AppendLog::iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "AppendLog::iter_from",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "AppendLog::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "AppendLog::next_position",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "AppendLog::prune_before",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "AppendLog::read_page",
+      "category": "timed_scoped",
+      "kinds": [
+        "append-log"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Blob::cursor",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Blob::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Blob::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Blob::read_range",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Blob::stats",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BlobBuilder::append",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BlobBuilder::finish",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BlobBuilder::stats",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BlobCursor::position",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "BlobCursor::read",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "BlobCursor::seek",
+      "category": "timed_scoped",
+      "kinds": [
+        "blob"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "BloomConfig::new",
+      "category": "timed_constructor",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Timed construction of an empty scratch collection (or its explicit configuration) attached through the owning module."
+    },
+    {
+      "method": "BloomFilter::capacity",
+      "category": "timed_scoped",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BloomFilter::clear",
+      "category": "timed_scoped",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BloomFilter::contains",
+      "category": "timed_scoped",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BloomFilter::extend",
+      "category": "timed_scoped",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BloomFilter::info",
+      "category": "timed_scoped",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BloomFilter::insert",
+      "category": "timed_scoped",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BloomFilter::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "BloomFilter::new",
+      "category": "timed_constructor",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Timed construction of an empty scratch collection (or its explicit configuration) attached through the owning module."
+    },
+    {
+      "method": "BloomFilter::with_config",
+      "category": "timed_constructor",
+      "kinds": [
+        "bloom-filter"
+      ],
+      "reason": "Timed construction of an empty scratch collection (or its explicit configuration) attached through the owning module."
+    },
+    {
+      "method": "Cell::edit",
+      "category": "timed_scoped",
+      "kinds": [
+        "cell"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Cell::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "cell"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Cell::replace",
+      "category": "timed_scoped",
+      "kinds": [
+        "cell"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Cell::set",
+      "category": "timed_scoped",
+      "kinds": [
+        "cell"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Collection::bind",
+      "category": "capability_projection",
+      "kinds": [
+        "append-log",
+        "blob",
+        "bloom-filter",
+        "cell",
+        "deque",
+        "hash-map",
+        "hash-set",
+        "history-ring",
+        "map",
+        "node-store",
+        "radix-map",
+        "rtree",
+        "set"
+      ],
+      "reason": "Zero-storage capability projection; used when binding newly built output handles, not reported as a standalone storage operation."
+    },
+    {
+      "method": "Deque::back",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::front",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::iter_from",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::pop_back",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::pop_front",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::push_back",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::push_front",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::read_page",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Deque::truncate_front",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::all",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::any",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::clear",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::contains_key",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::edit",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::extend",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::find",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::fold",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::for_each",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::get_key_value",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::insert",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::keys",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::new",
+      "category": "timed_constructor",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Timed construction of an empty scratch collection (or its explicit configuration) attached through the owning module."
+    },
+    {
+      "method": "HashMap::put",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::remove",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::replace",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::storage",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::swap",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::take",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::try_extend",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::upsert",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::values",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMapCursor::keys",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMapCursor::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMapCursor::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMapCursor::try_next_key",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMapCursor::values",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMapKeys::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMapKeys::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMapValues::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMapValues::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::all",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::any",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::clear",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::contains",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::extend",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::find",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::fold",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::for_each",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::insert",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::new",
+      "category": "timed_constructor",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Timed construction of an empty scratch collection (or its explicit configuration) attached through the owning module."
+    },
+    {
+      "method": "HashSet::remove",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::storage",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::take",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSet::try_extend",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSetIter::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashSetIter::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "hash-set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::capacity",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::iter_from",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::next_sequence",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::oldest_sequence",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::push",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HistoryRing::read_page",
+      "category": "timed_scoped",
+      "kinds": [
+        "history-ring"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Iterator::collect",
+      "category": "composition",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Representative Rust standard iterator composition; this is not an inventory of every standard-library adapter."
+    },
+    {
+      "method": "Iterator::next",
+      "category": "composition",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Representative Rust standard iterator composition; this is not an inventory of every standard-library adapter."
+    },
+    {
+      "method": "Iterator::take",
+      "category": "composition",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Representative Rust standard iterator composition; this is not an inventory of every standard-library adapter."
+    },
+    {
+      "method": "Iterator::try_fold",
+      "category": "composition",
+      "kinds": [
+        "map",
+        "set",
+        "deque",
+        "history-ring",
+        "append-log"
+      ],
+      "reason": "Representative Rust standard iterator composition; this is not an inventory of every standard-library adapter."
+    },
+    {
+      "method": "Map::all",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::any",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::clear",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::contains_key",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::copied",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::copy_into",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::edit",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::extend",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::filter_map",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::filter_map_into",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::find",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::first",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::fold",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::for_each",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::from_iter",
+      "category": "timed_constructor",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Application constructor invoked through module memory creation, including normal persistent attachment."
+    },
+    {
+      "method": "Map::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::get_key_value",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::insert",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::iter_from",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::iter_rev",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::iter_rev_from",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::keys",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::keys_range",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::keys_range_rev",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::keys_rev",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::last",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::new",
+      "category": "timed_constructor",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Application constructor invoked through module memory creation, including normal persistent attachment."
+    },
+    {
+      "method": "Map::pop_first",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::pop_last",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::put",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::range",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::range_rev",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::read_keys",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::read_keys_rev",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::read_page",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::read_page_rev",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::remove",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::replace",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::retain",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::storage",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::swap",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::take",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::take_entry",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::try_extend",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::upsert",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Map::values",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "MapCursor::keys",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapCursor::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapCursor::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapCursor::try_next_key",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapCursor::values",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapKeys::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map",
+        "set"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapKeys::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map",
+        "set"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapReverseCursor::keys",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapReverseCursor::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapReverseCursor::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapReverseCursor::try_next_key",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapReverseCursor::values",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapReverseKeys::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map",
+        "set"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapReverseKeys::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map",
+        "set"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapValues::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "MapValues::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "map"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "NodeIds::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "NodeIds::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "NodeIter::ids",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "NodeIter::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "NodeIter::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "NodeIter::try_next_id",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "NodeStore::contains",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::edit",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::ids",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::insert",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::iter_from",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::remove",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "NodeStore::scan",
+      "category": "timed_scoped",
+      "kinds": [
+        "node-store"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RTree::insert",
+      "category": "timed_scoped",
+      "kinds": [
+        "rtree"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RTree::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "rtree"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RTree::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "rtree"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RTree::remove",
+      "category": "timed_scoped",
+      "kinds": [
+        "rtree"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RTree::remove_with_budget",
+      "category": "timed_scoped",
+      "kinds": [
+        "rtree"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RTree::search_page",
+      "category": "timed_scoped",
+      "kinds": [
+        "rtree"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixIter::keys",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixIter::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixIter::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixIter::try_next_key",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixIter::values",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixKeys::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixKeys::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::clear",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::contains_key",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::edit",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::first",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::insert",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::keys",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::last",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::longest_prefix",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::new",
+      "category": "timed_constructor",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Timed construction of an empty scratch collection (or its explicit configuration) attached through the owning module."
+    },
+    {
+      "method": "RadixMap::page",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::prefix",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::prefix_iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::put",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::range",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::range_iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::remove",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::storage",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::swap",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::take",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixMap::values",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixValues::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "RadixValues::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "radix-map"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "SequenceIter::next",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque",
+        "history-ring",
+        "append-log"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "SequenceIter::read_page",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque",
+        "history-ring",
+        "append-log"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "SequenceIter::remaining",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque",
+        "history-ring",
+        "append-log"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "SequenceIter::size_hint",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque",
+        "history-ring",
+        "append-log"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "SequenceIter::try_next",
+      "category": "timed_scoped",
+      "kinds": [
+        "deque",
+        "history-ring",
+        "append-log"
+      ],
+      "reason": "Public fallible iterator operation, measured in the corresponding collection workloads."
+    },
+    {
+      "method": "Set::all",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::any",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::clear",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::contains",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::copied",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::copy_into",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::difference",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::difference_into",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::extend",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::find",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::first",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::fold",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::for_each",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::from_iter",
+      "category": "timed_constructor",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Application constructor invoked through module memory creation, including normal persistent attachment."
+    },
+    {
+      "method": "Set::get",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::insert",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::intersection",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::intersection_into",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::is_empty",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::iter",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::iter_from",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::iter_rev",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::iter_rev_from",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::last",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::len",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::new",
+      "category": "timed_constructor",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Application constructor invoked through module memory creation, including normal persistent attachment."
+    },
+    {
+      "method": "Set::pop_first",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::pop_last",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::range",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::range_rev",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::read_page",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::read_page_rev",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::remove",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::retain",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::take",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::try_extend",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "Set::union",
+      "category": "timed_scoped",
+      "kinds": [
+        "set"
+      ],
+      "reason": "Public scoped collection operation, required at every selected size and placement."
+    },
+    {
+      "method": "HashMap::expected_len",
+      "category": "configuration_policy",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Persistent growth-policy configuration; native correctness is covered separately. Not timed by the ordinary operation matrix. Dedicated getter/changed-setter/no-op-setter measurements are pending.",
+      "timing_scope": "outside_ordinary_matrix"
+    },
+    {
+      "method": "HashMap::set_expected_len",
+      "category": "configuration_policy",
+      "kinds": [
+        "hash-map"
+      ],
+      "reason": "Persistent growth-policy configuration; native correctness is covered separately. Not timed by the ordinary operation matrix. Dedicated getter/changed-setter/no-op-setter measurements are pending.",
+      "timing_scope": "outside_ordinary_matrix"
+    }
+  ],
+  "case_catalog": {
+    "append-log": [
+      {
+        "operation": "append_batch32",
+        "methods": [
+          "AppendLog::append"
+        ]
+      },
+      {
+        "operation": "append_single",
+        "methods": [
+          "AppendLog::append"
+        ]
+      },
+      {
+        "operation": "first_position",
+        "methods": [
+          "AppendLog::first_position"
+        ]
+      },
+      {
+        "operation": "get_hit_batch32",
+        "methods": [
+          "AppendLog::get"
+        ]
+      },
+      {
+        "operation": "get_hit_single",
+        "methods": [
+          "AppendLog::get"
+        ]
+      },
+      {
+        "operation": "get_miss_single",
+        "methods": [
+          "AppendLog::get"
+        ]
+      },
+      {
+        "operation": "is_empty",
+        "methods": [
+          "AppendLog::is_empty"
+        ]
+      },
+      {
+        "operation": "iter_all_false",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_all_true",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_any_hit",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_any_miss",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_find_middle",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_find_miss",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_from_end",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_from_middle32",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_full",
+        "methods": [
+          "AppendLog::iter",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_prefix32",
+        "methods": [
+          "AppendLog::iter",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_read_page32",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::read_page",
+          "SequenceIter::remaining"
+        ]
+      },
+      {
+        "operation": "iter_remaining",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::remaining"
+        ]
+      },
+      {
+        "operation": "iter_size_hint",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::size_hint"
+        ]
+      },
+      {
+        "operation": "iter_try_fold_full",
+        "methods": [
+          "AppendLog::iter_from",
+          "Iterator::try_fold",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_try_next32",
+        "methods": [
+          "AppendLog::iter_from",
+          "SequenceIter::try_next"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "AppendLog::len"
+        ]
+      },
+      {
+        "operation": "next_position",
+        "methods": [
+          "AppendLog::next_position"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "prune_before_budget256",
+        "methods": [
+          "AppendLog::prune_before"
+        ]
+      },
+      {
+        "operation": "prune_before_budget32",
+        "methods": [
+          "AppendLog::prune_before"
+        ]
+      },
+      {
+        "operation": "prune_before_noop",
+        "methods": [
+          "AppendLog::prune_before"
+        ]
+      },
+      {
+        "operation": "prune_before_single",
+        "methods": [
+          "AppendLog::prune_before"
+        ]
+      },
+      {
+        "operation": "read_page_end",
+        "methods": [
+          "AppendLog::read_page"
+        ]
+      },
+      {
+        "operation": "read_page_middle32",
+        "methods": [
+          "AppendLog::read_page"
+        ]
+      },
+      {
+        "operation": "read_page_tail32",
+        "methods": [
+          "AppendLog::read_page"
+        ]
+      }
+    ],
+    "blob": [
+      {
+        "operation": "append_byte",
+        "methods": [
+          "BlobBuilder::append"
+        ]
+      },
+      {
+        "operation": "append_chunk16000",
+        "methods": [
+          "BlobBuilder::append"
+        ]
+      },
+      {
+        "operation": "append_empty",
+        "methods": [
+          "BlobBuilder::append"
+        ]
+      },
+      {
+        "operation": "builder_stats",
+        "methods": [
+          "BlobBuilder::stats"
+        ]
+      },
+      {
+        "operation": "cursor_full_chunk16000",
+        "methods": [
+          "Blob::cursor",
+          "BlobCursor::position",
+          "BlobCursor::read"
+        ]
+      },
+      {
+        "operation": "cursor_full_chunk4096",
+        "methods": [
+          "Blob::cursor",
+          "BlobCursor::position",
+          "BlobCursor::read"
+        ]
+      },
+      {
+        "operation": "cursor_prefix64",
+        "methods": [
+          "Blob::cursor",
+          "BlobCursor::position",
+          "BlobCursor::read"
+        ]
+      },
+      {
+        "operation": "cursor_seek_eof",
+        "methods": [
+          "Blob::cursor",
+          "BlobCursor::position",
+          "BlobCursor::read",
+          "BlobCursor::seek"
+        ]
+      },
+      {
+        "operation": "cursor_seek_middle128",
+        "methods": [
+          "Blob::cursor",
+          "BlobCursor::position",
+          "BlobCursor::read",
+          "BlobCursor::seek"
+        ]
+      },
+      {
+        "operation": "cursor_seek_past_eof",
+        "methods": [
+          "Blob::cursor",
+          "BlobCursor::position",
+          "BlobCursor::seek"
+        ]
+      },
+      {
+        "operation": "finish",
+        "methods": [
+          "BlobBuilder::finish"
+        ]
+      },
+      {
+        "operation": "finish_idempotent",
+        "methods": [
+          "BlobBuilder::finish"
+        ]
+      },
+      {
+        "operation": "is_empty",
+        "methods": [
+          "Blob::is_empty"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "Blob::len"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "read_range_chunk_boundary128",
+        "methods": [
+          "Blob::read_range"
+        ]
+      },
+      {
+        "operation": "read_range_eof",
+        "methods": [
+          "Blob::read_range"
+        ]
+      },
+      {
+        "operation": "read_range_first64",
+        "methods": [
+          "Blob::read_range"
+        ]
+      },
+      {
+        "operation": "read_range_full",
+        "methods": [
+          "Blob::read_range"
+        ]
+      },
+      {
+        "operation": "read_range_middle128",
+        "methods": [
+          "Blob::read_range"
+        ]
+      },
+      {
+        "operation": "read_range_past_eof",
+        "methods": [
+          "Blob::read_range"
+        ]
+      },
+      {
+        "operation": "stats",
+        "methods": [
+          "Blob::stats"
+        ]
+      }
+    ],
+    "cell": [
+      {
+        "operation": "edit_each_byte",
+        "methods": [
+          "Cell::edit"
+        ]
+      },
+      {
+        "operation": "get",
+        "methods": [
+          "Cell::get"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "replace_grow",
+        "methods": [
+          "Cell::replace"
+        ]
+      },
+      {
+        "operation": "replace_same_size",
+        "methods": [
+          "Cell::replace"
+        ]
+      },
+      {
+        "operation": "set_empty",
+        "methods": [
+          "Cell::set"
+        ]
+      },
+      {
+        "operation": "set_grow",
+        "methods": [
+          "Cell::set"
+        ]
+      },
+      {
+        "operation": "set_same_size",
+        "methods": [
+          "Cell::set"
+        ]
+      },
+      {
+        "operation": "set_shrink",
+        "methods": [
+          "Cell::set"
+        ]
+      }
+    ],
+    "deque": [
+      {
+        "operation": "back",
+        "methods": [
+          "Deque::back"
+        ]
+      },
+      {
+        "operation": "front",
+        "methods": [
+          "Deque::front"
+        ]
+      },
+      {
+        "operation": "get_hit_batch32",
+        "methods": [
+          "Deque::get"
+        ]
+      },
+      {
+        "operation": "get_hit_single",
+        "methods": [
+          "Deque::get"
+        ]
+      },
+      {
+        "operation": "get_miss_single",
+        "methods": [
+          "Deque::get"
+        ]
+      },
+      {
+        "operation": "is_empty",
+        "methods": [
+          "Deque::is_empty"
+        ]
+      },
+      {
+        "operation": "iter_all_false",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_all_true",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_any_hit",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_any_miss",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_find_middle",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_find_miss",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_from_end",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_from_middle32",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_full",
+        "methods": [
+          "Deque::iter",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_prefix32",
+        "methods": [
+          "Deque::iter",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_read_page32",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::read_page",
+          "SequenceIter::remaining"
+        ]
+      },
+      {
+        "operation": "iter_remaining",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::remaining"
+        ]
+      },
+      {
+        "operation": "iter_size_hint",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::size_hint"
+        ]
+      },
+      {
+        "operation": "iter_try_fold_full",
+        "methods": [
+          "Deque::iter_from",
+          "Iterator::try_fold",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_try_next32",
+        "methods": [
+          "Deque::iter_from",
+          "SequenceIter::try_next"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "Deque::len"
+        ]
+      },
+      {
+        "operation": "pop_back_batch32",
+        "methods": [
+          "Deque::pop_back"
+        ]
+      },
+      {
+        "operation": "pop_back_single",
+        "methods": [
+          "Deque::pop_back"
+        ]
+      },
+      {
+        "operation": "pop_front_batch32",
+        "methods": [
+          "Deque::pop_front"
+        ]
+      },
+      {
+        "operation": "pop_front_single",
+        "methods": [
+          "Deque::pop_front"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "push_back_batch32",
+        "methods": [
+          "Deque::push_back"
+        ]
+      },
+      {
+        "operation": "push_back_single",
+        "methods": [
+          "Deque::push_back"
+        ]
+      },
+      {
+        "operation": "push_front_batch32",
+        "methods": [
+          "Deque::push_front"
+        ]
+      },
+      {
+        "operation": "push_front_single",
+        "methods": [
+          "Deque::push_front"
+        ]
+      },
+      {
+        "operation": "read_page_end",
+        "methods": [
+          "Deque::read_page"
+        ]
+      },
+      {
+        "operation": "read_page_middle32",
+        "methods": [
+          "Deque::read_page"
+        ]
+      },
+      {
+        "operation": "read_page_tail32",
+        "methods": [
+          "Deque::read_page"
+        ]
+      },
+      {
+        "operation": "truncate_front_budget256",
+        "methods": [
+          "Deque::truncate_front"
+        ]
+      },
+      {
+        "operation": "truncate_front_budget32",
+        "methods": [
+          "Deque::truncate_front"
+        ]
+      },
+      {
+        "operation": "truncate_front_single",
+        "methods": [
+          "Deque::truncate_front"
+        ]
+      }
+    ],
+    "history-ring": [
+      {
+        "operation": "capacity",
+        "methods": [
+          "HistoryRing::capacity"
+        ]
+      },
+      {
+        "operation": "get_hit_batch32",
+        "methods": [
+          "HistoryRing::get"
+        ]
+      },
+      {
+        "operation": "get_hit_single",
+        "methods": [
+          "HistoryRing::get"
+        ]
+      },
+      {
+        "operation": "get_miss_single",
+        "methods": [
+          "HistoryRing::get"
+        ]
+      },
+      {
+        "operation": "is_empty",
+        "methods": [
+          "HistoryRing::is_empty"
+        ]
+      },
+      {
+        "operation": "iter_all_false",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_all_true",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_any_hit",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_any_miss",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_find_middle",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_find_miss",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_from_end",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_from_middle32",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_full",
+        "methods": [
+          "HistoryRing::iter",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_prefix32",
+        "methods": [
+          "HistoryRing::iter",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_read_page32",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::read_page",
+          "SequenceIter::remaining"
+        ]
+      },
+      {
+        "operation": "iter_remaining",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::remaining"
+        ]
+      },
+      {
+        "operation": "iter_size_hint",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::size_hint"
+        ]
+      },
+      {
+        "operation": "iter_try_fold_full",
+        "methods": [
+          "HistoryRing::iter_from",
+          "Iterator::try_fold",
+          "SequenceIter::next"
+        ]
+      },
+      {
+        "operation": "iter_try_next32",
+        "methods": [
+          "HistoryRing::iter_from",
+          "SequenceIter::try_next"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "HistoryRing::len"
+        ]
+      },
+      {
+        "operation": "next_sequence",
+        "methods": [
+          "HistoryRing::next_sequence"
+        ]
+      },
+      {
+        "operation": "oldest_sequence",
+        "methods": [
+          "HistoryRing::oldest_sequence"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "push_overwrite_batch32",
+        "methods": [
+          "HistoryRing::push"
+        ]
+      },
+      {
+        "operation": "push_overwrite_single",
+        "methods": [
+          "HistoryRing::push"
+        ]
+      },
+      {
+        "operation": "read_page_end",
+        "methods": [
+          "HistoryRing::read_page"
+        ]
+      },
+      {
+        "operation": "read_page_middle32",
+        "methods": [
+          "HistoryRing::read_page"
+        ]
+      },
+      {
+        "operation": "read_page_tail32",
+        "methods": [
+          "HistoryRing::read_page"
+        ]
+      }
+    ],
+    "map": [
+      {
+        "operation": "all_false_first",
+        "methods": [
+          "Map::all"
+        ]
+      },
+      {
+        "operation": "all_true_full",
+        "methods": [
+          "Map::all"
+        ]
+      },
+      {
+        "operation": "any_first",
+        "methods": [
+          "Map::any"
+        ]
+      },
+      {
+        "operation": "any_miss_full",
+        "methods": [
+          "Map::any"
+        ]
+      },
+      {
+        "operation": "clear_all_bounded1024",
+        "methods": [
+          "Map::clear"
+        ]
+      },
+      {
+        "operation": "clear_budget32",
+        "methods": [
+          "Map::clear"
+        ]
+      },
+      {
+        "operation": "collect_seek75_page32",
+        "methods": [
+          "Iterator::collect",
+          "Map::iter_from"
+        ]
+      },
+      {
+        "operation": "contains_key_hit",
+        "methods": [
+          "Map::contains_key"
+        ]
+      },
+      {
+        "operation": "contains_key_miss",
+        "methods": [
+          "Map::contains_key"
+        ]
+      },
+      {
+        "operation": "copied",
+        "methods": [
+          "Map::copied"
+        ]
+      },
+      {
+        "operation": "copy_into_all_bounded1024",
+        "methods": [
+          "Map::copy_into"
+        ]
+      },
+      {
+        "operation": "cursor_keys_seek75_page32",
+        "methods": [
+          "Map::iter_from",
+          "MapCursor::keys"
+        ]
+      },
+      {
+        "operation": "cursor_values_seek75_page32",
+        "methods": [
+          "Map::iter_from",
+          "MapCursor::values"
+        ]
+      },
+      {
+        "operation": "edit_hit_single",
+        "methods": [
+          "Map::edit"
+        ]
+      },
+      {
+        "operation": "edit_miss_single",
+        "methods": [
+          "Map::edit"
+        ]
+      },
+      {
+        "operation": "extend_existing32",
+        "methods": [
+          "Map::extend"
+        ]
+      },
+      {
+        "operation": "extend_mixed32",
+        "methods": [
+          "Map::extend"
+        ]
+      },
+      {
+        "operation": "extend_new32",
+        "methods": [
+          "Map::extend"
+        ]
+      },
+      {
+        "operation": "filter_map_half",
+        "methods": [
+          "Map::filter_map"
+        ]
+      },
+      {
+        "operation": "filter_map_into_all_bounded1024",
+        "methods": [
+          "Map::filter_map_into"
+        ]
+      },
+      {
+        "operation": "find_first",
+        "methods": [
+          "Map::find"
+        ]
+      },
+      {
+        "operation": "find_last",
+        "methods": [
+          "Map::find"
+        ]
+      },
+      {
+        "operation": "find_middle",
+        "methods": [
+          "Map::find"
+        ]
+      },
+      {
+        "operation": "find_miss_full",
+        "methods": [
+          "Map::find"
+        ]
+      },
+      {
+        "operation": "first",
+        "methods": [
+          "Map::first"
+        ]
+      },
+      {
+        "operation": "fold",
+        "methods": [
+          "Map::fold"
+        ]
+      },
+      {
+        "operation": "for_each",
+        "methods": [
+          "Map::for_each"
+        ]
+      },
+      {
+        "operation": "from_iter",
+        "methods": [
+          "Map::from_iter"
+        ]
+      },
+      {
+        "operation": "get_hit_batch32",
+        "methods": [
+          "Map::get"
+        ]
+      },
+      {
+        "operation": "get_hit_single",
+        "methods": [
+          "Map::get"
+        ]
+      },
+      {
+        "operation": "get_key_value_hit",
+        "methods": [
+          "Map::get_key_value"
+        ]
+      },
+      {
+        "operation": "get_key_value_miss",
+        "methods": [
+          "Map::get_key_value"
+        ]
+      },
+      {
+        "operation": "get_miss_single",
+        "methods": [
+          "Map::get"
+        ]
+      },
+      {
+        "operation": "insert_existing_single",
+        "methods": [
+          "Map::insert"
+        ]
+      },
+      {
+        "operation": "insert_new_single",
+        "methods": [
+          "Map::insert"
+        ]
+      },
+      {
+        "operation": "is_empty",
+        "methods": [
+          "Map::is_empty"
+        ]
+      },
+      {
+        "operation": "iter_from_seek75_page32",
+        "methods": [
+          "Iterator::next",
+          "Map::iter_from",
+          "MapCursor::next"
+        ]
+      },
+      {
+        "operation": "iter_full",
+        "methods": [
+          "Iterator::next",
+          "Map::iter",
+          "MapCursor::next"
+        ]
+      },
+      {
+        "operation": "iter_prefix32",
+        "methods": [
+          "Iterator::next",
+          "Map::iter",
+          "MapCursor::next"
+        ]
+      },
+      {
+        "operation": "iter_rev_from_seek75_page32",
+        "methods": [
+          "Iterator::next",
+          "Map::iter_rev_from",
+          "MapReverseCursor::next"
+        ]
+      },
+      {
+        "operation": "iter_rev_full",
+        "methods": [
+          "Iterator::next",
+          "Map::iter_rev",
+          "MapReverseCursor::next"
+        ]
+      },
+      {
+        "operation": "iter_rev_prefix32",
+        "methods": [
+          "Iterator::next",
+          "Map::iter_rev",
+          "MapReverseCursor::next"
+        ]
+      },
+      {
+        "operation": "keys_full",
+        "methods": [
+          "Iterator::next",
+          "Map::keys",
+          "MapKeys::next"
+        ]
+      },
+      {
+        "operation": "keys_prefix32",
+        "methods": [
+          "Iterator::next",
+          "Map::keys",
+          "MapKeys::next"
+        ]
+      },
+      {
+        "operation": "keys_range_rev_seek75_page32",
+        "methods": [
+          "Map::keys_range_rev"
+        ]
+      },
+      {
+        "operation": "keys_range_seek75_page32",
+        "methods": [
+          "Map::keys_range"
+        ]
+      },
+      {
+        "operation": "keys_rev_full",
+        "methods": [
+          "Iterator::next",
+          "Map::keys_rev",
+          "MapReverseKeys::next"
+        ]
+      },
+      {
+        "operation": "keys_rev_prefix32",
+        "methods": [
+          "Iterator::next",
+          "Map::keys_rev",
+          "MapReverseKeys::next"
+        ]
+      },
+      {
+        "operation": "keys_try_next_seek75_page32",
+        "methods": [
+          "Map::keys_range",
+          "MapKeys::try_next"
+        ]
+      },
+      {
+        "operation": "last",
+        "methods": [
+          "Map::last"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "Map::len"
+        ]
+      },
+      {
+        "operation": "new",
+        "methods": [
+          "Map::new"
+        ]
+      },
+      {
+        "operation": "pop_first",
+        "methods": [
+          "Map::pop_first"
+        ]
+      },
+      {
+        "operation": "pop_last",
+        "methods": [
+          "Map::pop_last"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "put_existing_single",
+        "methods": [
+          "Map::put"
+        ]
+      },
+      {
+        "operation": "put_new_single",
+        "methods": [
+          "Map::put"
+        ]
+      },
+      {
+        "operation": "range_rev_seek75_page32",
+        "methods": [
+          "Map::range_rev"
+        ]
+      },
+      {
+        "operation": "range_seek75_page32",
+        "methods": [
+          "Map::range"
+        ]
+      },
+      {
+        "operation": "read_keys_rev_seek75_page32",
+        "methods": [
+          "Map::read_keys_rev"
+        ]
+      },
+      {
+        "operation": "read_keys_seek75_page32",
+        "methods": [
+          "Map::read_keys"
+        ]
+      },
+      {
+        "operation": "read_page_rev_seek75_page32",
+        "methods": [
+          "Map::read_page_rev"
+        ]
+      },
+      {
+        "operation": "read_page_seek75_page32",
+        "methods": [
+          "Map::read_page"
+        ]
+      },
+      {
+        "operation": "remove_hit_single",
+        "methods": [
+          "Map::remove"
+        ]
+      },
+      {
+        "operation": "remove_miss_single",
+        "methods": [
+          "Map::remove"
+        ]
+      },
+      {
+        "operation": "replace_hit_single",
+        "methods": [
+          "Map::replace"
+        ]
+      },
+      {
+        "operation": "replace_miss_single",
+        "methods": [
+          "Map::replace"
+        ]
+      },
+      {
+        "operation": "retain_all_bounded1024",
+        "methods": [
+          "Map::retain"
+        ]
+      },
+      {
+        "operation": "retain_budget32",
+        "methods": [
+          "Map::retain"
+        ]
+      },
+      {
+        "operation": "reverse_cursor_keys_seek75_page32",
+        "methods": [
+          "Map::iter_rev_from",
+          "MapReverseCursor::keys"
+        ]
+      },
+      {
+        "operation": "reverse_cursor_values_seek75_page32",
+        "methods": [
+          "Map::iter_rev_from",
+          "MapReverseCursor::values"
+        ]
+      },
+      {
+        "operation": "reverse_keys_try_next_seek75_page32",
+        "methods": [
+          "Map::keys_range_rev",
+          "MapReverseKeys::try_next"
+        ]
+      },
+      {
+        "operation": "reverse_try_next_key_seek75_page32",
+        "methods": [
+          "Map::iter_rev_from",
+          "MapReverseCursor::try_next_key"
+        ]
+      },
+      {
+        "operation": "reverse_try_next_seek75_page32",
+        "methods": [
+          "Map::iter_rev_from",
+          "MapReverseCursor::try_next"
+        ]
+      },
+      {
+        "operation": "reverse_values_try_next_seek75_page32",
+        "methods": [
+          "MapReverseCursor::values",
+          "MapValues::try_next"
+        ]
+      },
+      {
+        "operation": "storage",
+        "methods": [
+          "Map::storage"
+        ]
+      },
+      {
+        "operation": "swap_existing_single",
+        "methods": [
+          "Map::swap"
+        ]
+      },
+      {
+        "operation": "swap_new_single",
+        "methods": [
+          "Map::swap"
+        ]
+      },
+      {
+        "operation": "take_entry_hit_single",
+        "methods": [
+          "Map::take_entry"
+        ]
+      },
+      {
+        "operation": "take_entry_miss_single",
+        "methods": [
+          "Map::take_entry"
+        ]
+      },
+      {
+        "operation": "take_hit_single",
+        "methods": [
+          "Map::take"
+        ]
+      },
+      {
+        "operation": "take_miss_single",
+        "methods": [
+          "Map::take"
+        ]
+      },
+      {
+        "operation": "try_extend_new32",
+        "methods": [
+          "Map::try_extend"
+        ]
+      },
+      {
+        "operation": "try_fold_full",
+        "methods": [
+          "Iterator::try_fold",
+          "Map::iter"
+        ]
+      },
+      {
+        "operation": "try_fold_prefix32",
+        "methods": [
+          "Iterator::try_fold",
+          "Map::iter"
+        ]
+      },
+      {
+        "operation": "try_next_key_seek75_page32",
+        "methods": [
+          "Map::iter_from",
+          "MapCursor::try_next_key"
+        ]
+      },
+      {
+        "operation": "try_next_seek75_page32",
+        "methods": [
+          "Map::iter_from",
+          "MapCursor::try_next"
+        ]
+      },
+      {
+        "operation": "upsert_existing_single",
+        "methods": [
+          "Map::upsert"
+        ]
+      },
+      {
+        "operation": "upsert_new_single",
+        "methods": [
+          "Map::upsert"
+        ]
+      },
+      {
+        "operation": "values_full",
+        "methods": [
+          "Iterator::next",
+          "Map::values",
+          "MapValues::next"
+        ]
+      },
+      {
+        "operation": "values_prefix32",
+        "methods": [
+          "Iterator::next",
+          "Map::values",
+          "MapValues::next"
+        ]
+      },
+      {
+        "operation": "values_try_next_seek75_page32",
+        "methods": [
+          "MapCursor::values",
+          "MapValues::try_next"
+        ]
+      }
+    ],
+    "node-store": [
+      {
+        "operation": "contains-batch",
+        "methods": [
+          "NodeStore::contains"
+        ]
+      },
+      {
+        "operation": "contains-missing",
+        "methods": [
+          "NodeStore::contains"
+        ]
+      },
+      {
+        "operation": "contains-single",
+        "methods": [
+          "NodeStore::contains"
+        ]
+      },
+      {
+        "operation": "edit-batch",
+        "methods": [
+          "NodeStore::edit"
+        ]
+      },
+      {
+        "operation": "edit-single",
+        "methods": [
+          "NodeStore::edit"
+        ]
+      },
+      {
+        "operation": "get-batch",
+        "methods": [
+          "NodeStore::get"
+        ]
+      },
+      {
+        "operation": "get-missing",
+        "methods": [
+          "NodeStore::get"
+        ]
+      },
+      {
+        "operation": "get-single",
+        "methods": [
+          "NodeStore::get"
+        ]
+      },
+      {
+        "operation": "ids-full",
+        "methods": [
+          "NodeIds::next",
+          "NodeStore::ids"
+        ]
+      },
+      {
+        "operation": "ids-try-next",
+        "methods": [
+          "NodeIds::try_next"
+        ]
+      },
+      {
+        "operation": "insert-batch",
+        "methods": [
+          "NodeStore::insert"
+        ]
+      },
+      {
+        "operation": "insert-single",
+        "methods": [
+          "NodeStore::insert"
+        ]
+      },
+      {
+        "operation": "is-empty",
+        "methods": [
+          "NodeStore::is_empty"
+        ]
+      },
+      {
+        "operation": "iter-from-after-last",
+        "methods": [
+          "NodeStore::iter_from"
+        ]
+      },
+      {
+        "operation": "iter-from-middle",
+        "methods": [
+          "NodeStore::iter_from"
+        ]
+      },
+      {
+        "operation": "iter-full",
+        "methods": [
+          "NodeIter::next",
+          "NodeStore::iter"
+        ]
+      },
+      {
+        "operation": "iter-ids-full",
+        "methods": [
+          "NodeIter::ids"
+        ]
+      },
+      {
+        "operation": "iter-try-next",
+        "methods": [
+          "NodeIter::try_next"
+        ]
+      },
+      {
+        "operation": "iter-try-next-id",
+        "methods": [
+          "NodeIter::try_next_id"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "NodeStore::len"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "remove-batch",
+        "methods": [
+          "NodeStore::remove"
+        ]
+      },
+      {
+        "operation": "remove-missing",
+        "methods": [
+          "NodeStore::remove"
+        ]
+      },
+      {
+        "operation": "remove-single",
+        "methods": [
+          "NodeStore::remove"
+        ]
+      },
+      {
+        "operation": "scan-after-last",
+        "methods": [
+          "NodeStore::scan"
+        ]
+      },
+      {
+        "operation": "scan-after-removed",
+        "methods": [
+          "NodeStore::scan"
+        ]
+      },
+      {
+        "operation": "scan-middle",
+        "methods": [
+          "NodeStore::scan"
+        ]
+      },
+      {
+        "operation": "scan-pages-256",
+        "methods": [
+          "NodeStore::scan"
+        ]
+      },
+      {
+        "operation": "scan-pages-32",
+        "methods": [
+          "NodeStore::scan"
+        ]
+      },
+      {
+        "operation": "scan-prefix",
+        "methods": [
+          "NodeStore::scan"
+        ]
+      },
+      {
+        "operation": "scan-zero",
+        "methods": [
+          "NodeStore::scan"
+        ]
+      }
+    ],
+    "rtree": [
+      {
+        "operation": "insert-batch",
+        "methods": [
+          "RTree::insert"
+        ]
+      },
+      {
+        "operation": "insert-duplicate",
+        "methods": [
+          "RTree::insert"
+        ]
+      },
+      {
+        "operation": "insert-single",
+        "methods": [
+          "RTree::insert"
+        ]
+      },
+      {
+        "operation": "is-empty",
+        "methods": [
+          "RTree::is_empty"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "RTree::len"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "remove-batch",
+        "methods": [
+          "RTree::remove"
+        ]
+      },
+      {
+        "operation": "remove-budget-4096",
+        "methods": [
+          "RTree::remove_with_budget"
+        ]
+      },
+      {
+        "operation": "remove-budget-65536",
+        "methods": [
+          "RTree::remove_with_budget"
+        ]
+      },
+      {
+        "operation": "remove-missing",
+        "methods": [
+          "RTree::remove"
+        ]
+      },
+      {
+        "operation": "remove-missing-budget-1",
+        "methods": [
+          "RTree::remove_with_budget"
+        ]
+      },
+      {
+        "operation": "remove-single",
+        "methods": [
+          "RTree::remove"
+        ]
+      },
+      {
+        "operation": "search-boundary",
+        "methods": [
+          "RTree::search_page"
+        ]
+      },
+      {
+        "operation": "search-page-node-budget",
+        "methods": [
+          "RTree::search_page"
+        ]
+      },
+      {
+        "operation": "search-pages-budget-1",
+        "methods": [
+          "RTree::search_page"
+        ]
+      },
+      {
+        "operation": "search-pages-budget-128",
+        "methods": [
+          "RTree::search_page"
+        ]
+      },
+      {
+        "operation": "search-pages-budget-8",
+        "methods": [
+          "RTree::search_page"
+        ]
+      },
+      {
+        "operation": "search-pages-result-1",
+        "methods": [
+          "RTree::search_page"
+        ]
+      },
+      {
+        "operation": "search-pages-result-256",
+        "methods": [
+          "RTree::search_page"
+        ]
+      },
+      {
+        "operation": "search-point-hit",
+        "methods": [
+          "RTree::search_page"
+        ]
+      },
+      {
+        "operation": "search-point-miss",
+        "methods": [
+          "RTree::search_page"
+        ]
+      },
+      {
+        "operation": "search-window",
+        "methods": [
+          "RTree::search_page"
+        ]
+      }
+    ],
+    "set": [
+      {
+        "operation": "all-false-first",
+        "methods": [
+          "Set::all"
+        ]
+      },
+      {
+        "operation": "all-true-full",
+        "methods": [
+          "Set::all"
+        ]
+      },
+      {
+        "operation": "any-first",
+        "methods": [
+          "Set::any"
+        ]
+      },
+      {
+        "operation": "any-miss",
+        "methods": [
+          "Set::any"
+        ]
+      },
+      {
+        "operation": "clear-full-bounded",
+        "methods": [
+          "Set::clear"
+        ]
+      },
+      {
+        "operation": "clear-prefix-32",
+        "methods": [
+          "Set::clear"
+        ]
+      },
+      {
+        "operation": "clear-zero",
+        "methods": [
+          "Set::clear"
+        ]
+      },
+      {
+        "operation": "contains-hit-32",
+        "methods": [
+          "Set::contains"
+        ]
+      },
+      {
+        "operation": "contains-miss-32",
+        "methods": [
+          "Set::contains"
+        ]
+      },
+      {
+        "operation": "copied-full",
+        "methods": [
+          "Set::copied"
+        ]
+      },
+      {
+        "operation": "copy-into-full-bounded",
+        "methods": [
+          "Set::copy_into"
+        ]
+      },
+      {
+        "operation": "difference-half-overlap",
+        "methods": [
+          "Set::difference"
+        ]
+      },
+      {
+        "operation": "difference-into-half-overlap-bounded",
+        "methods": [
+          "Set::difference_into"
+        ]
+      },
+      {
+        "operation": "extend-existing-32",
+        "methods": [
+          "Set::extend"
+        ]
+      },
+      {
+        "operation": "extend-new-32",
+        "methods": [
+          "Set::extend"
+        ]
+      },
+      {
+        "operation": "find-first",
+        "methods": [
+          "Set::find"
+        ]
+      },
+      {
+        "operation": "find-last",
+        "methods": [
+          "Set::find"
+        ]
+      },
+      {
+        "operation": "find-miss",
+        "methods": [
+          "Set::find"
+        ]
+      },
+      {
+        "operation": "first",
+        "methods": [
+          "Set::first"
+        ]
+      },
+      {
+        "operation": "fold-full",
+        "methods": [
+          "Set::fold"
+        ]
+      },
+      {
+        "operation": "for-each-full",
+        "methods": [
+          "Set::for_each"
+        ]
+      },
+      {
+        "operation": "from-iter-full",
+        "methods": [
+          "Set::from_iter"
+        ]
+      },
+      {
+        "operation": "get-hit-32",
+        "methods": [
+          "Set::get"
+        ]
+      },
+      {
+        "operation": "get-miss-32",
+        "methods": [
+          "Set::get"
+        ]
+      },
+      {
+        "operation": "insert-existing-32",
+        "methods": [
+          "Set::insert"
+        ]
+      },
+      {
+        "operation": "insert-new-32",
+        "methods": [
+          "Set::insert"
+        ]
+      },
+      {
+        "operation": "insert-new-one",
+        "methods": [
+          "Set::insert"
+        ]
+      },
+      {
+        "operation": "intersection-half-overlap",
+        "methods": [
+          "Set::intersection"
+        ]
+      },
+      {
+        "operation": "intersection-into-half-overlap-bounded",
+        "methods": [
+          "Set::intersection_into"
+        ]
+      },
+      {
+        "operation": "is-empty",
+        "methods": [
+          "Set::is_empty"
+        ]
+      },
+      {
+        "operation": "iter-from-75pct-32",
+        "methods": [
+          "Set::iter_from"
+        ]
+      },
+      {
+        "operation": "iter-full",
+        "methods": [
+          "Set::iter"
+        ]
+      },
+      {
+        "operation": "iter-prefix-32",
+        "methods": [
+          "Iterator::take",
+          "MapKeys::next",
+          "Set::iter"
+        ]
+      },
+      {
+        "operation": "iter-reverse-from-75pct-32",
+        "methods": [
+          "Set::iter_rev_from"
+        ]
+      },
+      {
+        "operation": "iter-reverse-full",
+        "methods": [
+          "Set::iter_rev"
+        ]
+      },
+      {
+        "operation": "iter-reverse-prefix-32",
+        "methods": [
+          "MapReverseKeys::next",
+          "Set::iter_rev"
+        ]
+      },
+      {
+        "operation": "last",
+        "methods": [
+          "Set::last"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "Set::len"
+        ]
+      },
+      {
+        "operation": "new-empty",
+        "methods": [
+          "Set::new"
+        ]
+      },
+      {
+        "operation": "pop-first-32",
+        "methods": [
+          "Set::pop_first"
+        ]
+      },
+      {
+        "operation": "pop-last-32",
+        "methods": [
+          "Set::pop_last"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "range-empty",
+        "methods": [
+          "Set::range"
+        ]
+      },
+      {
+        "operation": "range-middle-32",
+        "methods": [
+          "Set::range"
+        ]
+      },
+      {
+        "operation": "range-reverse-middle-32",
+        "methods": [
+          "Set::range_rev"
+        ]
+      },
+      {
+        "operation": "read-page-middle-32",
+        "methods": [
+          "Set::read_page"
+        ]
+      },
+      {
+        "operation": "read-page-reverse-middle-32",
+        "methods": [
+          "Set::read_page_rev"
+        ]
+      },
+      {
+        "operation": "read-page-zero",
+        "methods": [
+          "Set::read_page"
+        ]
+      },
+      {
+        "operation": "remove-miss-32",
+        "methods": [
+          "Set::remove"
+        ]
+      },
+      {
+        "operation": "remove-present-32",
+        "methods": [
+          "Set::remove"
+        ]
+      },
+      {
+        "operation": "retain-even-full-bounded",
+        "methods": [
+          "Set::retain"
+        ]
+      },
+      {
+        "operation": "take-miss-32",
+        "methods": [
+          "Set::take"
+        ]
+      },
+      {
+        "operation": "take-present-32",
+        "methods": [
+          "Set::take"
+        ]
+      },
+      {
+        "operation": "try-extend-existing-32",
+        "methods": [
+          "Set::try_extend"
+        ]
+      },
+      {
+        "operation": "try-extend-new-32",
+        "methods": [
+          "Set::try_extend"
+        ]
+      },
+      {
+        "operation": "try-fold-full",
+        "methods": [
+          "Iterator::try_fold",
+          "Set::iter"
+        ]
+      },
+      {
+        "operation": "try-next-prefix-32",
+        "methods": [
+          "MapKeys::try_next",
+          "Set::iter"
+        ]
+      },
+      {
+        "operation": "try-next-reverse-prefix-32",
+        "methods": [
+          "MapReverseKeys::try_next",
+          "Set::iter_rev"
+        ]
+      },
+      {
+        "operation": "union-half-overlap",
+        "methods": [
+          "Set::union"
+        ]
+      },
+      {
+        "operation": "union-half-overlap-bounded",
+        "methods": [
+          "Set::copy_into"
+        ]
+      }
+    ],
+    "bloom-filter": [
+      {
+        "operation": "capacity",
+        "methods": [
+          "BloomFilter::capacity"
+        ]
+      },
+      {
+        "operation": "clear",
+        "methods": [
+          "BloomFilter::clear"
+        ]
+      },
+      {
+        "operation": "contains_hit_batch32",
+        "methods": [
+          "BloomFilter::contains"
+        ]
+      },
+      {
+        "operation": "contains_hit_single",
+        "methods": [
+          "BloomFilter::contains"
+        ]
+      },
+      {
+        "operation": "contains_miss_batch32",
+        "methods": [
+          "BloomFilter::contains"
+        ]
+      },
+      {
+        "operation": "contains_miss_batch4096",
+        "methods": [
+          "BloomFilter::contains"
+        ]
+      },
+      {
+        "operation": "contains_miss_single",
+        "methods": [
+          "BloomFilter::contains"
+        ]
+      },
+      {
+        "operation": "extend_duplicates32",
+        "methods": [
+          "BloomFilter::extend"
+        ]
+      },
+      {
+        "operation": "extend_new32",
+        "methods": [
+          "BloomFilter::extend"
+        ]
+      },
+      {
+        "operation": "info",
+        "methods": [
+          "BloomFilter::info"
+        ]
+      },
+      {
+        "operation": "insert_after_clear",
+        "methods": [
+          "BloomFilter::insert"
+        ]
+      },
+      {
+        "operation": "insert_duplicate_single",
+        "methods": [
+          "BloomFilter::insert"
+        ]
+      },
+      {
+        "operation": "insert_new_single",
+        "methods": [
+          "BloomFilter::insert"
+        ]
+      },
+      {
+        "operation": "is_empty_cleared",
+        "methods": [
+          "BloomFilter::is_empty"
+        ]
+      },
+      {
+        "operation": "is_empty_populated",
+        "methods": [
+          "BloomFilter::is_empty"
+        ]
+      },
+      {
+        "operation": "new_empty",
+        "methods": [
+          "BloomFilter::new"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "with_config",
+        "methods": [
+          "BloomConfig::new",
+          "BloomFilter::with_config"
+        ]
+      }
+    ],
+    "hash-map": [
+      {
+        "operation": "all_false",
+        "methods": [
+          "HashMap::all"
+        ]
+      },
+      {
+        "operation": "all_true",
+        "methods": [
+          "HashMap::all"
+        ]
+      },
+      {
+        "operation": "any_false",
+        "methods": [
+          "HashMap::any"
+        ]
+      },
+      {
+        "operation": "any_true",
+        "methods": [
+          "HashMap::any"
+        ]
+      },
+      {
+        "operation": "clear_all_bounded",
+        "methods": [
+          "HashMap::clear"
+        ]
+      },
+      {
+        "operation": "clear_step32",
+        "methods": [
+          "HashMap::clear"
+        ]
+      },
+      {
+        "operation": "contains_key_hit",
+        "methods": [
+          "HashMap::contains_key"
+        ]
+      },
+      {
+        "operation": "contains_key_miss",
+        "methods": [
+          "HashMap::contains_key"
+        ]
+      },
+      {
+        "operation": "cursor_keys_full",
+        "methods": [
+          "HashMap::iter",
+          "HashMapCursor::keys",
+          "HashMapKeys::next"
+        ]
+      },
+      {
+        "operation": "cursor_values_full",
+        "methods": [
+          "HashMap::iter",
+          "HashMapCursor::values",
+          "HashMapValues::next"
+        ]
+      },
+      {
+        "operation": "edit_hit_single",
+        "methods": [
+          "HashMap::edit"
+        ]
+      },
+      {
+        "operation": "edit_miss_single",
+        "methods": [
+          "HashMap::edit"
+        ]
+      },
+      {
+        "operation": "extend_mixed32",
+        "methods": [
+          "HashMap::extend"
+        ]
+      },
+      {
+        "operation": "find_hit",
+        "methods": [
+          "HashMap::find"
+        ]
+      },
+      {
+        "operation": "find_miss",
+        "methods": [
+          "HashMap::find"
+        ]
+      },
+      {
+        "operation": "fold_full",
+        "methods": [
+          "HashMap::fold"
+        ]
+      },
+      {
+        "operation": "for_each_full",
+        "methods": [
+          "HashMap::for_each"
+        ]
+      },
+      {
+        "operation": "get_hit_batch32",
+        "methods": [
+          "HashMap::get"
+        ]
+      },
+      {
+        "operation": "get_hit_single",
+        "methods": [
+          "HashMap::get"
+        ]
+      },
+      {
+        "operation": "get_key_value_hit",
+        "methods": [
+          "HashMap::get_key_value"
+        ]
+      },
+      {
+        "operation": "get_key_value_miss",
+        "methods": [
+          "HashMap::get_key_value"
+        ]
+      },
+      {
+        "operation": "get_miss_batch32",
+        "methods": [
+          "HashMap::get"
+        ]
+      },
+      {
+        "operation": "get_miss_single",
+        "methods": [
+          "HashMap::get"
+        ]
+      },
+      {
+        "operation": "insert_existing_single",
+        "methods": [
+          "HashMap::insert"
+        ]
+      },
+      {
+        "operation": "insert_new_batch32",
+        "methods": [
+          "HashMap::insert"
+        ]
+      },
+      {
+        "operation": "insert_new_single",
+        "methods": [
+          "HashMap::insert"
+        ]
+      },
+      {
+        "operation": "insert_partition_boundary_probe",
+        "methods": [
+          "HashMap::insert"
+        ]
+      },
+      {
+        "operation": "is_empty",
+        "methods": [
+          "HashMap::is_empty"
+        ]
+      },
+      {
+        "operation": "iter_full",
+        "methods": [
+          "HashMap::iter",
+          "HashMapCursor::next"
+        ]
+      },
+      {
+        "operation": "iter_prefix32",
+        "methods": [
+          "HashMap::iter",
+          "HashMapCursor::next"
+        ]
+      },
+      {
+        "operation": "keys_full",
+        "methods": [
+          "HashMap::keys",
+          "HashMapKeys::next"
+        ]
+      },
+      {
+        "operation": "keys_try_next_full",
+        "methods": [
+          "HashMap::keys",
+          "HashMapKeys::try_next"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "HashMap::len"
+        ]
+      },
+      {
+        "operation": "new_empty",
+        "methods": [
+          "HashMap::new"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "put_existing_single",
+        "methods": [
+          "HashMap::put"
+        ]
+      },
+      {
+        "operation": "put_new_single",
+        "methods": [
+          "HashMap::put"
+        ]
+      },
+      {
+        "operation": "remove_hit_single",
+        "methods": [
+          "HashMap::remove"
+        ]
+      },
+      {
+        "operation": "remove_miss_single",
+        "methods": [
+          "HashMap::remove"
+        ]
+      },
+      {
+        "operation": "replace_hit_single",
+        "methods": [
+          "HashMap::replace"
+        ]
+      },
+      {
+        "operation": "replace_miss_single",
+        "methods": [
+          "HashMap::replace"
+        ]
+      },
+      {
+        "operation": "storage",
+        "methods": [
+          "HashMap::storage"
+        ]
+      },
+      {
+        "operation": "swap_existing_single",
+        "methods": [
+          "HashMap::swap"
+        ]
+      },
+      {
+        "operation": "swap_new_single",
+        "methods": [
+          "HashMap::swap"
+        ]
+      },
+      {
+        "operation": "take_hit_single",
+        "methods": [
+          "HashMap::take"
+        ]
+      },
+      {
+        "operation": "take_miss_single",
+        "methods": [
+          "HashMap::take"
+        ]
+      },
+      {
+        "operation": "try_extend_mixed32",
+        "methods": [
+          "HashMap::try_extend"
+        ]
+      },
+      {
+        "operation": "try_next_full",
+        "methods": [
+          "HashMap::iter",
+          "HashMapCursor::try_next"
+        ]
+      },
+      {
+        "operation": "try_next_key_full",
+        "methods": [
+          "HashMap::iter",
+          "HashMapCursor::try_next_key"
+        ]
+      },
+      {
+        "operation": "upsert_existing_single",
+        "methods": [
+          "HashMap::upsert"
+        ]
+      },
+      {
+        "operation": "upsert_new_single",
+        "methods": [
+          "HashMap::upsert"
+        ]
+      },
+      {
+        "operation": "values_full",
+        "methods": [
+          "HashMap::values",
+          "HashMapValues::next"
+        ]
+      },
+      {
+        "operation": "values_try_next_full",
+        "methods": [
+          "HashMap::values",
+          "HashMapValues::try_next"
+        ]
+      }
+    ],
+    "hash-set": [
+      {
+        "operation": "all_false",
+        "methods": [
+          "HashSet::all"
+        ]
+      },
+      {
+        "operation": "all_true",
+        "methods": [
+          "HashSet::all"
+        ]
+      },
+      {
+        "operation": "any_false",
+        "methods": [
+          "HashSet::any"
+        ]
+      },
+      {
+        "operation": "any_true",
+        "methods": [
+          "HashSet::any"
+        ]
+      },
+      {
+        "operation": "clear_all_bounded",
+        "methods": [
+          "HashSet::clear"
+        ]
+      },
+      {
+        "operation": "clear_step32",
+        "methods": [
+          "HashSet::clear"
+        ]
+      },
+      {
+        "operation": "contains_hit_batch32",
+        "methods": [
+          "HashSet::contains"
+        ]
+      },
+      {
+        "operation": "contains_hit_single",
+        "methods": [
+          "HashSet::contains"
+        ]
+      },
+      {
+        "operation": "contains_miss_batch32",
+        "methods": [
+          "HashSet::contains"
+        ]
+      },
+      {
+        "operation": "contains_miss_single",
+        "methods": [
+          "HashSet::contains"
+        ]
+      },
+      {
+        "operation": "extend_mixed32",
+        "methods": [
+          "HashSet::extend"
+        ]
+      },
+      {
+        "operation": "find_hit",
+        "methods": [
+          "HashSet::find"
+        ]
+      },
+      {
+        "operation": "find_miss",
+        "methods": [
+          "HashSet::find"
+        ]
+      },
+      {
+        "operation": "fold_full",
+        "methods": [
+          "HashSet::fold"
+        ]
+      },
+      {
+        "operation": "for_each_full",
+        "methods": [
+          "HashSet::for_each"
+        ]
+      },
+      {
+        "operation": "get_hit_single",
+        "methods": [
+          "HashSet::get"
+        ]
+      },
+      {
+        "operation": "get_miss_single",
+        "methods": [
+          "HashSet::get"
+        ]
+      },
+      {
+        "operation": "insert_existing_single",
+        "methods": [
+          "HashSet::insert"
+        ]
+      },
+      {
+        "operation": "insert_new_batch32",
+        "methods": [
+          "HashSet::insert"
+        ]
+      },
+      {
+        "operation": "insert_new_single",
+        "methods": [
+          "HashSet::insert"
+        ]
+      },
+      {
+        "operation": "insert_partition_boundary_probe",
+        "methods": [
+          "HashSet::insert"
+        ]
+      },
+      {
+        "operation": "is_empty",
+        "methods": [
+          "HashSet::is_empty"
+        ]
+      },
+      {
+        "operation": "iter_full",
+        "methods": [
+          "HashSet::iter",
+          "HashSetIter::next"
+        ]
+      },
+      {
+        "operation": "iter_prefix32",
+        "methods": [
+          "HashSet::iter",
+          "HashSetIter::next"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "HashSet::len"
+        ]
+      },
+      {
+        "operation": "new_empty",
+        "methods": [
+          "HashSet::new"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "remove_hit_single",
+        "methods": [
+          "HashSet::remove"
+        ]
+      },
+      {
+        "operation": "remove_miss_single",
+        "methods": [
+          "HashSet::remove"
+        ]
+      },
+      {
+        "operation": "storage",
+        "methods": [
+          "HashSet::storage"
+        ]
+      },
+      {
+        "operation": "take_hit_single",
+        "methods": [
+          "HashSet::take"
+        ]
+      },
+      {
+        "operation": "take_miss_single",
+        "methods": [
+          "HashSet::take"
+        ]
+      },
+      {
+        "operation": "try_extend_mixed32",
+        "methods": [
+          "HashSet::try_extend"
+        ]
+      },
+      {
+        "operation": "try_next_full",
+        "methods": [
+          "HashSet::iter",
+          "HashSetIter::try_next"
+        ]
+      }
+    ],
+    "radix-map": [
+      {
+        "operation": "clear_all_bounded",
+        "methods": [
+          "RadixMap::clear"
+        ]
+      },
+      {
+        "operation": "clear_step32",
+        "methods": [
+          "RadixMap::clear"
+        ]
+      },
+      {
+        "operation": "contains_key_hit",
+        "methods": [
+          "RadixMap::contains_key"
+        ]
+      },
+      {
+        "operation": "contains_key_miss",
+        "methods": [
+          "RadixMap::contains_key"
+        ]
+      },
+      {
+        "operation": "corpus32_binary_and_empty_keys",
+        "methods": [
+          "RadixMap::get"
+        ]
+      },
+      {
+        "operation": "corpus32_longest_prefix",
+        "methods": [
+          "RadixMap::longest_prefix"
+        ]
+      },
+      {
+        "operation": "corpus32_prefix_branching",
+        "methods": [
+          "RadixMap::prefix"
+        ]
+      },
+      {
+        "operation": "corpus32_prefix_continuation",
+        "methods": [
+          "RadixMap::prefix"
+        ]
+      },
+      {
+        "operation": "corpus32_range",
+        "methods": [
+          "RadixMap::range"
+        ]
+      },
+      {
+        "operation": "cursor_keys_full",
+        "methods": [
+          "RadixMap::iter",
+          "RadixIter::keys",
+          "RadixKeys::next"
+        ]
+      },
+      {
+        "operation": "cursor_values_full",
+        "methods": [
+          "RadixMap::iter",
+          "RadixIter::values",
+          "RadixValues::next"
+        ]
+      },
+      {
+        "operation": "edit_hit_single",
+        "methods": [
+          "RadixMap::edit"
+        ]
+      },
+      {
+        "operation": "first",
+        "methods": [
+          "RadixMap::first"
+        ]
+      },
+      {
+        "operation": "get_hit_batch32",
+        "methods": [
+          "RadixMap::get"
+        ]
+      },
+      {
+        "operation": "get_hit_single",
+        "methods": [
+          "RadixMap::get"
+        ]
+      },
+      {
+        "operation": "get_miss_batch32",
+        "methods": [
+          "RadixMap::get"
+        ]
+      },
+      {
+        "operation": "get_miss_single",
+        "methods": [
+          "RadixMap::get"
+        ]
+      },
+      {
+        "operation": "insert_existing_single",
+        "methods": [
+          "RadixMap::insert"
+        ]
+      },
+      {
+        "operation": "insert_new_batch32",
+        "methods": [
+          "RadixMap::insert"
+        ]
+      },
+      {
+        "operation": "insert_new_single",
+        "methods": [
+          "RadixMap::insert"
+        ]
+      },
+      {
+        "operation": "is_empty",
+        "methods": [
+          "RadixMap::is_empty"
+        ]
+      },
+      {
+        "operation": "iter_full",
+        "methods": [
+          "RadixMap::iter",
+          "RadixIter::next"
+        ]
+      },
+      {
+        "operation": "iter_prefix32",
+        "methods": [
+          "RadixMap::iter",
+          "RadixIter::next"
+        ]
+      },
+      {
+        "operation": "keys_full",
+        "methods": [
+          "RadixMap::keys",
+          "RadixKeys::next"
+        ]
+      },
+      {
+        "operation": "keys_try_next_full",
+        "methods": [
+          "RadixMap::keys",
+          "RadixKeys::try_next"
+        ]
+      },
+      {
+        "operation": "last",
+        "methods": [
+          "RadixMap::last"
+        ]
+      },
+      {
+        "operation": "len",
+        "methods": [
+          "RadixMap::len"
+        ]
+      },
+      {
+        "operation": "longest_prefix_hit",
+        "methods": [
+          "RadixMap::longest_prefix"
+        ]
+      },
+      {
+        "operation": "longest_prefix_miss",
+        "methods": [
+          "RadixMap::longest_prefix"
+        ]
+      },
+      {
+        "operation": "new_empty",
+        "methods": [
+          "RadixMap::new"
+        ]
+      },
+      {
+        "operation": "page_first32",
+        "methods": [
+          "RadixMap::page"
+        ]
+      },
+      {
+        "operation": "page_seek75_next32",
+        "methods": [
+          "RadixMap::page"
+        ]
+      },
+      {
+        "operation": "populate",
+        "methods": []
+      },
+      {
+        "operation": "prefix_iter_group",
+        "methods": [
+          "RadixMap::prefix_iter",
+          "RadixIter::next"
+        ]
+      },
+      {
+        "operation": "prefix_miss",
+        "methods": [
+          "RadixMap::prefix"
+        ]
+      },
+      {
+        "operation": "prefix_page32",
+        "methods": [
+          "RadixMap::prefix"
+        ]
+      },
+      {
+        "operation": "put_existing_single",
+        "methods": [
+          "RadixMap::put"
+        ]
+      },
+      {
+        "operation": "put_new_single",
+        "methods": [
+          "RadixMap::put"
+        ]
+      },
+      {
+        "operation": "range_iter_seek75_page32",
+        "methods": [
+          "RadixMap::range_iter",
+          "RadixIter::next"
+        ]
+      },
+      {
+        "operation": "range_seek75_page32",
+        "methods": [
+          "RadixMap::range"
+        ]
+      },
+      {
+        "operation": "remove_hit_single",
+        "methods": [
+          "RadixMap::remove"
+        ]
+      },
+      {
+        "operation": "remove_miss_single",
+        "methods": [
+          "RadixMap::remove"
+        ]
+      },
+      {
+        "operation": "storage",
+        "methods": [
+          "RadixMap::storage"
+        ]
+      },
+      {
+        "operation": "swap_existing_single",
+        "methods": [
+          "RadixMap::swap"
+        ]
+      },
+      {
+        "operation": "swap_new_single",
+        "methods": [
+          "RadixMap::swap"
+        ]
+      },
+      {
+        "operation": "take_hit_single",
+        "methods": [
+          "RadixMap::take"
+        ]
+      },
+      {
+        "operation": "take_miss_single",
+        "methods": [
+          "RadixMap::take"
+        ]
+      },
+      {
+        "operation": "try_next_full",
+        "methods": [
+          "RadixMap::iter",
+          "RadixIter::try_next"
+        ]
+      },
+      {
+        "operation": "try_next_key_full",
+        "methods": [
+          "RadixMap::iter",
+          "RadixIter::try_next_key"
+        ]
+      },
+      {
+        "operation": "values_full",
+        "methods": [
+          "RadixMap::values",
+          "RadixValues::next"
+        ]
+      },
+      {
+        "operation": "values_try_next_full",
+        "methods": [
+          "RadixMap::values",
+          "RadixValues::try_next"
+        ]
+      }
+    ]
+  },
+  "outside_scoped_timing": [
+    {
+      "category": "setup_constructor",
+      "methods": [
+        "Cell::new"
+      ],
+      "reason": "Persistent module setup is performed and checked before population; installation instruction cost is not included in the scoped-operation matrix. Constructor allocation is visible in empty-state memory snapshots. This constructor is not claimed as a separately timed method.",
+      "evidence": [
+        "bench/cell/src/service/memory/v1.rs",
+        "ver1/crates/cdk-rsx-collections/src/cell.rs"
+      ]
+    },
+    {
+      "category": "setup_constructor",
+      "methods": [
+        "Deque::new"
+      ],
+      "reason": "Persistent module setup is performed and checked before population; installation instruction cost is not included in the scoped-operation matrix. Constructor allocation is visible in empty-state memory snapshots. This constructor is not claimed as a separately timed method.",
+      "evidence": [
+        "bench/deque/src/service/memory/v1.rs",
+        "ver1/crates/cdk-rsx-collections/src/sequence.rs"
+      ]
+    },
+    {
+      "category": "setup_constructor",
+      "methods": [
+        "HistoryRing::new"
+      ],
+      "reason": "Persistent module setup is performed and checked before population; installation instruction cost is not included in the scoped-operation matrix. Constructor allocation is visible in empty-state memory snapshots. This constructor is not claimed as a separately timed method.",
+      "evidence": [
+        "bench/history-ring/src/service/memory/v1.rs",
+        "ver1/crates/cdk-rsx-collections/src/sequence.rs"
+      ]
+    },
+    {
+      "category": "setup_constructor",
+      "methods": [
+        "AppendLog::new"
+      ],
+      "reason": "Persistent module setup is performed and checked before population; installation instruction cost is not included in the scoped-operation matrix. Constructor allocation is visible in empty-state memory snapshots. This constructor is not claimed as a separately timed method.",
+      "evidence": [
+        "bench/append-log/src/service/memory/v1.rs",
+        "ver1/crates/cdk-rsx-collections/src/log.rs"
+      ]
+    },
+    {
+      "category": "setup_constructor",
+      "methods": [
+        "NodeStore::new"
+      ],
+      "reason": "Persistent module setup is performed and checked before population; installation instruction cost is not included in the scoped-operation matrix. Constructor allocation is visible in empty-state memory snapshots. This constructor is not claimed as a separately timed method.",
+      "evidence": [
+        "bench/node-store/src/service/memory/v1.rs",
+        "ver1/crates/cdk-rsx-collections/src/nodes.rs"
+      ]
+    },
+    {
+      "category": "setup_constructor",
+      "methods": [
+        "BlobBuilder::create"
+      ],
+      "reason": "Persistent module setup is performed and checked before population; installation instruction cost is not included in the scoped-operation matrix. Constructor allocation is visible in empty-state memory snapshots. This constructor is not claimed as a separately timed method.",
+      "evidence": [
+        "bench/blob/src/service/memory/v1.rs",
+        "ver1/crates/cdk-rsx-collections/src/blob.rs"
+      ]
+    },
+    {
+      "category": "setup_constructor",
+      "methods": [
+        "RTree::create"
+      ],
+      "reason": "Persistent module setup is performed and checked before population; installation instruction cost is not included in the scoped-operation matrix. Constructor allocation is visible in empty-state memory snapshots. This constructor is not claimed as a separately timed method.",
+      "evidence": [
+        "bench/rtree/src/service/memory/v1.rs",
+        "ver1/crates/cdk-rsx-collections/src/spatial.rs"
+      ]
+    },
+    {
+      "category": "raw_collection_author_interface",
+      "methods": [
+        "raw Store-argument variants of scoped operations",
+        "id/resource/from_id",
+        "dispose/retire",
+        "allocation/profile helpers"
+      ],
+      "reason": "Trusted collection/lifecycle authoring interface, not ordinary scoped application operations. Equivalent public scoped operations are required in the matrix; ownership/disposal are validated by native and PocketIC qualification.",
+      "evidence": [
+        "convention.md",
+        "ver1/docs/verification.md",
+        "ver1/crates/cdk-rsx-collections/src/lib.rs"
+      ]
+    },
+    {
+      "category": "persistence_and_binding_traits",
+      "methods": [
+        "Codec",
+        "FixedCodec",
+        "Binding",
+        "MemoryField",
+        "Copy/Clone/Debug",
+        "UpgradeCollections"
+      ],
+      "reason": "Representation, capability construction, handle copying and upgrade contracts are build/lifecycle behavior, not standalone collection workloads. Handle clone is not a deep collection copy.",
+      "evidence": [
+        "ver1/crates/cdk-rsx-collections/src/binding.rs",
+        "ver1/crates/cdk-rsx-collections/src/upgrade.rs",
+        "ver1/docs/verification.md"
+      ]
+    },
+    {
+      "category": "value_types_and_validation",
+      "methods": [
+        "Rect constructors and geometry predicates",
+        "NodeId identity/codec helpers",
+        "SearchCursor codec",
+        "progress/page field access"
+      ],
+      "reason": "Auxiliary value operations are used by verified fixtures and qualified tests; the matrix measures persistent collection access rather than every public value helper.",
+      "evidence": [
+        "ver1/crates/cdk-rsx-collections/src/spatial.rs",
+        "ver1/crates/cdk-rsx-collections/src/nodes.rs",
+        "ver1/crates/cdk-rsx-collections/tests"
+      ]
+    },
+    {
+      "category": "error_paths",
+      "methods": [
+        "rejected edits",
+        "stale/fused iterators",
+        "invalid schema/ownership",
+        "input-stream failure rollback"
+      ],
+      "reason": "Meaningful hit/miss/empty/bounded variants are timed. Deliberate rejection and rollback are correctness tests, not successful performance samples; an unexpected error aborts the benchmark.",
+      "evidence": [
+        "ver1/crates/cdk-rsx-collections/tests/map_mutation.rs",
+        "ver1/crates/cdk-rsx-collections/tests/scoped_ordered.rs",
+        "ver1/docs/verification.md"
+      ]
+    },
+    {
+      "category": "configuration_policy",
+      "methods": [
+        "HashMap::expected_len",
+        "HashMap::set_expected_len"
+      ],
+      "reason": "The ordinary matrix retains its exact timed catalog. These two APIs currently have native correctness evidence only; their dedicated policy timings are pending, not inferred from population or insertion costs.",
+      "evidence": [
+        "ver1/crates/cdk-rsx-collections/src/binding/hash.rs",
+        "ver1/crates/cdk-rsx-collections/tests/hash_growth.rs",
+        "research/experiments/2026-10-17-round8/hash/hint/README.md"
+      ]
+    }
+  ]
+}

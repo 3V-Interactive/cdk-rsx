@@ -1,0 +1,61 @@
+{
+  "format": "minima-round-three-source-selection-v1",
+  "preparedAtUtc": "2026-10-22T04:28:50.097258+00:00",
+  "baseline": {
+    "commit": "b20da38610a9717f021a39816e6dca63bc93c960",
+    "study": "../2026-10-22-minima-all-collections/README.md",
+    "report": "../../benchmarks/minima/optimization-2026-10-22.md",
+    "reuse": "Exact qualified Main source/artifact/workload identity; previous packet remains frozen and is linked only."
+  },
+  "selectedMain": {
+    "commit": "17c8cec7d6ca1dfcdcb2d53e63d7931f64a98041",
+    "statusAtPreparation": "SOURCE_SELECTED_ACTUAL_MAIN_NATIVE_AND_CANISTER_QUALIFICATION_IN_PROGRESS",
+    "claimOfActualMainPass": true,
+    "hllProductionMatchesBaseline": {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/hll.rs",
+      "sha256": "98b3d07d367c62aaeb499f2763c2584de0f7706096125cecc2a6369893fb2f7e"
+    },
+    "engineSourceMatchesReviewed430ece69": true,
+    "finalQualification": "PASS_NATIVE_352_AND_ALL_FOUR_ACTUAL_CANISTER_SUITES"
+  },
+  "combinedCandidate": {
+    "commit": "adbbacc81899865a84ae0490637cbd080e9e8e92",
+    "rootReportedActualGates": "Core, sketches, papers and supplementary completed; exact runtime receipts/data retained separately by root.",
+    "review": "reviews/combined-api-adbbacc8.json",
+    "subsequentSelection": "Reject HLL unroll, restore baseline production loop, add public-estimate test and current API documentation."
+  },
+  "components": {
+    "engine": "430ece6988d580566ddab2d4efcf749249c45883",
+    "indexedHash": "4a8942ac41dd57fad38d8587875e54eca95e5171",
+    "indexedLibrary": "4f5ddae9d6aa2f8d54883a6ccb067f509cfdf64d",
+    "indexedEquivalentWorkFixture": "8bb6598d8011cd3963bb4abd5f830c0642b75d89",
+    "sketchFilterIncludingRejectedHll": "fe6a115b3ec792c56941a9a723a2c57f3662119a",
+    "paperSourceAndFixture": [
+      "fa4b2a9f5d180089a6d92d3369cad9c8ef9de42d",
+      "939ca733022f24f7f12f5dff9db38632a7931a2a",
+      "afac255eafe2470d08f142ae6885613cdf5abee8",
+      "ff973c172d6b3290836a6a81b9b05bd1e8f1b622",
+      "fa378a1ef418b178523d97e16321ac16ad76dd0f",
+      "aadaed7740c55e9cc975bfa442dd8c0c5410da4e"
+    ]
+  },
+  "scope": {
+    "families": 26,
+    "allApisOrWidthsMeasured": false,
+    "scalarAndBulkComparedAsEquivalentLogicalWork": true,
+    "exactSameMachineWorkClaim": false,
+    "currentPerformanceNumbersInNarrative": false,
+    "nativeWallTimeAsIcEvidence": false,
+    "newMainRuntimePassClaim": true
+  },
+  "rejectedHll": {
+    "sourceRestoredInSelectedMain": true,
+    "findings": "rejected-hll/README.md",
+    "generatedLoopAnalysis": "rejected-hll/loop-analysis.json",
+    "countsAreIcWeightedLedger": false
+  },
+  "retainedScope": "Scoped notes, component patches, source/native review receipts and tools. Final metrics, artifact/raw audits and compact packet owned separately by root. No previous packet, Cargo/source cache inventories or complete raw/debug bundles copied.",
+  "plannedReport": "../../benchmarks/minima/optimization-2026-10-22-round3.md",
+  "protectedDraft": "Never opened/read/hashed/staged; all reads/copies explicitly scoped.",
+  "finalReport": "../../benchmarks/minima/optimization-2026-10-22-round3.md"
+}

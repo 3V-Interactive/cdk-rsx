@@ -1,0 +1,7 @@
+case,mode,trial,executions,steps,slot_bytes,work_ns,commands,cleanup_ns,due,reclaim_work,initial_resources,retained_resources,retired_resources,allocated_blocks,allocated_bytes,private_slots,private_slot_bytes,pool_reserved_bytes,physical_bytes,logical_bytes,final_allocated_bytes,final_physical_bytes
+tiny,control,0,16,8,8,29295366,176,2482315,16,3,31,63,0,202,116480,0,0,0,1328128,1328128,51200,1328128
+medium,control,0,16,8,304,48576784,176,4378459,16,67,31,95,1,302,158208,0,0,0,1328128,1328128,68096,1328128
+fallback,control,0,16,8,1024,48172413,176,4470049,16,67,31,95,1,300,216832,0,0,0,1328128,1328128,67584,1328128
+tiny,local,0,16,8,8,29835938,176,2560815,16,3,31,63,0,202,116480,0,0,0,1328128,1328128,51200,1328128
+medium,local,0,16,8,304,49833946,176,4585959,16,67,31,95,1,302,158208,0,0,0,1328128,1328128,68096,1328128
+fallback,local,0,16,8,1024,49293486,176,4465929,16,67,31,95,1,300,216832,0,0,0,1328128,1328128,67584,1328128

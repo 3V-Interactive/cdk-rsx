@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-ic/wire_screen",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-ic/manifest.json",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-ic/results.json"
+  ],
+  "started_at": "2026-10-19T05:56:07.417121+00:00",
+  "runner_source_sha256": "4c5c05256b49f642783369a049329c76667bf32e47b2ea08ad4641bb4cb48263",
+  "runner_sha256": "608c7797078ac4319d2b3a7185d82c0c98dfb59eb3a6d47951121de196f2b038",
+  "manifest_sha256": "7510a4e12b0c7e90766d7d2ae4b6cff78f1b13057beaf783d406071f1a9745bf",
+  "correction": "Scope reply count pairs with timer_executor count, not global_timer; all entry sums unchanged. No added ticks/queries or canister changes."
+}

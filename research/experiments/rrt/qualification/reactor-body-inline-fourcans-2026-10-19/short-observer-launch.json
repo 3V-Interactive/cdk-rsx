@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python3",
+    "/srv/shared/code/icrustmem/rrt/bench/fourcans-rsx/scripts/heavy-screen.py",
+    "--build-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-outer",
+    "--results-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-short-observer"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/bench/fourcans-rsx",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-outer",
+  "started_at": "2026-10-19T06:05:55.968353+00:00",
+  "qualification": "Short exact-work comparison against selected canonical 8b; new separate PIC instance populated fresh. No saved state reused across contracts."
+}

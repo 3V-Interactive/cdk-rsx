@@ -1,0 +1,468 @@
+{
+  "control": {
+    "ordinary": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-direct-wire/full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-811d7084.json",
+        "sha256": "4c04a807e0d143dadc774714b004f7740e4faa89467cc6d86813809e637d721e",
+        "bytes": 306579
+      },
+      "primary_rounds": 84,
+      "tail_rounds": 2,
+      "combined_rounds": 86,
+      "combined_millis": 51600,
+      "combined_cycles": 1244167836886,
+      "combined_instructions": null,
+      "primary_instructions": null,
+      "tail_instructions": null,
+      "physical_calls": 2530,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 31800,
+        "p95": 43800,
+        "maximum": 47400
+      },
+      "primary_certified_prefixes": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1424",
+        "1477",
+        "1724",
+        "1724",
+        "1724",
+        "1198",
+        "1724"
+      ],
+      "final_certified_prefixes": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ],
+      "logical_wasm_memory_before": 17235443712,
+      "logical_wasm_memory_after_administrative_inspection": 17827889152,
+      "memory_scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM.",
+      "work": {
+        "canisters": 16,
+        "arrivalRounds": 30,
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "traps": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "dispatches": 27600,
+        "processedEndpointMessages": 180000,
+        "taskAttempts": 202800,
+        "wireItems": 360000,
+        "wireFramesOffered": 360000,
+        "reofferedFrames": 0
+      },
+      "entries": null,
+      "placement_sha256": "5addc0dd2fa5d8db23188aaddf9523d680039364bdfd9c1d7d84f50e1094fa77"
+    },
+    "observer": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-direct-wire/full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-8136b464.json",
+        "sha256": "03e4e1007c2ceb3f14cbb34b09e50f4ed3e62bc592706bba226b48c0452af359",
+        "bytes": 713151
+      },
+      "primary_rounds": 84,
+      "tail_rounds": 2,
+      "combined_rounds": 86,
+      "combined_millis": 51600,
+      "combined_cycles": 1244169314966,
+      "combined_instructions": 528372160621,
+      "primary_instructions": 528357734935,
+      "tail_instructions": 14425686,
+      "physical_calls": 2530,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 31800,
+        "p95": 43800,
+        "maximum": 47400
+      },
+      "primary_certified_prefixes": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1428",
+        "1477",
+        "1724",
+        "1724",
+        "1724",
+        "1199",
+        "1724"
+      ],
+      "final_certified_prefixes": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ],
+      "logical_wasm_memory_before": 17235443712,
+      "logical_wasm_memory_after_administrative_inspection": 17827889152,
+      "memory_scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM.",
+      "work": {
+        "canisters": 16,
+        "arrivalRounds": 30,
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "traps": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "dispatches": 27600,
+        "processedEndpointMessages": 180000,
+        "taskAttempts": 202800,
+        "wireItems": 360000,
+        "wireFramesOffered": 360000,
+        "reofferedFrames": 0
+      },
+      "entries": {
+        "canister_update addPeer": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update reactor_receive": {
+          "instructions": 26809522669,
+          "count": 2530
+        },
+        "canister_update reactor_turn": {
+          "instructions": 384954363121,
+          "count": 771
+        },
+        "canister_update rechain_reconcile_no_archive_created": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update rechain_retry_maintenance": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update setEndpointTelemetry": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update setWorkflowTracing": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update start": {
+          "instructions": 90755826886,
+          "count": 18000
+        },
+        "canister_update test_reject_next": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_global_timer": {
+          "instructions": 414315134,
+          "count": 466
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "instructions": 13397687166,
+          "count": 230
+        },
+        "cdk_reply_or_reject": {
+          "instructions": 11841629570,
+          "count": 3301
+        },
+        "cdk_cleanup": {
+          "instructions": 0,
+          "count": 0
+        },
+        "timer_scope_reply_or_reject": {
+          "instructions": 198816075,
+          "count": 230
+        },
+        "timer_scope_cleanup": {
+          "instructions": 0,
+          "count": 0
+        }
+      },
+      "placement_sha256": "1a4e59711a326428d88c1820be69366bc382620a4f104c086d0f9242d8fb6e5b"
+    },
+    "ordinary_observer_round_placement_exact": false
+  },
+  "candidate": {
+    "ordinary": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/default-off/rrt/full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-dc14f3e3.json",
+        "sha256": "301dff1e72fb6b3eacfdfbde0293ac2f88267a6ead5dab5c1e918c7f5121841b",
+        "bytes": 301696
+      },
+      "primary_rounds": 79,
+      "tail_rounds": 2,
+      "combined_rounds": 81,
+      "combined_millis": 48600,
+      "combined_cycles": 1243023133005,
+      "combined_instructions": null,
+      "primary_instructions": null,
+      "tail_instructions": null,
+      "physical_calls": 2511,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 29400,
+        "p95": 41400,
+        "maximum": 45600
+      },
+      "primary_certified_prefixes": [
+        "1437",
+        "1724",
+        "1620",
+        "1724",
+        "1340",
+        "1724",
+        "1630",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1210",
+        "1724"
+      ],
+      "final_certified_prefixes": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ],
+      "logical_wasm_memory_before": 17235443712,
+      "logical_wasm_memory_after_administrative_inspection": 17827889152,
+      "memory_scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM.",
+      "work": {
+        "canisters": 16,
+        "arrivalRounds": 30,
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "traps": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "dispatches": 27600,
+        "processedEndpointMessages": 180000,
+        "taskAttempts": 202800,
+        "wireItems": 360000,
+        "wireFramesOffered": 360000,
+        "reofferedFrames": 0
+      },
+      "entries": null,
+      "placement_sha256": "186983944c6f06c916895cc09300c221e0083a0a8269916f0e57d102704227b8"
+    },
+    "observer": {
+      "raw": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/default-off/rrt/full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-47f50b8d.json",
+        "sha256": "61fffacb6ac1a7e80b4461219c7136341dae1821ef1df3bcd08b6dbd8a1dc32c",
+        "bytes": 708584
+      },
+      "primary_rounds": 79,
+      "tail_rounds": 2,
+      "combined_rounds": 81,
+      "combined_millis": 48600,
+      "combined_cycles": 1243035079103,
+      "combined_instructions": 527876539577,
+      "primary_instructions": 527855975192,
+      "tail_instructions": 20564385,
+      "physical_calls": 2511,
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 29400,
+        "p95": 41400,
+        "maximum": 45600
+      },
+      "primary_certified_prefixes": [
+        "1437",
+        "1724",
+        "1620",
+        "1724",
+        "1340",
+        "1724",
+        "1630",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1210",
+        "1724"
+      ],
+      "final_certified_prefixes": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ],
+      "logical_wasm_memory_before": 17235443712,
+      "logical_wasm_memory_after_administrative_inspection": 17827889152,
+      "memory_scope": "Sampled after the measured publication/maintenance tail; management inspection can execute further replica rounds, outside both timed intervals. Logical allocation lengths, not live payload or resident RAM.",
+      "work": {
+        "canisters": 16,
+        "arrivalRounds": 30,
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "traps": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "dispatches": 27600,
+        "processedEndpointMessages": 180000,
+        "taskAttempts": 202800,
+        "wireItems": 360000,
+        "wireFramesOffered": 360000,
+        "reofferedFrames": 0
+      },
+      "entries": {
+        "canister_update addPeer": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update reactor_receive": {
+          "instructions": 26556267236,
+          "count": 2511
+        },
+        "canister_update reactor_turn": {
+          "instructions": 384827343126,
+          "count": 773
+        },
+        "canister_update rechain_reconcile_no_archive_created": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update rechain_retry_maintenance": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update setEndpointTelemetry": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update setWorkflowTracing": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_update start": {
+          "instructions": 90128229821,
+          "count": 18000
+        },
+        "canister_update test_reject_next": {
+          "instructions": 0,
+          "count": 0
+        },
+        "canister_global_timer": {
+          "instructions": 398129346,
+          "count": 458
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "instructions": 14210276496,
+          "count": 237
+        },
+        "cdk_reply_or_reject": {
+          "instructions": 11558816596,
+          "count": 3284
+        },
+        "cdk_cleanup": {
+          "instructions": 0,
+          "count": 0
+        },
+        "timer_scope_reply_or_reject": {
+          "instructions": 197476956,
+          "count": 237
+        },
+        "timer_scope_cleanup": {
+          "instructions": 0,
+          "count": 0
+        }
+      },
+      "placement_sha256": "186983944c6f06c916895cc09300c221e0083a0a8269916f0e57d102704227b8"
+    },
+    "ordinary_observer_round_placement_exact": true
+  },
+  "delta_percent": {
+    "whole_instructions": -0.09380150600998596,
+    "ordinary_combined_cycles": -0.09200558373740426,
+    "ordinary_logical_wasm_memory_after_inspection": 0.0
+  },
+  "scope": "Matched actual16 page-profile DEFAULT-OFF scope integration versus qualified selected runtime control. Primary and normal publication tail retained separately; memory uses later administrative sample, not live heap/RSS. No artifact page rewriting or enabled markers. This qualifies disabled hooks, not profiling attribution."
+}

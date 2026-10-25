@@ -1,0 +1,82 @@
+{
+  "status": "PASS: independent raw, source, configuration and workload audit; selection and lifecycle/native qualification owned by root",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "control": {
+    "artifact_sha256": "ac3f0441f37a7a6368b07fe6305248dc8c94c420084d72c2229db3ede3f7fba9",
+    "result_sha256": "c7a6c0ba18352781b30898065dd8ece6d683b26fe4cc43107d058e7d83109794",
+    "archived_inputs": 600,
+    "archived_inputs_match_git_parent": "a86862d79d74d598ea342fa006e6cc924e1d4839",
+    "raw_rows": 46976,
+    "instructions": 621395602261,
+    "heap_page_instructions": 71525280000,
+    "rounds_including_maintenance": 103,
+    "physical_calls": 3083
+  },
+  "candidate": {
+    "source_commit": "6be4407ef50e1b640251ce5f665173d3e5452834",
+    "artifact_sha256": "265d6e80156b8cae40fadd2582e3a76b22e513b7e73d092b44e22e4a3234b49e",
+    "result_sha256": "646d39eadf52b6063e1548ca0efd2c410a303738e9088f49315493dbbb15894a",
+    "archived_inputs": 601,
+    "all_archived_inputs_match_current_candidate_worktree": true,
+    "raw_rows": 45952,
+    "instructions": 551179449765,
+    "heap_page_instructions": 68119920000,
+    "rounds_including_maintenance": 93,
+    "physical_calls": 2786
+  },
+  "source_delta": {
+    "changed": [
+      "ver1/crates/cdk-rsx-collections/src/stable/map.rs",
+      "ver1/crates/cdk-rsx-stable/src/working_set.rs"
+    ],
+    "added": ["ver1/crates/cdk-rsx-collections/src/stable/map_decode_tests.rs"],
+    "removed": []
+  },
+  "checks": {
+    "pinned_read_only_auditor_sha256": "edc09404c92e9f05d16013493e01dad1bd9bc0bf5c922560b17c7c3639ff4592",
+    "pinned_auditor_reproduced_both_pass_results": true,
+    "all_artifact_output_bytes_and_archive_contents_verified": true,
+    "independent_python_reconstruction_of_all_92928_rows": true,
+    "raw_and_gzip_hashes_unique_sequences_page_ranges_dirty_subsets_and_80000_page_equations": true,
+    "primary_maintenance_and_complete_totals_reproduced": true,
+    "configuration_equal": true,
+    "all_20_archived_host_source_hashes_equal": true,
+    "workflow_graphs_unchanged": 7,
+    "exact_work_equal": {
+      "roots": 18000,
+      "children": 1200,
+      "workflows": 19200,
+      "steps": 594000,
+      "attempts": 202800,
+      "endpoint_messages": 180000,
+      "frames": 360000,
+      "blocks": 27600,
+      "canonical_block_samples": 1024
+    },
+    "traps_rejections_reoffers_replicated_errors": 0,
+    "all_final_transport_scheduler_and_reclamation_checks_drained": true
+  },
+  "result": {
+    "instruction_delta": -70216152496,
+    "instruction_percent": -11.299750471440841,
+    "heap_fee_delta": -3405360000,
+    "outside_heap_fee_delta": -66810792496,
+    "admission_latency_p50_p95_max_millis_control": [43200, 53400, 57000],
+    "admission_latency_p50_p95_max_millis_candidate": [37200, 46200, 48600],
+    "grown_heap_bytes_both": 269484032,
+    "grown_stable_bytes_control": 293273600,
+    "grown_stable_bytes_candidate": 292683776
+  },
+  "tradeoffs": {
+    "whole_reactor_turn_max_control_candidate": [509107080, 510780813],
+    "whole_receive_max_control_candidate": [148585013, 178843866],
+    "whole_receive_p95_control_candidate": [82446598, 81345222],
+    "meaning": "Whole entry includes wrapper and finalization after unchanged cooperative 500M body checks; more work per entry can increase maxima while full workload and latency improve."
+  },
+  "limits": [
+    "Combined optimization result; no separate attribution of savings to cache versus map changes.",
+    "Old-server full-workload comparison; new-server profiles are separate diagnostic evidence.",
+    "Outside-heap remainder includes stable/API and other execution costs and is not pure compute.",
+    "Main-checkout final artifact reproduction, lifecycle and native protection are separate root-owned gates."
+  ]
+}

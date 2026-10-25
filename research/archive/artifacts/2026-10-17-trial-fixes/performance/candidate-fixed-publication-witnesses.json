@@ -1,0 +1,14 @@
+{
+  "convention.md": {
+    "sha256": "db10bd94fe1234d40c11026d0f89e3b0d9b73382d9933ec77ca8517c0dadded0",
+    "bytes": 24509,
+    "path": "research/artifacts/2026-10-17-trial-fixes/performance/publication-witnesses/candidate-fixed/convention.md",
+    "role": "Existence-only classification witness, outside benchmark fingerprint and compiler dependency closure"
+  },
+  "ver1/docs/verification.md": {
+    "sha256": "4876c515b00b74ff1f59de4293b30253dd5eea7e503006572a76780fb0012f3d",
+    "bytes": 29384,
+    "path": "research/artifacts/2026-10-17-trial-fixes/performance/publication-witnesses/candidate-fixed/ver1/docs/verification.md",
+    "role": "Existence-only classification witness, outside benchmark fingerprint and compiler dependency closure"
+  }
+}

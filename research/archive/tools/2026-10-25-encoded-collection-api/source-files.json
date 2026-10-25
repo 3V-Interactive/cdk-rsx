@@ -1,0 +1,98 @@
+{
+  "source_repository": "cdk-rsx",
+  "source_revision": "4c13c7495d9e5d1faf0c2de0aed9b3e3696a25a8",
+  "scope": "Original encoded collection-API tools, inventory and shared JSON helper; not current benchmark qualification",
+  "files": [
+    {
+      "original_path": "bench/api-coverage.json",
+      "git_mode": "100644",
+      "git_blob": "cb87844f377768312a403e71556bd59a5f74e2f3",
+      "bytes": 177497,
+      "sha256": "7bfb3534f7699632ae017311e8c12502f3178a7c26e52c7502950137b7b2a5f7"
+    },
+    {
+      "original_path": "bench/tools/check-api-coverage.py",
+      "git_mode": "100644",
+      "git_blob": "b055669f5ce81379a1a36e69d55ccccdfe38876b",
+      "bytes": 15711,
+      "sha256": "0470572c0799bd92bebd3fe1b4c88ec2cff8d178fff714f14c7c3bb58a169b11"
+    },
+    {
+      "original_path": "bench/tools/report-api.py",
+      "git_mode": "100644",
+      "git_blob": "2274d04ac75a3dc892435d2b372ac256d08a3434",
+      "bytes": 38955,
+      "sha256": "26102beda4f0a457473705ca87723edb6141917d24a18c92f921bc78d2fb042c"
+    },
+    {
+      "original_path": "bench/tools/plan-api-shards.py",
+      "git_mode": "100644",
+      "git_blob": "b76da574273ccd8d3ea43f595f6d212c2d4e9554",
+      "bytes": 7168,
+      "sha256": "0b497344539481b4f733d48cce7769ddcf332a0d95921918a980a9b765fd36cf"
+    },
+    {
+      "original_path": "bench/tools/merge-api-shards.py",
+      "git_mode": "100644",
+      "git_blob": "3c711d7a2dd4e067b4f452951d6d28384f929399",
+      "bytes": 30422,
+      "sha256": "b3c76dc42dddeb07cf87dcd2791411fe4044d0ff93028ae6ffcabed3dbf1507e"
+    },
+    {
+      "original_path": "bench/tools/compare-api-control.py",
+      "git_mode": "100644",
+      "git_blob": "3a9101d0d7e0139d8435641ddabc4711dfd83cc7",
+      "bytes": 2582,
+      "sha256": "4c583d07d68513eb66bcc92ad074e22165e804d1e35e2388994b81548bd181f8"
+    },
+    {
+      "original_path": "bench/tools/archive-inputs.py",
+      "git_mode": "100644",
+      "git_blob": "b91e76b9fd369190a8dce6d328d26b51498d36f1",
+      "bytes": 912,
+      "sha256": "45b30829b2382c7fb55dd000d882b8415fd065a2059ae869edb7d3f2dd1eaec9"
+    },
+    {
+      "original_path": "bench/tools/audit-api-inputs.py",
+      "git_mode": "100644",
+      "git_blob": "a1cfa8ccfa1099b187afa2acf46f4def5a67dd5e",
+      "bytes": 1994,
+      "sha256": "e443aa2607863065fc74b7bfd0deedc2b996cd7992601eb8a3254755d0abc305"
+    },
+    {
+      "original_path": "bench/tools/test-plan-api-shards.py",
+      "git_mode": "100644",
+      "git_blob": "a462a85d7a7229fce79acb6b12d0454629f6feec",
+      "bytes": 10059,
+      "sha256": "c6469263dc843f8d54251e6b117e8436d6730c267bee86a8f677ec3a22997e81"
+    },
+    {
+      "original_path": "bench/tools/test-merge-api-shards.py",
+      "git_mode": "100644",
+      "git_blob": "93a0c697138846514abbaaa7e5972092a1372e63",
+      "bytes": 22136,
+      "sha256": "d3a013af13492cb477226a482c2dc0207c19c7de8f6f70e9d968ad825e242dff"
+    },
+    {
+      "original_path": "bench/tools/test-report-api.py",
+      "git_mode": "100644",
+      "git_blob": "52b3d9ac96639f4d43e19da8d96502d185d0680b",
+      "bytes": 25127,
+      "sha256": "105ba91a48c5fb8bc464e1a5ee9cead438e38a03442f9fc398d2c4ff0f3a0ff3"
+    },
+    {
+      "original_path": "bench/tools/json_io.py",
+      "git_mode": "100644",
+      "git_blob": "600b9caa43653e6aad308e186adc346d3d639823",
+      "bytes": 1723,
+      "sha256": "d3fb780952c651864bc293643c30174ec0f6776f9b016d47204e944377a7e41c"
+    },
+    {
+      "original_path": "bench/tools/compare-collections.py",
+      "git_mode": "100644",
+      "git_blob": "549526234823c166ab6bf77a1c3b8e68b04c6a78",
+      "bytes": 20361,
+      "sha256": "841056de12ee2801932e6442ee0343df92ec8c4f5214e14397e7579f364916eb"
+    }
+  ]
+}

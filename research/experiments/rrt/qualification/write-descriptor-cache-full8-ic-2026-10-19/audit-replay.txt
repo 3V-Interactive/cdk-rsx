@@ -1,0 +1,72 @@
+{
+  "exact_work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "202800"
+  },
+  "all_work_matches": true,
+  "all_tails_zero": true,
+  "all_traps_failures_rejections_zero": true,
+  "whole_instruction_change_percent": -11.57539464803532,
+  "ordinary_cycle_change_percent": -10.897031755229204,
+  "ordinary_round_change_percent": -10.138248847926267,
+  "scope": "Matched complete returning-entry instruction counters include the observer. Ordinary cycle debits are separate; scheduling and latency differences are retained per variant. This provisional artifact is not a canonical/lifecycle or overall SDK nonregression gate."
+}
+{
+  "candidate_ordinary": {
+    "rounds": 195,
+    "physicalCalls": "3996",
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 99600,
+      "p95": 111600,
+      "maximum": 114000
+    }
+  },
+  "control_ordinary": {
+    "rounds": 217,
+    "physicalCalls": "4610",
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 111600,
+      "p95": 124200,
+      "maximum": 127200
+    }
+  },
+  "candidate_observer": {
+    "rounds": 195,
+    "physicalCalls": "3996",
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 99600,
+      "p95": 111600,
+      "maximum": 114000
+    }
+  },
+  "control_observer": {
+    "rounds": 217,
+    "physicalCalls": "4610",
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 111600,
+      "p95": 124200,
+      "maximum": 127200
+    }
+  }
+}

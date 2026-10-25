@@ -1,0 +1,632 @@
+diff --git a/rrt/Cargo.lock b/rrt/Cargo.lock
+index 4be3467b796b8bcdb2890b5dce9c47edb3d22a9b..81dacfc409bce86d234c4afac5c8aaf7fbd2d98b 100644
+--- a/rrt/Cargo.lock
++++ b/rrt/Cargo.lock
+@@ -486,7 +486,6 @@ dependencies = [
+  "cdk-rsx",
+  "cdk-rsx-collections",
+  "cdk-rsx-store",
+- "cdk-rsx-timers",
+  "serde",
+ ]
+ 
+diff --git a/rrt/Cargo.toml b/rrt/Cargo.toml
+index 1a58448b58ff67c5bdd1233be2444411549e659f..6f39b152af33a398ea49f3c00afe434cabca1b97 100644
+--- a/rrt/Cargo.toml
++++ b/rrt/Cargo.toml
+@@ -13,7 +13,6 @@ cdk-rsx-wire = { path = "../ver1/crates/cdk-rsx-wire" }
+ cdk-rsx = { path = "../ver1/crates/cdk-rsx" }
+ cdk-rsx-store = { path = "../ver1/crates/cdk-rsx-store" }
+ cdk-rsx-collections = { path = "../ver1/crates/cdk-rsx-collections" }
+-cdk-rsx-timers = { path = "../ver1/crates/cdk-rsx-timers" }
+ cdk-rsx-reactor = { path = "crates/cdk-rsx-reactor" }
+ cdk-rsx-rechain = { path = "crates/cdk-rsx-rechain" }
+ cdk-rsx-takt = { path = "crates/cdk-rsx-takt" }
+diff --git a/rrt/bench/fourcans/src/lib.rs b/rrt/bench/fourcans/src/lib.rs
+index a13ab5e5964292ea51dbcb2d47b814c52faea033..a3d98225b4e9b950528def5ccd1870c76c0d8866 100644
+--- a/rrt/bench/fourcans/src/lib.rs
++++ b/rrt/bench/fourcans/src/lib.rs
+@@ -253,7 +253,7 @@ fn state() -> metrics::Stats {
+             transport: app.reactor().stats()?,
+             metrics: reactor.metrics(),
+             scheduler: reactor.scheduler.stats(),
+-            immediate_armed: u64::from(flags.immediate_armed || flags.pumping || flags.continuing),
++            immediate_armed: u64::from(flags.heartbeat_pending || flags.pumping),
+         }))
+     })
+ }
+diff --git a/rrt/crates/cdk-rsx-reactor/Cargo.toml b/rrt/crates/cdk-rsx-reactor/Cargo.toml
+index ef526b529a55cbb344b984ce9a5c9e8cb3abb135..fcd97e248be33081dace8e745fb26a436f794650 100644
+--- a/rrt/crates/cdk-rsx-reactor/Cargo.toml
++++ b/rrt/crates/cdk-rsx-reactor/Cargo.toml
+@@ -13,5 +13,4 @@ instruction-profile = []
+ cdk-rsx.workspace = true
+ cdk-rsx-store.workspace = true
+ cdk-rsx-collections.workspace = true
+-cdk-rsx-timers.workspace = true
+ serde.workspace = true
+diff --git a/rrt/crates/cdk-rsx-reactor/src/ic.rs b/rrt/crates/cdk-rsx-reactor/src/ic.rs
+index 46866a76babcba99a90d29ff091f5871a848f7ba..5b3b43f6baca6c7df75c2a91736cdf7cd15d2eb5 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/ic.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/ic.rs
+@@ -1,4 +1,4 @@
+-//! One coalesced controller, serial fresh-message continuations and parallel peer I/O.
++//! Heartbeat-driven shared scheduling with parallel, owned peer I/O.
+ //! The generated host opens a short root scope for each synchronous operation.
+ use crate::transport::TransportKind as Kind;
+ use crate::{
+@@ -6,11 +6,9 @@ use crate::{
+     scheduler::{Driver, Readiness, Step, WakePlan},
+ };
+ use cdk_rsx_store::Result;
+-use cdk_rsx_timers::TimerId;
+ use std::{
+     cell::{Cell, RefCell},
+     rc::{Rc, Weak},
+-    time::Duration,
+ };
+ 
+ /// Infrastructure glue. `reactor_canister!` generates it for ordinary roots.
+@@ -32,12 +30,7 @@ thread_local! {static CONTROLLER:RefCell<Option<Rc<Controller>>>=const{RefCell::
+ struct Controller {
+     host: Rc<dyn Host>,
+     runtime: Rc<Runtime>,
+-    immediate: RefCell<Option<(u64, TimerId)>>,
+-    deadline: RefCell<Option<(u64, u64, TimerId)>>,
+-    generation: Cell<u64>,
+-    retry_delay: Cell<Duration>,
+-    pumping: Cell<bool>,
+-    continuing: Cell<Option<u64>>,
++    next_wake: Cell<WakePlan>,
+ }
+ fn checked<T>(r: Result<T>) -> T {
+     r.unwrap_or_else(|e| cdk_rsx::trap(format!("Reactor storage failure: {e:?}")))
+@@ -47,12 +40,7 @@ pub fn start(host: Rc<dyn Host>, runtime: Rc<Runtime>) {
+     let c = Rc::new(Controller {
+         host,
+         runtime,
+-        immediate: RefCell::new(None),
+-        deadline: RefCell::new(None),
+-        generation: Cell::new(0),
+-        retry_delay: Cell::new(MIN_WAKE_RETRY),
+-        pumping: Cell::new(false),
+-        continuing: Cell::new(None),
++        next_wake: Cell::new(WakePlan::default()),
+     });
+     CONTROLLER.with_borrow_mut(|slot| {
+         assert!(slot.is_none(), "Reactor controller already installed");
+@@ -74,7 +62,8 @@ pub fn start(host: Rc<dyn Host>, runtime: Rc<Runtime>) {
+         );
+         c.runtime.add_lease(kind, lease);
+     }
+-    c.arm(c.runtime.scheduler.refresh(cdk_rsx::api::time()));
++    c.next_wake
++        .set(c.runtime.scheduler.refresh(cdk_rsx::api::time()));
+ }
+ pub fn receive(sender: cdk_rsx::Principal, bytes: &[u8]) -> Vec<u8> {
+     let batch = crate::profile::measure(crate::profile::Phase::WireDecode, || {
+@@ -99,232 +88,65 @@ pub fn receive(sender: cdk_rsx::Principal, bytes: &[u8]) -> Vec<u8> {
+         .unwrap_or_else(|e| cdk_rsx::trap(format!("Reactor Wire acknowledgement: {e}")))
+     })
+ }
+-/// Only the installed controller's guarded self-call endpoint invokes this.
+-pub fn turn() -> bool {
+-    controller().run_turn()
++/// One bounded synchronous scheduling turn per eligible heartbeat. Outgoing
++/// futures retain their existing ownership and poll at SDK executor boundaries.
++pub fn heartbeat() {
++    let Some(c) = CONTROLLER.with_borrow(Clone::clone) else {
++        return;
++    };
++    if c.due(cdk_rsx::api::time) {
++        checked(c.run_turn(cdk_rsx::api::time, || cdk_rsx::api::performance_counter(0)));
++    }
+ }
+-/// Actual controller state, including scheduled timer and in-flight continuation.
++/// Actual controller state. This experiment has no Reactor wake timers or
++/// asynchronous turn continuation; pending heartbeat work is reported separately.
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+ pub struct ControllerStats {
+     pub immediate_armed: bool,
+     pub deadline_armed: bool,
+     pub pumping: bool,
+     pub continuing: bool,
++    pub heartbeat_pending: bool,
+ }
+ pub fn stats() -> ControllerStats {
+     CONTROLLER.with_borrow(|slot| {
+         slot.as_ref()
+-            .map_or_else(ControllerStats::default, |c| ControllerStats {
+-                immediate_armed: c.immediate.borrow().is_some(),
+-                deadline_armed: c.deadline.borrow().is_some(),
+-                pumping: c.pumping.get(),
+-                continuing: c.continuing.get().is_some(),
+-            })
++            .map_or_else(ControllerStats::default, |c| c.stats())
+     })
+ }
+ fn controller() -> Rc<Controller> {
+     CONTROLLER.with_borrow(|v| v.as_ref().expect("Reactor runtime not restored").clone())
+ }
+-const MIN_WAKE_RETRY: Duration = Duration::from_millis(10);
+-const MAX_WAKE_RETRY: Duration = Duration::from_secs(1);
+ impl Controller {
+-    fn next_generation(&self) -> u64 {
+-        let generation = self
+-            .generation
+-            .get()
+-            .checked_add(1)
+-            .expect("Reactor wake generation exhausted");
+-        self.generation.set(generation);
+-        generation
+-    }
+-    fn take_wake(&self, generation: u64) -> bool {
+-        {
+-            let mut slot = self.immediate.borrow_mut();
+-            if slot.as_ref().is_some_and(|(saved, _)| *saved == generation) {
+-                slot.take();
+-                return true;
+-            }
+-        }
+-        let mut slot = self.deadline.borrow_mut();
+-        if slot
+-            .as_ref()
+-            .is_some_and(|(_, saved, _)| *saved == generation)
+-        {
+-            slot.take();
+-            return true;
+-        }
+-        false
+-    }
+-    fn failure_delay(&self) -> Duration {
+-        let delay = self.retry_delay.get();
+-        self.retry_delay
+-            .set(delay.saturating_mul(2).min(MAX_WAKE_RETRY));
+-        delay
+-    }
+-    fn request_wake(self: &Rc<Self>) {
+-        self.request_wake_after(Duration::ZERO);
+-    }
+-    fn request_wake_after(self: &Rc<Self>, delay: Duration) {
+-        if self.pumping.get()
+-            || self.continuing.get().is_some()
+-            || self.immediate.borrow().is_some()
+-        {
+-            return;
+-        }
+-        let generation = self.next_generation();
+-        // Capture the guard before the timer's first poll. IC trap rollback can
+-        // restore this scheduled slot even though the terminal future is dropped.
+-        let reset = ControllerReset {
+-            controller: self.clone(),
+-            generation,
+-            active: true,
+-        };
+-        let id = cdk_rsx_timers::set_timer(delay, async move {
+-            reset.pump().await;
+-        });
+-        *self.immediate.borrow_mut() = Some((generation, id));
+-    }
+-    fn arm(self: &Rc<Self>, plan: WakePlan) {
+-        if plan.immediate && self.continuing.get().is_none() {
+-            self.request_wake();
+-        } else {
+-            let previous = self.immediate.borrow_mut().take();
+-            if let Some((_, id)) = previous {
+-                cdk_rsx_timers::clear_timer(id);
+-            }
+-        }
+-        if self.deadline.borrow().as_ref().map(|v| v.0) == plan.deadline {
+-            return;
+-        }
+-        let previous = self.deadline.borrow_mut().take();
+-        if let Some((_, _, id)) = previous {
+-            cdk_rsx_timers::clear_timer(id);
+-        }
+-        if let Some(at) = plan.deadline {
+-            let generation = self.next_generation();
+-            let reset = ControllerReset {
+-                controller: self.clone(),
+-                generation,
+-                active: true,
+-            };
+-            let id = cdk_rsx_timers::set_timer(
+-                Duration::from_nanos(at.saturating_sub(cdk_rsx::api::time())),
+-                async move {
+-                    reset.pump().await;
+-                },
+-            );
+-            *self.deadline.borrow_mut() = Some((at, generation, id));
+-        }
+-    }
+-    fn run_turn(self: &Rc<Self>) -> bool {
+-        if self.pumping.replace(true) {
+-            return false;
+-        }
+-        let plan = checked(crate::profile::measure(
+-            crate::profile::Phase::ControllerTurn,
+-            || {
+-                self.runtime
+-                    .scheduler
+-                    .run(cdk_rsx::api::time, || cdk_rsx::api::performance_counter(0))
+-            },
+-        ));
+-        self.pumping.set(false);
+-        self.arm(plan);
+-        plan.immediate
+-    }
+-}
+-struct ControllerReset {
+-    controller: Rc<Controller>,
+-    generation: u64,
+-    active: bool,
+-}
+-impl ControllerReset {
+-    fn begin(&self) -> bool {
+-        if !self.controller.take_wake(self.generation) || self.controller.continuing.get().is_some()
+-        {
+-            return false;
+-        }
+-        self.controller.continuing.set(Some(self.generation));
+-        true
+-    }
+-    fn release_owned(&self) -> bool {
+-        let scheduled = self.controller.take_wake(self.generation);
+-        let pumping = self.controller.continuing.get() == Some(self.generation);
+-        if pumping {
+-            self.controller.continuing.set(None);
+-            self.controller.pumping.set(false);
+-        } else if scheduled && self.controller.continuing.get().is_none() {
+-            self.controller.pumping.set(false);
+-        }
+-        scheduled || pumping
+-    }
+-    async fn pump(mut self) {
+-        if !self.begin() {
+-            self.active = false;
+-            return;
+-        }
+-        let mut full = self.controller.run_turn();
+-        while full {
+-            let bytes = cdk_rsx::wire::encode_request(
+-                crate::wire::TURN_METHOD_ID,
+-                &(),
+-                crate::wire::TURN_LIMITS,
+-            )
+-            .expect("Reactor turn Wire encoding");
+-            let call =
+-                cdk_rsx::call::Call::bounded_wait(self.controller.runtime.canister, "reactor_turn")
+-                    .take_raw_args(bytes);
+-            full = match call.await {
+-                Ok(response) => match cdk_rsx::wire::decode_response::<bool>(
+-                    crate::wire::TURN_METHOD_ID,
+-                    &response.into_bytes(),
+-                    crate::wire::TURN_LIMITS,
+-                ) {
+-                    Ok(full) => full,
+-                    Err(_) => {
+-                        self.retry();
+-                        return;
+-                    }
+-                },
+-                Err(_) => {
+-                    self.retry();
+-                    return;
+-                }
+-            };
+-        }
+-        self.finish();
++    fn request_wake(&self) {
++        let mut plan = self.next_wake.get();
++        plan.immediate = true;
++        self.next_wake.set(plan);
+     }
+-    fn finish(&mut self) {
+-        if !self.active {
+-            return;
+-        }
+-        self.active = false;
+-        if self.release_owned() {
+-            self.controller.retry_delay.set(MIN_WAKE_RETRY);
+-            self.controller.arm(
+-                self.controller
+-                    .runtime
+-                    .scheduler
+-                    .refresh(cdk_rsx::api::time()),
+-            );
+-        }
++    fn due(&self, now: impl FnOnce() -> u64) -> bool {
++        let plan = self.next_wake.get();
++        plan.immediate || plan.deadline.is_some_and(|at| at <= now())
+     }
+-    fn retry(&mut self) {
+-        if !self.active {
+-            return;
+-        }
+-        self.active = false;
+-        if self.release_owned() {
+-            // Cleanup must not run arbitrary readiness callbacks that could
+-            // repeat the failed operation. Retry through the same timer/pump.
+-            let delay = self.controller.failure_delay();
+-            self.controller.request_wake_after(delay);
++    fn stats(&self) -> ControllerStats {
++        ControllerStats {
++            heartbeat_pending: self.next_wake.get().immediate,
++            pumping: self.runtime.scheduler.current_turn().is_some(),
++            ..ControllerStats::default()
+         }
+     }
+-}
+-impl Drop for ControllerReset {
+-    fn drop(&mut self) {
+-        self.retry();
++    fn run_turn(&self, now: impl FnMut() -> u64, instructions: impl FnMut() -> u64) -> Result<()> {
++        // Keep a nested infrastructure call from replacing the outer turn's
++        // pending plan with Scheduler::run's reentrant no-op result.
++        if self.runtime.scheduler.current_turn().is_some() {
++            return Ok(());
++        }
++        let plan = crate::profile::measure(crate::profile::Phase::ControllerTurn, || {
++            self.runtime.scheduler.run(now, instructions)
++        })?;
++        // Publish before the heartbeat's executor-context exit polls outgoing
++        // futures. Their later notifications can then set immediate again.
++        self.next_wake.set(plan);
++        Ok(())
+     }
+ }
+ struct TransportDriver {
+@@ -477,28 +299,19 @@ macro_rules! reactor_canister {
+         fn reactor_receive(bytes: Vec<u8>) -> Vec<u8> {
+             $crate::ic::receive(cdk_rsx::api::msg_caller(), &bytes)
+         }
+-        #[cdk_rsx::update(raw, max_arg_bytes = 64, guard=__reactor_self)]
+-        fn reactor_turn(bytes: Vec<u8>) -> Vec<u8> {
+-            cdk_rsx::wire::decode_request::<()>(
+-                $crate::wire::TURN_METHOD_ID, &bytes, $crate::wire::TURN_LIMITS,
+-            ).unwrap_or_else(|e| cdk_rsx::trap(format!("Reactor Wire turn: {e}")));
+-            cdk_rsx::wire::encode_response(
+-                $crate::wire::TURN_METHOD_ID, &$crate::ic::turn(), $crate::wire::TURN_LIMITS,
+-            ).expect("Reactor turn Wire encoding")
+-        }
+-        fn __reactor_self() -> std::result::Result<(), String> {
+-            if cdk_rsx::api::msg_caller() == cdk_rsx::api::canister_self() {
+-                Ok(())
+-            } else {
+-                Err("Reactor continuation is private".into())
+-            }
++        #[cdk_rsx::heartbeat]
++        fn reactor_heartbeat() {
++            $crate::ic::heartbeat();
+         }
+     };
+ }
+ 
+ #[cfg(test)]
+-mod wake_tests {
++mod heartbeat_tests {
+     use super::*;
++    use crate::{SchedulerSettings, scheduler::Scheduler};
++    use cdk_rsx_store::Error;
++
+     struct UnusedHost;
+     impl Host for UnusedHost {
+         fn recover(&self, _: u64) -> Result<()> {
+@@ -525,93 +338,148 @@ mod wake_tests {
+             unreachable!()
+         }
+     }
++
+     fn controller() -> Rc<Controller> {
+-        Rc::new(Controller {
+-            host: Rc::new(UnusedHost),
+-            runtime: Runtime::new(
+-                cdk_rsx::Principal::from_slice(&[1, 1]),
+-                1,
+-                crate::scheduler::Scheduler::new(Default::default()).unwrap(),
+-            )
+-            .unwrap(),
+-            immediate: RefCell::new(None),
+-            deadline: RefCell::new(None),
+-            generation: Cell::new(0),
+-            retry_delay: Cell::new(MIN_WAKE_RETRY),
+-            pumping: Cell::new(false),
+-            continuing: Cell::new(None),
++        let scheduler = Scheduler::new(SchedulerSettings {
++            instruction_budget: 1_500_000_000,
++            ..SchedulerSettings::default()
+         })
++        .unwrap();
++        let c = Rc::new(Controller {
++            host: Rc::new(UnusedHost),
++            runtime: Runtime::new(cdk_rsx::Principal::from_slice(&[1, 1]), 1, scheduler).unwrap(),
++            next_wake: Cell::new(WakePlan::default()),
++        });
++        let weak = Rc::downgrade(&c);
++        c.runtime.scheduler.set_wake(Rc::new(move || {
++            if let Some(c) = weak.upgrade() {
++                c.request_wake();
++            }
++        }));
++        c
+     }
+-    fn reset(controller: &Rc<Controller>, generation: u64) -> ControllerReset {
+-        // Inspect the same ownership release used by Drop without invoking IC
+-        // timers on the host. Actual first-poll trap cleanup is an IC gate.
+-        ControllerReset {
+-            controller: controller.clone(),
+-            generation,
+-            active: false,
++
++    struct Probe {
++        remaining: Cell<u32>,
++        deadline: Cell<Option<u64>>,
++        polls: Cell<u32>,
++        meter: Cell<u64>,
++        step_cost: u64,
++        fail: Cell<bool>,
++    }
++    impl Probe {
++        fn new(remaining: u32, deadline: Option<u64>, step_cost: u64) -> Rc<Self> {
++            Rc::new(Self {
++                remaining: Cell::new(remaining),
++                deadline: Cell::new(deadline),
++                polls: Cell::new(0),
++                meter: Cell::new(0),
++                step_cost,
++                fail: Cell::new(false),
++            })
++        }
++    }
++    impl Driver for Probe {
++        fn readiness(&self, now: u64) -> Readiness {
++            self.polls.set(self.polls.get() + 1);
++            Readiness {
++                priority: (self.remaining.get() != 0
++                    && self.deadline.get().is_none_or(|at| at <= now))
++                .then_some(Priority::Interactive),
++                deadline: self.deadline.get().filter(|at| *at > now),
++                backlog: u64::from(self.remaining.get()),
++            }
++        }
++        fn step(&self, _: Priority, now: u64) -> Result<Step> {
++            if self.fail.get() {
++                return Err(Error::InvalidInput("heartbeat test driver failure"));
++            }
++            self.remaining.set(self.remaining.get() - 1);
++            self.deadline.set(None);
++            self.meter.set(self.meter.get() + self.step_cost);
++            Ok(Step::done(self.readiness(now)))
+         }
+     }
++
+     #[test]
+-    fn first_poll_rollback_clears_its_restored_scheduled_slot() {
++    fn cold_heartbeat_needs_no_clock_read_or_driver_poll() {
+         let c = controller();
+-        let generation = c.next_generation();
+-        *c.immediate.borrow_mut() = Some((generation, TimerId::default()));
+-        let guard = reset(&c, generation);
+-        assert!(guard.begin());
+-        assert!(c.immediate.borrow().is_none());
+-        assert_eq!(c.continuing.get(), Some(generation));
+-        // An IC trap restores the heap to just before the timer's first poll.
+-        *c.immediate.borrow_mut() = Some((generation, TimerId::default()));
+-        c.continuing.set(None);
+-        assert!(guard.release_owned());
+-        assert!(c.immediate.borrow().is_none());
+-        assert!(!c.pumping.get());
+-        assert!(c.continuing.get().is_none());
++        assert!(!c.due(|| panic!("idle heartbeat must not read time")));
++        assert_eq!(c.runtime.scheduler.stats().turns, 0);
++        assert_eq!(c.stats(), ControllerStats::default());
++        c.request_wake();
++        assert!(c.due(|| panic!("immediate wake needs no deadline clock")));
++        c.run_turn(|| 0, || 0).unwrap();
++        assert!(!c.stats().heartbeat_pending);
++        assert_eq!(c.runtime.scheduler.stats().turns, 1);
+     }
++
+     #[test]
+-    fn continuation_cleanup_releases_only_its_own_pump() {
++    fn cached_deadline_waits_without_repolling_and_runs_when_due() {
+         let c = controller();
+-        let old = reset(&c, 1);
+-        c.continuing.set(Some(1));
+-        c.pumping.set(true);
+-        assert!(old.release_owned());
+-        assert!(c.continuing.get().is_none());
+-        assert!(!c.pumping.get());
+-        *c.immediate.borrow_mut() = Some((2, TimerId::default()));
+-        c.continuing.set(Some(2));
+-        c.pumping.set(true);
+-        assert!(!old.release_owned());
+-        assert_eq!(c.immediate.borrow().as_ref().map(|v| v.0), Some(2));
+-        assert_eq!(c.continuing.get(), Some(2));
+-        assert!(c.pumping.get());
++        let driver = Probe::new(1, Some(50), 0);
++        let _lease = c.runtime.scheduler.register(driver.clone(), false);
++        c.run_turn(|| 0, || 0).unwrap();
++        assert_eq!(c.next_wake.get().deadline, Some(50));
++        let polls = driver.polls.get();
++        assert!(!c.due(|| 49));
++        assert_eq!(driver.polls.get(), polls);
++        assert!(!c.stats().heartbeat_pending);
++        assert!(c.due(|| 50));
++        c.run_turn(|| 50, || 0).unwrap();
++        assert_eq!(driver.remaining.get(), 0);
++        assert_eq!(c.next_wake.get(), WakePlan::default());
++        assert_eq!(c.runtime.scheduler.stats().steps, 1);
+     }
++
+     #[test]
+-    fn deadline_rollback_does_not_clear_a_newer_immediate_wake() {
++    fn configured_budget_yields_to_another_heartbeat_without_a_continuation() {
+         let c = controller();
+-        *c.deadline.borrow_mut() = Some((100, 1, TimerId::default()));
+-        *c.immediate.borrow_mut() = Some((2, TimerId::default()));
+-        assert!(reset(&c, 1).release_owned());
+-        assert!(c.deadline.borrow().is_none());
+-        assert_eq!(c.immediate.borrow().as_ref().map(|v| v.0), Some(2));
++        let driver = Probe::new(3, None, 750_000_000);
++        let _lease = c.runtime.scheduler.register(driver.clone(), false);
++        c.run_turn(|| 0, || driver.meter.get()).unwrap();
++        assert_eq!(driver.remaining.get(), 1);
++        assert_eq!(c.runtime.scheduler.stats().steps, 2);
++        assert!(c.stats().heartbeat_pending);
++        assert!(!c.stats().pumping);
++        assert!(!c.stats().immediate_armed);
++        assert!(!c.stats().deadline_armed);
++        assert!(!c.stats().continuing);
++        driver.meter.set(0); // A fresh physical message's Counter0.
++        c.run_turn(|| 0, || driver.meter.get()).unwrap();
++        assert_eq!(driver.remaining.get(), 0);
++        assert!(!c.stats().heartbeat_pending);
++        assert_eq!(c.runtime.scheduler.stats().steps, 3);
+     }
++
+     #[test]
+-    fn cancelled_timer_guard_cannot_restart_a_removed_wake() {
++    fn notification_after_turn_marks_pending_before_readiness_is_refreshed() {
+         let c = controller();
+-        *c.immediate.borrow_mut() = Some((1, TimerId::default()));
+-        let removed = c.immediate.borrow_mut().take();
+-        assert!(removed.is_some());
+-        assert!(!reset(&c, 1).release_owned());
++        let driver = Probe::new(0, None, 0);
++        let lease = c.runtime.scheduler.register(driver.clone(), false);
++        c.run_turn(|| 0, || 0).unwrap();
++        assert!(!c.stats().heartbeat_pending);
++        driver.remaining.set(1);
++        lease.changed(); // Same wake route used by executor-exit callbacks.
++        assert_eq!(c.runtime.scheduler.stats().ready, 0);
++        assert!(c.stats().heartbeat_pending);
++        c.run_turn(|| 0, || 0).unwrap();
++        assert_eq!(driver.remaining.get(), 0);
++        assert!(!c.stats().heartbeat_pending);
+     }
++
+     #[test]
+-    fn failure_retry_is_bounded_and_new_timer_generations_are_distinct() {
++    fn returned_error_keeps_retry_plan_and_releases_scheduler_turn() {
+         let c = controller();
+-        assert_eq!(c.next_generation(), 1);
+-        assert_eq!(c.next_generation(), 2);
+-        assert_eq!(c.failure_delay(), MIN_WAKE_RETRY);
+-        assert_eq!(c.failure_delay(), MIN_WAKE_RETRY * 2);
+-        for _ in 0..20 {
+-            assert!(c.failure_delay() <= MAX_WAKE_RETRY);
+-        }
+-        assert_eq!(c.failure_delay(), MAX_WAKE_RETRY);
++        let driver = Probe::new(1, None, 0);
++        driver.fail.set(true);
++        let _lease = c.runtime.scheduler.register(driver.clone(), false);
++        let previous = c.next_wake.get();
++        assert!(c.run_turn(|| 0, || 0).is_err());
++        assert_eq!(c.next_wake.get(), previous);
++        assert!(c.stats().heartbeat_pending);
++        assert!(!c.stats().pumping);
++        // Native returned errors do not simulate IC heap rollback. The IC
++        // heartbeat trap must also restore the scheduler/driver state.
+     }
+ }

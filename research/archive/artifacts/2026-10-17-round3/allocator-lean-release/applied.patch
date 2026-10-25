@@ -1,0 +1,86 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -2102,7 +2102,7 @@
+         Ok(())
+     }
+     fn save_allocation_head(&mut self, resource: ResourceId, d: &Descriptor) -> Result<()> {
+-        // Linking changes exactly the revision and allocation-list head.
++        // Linking or unlinking changes the revision and allocation-list head.
+         // No byte-image diff, unrelated graph fields or cache-node replacement.
+         let mut bytes = [0; 24];
+         put64(&mut bytes, 0, d.meta.revision);
+@@ -2465,11 +2465,18 @@
+         if b.next != 0 {
+             self.u64(b.next + B_PREV, b.prev)?;
+         }
+-        if d.meta.root == Some(id) {
+-            d.meta.root = None;
+-        }
++        let removed_root = d.meta.root == Some(id);
+         d.meta.revision = d.meta.revision.checked_add(1).ok_or(Error::Overflow)?;
+-        self.save_descriptor(resource, &d)?;
++        self.save_allocation_head(resource, &d)?;
++        if removed_root {
++            self.write(self.store.desc_offset(resource.slot)? + 40, &[0; 16])?;
++            self.descriptors
++                .get_mut()
++                .get_mut(&resource.slot)
++                .ok_or(Error::Corrupt("missing checked descriptor"))?
++                .meta
++                .root = None;
++        }
+         // Unlinking touched only neighbors and descriptor metadata, so `b`
+         // remains admitted. Only this allocation loses authority; disjoint live
+         // allocations remain valid across release, coalescing and reuse.
+--- a/ver1/crates/cdk-rsx-store/tests/storage_invariants.rs
++++ b/ver1/crates/cdk-rsx-store/tests/storage_invariants.rs
+@@ -921,3 +921,49 @@
+             .unwrap();
+     }
+ }
++
++#[test]
++fn freeing_head_tail_and_root_preserves_unrelated_metadata() {
++    use cdk_rsx_store::{HybridMemory, Storage};
++    for storage in [Storage::Retained, Storage::Stable] {
++        let mut store =
++            Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new())).unwrap();
++        let (resource, head, mut expected) = store
++            .write(ALICE, |write| {
++                write.with_storage(storage, |write| {
++                    let resource = write.create(41, 3)?;
++                    let tail = write.alloc(resource, 8)?;
++                    let root = write.alloc(resource, 8)?;
++                    let head = write.alloc(resource, 8)?;
++                    let mut expected = write.meta(resource)?;
++                    expected.root = Some(root);
++                    expected.len = 73;
++                    expected.aux = [11, 29, 47, 83];
++                    write.set_meta(resource, expected)?;
++                    expected = write.meta(resource)?;
++                    write.free(resource, tail)?;
++                    expected.revision += 1;
++                    assert_eq!(write.meta(resource)?, expected);
++                    write.free(resource, root)?;
++                    expected.revision += 1;
++                    expected.root = None;
++                    assert_eq!(write.meta(resource)?, expected);
++                    Ok((resource, head, expected))
++                })
++            })
++            .unwrap();
++        let mut store = Store::open(store.into_memory()).unwrap();
++        assert_eq!(store.read(ALICE, |read| read.meta(resource)).unwrap(), expected);
++        store.write(ALICE, |write| write.free(resource, head)).unwrap();
++        expected.revision += 1;
++        let mut store = Store::open(store.into_memory()).unwrap();
++        assert_eq!(store.read(ALICE, |read| read.meta(resource)).unwrap(), expected);
++        store
++            .write(ALICE, |write| {
++                write.retire(resource)?;
++                assert_eq!(write.reclaim_step(8)?, 1);
++                Ok(())
++            })
++            .unwrap();
++    }
++}

@@ -1,0 +1,16 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -2647,6 +2647,13 @@
+         let offset = self.take_free_chunk(d.storage, order, None)?;
+         let id = self.initialize_allocation(resource, len, offset, order, None, prefix)?;
+         self.link_allocation(resource, id, &mut d)?;
++        // Initialization and publication established these exact access facts.
++        // Promotion and release invalidate this same command-local cache.
++        let cache = self.block_reads.get_mut();
++        if cache.len() >= 128 {
++            cache.pop_first();
++        }
++        cache.insert((resource, id), (len, 0));
+         Ok(id)
+     }
+     fn free_member(

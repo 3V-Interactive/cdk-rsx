@@ -1,0 +1,1045 @@
+{
+  "scope": "Final referenced and explicitly requested qualification/access transcript inventory. Read-only inspection except these new inventory files; no staging, source/evidence edits, normalization or deletion.",
+  "captured_utc": "2026-10-17T04:27:28.308569+00:00",
+  "supersedes_snapshot": {
+    "path": "research/artifacts/2026-10-17-round4/retained-logs.json",
+    "sha256": "bb3ed793c2ceb75432ba9c48230bb049401a026b11e37aae266c7290e03522fc"
+  },
+  "logs_count": 57,
+  "bytes_to_retain": 536021,
+  "needs_force_add_count": 57,
+  "logs": [
+    {
+      "path": "bench/results/2026-10-17-034452/build.log",
+      "sha256": "749a52716c8256f9d74960662220220b0168daeb19a0805c2ec6f8d0ce938aeb",
+      "bytes": 5946,
+      "references": [
+        "bench/results/2026-10-17-034452/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-034452/merged/orchestration/07-build.log",
+      "sha256": "749a52716c8256f9d74960662220220b0168daeb19a0805c2ec6f8d0ce938aeb",
+      "bytes": 5946,
+      "references": [
+        "bench/results/2026-10-17-034452/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-034758/build.log",
+      "sha256": "1ed03aebc6eec7064708c24e0164f6686441782e7857c3b20dd603d56fce99c8",
+      "bytes": 10477,
+      "references": [
+        "bench/results/2026-10-17-034758/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-034758/merged/orchestration/07-build.log",
+      "sha256": "1ed03aebc6eec7064708c24e0164f6686441782e7857c3b20dd603d56fce99c8",
+      "bytes": 10477,
+      "references": [
+        "bench/results/2026-10-17-034758/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-035213/build.log",
+      "sha256": "ab04ec55eae86103490262f0aeb80ea695232377e3e12e85ab5026ba61a080a2",
+      "bytes": 22191,
+      "references": [
+        "bench/results/2026-10-17-035213/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-035213/merged/orchestration/07-build.log",
+      "sha256": "ab04ec55eae86103490262f0aeb80ea695232377e3e12e85ab5026ba61a080a2",
+      "bytes": 22191,
+      "references": [
+        "bench/results/2026-10-17-035213/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-035719/build.log",
+      "sha256": "6ef3a20189a373ae129c1c2a382ce03bb44c4c7480103271160eeaaa3901ceae",
+      "bytes": 6476,
+      "references": [
+        "bench/results/2026-10-17-035719/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-035719/merged/orchestration/07-build.log",
+      "sha256": "6ef3a20189a373ae129c1c2a382ce03bb44c4c7480103271160eeaaa3901ceae",
+      "bytes": 6476,
+      "references": [
+        "bench/results/2026-10-17-035719/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-035920/build.log",
+      "sha256": "4c83b266847e90884c44c91546d308fca22ffc6d6cd06bfb0fafe8e0589601d4",
+      "bytes": 5946,
+      "references": [
+        "bench/results/2026-10-17-035920/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-035920/merged/orchestration/07-build.log",
+      "sha256": "4c83b266847e90884c44c91546d308fca22ffc6d6cd06bfb0fafe8e0589601d4",
+      "bytes": 5946,
+      "references": [
+        "bench/results/2026-10-17-035920/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-040423/build.log",
+      "sha256": "9d9e7fb4eac69b5e9c27d190f37047202fada70c4527e2023a16ca63da78c038",
+      "bytes": 9334,
+      "references": [
+        "bench/results/2026-10-17-040423/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-040423/merged/orchestration/07-build.log",
+      "sha256": "9d9e7fb4eac69b5e9c27d190f37047202fada70c4527e2023a16ca63da78c038",
+      "bytes": 9334,
+      "references": [
+        "bench/results/2026-10-17-040423/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Original and archived build log pinned by canonical source ledger",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "bench/results/2026-10-17-041451/build.log",
+      "sha256": "9f34880dabc6907a05bd77f61399f6f86e56eeb436c69b8d9526e290e0b9d0da",
+      "bytes": 13515,
+      "references": [
+        "bench/results/2026-10-17-041451/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Canonical final build transcript",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "bench/results/2026-10-17-041451/merged/orchestration/07-build.log",
+      "sha256": "9f34880dabc6907a05bd77f61399f6f86e56eeb436c69b8d9526e290e0b9d0da",
+      "bytes": 13515,
+      "references": [
+        "bench/results/2026-10-17-041451/merged/merge-provenance.json#/host_orchestration_inputs/7"
+      ],
+      "reason": "Canonical final build transcript",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/access-control-retry/control-build.log",
+      "sha256": "36c3a3069d17f2831927651ec1a104df3cbae2a04fb86d415dcdfa412ecab53a",
+      "bytes": 1617,
+      "references": [
+        "research/artifacts/2026-10-17-round4/access-control-retry/control-build-execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/access-control-retry/control-retained.log",
+      "sha256": "f54b2d2f12be703814419034e5c19009b1dcdb5779e7e483a22e1bfe141c48fb",
+      "bytes": 172,
+      "references": [
+        "research/artifacts/2026-10-17-round4/access-control-retry/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/access-control-retry/control-stable.log",
+      "sha256": "7e2ec2582eb634591a7780799ebe9be73c9d75914f4bfbb844fdd96afa67c542",
+      "bytes": 170,
+      "references": [
+        "research/artifacts/2026-10-17-round4/access-control-retry/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/access-control-retry/selected-build.log",
+      "sha256": "aeab187db787a8eed60521dbaa2ace79ff63645c024dac9313bac1a5d6c11d2d",
+      "bytes": 5633,
+      "references": [
+        "research/artifacts/2026-10-17-round4/access-control-retry/selected-build-execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/access-control-retry/selected-retained.log",
+      "sha256": "7d6d9321bc94f7c2c15f845ea65346530b9c0f024b96068b3490e86180086fb1",
+      "bytes": 173,
+      "references": [
+        "research/artifacts/2026-10-17-round4/access-control-retry/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/access-control-retry/selected-stable.log",
+      "sha256": "26db8436e69f5de76aa511247bb2344c95e92fe5b250b266c0ef2bdad2c6fbff",
+      "bytes": 171,
+      "references": [
+        "research/artifacts/2026-10-17-round4/access-control-retry/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/access-control/control-build.log",
+      "sha256": "c82329a5f5a237ebe3c89919432c5a5d293bcd4c7917ffe330bc3f7c303be348",
+      "bytes": 3424,
+      "references": [
+        "research/artifacts/2026-10-17-round4/access-control/control-build-execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/bound-access/native.log",
+      "sha256": "0b6aa3943383a6a781d0363e3c7002f4424b470590f62a82db1f3ff6d0e2f1b8",
+      "bytes": 52963,
+      "references": [
+        "research/artifacts/2026-10-17-round4/bound-access/candidate.json#/native/log_sha256"
+      ],
+      "reason": "Frozen native test evidence",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 1
+      }
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/collection-qualification/build.log",
+      "sha256": "26eda2e0d80f692a5dc1d5f8d7e7064c3ac5394bfcda5b3eac61d5877b76d8ef",
+      "bytes": 7122,
+      "references": [
+        "research/artifacts/2026-10-17-round4/collection-qualification/build-execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/collection-qualification/pooling-retained.log",
+      "sha256": "bc84e8a356809747dd73de96609f1105f1f940616bd7320f23a1adde1e7db77c",
+      "bytes": 226,
+      "references": [
+        "research/artifacts/2026-10-17-round4/collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/collection-qualification/pooling-stable.log",
+      "sha256": "73f7cacbf954cc75b1776302a97b14b9f973ed5bf4ca2a89f498c82e44b37d98",
+      "bytes": 224,
+      "references": [
+        "research/artifacts/2026-10-17-round4/collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/grouped-init/locality-check.log",
+      "sha256": "758740fecb5423af79a47b5f5701c69cadc8a447681412abab8ea6b27bad0489",
+      "bytes": 473,
+      "references": [
+        "research/artifacts/2026-10-17-round4/grouped-init/candidate.json#/native/locality_check_sha256"
+      ],
+      "reason": "Frozen locality adapter check",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/grouped-init/native.log",
+      "sha256": "4b80860e9609cfcf82f190c65d6eda94c4ffa40bab49970135d243d74350ff06",
+      "bytes": 57590,
+      "references": [
+        "research/artifacts/2026-10-17-round4/grouped-init/candidate.json#/native/log_sha256"
+      ],
+      "reason": "Frozen native test evidence",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [
+          270
+        ],
+        "blank_lines_at_eof": 1
+      }
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/bloom-filter-retained.log",
+      "sha256": "e983f655e17b687c08e9649ffb5a52c57cf887c01cc4d0d145d02dcf73a19d32",
+      "bytes": 200,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/bloom-filter-stable.log",
+      "sha256": "f1f7c503b7859f7650f1990f115f942a89c8d9702206a12506ffd400de42f8ec",
+      "bytes": 198,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/build.log",
+      "sha256": "ba57ba3e6ff42f18d9228e27ae30fde92c1a37430f0b99afe9e40aabed93e07c",
+      "bytes": 15582,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/build-execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/conversion-retained.log",
+      "sha256": "6b6c2561cfc255c84c17e3606974064e17e5863d47f537a72ebee1b58ed6ae09",
+      "bytes": 189,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/conversion-stable.log",
+      "sha256": "6c9bfa3074acaf93278b0698cd78acbbde4834c5214ff11912217b878449f834",
+      "bytes": 187,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/hash-map-retained.log",
+      "sha256": "2e50991c1f36b99605f34cc73aca84aca5d591514feb9a0c35af68c9e1dc9b6c",
+      "bytes": 196,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/hash-map-stable.log",
+      "sha256": "0a6b4bd2af405d3aef586c7259f14cf61cc777aa5d869b982f39588261fd0e78",
+      "bytes": 194,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/hash-set-retained.log",
+      "sha256": "78ba9114e04e9a937bcf66b26fb4b65373751b16b10a822427ff4fc567ad11cc",
+      "bytes": 196,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/hash-set-stable.log",
+      "sha256": "2782afd9a18a6fd9bf79be3c0f1a7a3f15d1b6b86336e8824b143731ebb36585",
+      "bytes": 194,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/radix-map-retained.log",
+      "sha256": "1c9b53ad03d4ea6a2a2f9eb87cfb4ac78e2e4275ace61db18651e3410f4f0fbf",
+      "bytes": 197,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/new-collection-qualification/radix-map-stable.log",
+      "sha256": "edef7eceedd5a454aaa02287c3bfddaa5929d89f0407bdbb617208cd967576cb",
+      "bytes": 195,
+      "references": [
+        "research/artifacts/2026-10-17-round4/new-collection-qualification/execution.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "current bytes retained by explicit final-log instruction; associated receipts preserved",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/private-release/native.log",
+      "sha256": "1a0a8e788b99813d893aead404c540bd8ebc4b8591e34d058a9d1dc1060d79d9",
+      "bytes": 50000,
+      "references": [
+        "research/artifacts/2026-10-17-round4/private-release/candidate.json#/native/log_sha256"
+      ],
+      "reason": "Frozen native test evidence",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 1
+      }
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/apps-build.log",
+      "sha256": "74403f3014509e96e9cfcbcd939b68afd86b2c5c43efed492a8573178aa4b1cb",
+      "bytes": 9121,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/build-execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/apps-runner-build.log",
+      "sha256": "db89ce899f68e9672aefe6ca0bf71b1b91d170ae2b870d4f55a9805f4a041914",
+      "bytes": 775,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/build-execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/apps.log",
+      "sha256": "1b9d6ba23b447c999a3c7762a660105d83f7c56b8c42c01dce27cd05add3a68f",
+      "bytes": 738,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/collections-no-derive.log",
+      "sha256": "29d36c845774b0338e5d55507bb5eedf49c5eac2afafff05d45b77e2c4eda685",
+      "bytes": 36846,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 1
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/ic-build.log",
+      "sha256": "bb20b0c1f6138a8be16189203c6d3c603fe56b5f83e4cfe7fe7411c7a38222da",
+      "bytes": 1124,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/build-execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/ic-runner-build.log",
+      "sha256": "b65d97c967cb13bb2fd061b2f5b86011ef366acea387375a92a9808f93395384",
+      "bytes": 62,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/build-execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/ic.log",
+      "sha256": "f45872bb7094db35d12544077f356405052dcfbd06b85ff948ba73e21b674737",
+      "bytes": 4331,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/native-all.log",
+      "sha256": "baacd96579272a54151243230e8528d9638d97a65157925b64a01abe987c1ce0",
+      "bytes": 91172,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 1
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/shop-v1.log",
+      "sha256": "2aec8b47e5cf2febfc87b9d6dfe03564673155e4163ccf008273b950c5d30407",
+      "bytes": 1126,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 1
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/source-policy.log",
+      "sha256": "6991b5f106b965ffc3838d23ffe0def5e2f933d06b9b2b31ee4b9aaebbd16432",
+      "bytes": 151,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/static-contracts.log",
+      "sha256": "acf523ca60bfa126f62fb3c6cb0f50b67e175cc5f08c564a41ca215cd4539866",
+      "bytes": 8808,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/store-no-derive.log",
+      "sha256": "21ce7494e6a8538a0a5898c5027c3df21dbfdfde547936c6643369125c9e9111",
+      "bytes": 17052,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/qualification-final/wasm-contracts.log",
+      "sha256": "9eefe9b8508ebcc554db2ae43a0c8d318d89c1744c4fc60e5a0b929c34fa1df5",
+      "bytes": 245,
+      "references": [
+        "research/artifacts/2026-10-17-round4/qualification-final/execution.json",
+        "research/artifacts/2026-10-17-round4/qualification-final/execution-provenance.json"
+      ],
+      "reason": "Parent-requested final qualification/access transcript, including failed control build and successful retry",
+      "hash_basis": "existing receipt hash verified",
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      },
+      "tracked": false,
+      "ignored": true,
+      "needs_force_add": true
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/radix-inline/native.log",
+      "sha256": "688f27fba001075b2a7648c45b5056f24a4e0dc256eafaec8bfb2e6d3b223d2e",
+      "bytes": 6347,
+      "references": [
+        "research/artifacts/2026-10-17-round4/radix-inline/candidate.json#/native/log_sha256"
+      ],
+      "reason": "Frozen native test evidence",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 1
+      }
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/radix-values-specialized/native.log",
+      "sha256": "2f0bc36cc654325e3bee053b8530f8ee65ae3e5a2c92547e18da842a3ad2f15c",
+      "bytes": 5051,
+      "references": [
+        "research/artifacts/2026-10-17-round4/radix-values-specialized/candidate.json#/native/log_sha256"
+      ],
+      "reason": "Frozen native test evidence",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 1
+      }
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round4/radix-values/native.log",
+      "sha256": "967ee893344fec48c909f0e578d03c2c4be912aa68ac92fe2c2e7bca7265ec9e",
+      "bytes": 5141,
+      "references": [
+        "research/artifacts/2026-10-17-round4/radix-values/candidate.json#/native/log_sha256"
+      ],
+      "reason": "Frozen native test evidence",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 1
+      }
+    },
+    {
+      "path": "research/experiments/2026-10-17-round4/reporting/offline-checks.log",
+      "sha256": "1a6b5422616140bea9be28501780f6dcf333c8203aaca07d3c2acec9c29c67fb",
+      "bytes": 2675,
+      "references": [
+        "research/2026-10-17-round4-review.md#measurement-contract"
+      ],
+      "reason": "Fourteen offline reporter checks and actual baseline archive-load evidence, exact hash released by independent reviewer",
+      "ignored": true,
+      "tracked": false,
+      "needs_force_add": true,
+      "whitespace": {
+        "crlf_lines": 0,
+        "trailing_whitespace_lines": [],
+        "blank_lines_at_eof": 0
+      }
+    }
+  ],
+  "exclusions": "Unreferenced screen/full driver/comparison/run logs, benchmark worker transcripts, bins/targets and transient Python bytecode remain excluded. The failed access-control build transcript is preserved intentionally, not treated as a passing qualification.",
+  "native_binary_scan": {
+    "nonignored_untracked_paths": 1010,
+    "sorted_path_list_sha256": "9a4ad69ffae2c4275f5ba4a373ba63d852f87aba5f9ca1ce7142f3f707c0e937",
+    "checked_magic": "First four bytes for ELF/PE/Mach-O; names do not grant exceptions. Symlinks are listed separately and not followed.",
+    "unexpected_native_files": [],
+    "symlink_paths": [],
+    "new_ignore_rule_needed": false
+  },
+  "patch_whitespace": "Earlier19patch audit remains in retained-logs.json. Preserve frozen patch/log bytes; existingresearch/**/*.patch byte/whitespace attributes suffice. Logs with trailing whitespace or blankEOF are enumerated above for narrow .gitattributes handling by root; no attributes edited."
+}

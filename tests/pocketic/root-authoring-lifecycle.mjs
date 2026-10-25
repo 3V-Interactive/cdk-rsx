@@ -1,0 +1,94 @@
+// Generated root admission against declared and undeclared compiled sources.
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
+import {resolve,join,relative} from 'node:path';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+const option=(name,fallback)=>process.argv.find(value=>value.startsWith(`--${name}=`))?.slice(name.length+3)??fallback;
+const required=name=>{const value=option(name);assert.ok(value,`Missing --${name}=...`);return resolve(value)};
+const source=resolve(option('source-root',fileURLToPath(new URL('../../',import.meta.url))));
+const output=required('output'),binary=required('pocket-ic');
+const within=relative(join(source,'tests/tmp'),output);
+assert.ok(within&&!within.startsWith('..')&&!within.startsWith('/'));
+const load=path=>import(pathToFileURL(join(source,path)));
+const {verifyBuild}=await load('tests/pocketic/verify-build.mjs');
+const {createSession}=await load('tests/pocketic/session.mjs');
+const {createWireActor,encodeWireInit}=await load('cdk-rsx/ver1/tools/wire-client.mjs');
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
+const checks=[],failures=[],artifacts={};
+await mkdir(output,{recursive:false});
+for(const name of ['v1','v2','bad-policy','undeclared-source','trap-after-save']) {
+  const stem=required(name),{manifest,filesChecked}=await verifyBuild(stem+'.manifest.json');
+  assert.equal(manifest.format,'cdk-rsx-typed-root-artifacts-v1');
+  assert.equal(manifest.sourceUnchangedDuringBuild,true);
+  artifacts[name]={manifest,filesChecked,wasm:await readFile(stem+'.wasm'),
+    iface:JSON.parse(await readFile(stem+'.wire.json','utf8'))};
+}
+const session=await createSession({binary,subnets:1}),{pic}=session;
+const actor=(id,artifact)=>createWireActor({pic,canisterId:id,interface:artifact.iface});
+async function upgrade(id,artifact) {
+  await pic.upgradeCanister({canisterId:id,wasm:gzipSync(artifact.wasm),arg:encodeWireInit(artifact.iface,[]),
+    upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});
+}
+async function rejected(name,expected,operation) {
+  let message;
+  try {await operation()} catch(error) {message=String(error)}
+  assert.ok(message,`${name} unexpectedly succeeded`);
+  assert.match(message,expected,`${name} rejected for the wrong reason`);
+  failures.push({name,message});
+}
+const pass=name=>{checks.push(name);console.log(name)};
+try {
+  const id=await pic.createCanister({cycles:100_000_000_000_000n});
+  await pic.installCode({canisterId:id,wasm:gzipSync(artifacts.v1.wasm),arg:encodeWireInit(artifacts.v1.iface,[])});
+  let app=actor(id,artifacts.v1);
+  assert.equal(await app.generation(),1n);
+  await app.put(7n,91n);
+  await app.put(8n,92n);
+  const assertOld=async()=>{
+    assert.equal(await app.generation(),1n);
+    assert.deepEqual(await app.get(7n),{some:91n});
+    assert.deepEqual(await app.get(8n),{some:92n});
+    assert.equal(await app.get(999n),null);
+  };
+  await upgrade(id,artifacts.v1);
+  await assertOld();
+  pass('generated defaults admit populated exact-artifact KEEP');
+  for(const name of ['bad-policy','undeclared-source']) {
+    await rejected(name,/root catalog rejected[\s\S]*CanisterCalledTrap/,()=>upgrade(id,artifacts[name]));
+    await assertOld();
+  }
+  pass('changed custom policy and undeclared source reject before app restoration; old values remain live');
+  await rejected('late callback error',/root rebind: IntentionalAfterSave[\s\S]*CanisterCalledTrap/,
+    ()=>upgrade(id,artifacts['trap-after-save']));
+  await assertOld();
+  await app.put(8n,92n);
+  pass('callback error after converted app save restores old root layout and child mutation');
+  await upgrade(id,artifacts.v2);
+  app=actor(id,artifacts.v2);
+  const assertNew=async()=>{
+    assert.equal(await app.generation(),2n);
+    assert.deepEqual(await app.get(7n),{some:91n});
+    assert.deepEqual(await app.get(8n),{some:92n});
+    assert.equal(await app.get(999n),null);
+  };
+  await assertNew();
+  await rejected('published target rejects downgrade',/root catalog rejected[\s\S]*CanisterCalledTrap/,
+    ()=>upgrade(id,artifacts.v1));
+  await assertNew();
+  await upgrade(id,artifacts.v2);
+  await assertNew();
+  await app.put(9n,93n);
+  assert.deepEqual(await app.get(9n),{some:93n});
+  pass('declared owner conversion publishes V2 catalog; downgrade rejects at admission and V2 KEEP remains writable');
+  await writeFile(join(output,'result.json'),stringify({status:'PASS',checks,failures,
+    server:{path:binary,sha256:sha(await readFile(binary))},ownedInstance:pic.client.instancePath,
+    artifacts:Object.fromEntries(Object.entries(artifacts).map(([name,a])=>[name,{
+      commit:a.manifest.commit,wasm_sha256:a.manifest.wasmSha256,files_checked:a.filesChecked}])),
+    runner_sha256:sha(await readFile(fileURLToPath(import.meta.url)))}));
+} catch(error) {
+  await writeFile(join(output,'failure.json'),stringify({checks,failures,error:String(error.stack??error)}));
+  throw error;
+} finally {await session.shutdown()}

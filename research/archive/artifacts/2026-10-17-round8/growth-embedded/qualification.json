@@ -1,0 +1,25 @@
+{
+  "status": "complete",
+  "candidate": "embedded direct-return hint-only",
+  "wasm_artifacts": 2,
+  "source_ready": "8899687702013e96a27a1254ac6ff903cf4363dd56a551e92a3c15b9c548bb37",
+  "frozen_sources": 255,
+  "core_timings": 324,
+  "interleaved_observations": 66,
+  "workers": 6,
+  "large_stage_executed": false,
+  "ordinary_default_suite_executed": false,
+  "cleanup": "all drivers reaped, zero live owned servers, all temporary directories removed",
+  "receipts": {
+    "candidate.json": "40c5652a4a2df91f5c0026441bf0eca2193d611f3f84fb6eb92015924c775c88",
+    "native-execution.json": "1baf4fd9dc1d4034bb8c5bb954a9e5494301c8a2b7a0534554c12f068bd8771a",
+    "build-execution.json": "498363c414a0d91e5951009c5d357ff1f7430138166859dd84299862070cdbda",
+    "sources.json": "15a81b712dd922574cca2cd6bc94efb0443cb67cf6b45a6bdf9b609b5f5a59e0",
+    "source-archive.json": "05c741782426952aa44e2f0f384dfa5bf6f0040357345fe3366ca1bab31dbd7d",
+    "artifacts.json": "d4ec168e442877a820b8b2f8bdd1367d6dec548b69ce282ae2581eb6fc1de9e6",
+    "compiler-inputs.json": "1a57e3e902ad3247c5ccdf1ffc036a673be4a612bd379b7e7a277f3fbde6e6cf",
+    "fixture-parity.json": "0b37138529d3689c8113b16e352756fc35142b685365103037804e983b73686b",
+    "core-execution.json": "7388b8a6057d7310014f4fe64448d4b333d7fb3b890024476f95ae6905100065",
+    "core-summary.json": "aa9247fe70d6c006e175c7cf23660a0a796553342a11b79acb5a78d2b67ff386"
+  }
+}

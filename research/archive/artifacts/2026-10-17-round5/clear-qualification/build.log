@@ -1,0 +1,232 @@
+     Locking 265 packages to highest Rust 1.99 compatible versions
+      Adding thiserror v2.0.18 (available: v2.0.21)
+      Adding thiserror-impl v2.0.18 (available: v2.0.21)
+     Locking 77 packages to highest Rust 1.99 compatible versions
+    Finished `release` profile [optimized] target(s) in 0.10s
+   Compiling cdk-rsx-collection-qualification v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round5/clear-qualification/runner)
+    Finished `release` profile [optimized] target(s) in 1.22s
+   Compiling cdk-rsx-radix-pooling-probe v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round5/clear-qualification/pooling-canister)
+warning: unused import: `clear::inspect_clear`
+ --> src/probe/mod.rs:9:16
+  |
+9 | pub(crate) use clear::inspect_clear;
+  |                ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `timing_count` and `timing_payload_size`
+  --> src/probe/mod.rs:12:25
+   |
+12 | pub(crate) use timing::{timing_count, timing_payload_size};
+   |                         ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+
+warning: struct `Snapshot` is never constructed
+  --> src/probe/mod.rs:21:19
+   |
+21 | pub(crate) struct Snapshot {
+   |                   ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `pool_capacity` is never used
+  --> src/probe/mod.rs:46:15
+   |
+46 | pub(crate) fn pool_capacity(size: u64) -> u64 {
+   |               ^^^^^^^^^^^^^
+
+warning: method `snapshot` is never used
+  --> src/probe/mod.rs:55:19
+   |
+54 | impl<A: Access> ProbeView<'_, A> {
+   | -------------------------------- method in this implementation
+55 |     pub(crate) fn snapshot(&self) -> Result<Snapshot> {
+   |                   ^^^^^^^^
+
+warning: function `inspect` is never used
+   --> src/probe/mod.rs:175:15
+    |
+175 | pub(crate) fn inspect<M: cdk_rsx_store::Memory>(
+    |               ^^^^^^^
+
+warning: function `hash_order` is never used
+  --> src/probe/clear.rs:13:4
+   |
+13 | fn hash_order() -> Vec<u64> {
+   |    ^^^^^^^^^^
+
+warning: function `check_value` is never used
+  --> src/probe/clear.rs:35:4
+   |
+35 | fn check_value(value: &Mem::ClearValue, cell: Cell<u64>, id: u64) {
+   |    ^^^^^^^^^^^
+
+warning: struct `ClearSnapshot` is never constructed
+  --> src/probe/clear.rs:48:19
+   |
+48 | pub(crate) struct ClearSnapshot {
+   |                   ^^^^^^^^^^^^^
+
+warning: method `clear_snapshot` is never used
+  --> src/probe/clear.rs:54:19
+   |
+53 | impl<A: Access> ProbeView<'_, A> {
+   | -------------------------------- method in this implementation
+54 |     pub(crate) fn clear_snapshot(&self) -> Result<ClearSnapshot> {
+   |                   ^^^^^^^^^^^^^^
+
+warning: function `inspect_clear` is never used
+   --> src/probe/clear.rs:192:15
+    |
+192 | pub(crate) fn inspect_clear<M: cdk_rsx_store::Memory>(
+    |               ^^^^^^^^^^^^^
+
+warning: function `timing_payload_size` is never used
+ --> src/probe/timing.rs:8:15
+  |
+8 | pub(crate) fn timing_payload_size(encoded_size: u64) -> Result<usize> {
+  |               ^^^^^^^^^^^^^^^^^^^
+
+warning: function `timing_count` is never used
+  --> src/probe/timing.rs:15:15
+   |
+15 | pub(crate) fn timing_count(count: u64) -> Result<()> {
+   |               ^^^^^^^^^^^^
+
+warning: methods `timing_prepare` and `timing_replace` are never used
+  --> src/probe/timing.rs:23:19
+   |
+22 | impl<A: MutAccess> ProbeView<'_, A> {
+   | ----------------------------------- methods in this implementation
+23 |     pub(crate) fn timing_prepare(&self, payload_size: usize) -> Result<()> {
+   |                   ^^^^^^^^^^^^^^
+...
+30 |     pub(crate) fn timing_replace(
+   |                   ^^^^^^^^^^^^^^
+
+warning: method `timing_verify` is never used
+  --> src/probe/timing.rs:49:19
+   |
+48 | impl<A: Access> ProbeView<'_, A> {
+   | -------------------------------- method in this implementation
+49 |     pub(crate) fn timing_verify(
+   |                   ^^^^^^^^^^^^^
+
+warning: `cdk-rsx-radix-pooling-probe` (lib) generated 15 warnings (run `cargo fix --lib -p cdk-rsx-radix-pooling-probe` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 9.47s
+   Compiling cdk-rsx-radix-pooling-probe v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round5/clear-qualification/pooling-canister)
+    Finished `release` profile [optimized] target(s) in 17.35s
+validated and prepared /srv/shared/code/icrustmem/research/artifacts/2026-10-17-round5/clear-qualification/wasm/pooling-retained.wasm (1290344 bytes)
+PASS: typed Candid metadata matches /srv/shared/code/icrustmem/research/artifacts/2026-10-17-round5/clear-qualification/wasm/pooling-retained.wasm
+   Compiling cdk-rsx-radix-pooling-probe v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round5/clear-qualification/pooling-canister)
+warning: unused import: `clear::inspect_clear`
+ --> src/probe/mod.rs:9:16
+  |
+9 | pub(crate) use clear::inspect_clear;
+  |                ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused imports: `timing_count` and `timing_payload_size`
+  --> src/probe/mod.rs:12:25
+   |
+12 | pub(crate) use timing::{timing_count, timing_payload_size};
+   |                         ^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^
+
+warning: struct `Snapshot` is never constructed
+  --> src/probe/mod.rs:21:19
+   |
+21 | pub(crate) struct Snapshot {
+   |                   ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `pool_capacity` is never used
+  --> src/probe/mod.rs:46:15
+   |
+46 | pub(crate) fn pool_capacity(size: u64) -> u64 {
+   |               ^^^^^^^^^^^^^
+
+warning: method `snapshot` is never used
+  --> src/probe/mod.rs:55:19
+   |
+54 | impl<A: Access> ProbeView<'_, A> {
+   | -------------------------------- method in this implementation
+55 |     pub(crate) fn snapshot(&self) -> Result<Snapshot> {
+   |                   ^^^^^^^^
+
+warning: function `inspect` is never used
+   --> src/probe/mod.rs:175:15
+    |
+175 | pub(crate) fn inspect<M: cdk_rsx_store::Memory>(
+    |               ^^^^^^^
+
+warning: function `hash_order` is never used
+  --> src/probe/clear.rs:13:4
+   |
+13 | fn hash_order() -> Vec<u64> {
+   |    ^^^^^^^^^^
+
+warning: function `check_value` is never used
+  --> src/probe/clear.rs:35:4
+   |
+35 | fn check_value(value: &Mem::ClearValue, cell: Cell<u64>, id: u64) {
+   |    ^^^^^^^^^^^
+
+warning: struct `ClearSnapshot` is never constructed
+  --> src/probe/clear.rs:48:19
+   |
+48 | pub(crate) struct ClearSnapshot {
+   |                   ^^^^^^^^^^^^^
+
+warning: method `clear_snapshot` is never used
+  --> src/probe/clear.rs:54:19
+   |
+53 | impl<A: Access> ProbeView<'_, A> {
+   | -------------------------------- method in this implementation
+54 |     pub(crate) fn clear_snapshot(&self) -> Result<ClearSnapshot> {
+   |                   ^^^^^^^^^^^^^^
+
+warning: function `inspect_clear` is never used
+   --> src/probe/clear.rs:192:15
+    |
+192 | pub(crate) fn inspect_clear<M: cdk_rsx_store::Memory>(
+    |               ^^^^^^^^^^^^^
+
+warning: function `timing_payload_size` is never used
+ --> src/probe/timing.rs:8:15
+  |
+8 | pub(crate) fn timing_payload_size(encoded_size: u64) -> Result<usize> {
+  |               ^^^^^^^^^^^^^^^^^^^
+
+warning: function `timing_count` is never used
+  --> src/probe/timing.rs:15:15
+   |
+15 | pub(crate) fn timing_count(count: u64) -> Result<()> {
+   |               ^^^^^^^^^^^^
+
+warning: methods `timing_prepare` and `timing_replace` are never used
+  --> src/probe/timing.rs:23:19
+   |
+22 | impl<A: MutAccess> ProbeView<'_, A> {
+   | ----------------------------------- methods in this implementation
+23 |     pub(crate) fn timing_prepare(&self, payload_size: usize) -> Result<()> {
+   |                   ^^^^^^^^^^^^^^
+...
+30 |     pub(crate) fn timing_replace(
+   |                   ^^^^^^^^^^^^^^
+
+warning: method `timing_verify` is never used
+  --> src/probe/timing.rs:49:19
+   |
+48 | impl<A: Access> ProbeView<'_, A> {
+   | -------------------------------- method in this implementation
+49 |     pub(crate) fn timing_verify(
+   |                   ^^^^^^^^^^^^^
+
+warning: `cdk-rsx-radix-pooling-probe` (lib) generated 15 warnings (run `cargo fix --lib -p cdk-rsx-radix-pooling-probe` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 8.83s
+   Compiling cdk-rsx-radix-pooling-probe v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-round5/clear-qualification/pooling-canister)
+    Finished `release` profile [optimized] target(s) in 17.16s
+validated and prepared /srv/shared/code/icrustmem/research/artifacts/2026-10-17-round5/clear-qualification/wasm/pooling-stable.wasm (1289796 bytes)
+PASS: typed Candid metadata matches /srv/shared/code/icrustmem/research/artifacts/2026-10-17-round5/clear-qualification/wasm/pooling-stable.wasm
+{"status": "complete", "source_manifest_sha256": "437a2136897fc51d2b6534fe5ed5de49a515d7b99197708efdc5671932a0f5e5", "frozen_source_count": 248, "verified_archive_members": 248, "archive_sha256": "5a1fb86a184d12a7ce87fc762cbe7240d16bc252576750323201af01fb2d54e2", "archive_bytes": 588941, "archival_script_sha256": "8a6f7b3f2e823059b20adad2f63b90af037e2f84c4c696e20b3bf226995adc72"}

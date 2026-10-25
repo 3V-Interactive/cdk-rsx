@@ -1,0 +1,9 @@
+[package]
+name = "contract-pair-consumer"
+version = "0.0.0"
+edition = "2024"
+[features]
+hash-reuse = ["contract-pair-producer/hash-reuse"]
+lazy-boundary = ["contract-pair-producer/lazy-boundary"]
+[dependencies]
+contract-pair-producer = { path = "../producer" }

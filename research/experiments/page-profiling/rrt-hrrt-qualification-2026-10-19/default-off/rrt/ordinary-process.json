@@ -1,0 +1,31 @@
+{
+  "command": [
+    "bun",
+    "bench/benchmark.mjs",
+    "--canisters=16",
+    "--workload=heavy",
+    "--rates=1000",
+    "--arrival-rounds=30",
+    "--round-ms=600",
+    "--batches=1024",
+    "--budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=40",
+    "--max-rounds=1000",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/default-off/rrt/full-ordinary-16",
+    "--expected-wasm-sha256=dc14f3e3e54a67e83df4d0bda5bb271b52275a0968428f77f66508edbc3aff55"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/bench/fourcans-rsx",
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/default-off/rrt/fourcans",
+  "wasm_sha256": "dc14f3e3e54a67e83df4d0bda5bb271b52275a0968428f77f66508edbc3aff55",
+  "runtime": "6d1443f72a8bacc9d43cf40371fb0355091193fe",
+  "source_root": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration",
+  "control_launch": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-candid-direct-wire/full-ordinary-16/launch.json",
+  "control_launch_sha256": "d83636b9ff84beff401452e711f02287200c77f532e455fab5d4f504593f6da7",
+  "RRT_PIC_STATE_DIR": "/srv/shared/code/icrustmem/rrt/tmp/pic",
+  "started_at": "2026-10-19T15:29:28.771505+00:00",
+  "scope": "Page profiler DEFAULT OFF, no artifact page transformation; selected815 app/runtime plus disabled source scopes. Fresh DID/canonical build and exact heavy16, normal primary plus publication tail. Original selected control reused by hash. HRRT standalone tool lock closure recorded separately; runtime body unchanged by that lock-only edge.",
+  "returncode": 0,
+  "wall_seconds": 109.88712023600237,
+  "changed_inputs": []
+}

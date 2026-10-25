@@ -1,0 +1,118 @@
+{
+  "status": "PASS_NO_CONCRETE_WRONG_ASSERTIONS_OR_LINKS_FOUND",
+  "reviewedUtc": "2026-10-22T16:21:17.374993+00:00",
+  "reports": [
+    {
+      "path": "research/benchmarks/sdk-runtime-2026-10-22.md",
+      "sha256": "9294f733085a90559d6be0d88e5eb7de9b744a1e226de2d78354c34a6b062e1a"
+    },
+    {
+      "path": "research/benchmarks/minima/sdk-costs-2026-10-22.md",
+      "sha256": "4e4ef4bc11c99e4bc8400bdbbf8b311fd7d89792820d080a09c5dd2297a3f055"
+    }
+  ],
+  "checks": {
+    "versus614Instructions": {
+      "lower": 589,
+      "equal": 0,
+      "higher": 1
+    },
+    "versus614HeapFees": {
+      "lower": 583,
+      "equal": 7,
+      "higher": 0
+    },
+    "versusC865Instructions": {
+      "lower": 535,
+      "equal": 48,
+      "higher": 7
+    },
+    "versusC865HeapFees": {
+      "lower": 0,
+      "equal": 583,
+      "higher": 7
+    },
+    "minimaTableRows": 52,
+    "minimaRoundedMetricCells": 260,
+    "all547MinimaImproveVersus614": true,
+    "sevenIncrementalRegressions": [
+      {
+        "label": "frozenzor-build-replace-1024-prepare-verify-drop",
+        "accessDelta": 1,
+        "dirtyDelta": 0,
+        "heapFeeDelta": 80000
+      },
+      {
+        "label": "externalgraphsketch-path-ingest-flush-delete-flush-1024-prepare-verify-drop",
+        "accessDelta": 1,
+        "dirtyDelta": 0,
+        "heapFeeDelta": 80000
+      },
+      {
+        "label": "externalgraphsketch-star-ingest-flush-delete-flush-1024-prepare-verify-drop",
+        "accessDelta": 1,
+        "dirtyDelta": 0,
+        "heapFeeDelta": 80000
+      },
+      {
+        "label": "frozenphobic-build-replace-1-prepare-verify-drop",
+        "accessDelta": 1,
+        "dirtyDelta": 0,
+        "heapFeeDelta": 80000
+      },
+      {
+        "label": "frozenphobic-build-replace-32-prepare-verify-drop",
+        "accessDelta": 1,
+        "dirtyDelta": 0,
+        "heapFeeDelta": 80000
+      },
+      {
+        "label": "frozenphobic-build-replace-256-prepare-verify-drop",
+        "accessDelta": 1,
+        "dirtyDelta": 0,
+        "heapFeeDelta": 80000
+      },
+      {
+        "label": "frozenphobic-build-replace-1024-prepare-verify-drop",
+        "accessDelta": 1,
+        "dirtyDelta": 0,
+        "heapFeeDelta": 80000
+      }
+    ],
+    "heavy": "Complete replicated totals and previous-c865 denominators match both Heavy JSONs. Nyxus49round/latencies unchanged; Hylix68round vs c86567/61464; stable capacity+5MiB vs c865, p50/p95/max20.4/28.2/31.2s tie614. RawHeavy REGRESSION remains explicit.",
+    "interpretation": "No no-op subtraction, pooled production score, no-pagination, universal no-regression, cross-server equivalence or zero-stable-I/O inference found. Body/heap overlap and exact paired profile limits remain explicit.",
+    "relativeFileLinksChecked": 22
+  },
+  "evidence": [
+    {
+      "path": "research/experiments/2026-10-22-sdk-entry/bulk-recovery/all-functions.csv",
+      "sha256": "4ebeffc26080b5749ad983bd3a60a06e7afebd174085bb079f6561c9f1a4ea2a"
+    },
+    {
+      "path": "research/experiments/2026-10-22-sdk-entry/bulk-recovery/incremental-vs-c865.csv",
+      "sha256": "4ac9ad59edcafa318124d9556c2d38d57e937ce1f1b5c80a2ba3679bbb06685f"
+    },
+    {
+      "path": "research/experiments/2026-10-22-sdk-entry/bulk-recovery/minima-costs.csv",
+      "sha256": "4acfae9ad1cb8c3df8a0332449d63eb7c765eb23f2e2563968cdad683c645558"
+    },
+    {
+      "path": "research/experiments/2026-10-22-sdk-entry/bulk-recovery/minima-costs.json",
+      "sha256": "87eafa88873a99e7758a4531137d4bffd6338b654fbf48da962b3097d243e1f0"
+    },
+    {
+      "path": "research/experiments/2026-10-22-sdk-entry/bulk-recovery/heavy-comparison.json",
+      "sha256": "a0262afba6110f2944725ca881c71f71bea1c2efd2295836171fc8d90b49cde8"
+    },
+    {
+      "path": "research/experiments/2026-10-22-sdk-entry/bulk-recovery/incremental-heavy-vs-c865.json",
+      "sha256": "9c1d2a8ee5d541dcc122bda50314ad0e11ac35cdd577f058cba7ed3819247683"
+    },
+    {
+      "path": "research/experiments/2026-10-22-sdk-entry/bulk-recovery/qualification-final.json",
+      "sha256": "e2be91d0cd7653fe1dd70c737559f2f461156cea88df0f0276ff1136264611d1"
+    }
+  ],
+  "findings": [],
+  "scope": "Read-only report/derived CSV/JSON spot-check. No Main/code changes, builds, PIC, tests, full source/archive rehash or external capsule validation. Parent staging not blocked."
+}

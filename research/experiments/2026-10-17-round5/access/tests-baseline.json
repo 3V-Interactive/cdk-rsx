@@ -1,0 +1,11 @@
+{
+  "baseline": "a86104512464a5c1f25e7bf1491f4347144469ce",
+  "files": [
+    {
+      "path": "ver1/crates/cdk-rsx-store/tests/object_preflight.rs",
+      "baseline_sha256": "5fe89efdf431f4725aecf0c1cc6752810ad6c7409f783da7ac90b1c3b655589e",
+      "overlay_sha256": "06c9d387dc4a7de3e2d2f5a12ef98e1252ed6afc6f0e479f7344a23a4c368000"
+    }
+  ],
+  "patch_sha256": "9a6b6cca970af68d253256d798f49c6dc52cdd75570bb3f65854b2488b50db61"
+}

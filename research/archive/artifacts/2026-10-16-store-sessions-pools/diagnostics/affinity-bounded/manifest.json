@@ -1,0 +1,226 @@
+{
+  "date": "2026-10-16",
+  "measurement": "Native structural footprint and ordered backend ranges; no timing or IC measurement",
+  "policy": "256 <= chunk_bytes<T>() <= 512 shares chunk pool class; otherwise compact 256-byte radix slots",
+  "production_is_pre_affinity_qualified_pool_implementation": true,
+  "source_before_after_freshness_builds_equal": true,
+  "source_guard_files": {
+    "before": "source-before.json",
+    "after": "source-after.json",
+    "sha256": "3441e4332e2369c49a6c9a28f650ae80307a6ff2e9cf466377e845d53831dfd6"
+  },
+  "store_source_fingerprints": {
+    "production": "a08d2e26aeafb582410a0fde7f7d0f56c3201e94656646426de35c9245b16464",
+    "bounded": "f9efb343ac3fc86dd3ae136388ebab40a05c18d2f27d8cbea6cd0da7f83093b3"
+  },
+  "derive_source_fingerprints": {
+    "production": "d2a2af7e9409fd40daa9ffe1a79d6a4ed7cbfa8f90fa3098011124c7a7892be7",
+    "bounded": "d2a2af7e9409fd40daa9ffe1a79d6a4ed7cbfa8f90fa3098011124c7a7892be7"
+  },
+  "sequence_source_sha256": {
+    "production": "f0bdaa0406a380e7ed764b8243ea06516f330fc06e020d6d1293d1752b0515e3",
+    "bounded": "16ca65fbdf05b7fc533b02e9ba9913d29f00c89d8d79c7732997c6b8d4d700d0"
+  },
+  "source_archives": {
+    "production": "compiled-source/production",
+    "bounded": "compiled-source/bounded"
+  },
+  "production_implementation_matches_prior_qualified_archive": true,
+  "universal_fixture_and_binaries_preserved_verified": true,
+  "fixture": "main.rs",
+  "fixture_sha256": "bcf7c4c8d0ba80b6fa7998b9ac3213777946555bb55caf39a3113633b23ee434",
+  "identical_fixture_both_packages": true,
+  "compiler": {
+    "version": "rustc 1.101.0-nightly (7df81381d 2026-10-14)",
+    "commit": "7df81381d027710708209f36b98d11b1c88f8d2e",
+    "host": "x86_64-unknown-linux-gnu",
+    "llvm": "23.1.3"
+  },
+  "profile": {
+    "release": true,
+    "lto": "thin",
+    "codegen_units": 1
+  },
+  "environment_script": "/srv/shared/code/icrustmem/ver1/tools/env.sh",
+  "shared_target_directory": "/srv/shared/code/icrustmem/ver1/target",
+  "binaries": {
+    "production": {
+      "name": "affinity_bounded_production",
+      "sha256": "4a44419b79f546f101614ee1eda73692720b35bb5831027223ff9f867004fe46",
+      "bytes": 892080
+    },
+    "bounded": {
+      "name": "affinity_bounded_candidate",
+      "sha256": "8f13331e55d7a0ade10db40eb0c523a9a6733b50be1961eafd2b49d8975331d4",
+      "bytes": 897528
+    }
+  },
+  "entries": 32000,
+  "batch": 512,
+  "placements": [
+    "retained",
+    "stable"
+  ],
+  "codecs": [
+    {
+      "name": "fixed_object7",
+      "chunk_bytes": 240,
+      "eligible": false
+    },
+    {
+      "name": "fixed_object8",
+      "chunk_bytes": 272,
+      "eligible": true
+    },
+    {
+      "name": "fixed_object15",
+      "chunk_bytes": 496,
+      "eligible": true
+    },
+    {
+      "name": "fixed_object16",
+      "chunk_bytes": 528,
+      "eligible": false
+    },
+    {
+      "name": "fixed_object64",
+      "chunk_bytes": 2064,
+      "eligible": false
+    },
+    {
+      "name": "variable_inline64",
+      "chunk_bytes": 2320,
+      "eligible": false
+    }
+  ],
+  "snapshots_per_variant": 36,
+  "ordered_trace_count": 24,
+  "traced_reads_per_case": 175,
+  "total_index_queries_verified": 768,
+  "total_drained_values_verified": 768000,
+  "query_indices": [
+    0,
+    1032,
+    2064,
+    3096,
+    4128,
+    5161,
+    6193,
+    7225,
+    8257,
+    9290,
+    10322,
+    11354,
+    12386,
+    13418,
+    14451,
+    15483,
+    16515,
+    17547,
+    18580,
+    19612,
+    20644,
+    21676,
+    22708,
+    23741,
+    24773,
+    25805,
+    26837,
+    27870,
+    28902,
+    29934,
+    30966,
+    31999
+  ],
+  "phase_mapping": {
+    "1": "Store::open and Actor read admission",
+    "2": "32 distributed reads in one Actor read session",
+    "3": "query completion"
+  },
+  "coordinates": {
+    "retained": "Store offset +16 MiB+64",
+    "stable": "Store offset",
+    "region_key": "storage,address // region_width"
+  },
+  "checks": {
+    "build_exit_codes": 0,
+    "run_exit_codes": 0,
+    "analysis_exit_codes": 0,
+    "all_returned_values_verified": true,
+    "no_captured_writes": true,
+    "excluded_profile_stats_and_exact_trace_equality": true,
+    "wide_profile_stats_and_exact_trace_match_original_production": true,
+    "drained_reopen_stats_unchanged": true,
+    "archived_sources_match_guards": true,
+    "universal_source_and_binaries_unchanged": true
+  },
+  "measured_commands": [
+    "source ver1/tools/env.sh",
+    "cargo build --locked --release --manifest-path /srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-bounded/production/Cargo.toml",
+    "cargo build --locked --release --manifest-path /srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-bounded/bounded/Cargo.toml",
+    "ver1/target/x86_64-unknown-linux-gnu/release/affinity_bounded_production production /srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-bounded > /srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-bounded/production.csv",
+    "ver1/target/x86_64-unknown-linux-gnu/release/affinity_bounded_candidate bounded /srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-bounded > /srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-bounded/bounded.csv",
+    "python3 /srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-bounded/analyze.py",
+    "python3 /srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/diagnostics/affinity-bounded/analyze-order.py"
+  ],
+  "reproduction": {
+    "script": "run.sh",
+    "uses_frozen_packages": true,
+    "wrapper_executed": false,
+    "output_directory": "reproduced",
+    "original_results_preserved": true,
+    "note": "Minimal archive workspaces preserve original workspace package metadata; reproduction binaries have distinct names."
+  },
+  "result_sha256": {
+    "production.csv": "9897788df9918bc1f868dcac052512103d669ad8a985fa91f2d3cad958e8914e",
+    "bounded.csv": "277bb614832ad33c17eb6bf936c3ec441dfea9258876eb464b459b94a49ceaed",
+    "comparison.json": "5a35803490b01671cd310b3e71b6b3410a0006770613874d580d02467905baf8",
+    "indexed-summary.json": "77250aa98748fd89cf923795d3ce68821466014dea8428f5305857ea01038c0b",
+    "ordered-summary.json": "ed88f81644bc3eaa969a8a55753eaef509475b510adef2b24977cd0a313eadf9",
+    "bounded-fixed_object15-retained-indexed32.csv": "c722ad94f170b0a051ba0321e4446214b457c9f4ec538679a5ac76a2c7fa6cd0",
+    "bounded-fixed_object15-stable-indexed32.csv": "1f9310e36718f2a743a89b1e3bdbbba538bfe66454b237438c29fea04ae7b682",
+    "bounded-fixed_object16-retained-indexed32.csv": "4058fda8e2851232124f386c7808f9599df6abce92beee20ac41dbd3c26e15fc",
+    "bounded-fixed_object16-stable-indexed32.csv": "d2c788ea8eb1b6991479a76e3e1516aef98ac64be2eaab4ff9aec560e99412a5",
+    "bounded-fixed_object64-retained-indexed32.csv": "e515467c9eee2a3a932896f0c1212c99760564b3d0dd3d53127c427b202ed36f",
+    "bounded-fixed_object64-stable-indexed32.csv": "eb94cf6f9f0ee546a34738ba7226798d092b34b9cf44d1fc8894905bf6db03d6",
+    "bounded-fixed_object7-retained-indexed32.csv": "cd07f1aa1dcdd19c0ad710848c05afddb9a43264f1a0b1d69278adb738989f29",
+    "bounded-fixed_object7-stable-indexed32.csv": "094658fa3f99fd17826fd022ca28dea0c3f19155e046fc1f9e7f8ade16195de1",
+    "bounded-fixed_object8-retained-indexed32.csv": "cbaaf770ce17cd4dfb5ccf3429555e53d8a6427784281e71b025e2494cee1d9f",
+    "bounded-fixed_object8-stable-indexed32.csv": "0465f514955702b41898257e7a6e6e768c949cf14af77aedee57c9872527a3fa",
+    "bounded-variable_inline64-retained-indexed32.csv": "eb7d9256e3afc3a1b7fe45a7c5393a0dd006898948ca206021344c43689ca807",
+    "bounded-variable_inline64-stable-indexed32.csv": "c5bce03d4865d26d4cbbae8338716e348c04565bd0d0bdb239a2137882d09522",
+    "production-fixed_object15-retained-indexed32.csv": "85d97ffc1cd593039619d4e2b5bf81c347eaf98d5be3dcec0e583667d9f27390",
+    "production-fixed_object15-stable-indexed32.csv": "c782c2a7cad1d33c22b9aa0243a3080746e651f1187c71dcb4a767741064318d",
+    "production-fixed_object16-retained-indexed32.csv": "4058fda8e2851232124f386c7808f9599df6abce92beee20ac41dbd3c26e15fc",
+    "production-fixed_object16-stable-indexed32.csv": "d2c788ea8eb1b6991479a76e3e1516aef98ac64be2eaab4ff9aec560e99412a5",
+    "production-fixed_object64-retained-indexed32.csv": "e515467c9eee2a3a932896f0c1212c99760564b3d0dd3d53127c427b202ed36f",
+    "production-fixed_object64-stable-indexed32.csv": "eb94cf6f9f0ee546a34738ba7226798d092b34b9cf44d1fc8894905bf6db03d6",
+    "production-fixed_object7-retained-indexed32.csv": "cd07f1aa1dcdd19c0ad710848c05afddb9a43264f1a0b1d69278adb738989f29",
+    "production-fixed_object7-stable-indexed32.csv": "094658fa3f99fd17826fd022ca28dea0c3f19155e046fc1f9e7f8ade16195de1",
+    "production-fixed_object8-retained-indexed32.csv": "bdb93da5c02a15b6dbb13ba6812a7b70c82017c9e632197d42c367f15dad851a",
+    "production-fixed_object8-stable-indexed32.csv": "d3127169498350617eb5907d5ad64e0e8fe558999a756cd0180492d58e800f77",
+    "production-variable_inline64-retained-indexed32.csv": "eb7d9256e3afc3a1b7fe45a7c5393a0dd006898948ca206021344c43689ca807",
+    "production-variable_inline64-stable-indexed32.csv": "c5bce03d4865d26d4cbbae8338716e348c04565bd0d0bdb239a2137882d09522"
+  },
+  "input_sha256": {
+    "production/Cargo.toml": "dbb8e76303177434471330af02c4aaead9825a3f16d56ea4e6145ccd9652caba",
+    "production/Cargo.lock": "a62b235d8f2e6da243ed2a595e0ef2f00c93cdd4e158c7ec2c77a78606f5f553",
+    "bounded/Cargo.toml": "c73492ae32c0bd112af7e79da0f167b8530020a1dc7d280ecdf8671d0338d606",
+    "bounded/Cargo.lock": "08f4a5cd0052c174bdcac45c198f866a8e8998d43fa6bd732b972000cf4f8ab3",
+    "reproduce-production/Cargo.toml": "8029d53742fd8352d6fe76bf989362f8e621c423278bfda0674c62094f68742c",
+    "reproduce-production/Cargo.lock": "a62b235d8f2e6da243ed2a595e0ef2f00c93cdd4e158c7ec2c77a78606f5f553",
+    "reproduce-bounded/Cargo.toml": "ebbbf1b40bf285274d333cdd6890859be0aa97c4c7017199e265d100e7d26755",
+    "reproduce-bounded/Cargo.lock": "08f4a5cd0052c174bdcac45c198f866a8e8998d43fa6bd732b972000cf4f8ab3",
+    "compiled-source/production/Cargo.toml": "6f6e32f14f5fc92951cc815fac365e4371b046b232974fdb086360b8bf52b0eb",
+    "compiled-source/bounded/Cargo.toml": "6f6e32f14f5fc92951cc815fac365e4371b046b232974fdb086360b8bf52b0eb",
+    "run.sh": "e7537e360488e85d5cfe6d783018fa620dd3a27dd461f525d7d9fca00995c71f",
+    "analyze.py": "66eaa6fcb6f33e6f92e91214601f0461d249980045528d9067224d1abcd29041",
+    "analyze-order.py": "fb6e275943b4dca8ca1ccc07680030b5cb66d54ad46a337040eac559855b928d"
+  },
+  "build_log_sha256": {
+    "bounded-build.log": "e658c97ea07908033db68f57ab61e5002e806fedadf34edafbb81d04316f6670",
+    "bounded-pin-build.log": "ce9d6a0614572636b7622b3162edf85460e4072f55a1aa6d763cb7c123ed3025",
+    "production-build.log": "f8d1e1014bb0e7d75432c71a80566afe2246e44f30c94aad7ff601db9242bab0",
+    "production-pin-build.log": "a001b66e84e69c89a088c4986fc0864d55d04ac158eac0b9d5e6d172cfe6de13"
+  }
+}

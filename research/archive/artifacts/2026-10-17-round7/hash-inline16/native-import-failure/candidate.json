@@ -1,0 +1,42 @@
+{
+  "label": "hash-inline16",
+  "base_commit": "cf3cede10a7d253714afdfe66b6c6769ceaaffb4",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round7/baseline.json",
+    "sha256": "c7ccb5a7f52857894fe3d87de76c284c8bc92f424e87222b936c3ea08450e13e"
+  },
+  "patches": {
+    "research/experiments/2026-10-17-round7/hash-inline16/candidate.patch": "23a5c94c11f063c36098b5edf19f458be79f2926d7effd41d2ba78bdb3cdde63"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "2d66b4698799d41ae506dcbb65286a4c563f208d721ba2088ca91d9eeaa5bea5",
+    "ver1/crates/cdk-rsx-collections/tests/hash_inline.rs": "a82cfba0816210fbd6698b780287023c35c7e714b1aa20782ba949517cc56579"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round7/profiles/hash.json",
+  "trials": 1,
+  "geometry": {
+    "branch_fanout": 16,
+    "leaf_capacity": 16,
+    "node_bytes": 392
+  },
+  "scope": "Complete HashMap/HashSet catalogs, all three sizes and both placements; 522 cases. Same benchmark fixtures.",
+  "native": {
+    "status": "failed",
+    "source_files": {
+      "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "2d66b4698799d41ae506dcbb65286a4c563f208d721ba2088ca91d9eeaa5bea5",
+      "ver1/crates/cdk-rsx-collections/tests/hash_inline.rs": "a82cfba0816210fbd6698b780287023c35c7e714b1aa20782ba949517cc56579"
+    },
+    "command": [
+      "bash",
+      "-c",
+      "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --lib --test hash_inline --test hash_map --test hash_clear --test scoped_hash --test new_collection_upgrades"
+    ],
+    "cwd": "ver1",
+    "started_unix_ms": 1792236093524,
+    "exit_code": 101,
+    "finished_unix_ms": 1792236102835,
+    "log_sha256": "6fe4a6e3c767a33cc3534912fb82bab7d7e95be27a7d40f5d6633974a11e75b5",
+    "passing_executions": 0
+  }
+}

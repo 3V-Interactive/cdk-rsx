@@ -1,0 +1,30 @@
+{
+  "source_commit": "f95f065138bb4cbecb6191f958a0b16e83a7d470",
+  "canonical_receipt": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/source-build-receipt.json",
+  "packaged_manifest": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/fourcans/manifest.json",
+  "manifest_sha256": "bea40d606b35a10a35276f9c278de5420a69fab85ce7e5f3e1fda5a0179fac20",
+  "outputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/fourcans/reactor_cell.wasm",
+      "bytes": 4718407,
+      "sha256": "af2eb51d6dddd53b5fc81a6a2e625bd979f0732bfe37e35dfdc1758e50f0ef14"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/fourcans/reactor_cell.wire.json",
+      "bytes": 107792,
+      "sha256": "40ea1f509e861a5014a1f9a26d89da83c39a99233253f14fd77a64657bf50f31"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/fourcans/rrt-fourcans-wire-verify",
+      "bytes": 1629696,
+      "sha256": "f4b4dcefa9773565ba5f66d9aa03e5b288d2f984119bd338851697cd63a8b25d"
+    }
+  ],
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "bytes": 108580704,
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+  },
+  "binaries_duplicated_in_this_archive": false,
+  "scope": "Fresh timer-controller Fourcans artifact with at-admission workflow timestamps. No lifecycle or Heavy16 run is claimed by this build evidence."
+}

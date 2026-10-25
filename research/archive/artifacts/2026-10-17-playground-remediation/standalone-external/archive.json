@@ -1,0 +1,15 @@
+{
+  "checksums": {
+    "report.json": "308d6e7fe228115c273d6cb674c7b296bb0f510ab29d2147f9ab204fc855a9cd",
+    "source-after-build.sha256": "561e452541abd6291543dbfa81573bee5eba5d94f9386c099f1b2e660b590394",
+    "external-all-features.toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+    "external-all-features.SHA256SUMS": "5711055aec2f7a229960d6c63b8903f659c53dcbadbb778f1352b077ea30bfe8",
+    "external-all-features.memory.json": "ece15435eabcb42cc435597700889896a5b31d51349aec7d0c1cb7f213b41502",
+    "external-all-features.build.json": "13c4b0b7b98522e30dc0f4809fd38a17748b64c1a78a8b68e866a81136549ee6",
+    "external-all-features.did": "f4fd386fd1c6482874b3b7f1406f073973186402995a7fb1fdd8fa9738d2cc61",
+    "external-all-features.inspect.json": "786e6483f9e25e8cb5d2ff979f4b02fa8f041639140c0dd01f7e75ebeaca78af",
+    "build.log.gz": "54a022751c6a697a22277be58f47c9792a6162d4521d1405d3641c02176f85ed"
+  },
+  "scope": "external standalone builder; build validation only, no separate PocketIC execution of this all-features artifact",
+  "host_limitation": "Nix cc/collect2 failed to handle a TMPDIR containing spaces. The successful proof used a separate plain-path TMPDIR; application and output paths still contained spaces."
+}

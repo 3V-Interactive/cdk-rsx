@@ -1,0 +1,52 @@
+{
+  "kind": "source-only compact67+8f composition on selected8b with pooled outcomes",
+  "source": "af0a4127a1a98d887f725ad4f1345f016ad64829",
+  "base": "8b239b71",
+  "approved_compact": [
+    "67a13bc875d2ac21d0b7cbfb07d7d2c6e2bbad61",
+    "8f88568c2f876afef5eca76912fa783b5b51856d"
+  ],
+  "core_source_sha256": {
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": "5d3559bcd1821ea68cb27d020808fff057ce66d934c367f7bf47a0ff1b90c24a",
+    "rrt/crates/cdk-rsx-takt/src/memory/v1.rs": "a1abbe46fcda5bd30b77a024b5027339d4cb88f2bf42e2c0cc61e83414e2b9bd",
+    "rrt/crates/cdk-rsx-takt/src/migration.rs": "7ff3c8762969fcf1c4db824fe4293091200a887a96983c3e3acc89b7251d2bc8",
+    "ver1/crates/cdk-rsx-store/src/lib.rs": "164459f7fe14c51345f4922a51a3e332e3604b6cfce90d83cc898bb94b85ac84",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "1883dd15cee80ad2a3aed81db3e10fabdb757af4e8af2c35c00c4145b50b2d35",
+    "ver1/crates/cdk-rsx-store/src/retained/inline.rs": "9d17ea419c2fb80402d9dbe1e8de9cb517cb3572689fa465005857c6cf9a5f6b",
+    "ver1/crates/cdk-rsx-store-derive/src/native.rs": "2c2165a09d00879f796cccccfe4fe252d0cdf8ff394481b1e16e7f297f444c0c",
+    "ver1/crates/cdk-rsx-store-derive/src/retained.rs": "3b02bb20a2d2e338ba75ab1ea7a979cba28554388338e3c3e05a0b5889244175"
+  },
+  "sdk_five_core_files_exact_approved": true,
+  "takt_three_files_exact_base_with_only_removed_threshold_arguments": true,
+  "pooled_result_native_map_preserved": true,
+  "tracked_rust_files_scanned": 4620,
+  "ValueSlot_generic_mentions_scanned": 89,
+  "removed_const_generic_uses_remaining": [],
+  "additional_active_consumer": "rrt/research/experiments/join-result-slots/src/main.rs",
+  "builds": 0,
+  "tests": 0,
+  "qualification_reuse_limit": "Compact d51 source/API/isolated IC evidence and resultpool d117 evidence remain separate; this composition has not been built or executed",
+  "geometry_source_only": {
+    "264": {
+      "old_outcome_bytes": 392,
+      "compact_outcome_bytes": 268,
+      "private_stride_bytes": 272,
+      "capacity_per_3968_slab": 14,
+      "twelve_outcome_reserved_bytes": 4096
+    },
+    "304": {
+      "old_outcome_bytes": 392,
+      "compact_outcome_bytes": 308,
+      "private_stride_bytes": 312,
+      "capacity_per_3968_slab": 12,
+      "twelve_outcome_reserved_bytes": 4096
+    },
+    "320": {
+      "old_outcome_bytes": 392,
+      "compact_outcome_bytes": 324,
+      "private_stride_bytes": 328,
+      "capacity_per_3968_slab": 12,
+      "twelve_outcome_reserved_bytes": 4096
+    }
+  }
+}

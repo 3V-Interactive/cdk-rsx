@@ -1,0 +1,383 @@
+{
+  "verdict": "PASS evidence: exact matched work, source/artifacts, whole observer sums and callback closure. TinyVec remains held after Four throughput regression.",
+  "production": "76a54fcf622112bb4698945728078f1e3254f430",
+  "control": "87e836c4",
+  "source_files": 521,
+  "harness_paths": 27,
+  "canonical_markers_verified": 6,
+  "package_hashes_verified": 2,
+  "raw_hashes": {
+    "control_ordinary": "2e3523e8908cc8a0e645de73fbe25891546ad4df784811f1213befefffa28816",
+    "control_observer": "5bfd0d2ff4cb76403f76d223886f96078447cf2a47e0b47a4b4e9273bce1c4aa",
+    "candidate_ordinary": "fc17e3cc7482cd2c82a4c275d17e3bda2be00f54a9aba89d37bd2398e3b507c5",
+    "candidate_observer": "c2fe69450595111600c479250aea1c17668a852662513fa4e81219919c6ed8dd"
+  },
+  "exact_final_work": {
+    "admitted": 79920,
+    "rejected": 0,
+    "completed": 79920,
+    "failed": 0,
+    "committed": 79920,
+    "channelMessages": 75924,
+    "directMessages": 3996,
+    "directCopies": 3996,
+    "evicted": 9037,
+    "pending": 0,
+    "transportQueued": 0,
+    "activeCalls": 0,
+    "callFailures": 0
+  },
+  "complete_instruction_totals": {
+    "control": 1602790089653,
+    "candidate": 1602259256233,
+    "change_percent": -0.03311933505372178
+  },
+  "ordinary_cycles": {
+    "control": 5028722909568,
+    "candidate": 5029499901568,
+    "change_percent": 0.015451080005246531
+  },
+  "measurements": {
+    "control_ordinary": {
+      "rounds": 129,
+      "drainRounds": 9,
+      "simulatedMillis": 42957,
+      "cyclesCharged": "5028722909568",
+      "latency": {
+        "measured": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 53237,
+          "meanMillis": 776.0951030298477,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            7650,
+            7764,
+            26918,
+            10905,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        },
+        "allIncludingDrain": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 79920,
+          "meanMillis": 778.2208333333334,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            11319,
+            11757,
+            40380,
+            16464,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        }
+      },
+      "batches": 111460
+    },
+    "control_observer": {
+      "rounds": 129,
+      "drainRounds": 9,
+      "simulatedMillis": 42957,
+      "cyclesCharged": "5030439884032",
+      "latency": {
+        "measured": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 53237,
+          "meanMillis": 776.3265398125363,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            7592,
+            7768,
+            27003,
+            10874,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        },
+        "allIncludingDrain": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 79920,
+          "meanMillis": 778.3291666666667,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            11241,
+            11768,
+            40501,
+            16410,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        }
+      },
+      "batches": 111496,
+      "instructions": 1602790089653,
+      "entries": 314951,
+      "callbackClosure": {
+        "sdkCallbacks": "111496",
+        "peerReceives": "111496",
+        "continuationCalls": "0",
+        "timerExecutors": "4013",
+        "timerCallbacks": "4013"
+      }
+    },
+    "candidate_ordinary": {
+      "rounds": 129,
+      "drainRounds": 9,
+      "simulatedMillis": 42957,
+      "cyclesCharged": "5029499901568",
+      "latency": {
+        "measured": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 53227,
+          "meanMillis": 778.4055648449096,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            7600,
+            7728,
+            26892,
+            11007,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        },
+        "allIncludingDrain": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 79920,
+          "meanMillis": 779.7541666666666,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            11268,
+            11720,
+            40372,
+            16560,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        }
+      },
+      "batches": 111453
+    },
+    "candidate_observer": {
+      "rounds": 129,
+      "drainRounds": 9,
+      "simulatedMillis": 42957,
+      "cyclesCharged": "5028980949760",
+      "latency": {
+        "measured": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 53238,
+          "meanMillis": 776.649723881438,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            7614,
+            7744,
+            26982,
+            10898,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        },
+        "allIncludingDrain": {
+          "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+          "count": 79920,
+          "meanMillis": 777.7291666666666,
+          "p50UpperBoundMillis": 1200,
+          "p95UpperBoundMillis": 2400,
+          "p99UpperBoundMillis": 2400,
+          "inclusiveUpperBoundsMillis": [
+            0,
+            600,
+            1200,
+            2400,
+            4800,
+            9600,
+            19200,
+            38400,
+            76800,
+            null
+          ],
+          "buckets": [
+            11280,
+            11760,
+            40511,
+            16369,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "overflow": 0,
+          "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+        }
+      },
+      "batches": 111457,
+      "instructions": 1602259256233,
+      "entries": 314876,
+      "callbackClosure": {
+        "sdkCallbacks": "111457",
+        "peerReceives": "111457",
+        "continuationCalls": "0",
+        "timerExecutors": "4014",
+        "timerCallbacks": "4014"
+      }
+    }
+  },
+  "limitations": [
+    "Instruction totals include matched observer overhead; ordinary cycles remain a separate metric.",
+    "Ordinary all-load mean778.220833\u2192779.754167ms; measured window count53237\u219253227 and mean776.095103\u2192778.405565ms. Percentile bounds unchanged; do not claim latency exact.",
+    "Ordinary and observer packing/latency differ in both arms; do not substitute observer timing for ordinary.",
+    "Source-head commit is provenance metadata; production dynamic.rs bytes match76a54fcf. Candidate includes qualified const-SHA product relative to selected87e control.",
+    "No Motoko parity inference beyond the previously qualified matched workload and component lifecycle gates."
+  ],
+  "API15": {
+    "passed": true,
+    "checks": 15,
+    "raw_sha256": "ee9e9837ef50d35de612c402fb85843439f8d9e6c00e79ad2dae38db9e958e4e",
+    "process_sha256": "cad4581739895d0dec52897d621a494cd6b73a9c290193f5008b1fbb9767e460",
+    "source_guard": 521,
+    "harness_guard": 34
+  }
+}

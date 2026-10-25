@@ -1,0 +1,7754 @@
+{
+  "consecutive_samples": [
+    {
+      "calls": [
+        {
+          "call": 1,
+          "cycle_balance_after": "1099932289022314",
+          "cycle_balance_before": "1099932298913908",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 2,
+          "cycle_balance_after": "1099932279130720",
+          "cycle_balance_before": "1099932289022314",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 3,
+          "cycle_balance_after": "1099932269239126",
+          "cycle_balance_before": "1099932279130720",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 4,
+          "cycle_balance_after": "1099932259347532",
+          "cycle_balance_before": "1099932269239126",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 5,
+          "cycle_balance_after": "1099932249455938",
+          "cycle_balance_before": "1099932259347532",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 6,
+          "cycle_balance_after": "1099932239564344",
+          "cycle_balance_before": "1099932249455938",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 7,
+          "cycle_balance_after": "1099932229672750",
+          "cycle_balance_before": "1099932239564344",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 8,
+          "cycle_balance_after": "1099932219781156",
+          "cycle_balance_before": "1099932229672750",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 9,
+          "cycle_balance_after": "1099932209889562",
+          "cycle_balance_before": "1099932219781156",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 10,
+          "cycle_balance_after": "1099932199997968",
+          "cycle_balance_before": "1099932209889562",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 11,
+          "cycle_balance_after": "1099932190106374",
+          "cycle_balance_before": "1099932199997968",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 12,
+          "cycle_balance_after": "1099932180214780",
+          "cycle_balance_before": "1099932190106374",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 13,
+          "cycle_balance_after": "1099932170323186",
+          "cycle_balance_before": "1099932180214780",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 14,
+          "cycle_balance_after": "1099932160431592",
+          "cycle_balance_before": "1099932170323186",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 15,
+          "cycle_balance_after": "1099932150539998",
+          "cycle_balance_before": "1099932160431592",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 16,
+          "cycle_balance_after": "1099932140648404",
+          "cycle_balance_before": "1099932150539998",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 17,
+          "cycle_balance_after": "1099932130756810",
+          "cycle_balance_before": "1099932140648404",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 18,
+          "cycle_balance_after": "1099932120865216",
+          "cycle_balance_before": "1099932130756810",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 19,
+          "cycle_balance_after": "1099932110973622",
+          "cycle_balance_before": "1099932120865216",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 20,
+          "cycle_balance_after": "1099932101082028",
+          "cycle_balance_before": "1099932110973622",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 21,
+          "cycle_balance_after": "1099932091190434",
+          "cycle_balance_before": "1099932101082028",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 22,
+          "cycle_balance_after": "1099932081298840",
+          "cycle_balance_before": "1099932091190434",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 23,
+          "cycle_balance_after": "1099932071407246",
+          "cycle_balance_before": "1099932081298840",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 24,
+          "cycle_balance_after": "1099932061515652",
+          "cycle_balance_before": "1099932071407246",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 25,
+          "cycle_balance_after": "1099932051624058",
+          "cycle_balance_before": "1099932061515652",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 26,
+          "cycle_balance_after": "1099932041732464",
+          "cycle_balance_before": "1099932051624058",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 27,
+          "cycle_balance_after": "1099932031840870",
+          "cycle_balance_before": "1099932041732464",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 28,
+          "cycle_balance_after": "1099932021949276",
+          "cycle_balance_before": "1099932031840870",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 29,
+          "cycle_balance_after": "1099932012057682",
+          "cycle_balance_before": "1099932021949276",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 30,
+          "cycle_balance_after": "1099932002166088",
+          "cycle_balance_before": "1099932012057682",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 31,
+          "cycle_balance_after": "1099931992274494",
+          "cycle_balance_before": "1099932002166088",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 32,
+          "cycle_balance_after": "1099931982382900",
+          "cycle_balance_before": "1099931992274494",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        }
+      ],
+      "case": "same-key-32",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "trial": 1,
+      "virtual_time_after_ns": 1620328630000000215,
+      "virtual_time_before_ns": 1620328630000000183,
+      "virtual_time_delta_ns": 32
+    },
+    {
+      "calls": [
+        {
+          "call": 1,
+          "cycle_balance_after": "1099929883064073",
+          "cycle_balance_before": "1099929892955667",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 2,
+          "cycle_balance_after": "1099929873171459",
+          "cycle_balance_before": "1099929883064073",
+          "key": 5838,
+          "observed_cycle_debit": "9892614",
+          "sample": {
+            "body": 1947,
+            "hot": 1189,
+            "outcome": {
+              "checksum": 99269,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 3,
+          "cycle_balance_after": "1099929863279615",
+          "cycle_balance_before": "1099929873171459",
+          "key": 1676,
+          "observed_cycle_debit": "9891844",
+          "sample": {
+            "body": 1562,
+            "hot": 804,
+            "outcome": {
+              "checksum": 28515,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 4,
+          "cycle_balance_after": "1099929853386901",
+          "cycle_balance_before": "1099929863279615",
+          "key": 17514,
+          "observed_cycle_debit": "9892714",
+          "sample": {
+            "body": 1997,
+            "hot": 1239,
+            "outcome": {
+              "checksum": 297761,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 5,
+          "cycle_balance_after": "1099929843494327",
+          "cycle_balance_before": "1099929853386901",
+          "key": 13352,
+          "observed_cycle_debit": "9892574",
+          "sample": {
+            "body": 1927,
+            "hot": 1169,
+            "outcome": {
+              "checksum": 227007,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 6,
+          "cycle_balance_after": "1099929833602103",
+          "cycle_balance_before": "1099929843494327",
+          "key": 9190,
+          "observed_cycle_debit": "9892224",
+          "sample": {
+            "body": 1752,
+            "hot": 994,
+            "outcome": {
+              "checksum": 156253,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 7,
+          "cycle_balance_after": "1099929823710119",
+          "cycle_balance_before": "1099929833602103",
+          "key": 5028,
+          "observed_cycle_debit": "9891984",
+          "sample": {
+            "body": 1632,
+            "hot": 874,
+            "outcome": {
+              "checksum": 85499,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 8,
+          "cycle_balance_after": "1099929813818589",
+          "cycle_balance_before": "1099929823710119",
+          "key": 866,
+          "observed_cycle_debit": "9891530",
+          "sample": {
+            "body": 1405,
+            "hot": 647,
+            "outcome": {
+              "checksum": 14745,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 9,
+          "cycle_balance_after": "1099929803926365",
+          "cycle_balance_before": "1099929813818589",
+          "key": 16704,
+          "observed_cycle_debit": "9892224",
+          "sample": {
+            "body": 1752,
+            "hot": 994,
+            "outcome": {
+              "checksum": 283991,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 10,
+          "cycle_balance_after": "1099929794033971",
+          "cycle_balance_before": "1099929803926365",
+          "key": 12542,
+          "observed_cycle_debit": "9892394",
+          "sample": {
+            "body": 1837,
+            "hot": 1079,
+            "outcome": {
+              "checksum": 213237,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 11,
+          "cycle_balance_after": "1099929784141357",
+          "cycle_balance_before": "1099929794033971",
+          "key": 8380,
+          "observed_cycle_debit": "9892614",
+          "sample": {
+            "body": 1947,
+            "hot": 1189,
+            "outcome": {
+              "checksum": 142483,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 12,
+          "cycle_balance_after": "1099929774248393",
+          "cycle_balance_before": "1099929784141357",
+          "key": 4218,
+          "observed_cycle_debit": "9892964",
+          "sample": {
+            "body": 2122,
+            "hot": 1364,
+            "outcome": {
+              "checksum": 71729,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 13,
+          "cycle_balance_after": "1099929764356409",
+          "cycle_balance_before": "1099929774248393",
+          "key": 56,
+          "observed_cycle_debit": "9891984",
+          "sample": {
+            "body": 1632,
+            "hot": 874,
+            "outcome": {
+              "checksum": 975,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 14,
+          "cycle_balance_after": "1099929754463835",
+          "cycle_balance_before": "1099929764356409",
+          "key": 15894,
+          "observed_cycle_debit": "9892574",
+          "sample": {
+            "body": 1927,
+            "hot": 1169,
+            "outcome": {
+              "checksum": 270221,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 15,
+          "cycle_balance_after": "1099929744571541",
+          "cycle_balance_before": "1099929754463835",
+          "key": 11732,
+          "observed_cycle_debit": "9892294",
+          "sample": {
+            "body": 1787,
+            "hot": 1029,
+            "outcome": {
+              "checksum": 199467,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 16,
+          "cycle_balance_after": "1099929734679487",
+          "cycle_balance_before": "1099929744571541",
+          "key": 7570,
+          "observed_cycle_debit": "9892054",
+          "sample": {
+            "body": 1667,
+            "hot": 909,
+            "outcome": {
+              "checksum": 128713,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 17,
+          "cycle_balance_after": "1099929724786453",
+          "cycle_balance_before": "1099929734679487",
+          "key": 3408,
+          "observed_cycle_debit": "9893034",
+          "sample": {
+            "body": 2157,
+            "hot": 1399,
+            "outcome": {
+              "checksum": 57959,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 18,
+          "cycle_balance_after": "1099929714893709",
+          "cycle_balance_before": "1099929724786453",
+          "key": 19246,
+          "observed_cycle_debit": "9892744",
+          "sample": {
+            "body": 2012,
+            "hot": 1254,
+            "outcome": {
+              "checksum": 327205,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 19,
+          "cycle_balance_after": "1099929705001245",
+          "cycle_balance_before": "1099929714893709",
+          "key": 15084,
+          "observed_cycle_debit": "9892464",
+          "sample": {
+            "body": 1872,
+            "hot": 1114,
+            "outcome": {
+              "checksum": 256451,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 20,
+          "cycle_balance_after": "1099929695108951",
+          "cycle_balance_before": "1099929705001245",
+          "key": 10922,
+          "observed_cycle_debit": "9892294",
+          "sample": {
+            "body": 1787,
+            "hot": 1029,
+            "outcome": {
+              "checksum": 185697,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 21,
+          "cycle_balance_after": "1099929685216477",
+          "cycle_balance_before": "1099929695108951",
+          "key": 6760,
+          "observed_cycle_debit": "9892474",
+          "sample": {
+            "body": 1877,
+            "hot": 1119,
+            "outcome": {
+              "checksum": 114943,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 22,
+          "cycle_balance_after": "1099929675324405",
+          "cycle_balance_before": "1099929685216477",
+          "key": 2598,
+          "observed_cycle_debit": "9892072",
+          "sample": {
+            "body": 1676,
+            "hot": 918,
+            "outcome": {
+              "checksum": 44189,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 23,
+          "cycle_balance_after": "1099929665431971",
+          "cycle_balance_before": "1099929675324405",
+          "key": 18436,
+          "observed_cycle_debit": "9892434",
+          "sample": {
+            "body": 1857,
+            "hot": 1099,
+            "outcome": {
+              "checksum": 313435,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 24,
+          "cycle_balance_after": "1099929655539327",
+          "cycle_balance_before": "1099929665431971",
+          "key": 14274,
+          "observed_cycle_debit": "9892644",
+          "sample": {
+            "body": 1962,
+            "hot": 1204,
+            "outcome": {
+              "checksum": 242681,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 25,
+          "cycle_balance_after": "1099929645647143",
+          "cycle_balance_before": "1099929655539327",
+          "key": 10112,
+          "observed_cycle_debit": "9892184",
+          "sample": {
+            "body": 1732,
+            "hot": 974,
+            "outcome": {
+              "checksum": 171927,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 26,
+          "cycle_balance_after": "1099929635754709",
+          "cycle_balance_before": "1099929645647143",
+          "key": 5950,
+          "observed_cycle_debit": "9892434",
+          "sample": {
+            "body": 1857,
+            "hot": 1099,
+            "outcome": {
+              "checksum": 101173,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 27,
+          "cycle_balance_after": "1099929625862375",
+          "cycle_balance_before": "1099929635754709",
+          "key": 1788,
+          "observed_cycle_debit": "9892334",
+          "sample": {
+            "body": 1807,
+            "hot": 1049,
+            "outcome": {
+              "checksum": 30419,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 28,
+          "cycle_balance_after": "1099929615969381",
+          "cycle_balance_before": "1099929625862375",
+          "key": 17626,
+          "observed_cycle_debit": "9892994",
+          "sample": {
+            "body": 2137,
+            "hot": 1379,
+            "outcome": {
+              "checksum": 299665,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 29,
+          "cycle_balance_after": "1099929606076987",
+          "cycle_balance_before": "1099929615969381",
+          "key": 13464,
+          "observed_cycle_debit": "9892394",
+          "sample": {
+            "body": 1837,
+            "hot": 1079,
+            "outcome": {
+              "checksum": 228911,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 30,
+          "cycle_balance_after": "1099929596184343",
+          "cycle_balance_before": "1099929606076987",
+          "key": 9302,
+          "observed_cycle_debit": "9892644",
+          "sample": {
+            "body": 1962,
+            "hot": 1204,
+            "outcome": {
+              "checksum": 158157,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 31,
+          "cycle_balance_after": "1099929586291869",
+          "cycle_balance_before": "1099929596184343",
+          "key": 5140,
+          "observed_cycle_debit": "9892474",
+          "sample": {
+            "body": 1877,
+            "hot": 1119,
+            "outcome": {
+              "checksum": 87403,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 32,
+          "cycle_balance_after": "1099929576399185",
+          "cycle_balance_before": "1099929586291869",
+          "key": 978,
+          "observed_cycle_debit": "9892684",
+          "sample": {
+            "body": 1982,
+            "hot": 1224,
+            "outcome": {
+              "checksum": 16649,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        }
+      ],
+      "case": "spread-keys-32",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "trial": 1,
+      "virtual_time_after_ns": 1620328630000000252,
+      "virtual_time_before_ns": 1620328630000000220,
+      "virtual_time_delta_ns": 32
+    },
+    {
+      "calls": [
+        {
+          "call": 1,
+          "cycle_balance_after": "1099927477080358",
+          "cycle_balance_before": "1099927486971952",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 2,
+          "cycle_balance_after": "1099927467188764",
+          "cycle_balance_before": "1099927477080358",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 3,
+          "cycle_balance_after": "1099927457297170",
+          "cycle_balance_before": "1099927467188764",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 4,
+          "cycle_balance_after": "1099927447405576",
+          "cycle_balance_before": "1099927457297170",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 5,
+          "cycle_balance_after": "1099927437513982",
+          "cycle_balance_before": "1099927447405576",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 6,
+          "cycle_balance_after": "1099927427622388",
+          "cycle_balance_before": "1099927437513982",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 7,
+          "cycle_balance_after": "1099927417730794",
+          "cycle_balance_before": "1099927427622388",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 8,
+          "cycle_balance_after": "1099927407839200",
+          "cycle_balance_before": "1099927417730794",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 9,
+          "cycle_balance_after": "1099927397947606",
+          "cycle_balance_before": "1099927407839200",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 10,
+          "cycle_balance_after": "1099927388056012",
+          "cycle_balance_before": "1099927397947606",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 11,
+          "cycle_balance_after": "1099927378164418",
+          "cycle_balance_before": "1099927388056012",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 12,
+          "cycle_balance_after": "1099927368272824",
+          "cycle_balance_before": "1099927378164418",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 13,
+          "cycle_balance_after": "1099927358381230",
+          "cycle_balance_before": "1099927368272824",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 14,
+          "cycle_balance_after": "1099927348489636",
+          "cycle_balance_before": "1099927358381230",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 15,
+          "cycle_balance_after": "1099927338598042",
+          "cycle_balance_before": "1099927348489636",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 16,
+          "cycle_balance_after": "1099927328706448",
+          "cycle_balance_before": "1099927338598042",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 17,
+          "cycle_balance_after": "1099927318814854",
+          "cycle_balance_before": "1099927328706448",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 18,
+          "cycle_balance_after": "1099927308923260",
+          "cycle_balance_before": "1099927318814854",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 19,
+          "cycle_balance_after": "1099927299031666",
+          "cycle_balance_before": "1099927308923260",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 20,
+          "cycle_balance_after": "1099927289140072",
+          "cycle_balance_before": "1099927299031666",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 21,
+          "cycle_balance_after": "1099927279248478",
+          "cycle_balance_before": "1099927289140072",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 22,
+          "cycle_balance_after": "1099927269356884",
+          "cycle_balance_before": "1099927279248478",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 23,
+          "cycle_balance_after": "1099927259465290",
+          "cycle_balance_before": "1099927269356884",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 24,
+          "cycle_balance_after": "1099927249573696",
+          "cycle_balance_before": "1099927259465290",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 25,
+          "cycle_balance_after": "1099927239682102",
+          "cycle_balance_before": "1099927249573696",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 26,
+          "cycle_balance_after": "1099927229790508",
+          "cycle_balance_before": "1099927239682102",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 27,
+          "cycle_balance_after": "1099927219898914",
+          "cycle_balance_before": "1099927229790508",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 28,
+          "cycle_balance_after": "1099927210007320",
+          "cycle_balance_before": "1099927219898914",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 29,
+          "cycle_balance_after": "1099927200115726",
+          "cycle_balance_before": "1099927210007320",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 30,
+          "cycle_balance_after": "1099927190224132",
+          "cycle_balance_before": "1099927200115726",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 31,
+          "cycle_balance_after": "1099927180332538",
+          "cycle_balance_before": "1099927190224132",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 32,
+          "cycle_balance_after": "1099927170440944",
+          "cycle_balance_before": "1099927180332538",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        }
+      ],
+      "case": "same-key-32",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "trial": 2,
+      "virtual_time_after_ns": 1620328630000000289,
+      "virtual_time_before_ns": 1620328630000000257,
+      "virtual_time_delta_ns": 32
+    },
+    {
+      "calls": [
+        {
+          "call": 1,
+          "cycle_balance_after": "1099925071122117",
+          "cycle_balance_before": "1099925081013711",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 2,
+          "cycle_balance_after": "1099925061229503",
+          "cycle_balance_before": "1099925071122117",
+          "key": 5838,
+          "observed_cycle_debit": "9892614",
+          "sample": {
+            "body": 1947,
+            "hot": 1189,
+            "outcome": {
+              "checksum": 99269,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 3,
+          "cycle_balance_after": "1099925051337659",
+          "cycle_balance_before": "1099925061229503",
+          "key": 1676,
+          "observed_cycle_debit": "9891844",
+          "sample": {
+            "body": 1562,
+            "hot": 804,
+            "outcome": {
+              "checksum": 28515,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 4,
+          "cycle_balance_after": "1099925041444945",
+          "cycle_balance_before": "1099925051337659",
+          "key": 17514,
+          "observed_cycle_debit": "9892714",
+          "sample": {
+            "body": 1997,
+            "hot": 1239,
+            "outcome": {
+              "checksum": 297761,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 5,
+          "cycle_balance_after": "1099925031552371",
+          "cycle_balance_before": "1099925041444945",
+          "key": 13352,
+          "observed_cycle_debit": "9892574",
+          "sample": {
+            "body": 1927,
+            "hot": 1169,
+            "outcome": {
+              "checksum": 227007,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 6,
+          "cycle_balance_after": "1099925021660147",
+          "cycle_balance_before": "1099925031552371",
+          "key": 9190,
+          "observed_cycle_debit": "9892224",
+          "sample": {
+            "body": 1752,
+            "hot": 994,
+            "outcome": {
+              "checksum": 156253,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 7,
+          "cycle_balance_after": "1099925011768163",
+          "cycle_balance_before": "1099925021660147",
+          "key": 5028,
+          "observed_cycle_debit": "9891984",
+          "sample": {
+            "body": 1632,
+            "hot": 874,
+            "outcome": {
+              "checksum": 85499,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 8,
+          "cycle_balance_after": "1099925001876633",
+          "cycle_balance_before": "1099925011768163",
+          "key": 866,
+          "observed_cycle_debit": "9891530",
+          "sample": {
+            "body": 1405,
+            "hot": 647,
+            "outcome": {
+              "checksum": 14745,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 9,
+          "cycle_balance_after": "1099924991984409",
+          "cycle_balance_before": "1099925001876633",
+          "key": 16704,
+          "observed_cycle_debit": "9892224",
+          "sample": {
+            "body": 1752,
+            "hot": 994,
+            "outcome": {
+              "checksum": 283991,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 10,
+          "cycle_balance_after": "1099924982092015",
+          "cycle_balance_before": "1099924991984409",
+          "key": 12542,
+          "observed_cycle_debit": "9892394",
+          "sample": {
+            "body": 1837,
+            "hot": 1079,
+            "outcome": {
+              "checksum": 213237,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 11,
+          "cycle_balance_after": "1099924972199401",
+          "cycle_balance_before": "1099924982092015",
+          "key": 8380,
+          "observed_cycle_debit": "9892614",
+          "sample": {
+            "body": 1947,
+            "hot": 1189,
+            "outcome": {
+              "checksum": 142483,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 12,
+          "cycle_balance_after": "1099924962306437",
+          "cycle_balance_before": "1099924972199401",
+          "key": 4218,
+          "observed_cycle_debit": "9892964",
+          "sample": {
+            "body": 2122,
+            "hot": 1364,
+            "outcome": {
+              "checksum": 71729,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 13,
+          "cycle_balance_after": "1099924952414453",
+          "cycle_balance_before": "1099924962306437",
+          "key": 56,
+          "observed_cycle_debit": "9891984",
+          "sample": {
+            "body": 1632,
+            "hot": 874,
+            "outcome": {
+              "checksum": 975,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 14,
+          "cycle_balance_after": "1099924942521879",
+          "cycle_balance_before": "1099924952414453",
+          "key": 15894,
+          "observed_cycle_debit": "9892574",
+          "sample": {
+            "body": 1927,
+            "hot": 1169,
+            "outcome": {
+              "checksum": 270221,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 15,
+          "cycle_balance_after": "1099924932629585",
+          "cycle_balance_before": "1099924942521879",
+          "key": 11732,
+          "observed_cycle_debit": "9892294",
+          "sample": {
+            "body": 1787,
+            "hot": 1029,
+            "outcome": {
+              "checksum": 199467,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 16,
+          "cycle_balance_after": "1099924922737531",
+          "cycle_balance_before": "1099924932629585",
+          "key": 7570,
+          "observed_cycle_debit": "9892054",
+          "sample": {
+            "body": 1667,
+            "hot": 909,
+            "outcome": {
+              "checksum": 128713,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 17,
+          "cycle_balance_after": "1099924912844497",
+          "cycle_balance_before": "1099924922737531",
+          "key": 3408,
+          "observed_cycle_debit": "9893034",
+          "sample": {
+            "body": 2157,
+            "hot": 1399,
+            "outcome": {
+              "checksum": 57959,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 18,
+          "cycle_balance_after": "1099924902951753",
+          "cycle_balance_before": "1099924912844497",
+          "key": 19246,
+          "observed_cycle_debit": "9892744",
+          "sample": {
+            "body": 2012,
+            "hot": 1254,
+            "outcome": {
+              "checksum": 327205,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 19,
+          "cycle_balance_after": "1099924893059289",
+          "cycle_balance_before": "1099924902951753",
+          "key": 15084,
+          "observed_cycle_debit": "9892464",
+          "sample": {
+            "body": 1872,
+            "hot": 1114,
+            "outcome": {
+              "checksum": 256451,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 20,
+          "cycle_balance_after": "1099924883166995",
+          "cycle_balance_before": "1099924893059289",
+          "key": 10922,
+          "observed_cycle_debit": "9892294",
+          "sample": {
+            "body": 1787,
+            "hot": 1029,
+            "outcome": {
+              "checksum": 185697,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 21,
+          "cycle_balance_after": "1099924873274521",
+          "cycle_balance_before": "1099924883166995",
+          "key": 6760,
+          "observed_cycle_debit": "9892474",
+          "sample": {
+            "body": 1877,
+            "hot": 1119,
+            "outcome": {
+              "checksum": 114943,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 22,
+          "cycle_balance_after": "1099924863382449",
+          "cycle_balance_before": "1099924873274521",
+          "key": 2598,
+          "observed_cycle_debit": "9892072",
+          "sample": {
+            "body": 1676,
+            "hot": 918,
+            "outcome": {
+              "checksum": 44189,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 23,
+          "cycle_balance_after": "1099924853490015",
+          "cycle_balance_before": "1099924863382449",
+          "key": 18436,
+          "observed_cycle_debit": "9892434",
+          "sample": {
+            "body": 1857,
+            "hot": 1099,
+            "outcome": {
+              "checksum": 313435,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 24,
+          "cycle_balance_after": "1099924843597371",
+          "cycle_balance_before": "1099924853490015",
+          "key": 14274,
+          "observed_cycle_debit": "9892644",
+          "sample": {
+            "body": 1962,
+            "hot": 1204,
+            "outcome": {
+              "checksum": 242681,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 25,
+          "cycle_balance_after": "1099924833705187",
+          "cycle_balance_before": "1099924843597371",
+          "key": 10112,
+          "observed_cycle_debit": "9892184",
+          "sample": {
+            "body": 1732,
+            "hot": 974,
+            "outcome": {
+              "checksum": 171927,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 26,
+          "cycle_balance_after": "1099924823812753",
+          "cycle_balance_before": "1099924833705187",
+          "key": 5950,
+          "observed_cycle_debit": "9892434",
+          "sample": {
+            "body": 1857,
+            "hot": 1099,
+            "outcome": {
+              "checksum": 101173,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 27,
+          "cycle_balance_after": "1099924813920419",
+          "cycle_balance_before": "1099924823812753",
+          "key": 1788,
+          "observed_cycle_debit": "9892334",
+          "sample": {
+            "body": 1807,
+            "hot": 1049,
+            "outcome": {
+              "checksum": 30419,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 28,
+          "cycle_balance_after": "1099924804027425",
+          "cycle_balance_before": "1099924813920419",
+          "key": 17626,
+          "observed_cycle_debit": "9892994",
+          "sample": {
+            "body": 2137,
+            "hot": 1379,
+            "outcome": {
+              "checksum": 299665,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 29,
+          "cycle_balance_after": "1099924794135031",
+          "cycle_balance_before": "1099924804027425",
+          "key": 13464,
+          "observed_cycle_debit": "9892394",
+          "sample": {
+            "body": 1837,
+            "hot": 1079,
+            "outcome": {
+              "checksum": 228911,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 30,
+          "cycle_balance_after": "1099924784242387",
+          "cycle_balance_before": "1099924794135031",
+          "key": 9302,
+          "observed_cycle_debit": "9892644",
+          "sample": {
+            "body": 1962,
+            "hot": 1204,
+            "outcome": {
+              "checksum": 158157,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 31,
+          "cycle_balance_after": "1099924774349913",
+          "cycle_balance_before": "1099924784242387",
+          "key": 5140,
+          "observed_cycle_debit": "9892474",
+          "sample": {
+            "body": 1877,
+            "hot": 1119,
+            "outcome": {
+              "checksum": 87403,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 32,
+          "cycle_balance_after": "1099924764457229",
+          "cycle_balance_before": "1099924774349913",
+          "key": 978,
+          "observed_cycle_debit": "9892684",
+          "sample": {
+            "body": 1982,
+            "hot": 1224,
+            "outcome": {
+              "checksum": 16649,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        }
+      ],
+      "case": "spread-keys-32",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "trial": 2,
+      "virtual_time_after_ns": 1620328630000000326,
+      "virtual_time_before_ns": 1620328630000000294,
+      "virtual_time_delta_ns": 32
+    },
+    {
+      "calls": [
+        {
+          "call": 1,
+          "cycle_balance_after": "1099922665138402",
+          "cycle_balance_before": "1099922675029996",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 2,
+          "cycle_balance_after": "1099922655246808",
+          "cycle_balance_before": "1099922665138402",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 3,
+          "cycle_balance_after": "1099922645355214",
+          "cycle_balance_before": "1099922655246808",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 4,
+          "cycle_balance_after": "1099922635463620",
+          "cycle_balance_before": "1099922645355214",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 5,
+          "cycle_balance_after": "1099922625572026",
+          "cycle_balance_before": "1099922635463620",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 6,
+          "cycle_balance_after": "1099922615680432",
+          "cycle_balance_before": "1099922625572026",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 7,
+          "cycle_balance_after": "1099922605788838",
+          "cycle_balance_before": "1099922615680432",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 8,
+          "cycle_balance_after": "1099922595897244",
+          "cycle_balance_before": "1099922605788838",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 9,
+          "cycle_balance_after": "1099922586005650",
+          "cycle_balance_before": "1099922595897244",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 10,
+          "cycle_balance_after": "1099922576114056",
+          "cycle_balance_before": "1099922586005650",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 11,
+          "cycle_balance_after": "1099922566222462",
+          "cycle_balance_before": "1099922576114056",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 12,
+          "cycle_balance_after": "1099922556330868",
+          "cycle_balance_before": "1099922566222462",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 13,
+          "cycle_balance_after": "1099922546439274",
+          "cycle_balance_before": "1099922556330868",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 14,
+          "cycle_balance_after": "1099922536547680",
+          "cycle_balance_before": "1099922546439274",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 15,
+          "cycle_balance_after": "1099922526656086",
+          "cycle_balance_before": "1099922536547680",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 16,
+          "cycle_balance_after": "1099922516764492",
+          "cycle_balance_before": "1099922526656086",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 17,
+          "cycle_balance_after": "1099922506872898",
+          "cycle_balance_before": "1099922516764492",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 18,
+          "cycle_balance_after": "1099922496981304",
+          "cycle_balance_before": "1099922506872898",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 19,
+          "cycle_balance_after": "1099922487089710",
+          "cycle_balance_before": "1099922496981304",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 20,
+          "cycle_balance_after": "1099922477198116",
+          "cycle_balance_before": "1099922487089710",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 21,
+          "cycle_balance_after": "1099922467306522",
+          "cycle_balance_before": "1099922477198116",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 22,
+          "cycle_balance_after": "1099922457414928",
+          "cycle_balance_before": "1099922467306522",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 23,
+          "cycle_balance_after": "1099922447523334",
+          "cycle_balance_before": "1099922457414928",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 24,
+          "cycle_balance_after": "1099922437631740",
+          "cycle_balance_before": "1099922447523334",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 25,
+          "cycle_balance_after": "1099922427740146",
+          "cycle_balance_before": "1099922437631740",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 26,
+          "cycle_balance_after": "1099922417848552",
+          "cycle_balance_before": "1099922427740146",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 27,
+          "cycle_balance_after": "1099922407956958",
+          "cycle_balance_before": "1099922417848552",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 28,
+          "cycle_balance_after": "1099922398065364",
+          "cycle_balance_before": "1099922407956958",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 29,
+          "cycle_balance_after": "1099922388173770",
+          "cycle_balance_before": "1099922398065364",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 30,
+          "cycle_balance_after": "1099922378282176",
+          "cycle_balance_before": "1099922388173770",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 31,
+          "cycle_balance_after": "1099922368390582",
+          "cycle_balance_before": "1099922378282176",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 32,
+          "cycle_balance_after": "1099922358498988",
+          "cycle_balance_before": "1099922368390582",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        }
+      ],
+      "case": "same-key-32",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "trial": 3,
+      "virtual_time_after_ns": 1620328630000000363,
+      "virtual_time_before_ns": 1620328630000000331,
+      "virtual_time_delta_ns": 32
+    },
+    {
+      "calls": [
+        {
+          "call": 1,
+          "cycle_balance_after": "1099920259180161",
+          "cycle_balance_before": "1099920269071755",
+          "key": 10000,
+          "observed_cycle_debit": "9891594",
+          "sample": {
+            "body": 1437,
+            "hot": 679,
+            "outcome": {
+              "checksum": 170023,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 2,
+          "cycle_balance_after": "1099920249287547",
+          "cycle_balance_before": "1099920259180161",
+          "key": 5838,
+          "observed_cycle_debit": "9892614",
+          "sample": {
+            "body": 1947,
+            "hot": 1189,
+            "outcome": {
+              "checksum": 99269,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 3,
+          "cycle_balance_after": "1099920239395703",
+          "cycle_balance_before": "1099920249287547",
+          "key": 1676,
+          "observed_cycle_debit": "9891844",
+          "sample": {
+            "body": 1562,
+            "hot": 804,
+            "outcome": {
+              "checksum": 28515,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 4,
+          "cycle_balance_after": "1099920229502989",
+          "cycle_balance_before": "1099920239395703",
+          "key": 17514,
+          "observed_cycle_debit": "9892714",
+          "sample": {
+            "body": 1997,
+            "hot": 1239,
+            "outcome": {
+              "checksum": 297761,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 5,
+          "cycle_balance_after": "1099920219610415",
+          "cycle_balance_before": "1099920229502989",
+          "key": 13352,
+          "observed_cycle_debit": "9892574",
+          "sample": {
+            "body": 1927,
+            "hot": 1169,
+            "outcome": {
+              "checksum": 227007,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 6,
+          "cycle_balance_after": "1099920209718191",
+          "cycle_balance_before": "1099920219610415",
+          "key": 9190,
+          "observed_cycle_debit": "9892224",
+          "sample": {
+            "body": 1752,
+            "hot": 994,
+            "outcome": {
+              "checksum": 156253,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 7,
+          "cycle_balance_after": "1099920199826207",
+          "cycle_balance_before": "1099920209718191",
+          "key": 5028,
+          "observed_cycle_debit": "9891984",
+          "sample": {
+            "body": 1632,
+            "hot": 874,
+            "outcome": {
+              "checksum": 85499,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 8,
+          "cycle_balance_after": "1099920189934677",
+          "cycle_balance_before": "1099920199826207",
+          "key": 866,
+          "observed_cycle_debit": "9891530",
+          "sample": {
+            "body": 1405,
+            "hot": 647,
+            "outcome": {
+              "checksum": 14745,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 9,
+          "cycle_balance_after": "1099920180042453",
+          "cycle_balance_before": "1099920189934677",
+          "key": 16704,
+          "observed_cycle_debit": "9892224",
+          "sample": {
+            "body": 1752,
+            "hot": 994,
+            "outcome": {
+              "checksum": 283991,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 10,
+          "cycle_balance_after": "1099920170150059",
+          "cycle_balance_before": "1099920180042453",
+          "key": 12542,
+          "observed_cycle_debit": "9892394",
+          "sample": {
+            "body": 1837,
+            "hot": 1079,
+            "outcome": {
+              "checksum": 213237,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 11,
+          "cycle_balance_after": "1099920160257445",
+          "cycle_balance_before": "1099920170150059",
+          "key": 8380,
+          "observed_cycle_debit": "9892614",
+          "sample": {
+            "body": 1947,
+            "hot": 1189,
+            "outcome": {
+              "checksum": 142483,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 12,
+          "cycle_balance_after": "1099920150364481",
+          "cycle_balance_before": "1099920160257445",
+          "key": 4218,
+          "observed_cycle_debit": "9892964",
+          "sample": {
+            "body": 2122,
+            "hot": 1364,
+            "outcome": {
+              "checksum": 71729,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 13,
+          "cycle_balance_after": "1099920140472497",
+          "cycle_balance_before": "1099920150364481",
+          "key": 56,
+          "observed_cycle_debit": "9891984",
+          "sample": {
+            "body": 1632,
+            "hot": 874,
+            "outcome": {
+              "checksum": 975,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 14,
+          "cycle_balance_after": "1099920130579923",
+          "cycle_balance_before": "1099920140472497",
+          "key": 15894,
+          "observed_cycle_debit": "9892574",
+          "sample": {
+            "body": 1927,
+            "hot": 1169,
+            "outcome": {
+              "checksum": 270221,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 15,
+          "cycle_balance_after": "1099920120687629",
+          "cycle_balance_before": "1099920130579923",
+          "key": 11732,
+          "observed_cycle_debit": "9892294",
+          "sample": {
+            "body": 1787,
+            "hot": 1029,
+            "outcome": {
+              "checksum": 199467,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 16,
+          "cycle_balance_after": "1099920110795575",
+          "cycle_balance_before": "1099920120687629",
+          "key": 7570,
+          "observed_cycle_debit": "9892054",
+          "sample": {
+            "body": 1667,
+            "hot": 909,
+            "outcome": {
+              "checksum": 128713,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 17,
+          "cycle_balance_after": "1099920100902541",
+          "cycle_balance_before": "1099920110795575",
+          "key": 3408,
+          "observed_cycle_debit": "9893034",
+          "sample": {
+            "body": 2157,
+            "hot": 1399,
+            "outcome": {
+              "checksum": 57959,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 18,
+          "cycle_balance_after": "1099920091009797",
+          "cycle_balance_before": "1099920100902541",
+          "key": 19246,
+          "observed_cycle_debit": "9892744",
+          "sample": {
+            "body": 2012,
+            "hot": 1254,
+            "outcome": {
+              "checksum": 327205,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 19,
+          "cycle_balance_after": "1099920081117333",
+          "cycle_balance_before": "1099920091009797",
+          "key": 15084,
+          "observed_cycle_debit": "9892464",
+          "sample": {
+            "body": 1872,
+            "hot": 1114,
+            "outcome": {
+              "checksum": 256451,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 20,
+          "cycle_balance_after": "1099920071225039",
+          "cycle_balance_before": "1099920081117333",
+          "key": 10922,
+          "observed_cycle_debit": "9892294",
+          "sample": {
+            "body": 1787,
+            "hot": 1029,
+            "outcome": {
+              "checksum": 185697,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 21,
+          "cycle_balance_after": "1099920061332565",
+          "cycle_balance_before": "1099920071225039",
+          "key": 6760,
+          "observed_cycle_debit": "9892474",
+          "sample": {
+            "body": 1877,
+            "hot": 1119,
+            "outcome": {
+              "checksum": 114943,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 22,
+          "cycle_balance_after": "1099920051440493",
+          "cycle_balance_before": "1099920061332565",
+          "key": 2598,
+          "observed_cycle_debit": "9892072",
+          "sample": {
+            "body": 1676,
+            "hot": 918,
+            "outcome": {
+              "checksum": 44189,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 23,
+          "cycle_balance_after": "1099920041548059",
+          "cycle_balance_before": "1099920051440493",
+          "key": 18436,
+          "observed_cycle_debit": "9892434",
+          "sample": {
+            "body": 1857,
+            "hot": 1099,
+            "outcome": {
+              "checksum": 313435,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 24,
+          "cycle_balance_after": "1099920031655415",
+          "cycle_balance_before": "1099920041548059",
+          "key": 14274,
+          "observed_cycle_debit": "9892644",
+          "sample": {
+            "body": 1962,
+            "hot": 1204,
+            "outcome": {
+              "checksum": 242681,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 25,
+          "cycle_balance_after": "1099920021763231",
+          "cycle_balance_before": "1099920031655415",
+          "key": 10112,
+          "observed_cycle_debit": "9892184",
+          "sample": {
+            "body": 1732,
+            "hot": 974,
+            "outcome": {
+              "checksum": 171927,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 26,
+          "cycle_balance_after": "1099920011870797",
+          "cycle_balance_before": "1099920021763231",
+          "key": 5950,
+          "observed_cycle_debit": "9892434",
+          "sample": {
+            "body": 1857,
+            "hot": 1099,
+            "outcome": {
+              "checksum": 101173,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 27,
+          "cycle_balance_after": "1099920001978463",
+          "cycle_balance_before": "1099920011870797",
+          "key": 1788,
+          "observed_cycle_debit": "9892334",
+          "sample": {
+            "body": 1807,
+            "hot": 1049,
+            "outcome": {
+              "checksum": 30419,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 28,
+          "cycle_balance_after": "1099919992085469",
+          "cycle_balance_before": "1099920001978463",
+          "key": 17626,
+          "observed_cycle_debit": "9892994",
+          "sample": {
+            "body": 2137,
+            "hot": 1379,
+            "outcome": {
+              "checksum": 299665,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 29,
+          "cycle_balance_after": "1099919982193075",
+          "cycle_balance_before": "1099919992085469",
+          "key": 13464,
+          "observed_cycle_debit": "9892394",
+          "sample": {
+            "body": 1837,
+            "hot": 1079,
+            "outcome": {
+              "checksum": 228911,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 30,
+          "cycle_balance_after": "1099919972300431",
+          "cycle_balance_before": "1099919982193075",
+          "key": 9302,
+          "observed_cycle_debit": "9892644",
+          "sample": {
+            "body": 1962,
+            "hot": 1204,
+            "outcome": {
+              "checksum": 158157,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 31,
+          "cycle_balance_after": "1099919962407957",
+          "cycle_balance_before": "1099919972300431",
+          "key": 5140,
+          "observed_cycle_debit": "9892474",
+          "sample": {
+            "body": 1877,
+            "hot": 1119,
+            "outcome": {
+              "checksum": 87403,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        },
+        {
+          "call": 32,
+          "cycle_balance_after": "1099919952515273",
+          "cycle_balance_before": "1099919962407957",
+          "key": 978,
+          "observed_cycle_debit": "9892684",
+          "sample": {
+            "body": 1982,
+            "hot": 1224,
+            "outcome": {
+              "checksum": 16649,
+              "found": 1,
+              "operations": 1
+            },
+            "warmup": 213
+          }
+        }
+      ],
+      "case": "spread-keys-32",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "trial": 3,
+      "virtual_time_after_ns": 1620328630000000400,
+      "virtual_time_before_ns": 1620328630000000368,
+      "virtual_time_delta_ns": 32
+    }
+  ],
+  "empty_memory": {
+    "main_bytes": 18153472,
+    "main_limit_bytes": 6442450944,
+    "main_remaining_to_platform_limit": 6424297472,
+    "stable_bytes": 1376256,
+    "stable_limit_bytes": 536870912000,
+    "stable_remaining_to_platform_limit": 536869535744,
+    "state": {
+      "counters": [
+        [
+          "allocated_block_bytes",
+          29184
+        ],
+        [
+          "allocated_blocks",
+          50
+        ],
+        [
+          "private_slots",
+          0
+        ],
+        [
+          "private_slot_bytes",
+          0
+        ],
+        [
+          "pool_reserved_bytes",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          0
+        ],
+        [
+          "live_resources",
+          14
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "store_high_water_bytes",
+          2655232
+        ],
+        [
+          "retained_exposed_bytes",
+          1327616
+        ],
+        [
+          "stable_exposed_bytes",
+          1376256
+        ]
+      ],
+      "length": 0,
+      "revision": 1
+    }
+  },
+  "kind": "heap-btree-map",
+  "populated_memory": {
+    "main_bytes": 18153472,
+    "main_limit_bytes": 6442450944,
+    "main_remaining_to_platform_limit": 6424297472,
+    "stable_bytes": 1376256,
+    "stable_limit_bytes": 536870912000,
+    "stable_remaining_to_platform_limit": 536869535744,
+    "state": {
+      "counters": [
+        [
+          "allocated_block_bytes",
+          29184
+        ],
+        [
+          "allocated_blocks",
+          50
+        ],
+        [
+          "private_slots",
+          0
+        ],
+        [
+          "private_slot_bytes",
+          0
+        ],
+        [
+          "pool_reserved_bytes",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          0
+        ],
+        [
+          "live_resources",
+          14
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "store_high_water_bytes",
+          2655232
+        ],
+        [
+          "retained_exposed_bytes",
+          1327616
+        ],
+        [
+          "stable_exposed_bytes",
+          1376256
+        ]
+      ],
+      "length": 10000,
+      "revision": 1
+    }
+  },
+  "population": {
+    "body": 13441087,
+    "hot": 13435517,
+    "steps": [
+      {
+        "body": 1117103,
+        "hot": 1116546,
+        "outcome": {
+          "checksum": 149583432,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1247170,
+        "hot": 1246613,
+        "outcome": {
+          "checksum": 152691508,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1279667,
+        "hot": 1279110,
+        "outcome": {
+          "checksum": 164913318,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1500959,
+        "hot": 1500402,
+        "outcome": {
+          "checksum": 174980752,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1335078,
+        "hot": 1334521,
+        "outcome": {
+          "checksum": 181640978,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1545616,
+        "hot": 1545059,
+        "outcome": {
+          "checksum": 185042338,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1398098,
+        "hot": 1397541,
+        "outcome": {
+          "checksum": 187225444,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1561858,
+        "hot": 1561301,
+        "outcome": {
+          "checksum": 189784046,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1404873,
+        "hot": 1404316,
+        "outcome": {
+          "checksum": 181762494,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 0
+      },
+      {
+        "body": 1050665,
+        "hot": 1050108,
+        "outcome": {
+          "checksum": 132435690,
+          "found": 784,
+          "operations": 784
+        },
+        "warmup": 0
+      }
+    ]
+  },
+  "samples": [
+    {
+      "case": "get-first",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1387,
+        "hot": 629,
+        "outcome": {
+          "checksum": 23,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-middle",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1437,
+        "hot": 679,
+        "outcome": {
+          "checksum": 170023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-last",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 2357,
+        "hot": 1599,
+        "outcome": {
+          "checksum": 339989,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-miss",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1468,
+        "hot": 710,
+        "outcome": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 1
+    },
+    {
+      "case": "insert-one",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10001,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1591,
+        "hot": 1034,
+        "outcome": {
+          "checksum": 170040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 1
+    },
+    {
+      "case": "insert-128",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10128,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 199936,
+        "hot": 199379,
+        "outcome": {
+          "checksum": 43801472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-1024",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 873409,
+        "hot": 872651,
+        "outcome": {
+          "checksum": 173836448,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 213
+      },
+      "trial": 1
+    },
+    {
+      "case": "scan",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 731611,
+        "hot": 731046,
+        "outcome": {
+          "checksum": 1700060000,
+          "found": 10000,
+          "operations": 10000
+        },
+        "warmup": 0
+      },
+      "trial": 1
+    },
+    {
+      "case": "warm-get-16384",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 14815244,
+        "hot": 13958471,
+        "outcome": {
+          "checksum": 2781383168,
+          "found": 16384,
+          "operations": 16384
+        },
+        "warmup": 856228
+      },
+      "trial": 1
+    },
+    {
+      "case": "get-first",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1387,
+        "hot": 629,
+        "outcome": {
+          "checksum": 23,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-middle",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1437,
+        "hot": 679,
+        "outcome": {
+          "checksum": 170023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-last",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 2357,
+        "hot": 1599,
+        "outcome": {
+          "checksum": 339989,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-miss",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1468,
+        "hot": 710,
+        "outcome": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 2
+    },
+    {
+      "case": "insert-one",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10001,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1591,
+        "hot": 1034,
+        "outcome": {
+          "checksum": 170040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 2
+    },
+    {
+      "case": "insert-128",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10128,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 199936,
+        "hot": 199379,
+        "outcome": {
+          "checksum": 43801472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-1024",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 873409,
+        "hot": 872651,
+        "outcome": {
+          "checksum": 173836448,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 213
+      },
+      "trial": 2
+    },
+    {
+      "case": "scan",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 731611,
+        "hot": 731046,
+        "outcome": {
+          "checksum": 1700060000,
+          "found": 10000,
+          "operations": 10000
+        },
+        "warmup": 0
+      },
+      "trial": 2
+    },
+    {
+      "case": "warm-get-16384",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 14815244,
+        "hot": 13958471,
+        "outcome": {
+          "checksum": 2781383168,
+          "found": 16384,
+          "operations": 16384
+        },
+        "warmup": 856228
+      },
+      "trial": 2
+    },
+    {
+      "case": "get-first",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1387,
+        "hot": 629,
+        "outcome": {
+          "checksum": 23,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 3
+    },
+    {
+      "case": "get-middle",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1437,
+        "hot": 679,
+        "outcome": {
+          "checksum": 170023,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 3
+    },
+    {
+      "case": "get-last",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 2357,
+        "hot": 1599,
+        "outcome": {
+          "checksum": 339989,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 3
+    },
+    {
+      "case": "get-miss",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1468,
+        "hot": 710,
+        "outcome": {
+          "checksum": 0,
+          "found": 0,
+          "operations": 1
+        },
+        "warmup": 213
+      },
+      "trial": 3
+    },
+    {
+      "case": "insert-one",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10001,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 1591,
+        "hot": 1034,
+        "outcome": {
+          "checksum": 170040,
+          "found": 1,
+          "operations": 1
+        },
+        "warmup": 0
+      },
+      "trial": 3
+    },
+    {
+      "case": "insert-128",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10128,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 199936,
+        "hot": 199379,
+        "outcome": {
+          "checksum": 43801472,
+          "found": 128,
+          "operations": 128
+        },
+        "warmup": 0
+      },
+      "trial": 3
+    },
+    {
+      "case": "get-1024",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 873409,
+        "hot": 872651,
+        "outcome": {
+          "checksum": 173836448,
+          "found": 1024,
+          "operations": 1024
+        },
+        "warmup": 213
+      },
+      "trial": 3
+    },
+    {
+      "case": "scan",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 731611,
+        "hot": 731046,
+        "outcome": {
+          "checksum": 1700060000,
+          "found": 10000,
+          "operations": 10000
+        },
+        "warmup": 0
+      },
+      "trial": 3
+    },
+    {
+      "case": "warm-get-16384",
+      "memory_after": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 10000,
+          "revision": 1
+        }
+      },
+      "sample": {
+        "body": 14815244,
+        "hot": 13958471,
+        "outcome": {
+          "checksum": 2781383168,
+          "found": 16384,
+          "operations": 16384
+        },
+        "warmup": 856228
+      },
+      "trial": 3
+    }
+  ],
+  "size": 10000
+}

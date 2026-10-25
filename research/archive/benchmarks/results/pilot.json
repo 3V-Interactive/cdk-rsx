@@ -1,0 +1,1747 @@
+{
+  "artifacts": {
+    "rsx-retained": {
+      "bytes": 895596,
+      "path": "artifacts/rsx-retained.wasm",
+      "sha256": "2187b6df4b2f6581213de17027c46c499b7a70871fe9a0e12a4bfada499e78ad",
+      "stack": "cdk-rsx Store",
+      "target": "wasm64"
+    },
+    "rsx-stable": {
+      "bytes": 894984,
+      "path": "artifacts/rsx-stable.wasm",
+      "sha256": "c3a9de8f10dc676c1e0fa4aa18e9f10830d94389eb48ac40545a4aeae9727ffd",
+      "stack": "cdk-rsx Store",
+      "target": "wasm64"
+    },
+    "upstream-managed": {
+      "bytes": 760162,
+      "path": "../../cdk-rs-bench/artifacts/managed-map.wasm",
+      "sha256": "13e645a3c9291bced4aa8044376a628e76ff70e6c15d8aa7b1e3970d4cff583f",
+      "stack": "ic-cdk 0.20.3 / ic-stable-structures 0.7.2; default 128-page buckets",
+      "target": "wasm32"
+    },
+    "upstream-raw": {
+      "bytes": 717093,
+      "path": "../../cdk-rs-bench/artifacts/stable-map.wasm",
+      "sha256": "92c59f08b30b04a9658628ccc012aa6b19581671c4d5119c5016741a08100791",
+      "stack": "ic-cdk 0.20.3 / ic-stable-structures 0.7.2",
+      "target": "wasm32"
+    }
+  },
+  "finished_unix_ms": 1792151303425,
+  "metric": "performance_counter(0) deltas: body excludes Candid decode/reply, loops exclude Store opening/transaction boundaries but include map persistence work",
+  "provenance": {
+    "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "pocketic_version": "pocket-ic-server 16.0.0",
+    "runner_sha256": "73ce9715a5119c75f9293d67eef154a2ca8c6dd042a4397c8b2775b50e618db1",
+    "source_manifest": {
+      "../../cdk-rs-bench/Cargo.lock": "23645a51e3fe75c22dc2014696de07e43fed55ef61c7d1889a8c86dce2f0dec0",
+      "../../cdk-rs-bench/Cargo.toml": "c89e3d9e632718a02636823b16e43e711bf5777040a1eabf38cd4afa6122a9fe",
+      "../../cdk-rs-bench/build.sh": "d91d96d0d1d60c09187ec90719757dc7c4bab75872f138f6e1eab91f0dd2d282",
+      "../../cdk-rs-bench/common/endpoints.rs": "257fdc8f64611529590821a960cc66152b1f15af32d4aeb11fb16f62bf76d136",
+      "../../cdk-rs-bench/managed-map/Cargo.toml": "23022304ac75fdf4dcefa9b5f6f0664a307a69e5e0e1248b04eefd44f1cd09e2",
+      "../../cdk-rs-bench/managed-map/src/lib.rs": "ca283b0a3c060720f91eb1e80334ac309d8028b8cfdac1650d65625529a208fb",
+      "../../cdk-rs-bench/rust-toolchain.toml": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c",
+      "../../cdk-rs-bench/stable-map/Cargo.toml": "de561e4deb37f20058edb701fe8bbf33f5881e006bad1d906942b786247ae19b",
+      "../../cdk-rs-bench/stable-map/src/lib.rs": "306f70fe278b52d8d0f06155a7821a5f5cf53f62ec6a50a8e7893d91a1df3977",
+      "../ver1/.cargo/config.toml": "e999bf401f0df4543e24baf63eaad34685038d232f2fad0b84d73b2f5a987b64",
+      "../ver1/Cargo.lock": "58fea1c905feab2535c1e7239e4efcf8a92e304c3c4b436eeb948439c060a621",
+      "../ver1/Cargo.toml": "b1ddd9ea9f48619f95ddf33b0efe0fb5e9c8401f310d7bdae3be77f7038b917f",
+      "../ver1/crates/cdk-rsx-bench/Cargo.toml": "a40048ff5422f1f582b97393cbc934ce4fc882c41b7db6686c82224c1a8355a9",
+      "../ver1/crates/cdk-rsx-bench/src/bin/hybrid.rs": "a05264cd0a67ee76f8191d6bd0f0ef8e2c5a94a213e7245ab68a7092209fe50b",
+      "../ver1/crates/cdk-rsx-bench/src/bin/locality.rs": "b3d3b391680a9082c6ce1e9a9bb9eb7b9d251830f2b89d638255a200b80f05d4",
+      "../ver1/crates/cdk-rsx-bench/src/bin/scaling.rs": "12cd914393baf7deb965d5ef158401ffd365eed2b7e5e4c95bf4fade0ff5180f",
+      "../ver1/crates/cdk-rsx-bench/src/counting.rs": "39bc45d9242b4cd59c0890175b6fd56e002fc4e768b8eff3d85e69fb2d618747",
+      "../ver1/crates/cdk-rsx-bench/src/main.rs": "21e225ab474169da9a4984b24a1010d30c4ce90e0b8609fb0dbf93cb6f751a45",
+      "../ver1/crates/cdk-rsx-bench/src/scaling_dynamic.rs": "3de30f3299c5824cf18cf57eed83d5363525d06dc54ea00894eafa75f291ab8d",
+      "../ver1/crates/cdk-rsx-candid/Cargo.toml": "d4bee50e142489d97548f0d1360f1b9c4c059f79b081cde68c3c6fd263a1d263",
+      "../ver1/crates/cdk-rsx-candid/src/main.rs": "f09563a5f44521c450fac7039dcd4c678a50ccc43b62168046450f6b2eda076f",
+      "../ver1/crates/cdk-rsx-executor/Cargo.toml": "e405945156f54473907475d3a11a717c438e2badbc3d6bfa2f8f95da74014ad2",
+      "../ver1/crates/cdk-rsx-executor/build.rs": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4",
+      "../ver1/crates/cdk-rsx-executor/src/lib.rs": "b0b392c9b1b4b5fb447a59a81ca75d992295ab567eb6ecbffd7559b3caf2246a",
+      "../ver1/crates/cdk-rsx-executor/src/machinery.rs": "73332cb49e7232cb7609720fe2aafebd9551933564ca2236d66105c90cd13e4e",
+      "../ver1/crates/cdk-rsx-macros/Cargo.toml": "d1ad44afb22c107a4bb7db97bbfb233ade406c4a57caeb52e364f1b2f7f5727e",
+      "../ver1/crates/cdk-rsx-macros/src/export.rs": "162e381e9da0428cd63eed820c6052b63cb6d9a96e31dfe7fd13f9a0a22d290e",
+      "../ver1/crates/cdk-rsx-macros/src/lib.rs": "8949f95cfa2607d0f88707e36b796450894fdb5b55cc1e00af648eda78177902",
+      "../ver1/crates/cdk-rsx-macros/src/root.rs": "a354c1963f88095292efc71e617c3799fa5957b4626806be43405ad1193cefca",
+      "../ver1/crates/cdk-rsx-management/Cargo.toml": "50de98b833492f0d314258a46b71bd574e080665fd665d03323c49cb62f48571",
+      "../ver1/crates/cdk-rsx-management/src/lib.rs": "aa4cc532ef2c3ec68e994aacb1ea479504a6d9b1055896e1804720a9e3efcfa9",
+      "../ver1/crates/cdk-rsx-platform/Cargo.toml": "52739a75ad207462ee79191ce82cf08fea8068df7bd29f0d79433219e2c568d1",
+      "../ver1/crates/cdk-rsx-platform/src/lib.rs": "f0b5c6915be971121542d07e084489af94dceb1ed733d21f11b600bab857a161",
+      "../ver1/crates/cdk-rsx-platform/src/wasm.rs": "867e7e92731cd530e31a59c4e5666d2eea85211d94599e33f9c4516c73e3b1f7",
+      "../ver1/crates/cdk-rsx-store-derive/Cargo.toml": "b22648116e8b226f1814a706168b65a5b76c4831c065481d92f9b391c562e4cc",
+      "../ver1/crates/cdk-rsx-store-derive/src/lib.rs": "8b168036c9b2fc2295a93b9bc7c02ee76bd307a8cea32ed7e8a5ce1e8793e08a",
+      "../ver1/crates/cdk-rsx-store-derive/src/memory_contract.rs": "cfa48cd8c7a5e7c9e8de6e98c8f649821168435d2a8afd8126fb0f6686e5d16b",
+      "../ver1/crates/cdk-rsx-store-derive/src/upgrade_plan.rs": "fabc669329ad12eef163798bf3f9f264268f89179cd88f999913e550cb3dbe70",
+      "../ver1/crates/cdk-rsx-store/Cargo.toml": "d20c758729de305e642a8d56b062cc362dd17a65b94abcf39db1317bcf286c4e",
+      "../ver1/crates/cdk-rsx-store/src/codec.rs": "ce4204945edf44881244bed07cfb3abc6e93b07b76a3a83dae839799a35ba965",
+      "../ver1/crates/cdk-rsx-store/src/codec/bounded.rs": "4204b60d0b243acd8c6311c0e2601bfb8ebb2540d0e80dee884b371b1645ac24",
+      "../ver1/crates/cdk-rsx-store/src/codec/contract.rs": "52cac3e69b454448917857ce0f74097c134b36f03161d233268d8d8a6bd60c5a",
+      "../ver1/crates/cdk-rsx-store/src/codec/principal.rs": "2603a3829f5a268abb620fcefebfeb6b3510a3a3ad6730fb355969ebaa275d3a",
+      "../ver1/crates/cdk-rsx-store/src/collections/blob.rs": "36d7c0a7a25ebd7c600be60f356d53c9971dbe8f9b1697741003b0c2a66675ba",
+      "../ver1/crates/cdk-rsx-store/src/collections/cell.rs": "7306e1e26382cd12212807a5086a156a30754782291d41335e3e72398d332ef1",
+      "../ver1/crates/cdk-rsx-store/src/collections/log.rs": "e486a26f4480fb95ac219d4da58d1888f630bf73053ccc04153c637fe75258b9",
+      "../ver1/crates/cdk-rsx-store/src/collections/map.rs": "a675f230a5d0c0384f29d3cfa7e5ee5f71c2af6880fa8aa3656fd8462a8fa558",
+      "../ver1/crates/cdk-rsx-store/src/collections/mod.rs": "455296a894659e0731e442379726a7dd1a773da269227296e27afdebd0d24c44",
+      "../ver1/crates/cdk-rsx-store/src/collections/nodes.rs": "ed74e0822a5f63604847e07d0ba3e8b86601db70a014013b43a37aae2eb152b1",
+      "../ver1/crates/cdk-rsx-store/src/collections/sequence.rs": "5bd8c448feb276f75c072f33ae66a58ac19f6153512e1726e9cfc9304587d8bc",
+      "../ver1/crates/cdk-rsx-store/src/collections/spatial.rs": "a8e4c52e42a1c66aea0cb21731eedb8dcbf56eac257bbe4f5f5fd53df50cb998",
+      "../ver1/crates/cdk-rsx-store/src/error.rs": "e1931a7815745dd1b0f2be1ba51b8e7918c11cc38bf6e406f19976e43860efea",
+      "../ver1/crates/cdk-rsx-store/src/identity.rs": "aaac7784db73e76c35c33b0400374cdcbf9f3a93e65d226db24642a61d959427",
+      "../ver1/crates/cdk-rsx-store/src/lib.rs": "9fb0bf7d3eb197237fc7d288aa70f75e4e16d910c58b9aa25ca04b89201e46c9",
+      "../ver1/crates/cdk-rsx-store/src/memory.rs": "41a99534dee4d5a3ff7cba84baae5ceb637a00ba66f6f76f58eb302d2172d155",
+      "../ver1/crates/cdk-rsx-store/src/module.rs": "d10faed37e64e15a98a721a03d531022957e3d94981d7649c19f906910547909",
+      "../ver1/crates/cdk-rsx-store/src/module/actor.rs": "cf185f466801106fb53a5b6648870f24bb9a7a481083275561c2d8821888bad7",
+      "../ver1/crates/cdk-rsx-store/src/module/migration.rs": "cfec075da251f4f32e8f6e5679ba077caad67007f6579ff284ed32fc53a60cfe",
+      "../ver1/crates/cdk-rsx-store/src/module/migration/atomic.rs": "89f51d4810557d2fc79963b88248a3f2a76e933a83780fbbdf875d746a882863",
+      "../ver1/crates/cdk-rsx-store/src/module/migration/birth_tests.rs": "847ee13d1c18a5fb3870d0c614308bd3d017cd8002f7bb2b051c4b4f276bfea3",
+      "../ver1/crates/cdk-rsx-store/src/module/migration/disposal_tests.rs": "99ae4ca542b034eddaa65bad80da8c526c31630270dc2838d9f427b6f4fca2d3",
+      "../ver1/crates/cdk-rsx-store/src/module/reference.rs": "788715d223c4587e8396d1297f00b61cc5f8826ca582f21657ce2af29a97b78d",
+      "../ver1/crates/cdk-rsx-store/src/module/upgrade.rs": "3fdf03e1303bb715694b527cef6ab344bc1934d4afd1a66436d7f4841ee57eeb",
+      "../ver1/crates/cdk-rsx-store/src/module/upgrade/atomic.rs": "9ee60fd1d8c731816276973948c73ee01df4c477ecd75a6bf450123b4f293877",
+      "../ver1/crates/cdk-rsx-store/src/module/upgrade/engine.rs": "cd9c1dc15150f2bc7018e4f2a4885f3eca47a344168bf2fc66a381ba77b52be9",
+      "../ver1/crates/cdk-rsx-store/src/module/upgrade/tasks.rs": "7a42e4ee5c79743a3e0d0c168fc7fd4a89fa07bbce403db5c69d6ad523b3744d",
+      "../ver1/crates/cdk-rsx-store/src/storage.rs": "59cba81f54f1da63703e575501987e2cda6e6b18138c4c9806d9ad741f41eb80",
+      "../ver1/crates/cdk-rsx-store/src/storage/directory.rs": "97eff9d34b90158c78d9fc7cb2091bd366dff791ed68aa633fae9ee052cb406b",
+      "../ver1/crates/cdk-rsx-store/src/storage/graph.rs": "a85514bfbf609784b4872e5e180f185bf7486676d5236f1b7f7791b84db232bd",
+      "../ver1/crates/cdk-rsx-store/src/storage/placement.rs": "1da464af4488a960a9e9479e6a2b5ae8fd749f792e9c3dc364919f5cd8b5f1f1",
+      "../ver1/crates/cdk-rsx-store/tests/actor_root.rs": "a0a420f1b60c732683930e5c0798873276dbedee8f68e66794cee22f05d7d4a3",
+      "../ver1/crates/cdk-rsx-store/tests/blob.rs": "93da1e6f9a42026543875ae7ee2dbed3b653e0dd4065e597f501bea4564780df",
+      "../ver1/crates/cdk-rsx-store/tests/bounded_codecs.rs": "f2d0cb427542acc8d07bf08554c70208e0817639a2e2490c850c43efffce8708",
+      "../ver1/crates/cdk-rsx-store/tests/build_contracts.rs": "a6036951526a633cfe70314a4b643b260922411696c656c4ea010b92cb59e2f9",
+      "../ver1/crates/cdk-rsx-store/tests/cell.rs": "ced29b83a8614fc7c5b4de7d5cd9ee4071beb0501006ad0d1aeadb087a16eaf8",
+      "../ver1/crates/cdk-rsx-store/tests/contracts.rs": "432a93f04346a80ed099145447385ad7d16cda150f348d4c2752939177e2c1f4",
+      "../ver1/crates/cdk-rsx-store/tests/dynamic_upgrade.rs": "03c4b0766af66a0a9f80c3a45f08c97d7991913a65b293333050e401a0706805",
+      "../ver1/crates/cdk-rsx-store/tests/graph_scaling.rs": "4fd1217a3af11bc9c4acdcab01bb248c87af30a1e88ea9102a9cc2772e018cf0",
+      "../ver1/crates/cdk-rsx-store/tests/hybrid.rs": "7e684bcb11234e3999a2d5c40b406e2637c21b9bf33858e76f418e7efcb460c4",
+      "../ver1/crates/cdk-rsx-store/tests/hybrid_modules.rs": "b9de0cf40d06b3c35d7bb9541d3719dae834b22ffa7f562a1b84a4b97907549b",
+      "../ver1/crates/cdk-rsx-store/tests/identity.rs": "fca438566e9d8aef079fcc0a6639b701c0955a03c9cfbf9d094e316e6cacc8c5",
+      "../ver1/crates/cdk-rsx-store/tests/log.rs": "d015b0b814b0fbd205a09d5f8364a9bfa2f4b301b69891da22748b8a43c79dcc",
+      "../ver1/crates/cdk-rsx-store/tests/map.rs": "fc7cfdde8d07f645df99d6995ebe0aea4b1a6a2c5c3a7f6b15b3b6ba0cbfaabe",
+      "../ver1/crates/cdk-rsx-store/tests/map_locality.rs": "8f3f79fbdcb8af88d9eb289d77e8f76ed6ed5fef3e605af57a6c9e2a91bb3e22",
+      "../ver1/crates/cdk-rsx-store/tests/memory_versions.rs": "f87876dffe33806c6590c375e77a2d1f40ab4f1a0aade911d588ad709222583b",
+      "../ver1/crates/cdk-rsx-store/tests/migration.rs": "a9b7c9cc071936fb0e619576be02febd81d1d72f3848b98df19be3e33d849820",
+      "../ver1/crates/cdk-rsx-store/tests/module_ref_upgrade.rs": "45786eb0451c04a464af3f8471f60d10e823661a7639b1e82871fc2034cd7a63",
+      "../ver1/crates/cdk-rsx-store/tests/modules.rs": "0b101da709a4ff9bc9e69d83b243bb84a36d55617d1511c6ababec039a2ae1df",
+      "../ver1/crates/cdk-rsx-store/tests/nodes.rs": "b63846bc9339023bed67b121603a7c4166ed6e85b2afe0bc0896325efb6cfdbd",
+      "../ver1/crates/cdk-rsx-store/tests/placement.rs": "a17906f4e59dc7c9061f406f5595450f49572596461e621fddde6e045a0a868c",
+      "../ver1/crates/cdk-rsx-store/tests/sequence.rs": "c0a049651781f0bc293dd80b0fdb273160acd47ff943fcf846657cd64cf5cc3c",
+      "../ver1/crates/cdk-rsx-store/tests/sequence_index.rs": "b4ebf3b7820a3e162c6d81a45aa25ba286764853d0d998e51008d2ff2f035465",
+      "../ver1/crates/cdk-rsx-store/tests/spatial.rs": "5a89985f1a17e93439e3efa398f952e3b163707ffd2cf27fe85adcc0f0fc6739",
+      "../ver1/crates/cdk-rsx-store/tests/spatial_condense.rs": "0665a2ed427e19a9c903a27ac706627f143a85ced0bcf2d85c924ddc0e2e0eed",
+      "../ver1/crates/cdk-rsx-store/tests/storage_invariants.rs": "735f003771696a458e4256ef3fdf35d30594f33d66a84f87d0ec60608a3e041a",
+      "../ver1/crates/cdk-rsx-store/tests/storage_limits.rs": "73bd9aa0222a9edadf8bf7cac1665b83021fea98a62ce4df29e3b4a08e54a134",
+      "../ver1/crates/cdk-rsx-store/tests/storage_scaling.rs": "fa1a0a9d693d3aaca5adf9af75d26faec5a5027075dc6abe316d8e54d0cf3105",
+      "../ver1/crates/cdk-rsx-store/tests/structural_schema.rs": "5942ab1ca233db4c81fdbf7cb6e8cfb022194e54af5301525f65ac10803a9d7a",
+      "../ver1/crates/cdk-rsx-store/tests/upgrade.rs": "584e40494abefc4faf95d6856438a71156594dd1f04face04e67edd9dcd4b770",
+      "../ver1/crates/cdk-rsx-store/tests/vector_decode_allocations.rs": "bd18c33b8c21e2f389b61434607d33b875dc831e3efa6c372a5659b7b8ae43a9",
+      "../ver1/crates/cdk-rsx-sys/Cargo.toml": "de8e04e427d88bcaa5109093ef2db898564aba3285134e90f5ca364841003372",
+      "../ver1/crates/cdk-rsx-sys/src/lib.rs": "98c2f51341f180a108ee8992b57b0e1f09ac8daf4e07a33743ff1d76608a4954",
+      "../ver1/crates/cdk-rsx-sys/src/sys.rs": "5cfb777953d4634ae4ff017d55af2c71bcc3032af6806f02066ffbff20a66e1b",
+      "../ver1/crates/cdk-rsx-timers/Cargo.toml": "dfd73154d1e3eda3e265144397300bd867252bfb341ff3332250841450092580",
+      "../ver1/crates/cdk-rsx-timers/build.rs": "a69fd2e97b4b5875d1656adf5f1b441bee2b79cb513b862548e617a6a90b38c4",
+      "../ver1/crates/cdk-rsx-timers/src/global_timer.rs": "79c5ddd57672b40c131d08fc4e33db31de8a6d0f64e7ffffc7687efb80986c8e",
+      "../ver1/crates/cdk-rsx-timers/src/lib.rs": "cae754c3caa5cfbea770d69470d55348877a68c3473f74e831ccf8ba68f2ea61",
+      "../ver1/crates/cdk-rsx-timers/src/state.rs": "c712f35b2871344dda14250d0bfa5c356c7f1c91435f87fd96455d06a880d0de",
+      "../ver1/crates/cdk-rsx-timers/src/timer_executor.rs": "ecdd29ee830a4ecaeceaee96f6eacf86653996d13ec3999eb254d947ce418941",
+      "../ver1/crates/cdk-rsx-wasm/Cargo.toml": "67461561825b5218cc0a2ece89908562ce63928a50a183aa7aad89098d19ce71",
+      "../ver1/crates/cdk-rsx-wasm/src/lib.rs": "eec58e4234e0e9f04fed2b2fc656094b39a46730de5b9a95f8f1432af364e983",
+      "../ver1/crates/cdk-rsx-wasm/src/main.rs": "1c8648cec3585038d2ec6b6db4467fb41671f1729fd5492a4f01fb8b618b6b3c",
+      "../ver1/crates/cdk-rsx-wasm/tests/profile.rs": "e38afe9c97ad431251683a27667c0c4f315e4c615dc3f679531d9ef561942fc7",
+      "../ver1/crates/cdk-rsx/Cargo.toml": "6016548b4791fbd8dd5751b514a19cc25599c2fbb5ac24ec3b97801750041d33",
+      "../ver1/crates/cdk-rsx/src/api.rs": "b7885b178235e854b5afa1496c621e30a673eff9a6a1724af299b75b0f6b04c5",
+      "../ver1/crates/cdk-rsx/src/call.rs": "b538ab4e00dba8359a15592e552e339f15149a6a6cff232be2c9e937e3e58c54",
+      "../ver1/crates/cdk-rsx/src/futures.rs": "499c7e7426ffb060efbe9b38087d94c035371099d0640409e7ee114de511516c",
+      "../ver1/crates/cdk-rsx/src/futures/internals.rs": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1",
+      "../ver1/crates/cdk-rsx/src/guards.rs": "318e82c94ad14adcfdcb4b9016b58f08765f804d41d7f9e2d9cb8564e21a0e3c",
+      "../ver1/crates/cdk-rsx/src/interface.rs": "102bdc24c58af8bdd98d9c0a3b4cece336d11b30cb46f0f575479b3940e56129",
+      "../ver1/crates/cdk-rsx/src/lease.rs": "ed9e53c11da75e73910716f6f3945eb702e523471d6afa36d586bd0c3e725c37",
+      "../ver1/crates/cdk-rsx/src/lib.rs": "15a8543b71d1f61904ad0937b7d0db6f0512b0153c600945c54ce3103c58f6bf",
+      "../ver1/crates/cdk-rsx/src/memory.rs": "4814fda53066238aa4636d99c849afb2186db45b0dba0debe752522b3a44ef96",
+      "../ver1/crates/cdk-rsx/src/wasm.rs": "856268b5d0aaa63ba7fdffbe1cc986bd4958a16c5a03fca16031a42c62331b91",
+      "../ver1/rust-toolchain.toml": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c",
+      "../ver1/tools/env.sh": "c71d2d675155a102ab8c7ccf45668d0895984603b712d5997d5582f8d746113c",
+      "../ver1/tools/wasm-retain/env.sh": "da0330169a0987a9c95ceacdabd7a9696a09b43227d890d0d6028c9654858156",
+      "Cargo.lock": "171e73d67a47e44ebd6f8e3e2fc05e89051c509e97ba7372f2f955d8f18703a1",
+      "Cargo.toml": "c5e298243ae9cb0a18b3aa77888c4fa9bbdd2833e49aa7128223dcdd1066526d",
+      "candid/Cargo.toml": "b4b4b59bdd52300d9709cef451d3a2ebf2d25ac339ab8223d5867151b8f5a92f",
+      "candid/src/main.rs": "d1d3a2eb68c9fed9e4ddb95a785010f3f0d96a8665825a482bd14b94dce15ef1",
+      "common/endpoints.rs": "0df5da18edd21330763f30d67ce35bf88c112ca39e8e636f361687bd68d5bd1e",
+      "map-retained/Cargo.toml": "f2c0468277a7cf5ef42797aeac6e35bd42455c0ed128590dd5e169da4532acab",
+      "map-retained/src/lib.rs": "f1e2791fbe9b88fd5c64135090bbc366a9e02e25bce5cdda2da70d02ef921bc1",
+      "map-retained/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "map-retained/src/root/memory/v1.rs": "0282d08170e2aab26fd8fc2798d1409119511709b17fbe27f2c4abcdbe6e2f1c",
+      "map-retained/src/root/mod.rs": "325f485b617487e12b48cec5dfece1abc0be8203b33315bb58f2654893882328",
+      "map-stable/Cargo.toml": "3346bd0f05dcb1e5629ca54a25126acc37da9441200296f2bffb97ca94f670d4",
+      "map-stable/src/lib.rs": "f1e2791fbe9b88fd5c64135090bbc366a9e02e25bce5cdda2da70d02ef921bc1",
+      "map-stable/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "map-stable/src/root/memory/v1.rs": "ec806eddee0d023229ca538e63074eca3af35110bf90beab483302e78e156f32",
+      "map-stable/src/root/mod.rs": "325f485b617487e12b48cec5dfece1abc0be8203b33315bb58f2654893882328",
+      "protocol/Cargo.toml": "2d258e9d59830f86a173ddb336533abafa7cf509995f0651c9666dc6d0cfd471",
+      "protocol/src/lib.rs": "c03c3b5b88185753b0729ab0792ae4686a33430ab5d8f43b6835854f0cb23583",
+      "run.sh": "a043aa881bcb1ea689cd525cdb286e33e4a14c0dc515411323343ebfbb9f0775",
+      "runner/Cargo.toml": "8b13a3095be52b4d9b018c76aba7c472fe8bae39fb07ba2fd23de1199b40c290",
+      "runner/src/main.rs": "9b6d919cb879023b21a0f491676254d6fbf20cd11a5d479f6ae4c84e208d53a8",
+      "rust-toolchain.toml": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c",
+      "tools/build.sh": "b0ef93879478409d192431af1e44bc5e38b4ea2ccd32627af2760f17adc2e4ad",
+      "tools/fingerprint.py": "a0b45eaf3514391f625b0ebf8e8ac26d0f5b556f20210d4e4d35daa4eab5b4ae",
+      "tools/import-mofast.py": "8fb6b78b735490c07cd06123cc79b3ad589a85dc87c9cec4d53b12d33c6320da",
+      "tools/report.py": "7e50a7ac46758cf47dbf271f6bf04cae58dbecf704dc4a07f4efcd6d215de952"
+    },
+    "toolchain": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+  },
+  "samples": [
+    {
+      "chunks": [
+        {
+          "checked_reads": 0,
+          "instructions": 16026209,
+          "loop_instructions": 15436135,
+          "operations": 100
+        }
+      ],
+      "empty_memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1142784
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1093632
+            ],
+            [
+              "allocated_block_bytes",
+              19200
+            ],
+            [
+              "allocated_blocks",
+              12
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "map_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 0
+        },
+        "total_capacity_bytes": 17956864,
+        "wasm_capacity_bytes": 17891328
+      },
+      "full_contents_verified": true,
+      "implementation": "rsx-retained",
+      "instructions": 16026209,
+      "loop_instructions": 15436135,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1142784
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1093632
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 17956864,
+        "wasm_capacity_bytes": 17891328
+      },
+      "messages": 1,
+      "operation": "build",
+      "operations": 100,
+      "size": 100,
+      "trace_sha256": "0fdbf441c378360c175d640138716438b19ecf75d4d5c5667eb2aeee27643cfd",
+      "trial": 1
+    },
+    {
+      "implementation": "rsx-retained",
+      "instructions": 1028344,
+      "loop_instructions": 866477,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1142784
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1093632
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 17956864,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "lookup-hit",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-retained",
+      "instructions": 206038,
+      "loop_instructions": 45218,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1142784
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1093632
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 17956864,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "lookup-hit",
+      "operations": 1,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-retained",
+      "instructions": 870371,
+      "loop_instructions": 709214,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1142784
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1093632
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 17956864,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "lookup-miss",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-retained",
+      "instructions": 5869519,
+      "loop_instructions": 5509373,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1142784
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1093632
+            ],
+            [
+              "allocated_block_bytes",
+              30976
+            ],
+            [
+              "allocated_blocks",
+              29
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              11264
+            ],
+            [
+              "map_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 132
+        },
+        "total_capacity_bytes": 17956864,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "insert-new",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-retained",
+      "instructions": 5198230,
+      "loop_instructions": 4901011,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1142784
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1093632
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 17956864,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "replace",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-retained",
+      "instructions": 9081272,
+      "loop_instructions": 8735984,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1142784
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1093632
+            ],
+            [
+              "allocated_block_bytes",
+              26368
+            ],
+            [
+              "allocated_blocks",
+              23
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              0
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 68
+        },
+        "total_capacity_bytes": 17956864,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "delete-present",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "chunks": [
+        {
+          "checked_reads": 0,
+          "instructions": 15712012,
+          "loop_instructions": 15077940,
+          "operations": 100
+        }
+      ],
+      "empty_memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              1142784
+            ],
+            [
+              "store_logical_high_water_bytes",
+              1093632
+            ],
+            [
+              "allocated_block_bytes",
+              19200
+            ],
+            [
+              "allocated_blocks",
+              12
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              1
+            ],
+            [
+              "allocation_groups",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "map_placement_stable",
+              1
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 0
+        },
+        "total_capacity_bytes": 17956864,
+        "wasm_capacity_bytes": 17891328
+      },
+      "full_contents_verified": true,
+      "implementation": "rsx-stable",
+      "instructions": 15712012,
+      "loop_instructions": 15077940,
+      "memory": {
+        "stable_capacity_bytes": 1114112,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              2191360
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2154496
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              1
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              1114112
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 19005440,
+        "wasm_capacity_bytes": 17891328
+      },
+      "messages": 1,
+      "operation": "build",
+      "operations": 100,
+      "size": 100,
+      "trace_sha256": "0fdbf441c378360c175d640138716438b19ecf75d4d5c5667eb2aeee27643cfd",
+      "trial": 1
+    },
+    {
+      "implementation": "rsx-stable",
+      "instructions": 1088965,
+      "loop_instructions": 927098,
+      "memory": {
+        "stable_capacity_bytes": 1114112,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              2191360
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2154496
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              1
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              1114112
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 19005440,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "lookup-hit",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-stable",
+      "instructions": 282656,
+      "loop_instructions": 121836,
+      "memory": {
+        "stable_capacity_bytes": 1114112,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              2191360
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2154496
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              1
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              1114112
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 19005440,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "lookup-hit",
+      "operations": 1,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-stable",
+      "instructions": 942249,
+      "loop_instructions": 781092,
+      "memory": {
+        "stable_capacity_bytes": 1114112,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              2191360
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2154496
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              1
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              1114112
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 19005440,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "lookup-miss",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-stable",
+      "instructions": 5590041,
+      "loop_instructions": 5231532,
+      "memory": {
+        "stable_capacity_bytes": 1114112,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              2191360
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2154496
+            ],
+            [
+              "allocated_block_bytes",
+              30976
+            ],
+            [
+              "allocated_blocks",
+              29
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              11264
+            ],
+            [
+              "map_placement_stable",
+              1
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              1114112
+            ]
+          ],
+          "entries": 132
+        },
+        "total_capacity_bytes": 19005440,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "insert-new",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-stable",
+      "instructions": 4936097,
+      "loop_instructions": 4638878,
+      "memory": {
+        "stable_capacity_bytes": 1114112,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              2191360
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2154496
+            ],
+            [
+              "allocated_block_bytes",
+              27904
+            ],
+            [
+              "allocated_blocks",
+              25
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              1
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              1114112
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 19005440,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "replace",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "rsx-stable",
+      "instructions": 8514986,
+      "loop_instructions": 8169698,
+      "memory": {
+        "stable_capacity_bytes": 1114112,
+        "state": {
+          "counters": [
+            [
+              "store_exposed_bytes",
+              2191360
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2154496
+            ],
+            [
+              "allocated_block_bytes",
+              26368
+            ],
+            [
+              "allocated_blocks",
+              23
+            ],
+            [
+              "live_resources",
+              3
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              2
+            ],
+            [
+              "group_reserved_bytes",
+              10240
+            ],
+            [
+              "map_placement_stable",
+              1
+            ],
+            [
+              "retained_exposed_bytes",
+              1077248
+            ],
+            [
+              "stable_capacity_bytes",
+              1114112
+            ]
+          ],
+          "entries": 68
+        },
+        "total_capacity_bytes": 19005440,
+        "wasm_capacity_bytes": 17891328
+      },
+      "operation": "delete-present",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "chunks": [
+        {
+          "checked_reads": 0,
+          "instructions": 2573633,
+          "loop_instructions": 2572958,
+          "operations": 100
+        }
+      ],
+      "empty_memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 0
+        },
+        "total_capacity_bytes": 1245184,
+        "wasm_capacity_bytes": 1179648
+      },
+      "full_contents_verified": true,
+      "implementation": "upstream-raw",
+      "instructions": 2573633,
+      "loop_instructions": 2572958,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 1245184,
+        "wasm_capacity_bytes": 1179648
+      },
+      "messages": 1,
+      "operation": "build",
+      "operations": 100,
+      "size": 100,
+      "trace_sha256": "0fdbf441c378360c175d640138716438b19ecf75d4d5c5667eb2aeee27643cfd",
+      "trial": 1
+    },
+    {
+      "implementation": "upstream-raw",
+      "instructions": 429068,
+      "loop_instructions": 428627,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 1245184,
+        "wasm_capacity_bytes": 1179648
+      },
+      "operation": "lookup-hit",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-raw",
+      "instructions": 87942,
+      "loop_instructions": 87501,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 1245184,
+        "wasm_capacity_bytes": 1179648
+      },
+      "operation": "lookup-hit",
+      "operations": 1,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-raw",
+      "instructions": 418263,
+      "loop_instructions": 417822,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 1245184,
+        "wasm_capacity_bytes": 1179648
+      },
+      "operation": "lookup-miss",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-raw",
+      "instructions": 1167173,
+      "loop_instructions": 1166743,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 132
+        },
+        "total_capacity_bytes": 1245184,
+        "wasm_capacity_bytes": 1179648
+      },
+      "operation": "insert-new",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-raw",
+      "instructions": 971064,
+      "loop_instructions": 970634,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 1245184,
+        "wasm_capacity_bytes": 1179648
+      },
+      "operation": "replace",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-raw",
+      "instructions": 1038409,
+      "loop_instructions": 1037979,
+      "memory": {
+        "stable_capacity_bytes": 65536,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 68
+        },
+        "total_capacity_bytes": 1245184,
+        "wasm_capacity_bytes": 1179648
+      },
+      "operation": "delete-present",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "chunks": [
+        {
+          "checked_reads": 0,
+          "instructions": 3264173,
+          "loop_instructions": 3263498,
+          "operations": 100
+        }
+      ],
+      "empty_memory": {
+        "stable_capacity_bytes": 8454144,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 0
+        },
+        "total_capacity_bytes": 9699328,
+        "wasm_capacity_bytes": 1245184
+      },
+      "full_contents_verified": true,
+      "implementation": "upstream-managed",
+      "instructions": 3264173,
+      "loop_instructions": 3263498,
+      "memory": {
+        "stable_capacity_bytes": 8454144,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 9699328,
+        "wasm_capacity_bytes": 1245184
+      },
+      "messages": 1,
+      "operation": "build",
+      "operations": 100,
+      "size": 100,
+      "trace_sha256": "0fdbf441c378360c175d640138716438b19ecf75d4d5c5667eb2aeee27643cfd",
+      "trial": 1
+    },
+    {
+      "implementation": "upstream-managed",
+      "instructions": 537113,
+      "loop_instructions": 536672,
+      "memory": {
+        "stable_capacity_bytes": 8454144,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 9699328,
+        "wasm_capacity_bytes": 1245184
+      },
+      "operation": "lookup-hit",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-managed",
+      "instructions": 89926,
+      "loop_instructions": 89485,
+      "memory": {
+        "stable_capacity_bytes": 8454144,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 9699328,
+        "wasm_capacity_bytes": 1245184
+      },
+      "operation": "lookup-hit",
+      "operations": 1,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-managed",
+      "instructions": 524983,
+      "loop_instructions": 524542,
+      "memory": {
+        "stable_capacity_bytes": 8454144,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 9699328,
+        "wasm_capacity_bytes": 1245184
+      },
+      "operation": "lookup-miss",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-managed",
+      "instructions": 1452565,
+      "loop_instructions": 1452135,
+      "memory": {
+        "stable_capacity_bytes": 8454144,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 132
+        },
+        "total_capacity_bytes": 9699328,
+        "wasm_capacity_bytes": 1245184
+      },
+      "operation": "insert-new",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-managed",
+      "instructions": 1202990,
+      "loop_instructions": 1202560,
+      "memory": {
+        "stable_capacity_bytes": 8454144,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 100
+        },
+        "total_capacity_bytes": 9699328,
+        "wasm_capacity_bytes": 1245184
+      },
+      "operation": "replace",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "implementation": "upstream-managed",
+      "instructions": 1292995,
+      "loop_instructions": 1292565,
+      "memory": {
+        "stable_capacity_bytes": 8454144,
+        "state": {
+          "counters": [
+            [
+              "map_region_capacity_bytes",
+              65536
+            ]
+          ],
+          "entries": 68
+        },
+        "total_capacity_bytes": 9699328,
+        "wasm_capacity_bytes": 1245184
+      },
+      "operation": "delete-present",
+      "operations": 32,
+      "size": 100,
+      "trial": 1,
+      "verified": true
+    }
+  ],
+  "sizes": [
+    100
+  ],
+  "started_unix_ms": 1792151301256,
+  "status": "complete",
+  "trials": 1,
+  "workload": {
+    "keys": "Nat64-compatible u64; alternating unsigned halves; Fisher-Yates LCG 0x617368",
+    "message_batch": 1024,
+    "point_batch": 32,
+    "point_state": "restore same populated snapshot before every point workload",
+    "rsx_transaction_batch": 64,
+    "values": "ordinal(key) as u64",
+    "warmups": 0
+  }
+}

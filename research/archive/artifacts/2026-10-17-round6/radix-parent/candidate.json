@@ -1,0 +1,42 @@
+{
+  "label": "radix-parent-link-elision",
+  "base_commit": "0ad1dd5d2ebc913f440fab974686982b75f28477",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round6/baseline.json",
+    "sha256": "7058daefe3730893e638d62afee9e21b19a3f0ae3604f5a4f8a33cd7e33a4fa9"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round6/radix-parent/candidate.patch": "4fdbf06a0a9eae7171c71434e68c1222e8e3127b837ee2ab2ed870939aa5bde0"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "5ebd473dc4f7fe21767c30647d80b9d65b2f51ae0b73dc82ab5820e6347ed93e",
+    "ver1/crates/cdk-rsx-collections/tests/radix_parent_links.rs": "1a5d32a8830dfee7faf669833729551b0ec871174bc0c5f40ecfaa2415c63c3a"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round6/profiles/radix.json",
+  "trials": 1,
+  "scope": "Complete RadixMap catalog at all three sizes and both placements; unchanged-link elision and captured parent slots only.",
+  "native": {
+    "exit_code": 0,
+    "passed_executions": 37,
+    "test_binary_counts": [
+      2,
+      12,
+      6,
+      5,
+      3,
+      4,
+      5
+    ],
+    "elapsed_seconds": 12.23830830398947,
+    "command": [
+      "bash",
+      "-c",
+      "source tools/env.sh\ncargo test --locked -p cdk-rsx-collections --test radix --test scoped_radix --test radix_inline_values --test radix_pooled_values --test radix_parent_links --test new_collection_upgrades --test radix_parent_diagnostic -- --nocapture"
+    ],
+    "cwd": "ver1",
+    "log_sha256": "42d6a512882cec63b4de0f951f2ca8928e2f39ca8fb1a4943a0dc617a37313e6",
+    "diagnostic_sha256": "0318055e2f5c748e0f0cf1b853299998d3bfeded8322ab079b26ba71e83d1704",
+    "transient_diagnostic_removed": true
+  }
+}

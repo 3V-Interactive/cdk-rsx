@@ -1,0 +1,85 @@
+type AppendRequest = record { chain : nat8; start : nat64; blocks : vec Block };
+type AppendResult = record {
+  next_index : nat64;
+  full : bool;
+  chain : nat8;
+  total_bytes : nat64;
+  first_index : nat64;
+  chain_records : nat64;
+  total_records : nat64;
+  accepted : nat64;
+};
+type ArchiveInit = record {
+  max_records : nat64;
+  owner : principal;
+  max_payload_bytes : nat64;
+};
+type ArchivedBlocks = record {
+  args : vec TransactionRange;
+  chain : nat8;
+  callback : func (vec TransactionRange, opt nat8) -> (Result_1) query;
+};
+type Block = record { phash : opt blob; payload : blob };
+type ChainError = variant { UnknownChain : nat8 };
+type Error = variant {
+  TooManyBlocks;
+  PayloadTooLarge;
+  PayloadInvalid : text;
+  Unauthorized;
+  ConflictingRetry;
+  ParentMismatch;
+  EmptyInitialization;
+  NonContiguous;
+};
+type Format = record {
+  block_hash : text;
+  version : nat;
+  payload_encoding : text;
+  payload_profile : text;
+};
+type GetBlocksResult = record {
+  chain : nat8;
+  log_length : nat;
+  blocks : vec ServiceBlock;
+  archived_blocks : Vec;
+};
+type GetBlocksResult_1 = record {
+  chain : nat8;
+  log_length : nat;
+  blocks : vec ServiceBlock;
+  archived_blocks : vec ArchivedBlocks;
+};
+type Result = variant { Ok : AppendResult; Err : Error };
+type Result_1 = variant { Ok : GetBlocksResult; Err : ChainError };
+type Result_2 = variant { Ok : GetBlocksResult_1; Err : ChainError };
+type Result_3 = variant { Ok : opt Block; Err : ChainError };
+type ServiceBlock = record { id : nat; block : Block };
+type TransactionRange = record { start : nat; length : nat };
+type Vec = vec record {
+  args : vec record { start : nat; length : nat };
+  chain : nat8;
+  callback : func (vec record { start : nat; length : nat }, opt nat8) -> (
+      variant {
+        Ok : record {
+          chain : nat8;
+          log_length : nat;
+          blocks : vec record {
+            id : nat;
+            block : record { phash : opt blob; payload : blob };
+          };
+          archived_blocks : Vec;
+        };
+        Err : variant { UnknownChain : nat8 };
+      },
+    ) query;
+};
+service : (ArchiveInit) -> {
+  append_blocks : (AppendRequest) -> (Result);
+  cycles : () -> (nat) query;
+  deposit_cycles : () -> ();
+  get_blocks : (vec TransactionRange, opt nat8) -> (Result_2) query;
+  get_format : () -> (Format) query;
+  get_transaction : (nat, opt nat8) -> (Result_3) query;
+  remaining_capacity : () -> (nat) query;
+  total_transactions : (opt nat8) -> (nat) query;
+}

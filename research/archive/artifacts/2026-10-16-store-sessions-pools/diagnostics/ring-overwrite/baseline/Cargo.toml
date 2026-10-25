@@ -1,0 +1,14 @@
+[package]
+name = "cdk-rsx-ring-overwrite-baseline"
+version = "0.1.0"
+edition = "2024"
+autobins = false
+[workspace]
+[dependencies]
+cdk-rsx-store = { path = "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-store-sessions-pools/baseline/source/ver1/crates/cdk-rsx-store" }
+[[bin]]
+name = "ring_overwrite_baseline"
+path = "../main.rs"
+[profile.release]
+lto = "thin"
+codegen-units = 1

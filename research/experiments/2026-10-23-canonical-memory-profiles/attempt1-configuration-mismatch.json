@@ -1,0 +1,17 @@
+{
+  "status": "CANCELLED_CONFIGURATION_MISMATCH",
+  "time": 1792762334.5900047,
+  "reason": "SDK createSession fallback omitted explicit --ram; no lifecycle result is claimed from this attempt",
+  "owned_processes": [
+    {
+      "pid": 717732,
+      "command": "node /srv/shared/code/icrustmem-showtime-sdk/rrt/tools/root-authoring-lifecycle.mjs --source-root=/srv/shared/code/icrustmem-showtime-sdk --pocket-ic=/srv/shared/code/showtime/.benchmark-tools/pocketic/360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67/pocket-ic --output=/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/root-authoring64 --v1=/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/v1 --v2=/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/v2 --bad-policy=/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/bad-policy --undeclared-source=/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/undeclared-source --trap-after-save=/srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/trap-after-save "
+    },
+    {
+      "pid": 717743,
+      "command": "/srv/shared/code/showtime/.benchmark-tools/pocketic/360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67/pocket-ic --ip-addr 127.0.0.1 --port-file /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/pic-state/pic-oIRCHa/port --log-levels pocket_ic_server=error,tower_http=error,axum::rejection=error "
+    }
+  ],
+  "preserved_log": "logs/root-authoring64.log",
+  "artifact_sources_unchanged": true
+}

@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "checks": [
+    "generated defaults admit populated exact-artifact KEEP",
+    "changed custom policy and undeclared source reject before app restoration; old values remain live",
+    "callback error after converted app save restores old root layout and child mutation",
+    "declared owner conversion publishes V2 catalog; downgrade rejects at admission and V2 KEEP remains writable"
+  ],
+  "failures": [
+    {
+      "name": "bad-policy",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'root catalog rejected'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\n__cdk_rsx_memory_abi_admit\nunknown function at index 430\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "undeclared-source",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'root catalog rejected'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\n__cdk_rsx_memory_abi_admit\nunknown function at index 443\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "late callback error",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'root rebind: IntentionalAfterSave'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\nroot_authoring_probe_canister::root::__cdk_rsx_post_upgrade::{closure#0}\ncanister_post_upgrade\nunknown function at index 448\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    },
+    {
+      "name": "published target rejects downgrade",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'root catalog rejected'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\n__cdk_rsx_memory_abi_admit\nunknown function at index 430\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    }
+  ],
+  "server": {
+    "path": "/srv/shared/code/showtime/.benchmark-tools/pocketic/360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67/pocket-ic",
+    "sha256": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67"
+  },
+  "ownedInstance": "/instances/0",
+  "artifacts": {
+    "v1": {
+      "commit": "e5726ef3de4cb792cf64862b813381dfc2b09331",
+      "wasm_sha256": "e2b2ed66f38dbcda7e13bb52625ac3c80c66cec9bc86c51ef122088314b738e5",
+      "files_checked": 441
+    },
+    "v2": {
+      "commit": "e5726ef3de4cb792cf64862b813381dfc2b09331",
+      "wasm_sha256": "dfe8bea4f434135fa4448a157903b9e86de471db89284bdecb674334a7c37caa",
+      "files_checked": 441
+    },
+    "bad-policy": {
+      "commit": "e5726ef3de4cb792cf64862b813381dfc2b09331",
+      "wasm_sha256": "f8f8c814f2c6376a7b2ab569007b36cae5203fb174d5aa27edba6e547d618dad",
+      "files_checked": 441
+    },
+    "undeclared-source": {
+      "commit": "e5726ef3de4cb792cf64862b813381dfc2b09331",
+      "wasm_sha256": "0dc2fe84768d58fa3764faa49b3f67bfa5c4489848bfa876b87b5ad8291e614e",
+      "files_checked": 441
+    },
+    "trap-after-save": {
+      "commit": "e5726ef3de4cb792cf64862b813381dfc2b09331",
+      "wasm_sha256": "e9ec6c202b8348f0ebeb29e79a39c23ebf591e751386b282d4c51527e43f7879",
+      "files_checked": 441
+    }
+  },
+  "runner_sha256": "1ffd61b71396296d1407eb6ac7dc6c474c21824b9179a0c8e82e0bbff4e541ac"
+}

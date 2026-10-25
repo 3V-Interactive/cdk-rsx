@@ -1,0 +1,41 @@
+{
+  "base": "008e1095",
+  "status": "REJECTED for compile regression; no production derive migration",
+  "archive": {
+    "path": "actual-root-evidence.tar.gz",
+    "sha256": "0efd5da287a35b06d3772d82af91c6eaa39a5ec93fd572646aa485207b0b9e85",
+    "bytes": 68815,
+    "members": 54
+  },
+  "control_compile_seconds": [
+    5.812694688967895,
+    5.822128147992771
+  ],
+  "candidate_compile_seconds": [
+    6.449220730981324,
+    6.378719174012076
+  ],
+  "control_mean_seconds": 5.817411418480333,
+  "candidate_mean_seconds": 6.4139699524967,
+  "candidate_ratio": 1.1025470765435745,
+  "outputs_equal": true,
+  "normal_stdout_sha256": "7f787296c07a957a8d4a56bdc343fdfeaebda2142f79f6f879cb40c4237126d3",
+  "lazy_value_stdout_sha256": "af3536fc3d7a327214383d40bc9e1ee98d50fe94aa95e92df765d2fa3bdd5651",
+  "contract_summaries": 8,
+  "native_shared_module_roundtrip": true,
+  "source_guards": {
+    "actual-control": true,
+    "actual-candidate": true
+  },
+  "matching_errors": [
+    "memory module version must be positive with no leading zeroes",
+    "object alignment must be 1, 2, 4 or 8"
+  ],
+  "limitations": [
+    "two forced fresh consumer compiles each; synthetic actual module composition, not Fourcans",
+    "candidate warm16.84s includes rebuilding derive/Store and is not compared",
+    "bad-layout fixture additionally reports matching missing MemoryField implementation error",
+    "no Wasm or actualIC runtime changes/claim",
+    "single-derive only in isolated fixture; repository unchanged"
+  ]
+}

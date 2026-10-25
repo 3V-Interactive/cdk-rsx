@@ -1,0 +1,383 @@
+{
+  "created_utc": "2026-10-19T01:56:43.505576+00:00",
+  "qualification": "Provisional ordinary short+full8 and whole-returning-entry short observer. Canonical Candid/native interface, full observer, Chat and Takt lifecycle are not supplied by this packet.",
+  "source": {
+    "base": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+    "primitive": "b0cf7ebd",
+    "adapter": "e757e488",
+    "adoption": "729c20e7",
+    "retention_correctness": "32b1b3be",
+    "untrimmed_runtime": "fb4c6c9a",
+    "terminal_runtime": "87e836c4",
+    "build_tool_only": "3453ccae",
+    "compiled_source_files": 339,
+    "unchanged_during_build_and_benchmarks": true,
+    "store_runtime_byte_matches_phase4": true,
+    "no_descriptor_cache_candidate": true,
+    "no_rejected_cell_projection_candidate": true
+  },
+  "build": {
+    "wall_seconds": 335.3658397370018,
+    "returncode": 0,
+    "source_unchanged": true,
+    "changed_files": [],
+    "finished_at": "2026-10-19T01:46:24.643350+00:00"
+  },
+  "environment": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target",
+    "CARGO_TERM_VERBOSE": null,
+    "RUSTUP_HOME": "/srv/shared/code/icrustmem/ver1/.rustup",
+    "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home"
+  },
+  "short_summary": {
+    "instruction_change_percent": -8.716763063553989,
+    "ordinary_cycle_charge_change_percent": -7.989721561628549,
+    "control_rounds": 20,
+    "candidate_rounds": 18
+  },
+  "full_summary": {
+    "exact_work": {
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "processedEndpointMessages": "180000",
+      "dispatches": 27600,
+      "wireItems": "360000",
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "traps": 0
+    },
+    "all_work_matches": true,
+    "all_tails_zero": true,
+    "all_traps_failures_rejections_zero": true,
+    "ordinary_cycle_charge_change_percent": -8.044943967098616,
+    "feed_plus_drain_round_change_percent": -2.304147465437789,
+    "retention_fix_exception": {
+      "commit": "32b1b3be",
+      "accepted_main_commit": "a7502038",
+      "max_results_per_typed_engine": 4096,
+      "upper_bound_total_workflows_per_canister": 2400,
+      "typed_engines_per_canister": 7,
+      "scope": "The result-retention eviction branch is inactive because even the total population per canister is below each typed engine limit; this does not qualify that independent correctness fix."
+    }
+  },
+  "files": {
+    "screen/build-launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/build-launch.json",
+      "source_bytes": 1147,
+      "source_sha256": "6fddfd9f07cec14e8f99f03dacb6f5a80cc78d23e3b8db9bed32682f4d3e6d39",
+      "archived_bytes": 1147,
+      "archived_sha256": "6fddfd9f07cec14e8f99f03dacb6f5a80cc78d23e3b8db9bed32682f4d3e6d39"
+    },
+    "screen/build-wall-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/build-wall-receipt.json",
+      "source_bytes": 163,
+      "source_sha256": "46b3ac569bbcd9a1794b8c50ce3e993fd4a5afa08c9fd0833878f07f3501301c",
+      "archived_bytes": 163,
+      "archived_sha256": "46b3ac569bbcd9a1794b8c50ce3e993fd4a5afa08c9fd0833878f07f3501301c"
+    },
+    "screen/interface-review.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/interface-review.json",
+      "source_bytes": 44459,
+      "source_sha256": "51958883f018177bb606e20ef2184a517d1b0adcabd602faa6729717bd287d6f",
+      "archived_bytes": 44459,
+      "archived_sha256": "51958883f018177bb606e20ef2184a517d1b0adcabd602faa6729717bd287d6f"
+    },
+    "screen/harness-source-review.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/harness-source-review.json",
+      "source_bytes": 3668,
+      "source_sha256": "bf33383e501a19880603cb765dc06c351a8bfc154bee89fd06bb6a1b5c332606",
+      "archived_bytes": 3668,
+      "archived_sha256": "bf33383e501a19880603cb765dc06c351a8bfc154bee89fd06bb6a1b5c332606"
+    },
+    "screen/post-benchmark-source-guard.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/post-benchmark-source-guard.json",
+      "source_bytes": 306,
+      "source_sha256": "739ab4caaf5d3ad3d85c531e0cd114aa8baff0f19bf28d1727a13bdba55c0e40",
+      "archived_bytes": 306,
+      "archived_sha256": "739ab4caaf5d3ad3d85c531e0cd114aa8baff0f19bf28d1727a13bdba55c0e40"
+    },
+    "screen/comparison.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/comparison.json",
+      "source_bytes": 3938,
+      "source_sha256": "504097421a6a03ba473bb0257f6f4fff1c83cd227ab351d1bffc9b858bbf776e",
+      "archived_bytes": 3938,
+      "archived_sha256": "504097421a6a03ba473bb0257f6f4fff1c83cd227ab351d1bffc9b858bbf776e"
+    },
+    "screen/audit-screen.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/audit-screen.py",
+      "source_bytes": 3618,
+      "source_sha256": "84dae82bb56287a7b78f2c168217721d465c307a632c3532a66e2205b31cf9d4",
+      "archived_bytes": 3618,
+      "archived_sha256": "84dae82bb56287a7b78f2c168217721d465c307a632c3532a66e2205b31cf9d4"
+    },
+    "screen/audit-full.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/audit-full.py",
+      "source_bytes": 3985,
+      "source_sha256": "16f68f021368b24f8e3c1b2eaaca179fe2570ebd2a6d49b3d51c7b6126bf0d6a",
+      "archived_bytes": 3985,
+      "archived_sha256": "16f68f021368b24f8e3c1b2eaaca179fe2570ebd2a6d49b3d51c7b6126bf0d6a"
+    },
+    "screen/run-build.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/run-build.py",
+      "source_bytes": 1562,
+      "source_sha256": "7585547ebb8baa073d4c67f4be20da28bbfb0467c3148c2f5388b3ff87d67228",
+      "archived_bytes": 1562,
+      "archived_sha256": "7585547ebb8baa073d4c67f4be20da28bbfb0467c3148c2f5388b3ff87d67228"
+    },
+    "screen/run-screen.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/run-screen.py",
+      "source_bytes": 1607,
+      "source_sha256": "571fa87630d996cf5613acf7cc4a6fa0fe6fc575a77f25025194a1344977fc2e",
+      "archived_bytes": 1607,
+      "archived_sha256": "571fa87630d996cf5613acf7cc4a6fa0fe6fc575a77f25025194a1344977fc2e"
+    },
+    "screen/package-screen.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/package-screen.py",
+      "source_bytes": 5496,
+      "source_sha256": "8c8eef3e34adc2b46a400af29d913f91cb27540fbee87af0031db25d13d755cb",
+      "archived_bytes": 5496,
+      "archived_sha256": "8c8eef3e34adc2b46a400af29d913f91cb27540fbee87af0031db25d13d755cb"
+    },
+    "screen/build.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/build.log",
+      "source_bytes": 9030,
+      "source_sha256": "e8bff5f1589146cd8bb9899f3d0c0669add35a3fd9d4b4d3048c545676a62c6c",
+      "archived_bytes": 1824,
+      "archived_sha256": "687ec1fb017b3484ef101b0e9ba2a66a03c556dc91b3e8eae11761ef7d7bb5c3"
+    },
+    "screen/frozen-interface.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/frozen-interface.json",
+      "source_bytes": 39887,
+      "source_sha256": "be5bedc016def7b67b2d9c7d7b7e34e39520cfbeab84fa41286099a62e94bac5",
+      "archived_bytes": 15163,
+      "archived_sha256": "9dea8ca9e40cbaeaf0202c8242a9b30597b6f858d25d284e7e456ec57913ba78"
+    },
+    "screen/manifest.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/manifest.json",
+      "source_bytes": 47481,
+      "source_sha256": "a32fff46593c3321897085eefcb64dcbc5b04aa7f2439ceb8ba0663ee4239ae2",
+      "archived_bytes": 17223,
+      "archived_sha256": "09ab44f98ae5a393a2a64a71f192bc16428a33afdd88a0a96ed6db8718bebd04"
+    },
+    "screen/reviewed-source-diff.patch.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/reviewed-source-diff.patch",
+      "source_bytes": 102399,
+      "source_sha256": "0297c0dc1d27b3e5b4b71f2243aebc2b960409c89eea77b6f65fdd607dc86bc6",
+      "archived_bytes": 22432,
+      "archived_sha256": "e44fc24cc4d9a97c639466f20c5bdb18f45df6ed23445d007c9b5a6a5e649d29"
+    },
+    "screen/rrt-fourcans-canister.build.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/rrt-fourcans-canister.build.json",
+      "source_bytes": 42488,
+      "source_sha256": "9acce7187c6c5fc00d3943fd1c6ec754ae6915b713358847e07f853851d9e996",
+      "archived_bytes": 16109,
+      "archived_sha256": "bdf5cb5a076be8972209e995b05c38de6b688f16941b45e7e901519892933677"
+    },
+    "screen/rrt-fourcans-canister.did.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/rrt-fourcans-canister.did",
+      "source_bytes": 14927,
+      "source_sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272",
+      "archived_bytes": 3908,
+      "archived_sha256": "d49503c67dd7b4e3c7f9de55e18beb7d24e3ada6645f8175fe7ba8417474a7d5"
+    },
+    "screen/rrt-fourcans-canister.inspect.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/rrt-fourcans-canister.inspect.json",
+      "source_bytes": 61,
+      "source_sha256": "6a1aabaf2af9076aae0cb6624eb6867de32aa137c5066f72c72170ea5e7ad550",
+      "archived_bytes": 71,
+      "archived_sha256": "e8a9fc8fb030c27e22ab5d1dcd9e072cac86079b35100264fde69c3d51ed6df6"
+    },
+    "screen/rrt-fourcans-canister.memory.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/rrt-fourcans-canister.memory.json",
+      "source_bytes": 626,
+      "source_sha256": "e713fb5582ca026cb7a16c9aaecc3dc1554706dfa89396757e2acf66a47faa24",
+      "archived_bytes": 367,
+      "archived_sha256": "84db31cc01e08bfbcbebd298f85069fb18d83a47bd257d9b62b58c771e622d0b"
+    },
+    "screen/rrt-fourcans-canister.toolchain.txt.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/rrt-fourcans-canister.toolchain.txt",
+      "source_bytes": 214,
+      "source_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "archived_bytes": 176,
+      "archived_sha256": "4a0c9965fab1a8e0aaed763a2fe8384a5489176f77e21c541d01e486ef202053"
+    },
+    "screen/rrt-fourcans-canister.SCREEN_SHA256SUMS.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/rrt-fourcans-canister.SCREEN_SHA256SUMS",
+      "source_bytes": 587,
+      "source_sha256": "8f3464896b2383feb414d8925e3e7fb3e0b3f2aacbd20591110a01f0d3591e6e",
+      "archived_bytes": 337,
+      "archived_sha256": "744ce3289da09845a567846a0f8b2922272ca99c3970f816cbc02463cbe6eff4"
+    },
+    "observer/observer-receipt.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal-outer/observer-receipt.json",
+      "source_bytes": 23980,
+      "source_sha256": "9e1a0745e74bd20fa400edbc324015f91640603fc88f95b7c1bfa2d10238e632",
+      "archived_bytes": 5606,
+      "archived_sha256": "b7ad71051c499137e9fccbc14b39143ad5952eca9afa849bbc92cde3e39cfb96"
+    },
+    "observer/manifest.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal-outer/manifest.json",
+      "source_bytes": 28783,
+      "source_sha256": "149129c836b120742132bcbe059d004e27f42cbeca839e88af091c176120be70",
+      "archived_bytes": 6859,
+      "archived_sha256": "539fde764de1cc6327346996303799c05e7d140d20960b00e8db93add1e40e21"
+    },
+    "observer/check-candid.txt.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal-outer/check-candid.txt",
+      "source_bytes": 139,
+      "source_sha256": "79f91e4e4376819144e9d4f07c23d1e28c25144820332c010f5d8d938d8bd742",
+      "archived_bytes": 134,
+      "archived_sha256": "ca696ce620497d942ada8f218db606c1138ef849a04b4623904895d3c98dc8be"
+    },
+    "observer/inspect.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal-outer/inspect.json",
+      "source_bytes": 61,
+      "source_sha256": "8a029f3f739cbbdb6feb779cbe90185ac4d3f42559c1eee82702ce4c3de7dd3d",
+      "archived_bytes": 71,
+      "archived_sha256": "c5008fd8a19f514bb1238a2ccf9390cf25e48219a1b7d9b0f5c3b8fe212a6083"
+    },
+    "artifacts/ordinary.wasm.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal/reactor_cell.wasm",
+      "source_bytes": 6021025,
+      "source_sha256": "e667a344428b3f468fdf0e4e2e814365b91d4662a597524e555bed6872cac45e",
+      "archived_bytes": 1356996,
+      "archived_sha256": "3a7a2cbe16b56f7e5db933a469e5c51361cdfabb326d5aff6a12461837e2290f"
+    },
+    "artifacts/observer.wasm.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-fourcans-native-terminal-outer/reactor_cell.wasm",
+      "source_bytes": 6022608,
+      "source_sha256": "ee760e76239c0c937b3b1a7921313b5dfe9a7fa0a2f20a9bf02ea255accbfafb",
+      "archived_bytes": 1357892,
+      "archived_sha256": "3baa3bc91933cd65733c78fce95878d03828ee242e8970c6dc3b80828902f04a"
+    },
+    "control-full/raw.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-7008dad6.json",
+      "source_bytes": 271380,
+      "source_sha256": "f085d375fa44fd295320344737193c381425f0d1e8b992649fd8ab4f6e76e9eb",
+      "archived_bytes": 33378,
+      "archived_sha256": "baf199fc4e89d867fe3653c0468ed0d73eba97de9ad7eb0e9c54021f9cbbbefd"
+    },
+    "control-short-ordinary/raw.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase4-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-7008dad6.json",
+      "source_bytes": 121809,
+      "source_sha256": "c5738db1c160c278068035ed70b4ad49c3bb62bb8adcf6c869e672a0994d4e03",
+      "archived_bytes": 26149,
+      "archived_sha256": "d3cf11fd10824e3d65f0e7aebf9229f6d521941ff693b74b2fe80256b92100a1"
+    },
+    "control-short-observer/raw.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/screen-phase4/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-11a5c0eb.json",
+      "source_bytes": 245549,
+      "source_sha256": "c371f65dc0a71843592cc6ed2b9eafc89a82e4f9f551bf82721c1e92f9d06d7c",
+      "archived_bytes": 38232,
+      "archived_sha256": "45d4103055d12e16fe791735b623259f1e4b481cb9bd7aaa18666dd86a473ddb"
+    },
+    "candidate-short-ordinary/raw.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e667a344.json",
+      "source_bytes": 163422,
+      "source_sha256": "d6525b76a76ed5ff8edd798d91aef4f2aa07cb7fb035f2742ed8aafde778d632",
+      "archived_bytes": 42281,
+      "archived_sha256": "b41663c0006218b333bdfd6b7efd2d67149c8fbdbc1edc56601cdbbb10571169"
+    },
+    "candidate-short-ordinary/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-ordinary/launch.json",
+      "source_bytes": 660,
+      "source_sha256": "bf4c859c06305570dd075755667bc7f8859a7036515723f5b54802b23bf71089",
+      "archived_bytes": 660,
+      "archived_sha256": "bf4c859c06305570dd075755667bc7f8859a7036515723f5b54802b23bf71089"
+    },
+    "candidate-short-ordinary/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-ordinary/process-receipt.json",
+      "source_bytes": 717,
+      "source_sha256": "6510017b2929e1626af5fe39dcc370f3063fc881a39cbd099d7268ae1341df9e",
+      "archived_bytes": 717,
+      "archived_sha256": "6510017b2929e1626af5fe39dcc370f3063fc881a39cbd099d7268ae1341df9e"
+    },
+    "candidate-short-ordinary/run.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-ordinary/run.log",
+      "source_bytes": 980,
+      "source_sha256": "f0abfc7a067443a007cd7d474eeda072467e61d7f8fab8addaddad578c97b9a0",
+      "archived_bytes": 353,
+      "archived_sha256": "4f2815ae5bec885cb3e3511a1a172f3eb153a6ed570fca73ab72b69abd0d6a90"
+    },
+    "candidate-short-observer/raw.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ee760e76.json",
+      "source_bytes": 264332,
+      "source_sha256": "3ee34bc1eef50d5c5d706f8832ae56b2a0102646e10a17108d4b2449471d7814",
+      "archived_bytes": 37474,
+      "archived_sha256": "fab66529206b88f8f16c79fd40a8718aed7a9c94a6123be8816762b458e91a54"
+    },
+    "candidate-short-observer/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-observer/launch.json",
+      "source_bytes": 608,
+      "source_sha256": "adac3f7987c0a9f1619136b6a88153f3d4083e42d30ecba915f3960b5efaff62",
+      "archived_bytes": 608,
+      "archived_sha256": "adac3f7987c0a9f1619136b6a88153f3d4083e42d30ecba915f3960b5efaff62"
+    },
+    "candidate-short-observer/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-observer/process-receipt.json",
+      "source_bytes": 665,
+      "source_sha256": "ce13455d2c617b54f859c575856069825fba62d5be3a758759518cd2ea4ae72e",
+      "archived_bytes": 665,
+      "archived_sha256": "ce13455d2c617b54f859c575856069825fba62d5be3a758759518cd2ea4ae72e"
+    },
+    "candidate-short-observer/run.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-observer/run.log",
+      "source_bytes": 1756,
+      "source_sha256": "90257e02bfef126e20540989d320920f58d9df7faff39fcf96b709aa192e9d04",
+      "archived_bytes": 681,
+      "archived_sha256": "3fdc2df2cf5c8fbeb3385547c21cf3c7723d6c71c2b04aeb979847ab399ac23b"
+    },
+    "candidate-full-ordinary/raw.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-full-ordinary-8/heavy-sustained-30rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e667a344.json",
+      "source_bytes": 311165,
+      "source_sha256": "504a78b95b2b07fc08239384766fb265b8dc5601d24b76ad04cdb42d41a111ee",
+      "archived_bytes": 50065,
+      "archived_sha256": "720b19778985f4d7e5c43f331d095f4609e2b7ebf55ede68c3bbfad24d953e91"
+    },
+    "candidate-full-ordinary/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-full-ordinary-8/launch.json",
+      "source_bytes": 859,
+      "source_sha256": "4c4789b3ca15612bf53da142be1a394860b598f8799d6ac9b9cbc129eb9be9b4",
+      "archived_bytes": 859,
+      "archived_sha256": "4c4789b3ca15612bf53da142be1a394860b598f8799d6ac9b9cbc129eb9be9b4"
+    },
+    "candidate-full-ordinary/process-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-full-ordinary-8/process-receipt.json",
+      "source_bytes": 916,
+      "source_sha256": "f6576c1d662ba2044dff5b19b76e4cc24e41d97e12f03ab807de13b1deae2238",
+      "archived_bytes": 916,
+      "archived_sha256": "f6576c1d662ba2044dff5b19b76e4cc24e41d97e12f03ab807de13b1deae2238"
+    },
+    "candidate-full-ordinary/run.log.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-full-ordinary-8/run.log",
+      "source_bytes": 7965,
+      "source_sha256": "b86ff4062332461dfffca5b7470354ce8607b543b8270b5b4bf0160380092e06",
+      "archived_bytes": 759,
+      "archived_sha256": "793435f704d7b74e4ceedcfc0fc60a8b5086d03335706bf7ecd9c983acd24121"
+    },
+    "candidate-full-ordinary/comparison.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-full-ordinary-8/comparison.json",
+      "source_bytes": 19768,
+      "source_sha256": "e5a5fd3c3481fbfcc6e9e131a8bd280c8dec03c9c777dd265a8574a7df57ca6d",
+      "archived_bytes": 19768,
+      "archived_sha256": "e5a5fd3c3481fbfcc6e9e131a8bd280c8dec03c9c777dd265a8574a7df57ca6d"
+    },
+    "control-source.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/source.json.gz",
+      "source_bytes": 758289,
+      "source_sha256": "d2b42829248b952e05c8cfd2d1669c5935bcead0a8e7244d222219a85caef54b",
+      "archived_bytes": 758289,
+      "archived_sha256": "d2b42829248b952e05c8cfd2d1669c5935bcead0a8e7244d222219a85caef54b"
+    },
+    "candidate-source.json.gz": {
+      "archived_bytes": 790810,
+      "archived_sha256": "55fc4f93cabe4a035ecfa58d82c8802906ef94d3469cee974305b6cf9f67dedd",
+      "source_files": 339
+    }
+  }
+}

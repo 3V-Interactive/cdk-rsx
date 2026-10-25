@@ -1,0 +1,2 @@
+2026-10-18T17:21:26.885650Z  INFO pocket_ic_server: The PocketIC server is listening on port 45369
+RejectResponse { reject_code: CanisterError, reject_message: "Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister Wasm memory is incompatible with its Wasm module: the Wasm memory (18153472 bytes) is smaller than the minimum Wasm memory (1075904512 bytes) declared by the canister module.", error_code: CanisterContractViolation, certified: true }

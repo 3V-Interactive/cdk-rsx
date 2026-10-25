@@ -1,0 +1,4268 @@
+{
+  "comparisons": [
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "d3e7f08e164134dd320af9177d201f6ed0ec68eee0b684e443f49f51ad1e48a3",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "7d87cc53183bbb6175803b966dd5d4abdd36c4b56f7ecbe34c0a69dc95deae60",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "1edb2af12f873feb86bfaf2bb5e4a5083f7d8fbef7731545b5bbd5795441f81c",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "bbf3a5042f77410ed250d3cb51cca353fad8badba19cb26a55ad99df1b522298",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "4f144354a8cc0f8b2ef40871dc4e9012fc264700a3770626f76f3a66c7f4b346",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "0a7013a3234635c8ce64616a545cd869a8626040d5527c1672734db5159beb87",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "61ea3ea758b0c20c368f06b1c3b0e54688590bb5172253dccc3591f34fe8545d",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "ea905f753f9493126536277af52f29701416697f80507248da413f54e1fb51e2",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "9b75a8fbeabc797a01b620e4039ef80c9b8eb3172f680e032a6db5cf50fb6b87",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "9b75a8fbeabc797a01b620e4039ef80c9b8eb3172f680e032a6db5cf50fb6b87",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "272baba03b2849db2fdef99ef495daee6ba518d612ad5f9606ac0a9ae5596dbd",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "f2aa43a075c774d0cb39fc5f4069ef9644a46b73310d4426990b5739d63b7d21",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "6317808a6b15ab6f0c9889e5bf91a0ac7a49e45942f1229b726c267da787b9c6",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "0966320eb848d7896dbad9037a4b63bfb49b1833e14ea3a92161b365b608e8c0",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "f2aa43a075c774d0cb39fc5f4069ef9644a46b73310d4426990b5739d63b7d21",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "0966320eb848d7896dbad9037a4b63bfb49b1833e14ea3a92161b365b608e8c0",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "f2aa43a075c774d0cb39fc5f4069ef9644a46b73310d4426990b5739d63b7d21",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "0966320eb848d7896dbad9037a4b63bfb49b1833e14ea3a92161b365b608e8c0",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "594364182c96d2efe3d5551ebad8a8643dbe549d9821c75f3a5faaf774cb9ec9",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "f5db990b838152dfe788164cfece5f07d964143afd9c9c57a365bca10520adb0",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "0e585a44fcaba28997ec59c89550ed423e7730c99cc7a62614e1e6b748a0b278",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "f4b7328a3d71df4760b314c297846d4e2880f8a8e8a51ae1ebddbf13a20442cc",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "d2b3163c4eea86899ba73a42d0ce3f9a5d3f474e875146e22f7b5e381eeebd2f",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "b50acde2e44fcdee33ec3dd1867092d6bb42da819e1e982e829d918d4a98d43a",
+      "samples": 64
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "e01945385544821036a8d12487d7119699075eb2315c6902ca448fb1a35d0a9a",
+      "samples": 32
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "d4c0177e310c68dae41a55e4034fee30221cf98ffeba3e8f7a7cd27e225a6023",
+      "samples": 32
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "accepted-baseline-final64-20261022",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-native-rerun-02-analytics-native-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-exact-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "analytics-screen-batch-01-analytics-minima-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "baseline-screen-16-01",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "borrowed-audit-screen-01-dense-audit-borrow-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "combined-isolation-01-dense-combined-exact-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "dense-row-screen-01",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hotmeta-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-hylix-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-minima-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "exact-screen-batch-01-cold-native-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "d3e7f08e164134dd320af9177d201f6ed0ec68eee0b684e443f49f51ad1e48a3",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "7d87cc53183bbb6175803b966dd5d4abdd36c4b56f7ecbe34c0a69dc95deae60",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "1edb2af12f873feb86bfaf2bb5e4a5083f7d8fbef7731545b5bbd5795441f81c",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "bbf3a5042f77410ed250d3cb51cca353fad8badba19cb26a55ad99df1b522298",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "4f144354a8cc0f8b2ef40871dc4e9012fc264700a3770626f76f3a66c7f4b346",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "0a7013a3234635c8ce64616a545cd869a8626040d5527c1672734db5159beb87",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "61ea3ea758b0c20c368f06b1c3b0e54688590bb5172253dccc3591f34fe8545d",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "ea905f753f9493126536277af52f29701416697f80507248da413f54e1fb51e2",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "9b75a8fbeabc797a01b620e4039ef80c9b8eb3172f680e032a6db5cf50fb6b87",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "9b75a8fbeabc797a01b620e4039ef80c9b8eb3172f680e032a6db5cf50fb6b87",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "272baba03b2849db2fdef99ef495daee6ba518d612ad5f9606ac0a9ae5596dbd",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "f2aa43a075c774d0cb39fc5f4069ef9644a46b73310d4426990b5739d63b7d21",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "6317808a6b15ab6f0c9889e5bf91a0ac7a49e45942f1229b726c267da787b9c6",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "0966320eb848d7896dbad9037a4b63bfb49b1833e14ea3a92161b365b608e8c0",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "f2aa43a075c774d0cb39fc5f4069ef9644a46b73310d4426990b5739d63b7d21",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "0966320eb848d7896dbad9037a4b63bfb49b1833e14ea3a92161b365b608e8c0",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "f2aa43a075c774d0cb39fc5f4069ef9644a46b73310d4426990b5739d63b7d21",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "0966320eb848d7896dbad9037a4b63bfb49b1833e14ea3a92161b365b608e8c0",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "594364182c96d2efe3d5551ebad8a8643dbe549d9821c75f3a5faaf774cb9ec9",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "f5db990b838152dfe788164cfece5f07d964143afd9c9c57a365bca10520adb0",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "0e585a44fcaba28997ec59c89550ed423e7730c99cc7a62614e1e6b748a0b278",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "f4b7328a3d71df4760b314c297846d4e2880f8a8e8a51ae1ebddbf13a20442cc",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "d2b3163c4eea86899ba73a42d0ce3f9a5d3f474e875146e22f7b5e381eeebd2f",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "b50acde2e44fcdee33ec3dd1867092d6bb42da819e1e982e829d918d4a98d43a",
+      "samples": 64
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "e01945385544821036a8d12487d7119699075eb2315c6902ca448fb1a35d0a9a",
+      "samples": 32
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "d4c0177e310c68dae41a55e4034fee30221cf98ffeba3e8f7a7cd27e225a6023",
+      "samples": 32
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "final02-dense-combined-exact-final",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "inline4-screen-01-likes-exact-inline4-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-category-pair-control-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "late-category-screen-01-dense-row-lazy-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-analytics-dense-native-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-minima-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "late-qualified-screen-01-cold-span-native-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "likes-inline-screen-02-likes-exact-inline-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "noop",
+      "responseDigest": "3c032a44a2ff1bb87b0cda5a3ee48c6511366698f4c89e5a30ecab66168cc35e",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "stats-read",
+      "responseDigest": "32ae92210dea402638d20cfbdc52c0bf835fbed3d6dd590ce9aa19627a60c44f",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "register",
+      "responseDigest": "ea1463460cab0509b60266736c8068e61ab0cf04d265bee8e046d92591141339",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "profile-update",
+      "responseDigest": "c082f24a3b65eb0fac3b144f09e8643720f0082ffa12ae37116c07351651a016",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "category-create",
+      "responseDigest": "21eda6c3ba1daae0e9aa4f6fd14718d333ab7a5d560ae8d211c36057dcbc16db",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "topic-create",
+      "responseDigest": "e96d0bf379bea57ec86ce4065a350f0e35cb9cd9b5f25ed269207bd955b3c402",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "reply",
+      "responseDigest": "99d50bd754d86af801cfcc3d539367be629d06a55b4844e59a85cd0bc7b1da54",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "post-edit-grow",
+      "responseDigest": "41150c50b045f68e66e0bfc241f90f689e7b51cb9aa1f589a00c822e271c3027",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "like-add",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "like-idempotent",
+      "responseDigest": "f0e285e1fe846820dd2ca6eb7a3c69fd35067196295759c07edea080cebc54fe",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "like-remove",
+      "responseDigest": "2997e612414c7413351ea0f3ad994722aae9cce7a0cd01373a0f836ff6c53af4",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "watch-add",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "read-advance",
+      "responseDigest": "12e6b6ac3e1e6dc0ea6614bb820938ed14f40aee8e2276eb3108da44aa69004c",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "watch-remove",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "topic-lock",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "topic-unlock",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "post-hide",
+      "responseDigest": "26de0f71ca8ae9942c68c112feebe4bfcbc0a39e8c84bc95d63d22982bac6003",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "post-unhide",
+      "responseDigest": "822beeddb26e880162defdd0d197cf4652a8ff3031424d89a75a2b4089979205",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "user-get",
+      "responseDigest": "571cf165b15593b08b71308cfa38622c9e79c463e66662c079d121fc29c7d3ca",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "post-get",
+      "responseDigest": "fec0a1df58edafff692420f048defa0f41891b5a5b51913e3f1a7c3e597636a8",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "topic-read",
+      "responseDigest": "c7cbdedd6ecd5edcf97d443b452e1ae4e6f1ec3090e7d296af39e5e3152ebe92",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "category-feed",
+      "responseDigest": "c339e5c6bed8d5a1c4682b31812e43fa4de05e08ab834d52ca19e38d4a24d137",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "global-feed",
+      "responseDigest": "61907b66a7f1b6947f4a5e1bb5a35188e6e3746df3a71e2b7889c92887beb304",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "author-posts",
+      "responseDigest": "42df115930fc08bf0701d53c733425be2c3e635137f53ae7e6d21afe3cfd2e72",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "dashboard",
+      "responseDigest": "986660c2fc284713a690e0510d6d24fc355d6bba83e53c9346cdb1f56b97bb0c",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "mixed-discussion",
+      "responseDigest": "81484f9b51cb50736d7368c66993b5be6ae2ac12d21b23106239b627880085b0",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "content-audit",
+      "responseDigest": "c6ac0ab621d90fb43f37fcc50676fcb00a574c4d2f1c51d97b0ec76f15df3645",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "topic-reconciliation",
+      "responseDigest": "eee29170a90e6bfc38fd2c73fce65374d1c549d9ecedf7d4d53330ec2b21af61",
+      "samples": 16
+    },
+    {
+      "gate": "ready-exact-screen-01-dense-split-screen",
+      "matched": true,
+      "phase": "author-rollup",
+      "responseDigest": "0aded6f46bc3a3447420bd7e2e120d50ee2d6edf7a59f7e754cf56836f1dba28",
+      "samples": 16
+    }
+  ],
+  "format": "forum-exact-schedule-digest-audits-v1"
+}

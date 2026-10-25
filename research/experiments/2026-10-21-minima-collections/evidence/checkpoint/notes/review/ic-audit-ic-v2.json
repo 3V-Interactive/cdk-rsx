@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "recordedUtc": "2026-10-21T20:32:00.067797+00:00",
+  "packet": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/results/ic-v2",
+  "packetSha256": "3bb69f7bc93bde14762c2eaa019b43ad9410046a0314ab5d37675ed1b084d391",
+  "artifactSha256": "445b5e3cf4ccb8c581970c7e284eb74521e3915686d3e09d6567efc6e4bd2c48",
+  "series": 159,
+  "freshExecutions": 5088,
+  "methodCounts": {
+    "noop": 1,
+    "lookup": 87,
+    "bloom_lookup": 24,
+    "hll_observe": 24,
+    "scan": 15,
+    "hll_estimate": 3,
+    "modify": 5
+  },
+  "totalSeriesInstructions": 7032409852,
+  "sourceReceiptChecks": [
+    "run.mjs",
+    "README.md",
+    "measurement.mjs",
+    "pic-http.mjs",
+    "../../ver1/tools/wire-client.mjs",
+    "../../ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+    "../../rrt/bench/chat-rsx/scripts/verify-build.mjs",
+    "../../rrt/bench/chat-rsx/package-lock.json",
+    "src/lib.rs",
+    "src/api.rs",
+    "src/tables/mod.rs"
+  ],
+  "lifecycleStages": [
+    "same-wasm-keep",
+    "incompatible-contract-upgrade-rollback",
+    "trapped-replacement-rollback",
+    "committed-replacement-keep-and-original-value-restore",
+    "new-hll-batch-idempotency-and-keep"
+  ],
+  "qualification": "Independent receipt/stat/oracle arithmetic and bounded trace audit. Source-reviewed host checks per-call replies; the full reply series is not separately retained in summary rows. Lifecycle status is from that actual checked runner, not a second independent installation."
+}

@@ -1,0 +1,68 @@
+{
+  "status": "PASS_COMPACT_PACKET_SEALED_AND_STREAM_VERIFIED",
+  "contentsSha256": "6f18e447e1f65716140f5cf6d05f5c8d5e5380356cd3e7ea286a137d1557c1ce",
+  "membersInventorySha256": "b6ce6924baa534bb03edf72851f3b2ae5bf3a6e704e6bc439d130418212a0240",
+  "metadataFiles": [
+    {
+      "archivePath": "minima-all-2026-10-22/contents.json",
+      "bytes": 8944247,
+      "sha256": "6f18e447e1f65716140f5cf6d05f5c8d5e5380356cd3e7ea286a137d1557c1ce"
+    },
+    {
+      "archivePath": "minima-all-2026-10-22/README.md",
+      "bytes": 1845,
+      "sha256": "0769cb7aa33ec93af2f44c4c98d57f121172374c937e0b8786d26a0f7d7a8ad8"
+    },
+    {
+      "archivePath": "minima-all-2026-10-22/SHA256SUMS",
+      "bytes": 2615762,
+      "sha256": "491cf6167444a9f9f3a018e4cd34ae12cdd2b93f4bd28f8bfd36315ac2a0f808"
+    }
+  ],
+  "sampleExtractPaths": [
+    "minima-all-2026-10-22/README.md",
+    "minima-all-2026-10-22/tools/project-traces.py",
+    "minima-all-2026-10-22/tools/verify.py",
+    "minima-all-2026-10-22/derived-traces/main/papers-run/traces/profile-exaloglog/trace-without-modules.json",
+    "minima-all-2026-10-22/repository/playground/minima-all-20261022/results/main/papers-comparison.csv",
+    "minima-all-2026-10-22/repository/playground/minima-all-20261022/results/main/papers-run/traces/profile-exaloglog/trace.json.gz"
+  ],
+  "counts": {
+    "retainedMembers": 14807,
+    "omittedPayloads": 3423,
+    "originalRawSnapshots": 15,
+    "projectedTraces": 3296,
+    "projectedExecutionRecords": 83834
+  },
+  "logicalRetainedBytes": 2915561584,
+  "uniqueRetainedBytes": 2848378510,
+  "scope": "All saved study result/reply/per-function/profile/receipt data, candidate notes/patches/reviews/protocol hashes and cheap prepared artifacts are retained. Every one of3296new-study trace projections removes only top-level modules; all other JSON values were preserved and round-trip checked. Full module instrumentation/origin maps, source/debug wrappers, large raw Wasms and bulk original trace containers remain local/external. Member verification is not full raw/source/origin or unchanged absolute-auditor replay.",
+  "archive": "minima-all-2026-10-22.tar.xz",
+  "archiveStoredAs": "Standard48MiB split byte sequence; concatenate parts in lexical order",
+  "archiveBytes": 71161484,
+  "archiveSha256": "02cd437e9c1d5804014b4f86b563b6e74118abd48f4a58503331e5ffbeda2a4b",
+  "parts": [
+    {
+      "path": "minima-all-2026-10-22.tar.xz.part-00",
+      "bytes": 50331648,
+      "sha256": "ad5b0a2a861ccfa2fbd638dd391cb5b54f0c332b54e8dc70e161a79d9075b3a2"
+    },
+    {
+      "path": "minima-all-2026-10-22.tar.xz.part-01",
+      "bytes": 20829836,
+      "sha256": "d5b806e5ea18d8fbf6aab3d2fa15e461afbe9f7cb93d0d46e82960b787c05e97"
+    }
+  ],
+  "compression": "GNUtar sorted names/hardlinks | xz\u22123 \u2212T4 | standard split48MiB; no unsplit copy",
+  "verificationReceipt": {
+    "path": "verification.json",
+    "bytes": 1038,
+    "sha256": "bbab827f1d5cd13928ca0e89709dd72110439e53cf4e47fdc081cc2e7fed0638"
+  },
+  "verificationCounts": {
+    "members": 14807,
+    "regularPayloads": 13573,
+    "hardlinks": 1234,
+    "parts": 2
+  }
+}

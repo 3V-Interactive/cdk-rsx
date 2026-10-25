@@ -1,0 +1,41 @@
+{
+  "name": "round2-sequence-windows",
+  "composition": "Standalone scoped Sequence header and radix windows against d8635bf; other round2 candidates absent",
+  "scope": "588-case one-trial complete sequence catalog screen; no Map point rerun; not full qualification",
+  "baseline_commit": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "baseline_api": "bench/results/2026-10-17-005041/merged/api.json",
+  "baseline_metadata": "research/artifacts/2026-10-17-round2/baseline.json",
+  "source_build_manifest": "bench/results/2026-10-17-round2-sequence-windows/source-before-build.json",
+  "source_build_sha256": "1a6ee3b3d8bcc4edfd688aa11f6ceb929fcb51f0647dcb15c74dda31792a7bd7",
+  "source_delta": {
+    "../ver1/crates/cdk-rsx-collections/src/binding.rs": {
+      "baseline": "89d2c2015287bce93122dfedc859cd50cfb4aa4b12f2f026fc9754ac0152740e",
+      "candidate": "0043a03305218a67d1829255eec7edb0c43d5aadf3144fae3f4180cb6b4e4d19"
+    },
+    "../ver1/crates/cdk-rsx-collections/src/binding/log.rs": {
+      "baseline": "01f5c89bed4b4afc7423f79e8f50f937d8ec0abbefd7b501c88b01cda2022761",
+      "candidate": "3ab82006e226753775fd6b8c9bd81680f33db1e4d0d32245d3fe7c5020781b94"
+    },
+    "../ver1/crates/cdk-rsx-collections/src/binding/sequence.rs": {
+      "baseline": "56d20067c981de30bea13f7e5770f76906e78741ecb7c4df791a5885133d46fd",
+      "candidate": "73da797ec921f54c6760653e4dfa1973725af7461a4892e4873bf61288cd07a9"
+    },
+    "../ver1/crates/cdk-rsx-collections/src/sequence.rs": {
+      "baseline": "4113cf776b0dd69dd321bca66589d4e3fcc7e1762f67303da1d288e2c786a869",
+      "candidate": "a6ea4236df316ba68733147459fc99bdb7c98ea044b9b36598ed46c1a0a1de19"
+    },
+    "../ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs": {
+      "baseline": "3a49be13683f1dd7104835d7b4eb6488aaaf48f1ed3b17caf384de6e45958409",
+      "candidate": "3fc2ee7600c584c60953646a02d1db0b80ccb2f8cf51dbb44f1fa98367fcefd1"
+    }
+  },
+  "native_passes": 58,
+  "inputs": {
+    "research/artifacts/2026-10-17-round2/baseline.json": "5eed7f7213b88af3102d6a692ffce4c2c4d45ee01aef8d9b4b6a60cd938f4217",
+    "research/artifacts/2026-10-17-round2/sequence-windows/candidate.patch": "3eb0ec02dab0f18f291092b625dda2881c2bf42f84f9f0b65407482654f4cf5d",
+    "research/artifacts/2026-10-17-round2/sequence-windows/tests.patch": "2d990804a609210f49a6e01ce522846ed6e65e2a678f958f68300cc1d2ac2185",
+    "research/artifacts/2026-10-17-round2/sequence-windows/supplemental.patch": "515c3880f781473a4577219603659f8ea7d8e6d9da196451871d31b42fd52700",
+    "research/artifacts/2026-10-17-round2/sequence-windows/native.log": "b2793cf368ce0df30c8cad79e40f49874593b31a749da18e60f1ed6a70adc846",
+    "research/artifacts/2026-10-17-round2/profiles/sequence.json": "8f80e8ad9ad9f67758db07c0d792f8f35e4ff2c199db467b2fda681f9e0203f3"
+  }
+}

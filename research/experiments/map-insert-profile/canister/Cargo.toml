@@ -1,0 +1,22 @@
+[package]
+name = "map-insert-profile-canister"
+version.workspace = true
+edition.workspace = true
+publish = false
+[lib]
+crate-type = ["cdylib", "rlib"]
+[[bin]]
+name = "map-insert-profile-candid"
+path = "src/candid.rs"
+[features]
+default = []
+stable = []
+profile = ["cdk-rsx-store/profile"]
+trace = ["profile", "cdk-rsx-store/profile-memory"]
+[dependencies]
+candid = "=0.10.38"
+serde = { version = "1", features = ["derive"] }
+map-insert-profile-protocol = { path = "../protocol" }
+cdk-rsx = { path = "../crates/cdk-rsx" }
+cdk-rsx-store = { path = "../crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../crates/cdk-rsx-collections" }

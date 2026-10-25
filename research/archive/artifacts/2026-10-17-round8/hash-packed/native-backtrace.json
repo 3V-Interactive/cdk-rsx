@@ -1,0 +1,11 @@
+{
+  "command": [
+    "bash",
+    "-c",
+    "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8 RUST_BACKTRACE=1\ncargo test --locked -p cdk-rsx-collections --test hash_packed returned_values_are_decoded_before_writeback_and_discard_paths_skip_decoding -- --nocapture"
+  ],
+  "candidate_sha256": "25fadbd442c950174d1c2b47697cd1aceeaeaecdcc647deebf5af6f3dc92a7a6",
+  "exit_code": 101,
+  "elapsed_seconds": 0.4911355972290039,
+  "log_sha256": "b5f5abbbe4761ba3b881d9d306454e6e30367581989f22cd650bd49fed42c20c"
+}

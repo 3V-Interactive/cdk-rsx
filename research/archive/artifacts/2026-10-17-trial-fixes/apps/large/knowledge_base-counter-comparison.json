@@ -1,0 +1,143 @@
+{
+  "scope": "whole SDK/app comparison; same business dataset, intentional cleanup boundary change",
+  "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+  "rows": [
+    {
+      "phase": "before",
+      "counter": "retained_exposed_bytes",
+      "original": 150290944,
+      "final_sdk": 150290944,
+      "delta": 0,
+      "percent": 0.0
+    },
+    {
+      "phase": "before",
+      "counter": "stable_capacity_bytes",
+      "original": 653656064,
+      "final_sdk": 653656064,
+      "delta": 0,
+      "percent": 0.0
+    },
+    {
+      "phase": "before",
+      "counter": "allocated_block_bytes",
+      "original": 793687296,
+      "final_sdk": 793699584,
+      "delta": 12288,
+      "percent": 0.0015482167929269715
+    },
+    {
+      "phase": "before",
+      "counter": "descriptor_pages",
+      "original": 3184,
+      "final_sdk": 3184,
+      "delta": 0,
+      "percent": 0.0
+    },
+    {
+      "phase": "before",
+      "counter": "live_resources",
+      "original": 203588,
+      "final_sdk": 203609,
+      "delta": 21,
+      "percent": 0.010314949800577638
+    },
+    {
+      "phase": "before",
+      "counter": "retired_resources",
+      "original": 176,
+      "final_sdk": 155,
+      "delta": -21,
+      "percent": -11.931818181818182
+    },
+    {
+      "phase": "after",
+      "counter": "retained_exposed_bytes",
+      "original": 422003200,
+      "final_sdk": 422003200,
+      "delta": 0,
+      "percent": 0.0
+    },
+    {
+      "phase": "after",
+      "counter": "stable_capacity_bytes",
+      "original": 972816384,
+      "final_sdk": 869203968,
+      "delta": -103612416,
+      "percent": -10.650767987065482
+    },
+    {
+      "phase": "after",
+      "counter": "allocated_block_bytes",
+      "original": 921365504,
+      "final_sdk": 818956288,
+      "delta": -102409216,
+      "percent": -11.114939245652504
+    },
+    {
+      "phase": "after",
+      "counter": "descriptor_pages",
+      "original": 4789,
+      "final_sdk": 4789,
+      "delta": 0,
+      "percent": 0.0
+    },
+    {
+      "phase": "after",
+      "counter": "live_resources",
+      "original": 203322,
+      "final_sdk": 203322,
+      "delta": 0,
+      "percent": 0.0
+    },
+    {
+      "phase": "after",
+      "counter": "retired_resources",
+      "original": 0,
+      "final_sdk": 0,
+      "delta": 0,
+      "percent": null
+    }
+  ],
+  "cleanup_boundary": {
+    "calls": 9,
+    "checkpoints": [
+      1000,
+      10000,
+      100000
+    ],
+    "samples_per_checkpoint": 3,
+    "old": "ordinary root::with automatic prepass up to8 + explicit reclaim64; returned in-scope64 work count excluded prepass/finalization",
+    "new": "dedicated profile_reclaim64 at most64 work units, pending measured after finalization; no hidden prepass",
+    "termination": "unchanged for large runner: exactly one call per sample, no drain loop in either large workload",
+    "maximum_implicit_turn_difference_across_run": 72,
+    "warning": "queue/checkpoint/capacity may differ from changed cleanup work; full SDK/app comparison does not isolate Object policy"
+  },
+  "memory_before_original": {
+    "stable_memory_bytes": 653656064,
+    "stable_memory_pages": 9974,
+    "wasm_memory_bytes": 167116800,
+    "wasm_memory_pages": 2550
+  },
+  "memory_before_final_sdk": {
+    "stable_memory_bytes": 653656064,
+    "stable_memory_pages": 9974,
+    "wasm_memory_bytes": 167116800,
+    "wasm_memory_pages": 2550
+  },
+  "memory_after_original": {
+    "stable_memory_bytes": 972816384,
+    "stable_memory_pages": 14844,
+    "wasm_memory_bytes": 438829056,
+    "wasm_memory_pages": 6696
+  },
+  "memory_after_final_sdk": {
+    "stable_memory_bytes": 869203968,
+    "stable_memory_pages": 13263,
+    "wasm_memory_bytes": 438829056,
+    "wasm_memory_pages": 6696
+  },
+  "exact_before_after_blob_identities": 100009,
+  "all_editor_grants_preserved": true,
+  "not_isolated_object_policy_attribution": true
+}

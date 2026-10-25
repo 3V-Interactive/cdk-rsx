@@ -1,0 +1,96 @@
+Sequence pool-affinity structural footprint, 2026-10-16
+
+The current production Store already has private pools. The experiment changes
+only sequence radix-node physical allocation from 256 bytes to max(256,
+chunk_bytes<T>()), sharing the resource's chunk pool class. Radix width and reads
+remain 256 bytes. This compares production to that copied experiment, not to
+the historical pre-pool baseline.
+
+Native memory counts only: both release packages compile the identical main.rs,
+with thin LTO and one codegen unit, using the pinned compiler/shared ver1 target.
+Each type/storage pair starts with a fresh Store, a concrete MemoryContract root
+owning one Deque, and one Actor bound to its typed Deque view. Installation uses
+Module::create; mutations and reads use Actor::update/read. It is not an IC
+canister benchmark and does not measure instructions, time, native RSS or actual
+Wasm heap usage. StoreStats physical_bytes here reports VecMemory backing length.
+No production source changed. Package/source/binary hashes are in manifest.json.
+
+For each type, push_back 32,000 values in batches of 512, checking indexed values
+across chunk/radix boundaries, then pop_front every value and check exact order
+and content. Reopen Store between batches and after draining. Empty/drained
+lengths and drained private slots/bytes are asserted zero. The owning Deque stays
+attached after draining; this measures retained reusable pools, not retirement.
+
+All five requested statistics match between retained and stable placement.
+The table therefore shows one copy. Each tuple lists:
+allocated_bytes / allocated_blocks / private_slots / private_slot_bytes /
+pool_reserved_bytes. Units are bytes, not KiB, where applicable.
+
+                               Production                              Affinity
+Empty, every type              19,456 / 13 / 0 / 0 / 0                 19,456 / 13 / 0 / 0 / 0
+Full, u64                      327,168 / 90 / 1,036 / 281,232 / 307,200
+                                                                       322,816 / 88 / 1,036 / 281,792 / 303,104
+Full, fixed object64           4,132,352 / 1,019 / 1,036 / 2,075,024 / 4,112,384
+                                                                       4,263,168 / 1,050 / 1,036 / 2,138,304 / 4,243,456
+Full, variable inline64        4,132,352 / 1,019 / 1,036 / 2,331,280 / 4,112,384
+                                                                       4,263,168 / 1,050 / 1,036 / 2,403,520 / 4,243,456
+Full, external1024             66,153,984 / 32,161 / 1,036 / 537,488 / 598,016
+                                                                       66,161,920 / 32,162 / 1,036 / 547,008 / 606,208
+Drained, every type            28,160 / 17 / 0 / 0 / 8,192             23,808 / 15 / 0 / 0 / 4,096
+
+Full allocation tradeoffs (affinity minus production):
+- u64: -4,352 allocated bytes, -2 allocated blocks, +560 live slot bytes,
+  -4,096 pool-reserved bytes. Shared pooling saves one slab and one control.
+- Both 64-byte cases: +130,816 allocated bytes (+3.1657%), +31 allocated
+  blocks, +131,072 pool-reserved bytes. Fixed object64 adds 63,280 live slot
+  bytes; variable inline64 adds 72,240. Shared pooling adds 32 slabs while
+  removing one control.
+- External1024: +7,936 allocated bytes (+0.0120%), +1 allocated block,
+  +9,520 live slot bytes, +8,192 pool-reserved bytes. Shared pooling adds two
+  slabs while removing one control. The unchanged 32,000 external public value
+  allocations dominate this total: each 1,024-byte value occupies a 2,048-byte
+  buddy allocation including its 96-byte block header.
+- All fully drained cases save 4,352 allocated bytes and 2 blocks: one 4,096-byte
+  reusable empty pool slab plus one 256-byte control. Draining does not shrink
+  backing memory: the arena high-water capacities remain allocated to VecMemory.
+
+The 1,036 live private slots comprise 1,001 payload chunks plus 35 radix nodes.
+Deque starts at slot 16 in its first 32-entry chunk, leaving 16 unused slots at
+each end after exactly 32,000 push_back calls. Production uses separate index
+and chunk classes; the experiment places all 1,036 slots in the chunk class.
+
+Representation distinction:
+- u64: fixed wire/object width 8; payload slot 8; chunk 272 bytes.
+- Fixed64 is a derived record containing [u64; 8]: OBJECT_SIZE=64 but its framed
+  wire codec MAX_SIZE=84 and FIXED_SIZE=None. Sequence uses the object ABI, so
+  payload slot=64 and chunk=2,064 bytes.
+- Variable<64> is a genuinely variable codec accepting 8..=64 bytes, without a
+  fixed object ABI. This fixture stores 64 bytes/value; sequence retains an
+  8-byte length per slot, so slot=72 and chunk=2,320 bytes.
+- Variable<1024> similarly has no object ABI and stores 1,024 bytes/value.
+  Each chunk slot is a 16-byte external block identity; chunk=528 bytes.
+
+Pool slabs are 4,096 bytes, with a 96-byte block header and 64-byte slab metadata,
+leaving 3,936 bytes for aligned slots. Capacity is 15 for a 256-byte radix node,
+14 for u64 chunks, 1 for either 64-byte-value chunk, and 7 for external-value
+chunks. Full production slab counts are respectively 75 / 1,004 / 1,004 / 146;
+affinity counts are 74 / 1,036 / 1,036 / 148. Both 64-byte forms therefore have
+equal backing allocations despite distinct live slot capacities. Enlarged radix
+nodes are especially costly when a chunk consumes one whole pool slab.
+
+Backing-capacity rounding also matters. For either 64-byte case, retained
+logical/physical backing length rises from 4,276,224 to 5,337,088 bytes with
+affinity; stable rises from 5,337,088 to 6,397,952. That +1,060,864-byte arena
+step persists after drain. u64/external1024 backing capacities do not change.
+Stable has one extra 1,060,864-byte backing arena in this fixture; this is not a
+difference in live allocation statistics.
+
+Stats are overlapping views: private_slot_bytes and pool_reserved_bytes overlap
+allocated_bytes and must not be added to it. allocated_bytes includes Store/root
+metadata, live public allocations, pool controls and reusable pool slabs.
+
+Artifacts: production.csv and affinity.csv contain all 24 snapshots apiece,
+including both placements and backing capacity; comparison.json records exact
+per-stat differences. Both native executions completed successfully. The only
+build warnings were unused derived root-view accessors (the Actor binds directly
+to its owned Deque handle). Reproduce with bash run.sh from this directory.

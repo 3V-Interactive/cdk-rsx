@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "status": "applied and verified; no build",
+  "utc": "2026-10-17T14:14:42.957449+00:00",
+  "patch_sha256": "699f26c0a4cb1cae2395a77e3b3d665947ce293d3fb730b6c2001835cae6b3cc",
+  "source_ready_sha256": "e085f4a1fced09369d58a9f5e1f1b134da5a3c4c255022295a625e33371d2310",
+  "lineage_sha256": "8512934d4fc5decf8e28c780aaa9365941d1b190929f7ad064c8131209dc2abd",
+  "changed_files": 9,
+  "verified_ready_inputs": 24,
+  "historical_before_verified": true,
+  "unchanged_pins_verified": 16,
+  "coverage": "Derived record Map wire values 28 to 44 bytes; codec object widths 8 to 16 are not storage-format claims. Existing final27 artifacts only."
+}

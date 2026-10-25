@@ -1,0 +1,15 @@
+{
+  "manifest.json": "c140513fd53035537f13ace3ecbcd68f4d38d95b54801ab633d9f2d07990dc91",
+  "build.py": "7ffdd24eb863f06d9d56f6c20e597cb4b2b95abc6ac93dfdcaa387775b381869",
+  "launch.json": "5e30575f0af0c26a4bd71261fb8bb30fd8a7c5a10d5e7e67bd75789dd6a4958d",
+  "export-surface.json": "3fc6602dab9a6159980c8adcb62608e41a67fe9cc7e4e3c3fd74997600ade494",
+  "source.json": "112242404efbe036d64f43ed43a9ca6c96cc33acda9bd3d3d6106200449d1315",
+  "source-before.json.gz": "16d3a35aedd0f8c94e65f7b3ea760b510f4d9be32bf36acadf3b19d5e7a87a68",
+  "verifier-reuse.json": "e5f81db5dbcf95098b76ad1fde910aceca7fbf5d9836609070d34e52a3c15f2e",
+  "source-build-receipt.json": "2d3793ccfcafaff0462f711982f534323ae64780db0bc911b8157a043d58db27",
+  "native/receipt.json": "05936b36ce8221f1a6b92649dea20758378e4353bddafdce4e45e35dc6f9517b",
+  "native/source-before.json": "b066724b9bbb3579946c9b5215a1f523efad0176886d20d236e388f54f41ae8b",
+  "native/source-after.json": "b066724b9bbb3579946c9b5215a1f523efad0176886d20d236e388f54f41ae8b",
+  "native/metadata-status.json": "b7e68ec033141b6a0f96b5a83aae4f18a0b5df6182c9ed25916271908664d9e8",
+  "native/reactor-test.txt": "09a46d6a04ff9ba93a9b40bd062377d7a0da11d8e28ca5bf99b55625e427ad30"
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "control": "rsx-heap",
+    "case": "transfer-distributed1024",
+    "calls": 1024,
+    "whole_mean": 1720667.1640625,
+    "cycles_mean": 9985334.328125
+  },
+  {
+    "control": "rsx-heap",
+    "case": "checkout-distributed1024",
+    "calls": 1024,
+    "whole_mean": 2552194.71484375,
+    "cycles_mean": 11668389.4296875
+  },
+  {
+    "control": "rsx-heap",
+    "case": "preview-distributed1024",
+    "calls": 1024,
+    "whole_mean": 2196552.91015625,
+    "cycles_mean": 10955105.8203125
+  },
+  {
+    "control": "rsx-retained",
+    "case": "transfer-distributed1024",
+    "calls": 1024,
+    "whole_mean": 1785151.080078125,
+    "cycles_mean": 10114302.16015625
+  },
+  {
+    "control": "rsx-retained",
+    "case": "checkout-distributed1024",
+    "calls": 1024,
+    "whole_mean": 2378555.3515625,
+    "cycles_mean": 11321110.703125
+  },
+  {
+    "control": "rsx-retained",
+    "case": "preview-distributed1024",
+    "calls": 1024,
+    "whole_mean": 1675803.2392578125,
+    "cycles_mean": 9913606.478515625
+  },
+  {
+    "control": "rsx-stable",
+    "case": "transfer-distributed1024",
+    "calls": 1024,
+    "whole_mean": 2293611.55859375,
+    "cycles_mean": 11131223.1171875
+  },
+  {
+    "control": "rsx-stable",
+    "case": "checkout-distributed1024",
+    "calls": 1024,
+    "whole_mean": 3214894.619140625,
+    "cycles_mean": 12993789.23828125
+  },
+  {
+    "control": "rsx-stable",
+    "case": "preview-distributed1024",
+    "calls": 1024,
+    "whole_mean": 853735.7646484375,
+    "cycles_mean": 8269471.529296875
+  },
+  {
+    "control": "upstream-stable",
+    "case": "transfer-distributed1024",
+    "calls": 1024,
+    "whole_mean": 2297945.7333984375,
+    "cycles_mean": 8841945.733398438
+  },
+  {
+    "control": "upstream-stable",
+    "case": "checkout-distributed1024",
+    "calls": 1024,
+    "whole_mean": 3413633.7197265625,
+    "cycles_mean": 9977633.719726562
+  },
+  {
+    "control": "upstream-stable",
+    "case": "preview-distributed1024",
+    "calls": 1024,
+    "whole_mean": 2684006.8271484375,
+    "cycles_mean": 9246006.827148438
+  }
+]

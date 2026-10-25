@@ -1,0 +1,180 @@
+diff --git a/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs b/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs
+--- a/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs
+@@ -206,6 +206,176 @@
+     }
+ 
+     #[test]
++    fn scoped_deque_reads_follow_alias_mutations_after_chunk_reuse() -> Result<()> {
++        for storage in [Storage::Retained, Storage::Stable] {
++            let (mut store, actor) = setup(storage)?;
++            actor.update(&mut store, |app| {
++                let service = app.fixture();
++                let deque = service.memory.deque()?;
++                let alias = service.memory.deque()?;
++                // More than 32 chunks gives indexed reads multiple radix paths.
++                for value in 0..1300 {
++                    alias.push_back(value)?;
++                }
++                for index in [0, 31, 32, 512, 1023, 1299, 600] {
++                    assert_eq!(deque.get(index)?, Some(index));
++                }
++                let mut old = deque.iter_from(600)?;
++                assert_eq!(alias.truncate_front(1024)?, 1024);
++                assert_eq!(deque.get(0)?, Some(1024));
++                assert_eq!(deque.get(275)?, Some(1299));
++                assert_eq!(deque.get(600)?, None);
++                assert_eq!(old.try_next(), Err(Error::StaleCursor));
++                assert_eq!(old.try_next()?, None);
++                // Reuse freed chunk/index slots while the original view lives.
++                for value in 10_000..11_200 {
++                    alias.push_back(value)?;
++                }
++                for index in [0, 31, 275, 276, 512, 600, 1023, 1475] {
++                    let value = if index < 276 {
++                        1024 + index
++                    } else {
++                        10_000 + index - 276
++                    };
++                    assert_eq!(deque.get(index)?, Some(value));
++                }
++                assert_eq!(deque.get(1476)?, None);
++                assert_eq!(alias.truncate_front(2000)?, 1476);
++                assert_eq!(deque.get(0)?, None);
++                for value in 20_000..20_096 {
++                    alias.push_back(value)?;
++                }
++                for index in [0, 31, 32, 63, 95] {
++                    assert_eq!(deque.get(index)?, Some(20_000 + index));
++                }
++                // Mutations through the cached view itself use the same rule.
++                deque.push_front(777)?;
++                assert_eq!(deque.get(0)?, Some(777));
++                assert_eq!(deque.get(1)?, Some(20_000));
++                assert_eq!(alias.pop_front()?, Some(777));
++                assert_eq!(deque.pop_back()?, Some(20_095));
++                assert_eq!(deque.back()?, Some(20_094));
++                assert_eq!(deque.get(95)?, None);
++                assert_eq!(service.memory.cell()?.replace(99)?, 11);
++                assert_eq!(deque.get(32)?, Some(20_032));
++                Ok(())
++            })?;
++            store = Store::open(store.into_memory())?;
++            actor.read(&store, |app| {
++                let service = app.fixture();
++                let deque = service.memory.deque()?;
++                for _ in 0..3 {
++                    for index in [94, 0, 32, 31, 63, 64, 32] {
++                        assert_eq!(deque.get(index)?, Some(20_000 + index));
++                    }
++                    assert_eq!(deque.get(95)?, None);
++                    assert_eq!(deque.get(u64::MAX)?, None);
++                }
++                assert_eq!(
++                    deque.iter()?.collect::<Result<Vec<_>>>()?,
++                    (20_000..20_095).collect::<Vec<_>>()
++                );
++                Ok(())
++            })?;
++        }
++        Ok(())
++    }
++
++    #[test]
++    fn scoped_ring_and_log_reads_refresh_absolute_positions_after_alias_mutation() -> Result<()> {
++        for storage in [Storage::Retained, Storage::Stable] {
++            let (mut store, actor) = setup(storage)?;
++            actor.update(&mut store, |app| {
++                let service = app.fixture();
++                let history = service.memory.history()?;
++                let history_alias = service.memory.history()?;
++                let log = service.memory.log()?;
++                let log_alias = service.memory.log()?;
++                for value in 0..64 {
++                    assert_eq!(history_alias.push(value)?, value);
++                }
++                for position in [0, 31, 32, 63] {
++                    assert_eq!(history.get(position)?, Some(position));
++                }
++                let mut old_history = history.iter()?;
++                for value in 64..160 {
++                    assert_eq!(history_alias.push(value)?, value);
++                }
++                assert_eq!(history.oldest_sequence()?, 96);
++                assert_eq!(history.get(63)?, None);
++                for position in [96, 127, 128, 159] {
++                    assert_eq!(history.get(position)?, Some(position));
++                }
++                assert_eq!(old_history.read_page(2), Err(Error::StaleCursor));
++                assert_eq!(old_history.try_next()?, None);
++                assert_eq!(history.push(160)?, 160);
++                assert_eq!(history.get(96)?, None);
++                assert_eq!(history.get(97)?, Some(97));
++                assert_eq!(history.get(160)?, Some(160));
++                for position in 0..1300 {
++                    assert_eq!(log_alias.append(position * 7)?, position);
++                }
++                for position in [0, 31, 32, 512, 1023, 1299, 600] {
++                    assert_eq!(log.get(position)?, Some(position * 7));
++                }
++                let mut old_log = log.iter_from(600)?;
++                while !log_alias.prune_before(1024, 256)?.done {}
++                assert_eq!(log.get(600)?, None);
++                assert_eq!(log.get(1024)?, Some(1024 * 7));
++                assert_eq!(log.get(1299)?, Some(1299 * 7));
++                assert_eq!(old_log.try_next(), Err(Error::StaleCursor));
++                assert_eq!(old_log.try_next()?, None);
++                let mut before_append = log.iter()?;
++                for position in 1300..1400 {
++                    assert_eq!(log_alias.append(position * 7)?, position);
++                }
++                assert_eq!(log.get(1399)?, Some(1399 * 7));
++                assert_eq!(before_append.try_next(), Err(Error::StaleCursor));
++                while !log_alias.prune_before(1400, 256)?.done {}
++                assert_eq!(log.get(1399)?, None);
++                assert_eq!(log.first_position()?, 1400);
++                for position in 1400..1470 {
++                    assert_eq!(log.append(position * 7)?, position);
++                }
++                assert_eq!(log.get(1400)?, Some(1400 * 7));
++                assert_eq!(log.get(1469)?, Some(1469 * 7));
++                assert_eq!(log.get(1470)?, None);
++                Ok(())
++            })?;
++            store = Store::open(store.into_memory())?;
++            actor.read(&store, |app| {
++                let service = app.fixture();
++                let history = service.memory.history()?;
++                let log = service.memory.log()?;
++                for _ in 0..3 {
++                    for position in [160, 97, 127, 128, 97] {
++                        assert_eq!(history.get(position)?, Some(position));
++                    }
++                    assert_eq!(history.get(96)?, None);
++                    assert_eq!(history.get(161)?, None);
++                    for position in [1469, 1400, 1431, 1432, 1400] {
++                        assert_eq!(log.get(position)?, Some(position * 7));
++                    }
++                    assert_eq!(log.get(1399)?, None);
++                    assert_eq!(log.get(1470)?, None);
++                }
++                assert_eq!(
++                    history.iter()?.collect::<Result<Vec<_>>>()?,
++                    (97..161).collect::<Vec<_>>()
++                );
++                assert_eq!(log.first_position()?, 1400);
++                assert_eq!(log.next_position()?, 1470);
++                assert_eq!(
++                    log.iter()?.collect::<Result<Vec<_>>>()?,
++                    (1400..1470).map(|n| n * 7).collect::<Vec<_>>()
++                );
++                Ok(())
++            })?;
++        }
++        Ok(())
++    }
++
++    #[test]
+     fn scoped_blob_cursor_reads_caller_buffers_and_preserves_position_on_failed_seek() -> Result<()>
+     {
+         for storage in [Storage::Retained, Storage::Stable] {

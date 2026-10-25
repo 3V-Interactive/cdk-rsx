@@ -1,0 +1,1 @@
+{"status":"PASS","checks":["fresh native descriptors and client runtimes are byte-identical for canonical32 and64","memory32 rejects opposite-profile KEEP, restores old scalar state/page authority, remains writable, then completes valid KEEP","memory64 rejects opposite-profile KEEP, restores old scalar state/page authority, remains writable, then completes valid KEEP"]}

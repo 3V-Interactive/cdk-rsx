@@ -1,0 +1,16 @@
+{
+  "deque-stable.inspect.json": "693cb3d56533fbbe5ef97cf5c5edf637a521f8ceef42392ebd00982f08486fb4",
+  "append-log-stable.wasm": "583706d7a4351e623990813fe958941b22c141abbd2d81a109372737f59d3d7d",
+  "deque-stable.wasm": "1f71aa9a4500d25561c9d4da62ce63cacf9be8173751ff55da32a6ebbe65e98d",
+  "source-manifest.json": "61569c454b5c9b2df5b42c6578a3524df3d6356bb194643874710cf157198feb",
+  "deque-retained.inspect.json": "a9ecb91719cd3f685e234333f42f77773490a4356de748bd11d32b49ca803207",
+  "append-log-stable.inspect.json": "0ebf48dfed99a00dfb76b95a737ddbeaec4973970e9993c246e2f1d091ebb241",
+  "source-before-build.json": "61569c454b5c9b2df5b42c6578a3524df3d6356bb194643874710cf157198feb",
+  "append-log.did": "e819d14aca6829d045859c4a1d86a77356129884366f59a610296365e6169304",
+  "append-log-retained.inspect.json": "a05d125fc3a420f6d022ff77ab44c68e60efff176c7110e9acbb2a725386eb04",
+  "append-log-retained.wasm": "b93d0a9d79a4675fbd627695df75727153c4a894ae21ac5ac2bb2dcfe6c5864e",
+  "deque-retained.wasm": "85c484806d71ac12c8b7b757bb9dd00eef1f884d2c3ec751ad93684a6ae32c7f",
+  "deque.did": "e819d14aca6829d045859c4a1d86a77356129884366f59a610296365e6169304",
+  "toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+  "runner.bin": "231c28de1264a97f94c2645232900d11f215f5cc0323f73524be1df427b6c950"
+}

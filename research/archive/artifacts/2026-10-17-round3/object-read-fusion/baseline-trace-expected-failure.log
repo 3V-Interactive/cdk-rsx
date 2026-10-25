@@ -1,0 +1,24 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s
+     Running tests/object_preflight.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/6ac37a902ab7706c/out/object_preflight-6ac37a902ab7706c)
+
+running 1 test
+cold object projection Retained, immutable=true: [ReadEvent { storage: Retained, kind: Copy, offset: 25152, len: 240 }, ReadEvent { storage: Retained, kind: Copy, offset: 520, len: 1 }, ReadEvent { storage: Retained, kind: Copy, offset: 42240, len: 64 }, ReadEvent { storage: Retained, kind: Window, offset: 42313, len: 3 }]
+cold object projection Retained, immutable=false: [ReadEvent { storage: Retained, kind: Copy, offset: 25152, len: 240 }, ReadEvent { storage: Retained, kind: Copy, offset: 520, len: 1 }, ReadEvent { storage: Retained, kind: Copy, offset: 42240, len: 64 }, ReadEvent { storage: Retained, kind: Window, offset: 42313, len: 3 }]
+cold object projection Stable, immutable=true: [ReadEvent { storage: Retained, kind: Copy, offset: 25152, len: 240 }, ReadEvent { storage: Stable, kind: Copy, offset: 512, len: 1 }, ReadEvent { storage: Stable, kind: Copy, offset: 25088, len: 64 }, ReadEvent { storage: Stable, kind: Window, offset: 25161, len: 3 }]
+
+thread 'cold_fixed_field_fuses_only_immutable_stable_admission_then_reads_narrowly' (2130107) panicked at crates/cdk-rsx-store/tests/object_preflight.rs:153:9:
+assertion `left == right` failed
+  left: [ReadEvent { storage: Stable, kind: Window, offset: 25161, len: 3 }]
+ right: [ReadEvent { storage: Stable, kind: Window, offset: 25088, len: 76 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test cold_fixed_field_fuses_only_immutable_stable_admission_then_reads_narrowly ... FAILED
+
+failures:
+
+failures:
+    cold_fixed_field_fuses_only_immutable_stable_admission_then_reads_narrowly
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p cdk-rsx-store --test object_preflight`

@@ -1,0 +1,13 @@
+{
+  "base": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "inputs": {
+    "ver1/crates/cdk-rsx-collections/src/upgrade.rs": "603b787df283a1d8603f83b5d8f0fd75b6b656afad58576e97e7548d21014426",
+    "ver1/crates/cdk-rsx-collections/tests/new_collection_upgrades.rs": "d5ba15be7d9f84396cf7d4e8b462fe8bbb7a09c801291041d561ecbd62dcca5d",
+    "ver1/crates/cdk-rsx-store/src/module/upgrade.rs": "819a6869aa48bd46f59d34c56171236a117b71ff9237e2e7ff2bc69796af4986",
+    "ver1/crates/cdk-rsx-store/src/module/upgrade/engine.rs": "2dadae08446d331ee9e3b16d5c47719d04b15eb2efa1350cafda344fb9c21cde",
+    "ver1/crates/cdk-rsx-store/src/module/upgrade/tasks.rs": "c436b02b9129ef8367b07c11a74ab6cf830335f51daf4aa3a7c85f6197731cbc",
+    "ver1/crates/cdk-rsx-store/src/module/upgrade/engine/tests.rs": "8915bdc8a8338073d3fef3d356c562d57d6f0e61629d473159f177775ff4bbb9",
+    "ver1/tools/check-codec-contracts.py": "222a841705856124eda398116124cbff3e4edef86e92270a7972e57f41528b2f"
+  },
+  "patch_sha256": "8425a535a32d12d99f0fe06ee31b5fd4fb8eb8d170fe30bf98b1f6d97e43f1e8"
+}

@@ -1,0 +1,8 @@
+{
+  "ver1/crates/cdk-rsx-bench/src/bin/locality.rs": "de582707a63649e9ca7bf25c40ee6384a473cba95d7bf3f1ae2497521547ce75",
+  "ver1/crates/cdk-rsx-store/src/module/migration.rs": "3c903c07798a1fc1b5b698cd5dcf4a36e2bf61ff231ddaa6c17743015e2b3bdc",
+  "ver1/crates/cdk-rsx-store/src/storage/placement.rs": "3192f08d7e302be760c243ee53357b9192134b519b819db131c13effaafa0833",
+  "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "616a018ae6be57c70e455ed076a8dc9d91bb4ab1935a482082fc343cfb4a0f86",
+  "ver1/crates/cdk-rsx-store/src/storage.rs": "c6b452515f47d8577cae6ddd6164aa9fe44d517d29ec4e01d4ee3f5ab548d6ea",
+  "candidate.patch": "3b1af948d0071e7485e387f5760383c808aefacc73bbd1b0d124c7a04f7a7d74"
+}

@@ -1,0 +1,1 @@
+Unbuilt and rejected by source review. The test replacement accidentally removed preceding successful edit/upsert checks and local definitions. Do not apply. V4 reconstructs the intended narrow correction directly from V2; production source was unchanged.

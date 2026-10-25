@@ -1,0 +1,1 @@
+[{"name":"rsx-retained","kind":"NativeMap","v1":"inputs/v1.wasm","v2":"inputs/v2.wasm","raw_method":"diagnostic_get","eop":true,"persistent":true,"main_limit_bytes":4294967296,"target":"wasm32-unknown-unknown"}]

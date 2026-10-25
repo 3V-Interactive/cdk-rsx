@@ -1,0 +1,177 @@
+{
+  "status": "PASS",
+  "review_scope": "Independent raw trace hash/range/fee/total recomputation for the first fresh native control (43b05e7f), matched audited-control comparison, and source-diff interpretation. The final guard control below receives a compact audit/launch/process comparison without repeating the full raw trace audit. No rerun or full packet copy.",
+  "old_audit": {
+    "path": "/srv/shared/code/icrustmem/rrt/research/qualification/native-promotion-2026-10-20/heavy16/run/heavy16-audit.json",
+    "sha256": "b5642d0458245f79929d62fde0959b6d1e4a344049afa406d8102a4a5434ddd1",
+    "source": "cacbc0354c59c25b2ede707e8cf46f26a15d9705",
+    "artifact": "c3346bd1f09908392f59d76fb5b38f81473df6252c66237902320a44728ac328"
+  },
+  "new_audit": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/native-control-heavy16/heavy16-audit.json",
+    "sha256": "fe28706c707a82aa522dbd5dd87984361cbf98af3bbdae46cfba28160f6110f8",
+    "source": "8d3eecfb7760e9ed7fe44cab7e06731116a03b4f",
+    "artifact": "43b05e7f583ef3da099df4df96f4ec8dd18ac64ed041f6d9bd5f22150f0b89c0"
+  },
+  "final_guard_control": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/stable-round1/native-final-heavy16/heavy16-audit.json",
+    "sha256": "b916bab453df3e88c1e392812e7509d14f8a63631da6e4a3ba6eee2e39e18a89",
+    "source": "44c9a3c006f9c6285fa8c59c27a60530c914b26d",
+    "artifact": "d24e60873685546bf669165c34d567afa893906ae665f03591532a7646719ac3",
+    "launch_sha256": "7fc9a08aef675b9b9d8a9cfddfeafa530b2399c2bf4031c9303daf3dbc0f1c22",
+    "process_receipt_sha256": "6a7bdc494a90c4c01aa2a757a8e91e02b74bf75ee37d107fa5a5223f1beec392",
+    "status": "PASS",
+    "source_unchanged": true,
+    "host_dependencies": "Both chat-rsx and fourcans-rsx pin installed @dfinity/pic 0.16.1 and @icp-sdk/core 6.1.0; resolved package paths and hashes are recorded in launch.json.",
+    "components": {
+      "total": 105190233309,
+      "heap_tracking": 61361120000,
+      "instructions_after_heap_tracking": 43829113309
+    },
+    "final_minus_first_fresh_control_signed": {
+      "executions": 0,
+      "instructions": 507,
+      "pageAccessInstructions": 0,
+      "access64": 0,
+      "dirty64": 0,
+      "errors": 0,
+      "instructions_after_heap_tracking": 507
+    },
+    "only_function_instruction_delta": {
+      "canister_update <cdk-rsx internal> timer_executor": 507
+    },
+    "identical_to_first_fresh_control": [
+      "exact_work",
+      "complete_rounds",
+      "physical_calls",
+      "workflow_latency_millis",
+      "memory_after_drain"
+    ],
+    "scope": "This is the native control compiled with all final SDK ContextLoan fixes. The 507-instruction total difference does not individually identify an instruction or operation responsible. Use d24e6087 when comparing the final stable candidate."
+  },
+  "raw_recomputation": {
+    "files": 16,
+    "all_raw_and_gzip_sha256_match": true,
+    "artifact_and_result_sha256_match": true,
+    "rows": 44272,
+    "replicated_entries": 25091,
+    "discarded_query_entries": 19181,
+    "all_ranges_sorted_disjoint": true,
+    "each_heap_fee_equals_80000_times_access_plus_dirty_64k_regions": true,
+    "all_recomputed_totals_equal_result_and_audit": true,
+    "negative_entry_residuals": 0,
+    "minimum_signed_entry_residual": 2645
+  },
+  "matched_exact_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "rounds": 49,
+  "physical_calls": 2434,
+  "latency_millis": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 4800,
+    "p95": 11400,
+    "maximum": 18600
+  },
+  "grown_capacity": {
+    "wasm_memory_size": 269484032,
+    "stable_memory_size": 0
+  },
+  "old_components": {
+    "total": 107757066864,
+    "heap_tracking": 63962320000,
+    "instructions_after_heap_tracking": 43794746864
+  },
+  "new_components": {
+    "total": 105190232802,
+    "heap_tracking": 61361120000,
+    "instructions_after_heap_tracking": 43829112802
+  },
+  "new_minus_old_signed": {
+    "executions": 0,
+    "instructions": -2566834062,
+    "pageAccessInstructions": -2601200000,
+    "access64": -16258,
+    "dirty64": -16257,
+    "errors": 0,
+    "instructions_after_heap_tracking": 34365938
+  },
+  "total_instruction_percent_change": -2.382056357602603,
+  "function_deltas_signed": {
+    "canister_update start": {
+      "executions": 0,
+      "instructions": -2195733664,
+      "pageAccessInstructions": -2205600000,
+      "access64": -13785,
+      "dirty64": -13785,
+      "errors": 0,
+      "instructions_after_heap_tracking": 9866336
+    },
+    "canister_global_timer": {
+      "executions": 0,
+      "instructions": 1439952,
+      "pageAccessInstructions": 1440000,
+      "access64": 9,
+      "dirty64": 9,
+      "errors": 0,
+      "instructions_after_heap_tracking": -48
+    },
+    "canister_update <cdk-rsx internal> timer_executor": {
+      "executions": 0,
+      "instructions": 16965709,
+      "pageAccessInstructions": -6480000,
+      "access64": -47,
+      "dirty64": -34,
+      "errors": 0,
+      "instructions_after_heap_tracking": 23445709
+    },
+    "callback (table index 2135)": {
+      "executions": 0,
+      "instructions": 8960862,
+      "pageAccessInstructions": 8960000,
+      "access64": 56,
+      "dirty64": 56,
+      "errors": 0,
+      "instructions_after_heap_tracking": 862
+    },
+    "canister_update reactor_receive": {
+      "executions": 0,
+      "instructions": -217528212,
+      "pageAccessInstructions": -217920000,
+      "access64": -1362,
+      "dirty64": -1362,
+      "errors": 0,
+      "instructions_after_heap_tracking": 391788
+    },
+    "callback (table index 2119)": {
+      "executions": 0,
+      "instructions": -180938709,
+      "pageAccessInstructions": -181600000,
+      "access64": -1129,
+      "dirty64": -1141,
+      "errors": 0,
+      "instructions_after_heap_tracking": 661291
+    }
+  },
+  "interpretation": [
+    "The net 2.382056% instruction improvement is more than accounted for by reduced heap tracking: -2,601,200,000 tracking instructions and +34,365,938 remaining instructions yield -2,566,834,062 total.",
+    "The RRT libraries and application business sources do not change from fc8ea8ef to 8d3eecfb; Store frame/provider plumbing changes. Layout/access-path effects explain the measured tracking component; the exact first-fault sites were not individually isolated.",
+    "The original new/old components and function deltas in this receipt compare 43b05e7f with c3346bd1. Use the subsequently qualified final SDK guard control d24e6087 for the final stable comparison; retain earlier artifacts as separately identified controls.",
+    "Instructions after heap tracking are not pure compute. For stable candidates they include untraced stable mapping/dirty charges, stable byte-copy/API charges, codecs and other work. Signed deltas are never clamped.",
+    "Complete trace totals include finished replicated entries and normal maintenance, exclude query/inspect APIs and subsequent management inspection, and do not include aborted DTS attempts or scheduler-only billing. Grown capacities are not live payload or RSS."
+  ]
+}

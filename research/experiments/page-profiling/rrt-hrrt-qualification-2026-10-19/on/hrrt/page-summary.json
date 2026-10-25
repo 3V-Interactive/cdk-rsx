@@ -1,0 +1,578 @@
+{
+  "ordinary": {
+    "whole": {
+      "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+      "rounds": 104,
+      "simulatedMillis": 62400,
+      "cyclesCharged": 1487716393048,
+      "instructions": null,
+      "messageInstructions": null
+    },
+    "latency": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 46800,
+      "p95": 57000,
+      "maximum": 60000
+    },
+    "batches": "2350",
+    "profile_entries": "24983",
+    "global_metrics": [
+      3893107,
+      4183666,
+      3704295,
+      941936,
+      1010574,
+      866156,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "modeled_heap_tracking_instructions": 150138400000,
+    "entries": [
+      {
+        "label": "canister_update reactor_receive",
+        "count": "2350",
+        "heap4_accessed": "777479",
+        "heap4_dirty": "755784",
+        "heap64_accessed": "210885",
+        "heap64_dirty": "201609",
+        "modeled_heap": "32999520000"
+      },
+      {
+        "label": "canister_update reactor_turn",
+        "count": "743",
+        "heap4_accessed": "1634500",
+        "heap4_dirty": "1533842",
+        "heap64_accessed": "162265",
+        "heap64_dirty": "156270",
+        "modeled_heap": "25482800000"
+      },
+      {
+        "label": "canister_update start",
+        "count": "18000",
+        "heap4_accessed": "790317",
+        "heap4_dirty": "481251",
+        "heap64_accessed": "370100",
+        "heap64_dirty": "254912",
+        "modeled_heap": "50000960000"
+      },
+      {
+        "label": "canister_global_timer",
+        "count": "435",
+        "heap4_accessed": "3658",
+        "heap4_dirty": "2770",
+        "heap64_accessed": "3325",
+        "heap64_dirty": "2642",
+        "modeled_heap": "477360000"
+      },
+      {
+        "label": "canister_update <cdk-rsx internal> timer_executor",
+        "count": "181",
+        "heap4_accessed": "43189",
+        "heap4_dirty": "40209",
+        "heap64_accessed": "5545",
+        "heap64_dirty": "4940",
+        "modeled_heap": "838800000"
+      },
+      {
+        "label": "cdk_reply_or_reject",
+        "count": "3093",
+        "heap4_accessed": "933119",
+        "heap4_dirty": "889364",
+        "heap64_accessed": "257072",
+        "heap64_dirty": "244729",
+        "modeled_heap": "40144080000"
+      },
+      {
+        "label": "timer_scope_reply_or_reject",
+        "count": "181",
+        "heap4_accessed": "1404",
+        "heap4_dirty": "1075",
+        "heap64_accessed": "1382",
+        "heap64_dirty": "1054",
+        "modeled_heap": "194880000"
+      }
+    ],
+    "exclusive_scopes": [
+      {
+        "label": "sdk.heap.allocate",
+        "heap4_accessed": 1196925,
+        "heap4_dirty": 1168203,
+        "heap64_accessed": 350998,
+        "heap64_dirty": 331662,
+        "modeled_heap": 54612800000
+      },
+      {
+        "label": "unscoped",
+        "heap4_accessed": 408248,
+        "heap4_dirty": 386259,
+        "heap64_accessed": 172067,
+        "heap64_dirty": 158194,
+        "modeled_heap": 26420880000
+      },
+      {
+        "label": "reactor.ack_removal",
+        "heap4_accessed": 248367,
+        "heap4_dirty": 242335,
+        "heap64_accessed": 100993,
+        "heap64_dirty": 102815,
+        "modeled_heap": 16304640000
+      },
+      {
+        "label": "sdk.heap.release",
+        "heap4_accessed": 573910,
+        "heap4_dirty": 605049,
+        "heap64_accessed": 79067,
+        "heap64_dirty": 80980,
+        "modeled_heap": 12803760000
+      },
+      {
+        "label": "app.start.admission",
+        "heap4_accessed": 304772,
+        "heap4_dirty": 96575,
+        "heap64_accessed": 97311,
+        "heap64_dirty": 38559,
+        "modeled_heap": 10869600000
+      },
+      {
+        "label": "reactor.process",
+        "heap4_accessed": 406952,
+        "heap4_dirty": 378220,
+        "heap64_accessed": 50711,
+        "heap64_dirty": 48793,
+        "modeled_heap": 7960320000
+      },
+      {
+        "label": "app.start.body",
+        "heap4_accessed": 36000,
+        "heap4_dirty": 36000,
+        "heap64_accessed": 30082,
+        "heap64_dirty": 30082,
+        "modeled_heap": 4813120000
+      },
+      {
+        "label": "reactor.prepare",
+        "heap4_accessed": 154465,
+        "heap4_dirty": 154306,
+        "heap64_accessed": 22527,
+        "heap64_dirty": 25235,
+        "modeled_heap": 3820960000
+      },
+      {
+        "label": "takt.command",
+        "heap4_accessed": 365828,
+        "heap4_dirty": 331737,
+        "heap64_accessed": 19417,
+        "heap64_dirty": 18920,
+        "modeled_heap": 3066960000
+      },
+      {
+        "label": "sdk.candid.decode",
+        "heap4_accessed": 106402,
+        "heap4_dirty": 34274,
+        "heap64_accessed": 36027,
+        "heap64_dirty": 27,
+        "modeled_heap": 2884320000
+      },
+      {
+        "label": "takt.completion",
+        "heap4_accessed": 205472,
+        "heap4_dirty": 205055,
+        "heap64_accessed": 14570,
+        "heap64_dirty": 15370,
+        "modeled_heap": 2395200000
+      },
+      {
+        "label": "reactor.finish",
+        "heap4_accessed": 35538,
+        "heap4_dirty": 18068,
+        "heap64_accessed": 12730,
+        "heap64_dirty": 6751,
+        "modeled_heap": 1558480000
+      },
+      {
+        "label": "reactor.receive",
+        "heap4_accessed": 25293,
+        "heap4_dirty": 12397,
+        "heap64_accessed": 6658,
+        "heap64_dirty": 2885,
+        "modeled_heap": 763440000
+      },
+      {
+        "label": "takt.readiness",
+        "heap4_accessed": 7474,
+        "heap4_dirty": 0,
+        "heap64_accessed": 5888,
+        "heap64_dirty": 0,
+        "modeled_heap": 471040000
+      },
+      {
+        "label": "reactor.prefix_storage",
+        "heap4_accessed": 2850,
+        "heap4_dirty": 5143,
+        "heap64_accessed": 2337,
+        "heap64_dirty": 2318,
+        "modeled_heap": 372400000
+      },
+      {
+        "label": "reactor.reconcile",
+        "heap4_accessed": 6504,
+        "heap4_dirty": 3043,
+        "heap64_accessed": 2933,
+        "heap64_dirty": 1111,
+        "modeled_heap": 323520000
+      },
+      {
+        "label": "reactor.turn",
+        "heap4_accessed": 14595,
+        "heap4_dirty": 10320,
+        "heap64_accessed": 1921,
+        "heap64_dirty": 1806,
+        "modeled_heap": 298160000
+      },
+      {
+        "label": "sdk.wire.encode",
+        "heap4_accessed": 39551,
+        "heap4_dirty": 4719,
+        "heap64_accessed": 1942,
+        "heap64_dirty": 0,
+        "modeled_heap": 155360000
+      },
+      {
+        "label": "reactor.router",
+        "heap4_accessed": 20867,
+        "heap4_dirty": 4062,
+        "heap64_accessed": 1251,
+        "heap64_dirty": 529,
+        "modeled_heap": 142400000
+      },
+      {
+        "label": "sdk.wire.decode",
+        "heap4_accessed": 22911,
+        "heap4_dirty": 8093,
+        "heap64_accessed": 1023,
+        "heap64_dirty": 4,
+        "modeled_heap": 82160000
+      },
+      {
+        "label": "reactor.fanout",
+        "heap4_accessed": 122,
+        "heap4_dirty": 135,
+        "heap64_accessed": 56,
+        "heap64_dirty": 70,
+        "modeled_heap": 10080000
+      },
+      {
+        "label": "takt.step",
+        "heap4_accessed": 588,
+        "heap4_dirty": 302,
+        "heap64_accessed": 65,
+        "heap64_dirty": 45,
+        "modeled_heap": 8800000
+      },
+      {
+        "label": "sdk.candid.encode",
+        "heap4_accessed": 32,
+        "heap4_dirty": 0,
+        "heap64_accessed": 0,
+        "heap64_dirty": 0,
+        "modeled_heap": 0
+      }
+    ]
+  },
+  "observer": {
+    "whole": {
+      "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+      "rounds": 104,
+      "simulatedMillis": 62400,
+      "cyclesCharged": 1487728098097,
+      "instructions": null,
+      "messageInstructions": "651646469321"
+    },
+    "latency": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 46800,
+      "p95": 57000,
+      "maximum": 60000
+    },
+    "batches": "2350",
+    "profile_entries": "24983",
+    "global_metrics": [
+      3893107,
+      4183666,
+      3704295,
+      941936,
+      1010574,
+      866156,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "modeled_heap_tracking_instructions": 150138400000,
+    "entries": [
+      {
+        "label": "canister_update reactor_receive",
+        "count": "2350",
+        "heap4_accessed": "777479",
+        "heap4_dirty": "755784",
+        "heap64_accessed": "210885",
+        "heap64_dirty": "201609",
+        "modeled_heap": "32999520000"
+      },
+      {
+        "label": "canister_update reactor_turn",
+        "count": "743",
+        "heap4_accessed": "1634500",
+        "heap4_dirty": "1533842",
+        "heap64_accessed": "162265",
+        "heap64_dirty": "156270",
+        "modeled_heap": "25482800000"
+      },
+      {
+        "label": "canister_update start",
+        "count": "18000",
+        "heap4_accessed": "790317",
+        "heap4_dirty": "481251",
+        "heap64_accessed": "370100",
+        "heap64_dirty": "254912",
+        "modeled_heap": "50000960000"
+      },
+      {
+        "label": "canister_global_timer",
+        "count": "435",
+        "heap4_accessed": "3658",
+        "heap4_dirty": "2770",
+        "heap64_accessed": "3325",
+        "heap64_dirty": "2642",
+        "modeled_heap": "477360000"
+      },
+      {
+        "label": "canister_update <cdk-rsx internal> timer_executor",
+        "count": "181",
+        "heap4_accessed": "43189",
+        "heap4_dirty": "40209",
+        "heap64_accessed": "5545",
+        "heap64_dirty": "4940",
+        "modeled_heap": "838800000"
+      },
+      {
+        "label": "cdk_reply_or_reject",
+        "count": "3093",
+        "heap4_accessed": "933119",
+        "heap4_dirty": "889364",
+        "heap64_accessed": "257072",
+        "heap64_dirty": "244729",
+        "modeled_heap": "40144080000"
+      },
+      {
+        "label": "timer_scope_reply_or_reject",
+        "count": "181",
+        "heap4_accessed": "1404",
+        "heap4_dirty": "1075",
+        "heap64_accessed": "1382",
+        "heap64_dirty": "1054",
+        "modeled_heap": "194880000"
+      }
+    ],
+    "exclusive_scopes": [
+      {
+        "label": "sdk.heap.allocate",
+        "heap4_accessed": 1196925,
+        "heap4_dirty": 1168203,
+        "heap64_accessed": 350998,
+        "heap64_dirty": 331662,
+        "modeled_heap": 54612800000
+      },
+      {
+        "label": "unscoped",
+        "heap4_accessed": 408248,
+        "heap4_dirty": 386259,
+        "heap64_accessed": 172067,
+        "heap64_dirty": 158194,
+        "modeled_heap": 26420880000
+      },
+      {
+        "label": "reactor.ack_removal",
+        "heap4_accessed": 248367,
+        "heap4_dirty": 242335,
+        "heap64_accessed": 100993,
+        "heap64_dirty": 102815,
+        "modeled_heap": 16304640000
+      },
+      {
+        "label": "sdk.heap.release",
+        "heap4_accessed": 573910,
+        "heap4_dirty": 605049,
+        "heap64_accessed": 79067,
+        "heap64_dirty": 80980,
+        "modeled_heap": 12803760000
+      },
+      {
+        "label": "app.start.admission",
+        "heap4_accessed": 304772,
+        "heap4_dirty": 96575,
+        "heap64_accessed": 97311,
+        "heap64_dirty": 38559,
+        "modeled_heap": 10869600000
+      },
+      {
+        "label": "reactor.process",
+        "heap4_accessed": 406952,
+        "heap4_dirty": 378220,
+        "heap64_accessed": 50711,
+        "heap64_dirty": 48793,
+        "modeled_heap": 7960320000
+      },
+      {
+        "label": "app.start.body",
+        "heap4_accessed": 36000,
+        "heap4_dirty": 36000,
+        "heap64_accessed": 30082,
+        "heap64_dirty": 30082,
+        "modeled_heap": 4813120000
+      },
+      {
+        "label": "reactor.prepare",
+        "heap4_accessed": 154465,
+        "heap4_dirty": 154306,
+        "heap64_accessed": 22527,
+        "heap64_dirty": 25235,
+        "modeled_heap": 3820960000
+      },
+      {
+        "label": "takt.command",
+        "heap4_accessed": 365828,
+        "heap4_dirty": 331737,
+        "heap64_accessed": 19417,
+        "heap64_dirty": 18920,
+        "modeled_heap": 3066960000
+      },
+      {
+        "label": "sdk.candid.decode",
+        "heap4_accessed": 106402,
+        "heap4_dirty": 34274,
+        "heap64_accessed": 36027,
+        "heap64_dirty": 27,
+        "modeled_heap": 2884320000
+      },
+      {
+        "label": "takt.completion",
+        "heap4_accessed": 205472,
+        "heap4_dirty": 205055,
+        "heap64_accessed": 14570,
+        "heap64_dirty": 15370,
+        "modeled_heap": 2395200000
+      },
+      {
+        "label": "reactor.finish",
+        "heap4_accessed": 35538,
+        "heap4_dirty": 18068,
+        "heap64_accessed": 12730,
+        "heap64_dirty": 6751,
+        "modeled_heap": 1558480000
+      },
+      {
+        "label": "reactor.receive",
+        "heap4_accessed": 25293,
+        "heap4_dirty": 12397,
+        "heap64_accessed": 6658,
+        "heap64_dirty": 2885,
+        "modeled_heap": 763440000
+      },
+      {
+        "label": "takt.readiness",
+        "heap4_accessed": 7474,
+        "heap4_dirty": 0,
+        "heap64_accessed": 5888,
+        "heap64_dirty": 0,
+        "modeled_heap": 471040000
+      },
+      {
+        "label": "reactor.prefix_storage",
+        "heap4_accessed": 2850,
+        "heap4_dirty": 5143,
+        "heap64_accessed": 2337,
+        "heap64_dirty": 2318,
+        "modeled_heap": 372400000
+      },
+      {
+        "label": "reactor.reconcile",
+        "heap4_accessed": 6504,
+        "heap4_dirty": 3043,
+        "heap64_accessed": 2933,
+        "heap64_dirty": 1111,
+        "modeled_heap": 323520000
+      },
+      {
+        "label": "reactor.turn",
+        "heap4_accessed": 14595,
+        "heap4_dirty": 10320,
+        "heap64_accessed": 1921,
+        "heap64_dirty": 1806,
+        "modeled_heap": 298160000
+      },
+      {
+        "label": "sdk.wire.encode",
+        "heap4_accessed": 39551,
+        "heap4_dirty": 4719,
+        "heap64_accessed": 1942,
+        "heap64_dirty": 0,
+        "modeled_heap": 155360000
+      },
+      {
+        "label": "reactor.router",
+        "heap4_accessed": 20867,
+        "heap4_dirty": 4062,
+        "heap64_accessed": 1251,
+        "heap64_dirty": 529,
+        "modeled_heap": 142400000
+      },
+      {
+        "label": "sdk.wire.decode",
+        "heap4_accessed": 22911,
+        "heap4_dirty": 8093,
+        "heap64_accessed": 1023,
+        "heap64_dirty": 4,
+        "modeled_heap": 82160000
+      },
+      {
+        "label": "reactor.fanout",
+        "heap4_accessed": 122,
+        "heap4_dirty": 135,
+        "heap64_accessed": 56,
+        "heap64_dirty": 70,
+        "modeled_heap": 10080000
+      },
+      {
+        "label": "takt.step",
+        "heap4_accessed": 588,
+        "heap4_dirty": 302,
+        "heap64_accessed": 65,
+        "heap64_dirty": 45,
+        "modeled_heap": 8800000
+      },
+      {
+        "label": "sdk.candid.encode",
+        "heap4_accessed": 32,
+        "heap4_dirty": 0,
+        "heap64_accessed": 0,
+        "heap64_dirty": 0,
+        "modeled_heap": 0
+      }
+    ]
+  }
+}

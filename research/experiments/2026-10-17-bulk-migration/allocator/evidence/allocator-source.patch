@@ -1,0 +1,417 @@
+diff --git a/ver1/crates/cdk-rsx-store/src/storage/placement.rs b/ver1/crates/cdk-rsx-store/src/storage/placement.rs
+index 54789803074b4e53edc378734a78e78450a6dade..050ffc31fe218933ee6c4471f1d4287c39df4eb3 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage/placement.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/placement.rs
+@@ -182,7 +182,7 @@ impl<M: Memory> Write<'_, M> {
+     }
+ 
+     /// Return at most `budget` free buddy fragments to the shared allocator.
+-    /// Existing live blocks do not move. One fragment is at most one MiB.
++    /// Existing live blocks do not move. Retained fragments are below 64 KiB.
+     pub(super) fn trim_allocation_group(
+         &mut self,
+         resource: ResourceId,
+@@ -194,29 +194,29 @@ impl<M: Memory> Write<'_, M> {
+         self.store
+             .group_in_storage(resource, group, descriptor.storage)?;
+         let mut done = 0;
+-        for _ in 0..budget {
+-            let Some((offset, order)) = (0..=MAX_ORDER)
+-                .rev()
+-                .find_map(|order| {
+-                    match self.store.u64(Store::<M>::group_head(
+-                        Storage::of_address(group.block.offset),
+-                        Some(group),
+-                        order,
+-                    )) {
+-                        Ok(0) => None,
+-                        value => Some(value.map(|offset| (offset, order))),
+-                    }
+-                })
+-                .transpose()?
+-            else {
++        // Refills and release_group_allocation never retain larger fragments.
++        // Trimming removes only group fragments and coalesces into shared lists,
++        // so a drained group class stays empty for the rest of this call.
++        for order in (0..GROUP_RETURN_ORDER).rev() {
++            while done < budget {
++                let offset = self.store.u64(Store::<M>::group_head(
++                    descriptor.storage,
++                    Some(group),
++                    order,
++                ))?;
++                if offset == 0 {
++                    break;
++                }
++                self.free_remove_in(offset, order, Some(group))?;
++                let size = MIN_BLOCK << order;
++                self.sub(group.block.offset + BLOCK_HEADER + G_RESERVED, size)?;
++                self.sub(H_GROUP_RESERVED, size)?;
++                self.release_chunk(offset, order, None)?;
++                done += 1;
++            }
++            if done == budget {
+                 break;
+-            };
+-            self.free_remove_in(offset, order, Some(group))?;
+-            let size = MIN_BLOCK << order;
+-            self.sub(group.block.offset + BLOCK_HEADER + G_RESERVED, size)?;
+-            self.sub(H_GROUP_RESERVED, size)?;
+-            self.release_chunk(offset, order, None)?;
+-            done += 1;
++            }
+         }
+         Ok(done)
+     }
+@@ -281,6 +281,83 @@ mod tests {
+     use super::*;
+     use crate::memory::{HybridMemory, VecMemory};
+ 
++    #[test]
++    fn bounded_trim_drains_all_retained_classes_largest_first() -> Result<()> {
++        for storage in [Storage::Retained, Storage::Stable] {
++            let owner = OwnerId(931);
++            let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++            let (resource, group, live) = store.write(owner, |write| {
++                write.set_storage(storage)?;
++                let resource = write.create(91, 3)?;
++                let group = write.new_group(resource, AllocationRole::Payload)?;
++                let mut live = Vec::new();
++                let mut consumed = Vec::new();
++                for order in 0..GROUP_RETURN_ORDER {
++                    let len = (MIN_BLOCK << order) - BLOCK_HEADER;
++                    for _ in 0..3 {
++                        consumed.push(write.alloc_in(resource, group, len)?);
++                        let block = write.alloc_in(resource, group, len)?;
++                        write.write_block(resource, block, 0, &[order as u8])?;
++                        live.push((block, order));
++                    }
++                }
++                for block in consumed {
++                    write.free(resource, block)?;
++                }
++                Ok((resource, group, live))
++            })?;
++            for budget in [0, 1, 2, 8, 1, 16, usize::MAX] {
++                let expected = store.write(owner, |write| {
++                    let mut expected = Vec::new();
++                    for order in (0..GROUP_RETURN_ORDER).rev() {
++                        let mut offset = write.store.u64(Store::<
++                            HybridMemory<VecMemory, VecMemory>,
++                        >::group_head(
++                            storage, Some(group), order
++                        ))?;
++                        while offset != 0 && expected.len() < budget {
++                            expected.push((offset, order));
++                            offset = write.store.u64(offset + B_NEXT)?;
++                        }
++                    }
++                    let before = write.store.u64(H_GROUP_RESERVED)?;
++                    assert_eq!(write.trim_group(resource, group, budget)?, expected.len());
++                    assert_eq!(
++                        write.store.u64(H_GROUP_RESERVED)?,
++                        before
++                            - expected
++                                .iter()
++                                .map(|(_, order)| MIN_BLOCK << order)
++                                .sum::<u64>()
++                    );
++                    Ok(expected.len())
++                })?;
++                store = Store::open(store.into_memory())?;
++                if budget == usize::MAX {
++                    assert_eq!(
++                        store.write(owner, |write| write.trim_group(resource, group, 1))?,
++                        0
++                    );
++                } else {
++                    assert!(expected <= budget);
++                }
++            }
++            assert_eq!(
++                store.u64(group.block.offset + BLOCK_HEADER + G_RESERVED)?,
++                store.u64(group.block.offset + BLOCK_HEADER + G_ALLOCATED)?
++            );
++            store.read(owner, |read| {
++                for (block, order) in &live {
++                    let mut byte = [0xff];
++                    read.read_block(resource, *block, 0, &mut byte)?;
++                    assert_eq!(byte, [*order as u8]);
++                }
++                Ok(())
++            })?;
++        }
++        Ok(())
++    }
++
+     #[test]
+     fn group_return_threshold_preserves_small_fragments_and_returns_large_results() -> Result<()> {
+         for storage in [Storage::Retained, Storage::Stable] {
+diff --git a/ver1/crates/cdk-rsx-store/tests/group_allocation.rs b/ver1/crates/cdk-rsx-store/tests/group_allocation.rs
+index 1c596d1f42113e8a03728de30ac3b2c3797761f3..63b68a975ee72570034a4512ff105152d6274e14 100644
+--- a/ver1/crates/cdk-rsx-store/tests/group_allocation.rs
++++ b/ver1/crates/cdk-rsx-store/tests/group_allocation.rs
+@@ -324,3 +324,263 @@ fn group_allocate_release_backing_counts_across_return_threshold() -> Result<()>
+     }
+     Ok(())
+ }
++
++/// Model a collection dropping a complete, already detached index/slab pair.
++/// Collection ordering is tested by its consuming adapter; Store is deliberately
++/// unaware of tree links and releases only the explicitly supplied allocations.
++#[test]
++fn consumed_group_chunks_reuse_exact_addresses_across_resources() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++        let (source, target, source_groups, target_groups, remaining, consumed) =
++            store.write(OWNER, |write| {
++                write.set_storage(placement)?;
++                let source = write.create(917, 1)?;
++                let target = write.create(918, 1)?;
++                let mut source_groups = Vec::new();
++                let mut target_groups = Vec::new();
++                let mut remaining = Vec::new();
++                let mut consumed = Vec::new();
++                for (role, len) in [
++                    (AllocationRole::Index, 4_032),
++                    (AllocationRole::Payload, 32_704),
++                ] {
++                    let group = write.new_group(source, role)?;
++                    let live = write.alloc_in(source, group, 64)?;
++                    write.write_block(source, live, 0, &[0x6e; 64])?;
++                    let old = write.alloc_in(source, group, len)?;
++                    write.write_block(source, old, 0, &[0xa5; 64])?;
++                    source_groups.push(group);
++                    target_groups.push(write.new_group(target, role)?);
++                    remaining.push(live);
++                    consumed.push(old);
++                }
++                let mut meta = write.meta(source)?;
++                meta.root = Some(remaining[0]);
++                write.set_meta(source, meta)?;
++                Ok((
++                    source,
++                    target,
++                    source_groups,
++                    target_groups,
++                    remaining,
++                    consumed,
++                ))
++            })?;
++        let before = store.stats()?;
++        let replacement = store.write(OWNER, |write| {
++            // Populate this scope's admissions before releasing either chunk.
++            for old in &consumed {
++                assert!(write.block_len(source, *old)? > 0);
++            }
++            let mut replacement = Vec::new();
++            for index in 0..consumed.len() {
++                let len = write.block_len(source, consumed[index])?;
++                write.free(source, consumed[index])?;
++                assert_eq!(write.trim_group(source, source_groups[index], 0)?, 0);
++                // The remaining source allocation keeps this group live; the
++                // sub-64KiB free chunk needs explicit shared publication.
++                assert_eq!(write.trim_group(source, source_groups[index], 1)?, 1);
++                let next = write.alloc_in(target, target_groups[index], len)?;
++                assert_eq!(next.offset, consumed[index].offset);
++                assert_ne!(next.incarnation, consumed[index].incarnation);
++                assert_eq!(
++                    write.block_len(source, consumed[index]),
++                    Err(Error::StaleHandle)
++                );
++                let mut bytes = vec![0xff; len as usize];
++                write.read_block(target, next, 0, &mut bytes)?;
++                assert!(bytes.iter().all(|byte| *byte == 0));
++                write.write_block(target, next, 0, &[0xc7; 64])?;
++                replacement.push(next);
++            }
++            // Trimming and cross-resource reuse do not revoke disjoint live
++            // admissions or change their payload bytes or saved root.
++            assert_eq!(write.meta(source)?.root, Some(remaining[0]));
++            for live in &remaining {
++                let mut bytes = [0; 64];
++                write.read_block(source, *live, 0, &mut bytes)?;
++                assert_eq!(bytes, [0x6e; 64]);
++            }
++            Ok(replacement)
++        })?;
++        let after = store.stats()?;
++        assert_eq!(after.physical_bytes, before.physical_bytes);
++        assert_eq!(after.allocated_blocks, before.allocated_blocks);
++        assert_eq!(after.allocated_bytes, before.allocated_bytes);
++        assert_eq!(after.group_reserved_bytes, before.group_reserved_bytes);
++        assert_eq!(after.allocation_groups, before.allocation_groups);
++        store = Store::open(store.into_memory())?;
++        store.read(OWNER, |read| {
++            for old in &consumed {
++                assert_eq!(read.block_len(source, *old), Err(Error::StaleHandle));
++            }
++            for next in replacement {
++                let mut bytes = [0; 64];
++                read.read_block(target, next, 0, &mut bytes)?;
++                assert_eq!(bytes, [0xc7; 64]);
++            }
++            Ok(())
++        })?;
++        // Invalid ownership traps; test-only host snapshots restore both images.
++        assert_eq!(
++            support::write(&mut store, OWNER, |write| write.trim_group(
++                target,
++                source_groups[0],
++                1
++            )),
++            Err(Error::WrongOwner)
++        );
++    }
++    Ok(())
++}
++
++#[test]
++fn consumed_group_handoff_traps_restore_both_backings() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        for fail_after in 0..=2 {
++            let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++            let (source, target, group, target_group, blocks) = store.write(OWNER, |write| {
++                write.set_storage(placement)?;
++                let source = write.create(917, 1)?;
++                let target = write.create(918, 1)?;
++                let group = write.new_group(source, AllocationRole::Index)?;
++                let target_group = write.new_group(target, AllocationRole::Index)?;
++                let mut blocks = Vec::new();
++                for value in 0..3_u8 {
++                    let block = write.alloc_in(source, group, 4_032)?;
++                    write.write_block(source, block, 0, &[value; 64])?;
++                    blocks.push(block);
++                }
++                Ok((source, target, group, target_group, blocks))
++            })?;
++            let before = store.memory().clone();
++            let stats = store.stats()?;
++            assert_eq!(
++                support::write(&mut store, OWNER, |write| -> Result<()> {
++                    for (index, old) in blocks.iter().enumerate() {
++                        write.free(source, *old)?;
++                        write.trim_group(source, group, 8)?;
++                        let next = write.alloc_in(target, target_group, 4_032)?;
++                        write.write_block(target, next, 0, &[0xa5; 64])?;
++                        // Include a successful write in the opposite arena before
++                        // trapping; the simulated execution restores the full pair.
++                        let opposite = match placement {
++                            Storage::Retained => Storage::Stable,
++                            Storage::Stable => Storage::Retained,
++                        };
++                        write.with_storage(opposite, |write| {
++                            let temporary = write.create(919, 1)?;
++                            write.alloc_initialized(temporary, 8, b"rollback")?;
++                            Ok(())
++                        })?;
++                        if index == fail_after {
++                            return Err(Error::InvalidInput("consumed chunk trap"));
++                        }
++                    }
++                    unreachable!()
++                }),
++                Err(Error::InvalidInput("consumed chunk trap"))
++            );
++            assert_eq!(store.stats()?, stats);
++            assert_eq!(
++                store.memory().retained().as_bytes(),
++                before.retained().as_bytes()
++            );
++            assert_eq!(
++                store.memory().stable().as_bytes(),
++                before.stable().as_bytes()
++            );
++            store.read(OWNER, |read| {
++                for (index, old) in blocks.iter().enumerate() {
++                    let mut bytes = [0xff; 64];
++                    read.read_block(source, *old, 0, &mut bytes)?;
++                    assert_eq!(bytes, [index as u8; 64]);
++                }
++                Ok(())
++            })?;
++        }
++    }
++    Ok(())
++}
++
++#[test]
++fn group_trim_counting_profile() -> Result<()> {
++    // Deliberately keep every second allocation live, preventing full-group
++    // release and leaving free fragments in several buddy classes.
++    for placement in [Storage::Retained, Storage::Stable] {
++        for (case, sizes, budget) in [
++            ("empty", &[][..], 64),
++            ("small_one", &[192][..], 1),
++            ("small_all", &[192][..], 64),
++            ("index_one", &[4_032][..], 1),
++            ("index_eight", &[4_032][..], 8),
++            ("index_all", &[4_032][..], 64),
++            ("payload_all", &[32_704][..], 64),
++            ("mixed_all", &[192, 960, 4_032, 16_320, 32_704][..], 256),
++            (
++                "all_classes",
++                &[192, 448, 960, 1_984, 4_032, 8_128, 16_320, 32_704][..],
++                256,
++            ),
++        ] {
++            for trial in 0..3 {
++                let retained = Rc::new(Cell::new(Counts::default()));
++                let stable = Rc::new(Cell::new(Counts::default()));
++                let backing = |counts| CountingMemory {
++                    inner: VecMemory::new(),
++                    counts,
++                };
++                let mut store = Store::format(HybridMemory::new(
++                    backing(retained.clone()),
++                    backing(stable.clone()),
++                ))?;
++                let (resource, group, live) = store.write(OWNER, |write| {
++                    write.set_storage(placement)?;
++                    let resource = write.create(917, 1)?;
++                    let group = write.new_group(resource, AllocationRole::Payload)?;
++                    let mut live = Vec::new();
++                    let mut consumed = Vec::new();
++                    for _ in 0..16 {
++                        for len in sizes {
++                            consumed.push(write.alloc_in(resource, group, *len)?);
++                            let block = write.alloc_in(resource, group, *len)?;
++                            write.write_block(resource, block, 0, &[0x6e])?;
++                            live.push(block);
++                        }
++                    }
++                    for block in consumed {
++                        write.free(resource, block)?;
++                    }
++                    Ok((resource, group, live))
++                })?;
++                let reserved_before = store.stats()?.group_reserved_bytes;
++                retained.set(Counts::default());
++                stable.set(Counts::default());
++                // Only the complete trim write scope is inside the counters.
++                let trimmed =
++                    store.write(OWNER, |write| write.trim_group(resource, group, budget))?;
++                let retained_counts = retained.get();
++                let stable_counts = stable.get();
++                let reserved_after = store.stats()?.group_reserved_bytes;
++                println!(
++                    "group_trim placement={placement:?} case={case} trial={trial} budget={budget} trimmed={trimmed} reserved_before={reserved_before} reserved_after={reserved_after} retained={retained_counts:?} stable={stable_counts:?}"
++                );
++                assert!(trimmed <= budget);
++                if sizes.is_empty() {
++                    assert_eq!(trimmed, 0);
++                }
++                store = Store::open(store.into_memory())?;
++                store.read(OWNER, |read| {
++                    for block in &live {
++                        let mut byte = [0];
++                        read.read_block(resource, *block, 0, &mut byte)?;
++                        assert_eq!(byte, [0x6e]);
++                    }
++                    Ok(())
++                })?;
++            }
++        }
++    }
++    Ok(())
++}

@@ -1,0 +1,13 @@
+{
+  "source_ready_sha256": "8899687702013e96a27a1254ac6ff903cf4363dd56a551e92a3c15b9c548bb37",
+  "candidate_sha256": "40c5652a4a2df91f5c0026441bf0eca2193d611f3f84fb6eb92015924c775c88",
+  "native_receipt_sha256": "1baf4fd9dc1d4034bb8c5bb954a9e5494301c8a2b7a0534554c12f068bd8771a",
+  "started_unix_ms": 1792244670438,
+  "command": [
+    "bash",
+    "/srv/shared/code/icrustmem/research/experiments/2026-10-17-round8/growth-qualification/build.sh"
+  ],
+  "exit_code": 0,
+  "finished_unix_ms": 1792244708483,
+  "log_sha256": "9509a9885f194cdf1a67f3e6b5b246dc09be0e702986432f3ee53bc6ac7eb7df"
+}

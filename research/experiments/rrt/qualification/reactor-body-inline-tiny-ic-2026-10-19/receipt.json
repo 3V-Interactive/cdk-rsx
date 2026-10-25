@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "selected_runtime_base": "8b239b71",
+  "candidate_runtime": [
+    "7e7f9601",
+    "584133b4",
+    "44babe7b"
+  ],
+  "canonical_sources": {
+    "control": "7d735256",
+    "candidate": "cd1a11af"
+  },
+  "fixture_same_sha256": "d72616f7246af7a01b9384df8281f1b8d2dda7187f896731e88dd9356e0a7833",
+  "source_guards": {
+    "control": 486,
+    "candidate": 487
+  },
+  "raw_directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-ic",
+  "result_sha256": "93515499477f4463cc394cad9f0d71e2000d1f747407c9f9f022152a7a3fa4cd",
+  "runner_source_sha256": "4c5c05256b49f642783369a049329c76667bf32e47b2ea08ad4641bb4cb48263",
+  "runner_sha256": "608c7797078ac4319d2b3a7185d82c0c98dfb59eb3a6d47951121de196f2b038",
+  "observer_tool": "1fbcdbf4e9867e9e43e43e4774ef584e00475c975bb4c4cd6997963f52d599ba",
+  "note": "Corrected host pairs timer scope replies with timer_executor, not global_timer. Same artifacts, no added ticks/queries. First41-row failed measurement retained; not performance evidence. No heavy RRT result included.",
+  "files": {
+    "candidate/build.json": "ff8ef5ced6601db891daa10a686360f468085120a864661ed192b9c880dc5a75",
+    "candidate/build.log.gz": "82da3098ea9c6a913ca475f5d964b14fbbb5a717666f3780a493899af950dd01",
+    "candidate/canonical.SHA256SUMS": "07277f0ae0b9c9d306533fffc6c8cbd4c69027393b1bef79022d8fbae1315555",
+    "candidate/frozen.json.gz": "81ef295b8921abb29f9c8ac8808c3ae469db8d270c807ef3fcf759301cb89fa4",
+    "candidate/observer-receipt.json.gz": "45a06fa75726798ee520ae7b3dbc06a311cf5ff838d05f552f1d539b9ec0d1b8",
+    "candidate/process.json.gz": "6b9e6ad49a9c9aba4b9bb0323ec5d5de7a1b20e6c58f34cd6011899cbe0a288d",
+    "comparison.json": "71c0cea4cd377b9332135d46d7ea6db4777887cb48b22c1a860eef9ef5bc6601",
+    "control/build.json": "2b5b0292062ed21a8dcf8c4834869736d6147ed9eec91d2bf7421f3aea55ad68",
+    "control/build.log.gz": "e40bef82b569a7b6dbe9468292968989c7187030eb6e190d2bf7862e3f71c6e4",
+    "control/canonical.SHA256SUMS": "3e6a1f2073e1c1107d552bcd5cca05895bf56037a8601b966a0a866f2eb133f2",
+    "control/frozen.json.gz": "40604d123b17dc2fc625905a62ed2b668c55f9913c2a661a5baed45ac91d06af",
+    "control/observer-receipt.json.gz": "1fdbc41a4102f2b905875e205fe390c91374c880f423b5dd0b6cf681b97f9c23",
+    "control/process.json.gz": "4c33f995f0ca98068c126ded7b3fbc28ee70d9c7cffc4115353e16eb6c39c4ca",
+    "independent-ic-review.json": "abf43b726b0caf19977eda640763b4393f2ddce481cf9fc5dcc104cf63ef76d6",
+    "independent-source-review.json": "d4ca5ec055aae36aa8b2ad09bf7203293a37c0cd300563637e6c1f8bdaf54bd5",
+    "invalid-global-timer-assertion.json.gz": "6b89599e91b53dada54288d80e04069841ab746e9a459efe963981e7710c4982",
+    "manifest.json": "7510a4e12b0c7e90766d7d2ae4b6cff78f1b13057beaf783d406071f1a9745bf",
+    "results.json.gz": "9b1d39cd472803a251a5202a17c58aa7b843d0327fbda4b8123f5d477476a186",
+    "run-launch.json": "585eeecc25c4f6cf8de932233fe780f996d089c7a545d2f348621660336b04ac",
+    "run-process.json": "316e7ac8c961f801ba1f37ce74c99fd748a6385fcfdd8f2bc4eb7150da9f6a68",
+    "runner-source-provenance.json": "9d5b4937b4af4fcae84e409dc0607fc92263071aa4167571d8ca43a4ab010a53",
+    "runner.rs.txt": "4c5c05256b49f642783369a049329c76667bf32e47b2ea08ad4641bb4cb48263"
+  }
+}

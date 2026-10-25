@@ -1,0 +1,17 @@
+{
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/memory-demo-v1.wasm": "5d9398e3b6d6c09b922501a0f8c28df605d3e8f8ce90f98e44261b963b30ba6f",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/memory-demo-v2.wasm": "c4d35d88661c87a20b44f4ab28eeda0abeb2153d810b60a6c3cb9499172c495a",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/memory-demo-stable-placement.memory.json": "1ac9c1ccaaa0c4bae73606b53941cd9f4115a2a96ecd2242d2f5a844d8ff57d7",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/source-after-build.sha256": "a4ecaf5334f642204e91d9cba08e5f9493e9b47a44d3e3d9adee2e25646817f8",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/memory-demo-v1.memory.json": "1ac9c1ccaaa0c4bae73606b53941cd9f4115a2a96ecd2242d2f5a844d8ff57d7",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/source-before-build.sha256": "a4ecaf5334f642204e91d9cba08e5f9493e9b47a44d3e3d9adee2e25646817f8",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/SHA256SUMS": "b0059c9c03389cef9503765e82b8d67e43b5fa3d13bcbc7889197a7df5a93b5b",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/memory-demo-v2.memory.json": "2c16fe8b536151ecd8164c4a1127b2179bede7be62f2172389fe1b0d15c0a203",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/memory-demo-v1.inspect.json": "8ebda34b366886dbcae5cf852052ccdf8a162b0446b90972f06e7fd6d360a031",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/memory-demo-stable-placement.inspect.json": "ecdf429310d0235447c3c2d6c2d01972d748ef72b0d1265bb694b778e1413fd6",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/memory-demo-v2.inspect.json": "25b96a4378591517b0b63ad6db52757883aeaf513c1c2965cc93de891cc4b81f",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/artifacts/memory-demo-stable-placement.wasm": "dc90da279370f9a648c062e839ab61ebce19cc83680a3b6ebca7942533f359d2",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/runner.bin": "8a855e0b91a0d06d41fc1b389b30c195f3409e9fb4bd18145b0810998411c61d",
+  "research/artifacts/2026-10-17-playground-remediation/lifecycle/runner.d": "9ba1d6d129d864fe70ed5592c979c35fb16e87d238ed55b41404787b99762df9"
+}

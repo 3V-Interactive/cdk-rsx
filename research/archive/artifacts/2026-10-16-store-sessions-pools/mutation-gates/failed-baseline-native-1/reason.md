@@ -1,0 +1,1 @@
+Rejected before Wasm construction: unannotated fixture helper referenced Wasm-only root/CDK functions during native compilation. No accepted measurement or Wasm. Replaced helper with ordinary typed query endpoint; probe calls its Wasm body.

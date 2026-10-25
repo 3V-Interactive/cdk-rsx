@@ -1,0 +1,8 @@
+    Checking libc v0.2.190
+    Checking cfg-if v1.0.5
+    Checking sha2-const-stable v0.1.0
+    Checking getrandom v0.4.3
+    Checking cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-store)
+    Checking cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-collections)
+    Checking cdk-rsx-bench v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-bench)
+    Finished `release` profile [optimized] target(s) in 4.28s

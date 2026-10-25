@@ -1,0 +1,212 @@
+{
+  "format": "minima-final-core-portable-evidence-extension-v1",
+  "status": "FROZEN",
+  "createdAt": "2026-10-22T03:06:16.594146+00:00",
+  "records": [
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/e-core-index.json",
+      "bytes": 10529,
+      "sha256": "1271657cc54a67e13e473e589e85efefcf84f6700a2e8ceff17e0ad6236f1316"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/final-comparator-review.json",
+      "bytes": 3337,
+      "sha256": "6704b770a3d6cb437a3ac852fdbd2b019fdc9c3a21bbef6c72ce6ca46967cb0e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/incomplete-core-path-map.json",
+      "bytes": 151914,
+      "sha256": "4cb8d6d9707cd48f045826e61ba6912d67560a96f4748c647099920f32ab2847"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/incomplete-core-recorder-receipt.json",
+      "bytes": 3625,
+      "sha256": "875649c790711282dc927866b753a446c1e3513e65eb673146869ebd873c5995"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/main-core-independent-review.json",
+      "bytes": 58273,
+      "sha256": "a6de6cfbfa3b69a6e803139a29c8808708f7f3faec943c3de8ff2f97ab697148"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/main-core-index.json",
+      "bytes": 8400,
+      "sha256": "78972386ec60714663dfa2eb5fb8ece2c327cab3066344e86add1e22193aa34b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/final-core-evidence/ops-core-index.json",
+      "bytes": 3230,
+      "sha256": "af91ec25ab1421c1c7efd29513afe19143a249dfc9128ad52cdd39b33fed8a5d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-checkpoint/index.json",
+      "bytes": 2638,
+      "sha256": "c2aa9412cd9c8f543e81cb64712a0943047aa9c913964b166749c87b2ac2b5c2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/main-to-matched-control/index.json",
+      "bytes": 3487,
+      "sha256": "5472d73b0e62016f14c45d94ceb4c55bbc2222cc23bda16ccec0447cb1a149f4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/compare-final-core.py",
+      "bytes": 22256,
+      "sha256": "5dc9ee9ce2d051a4918b2ce88b9e40a85606956b43e20e1a42f7937b7a41b09c"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/configs/final/e-vs-candidate-a.json",
+      "bytes": 1607,
+      "sha256": "6dd5b1ece6fad72383f07d234f135f6f2c091bb15748b9d4b1383b850f956b59"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/configs/final/e-vs-candidate-b.json",
+      "bytes": 1607,
+      "sha256": "9417feedaa4217430098d3c59afcb0d1a27fb83a193e05dc6e709056c4e0d248"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/configs/final/e-vs-checkpoint-dd.json",
+      "bytes": 1731,
+      "sha256": "1ed98f009136585f3e4863c34de62ee8c898b796a92364bda0fcd67817e5c239"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/configs/final/e-vs-matched-control.json",
+      "bytes": 1650,
+      "sha256": "5ffb4ccb62e83de4bc816e402a702f41003d34ecb2b60c68a2e7603467dac9ba"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/configs/final/e-vs-original9ede.json",
+      "bytes": 1636,
+      "sha256": "f6a1e19bdaf82cbe56a04a05639e534f7539e54cba6767a6766f595ee0129dbb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/configs/final/main-vs-candidate-e.json",
+      "bytes": 1597,
+      "sha256": "8ac75ae39e45f5afe582b7983072bf038989a9a5f075ba8171a5d749594c64ff"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/configs/final/main-vs-checkpoint-dd.json",
+      "bytes": 1739,
+      "sha256": "cb5c8b2c9cafa86af1f5d02171ba7cd0c5bf8d318bd1204ed3f0d455a81a8af8"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/configs/final/main-vs-matched-control.json",
+      "bytes": 1658,
+      "sha256": "fbc46a8b0da2ad81242cd9cce2a0b81ade02cdde5be566dd68b7f886e1182dc1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/export-final-diagnostics.py",
+      "bytes": 6108,
+      "sha256": "bba877a097b20763c06c8365c9b38c5569c3bc60b907641962858de2b48bc642"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/final-preflight.mjs",
+      "bytes": 3739,
+      "sha256": "7431a855ba93f7b8ae3ea9b9f92c0e2c586e3ce6ffbd375fbd7fa8a358584d6b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/freeze-final-core.py",
+      "bytes": 8066,
+      "sha256": "625587552439518735bf388f268371a4b7bdd16236000791144be8a696393a09"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/bench/minima/measurement.mjs",
+      "bytes": 17451,
+      "sha256": "29c902f72830312cd1d4f09e6369ef521b779f094b7f48af291653a597413843"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/bench/minima/pic-http.mjs",
+      "bytes": 2642,
+      "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/bench/minima/run.mjs",
+      "bytes": 43317,
+      "sha256": "0623a34392e96cf0477aa581160af8cc7988075c051979abfe83dcee097ab5dc"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/bench/minima/sketches.mjs",
+      "bytes": 36368,
+      "sha256": "ff553e93eb2ed17dabc82546a07559847709ee515da546e6648ed952ae7ba5cb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/rrt/bench/chat-rsx/package-lock.json",
+      "bytes": 25396,
+      "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/rrt/bench/chat-rsx/package.json",
+      "bytes": 502,
+      "sha256": "71d03f7fc5be53c0158596607fb6a3ee0b0f8c52f0799c2e19988b9720cab75a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+      "bytes": 1834,
+      "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+      "bytes": 16657,
+      "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host/ver1/tools/wire-client.mjs",
+      "bytes": 5414,
+      "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/tooling/host-closure.json",
+      "bytes": 8114,
+      "sha256": "6aeb9e2fe44597a1b9730d9a4cffb27b5c1e926a981c302c8a8a70468967463b"
+    }
+  ],
+  "previousPortableMap": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/portable-evidence-map.json",
+    "bytes": 8959,
+    "sha256": "ca88783eb9780b61d40e212224daf0b52b337d63007b2438ccc5a8c6d7546203"
+  },
+  "previousOperatorExtension": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-minima-all-collections/operator-evidence-extension.json",
+    "bytes": 4219,
+    "sha256": "0224c2aca2d29c14f13755fbbac66d183ed76914e5f8b745e4c478b285b16c5c"
+  },
+  "retainedRawRoots": [
+    "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline",
+    "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a",
+    "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/b",
+    "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/d",
+    "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/e",
+    "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/ops",
+    "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main",
+    "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/frozen"
+  ],
+  "referencedHistoricalRoot": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results",
+  "trackedPublicationRoots": [
+    "main-to-matched-control",
+    "main-to-checkpoint",
+    "final-core-evidence",
+    "tooling"
+  ],
+  "pathMappings": [
+    {
+      "recordedPrefix": "/srv/shared/code/icrustmem",
+      "repositoryRelativePrefix": "."
+    },
+    {
+      "recordedPrefix": "/srv/shared/code/icrustmem/playground/minima-all-20261022",
+      "repositoryRelativePrefix": "playground/minima-all-20261022"
+    }
+  ],
+  "retentionPolicy": "Keep unique raw traces, replies, profile/capacity/lifecycle receipts, exact artifact/source-archive wrappers and manifest pins. Do not duplicate build targets, caches, disposable worktrees or native PIC payloads in the packet. Preserve the incomplete-control path map and original saved bytes.",
+  "portableAuditPolicy": "Member hashes and explicit recorded-path mappings are portable checks. Frozen source/trace/reply audits qualified original paths before relocation. No claim that unchanged absolute-path auditors can replay after relocation; no silent source guard bypass or cached-PASS substitute.",
+  "sourceScope": "No SDK/Store source changes. Build manifests/source archives identify exact qualified code; a commit alone does not identify Main uncommitted qualification inputs.",
+  "countsPerFinalPair": {
+    "primaryRows": 309,
+    "profiles": 26,
+    "lifecycleStages": 9,
+    "savedPrimaryReplies": 9856,
+    "savedProfileReplies": 52,
+    "completeCommittedExecutions": 9940,
+    "traceCount": 361
+  },
+  "otherLanes": "Paper13-family timings and37 supplemental operations/6profiles are independently owned and retained under the same new study; they are not relabeled as these309 rows."
+}

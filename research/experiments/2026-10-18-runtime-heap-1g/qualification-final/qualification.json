@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "runtime_cases": 4,
+  "source_inputs": 386,
+  "source_before_build_after_build_after_run_equal": true,
+  "artifact_and_host_inputs": 35,
+  "artifact_and_host_before_after_equal": true,
+  "guest_wasms_current": 3,
+  "guest_wasms_archived_rejection_controls": 2,
+  "sdk_tests": "../native-final.json",
+  "limits": "100MiB and120MiB fully initialized;900MiB allocation has only two volatile initialized endpoint bytes;4GiB paths are sparse, not dense population",
+  "compiled_sdk_sha256": {
+    "ver1/crates/cdk-rsx-platform/src/codec_heap.rs": "9c11bbeef767f8ac9f5068bc40dda3e294b93cbd9d9439c94d46d4751455c262",
+    "ver1/crates/cdk-rsx-platform/src/lib.rs": "5f27f64328595f7b0135b5d566627268f4d27ac626459649de4d51c1b9f55a1f",
+    "ver1/crates/cdk-rsx-platform/src/profile.rs": "89da69cea85f2ca8cf948c30b6de27e4fadf3ebd9bbcece9dcec5fde6f8d97da",
+    "ver1/crates/cdk-rsx-platform/src/stable_capacity.rs": "fd88d2ba8ecfafebc0b0fc2fda1c265d8ee3bded3f030af4be7f96544b86fe79",
+    "ver1/crates/cdk-rsx-platform/src/transient.rs": "859f5a314ed87b83d8a8160299ebf112d52a32cac223baefa54ef98dac62206d",
+    "ver1/crates/cdk-rsx-platform/src/wasm.rs": "96199b2baad24fbb86f8fdff26898a2163b98c084c659a41f092c635bd796838"
+  }
+}

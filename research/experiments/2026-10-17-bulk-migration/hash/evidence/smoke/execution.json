@@ -1,0 +1,30 @@
+{
+  "suite": "smoke",
+  "started_unix_ms": 1792283005456,
+  "temporary": "/srv/shared/code/icrustmem/tmp/hb-v4avaxaf",
+  "pid": 3499390,
+  "exit_code": 0,
+  "status": "complete",
+  "report_sha256": "a2326fe5bd4bd43c375b751325c5949c7bc247ce819a1b0c242675243fc8c094",
+  "runner_sha256": "bdc1e38a7eb689e2b39a53be1765a7322e4ae2a7d2ebab0167bbf084299144bc",
+  "driver_cleanup": {
+    "pid": 3499390,
+    "signals": [],
+    "reaped": true,
+    "exit_code": 0
+  },
+  "server_cleanup": [
+    {
+      "pid": 3499426,
+      "start": "38291516",
+      "signals": [
+        "SIGTERM"
+      ],
+      "final_state": "zombie",
+      "stopped": true
+    }
+  ],
+  "remaining_owned_servers": 0,
+  "temporary_removed": true,
+  "finished_unix_ms": 1792283053330
+}

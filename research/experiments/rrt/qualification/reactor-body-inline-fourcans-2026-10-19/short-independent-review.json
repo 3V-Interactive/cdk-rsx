@@ -1,0 +1,196 @@
+{
+  "verdict": "PASS exact work/source/artifacts/Counter0 closure. Instructions materially improve, but short drain rounds and upper latency worsen; full comparison remains separate.",
+  "runtime": "bb90e18b0ebbb07bf39947aa1aaae4e5a4bf61af",
+  "control": "8b239b71",
+  "source_files": 565,
+  "harness_paths": 13,
+  "canonical_markers": 6,
+  "raw_hashes": {
+    "control_ordinary": "2d343c78a10ceee0717b50f2186dc211315dc8219d63c703c08bce5929b0b1f2",
+    "control_observer": "8d261f5d39cc2ba56816ba44eefd5764811c5342943db3a21044c9cbfaa7707d",
+    "candidate_ordinary": "649ca84a9ff0f4b5dbd79cc0c8188f2c6ac8d68ed70efe8ffe43f640395b8d15",
+    "candidate_observer": "d8c79fb558b861ec1c070ac115aa422a7b3a6da6da62b193aff54bcb92c4390e"
+  },
+  "exact_work": {
+    "rootWorkflows": 1800,
+    "childWorkflows": 120,
+    "totalWorkflows": 1920,
+    "workflowSteps": 59400,
+    "processedEndpointMessages": "18000",
+    "dispatches": 2760,
+    "wireItems": "36000",
+    "ingressSubmitted": 1800,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "20280",
+    "requestItems": "17880",
+    "resultItems": "17880",
+    "scheduleItems": "120",
+    "eventItems": "120",
+    "wireFramesOffered": "36000",
+    "reofferedFrames": "0",
+    "verifiedCanonicalBlocks": 512
+  },
+  "whole_instructions": [
+    82209534985,
+    66969339875
+  ],
+  "instruction_change_percent": -18.53823295896362,
+  "ordinary_cycle_change_percent": -16.38031237505526,
+  "ordinary_rounds": [
+    18,
+    19
+  ],
+  "physical_batches": [
+    "470",
+    "430"
+  ],
+  "ordinary_latency_before": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 1920,
+    "totalExecutions": 1920,
+    "p50": 5400,
+    "p95": 7800,
+    "maximum": 9600
+  },
+  "ordinary_latency_after": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 1920,
+    "totalExecutions": 1920,
+    "p50": 4800,
+    "p95": 8400,
+    "maximum": 10200
+  },
+  "ordinary_observer_placements_equal": true,
+  "entry_changes": [
+    {
+      "label": "canister_update reactor_turn",
+      "before_instructions": 55628215917,
+      "after_instructions": 46741646347,
+      "delta": -8886569570,
+      "before_entries": 113,
+      "after_entries": 97
+    },
+    {
+      "label": "cdk_reply_or_reject",
+      "before_instructions": 5103887796,
+      "after_instructions": 1766714770,
+      "delta": -3337173026,
+      "before_entries": 583,
+      "after_entries": 527
+    },
+    {
+      "label": "canister_update reactor_receive",
+      "before_instructions": 8329904993,
+      "after_instructions": 5240729634,
+      "delta": -3089175359,
+      "before_entries": 470,
+      "after_entries": 430
+    },
+    {
+      "label": "canister_update addPeer",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0
+    },
+    {
+      "label": "canister_update rechain_reconcile_no_archive_created",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0
+    },
+    {
+      "label": "canister_update rechain_retry_maintenance",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0
+    },
+    {
+      "label": "canister_update setEndpointTelemetry",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0
+    },
+    {
+      "label": "canister_update setWorkflowTracing",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0
+    },
+    {
+      "label": "canister_update test_reject_next",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0
+    },
+    {
+      "label": "cdk_cleanup",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0
+    },
+    {
+      "label": "timer_scope_cleanup",
+      "before_instructions": 0,
+      "after_instructions": 0,
+      "delta": 0,
+      "before_entries": 0,
+      "after_entries": 0
+    },
+    {
+      "label": "canister_update start",
+      "before_instructions": 5251984404,
+      "after_instructions": 5256068023,
+      "delta": 4083619,
+      "before_entries": 1800,
+      "after_entries": 1800
+    },
+    {
+      "label": "canister_global_timer",
+      "before_instructions": 71945710,
+      "after_instructions": 78416489,
+      "delta": 6470779,
+      "before_entries": 84,
+      "after_entries": 93
+    },
+    {
+      "label": "timer_scope_reply_or_reject",
+      "before_instructions": 63675917,
+      "after_instructions": 78832147,
+      "delta": 15156230,
+      "before_entries": 82,
+      "after_entries": 102
+    },
+    {
+      "label": "canister_update <cdk-rsx internal> timer_executor",
+      "before_instructions": 7759920248,
+      "after_instructions": 7806932465,
+      "delta": 47012217,
+      "before_entries": 82,
+      "after_entries": 102
+    }
+  ],
+  "build_wall_seconds": 147.24031427997397,
+  "limits": [
+    "Short1920 exact work only; no linear projection to full throughput.",
+    "Entry deltas include scheduler/batching composition, not isolated body-copy or allocation costs.",
+    "Whole observer includes matched overhead; ordinary cycles are separate and not instruction equivalents.",
+    "Candidate adds ByteSlot policy7e7/body256584/private maps44b on selected8b; no writer/e210/compact/saved-wire/TinyVec changes.",
+    "Tiny body-size mechanism regressions and private-layout ABI/KEEP/rollback qualification remain separate from exact RRT work."
+  ],
+  "source_composition_verified": "Four production blobs exactly reviewed44b; selected8b wire/ic/retained/inline/storage/graph unchanged. No e210, writer, compact or held saved-wire."
+}

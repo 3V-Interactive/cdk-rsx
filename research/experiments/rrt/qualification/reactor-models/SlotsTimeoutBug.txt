@@ -1,0 +1,51 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 64 cores with 491MB heap and 64MB offheap memory [pid: 323059] (Linux 6.12.63 amd64, N/A 21.0.9 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /srv/shared/code/icrustmem/rrt/crates/cdk-rsx-reactor/spec/Slots.tla
+Parsing file /tmp/Naturals.tla
+Parsing file /tmp/FiniteSets.tla
+Parsing file /tmp/Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module Slots
+Starting... (2026-10-18 18:02:25)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-10-18 18:02:25.
+Error: Invariant CallbackCap is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ completed = {}
+/\ timedOut = {}
+/\ live = {}
+/\ owner = (a1 :> "none" @@ a2 :> "none" @@ a3 :> "none")
+/\ started = {}
+/\ charged = {}
+
+State 2: <Launch line 24, col 3 to line 31, col 38 of module Slots>
+/\ completed = {}
+/\ timedOut = {}
+/\ live = {a1}
+/\ owner = (a1 :> peerA @@ a2 :> "none" @@ a3 :> "none")
+/\ started = {a1}
+/\ charged = {a1}
+
+State 3: <LogicalTimeout line 34, col 3 to line 37, col 50 of module Slots>
+/\ completed = {}
+/\ timedOut = {a1}
+/\ live = {a1}
+/\ owner = (a1 :> peerA @@ a2 :> "none" @@ a3 :> "none")
+/\ started = {a1}
+/\ charged = {}
+
+State 4: <Launch line 24, col 3 to line 31, col 38 of module Slots>
+/\ completed = {}
+/\ timedOut = {a1}
+/\ live = {a1, a2}
+/\ owner = (a1 :> peerA @@ a2 :> peerA @@ a3 :> "none")
+/\ started = {a1, a2}
+/\ charged = {a2}
+
+61 states generated, 49 distinct states found, 35 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 4 (minimum is 2, the maximum 9 and the 95th percentile is 9).
+Finished in 00s at (2026-10-18 18:02:25)

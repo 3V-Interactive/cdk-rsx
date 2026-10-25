@@ -1,0 +1,45 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -964,9 +964,17 @@
+     cache: RefCell<ReadCache>,
+     scratch: RefCell<Vec<u8>>,
+ }
++// Immutable scopes retain only facts used after full descriptor admission.
++// Owner, liveness and incarnation cannot change while the Store is borrowed.
++struct ReadDescriptor {
++    meta: ResourceMeta,
++    storage: Storage,
++    inbound: u64,
++    reference_depth: Option<u32>,
++}
+ #[derive(Default)]
+ struct ReadCache {
+-    descriptors: InlineCache<ResourceId, Descriptor>,
++    descriptors: InlineCache<ResourceId, ReadDescriptor>,
+     blocks: InlineCache<(ResourceId, BlockId), (u64, u64)>,
+     objects: InlineCache<ResourceId, ObjectAccess>,
+ }
+@@ -982,13 +990,20 @@
+     fn descriptor_field<T>(
+         &self,
+         id: ResourceId,
+-        select: impl FnOnce(&Descriptor) -> T,
++        select: impl FnOnce(&ReadDescriptor) -> T,
+     ) -> Result<T> {
+-        self.store.check_identity(id)?;
++        // The complete key includes Store identity and resource incarnation.
++        // Misses still perform every descriptor decode and admission check.
+         if let Some(d) = self.cache.borrow().descriptors.get(&id) {
+             return Ok(select(d));
+         }
+-        let d = self.store.descriptor(id, self.owner, false)?;
++        let descriptor = self.store.descriptor(id, self.owner, false)?;
++        let d = ReadDescriptor {
++            meta: descriptor.meta,
++            storage: descriptor.storage,
++            inbound: descriptor.inbound,
++            reference_depth: descriptor.reference_depth,
++        };
+         let result = select(&d);
+         let mut cache = self.cache.borrow_mut();
+         if cache.descriptors.len() == 64 {

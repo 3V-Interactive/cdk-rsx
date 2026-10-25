@@ -1,0 +1,12 @@
+{
+  "head": "308b0a800c145347b33ae7666900fdaf8f745c6e",
+  "source_fingerprint_unchanged": true,
+  "source_sha256": "b4216d5bf1654b7b957eef52e2c6df874a873d56c268a570923ceee2f9ae89b5",
+  "source_file_count": 322,
+  "artifact_hashes_match_actual_ic": true,
+  "runner_source_hash_matches_embedded_runner": true,
+  "reused_native_runner": true,
+  "runner_binary_sha256": "e3cdb8874e5d8ea8e859bfa9465fbe3a9685eb701821c6ae61e8be22623299a4",
+  "final_all_incoming_outgoing_active_calls_callback_units_zero": true,
+  "qualification": "actual PocketIC lifecycle only; no throughput comparison"
+}

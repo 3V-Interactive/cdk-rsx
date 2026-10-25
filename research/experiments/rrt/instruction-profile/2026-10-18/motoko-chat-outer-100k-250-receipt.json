@@ -1,0 +1,197 @@
+{
+  "scope": "Fresh preserved Motoko Chat control with byte-only complete returning-entry observation. All original function bodies and table positions unchanged; private service metadata and complete constructor DID only add query. Static112callsite/15slot audit has no unresolved/unwrapped targets or direct selected-callback calls/ref.func uses. Compiler source review is structural; measured compiler revision is separately pinned by baseline manifest.",
+  "coverage": "motoko-chat-callback-coverage.json",
+  "summary": {
+    "instructions": "1435604286075",
+    "returningEntries": "540359",
+    "motokoRtsInstructionsSeparate": 1435486022371,
+    "rounds": 127,
+    "physicalBatches": 110181,
+    "hostExecutionMillis": 433689.32101,
+    "cycles": "5858468727168",
+    "endpointEntries": [
+      {
+        "label": "canister_update reactor_receive",
+        "instructions": "254111313660",
+        "count": "110181",
+        "mean": 2306307.926593514
+      },
+      {
+        "label": "canister_update send",
+        "instructions": "312295640751",
+        "count": "79920",
+        "mean": 3907603.1125
+      },
+      {
+        "label": "canister_global_timer",
+        "instructions": "3866538687",
+        "count": "3943",
+        "mean": 980608.3406036013
+      },
+      {
+        "label": "canister_update __motoko_async_helper",
+        "instructions": "326162288194",
+        "count": "118067",
+        "mean": 2762518.639365784
+      },
+      {
+        "label": "motoko_reply_0",
+        "instructions": "135016044179",
+        "count": "118067",
+        "mean": 1143554.4578840828
+      },
+      {
+        "label": "motoko_reply_6",
+        "instructions": "404152460604",
+        "count": "110181",
+        "mean": 3668077.6232199743
+      }
+    ],
+    "callbackClosure": {
+      "replyCallbacks": "228248",
+      "peerReceives": "110181",
+      "asyncHelperUpdates": "118067",
+      "rejectCallbacks": "0"
+    },
+    "latency": {
+      "measured": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 53256,
+        "meanMillis": 753.4018702118071,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          7378,
+          8270,
+          28282,
+          9326,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      },
+      "allIncludingDrain": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 79920,
+        "meanMillis": 748.9041666666666,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          10893,
+          12780,
+          42630,
+          13617,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      }
+    },
+    "final": {
+      "admitted": 79920,
+      "rejected": 0,
+      "completed": 79920,
+      "failed": 0,
+      "committed": 79920,
+      "channelMessages": 75924,
+      "directMessages": 3996,
+      "directCopies": 3996,
+      "evicted": 9037,
+      "pending": 0,
+      "transportQueued": 0,
+      "activeCalls": 0,
+      "sentBatches": 110181,
+      "callFailures": 0,
+      "instructions": 1435486022371,
+      "heapBytes": 367858096
+    },
+    "phase3RustInstructionFactor": 1.1771893886883469,
+    "earlierRustInstructionFactor": 1.210815070699217
+  },
+  "ordinaryControl": {
+    "rounds": 127,
+    "physicalBatches": 110179,
+    "cycles": "5861785483520"
+  },
+  "small": {
+    "work": 66,
+    "rounds": 6,
+    "batches": 21,
+    "instructions": "399337951"
+  },
+  "interpretation": "Same complete business work and final drain. The ordinary and observed full trials both take127rounds but differ by2batches and retained heap/RTS work, so observed cycle difference is not isolated probe overhead. Never convert cycles or Motoko RTS counters into complete instructions. Fixed offered2000/s is not a capacity result.",
+  "files": {
+    "motoko-chat-outer-100k-250.json.gz": {
+      "bytes": 550315,
+      "sha256": "90c8afafb9d20c8bb28979a3609e9bb367783a231847025083008ddbc4e37f8b"
+    },
+    "motoko-chat-outer-100k-250.harness.json.gz": {
+      "bytes": 25981,
+      "sha256": "e042bf04b5c8ee4508179c0cff17e69dec5a18175c1f28259fd93992660d7bd0"
+    },
+    "motoko-chat-outer-small.json.gz": {
+      "bytes": 40582,
+      "sha256": "3e436c1f2b08edb8f3f3567972df09e3e97d3d213fc3e00a5ef413fd5eb4df7a"
+    },
+    "motoko-chat-outer-small.harness.json.gz": {
+      "bytes": 25980,
+      "sha256": "b3e6b862394114779492c9d205bc25ce51a12fad60f0b61a9f1b1e9168c0b3c9"
+    },
+    "motoko-chat-observer-receipt.json": {
+      "bytes": 128844,
+      "sha256": "5fd26f7995d2a827a45886b47f55ab9b0a0e027e9810af09ac7e00e481711f59"
+    },
+    "motoko-chat-observer-manifest.json.gz": {
+      "bytes": 17774,
+      "sha256": "08989baa914b0edb75ef3b0fa2e502dc7fe4becaf86e649406749f839e5a7301"
+    },
+    "motoko-chat-callback-coverage.json": {
+      "bytes": 25651,
+      "sha256": "b6020a628e41ae5fa28bdcd2d328f759d8d9e604f24c41279f4ec9d07589134e"
+    },
+    "motoko-chat-harness-adaptation.json": {
+      "bytes": 796,
+      "sha256": "199752d4af46c6f51a367823aca85d118034e43cef4aedd5bea85be06810a2e7"
+    },
+    "motoko-chat-observer-source.json.gz": {
+      "bytes": 4943,
+      "sha256": "b7aca59d48acf1cc738c874cb8fbd8c2fb95c770f47cfcb0812b2c2d1f6ed6ad"
+    }
+  }
+}

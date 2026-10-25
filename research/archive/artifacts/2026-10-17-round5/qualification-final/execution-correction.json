@@ -1,0 +1,20 @@
+{
+  "status": "complete",
+  "failed_attempt": {
+    "path": "research/artifacts/2026-10-17-round5/qualification-final/execution-attempt1.json",
+    "sha256": "2efdcd4ddd7c287e3c4a8809391cfe85355850c3b32b23731d9e09e399d3b1d1",
+    "ic_log_sha256": "9f9d32e4bbf2f93395cbeb41ce4d359cf8e01033db84bce4c7b28bb852316c13"
+  },
+  "correction": "Unset ICRUSTMEM_IC_REPORT; unchanged IC runner writes its default tests/ic/measurements.json within ver1, then copy completed report into this evidence directory.",
+  "successful_command": {
+    "argv": [
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-round5/qualification-final/ic-runner.bin"
+    ],
+    "cwd": "/srv/shared/code/icrustmem/ver1",
+    "ICRUSTMEM_IC_REPORT": "unset (default tests/ic/measurements.json)"
+  },
+  "source_manifest_sha256": "c9ed59d3414de2354b20199f8c4448954ca2b9c2192c09c3ad4fe3fa73aebb34",
+  "runner_sha256": "8e49daa33adeea939f59f8527416683abf101b384a0b6f494e3b757cc4070281",
+  "final_execution_sha256": "f90bac651ccef1c4a0182c19727059daf266cfe3324916eac2bd695591061c32",
+  "scope": "Only failed report publication was retried. The successful apps receipt was retained exactly. No source, artifact or runner changes and no rebuild."
+}

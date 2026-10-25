@@ -1,0 +1,54 @@
+{
+  "commit": "ee8086a9773725fd1058832a9400297cf0990112",
+  "scope": "Read-only local IC source peer review; not binary lineage or a new PocketIC measurement.",
+  "files": [
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasm_utils/system_api_replacements.rs",
+      "sha256": "c9c272204a844a5516db1078dc2e1d3e04da5991abf834fcb3125e4d9329e836"
+    },
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasm_utils/instrumentation.rs",
+      "sha256": "dc13a9bbcec499fd43c4510e1092bf243402c1491877f80775b0d66952248291"
+    },
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/linker.rs",
+      "sha256": "502cb3f3e3bd49ca84970961d6e1ad5afd8dad7f4a6918ded2eb3e4b5d8240d4"
+    },
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+      "sha256": "befaefeaff353473924a25e6340b0e3654b71f5e00fd0350669758f349301390"
+    },
+    {
+      "path": "/srv/shared/ic/rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+      "sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43"
+    },
+    {
+      "path": "/srv/shared/ic/rs/memory_tracker/src/deterministic.rs",
+      "sha256": "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c"
+    },
+    {
+      "path": "/srv/shared/ic/rs/memory_tracker/src/conversions.rs",
+      "sha256": "7024057aadf409c87bf57c3a2ad1d008a56752ebba423128b8bc7f28b13ec7c7"
+    },
+    {
+      "path": "/srv/shared/ic/rs/sys/src/lib.rs",
+      "sha256": "06793416aefae492357ff56b73a4c294fdde2ae188d64e3b96ede1b50e2fcc87"
+    },
+    {
+      "path": "/srv/shared/ic/rs/config/src/embedders.rs",
+      "sha256": "9278b86ca1a55cc9972ef07892aecc63fb381c3d09aa48c3f3690af34717ec38"
+    },
+    {
+      "path": "/srv/shared/ic/rs/config/src/subnet_config.rs",
+      "sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/src/hypervisor.rs",
+      "sha256": "f263da700c56d1aea3a5fc6f490055df33bda6bf38e628de4fab71166517949f"
+    },
+    {
+      "path": "/srv/shared/ic/rs/execution_environment/src/lib.rs",
+      "sha256": "b788988211165cc9a5e9fc18341fbd8e5ecf570cdcad7ef74db092801bb03f12"
+    }
+  ]
+}

@@ -1,0 +1,322 @@
++ rustup which --toolchain nightly-2026-10-15 rustc
++ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc -Vv
++ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/icrustmem-showtime-sdk/ver1/canisters/root-authoring-probe/Cargo.toml --offline --locked
++ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo metadata --format-version=1 --manifest-path /srv/shared/code/icrustmem-showtime-sdk/ver1/Cargo.toml --offline --locked
++ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem-showtime-sdk/ver1/Cargo.toml --package cdk-rsx-wasm --release --target x86_64-unknown-linux-gnu --offline --locked --message-format=json-render-diagnostics
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling version_check v0.9.5
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling typenum v1.20.1
+   Compiling foldhash v0.2.0
+   Compiling thiserror v2.0.21
+   Compiling equivalent v1.0.3
+   Compiling zmij v1.0.23
+   Compiling memchr v2.8.3
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling crc32fast v1.5.2
+   Compiling serde_json v1.0.154
+   Compiling cpufeatures v0.2.17
+   Compiling generic-array v0.14.7
+   Compiling semver v1.0.28
+   Compiling thiserror v1.0.69
+   Compiling itoa v1.0.18
+   Compiling leb128fmt v0.1.0
+   Compiling data-encoding v2.11.1
+   Compiling unicode-width v0.2.2
+   Compiling bumpalo v3.20.3
+   Compiling anyhow v1.0.104
+   Compiling cdk-rsx-page-profile v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-page-profile)
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-platform)
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-wire)
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling ic-wire-derive v0.5.0
+   Compiling hashbrown v0.17.1
+   Compiling serde_bytes v0.11.19
+   Compiling cobs v0.3.0
+   Compiling indexmap v2.14.2
+   Compiling thiserror-impl v1.0.69
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-macros)
+   Compiling wasmparser v0.262.0
+   Compiling postcard v1.1.3
+   Compiling ic_principal v0.1.5
+   Compiling cdk-rsx-ic-wire v0.5.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-ic-wire)
+   Compiling wasm-encoder v0.262.0
+   Compiling wast v262.0.0
+   Compiling wat v1.262.0
+   Compiling cdk-rsx-wasm v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-wasm)
+    Finished `release` profile [optimized] target(s) in 27.31s
++ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem-showtime-sdk/ver1/canisters/root-authoring-probe/Cargo.toml --package root-authoring-probe-canister --lib --release --offline --locked --target x86_64-unknown-linux-gnu --message-format=json-render-diagnostics
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling serde_core v1.0.229
+   Compiling typenum v1.20.1
+   Compiling serde v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling cpufeatures v0.2.17
+   Compiling data-encoding v2.11.1
+   Compiling thiserror v2.0.21
+   Compiling syn v2.0.119
+   Compiling rustversion v1.0.23
+   Compiling cdk-rsx-page-profile v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-page-profile)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling crc32fast v1.5.2
+   Compiling zmij v1.0.23
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-platform)
+   Compiling slotmap v1.1.1
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-executor)
+   Compiling memchr v2.8.3
+   Compiling itoa v1.0.18
+   Compiling cobs v0.3.0
+   Compiling heck v0.5.0
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-sys)
+   Compiling smallvec v1.16.3
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-timers)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-const-sha256 v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-const-sha256)
+   Compiling inventory v0.3.25
+   Compiling pin-project-lite v0.2.17
+   Compiling generic-array v0.14.7
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling serde_json v1.0.154
+   Compiling serde_bytes v0.11.19
+   Compiling postcard v1.1.3
+   Compiling thiserror-impl v1.0.69
+   Compiling cdk-rsx-engine-nyxus-derive v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-engine-nyxus-derive)
+   Compiling cdk-rsx-engine-hylix-derive v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-engine-hylix-derive)
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-macros)
+   Compiling strum_macros v0.26.4
+   Compiling cdk-rsx-memory-abi-derive v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-memory-abi-derive)
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-ic-wire v0.5.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-ic-wire)
+   Compiling thiserror v1.0.69
+   Compiling ic_principal v0.1.5
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-wire)
+   Compiling strum v0.26.3
+   Compiling ic-error-types v0.2.0
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx)
+   Compiling root-authoring-probe-canister v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/canisters/root-authoring-probe)
+    Finished `release` profile [optimized] target(s) in 6.60s
++ link temporary root::wire_interface() descriptor driver
++ /tmp/showtime-sdk32-lifecycle-tmp/cdk-rsx-wire-ndv96jpw/wire-interface
++ /srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo build --manifest-path /srv/shared/code/icrustmem-showtime-sdk/ver1/canisters/root-authoring-probe/Cargo.toml --package root-authoring-probe-canister --lib --release --offline --locked --target wasm64-unknown-unknown -Zbuild-std=std,panic_abort --message-format=json-render-diagnostics
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-management-types/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/ic-management-canister-types"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/ic-management-canister-types"
+   |                 ----------------------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-management-types` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.documentation`
+  --> crates/cdk-rsx-candid-derive/Cargo.toml:21:12
+   |
+21 | homepage = "https://docs.rs/candid_derive"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 | documentation = "https://docs.rs/candid_derive"
+   |                 -------------------------------
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `cdk-rsx-candid-derive` (manifest) generated 1 warning
+   Compiling compiler_builtins v0.1.160 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.189
+   Compiling object v0.39.1
+   Compiling std v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std)
+   Compiling serde_core v1.0.229
+   Compiling generic-array v0.14.7
+   Compiling serde v1.0.229
+   Compiling thiserror v1.0.69
+   Compiling crc32fast v1.5.2
+   Compiling thiserror v2.0.21
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-executor)
+   Compiling slotmap v1.1.1
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-timers)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-store)
+   Compiling rustc-std-workspace-core v1.99.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc)
+   Compiling cfg-if v1.0.4
+   Compiling memchr v2.8.3
+   Compiling adler2 v2.0.1
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling dlmalloc v0.2.14
+   Compiling unwind v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/unwind)
+   Compiling rustc-std-workspace-alloc v1.99.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling panic_abort v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_abort)
+   Compiling panic_unwind v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling gimli v0.34.0
+   Compiling miniz_oxide v0.9.1
+   Compiling hashbrown v0.17.1
+   Compiling std_detect v0.1.5 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std_detect)
+   Compiling addr2line v0.27.1
+   Compiling proc_macro v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/proc_macro)
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling data-encoding v2.11.1
+   Compiling cdk-rsx-page-profile v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-page-profile)
+   Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-sys)
+   Compiling smallvec v1.16.3
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-platform)
+   Compiling cobs v0.3.0
+   Compiling cdk-rsx-const-sha256 v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-const-sha256)
+   Compiling strum v0.26.3
+   Compiling pin-project-lite v0.2.17
+warning: unused import: `Reclaimable`
+ --> crates/cdk-rsx-executor/src/machinery.rs:1:24
+  |
+1 | use crate::lifecycle::{Reclaimable, ReclaimableKey as _};
+  |                        ^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `MethodRegistry`
+ --> crates/cdk-rsx-executor/src/machinery.rs:2:40
+  |
+2 | use crate::method_registry::{MethodId, MethodRegistry};
+  |                                        ^^^^^^^^^^^^^^
+
+warning: unused import: `SlotMap`
+  --> crates/cdk-rsx-executor/src/machinery.rs:12:15
+   |
+12 | use slotmap::{SlotMap, new_key_type};
+   |               ^^^^^^^
+
+warning: `cdk-rsx-executor` (lib) generated 3 warnings (run `cargo fix --lib -p cdk-rsx-executor` to apply 3 suggestions)
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling serde_bytes v0.11.19
+   Compiling ic_principal v0.1.5
+   Compiling postcard v1.1.3
+   Compiling ic-error-types v0.2.0
+   Compiling cdk-rsx-ic-wire v0.5.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx-ic-wire)
+warning: field `store` is never read
+   --> crates/cdk-rsx-store/src/backend.rs:436:5
+    |
+435 | pub(crate) struct ConversionGuard<'a> {
+    |                   --------------- field in this struct
+436 |     store: &'a Store,
+    |     ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `set` and `replace` are never used
+  --> crates/cdk-rsx-store/src/scope.rs:42:8
+   |
+37 | impl DisposingKey {
+   | ----------------- methods in this implementation
+...
+42 |     fn set(&self, value: bool) {
+   |        ^^^
+...
+46 |     fn replace(&self, value: bool) -> bool {
+   |        ^^^^^^^
+
+warning: struct `Disposing` is never constructed
+  --> crates/cdk-rsx-store/src/scope.rs:51:19
+   |
+51 | pub(crate) struct Disposing(bool);
+   |                   ^^^^^^^^^
+
+warning: associated function `enter` is never used
+  --> crates/cdk-rsx-store/src/scope.rs:53:19
+   |
+52 | impl Disposing {
+   | -------------- associated function in this implementation
+53 |     pub(crate) fn enter() -> Self {
+   |                   ^^^^^
+
+warning: `cdk-rsx-store` (lib) generated 4 warnings
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/crates/cdk-rsx)
+   Compiling root-authoring-probe-canister v0.1.0 (/srv/shared/code/icrustmem-showtime-sdk/ver1/canisters/root-authoring-probe)
+warning: variant `IntentionalAfterSave` is never constructed
+  --> canisters/root-authoring-probe/src/root/mod.rs:16:5
+   |
+14 | pub(crate) enum Error {
+   |                 ----- variant in this enum
+15 |     Memory(cdk_rsx_store::Error),
+16 |     IntentionalAfterSave,
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `Error` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `root-authoring-probe-canister` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 19.03s
++ /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wasm-tool prepare /tmp/showtime-sdk32-lifecycle-target/wasm64-unknown-unknown/release/root_authoring_probe_canister.wasm /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wasm --wire-interface /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wire.json
+validated and prepared /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wasm (246018 bytes)
++ /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wasm-tool inspect /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wasm
++ /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wasm-tool check-wire /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wasm /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wire.json
+PASS: typed Wire metadata matches /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wasm
++ /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wasm-tool wire-bindings /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wire.json /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/.cdk-rsx-build-iitg1_co/v1.wire.ts
+Prepared /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/v1.wasm
+Wire   /srv/shared/code/icrustmem-showtime-sdk/rrt/tmp/sdk-memory-profile-lifecycle-20261023T132618Z/artifacts64/v1.wire.json

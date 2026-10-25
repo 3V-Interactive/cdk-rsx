@@ -1,0 +1,1163 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/stable/mod.rs b/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
+index 684b10f1732a855869b04e67b5a7f57b20e831ba..301f15d54f64be898ada3bbe2731cd889651c795 100644
+--- a/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
++++ b/ver1/crates/cdk-rsx-collections/src/stable/mod.rs
+@@ -141,10 +141,8 @@ impl<T: Codec> Drop for Edit<'_, T> {
+                 must::<()>(Err(error));
+             }
+         }
+-        let mut bytes = std::vec![0; T::SIZE];
+-        self.value.encode(&mut bytes);
+-        must(with_storage(|storage| {
+-            storage.write(self.block, self.at, &bytes)
++        must(cdk_rsx_stable::with_encoded(&self.value, |bytes| {
++            with_storage(|storage| storage.write(self.block, self.at, bytes))
+         }));
+     }
+ }
+diff --git a/ver1/crates/cdk-rsx-stable-derive/src/lib.rs b/ver1/crates/cdk-rsx-stable-derive/src/lib.rs
+index e98d9ee71fd1c05e5a8e62c27c28c4dc0e69ab36..c10e7bf550efc36fd88b4fbc7288d90bf4d7e689 100644
+--- a/ver1/crates/cdk-rsx-stable-derive/src/lib.rs
++++ b/ver1/crates/cdk-rsx-stable-derive/src/lib.rs
+@@ -203,6 +203,56 @@ fn decode_fields(fields: &Fields, names: &[syn::Ident]) -> Tokens {
+     }
+ }
+ 
++fn field_projections(input: &DeriveInput, generics: &Generics) -> Tokens {
++    let Data::Struct(data) = &input.data else { return quote!(); };
++    let Fields::Named(fields) = &data.fields else { return quote!(); };
++    let name = &input.ident;
++    let visibility = &input.vis;
++    let fields_name = format_ident!("{}StableFields", name);
++    let (implementation, types, predicates) = generics.split_for_impl();
++    let mut replace_self = RecordSelf(parse_quote!(#name #types));
++    let mut fields_generics = generics.clone();
++    replace_self.visit_generics_mut(&mut fields_generics);
++    let (_, fields_types, fields_predicates) = fields_generics.split_for_impl();
++    let labels: Vec<_> = fields.named.iter().map(|field| field.ident.as_ref().unwrap()).collect();
++    let visibilities: Vec<_> = fields.named.iter().map(|field| &field.vis).collect();
++    let field_types: Vec<_> = fields.named.iter().map(|field| {
++        let mut ty = field.ty.clone();
++        replace_self.visit_type_mut(&mut ty);
++        ty
++    }).collect();
++    let mut offset = quote!(0usize);
++    let mut offsets = Vec::new();
++    for ty in &field_types {
++        offsets.push(offset.clone());
++        offset = quote!(#offset + <#ty as ::cdk_rsx_stable::Codec>::SIZE);
++    }
++    // Empty named records still need to use their generic parameters.
++    let marker = fields.named.is_empty().then(|| quote! {
++        __cdk_rsx_record: ::core::marker::PhantomData<fn() -> #name #fields_types>,
++    });
++    let marker_value = fields.named.is_empty().then(|| quote! {
++        __cdk_rsx_record: ::core::marker::PhantomData,
++    });
++    quote! {
++        /// Typed spans emitted by this record's exact positional Codec derive.
++        #visibility struct #fields_name #fields_generics #fields_predicates {
++            #(#visibilities #labels: ::cdk_rsx_stable::Field<#name #fields_types, #field_types>,)*
++            #marker
++        }
++        impl #implementation #name #types #predicates {
++            #visibility const FIELDS: #fields_name #types = #fields_name {
++                // SAFETY: these offsets use the same declaration order and
++                // complete field codecs as this generated encode/decode pair.
++                #(#labels: unsafe { ::cdk_rsx_stable::Field::new(
++                    #offsets, ::core::mem::offset_of!(Self, #labels)
++                ) },)*
++                #marker_value
++            };
++        }
++    }
++}
++
+ fn ownership_arm(path: Tokens, fields: &Fields, retaining: bool) -> Tokens {
+     let names = field_names(fields);
+     let pattern = pattern(path, fields, &names);
+@@ -318,6 +368,7 @@ fn expand(input: DeriveInput, ownership: bool) -> syn::Result<Tokens> {
+         }
+         Data::Union(_) => unreachable!(),
+     };
++    let projections = field_projections(&input, &generics);
+     Ok(quote! {
+         impl #implementation ::cdk_rsx_stable::Codec for #name #types #predicates {
+             const SIZE: usize = #size;
+@@ -332,5 +383,6 @@ fn expand(input: DeriveInput, ownership: bool) -> syn::Result<Tokens> {
+                 #decode
+             }
+         }
++        #projections
+     })
+ }
+diff --git a/ver1/crates/cdk-rsx-stable/src/codec.rs b/ver1/crates/cdk-rsx-stable/src/codec.rs
+index 1baecf6ba291194ee145668da944892269329112..b7c10bb2528925ad70157801d38a90c5718def6f 100644
+--- a/ver1/crates/cdk-rsx-stable/src/codec.rs
++++ b/ver1/crates/cdk-rsx-stable/src/codec.rs
+@@ -3,10 +3,109 @@ use crate::{Block, Error, Result, Storage};
+ /// A compiled, fixed positional record contract. SIZE is fixed by the type;
+ /// schemas are never discovered from stable bytes. Encoding receives exactly
+ /// SIZE bytes. Decoding owns transient values and creates no ownership edges.
++/// Both operations are pure conversions: they do not mutate persistent state,
++/// invoke domain callbacks or reenter Store.
+ pub trait Codec: Sized {
+     const SIZE: usize;
+     fn encode(&self, out: &mut [u8]);
+     fn decode(bytes: &[u8]) -> Result<Self>;
++
++    /// Decode a complete sequence of nonzero-size positional values. A codec
++    /// may specialize this operation when its typed and encoded slices coincide.
++    fn decode_slice(bytes: &[u8]) -> Result<std::vec::Vec<Self>> {
++        if Self::SIZE == 0 || !bytes.len().is_multiple_of(Self::SIZE) {
++            return Err(Error::Bounds);
++        }
++        bytes.chunks_exact(Self::SIZE).map(Self::decode).collect()
++    }
++
++    /// Lend one exact encoding of nonzero-size values for a synchronous use.
++    /// This creates no ownership edges, just like individual Codec operations.
++    fn with_encoded_slice<R>(values: &[Self], visit: impl FnOnce(&[u8]) -> R) -> R {
++        assert!(Self::SIZE > 0, "stable slices require nonzero-sized elements");
++        let len = values.len().checked_mul(Self::SIZE).expect("stable slice length");
++        let mut bytes = vec![0; len];
++        for (value, out) in values.iter().zip(bytes.chunks_exact_mut(Self::SIZE)) {
++            value.encode(out);
++        }
++        visit(&bytes)
++    }
++}
++
++/// One statically compiled field in an exact positional record codec.
++/// Named-struct Codec derives expose `Record::FIELDS` with the original field
++/// visibility. Tokens carry no live allocation, decoded value or owning edge.
++///
++/// ```compile_fail
++/// mod owner {
++///     #[derive(cdk_rsx_stable::Codec)]
++///     pub struct Record { secret: u64 }
++/// }
++/// let field = owner::Record::FIELDS.secret;
++/// ```
++///
++/// ```compile_fail
++/// #[derive(cdk_rsx_stable::Codec)]
++/// enum State { Count { value: u64 } }
++/// let field = State::FIELDS.value;
++/// ```
++///
++/// ```compile_fail
++/// #[derive(cdk_rsx_stable::Codec)]
++/// struct Left { value: u64 }
++/// #[derive(cdk_rsx_stable::Codec)]
++/// struct Right { value: u64 }
++/// let field: cdk_rsx_stable::Field<Left, u64> = Right::FIELDS.value;
++/// ```
++pub struct Field<Record: Codec, Value: Codec> {
++    offset: usize,
++    native_offset: usize,
++    marker: core::marker::PhantomData<fn(Record) -> Value>,
++}
++impl<Record: Codec, Value: Codec> Copy for Field<Record, Value> {}
++impl<Record: Codec, Value: Codec> Clone for Field<Record, Value> {
++    fn clone(&self) -> Self { *self }
++}
++impl<Record: Codec, Value: Codec> Field<Record, Value> {
++    /// Constructed by the codec that owns the complete positional contract.
++    ///
++    /// # Safety
++    /// The span must encode exactly one complete Value field in Record, with
++    /// that field's precise ownership and codec contract. It must not overlap
++    /// another field or select bytes conditional on a runtime discriminant.
++    /// native_offset must be the same field's current Rust offset_of!, in a
++    /// valid, aligned Record. Neither offset is interchangeable with the other.
++    #[doc(hidden)]
++    pub const unsafe fn new(offset: usize, native_offset: usize) -> Self {
++        assert!(offset <= Record::SIZE && Value::SIZE <= Record::SIZE - offset);
++        assert!(native_offset <= core::mem::size_of::<Record>());
++        assert!(core::mem::size_of::<Value>() <= core::mem::size_of::<Record>() - native_offset);
++        assert!(core::mem::align_of::<Record>() >= core::mem::align_of::<Value>());
++        assert!(native_offset.is_multiple_of(core::mem::align_of::<Value>()));
++        Self { offset, native_offset, marker: core::marker::PhantomData }
++    }
++
++    pub const fn offset(self) -> usize { self.offset }
++
++    /// Select a nested field without decoding either containing record.
++    pub const fn then<Nested: Codec>(self, field: Field<Value, Nested>) -> Field<Record, Nested> {
++        // SAFETY: the two complete field spans compose the same exact codecs.
++        unsafe { Field::new(self.offset + field.offset, self.native_offset + field.native_offset) }
++    }
++
++    /// Borrow the current native field, rather than decoding its stable bytes.
++    #[inline]
++    pub fn get<'a>(self, record: &'a Record) -> &'a Value {
++        // SAFETY: the token constructor proves this exact aligned native field;
++        // the returned reference inherits the complete record's borrow.
++        unsafe { &*(core::ptr::from_ref(record).byte_add(self.native_offset).cast::<Value>()) }
++    }
++
++    #[inline]
++    pub fn get_mut<'a>(self, record: &'a mut Record) -> &'a mut Value {
++        // SAFETY: the same complete field proof, with an exclusive parent loan.
++        unsafe { &mut *(core::ptr::from_mut(record).byte_add(self.native_offset).cast::<Value>()) }
++    }
+ }
+ 
+ /// A complete stable value's explicit ownership contract.
+@@ -71,6 +170,28 @@ pub fn encode<T: Codec>(value: &T) -> std::vec::Vec<u8> {
+     value.encode(&mut bytes);
+     bytes
+ }
++/// Encode for one synchronous operation without allocating a transient buffer
++/// for ordinary fixed records. Large codecs keep their exact-size heap buffer;
++/// neither workspace survives the callback or becomes a decoded-value cache.
++#[inline]
++pub fn with_encoded<T: Codec, R>(value: &T, visit: impl FnOnce(&[u8]) -> R) -> R {
++    const INLINE_BYTES: usize = 4_096;
++    if T::SIZE <= INLINE_BYTES {
++        let mut workspace = core::mem::MaybeUninit::<[u8; INLINE_BYTES]>::uninit();
++        // SAFETY: the allocation has INLINE_BYTES bytes and the branch proves
++        // T::SIZE fits. Initialize precisely the prefix exposed as a slice;
++        // no reference to the uninitialized tail is ever formed or read.
++        let bytes = unsafe {
++            let pointer = workspace.as_mut_ptr().cast::<u8>();
++            pointer.write_bytes(0, T::SIZE);
++            core::slice::from_raw_parts_mut(pointer, T::SIZE)
++        };
++        value.encode(bytes);
++        visit(bytes)
++    } else {
++        visit(&encode(value))
++    }
++}
+ pub fn decode<T: Codec>(bytes: &[u8]) -> Result<T> {
+     if bytes.len() != T::SIZE {
+         return Err(Error::Bounds);
+@@ -91,7 +212,7 @@ pub fn write_value<T: Codec>(
+     at: u64,
+     value: &T,
+ ) -> Result<()> {
+-    Buffer::new().write(storage, block, at, value)
++    with_encoded(value, |bytes| storage.write(block, at, bytes))
+ }
+ 
+ macro_rules! scalars {
+@@ -107,7 +228,25 @@ macro_rules! scalars {
+         unsafe impl StableValue for $ty { fn retire(self, _: &mut dyn Storage) -> Result<()> { Ok(()) } }
+     )* };
+ }
+-scalars!(u8, u16, u32, u64, u128, i8, i16, i32, i64, i128, f32, f64);
++scalars!(u16, u32, u64, u128, i8, i16, i32, i64, i128, f32, f64);
++impl Codec for u8 {
++    const SIZE: usize = 1;
++    fn encode(&self, out: &mut [u8]) { out.copy_from_slice(&[*self]); }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        match bytes {
++            [value] => Ok(*value),
++            _ => Err(Error::Bounds),
++        }
++    }
++    fn decode_slice(bytes: &[u8]) -> Result<std::vec::Vec<Self>> { Ok(bytes.to_vec()) }
++    fn with_encoded_slice<R>(values: &[Self], visit: impl FnOnce(&[u8]) -> R) -> R {
++        visit(values)
++    }
++}
++// SAFETY: a byte owns no stable resources.
++unsafe impl StableValue for u8 {
++    fn retire(self, _: &mut dyn Storage) -> Result<()> { Ok(()) }
++}
+ macro_rules! words {
+     ($($ty:ty => $fixed:ty),* $(,)?) => { $(
+         impl Codec for $ty {
+diff --git a/ver1/crates/cdk-rsx-stable/src/context.rs b/ver1/crates/cdk-rsx-stable/src/context.rs
+index 750bde49d1eccf9fa0b3e9661aec54952ebc4496..ea4cbe2a1af48aa590240d3cd5a02c8522a7f374 100644
+--- a/ver1/crates/cdk-rsx-stable/src/context.rs
++++ b/ver1/crates/cdk-rsx-stable/src/context.rs
+@@ -29,6 +29,14 @@ pub fn context_id() -> Result<u64> {
+     }
+ }
+ 
++/// Check that all collection guards ended before a Store frame publishes its
++/// buffered module records. This grants no provider borrow or allocation pin.
++#[doc(hidden)]
++pub fn check_no_loans() -> Result<()> {
++    if LOANS.get() == 0 { Ok(()) }
++    else { Err(Error::InvalidInput("stable context has live collection guards")) }
++}
++
+ /// One collection guard in the current stable frame. The token carries no
+ /// stable pointer, owning edge or entry registry. A forgotten or escaping token
+ /// rejects frame finalization before the caller can receive its result.
+diff --git a/ver1/crates/cdk-rsx-stable/src/lib.rs b/ver1/crates/cdk-rsx-stable/src/lib.rs
+index 3310c6a88f7f98f548a2ea18cdbacc456f03a676..b621072b11e956fc202f8a3311ea1b5ebbea407e 100644
+--- a/ver1/crates/cdk-rsx-stable/src/lib.rs
++++ b/ver1/crates/cdk-rsx-stable/src/lib.rs
+@@ -23,7 +23,7 @@ pub use cdk_rsx_stable_derive::{Codec, StableValue};
+ // collection layer; the allocator itself has no collection dependency.
+ #[doc(hidden)]
+ pub use cdk_rsx_stable_derive::OwnedRecord;
+-pub use codec::{Buffer, Codec, FieldwiseValue, StableValue, decode, encode, read_value, write_value};
++pub use codec::{Buffer, Codec, Field, FieldwiseValue, StableValue, decode, encode, read_value, with_encoded, write_value};
+ #[cfg(not(target_family = "wasm"))]
+ pub use context::reset_context_after_rollback;
+-pub use context::{ContextLoan, context_id, using, using_read, with_storage, with_storage_read};
++pub use context::{ContextLoan, check_no_loans, context_id, using, using_read, with_storage, with_storage_read};
+diff --git a/ver1/crates/cdk-rsx-stable/tests/codec.rs b/ver1/crates/cdk-rsx-stable/tests/codec.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..69cf080feca06be5e9b3e866de806c7bd1676516
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-stable/tests/codec.rs
+@@ -0,0 +1,108 @@
++use cdk_rsx_stable::{Arena, Block, Codec, Error, Result, Storage, encode, with_encoded, write_value};
++use std::{alloc::{GlobalAlloc, Layout, System}, cell::Cell};
++
++struct CountAllocations;
++thread_local! {
++    static TRACKING: Cell<bool> = const { Cell::new(false) };
++    static ALLOCATIONS: Cell<usize> = const { Cell::new(0) };
++}
++// SAFETY: allocation and deallocation delegate unchanged to the system allocator.
++unsafe impl GlobalAlloc for CountAllocations {
++    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
++        if TRACKING.try_with(Cell::get).unwrap_or(false) {
++            let _ = ALLOCATIONS.try_with(|count| count.set(count.get() + 1));
++        }
++        unsafe { System.alloc(layout) }
++    }
++    unsafe fn dealloc(&self, pointer: *mut u8, layout: Layout) {
++        unsafe { System.dealloc(pointer, layout) }
++    }
++}
++#[global_allocator]
++static ALLOCATOR: CountAllocations = CountAllocations;
++
++fn allocations(operation: impl FnOnce()) -> usize {
++    ALLOCATIONS.set(0);
++    TRACKING.set(true);
++    operation();
++    TRACKING.set(false);
++    ALLOCATIONS.get()
++}
++
++struct Bytes<const N: usize>([u8; N]);
++impl<const N: usize> Codec for Bytes<N> {
++    const SIZE: usize = N;
++    fn encode(&self, bytes: &mut [u8]) { bytes.copy_from_slice(&self.0); }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        Ok(Self(bytes.try_into().map_err(|_| Error::Bounds)?))
++    }
++}
++
++#[test]
++fn bounded_encoding_is_exact_and_does_not_allocate() {
++    for value in [Bytes([0; 4_096]), Bytes([91; 4_096])] {
++        assert_eq!(allocations(|| with_encoded(&value, |bytes| assert_eq!(bytes, value.0))), 0);
++    }
++    assert_eq!(allocations(|| with_encoded(&(), |bytes| assert!(bytes.is_empty()))), 0);
++    assert_eq!(allocations(|| with_encoded(&17u64, |bytes| assert_eq!(bytes, 17u64.to_le_bytes()))), 0);
++}
++
++#[test]
++fn larger_encoding_uses_one_exact_size_buffer() {
++    let value = Bytes([37; 4_097]);
++    assert_eq!(allocations(|| with_encoded(&value, |bytes| assert_eq!(bytes, value.0))), 1);
++    assert_eq!(with_encoded(&value, |bytes| bytes.to_vec()), encode(&value));
++}
++
++#[test]
++fn nested_workspaces_do_not_alias_and_preserve_results() {
++    let answer: Result<u64> = with_encoded(&23u64, |outer| {
++        with_encoded(&41u64, |inner| {
++            assert_eq!(outer, 23u64.to_le_bytes());
++            assert_eq!(inner, 41u64.to_le_bytes());
++            Err(Error::Bounds)
++        })
++    });
++    assert!(matches!(answer, Err(Error::Bounds)));
++}
++
++#[test]
++fn write_value_keeps_exact_span_and_storage_errors() {
++    let mut arena = Arena::format(cdk_rsx_platform::memory::VecMemory::new(), [1; 32]).unwrap();
++    let block = arena.allocate(24).unwrap();
++    arena.write(block, 0, &[7; 24]).unwrap();
++    assert_eq!(allocations(|| write_value(&mut arena, block, 8, &19u64).unwrap()), 0);
++    let mut bytes = [0; 24];
++    arena.read(block, 0, &mut bytes).unwrap();
++    assert_eq!(&bytes[..8], &[7; 8]);
++    assert_eq!(&bytes[8..16], &19u64.to_le_bytes());
++    assert_eq!(&bytes[16..], &[7; 8]);
++    assert!(write_value(&mut arena, block, 20, &19u64).is_err());
++    arena.deallocate(block).unwrap();
++    assert!(write_value(&mut arena, block, 0, &19u64).is_err());
++    assert!(write_value(&mut arena, Block::NULL, 0, &19u64).is_err());
++}
++
++#[test]
++fn slice_codecs_preserve_exact_positional_values_and_reject_partial_records() {
++    let values = [17u16, 29, 65_535];
++    let encoded = u16::with_encoded_slice(&values, |bytes| bytes.to_vec());
++    assert_eq!(encoded, [17, 0, 29, 0, 255, 255]);
++    assert_eq!(u16::decode_slice(&encoded).unwrap(), values);
++    assert!(u16::decode_slice(&encoded[..5]).is_err());
++    assert!(bool::decode_slice(&[0, 1, 2]).is_err());
++    assert!(<()>::decode_slice(&[]).is_err());
++    assert!(u16::decode_slice(&[]).unwrap().is_empty());
++}
++
++#[test]
++fn byte_slice_encoding_borrows_input_and_decoding_copies_once() {
++    let values = [1u8, 3, 5, 7];
++    assert_eq!(allocations(|| u8::with_encoded_slice(&values, |bytes| {
++        assert_eq!(bytes.as_ptr(), values.as_ptr());
++        assert_eq!(bytes, values);
++    })), 0);
++    assert_eq!(allocations(|| assert_eq!(u8::decode_slice(&values).unwrap(), values)), 1);
++    assert_eq!(u8::with_encoded_slice(&[], <[u8]>::len), 0);
++    assert!(u8::decode_slice(&[]).unwrap().is_empty());
++}
+diff --git a/ver1/crates/cdk-rsx-stable/tests/context.rs b/ver1/crates/cdk-rsx-stable/tests/context.rs
+index 67e9d1cbea73db525b8532e0e965b800c68e142b..be72ee88a4369bb8d34b14ea56215c9caae7157a 100644
+--- a/ver1/crates/cdk-rsx-stable/tests/context.rs
++++ b/ver1/crates/cdk-rsx-stable/tests/context.rs
+@@ -83,6 +83,18 @@ fn collection_loans_use_distinct_frames_and_can_join_an_explicit_storage_loan()
+     assert!(ContextLoan::new().is_err());
+ }
+ 
++#[test]
++fn publication_boundary_rejects_live_collection_loans_without_granting_storage_access() {
++    let mut arena = Arena::format(VecMemory::new(), [3; 32]).unwrap();
++    using(&mut arena, || {
++        cdk_rsx_stable::check_no_loans()?;
++        let loan = ContextLoan::new()?;
++        assert!(cdk_rsx_stable::check_no_loans().is_err());
++        drop(loan);
++        cdk_rsx_stable::check_no_loans()
++    }).unwrap();
++}
++
+ #[test]
+ fn escaped_loan_never_reaches_caller_and_requires_explicit_host_rollback() {
+     let mut arena = Arena::format(VecMemory::new(), [3; 32]).unwrap();
+diff --git a/ver1/crates/cdk-rsx-stable/tests/derive.rs b/ver1/crates/cdk-rsx-stable/tests/derive.rs
+index 04d422fdf6391bfa65bbddb7e21bf02256a5ace6..d37a9de4ee55e76604cf281a3d202a69759ac2d8 100644
+--- a/ver1/crates/cdk-rsx-stable/tests/derive.rs
++++ b/ver1/crates/cdk-rsx-stable/tests/derive.rs
+@@ -107,3 +107,23 @@ fn bounds_follow_the_persisted_carrier_not_its_transient_parameter() {
+     let mut arena = Arena::format(VecMemory::new(), [8; 32]).unwrap();
+     decoded.retire(&mut arena).unwrap();
+ }
++
++#[test]
++fn derived_field_spans_follow_codec_order_without_native_padding() {
++    type Concrete = Record<u16, 2>;
++    assert_eq!(Concrete::FIELDS.id.offset(), 0);
++    assert_eq!(Concrete::FIELDS.data.offset(), 8);
++    assert_eq!(Concrete::FIELDS.state.offset(), 14);
++    assert_eq!(Generic::<TransientOnly>::FIELDS.carrier.offset(), 0);
++    #[derive(Codec)]
++    struct Nested { tag: u8, record: Concrete }
++    let field = Nested::FIELDS.record.then(Concrete::FIELDS.state);
++    assert_eq!(field.offset(), 15);
++    let value = Nested { tag: 7, record: Concrete { id: 23, data: [Some(5), None], state: State::Waiting(42, 9) } };
++    let bytes = cdk_rsx_stable::encode(&value);
++    assert_eq!(State::decode(&bytes[field.offset()..field.offset() + State::SIZE]).unwrap(), State::Waiting(42, 9));
++    assert_eq!(field.get(&value), &State::Waiting(42, 9));
++    let mut value = value;
++    *field.get_mut(&mut value) = State::Done { result: 63, valid: true };
++    assert_eq!(value.record.state, State::Done { result: 63, valid: true });
++}
+diff --git a/ver1/crates/cdk-rsx-store/src/scope.rs b/ver1/crates/cdk-rsx-store/src/scope.rs
+index bf9c2eb5901400aa7fa13fb2238e6d0ae3b5c391..6d661ce806667dcf036b27fb6bbda7163cfa779e 100644
+--- a/ver1/crates/cdk-rsx-store/src/scope.rs
++++ b/ver1/crates/cdk-rsx-store/src/scope.rs
+@@ -24,6 +24,7 @@ pub struct Context<'i> {
+     pub store: &'i Store,
+     loans: Cell<usize>,
+     pending: RefCell<Vec<Pending>>,
++    pub(crate) records: stable::FrameRecords,
+ }
+ struct Pending {
+     identity: Identity,
+@@ -35,6 +36,7 @@ impl<'i> Context<'i> {
+             store,
+             loans: Cell::new(0),
+             pending: RefCell::new(Vec::new()),
++            records: stable::FrameRecords::default(),
+         }
+     }
+     pub(crate) fn loan(&self) {
+@@ -138,6 +140,7 @@ impl<'i> Context<'i> {
+     }
+     fn finish(&self) {
+         self.no_loans().unwrap_or_else(|e| fatal(e));
++        cdk_rsx_stable::check_no_loans().unwrap_or_else(|_| fatal(Error::Stable));
+         loop {
+             let entry = self.pending.borrow_mut().pop();
+             let Some(entry) = entry else { break };
+@@ -145,6 +148,7 @@ impl<'i> Context<'i> {
+             // borrow across typed user data destruction.
+             (entry.destroy)(self, entry.identity).unwrap_or_else(|e| fatal(e));
+         }
++        self.records.finish().unwrap_or_else(|e| fatal(e));
+     }
+     pub(crate) fn make_root<M: ModuleMemory>(&self, ticket: Detached<'_, M>) -> Result<()> {
+         self.same_scope(&ticket)?;
+@@ -325,6 +329,15 @@ pub fn assert_quiescent() {
+     assert!(ACTIVE.get().is_null(), "live retained root frame");
+ }
+ 
++/// Only synchronous record retirement/conversion uses this callback. No
++/// reference into this Context may escape its already-active execution frame.
++pub(crate) fn with_current<R>(f: impl for<'a> FnOnce(&'a Context<'a>) -> R) -> Option<R> {
++    let pointer = ACTIVE.get();
++    if pointer.is_null() { return None; }
++    // SAFETY: Active owns this stack Context until its callback/frame ends.
++    Some(f(unsafe { &*pointer.cast::<Context<'_>>() }))
++}
++
+ mod sealed {
+     pub trait Sealed {
+         fn cx(&self) -> &super::Context<'_>;
+diff --git a/ver1/crates/cdk-rsx-store/src/stable.rs b/ver1/crates/cdk-rsx-store/src/stable.rs
+index 794846571a090f521434688638e451b20fd91403..ed0aa9236583904410b98c2a4851b3979124c615 100644
+--- a/ver1/crates/cdk-rsx-store/src/stable.rs
++++ b/ver1/crates/cdk-rsx-store/src/stable.rs
+@@ -5,19 +5,114 @@
+ //! The existing directory and child attachments remain retained kernel metadata;
+ //! this is not a heap-independent root or a second persistence system.
+ //!
+-//! Reads are snapshots. Writes decode one fixed record and publish it when the
+-//! guard ends. Collection handles have inert normal Drop: replacing a field must
++//! One actor frame decodes each accessed module record once and publishes dirty
++//! records before the frame ends. Guards retain the ordinary module borrow.
++//! Collection handles have inert normal Drop: replacing a field must
+ //! explicitly retire the displaced owner or move it into another durable owner.
+ //! `StableValue::retire` runs only when the actual module record is retired.
+ 
+ use crate::{Access, Data, DataMut, Detached, Error, MemoryKey, ModuleRef, Result, Scope};
+-use cdk_rsx_stable::{Block, Codec, StableValue, Storage, with_storage, with_storage_read};
+-use std::{marker::PhantomData, mem::ManuallyDrop, ops::{Deref, DerefMut}};
++use cdk_rsx_stable::{Block, Codec, Field, StableValue, Storage, with_storage, with_storage_read};
++use std::{any::{Any, TypeId}, cell::{Cell, Ref, RefCell, RefMut}, marker::PhantomData, mem::ManuallyDrop, ops::{Deref, DerefMut}};
+ 
+ fn failure(_: cdk_rsx_stable::Error) -> Error {
+     Error::Stable
+ }
+ 
++/// Transient decoded records belonging to exactly one Store Context. The
++/// private Record owns each allocation, and every guard acquires its existing
++/// native module loan before looking here. A frame epoch alone is not a pin.
++#[derive(Default)]
++pub(crate) struct FrameRecords {
++    entries: RefCell<Vec<FrameEntry>>,
++}
++struct FrameEntry {
++    block: Block,
++    ty: TypeId,
++    value: Box<dyn BufferedValue>,
++}
++trait BufferedValue {
++    fn as_any(&self) -> &dyn Any;
++    fn into_any(self: Box<Self>) -> Box<dyn Any>;
++    fn unborrowed(&self) -> bool;
++    fn flush(&self, block: Block) -> Result<()>;
++}
++struct Buffered<T: StableValue> {
++    value: RefCell<T>,
++    dirty: Cell<bool>,
++}
++impl<T: StableValue> BufferedValue for Buffered<T> {
++    fn as_any(&self) -> &dyn Any { self }
++    fn into_any(self: Box<Self>) -> Box<dyn Any> { self }
++    fn unborrowed(&self) -> bool { self.value.try_borrow_mut().is_ok() }
++    fn flush(&self, block: Block) -> Result<()> {
++        if self.dirty.get() {
++            let value = self.value.try_borrow().map_err(|_| Error::Borrowed)?;
++            cdk_rsx_stable::with_encoded(&*value, |bytes| {
++                with_storage(|storage| storage.write(block, 0, bytes))
++            }).map_err(failure)?;
++            self.dirty.set(false);
++        }
++        Ok(())
++    }
++}
++impl FrameRecords {
++    /// Call only while retaining the native Data/DataMut<Record<T>> loan. Its
++    /// module cannot be retired, converted or replaced until that guard ends.
++    fn get<T: StableValue>(&self, block: Block) -> Result<&Buffered<T>> {
++        let pointer = {
++            let entries = self.entries.try_borrow().map_err(|_| Error::Borrowed)?;
++            entries.iter().find(|entry| entry.block == block && entry.ty == TypeId::of::<T>())
++                .map(|entry| entry.value.as_any().downcast_ref::<Buffered<T>>()
++                    .expect("record cache type matches its key") as *const Buffered<T>)
++        };
++        if let Some(pointer) = pointer {
++            // SAFETY: Vec growth moves Boxes, never this pointee. Removal first
++            // proves no cached borrow exists. The caller's native module loan
++            // excludes retirement, conversion and replacement of this Record.
++            return Ok(unsafe { &*pointer });
++        }
++        let value = with_storage_read(|storage| load(storage, block)).map_err(failure)?;
++        let value = Box::new(Buffered::<T> { value: RefCell::new(value), dirty: Cell::new(false) });
++        let pointer = &*value as *const Buffered<T>;
++        self.entries.try_borrow_mut().map_err(|_| Error::Borrowed)?.push(FrameEntry {
++            block, ty: TypeId::of::<T>(), value,
++        });
++        // SAFETY: same boxed-address and native module loan invariant as above.
++        Ok(unsafe { &*pointer })
++    }
++
++    /// Remove before freeing/reusing a Record allocation. Conversion and
++    /// destruction own the native Record and cannot coexist with its guards.
++    fn take<T: StableValue>(&self, block: Block) -> Result<Option<T>> {
++        let entry = {
++            let mut entries = self.entries.try_borrow_mut().map_err(|_| Error::Borrowed)?;
++            let Some(index) = entries.iter().position(|entry| entry.block == block && entry.ty == TypeId::of::<T>())
++            else { return Ok(None); };
++            if !entries[index].value.unborrowed() { return Err(Error::Borrowed); }
++            entries.swap_remove(index)
++        };
++        let value = entry.value.into_any().downcast::<Buffered<T>>()
++            .unwrap_or_else(|_| crate::fatal(Error::Stable));
++        Ok(Some(value.value.into_inner()))
++    }
++
++    pub(crate) fn finish(&self) -> Result<()> {
++        {
++            let entries = self.entries.try_borrow().map_err(|_| Error::Borrowed)?;
++            for entry in entries.iter() { entry.value.flush(entry.block)?; }
++        }
++        // Drop transient snapshots outside the table loan, before Active ends.
++        let entries = core::mem::take(&mut *self.entries.try_borrow_mut().map_err(|_| Error::Borrowed)?);
++        drop(entries);
++        Ok(())
++    }
++}
++
++fn take_buffered<T: StableValue>(block: Block) -> Result<Option<T>> {
++    crate::scope::with_current(|cx| cx.records.take::<T>(block)).unwrap_or(Ok(None))
++}
++
+ /// A versioned owner-private stable record with a fixed native descriptor.
+ /// This descriptor participates in Store's existing module ownership, borrowing
+ /// and upgrade rules. It must not be cloned or placed in transient services.
+@@ -33,12 +128,12 @@ unsafe impl<T: StableValue + 'static> crate::RetainedData for Record<T> {}
+ impl<T: StableValue> Record<T> {
+     /// Construct inside a write scope of a Store with an attached stable arena.
+     pub fn new(value: T) -> Result<Self> {
+-        let mut bytes = vec![0; T::SIZE];
+-        value.encode(&mut bytes);
+-        let block = with_storage(|storage| {
+-            let block = storage.allocate(T::SIZE as u64)?;
+-            storage.write(block, 0, &bytes)?;
+-            Ok(block)
++        let block = cdk_rsx_stable::with_encoded(&value, |bytes| {
++            with_storage(|storage| {
++                let block = storage.allocate(T::SIZE as u64)?;
++                storage.write(block, 0, bytes)?;
++                Ok(block)
++            })
+         }).map_err(failure)?;
+         // StableValue snapshots do not own by Drop. The bytes now own exactly
+         // the values passed to this constructor, without per-entry bookkeeping.
+@@ -51,8 +146,9 @@ impl<T: StableValue> Record<T> {
+     /// the returned handles and must be saved or explicitly retired by the owner.
+     pub fn into_value(self) -> Result<T> {
+         let record = ManuallyDrop::new(self);
++        let value = take_buffered::<T>(record.block)?;
+         with_storage(|storage| {
+-            let value = load::<T>(storage, record.block)?;
++            let value = match value { Some(value) => value, None => load::<T>(storage, record.block)? };
+             storage.deallocate(record.block)?;
+             Ok(value)
+         }).map_err(failure)
+@@ -61,8 +157,9 @@ impl<T: StableValue> Record<T> {
+ 
+ impl<T: StableValue> Drop for Record<T> {
+     fn drop(&mut self) {
++        let value = take_buffered::<T>(self.block).unwrap_or_else(|e| crate::fatal(e));
+         with_storage(|storage| {
+-            let value = load::<T>(storage, self.block)?;
++            let value = match value { Some(value) => value, None => load::<T>(storage, self.block)? };
+             value.retire(storage)?;
+             storage.deallocate(self.block)
+         }).unwrap_or_else(|_| crate::fatal(Error::Stable));
+@@ -95,57 +192,84 @@ pub fn create<'s, M: ModuleMemory>(
+     scope.create(key, Record::new(value)?)
+ }
+ 
+-/// Decode a fixed record while borrowing its nonowning module binding.
++/// Borrow the frame's current decoded record under its native module binding.
+ pub fn read<'a, M: ModuleMemory>(
+     reference: ModuleRef<M>,
+     access: &'a impl Access,
+     key: &MemoryKey<M>,
+ ) -> Result<Read<'a, M::StableData>> {
+     let record = reference.read(access, key)?;
+-    let value = with_storage_read(|storage| load(storage, record.block)).map_err(failure)?;
++    let value = crate::scope::context(access).records.get::<M::StableData>(record.block)?
++        .value.try_borrow().map_err(|_| Error::Borrowed)?;
+     Ok(Read { value, _record: record })
+ }
+ 
+-/// Decode one fixed record, publishing the edited snapshot before releasing the
+-/// native module borrow. Nested collection operations publish their own rows.
++/// Edit the frame's current decoded record. Dirty module records publish at
++/// frame end; nested collection operations still publish their own rows.
+ pub fn write<'a, M: ModuleMemory>(
+     reference: ModuleRef<M>,
+     access: &'a Scope<'_>,
+     key: &MemoryKey<M>,
+ ) -> Result<Write<'a, M::StableData>> {
+     let record = reference.write(access, key)?;
+-    let value = with_storage_read(|storage| load(storage, record.block)).map_err(failure)?;
+-    Ok(Write { value, record })
++    let entry = access.cx.records.get::<M::StableData>(record.block)?;
++    let value = entry.value.try_borrow_mut().map_err(|_| Error::Borrowed)?;
++    entry.dirty.set(true);
++    Ok(Write { value, _record: record })
+ }
+ 
+-pub struct Read<'a, T: StableValue> {
+-    value: T,
+-    _record: Data<'a, Record<T>>,
++/// Borrow one compile-selected native field of the frame's current record,
++/// retaining the whole module's read borrow.
++pub fn read_field<'a, M: ModuleMemory, T: StableValue>(
++    reference: ModuleRef<M>,
++    access: &'a impl Access,
++    key: &MemoryKey<M>,
++    field: Field<M::StableData, T>,
++) -> Result<Read<'a, T, M::StableData>> {
++    let record = reference.read(access, key)?;
++    let value = crate::scope::context(access).records.get::<M::StableData>(record.block)?
++        .value.try_borrow().map_err(|_| Error::Borrowed)?;
++    let value = Ref::map(value, |value| field.get(value));
++    Ok(Read { value, _record: record })
+ }
+-impl<T: StableValue> Deref for Read<'_, T> {
++
++/// Edit one complete field of the frame's current record. Replacing an owning
++/// field still requires explicit retirement
++/// or transfer of its displaced value, exactly as whole-record editing does.
++pub fn write_field<'a, M: ModuleMemory, T: StableValue>(
++    reference: ModuleRef<M>,
++    access: &'a Scope<'_>,
++    key: &MemoryKey<M>,
++    field: Field<M::StableData, T>,
++) -> Result<Write<'a, T, M::StableData>> {
++    let record = reference.write(access, key)?;
++    let entry = access.cx.records.get::<M::StableData>(record.block)?;
++    let value = entry.value.try_borrow_mut().map_err(|_| Error::Borrowed)?;
++    entry.dirty.set(true);
++    let value = RefMut::map(value, |value| field.get_mut(value));
++    Ok(Write { value, _record: record })
++}
++
++pub struct Read<'a, T: StableValue, RecordValue: StableValue = T> {
++    value: Ref<'a, T>,
++    _record: Data<'a, Record<RecordValue>>,
++}
++impl<T: StableValue, RecordValue: StableValue> Deref for Read<'_, T, RecordValue> {
+     type Target = T;
+     fn deref(&self) -> &T { &self.value }
+ }
+ 
+-pub struct Write<'a, T: StableValue> {
+-    value: T,
+-    record: DataMut<'a, Record<T>>,
++pub struct Write<'a, T: StableValue, RecordValue: StableValue = T> {
++    value: RefMut<'a, T>,
++    _record: DataMut<'a, Record<RecordValue>>,
+ }
+-impl<T: StableValue> Deref for Write<'_, T> {
++impl<T: StableValue, RecordValue: StableValue> Deref for Write<'_, T, RecordValue> {
+     type Target = T;
+     fn deref(&self) -> &T { &self.value }
+ }
+-impl<T: StableValue> DerefMut for Write<'_, T> {
++impl<T: StableValue, RecordValue: StableValue> DerefMut for Write<'_, T, RecordValue> {
+     fn deref_mut(&mut self) -> &mut T { &mut self.value }
+ }
+-impl<T: StableValue> Drop for Write<'_, T> {
+-    fn drop(&mut self) {
+-        let mut bytes = vec![0; T::SIZE];
+-        self.value.encode(&mut bytes);
+-        with_storage(|storage| storage.write(self.record.block, 0, &bytes))
+-            .unwrap_or_else(|_| crate::fatal(Error::Stable));
+-    }
+-}
+ 
+ /// Service bindings use the same actor frame and private owner key as native
+ /// bindings. Only the final read/write projection selects stable storage.
+@@ -181,6 +305,11 @@ pub mod binding {
+         pub fn read(&self) -> Result<Read<'a, M::StableData>> {
+             read(self.memory.reference, self.access, self.memory.key)
+         }
++        /// Select a private typed field without reading the enclosing record.
++        #[inline]
++        pub fn field<T: StableValue>(&self, field: Field<M::StableData, T>) -> FieldView<'a, A, M, T> {
++            FieldView { memory: *self, field }
++        }
+         #[inline]
+         pub fn children(&self) -> Result<Children<'a, M::Children>> {
+             self.memory.reference.children(self.access, self.memory.key)
+@@ -198,4 +327,41 @@ pub mod binding {
+         #[inline]
+         pub fn scope(&self) -> &'a Scope<'s> { self.access }
+     }
++
++    /// A typed field projection keeps the module's key and actor frame private.
++    /// Query projections cannot acquire a writer.
++    ///
++    /// ```compile_fail
++    /// use cdk_rsx_stable::{Field, StableValue};
++    /// use cdk_rsx_store::{ReadScope, stable::{ModuleMemory, binding::Memory}};
++    /// fn query<M: ModuleMemory, T: StableValue>(
++    ///     memory: &Memory<M>, scope: &ReadScope<'_>, field: Field<M::StableData, T>,
++    /// ) {
++    ///     let writer = memory.view(scope).field(field).write();
++    /// }
++    /// ```
++    pub struct FieldView<'a, A: Access, M: ModuleMemory, T: StableValue> {
++        memory: MemoryView<'a, A, M>,
++        field: Field<M::StableData, T>,
++    }
++    impl<A: Access, M: ModuleMemory, T: StableValue> Copy for FieldView<'_, A, M, T> {}
++    impl<A: Access, M: ModuleMemory, T: StableValue> Clone for FieldView<'_, A, M, T> {
++        fn clone(&self) -> Self { *self }
++    }
++    impl<'a, A: Access, M: ModuleMemory, T: StableValue> FieldView<'a, A, M, T> {
++        #[inline]
++        pub fn read(&self) -> Result<Read<'a, T, M::StableData>> {
++            read_field(self.memory.memory.reference, self.memory.access, self.memory.memory.key, self.field)
++        }
++        #[inline]
++        pub fn field<Nested: StableValue>(&self, field: Field<T, Nested>) -> FieldView<'a, A, M, Nested> {
++            self.memory.field(self.field.then(field))
++        }
++    }
++    impl<'a, 's, M: ModuleMemory, T: StableValue> FieldView<'a, Scope<'s>, M, T> {
++        #[inline]
++        pub fn write(&self) -> Result<Write<'a, T, M::StableData>> {
++            write_field(self.memory.memory.reference, self.memory.access, self.memory.memory.key, self.field)
++        }
++    }
+ }
+diff --git a/ver1/crates/cdk-rsx-store/tests/stable.rs b/ver1/crates/cdk-rsx-store/tests/stable.rs
+index b4ae50b959e3626f75bb2506f74a90ea1a73bcee..9803510354f2123324fb32ed284620dc02d3e271 100644
+--- a/ver1/crates/cdk-rsx-store/tests/stable.rs
++++ b/ver1/crates/cdk-rsx-store/tests/stable.rs
+@@ -1,7 +1,7 @@
+ //! Stable records share the ordinary opaque module tree and scope authority.
+ use cdk_rsx_stable::{Arena, Block, Codec, StableValue, Storage, with_storage};
+ use cdk_rsx_store::{stable, *};
+-use std::{cell::Cell, rc::Rc};
++use std::{cell::{Cell, RefCell}, rc::Rc};
+ 
+ #[derive(Default)]
+ struct Counts {
+@@ -9,6 +9,8 @@ struct Counts {
+     freed: Cell<usize>,
+     reads: Cell<usize>,
+     writes: Cell<usize>,
++    read_bytes: Cell<usize>,
++    write_bytes: Cell<usize>,
+ }
+ struct Metered {
+     arena: Arena<cdk_rsx_platform::memory::VecMemory>,
+@@ -31,10 +33,12 @@ impl Storage for Metered {
+     fn len(&self, block: Block) -> cdk_rsx_stable::Result<u64> { self.arena.len(block) }
+     fn read(&self, block: Block, at: u64, out: &mut [u8]) -> cdk_rsx_stable::Result<()> {
+         self.counts.reads.set(self.counts.reads.get() + 1);
++        self.counts.read_bytes.set(self.counts.read_bytes.get() + out.len());
+         self.arena.read(block, at, out)
+     }
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> cdk_rsx_stable::Result<()> {
+         self.counts.writes.set(self.counts.writes.get() + 1);
++        self.counts.write_bytes.set(self.counts.write_bytes.get() + bytes.len());
+         self.arena.write(block, at, bytes)
+     }
+ }
+@@ -179,6 +183,9 @@ fn owner_local_conversion_moves_nested_handle_without_rebuilding_it() {
+     }).unwrap();
+     let actor = actor.upgrade(&ROOT1, &ROOT2, |_, ()| Ok(()), |upgrade, old, new| {
+         let source = old.leaf.take(upgrade.scope())?.unwrap();
++        // Conversion must consume the current buffered value, rather than the
++        // old stable bytes, without first publishing an obsolete source record.
++        stable::write(source.reference(), upgrade.scope(), &LEAF1)?.0 = 73;
+         let target = upgrade.convert(source, &LEAF1, &LEAF2, |_, record| {
+             let (value, bytes) = record.into_value()?;
+             stable::Record::new((value, value + 1, bytes))
+@@ -188,11 +195,12 @@ fn owner_local_conversion_moves_nested_handle_without_rebuilding_it() {
+     }).unwrap();
+     assert_eq!(counts.allocated.get(), 3);
+     assert_eq!(counts.freed.get(), 1);
++    assert_eq!(counts.writes.get(), 3, "conversion consumes buffered source without publishing it first");
+     actor.read(|scope, root| {
+         assert!(matches!(stable::read(old, scope, &LEAF1), Err(Error::Stale)));
+         let leaf = root.children(scope, &ROOT2)?.leaf.reference(scope)?.unwrap();
+         let value = stable::read(leaf, scope, &LEAF2)?;
+-        assert_eq!((value.0, value.1), (11, 12));
++        assert_eq!((value.0, value.1), (73, 74));
+         assert_eq!(value.2.value()?, b"owned");
+         Ok(())
+     }).unwrap();
+@@ -200,3 +208,255 @@ fn owner_local_conversion_moves_nested_handle_without_rebuilding_it() {
+     drop(store);
+     assert_eq!(counts.freed.get(), 3);
+ }
++
++thread_local! {
++    static UNRELATED_DECODES: Cell<usize> = const { Cell::new(0) };
++    static UNRELATED_ENCODES: Cell<usize> = const { Cell::new(0) };
++}
++struct Unrelated(u64);
++impl Codec for Unrelated {
++    const SIZE: usize = u64::SIZE;
++    fn encode(&self, bytes: &mut [u8]) {
++        UNRELATED_ENCODES.set(UNRELATED_ENCODES.get() + 1);
++        self.0.encode(bytes);
++    }
++    fn decode(bytes: &[u8]) -> cdk_rsx_stable::Result<Self> {
++        UNRELATED_DECODES.set(UNRELATED_DECODES.get() + 1);
++        u64::decode(bytes).map(Self)
++    }
++}
++// SAFETY: this scalar only observes codec operations and owns no resources.
++unsafe impl StableValue for Unrelated {
++    fn retire(self, _: &mut dyn Storage) -> cdk_rsx_stable::Result<()> { Ok(()) }
++}
++#[derive(Codec, StableValue)]
++struct Metrics { entered: u64, completed: u64 }
++#[derive(Codec, StableValue)]
++struct Projected { prefix: u8, metrics: Metrics, bytes: Bytes, unrelated: Unrelated }
++struct ProjectedMemory;
++const PROJECTED: MemoryKey<ProjectedMemory> = unsafe { MemoryKey::new() };
++memory!(ProjectedMemory, stable::Record<Projected>, (), 5);
++unsafe impl stable::ModuleMemory for ProjectedMemory { type StableData = Projected; }
++
++#[test]
++fn field_guards_reuse_the_current_frame_record_with_the_whole_module_borrow() {
++    let (store, counts) = store();
++    let actor = store.install(&PROJECTED, |scope| {
++        stable::create(scope, &PROJECTED, Projected {
++            prefix: 5, metrics: Metrics { entered: 3, completed: 2 },
++            bytes: Bytes::new(b"original")?, unrelated: Unrelated(71),
++        })
++    }).unwrap();
++    let reference = actor.read(|_, reference| Ok(reference)).unwrap();
++    let binding = stable::binding::Memory::bind(reference, &PROJECTED);
++    UNRELATED_DECODES.set(0);
++    UNRELATED_ENCODES.set(0);
++    let before = (counts.reads.get(), counts.read_bytes.get(), counts.writes.get(), counts.write_bytes.get());
++    actor.with(|scope, _| {
++        let view = binding.view(scope);
++        for i in 0..1_000 {
++            let mut completed = view.field(Projected::FIELDS.metrics).field(Metrics::FIELDS.completed).write()?;
++            assert_eq!(*completed, 2 + i);
++            *completed += 1;
++            assert!(matches!(view.read(), Err(Error::Borrowed)));
++            assert!(matches!(view.field(Projected::FIELDS.prefix).read(), Err(Error::Borrowed)));
++            assert!(matches!(view.field(Projected::FIELDS.prefix).write(), Err(Error::Borrowed)));
++            drop(completed);
++            assert_eq!(view.read()?.metrics.completed, 3 + i);
++        }
++        let metrics = view.field(Projected::FIELDS.metrics).read()?;
++        assert_eq!((metrics.entered, metrics.completed), (3, 1_002));
++        assert_eq!(counts.writes.get(), before.2, "publication waits until frame end");
++        Ok(())
++    }).unwrap();
++    assert_eq!(UNRELATED_DECODES.get(), 1);
++    assert_eq!(UNRELATED_ENCODES.get(), 1);
++    assert_eq!(counts.reads.get() - before.0, 1);
++    assert_eq!(counts.read_bytes.get() - before.1, Projected::SIZE);
++    assert_eq!(counts.writes.get() - before.2, 1);
++    assert_eq!(counts.write_bytes.get() - before.3, Projected::SIZE);
++    actor.read(|scope, _| {
++        let value = binding.view(scope).read()?;
++        assert_eq!(value.prefix, 5);
++        assert_eq!((value.metrics.entered, value.metrics.completed), (3, 1_002));
++        assert_eq!(value.bytes.value()?, b"original");
++        assert_eq!(value.unrelated.0, 71);
++        Ok(())
++    }).unwrap();
++    actor.with(|scope, _| {
++        let mut bytes = binding.view(scope).field(Projected::FIELDS.bytes).write()?;
++        let displaced = core::mem::replace(&mut *bytes, Bytes::new(b"new")?);
++        with_storage(|storage| displaced.retire(storage)).map_err(|_| Error::Stable)?;
++        Ok(())
++    }).unwrap();
++    assert_eq!(counts.allocated.get(), 3);
++    assert_eq!(counts.freed.get(), 1);
++    actor.read(|scope, _| {
++        assert_eq!(binding.view(scope).field(Projected::FIELDS.bytes).read()?.value()?, b"new");
++        Ok(())
++    }).unwrap();
++    drop(actor);
++    drop(store);
++    assert_eq!(counts.freed.get(), 3);
++}
++
++#[test]
++fn read_only_frames_reuse_one_decode_and_never_publish() {
++    let (store, counts) = store();
++    let actor = install(&store);
++    let leaf = actor.read(|scope, root| Ok(root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap())).unwrap();
++    let before = (counts.reads.get(), counts.writes.get());
++    for _ in 0..2 {
++        actor.read(|scope, _| {
++            for _ in 0..1_000 { assert_eq!(stable::read(leaf, scope, &LEAF1)?.0, 11); }
++            Ok(())
++        }).unwrap();
++    }
++    assert_eq!(counts.reads.get() - before.0, 2, "each new frame decodes once");
++    assert_eq!(counts.writes.get(), before.1);
++}
++
++#[test]
++fn returned_errors_keep_existing_write_scope_finalization_and_orphan_retirement() {
++    let (store, counts) = store();
++    let actor = install(&store);
++    let before = (counts.allocated.get(), counts.freed.get());
++    let result: Result<()> = actor.with(|scope, root| {
++        let leaf = root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap();
++        stable::write(leaf, scope, &LEAF1)?.0 = 43;
++        let temporary = stable::create(scope, &LEAF1, (7, Bytes::new(b"orphan")?))?;
++        stable::write(temporary.reference(), scope, &LEAF1)?.0 = 99;
++        Err(Error::WrongOwner)
++    });
++    assert!(matches!(result, Err(Error::WrongOwner)));
++    assert_eq!(counts.allocated.get() - before.0, 2);
++    assert_eq!(counts.freed.get() - before.1, 2);
++    actor.read(|scope, root| {
++        let leaf = root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap();
++        assert_eq!(stable::read(leaf, scope, &LEAF1)?.0, 43);
++        Ok(())
++    }).unwrap();
++}
++
++#[test]
++fn cached_guard_pointees_survive_table_growth_and_dirty_orphans_retire_current_owners() {
++    let (store, counts) = store();
++    let actor = install(&store);
++    let before = (counts.allocated.get(), counts.freed.get());
++    actor.with(|scope, root| {
++        let leaf = root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap();
++        let held = stable::read(leaf, scope, &LEAF1)?;
++        for id in 0..64 {
++            let temporary = stable::create(scope, &LEAF1, (id, Bytes::new(b"orphan")?))?;
++            let mut edit = stable::write(temporary.reference(), scope, &LEAF1)?;
++            let displaced = core::mem::replace(&mut edit.1, Bytes::new(b"replacement")?);
++            with_storage(|storage| displaced.retire(storage)).map_err(|_| Error::Stable)?;
++            edit.0 = id + 100;
++            drop(edit);
++            assert_eq!(stable::read(temporary.reference(), scope, &LEAF1)?.0, id + 100);
++        }
++        assert_eq!(held.0, 11);
++        assert_eq!(held.1.value()?, b"owned");
++        Ok(())
++    }).unwrap();
++    assert_eq!(counts.allocated.get() - before.0, 64 * 3);
++    assert_eq!(counts.freed.get() - before.1, 64 * 3, "current replacement owners retire exactly once");
++    actor.read(|scope, root| {
++        let leaf = root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap();
++        assert_eq!(stable::read(leaf, scope, &LEAF1)?.0, 11);
++        Ok(())
++    }).unwrap();
++}
++
++#[test]
++fn forgotten_module_guard_rejects_before_buffered_publication() {
++    let (store, counts) = store();
++    let actor = install(&store);
++    let before = counts.writes.get();
++    let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++        actor.with(|scope, root| {
++            let leaf = root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap();
++            let mut edit = stable::write(leaf, scope, &LEAF1)?;
++            edit.0 = 999;
++            core::mem::forget(edit);
++            Ok(())
++        }).unwrap();
++    }));
++    assert!(failure.is_err());
++    assert_eq!(counts.writes.get(), before);
++}
++
++/// A test-host-owned complete stable image. The native directory is unchanged
++/// in this fixture's failed frames; only buffered scalars and stable children
++/// change, so restoring this provider restores their complete persistent image.
++struct CheckpointStorage {
++    arena: Rc<RefCell<Option<Arena<cdk_rsx_platform::memory::VecMemory>>>>,
++    writes: Rc<Cell<usize>>,
++}
++impl Storage for CheckpointStorage {
++    fn allocate(&mut self, len: u64) -> cdk_rsx_stable::Result<Block> { self.arena.borrow_mut().as_mut().unwrap().allocate(len) }
++    fn deallocate(&mut self, block: Block) -> cdk_rsx_stable::Result<()> { self.arena.borrow_mut().as_mut().unwrap().deallocate(block) }
++    fn resize(&mut self, block: Block, len: u64) -> cdk_rsx_stable::Result<Block> { self.arena.borrow_mut().as_mut().unwrap().resize(block, len) }
++    fn len(&self, block: Block) -> cdk_rsx_stable::Result<u64> { self.arena.borrow().as_ref().unwrap().len(block) }
++    fn read(&self, block: Block, at: u64, out: &mut [u8]) -> cdk_rsx_stable::Result<()> { self.arena.borrow().as_ref().unwrap().read(block, at, out) }
++    fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> cdk_rsx_stable::Result<()> {
++        self.writes.set(self.writes.get() + 1);
++        self.arena.borrow_mut().as_mut().unwrap().write(block, at, bytes)
++    }
++}
++
++#[test]
++fn forgotten_nested_guard_blocks_publication_and_late_trap_restores_current_owner_image() {
++    const CONTRACT: [u8; 32] = [21; 32];
++    let arena = Rc::new(RefCell::new(Some(Arena::format(cdk_rsx_platform::memory::VecMemory::new(), CONTRACT).unwrap())));
++    let writes = Rc::new(Cell::new(0));
++    let store = Store::default().with_stable(CheckpointStorage { arena: arena.clone(), writes: writes.clone() }).unwrap();
++    let actor = install(&store);
++    for late_trap in [false, true] {
++        let memory = arena.borrow_mut().take().unwrap().into_memory();
++        let snapshot = memory.clone();
++        *arena.borrow_mut() = Some(Arena::open(memory, CONTRACT).unwrap());
++        let before = writes.get();
++        let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            actor.with(|scope, root| {
++                let leaf = root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap();
++                let mut edit = stable::write(leaf, scope, &LEAF1)?;
++                edit.0 = 999;
++                if late_trap {
++                    let displaced = core::mem::replace(&mut edit.1, Bytes::new(b"new temporary owner")?);
++                    with_storage(|storage| displaced.retire(storage)).map_err(|_| Error::Stable)?;
++                    panic!("late application failure after owner replacement");
++                }
++                drop(edit);
++                core::mem::forget(cdk_rsx_stable::ContextLoan::new().unwrap());
++                Ok(())
++            }).unwrap();
++        }));
++        assert!(failure.is_err());
++        if !late_trap {
++            assert_eq!(writes.get(), before, "live nested guards reject before cache publication");
++            assert!(actor.read(|_, _| Ok(())).is_err(), "the provider remains quarantined until host rollback");
++        }
++        *arena.borrow_mut() = Some(Arena::open(snapshot, CONTRACT).unwrap());
++        // SAFETY: the complete stable image is restored, the native module
++        // directory/anchors were unchanged and every module guard has ended.
++        unsafe { cdk_rsx_stable::reset_context_after_rollback() }.unwrap();
++        actor.read(|scope, root| {
++            let leaf = root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap();
++            let record = stable::read(leaf, scope, &LEAF1)?;
++            assert_eq!(record.0, 11);
++            assert_eq!(record.1.value()?, b"owned");
++            Ok(())
++        }).unwrap();
++    }
++    actor.with(|scope, root| {
++        let leaf = root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap();
++        stable::write(leaf, scope, &LEAF1)?.0 = 42;
++        Ok(())
++    }).unwrap();
++    actor.read(|scope, root| {
++        let leaf = root.children(scope, &ROOT1)?.leaf.reference(scope)?.unwrap();
++        assert_eq!(stable::read(leaf, scope, &LEAF1)?.0, 42);
++        Ok(())
++    }).unwrap();
++}

@@ -1,0 +1,141 @@
+{
+  "status": "complete",
+  "started_unix_ms": 1792197537884,
+  "effective_jobs": 2,
+  "before": {
+    "status": "verified",
+    "sha256": {
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/point-jobs.json": "c352d996dd8910e33aa248edc60d39818209939026a083a6dbfaa5adc1cb9481",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/jobs.json": "c352d996dd8910e33aa248edc60d39818209939026a083a6dbfaa5adc1cb9481",
+      "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/experiments/compact-access-bench/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/bench/tools/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/bench/runner/src/bin/map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/bench__runner__src__bin__map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/bench/protocol/src/lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/bench__protocol__src__lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/bench/protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/bench__protocol__src__search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/bench/Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/bench__Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-retained.wasm": "e30b239bdb9f490bc1d01735f8e03a737faae9b036812e89d832c89cf211bf98",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-retained.wasm": "e30b239bdb9f490bc1d01735f8e03a737faae9b036812e89d832c89cf211bf98",
+      "/srv/shared/code/icrustmem/bench/results/2026-10-17-fused-read/source-before-build.json": "0b742c0dbafecb1346dc7622f27cfebd0b0dc3bcca3da0f0be20fbb265e68780",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-retained-build.json": "0b742c0dbafecb1346dc7622f27cfebd0b0dc3bcca3da0f0be20fbb265e68780",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-stable.wasm": "653d18eee5d725116571cd37ffae916c2c73478f38e426d4b81558326ef143db",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-stable.wasm": "653d18eee5d725116571cd37ffae916c2c73478f38e426d4b81558326ef143db",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-stable-build.json": "0b742c0dbafecb1346dc7622f27cfebd0b0dc3bcca3da0f0be20fbb265e68780"
+    },
+    "changed": []
+  },
+  "workers": [
+    {
+      "id": "new-retained",
+      "status": "complete",
+      "started_unix_ms": 1792197537993,
+      "driver_cleanup": {
+        "pid": 1919738,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1920515,
+          "start": "29744791",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/ppflr7lmf",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/map-points",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-retained.wasm",
+        "new-retained",
+        "retained",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/new-retained/results.json"
+      ],
+      "pid": 1919738,
+      "samples": 156,
+      "sha256": "0937fe236833b01396f213cb5cc8b4ff8c8121569202cb88a8360de6d8909cd7",
+      "owned_servers_remaining": 0,
+      "finished_unix_ms": 1792197555255
+    },
+    {
+      "id": "new-stable",
+      "status": "complete",
+      "started_unix_ms": 1792197537994,
+      "driver_cleanup": {
+        "pid": 1919739,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1920514,
+          "start": "29744791",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/psr50j6j5",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/map-points",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-stable.wasm",
+        "new-stable",
+        "stable",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/new-stable/results.json"
+      ],
+      "pid": 1919739,
+      "samples": 156,
+      "sha256": "e1b7a949097a7998896b2a1ce3cd6f6f3164dcd2f33bd4a5a2af66be89accf26",
+      "owned_servers_remaining": 0,
+      "finished_unix_ms": 1792197555350
+    }
+  ],
+  "errors": [],
+  "after": {
+    "status": "verified",
+    "sha256": {
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/point-jobs.json": "c352d996dd8910e33aa248edc60d39818209939026a083a6dbfaa5adc1cb9481",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/jobs.json": "c352d996dd8910e33aa248edc60d39818209939026a083a6dbfaa5adc1cb9481",
+      "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/experiments/compact-access-bench/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/bench/tools/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/bench/runner/src/bin/map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/bench__runner__src__bin__map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/bench/protocol/src/lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/bench__protocol__src__lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/bench/protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/bench__protocol__src__search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/bench/Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/bench__Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-retained.wasm": "e30b239bdb9f490bc1d01735f8e03a737faae9b036812e89d832c89cf211bf98",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-retained.wasm": "e30b239bdb9f490bc1d01735f8e03a737faae9b036812e89d832c89cf211bf98",
+      "/srv/shared/code/icrustmem/bench/results/2026-10-17-fused-read/source-before-build.json": "0b742c0dbafecb1346dc7622f27cfebd0b0dc3bcca3da0f0be20fbb265e68780",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-retained-build.json": "0b742c0dbafecb1346dc7622f27cfebd0b0dc3bcca3da0f0be20fbb265e68780",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-stable.wasm": "653d18eee5d725116571cd37ffae916c2c73478f38e426d4b81558326ef143db",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-stable.wasm": "653d18eee5d725116571cd37ffae916c2c73478f38e426d4b81558326ef143db",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-performance-candidates/fused-read/points/inputs/new-stable-build.json": "0b742c0dbafecb1346dc7622f27cfebd0b0dc3bcca3da0f0be20fbb265e68780"
+    },
+    "changed": []
+  },
+  "finished_unix_ms": 1792197555451
+}

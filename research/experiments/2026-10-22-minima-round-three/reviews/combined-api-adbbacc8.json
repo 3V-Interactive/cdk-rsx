@@ -1,0 +1,295 @@
+{
+  "status": "PASS_COMBINED_SOURCE_API_REVIEW",
+  "commit": "adbbacc81899865a84ae0490637cbd080e9e8e92",
+  "base": "b20da38610a9717f021a39816e6dca63bc93c960",
+  "recordedAtUtc": "2026-10-22T04:12:24.717810+00:00",
+  "scope": "Read-only inspection of immutable combined production/API/test-wrapper/fixture changes. No build, test, benchmark or actual lifecycle execution by this review.",
+  "engineByteExact430ece69": [
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+      "sha256": "3a934c08ab92b066fa7a78ea39fa2dfcf63df2aa87cae82acff1664d1066b8d6"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/src/lib.rs",
+      "sha256": "4b38fb08b92ff654c17c5cc714793ffa2f1263337b610cc6972766822ea27d46"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/tests/authority.rs",
+      "sha256": "c7722cde3647269c59b032ec624b79001e5edc4526b4f2c944899d3fbc326497"
+    }
+  ],
+  "wrapperImplCount": 16,
+  "wrappers": [
+    {
+      "path": "bench/minima-papers/src/lab/mod.rs",
+      "impl": "impl Storage for MeasuredStorage<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/binary_fuse_tests.rs",
+      "impl": "impl Storage for CountStorage {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs",
+      "impl": "impl Storage for FailWrites<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs",
+      "impl": "impl Storage for FaultStorage<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs",
+      "impl": "impl Storage for FailWrite<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs",
+      "impl": "impl Storage for CountStorage {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs",
+      "impl": "impl Storage for FaultStorage<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs",
+      "impl": "impl Storage for ReadStorage<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs",
+      "impl": "impl Storage for FailWrite<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs",
+      "impl": "impl Storage for CountStorage {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs",
+      "impl": "impl Storage for ReadCount<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs",
+      "impl": "impl Storage for FailWrite<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/zor_tests.rs",
+      "impl": "impl Storage for CountStorage {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/tests/frozen.rs",
+      "impl": "impl Storage for CountStorage {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/tests/frozen_optimization.rs",
+      "impl": "impl Storage for FaultStorage<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+      "impl": "impl Storage for Misdirected<'_> {",
+      "matchingDelegateFaultAndCounterActionOrder": true
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "bench/minima-papers/src/lab/mod.rs",
+      "sha256": "49fd14b68fed1b0b33090ab6a66072f6421176aefe16d3d2dcf898b877bbdf97"
+    },
+    {
+      "path": "bench/minima/src/tables/operations.rs",
+      "sha256": "46eb50c06273164c2830abcf930c76f088cae036e2d983aaf1f63e803e26b52c"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/binary_fuse.rs",
+      "sha256": "cff17b9b1853369ea59eeb6ff6e52457505604670065fe0d2bf74b993a83c8a0"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/binary_fuse_tests.rs",
+      "sha256": "9749477ea55cc2a17ddf52546735cbd83aa2ed4f45c34b3736059e183041e9ef"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs",
+      "sha256": "68cf1bfdcca5a393bd347efc1b7d31d6ef6aa5f9c26bd8bd735daa16be8e449a"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/count_min.rs",
+      "sha256": "184735bb93a3777dc69e2be7ef1a1852c27f4a66e14226a4c4724cd64a9e58ef"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/count_min_tests.rs",
+      "sha256": "998cd2539f601fc5058b35ff9d430e4899604a0d3ef6c3bc6175c11cdb574933"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/counting_bloom.rs",
+      "sha256": "8a58abc54d387272ec07051ed437bc6b6d3d970b62282b23a4391914ce9299ce"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/counting_bloom_tests.rs",
+      "sha256": "61e6305812a65b17335e4fa0928cc4620c8b088b5c182ae7f172506b0ee5a3e5"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs",
+      "sha256": "07f723a39b8a9f2d012981b29a4faae355a7bbe9c6e213427375ab5047818a19"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter_tests.rs",
+      "sha256": "1f4746f83e4df06336fd0b8cc45d58db198daee343f64ab03808f62099954a7c"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs",
+      "sha256": "415ddae65ee385715dc6196e06ac201e3c5f70cd3a921ad888fb40c1017241f7"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/exaloglog_tests.rs",
+      "sha256": "cbd674fbf9c717deba6caafda0d7ace8bc5cd5b80fc05b07093082267f7dfc97"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs",
+      "sha256": "9bc7aef5574c50565f6db3e51798354119c46a14c56c2b953bcf591ac070436f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs",
+      "sha256": "d433f3abd651c912c3a60dfb5f7e734987f1768b417941d10426eef79d815371"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs",
+      "sha256": "76fac8af86ca94e919b89bade94d1e51aabcf4dc8ccc31526a136e7e8d118535"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/graph_sketch_tests.rs",
+      "sha256": "183ae8e341cc4c821e6e8e7cdfd562472a0e81902a84af83b6fcc776c9655152"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/hash.rs",
+      "sha256": "8baee4fb58a63a5a4c555794e911414ccb30ca7bbc8cf48975bf7629704f75b8"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/hash_tests.rs",
+      "sha256": "9f32d95f9d8a1f6ad69e53934430e575c79c49181d9f615ae6e5045e85e3d313"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/hll.rs",
+      "sha256": "1acf99eb69b0d55b6f8fd98a1e77e96caa6a8699bef5f33b07cd12c891c445e9"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/hll_tests.rs",
+      "sha256": "7e794a2ef85f54a339ecd37087f50c9210e541f1e59d1924de6f42e2dd0dce49"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/indexed.rs",
+      "sha256": "41c88795262a287c33401c0b30cf4dbed182c32884dba9412c12aeade5dd7960"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/phobic_tests.rs",
+      "sha256": "af2fa3f207c34fe6725991f47b86147c60d3ca6ca3e572d441814b90162f7b17"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/prefix_sums.rs",
+      "sha256": "e4a22cc1145d7729b2c2a380ce5bec0d19fce4b3a7fc11167cd37344001a8fdc"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs",
+      "sha256": "e96bdb9f683c57700b31fbe2b9e78c18b8c2d672fccf91f19509a0a7c43975ee"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/qsketch_tests.rs",
+      "sha256": "e185ddb1bc29bfa54ddc710a2364de6d3a42dab5d4e84d366d0782f924b7a242"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/range_filter_fault_tests.rs",
+      "sha256": "9619b72c31744b777c2a26a9df80d7f9b39749d462963e2507744a7fcea69636"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/rateless_iblt_tests.rs",
+      "sha256": "59b7d131adc1f31e56626d0a8dfb85b4d1c5571dd318529a70f0ae44b17c2dfd"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/ribbon_tests.rs",
+      "sha256": "dc31e36b404dd91274eb2740c61938b8034bc72f3acb9d21146d915743029786"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs",
+      "sha256": "913b65bf6ce96795af7e1193b2f0e72c8617029dc4c62c09cca9a02f9d0b22eb"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs",
+      "sha256": "c336f9fd32d1bb8a706d947b8b7f89c53002ed430671cbc7152cb61ab73e512e"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs",
+      "sha256": "b914c0ee9d995f4cffda960152896a6b1b06c70a6734a9ab06bef8cd52732ab1"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/zor_tests.rs",
+      "sha256": "952778990f554783c24129fe32d87d2f5736d5a8ef6e20d60c17e80624bd917f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/tests/frozen.rs",
+      "sha256": "2cb3a915a2f40b41c25739377160efbf8659c74b129fb67b5350d1b52d341d7f"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/tests/frozen_optimization.rs",
+      "sha256": "d848b09de786df48cb3495d98f2252e12bc3c3b62dc9f8431636f1c1894411f8"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/tests/indexed_next.rs",
+      "sha256": "9565ede1dd73ea725d38652cf85d810b8aa562eb8174fc80a645d071925aab60"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/src/lib.rs",
+      "sha256": "4b38fb08b92ff654c17c5cc714793ffa2f1263337b610cc6972766822ea27d46"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/src/storage.rs",
+      "sha256": "3a934c08ab92b066fa7a78ea39fa2dfcf63df2aa87cae82acff1664d1066b8d6"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-engine-minima/tests/authority.rs",
+      "sha256": "c7722cde3647269c59b032ec624b79001e5edc4526b4f2c944899d3fbc326497"
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "atCommit": "0c2cd9ee663a17d00e08ab8293d8b6ab20ab35e4",
+      "finding": "New Set/Q late-fault Storage wrapper needed read_collection/write_collection forwarding.",
+      "fixedBy": "05150146"
+    },
+    {
+      "atCommit": "0c2cd9ee663a17d00e08ab8293d8b6ab20ab35e4",
+      "finding": "SetSketch ReadCount.read_collection needed the new read_bytes increment from its raw read path.",
+      "fixedBy": "adbbacc8"
+    }
+  ],
+  "conclusions": [
+    "Canonical Collection capability lifetime proof, exact Root and byte bounds, private admitted offset, raw owner/domain/live-generation checks, allocation/release and Drop are byte-exact reviewed 430ece69. All 16 wrapper implementations now forward matching capability paths with equal counter/fault action order.",
+    "FixedVec/Slot grouping subtraction is bounded by sorted-input/owner/bounds preflight; node/high-water remainder excludes underflow and uninitialized slots. Bitmap/Prefix no-payload returns retain Root validation; fetched paths retain provider validation.",
+    "FrozenHash membership reads the complete header/key prefix and never decodes unread values; get still fetches values. FrozenSorted limited scans read every selected value and all searchable keys.",
+    "FrozenSorted get_many bounds output length before allocation/IO/output mutation, sorts an index permutation and restores original positions. Duplicate values decode independently; lower search bound never skips equal keys. Nonzero bounded node counts precede count-1; last-leaf suffix returns None. Later IO/decode errors may leave completed positions changed as documented.",
+    "Prepared second XXH64 lane is exactly seed-independent round(0, second); all seeds/message widths stay unchanged. Lazy CountMin width 8 counters preserve row-domain order and keep copied key state independent of overwritten workspace.",
+    "CountMin dense-span selection uses proven nonzero node endpoints, still counts all interior nonzero counters and retains all-node checked-add preflight before allocation/writes. Counting Bloom singleton bank patches are distinct/ordered and use the same complete preflight/commit path; fuse singleton uses the same grouped reader and stats.",
+    "HLL four-byte histogram unroll validates every rank individually and feeds the unchanged estimator. Admitted register/page sizes are multiples of four, so no new runtime remainder check is needed.",
+    "Cuckoo snapshot is at most one configured 4KiB prefix, selected by buckets<=512 and len>=floor(capacity*15/16). It uses the unchanged exact root/slot/queue/visited order and 64 logical visit budget; Full has no writes. Actual provider reads/bytes may change and must not be described as 64 physical reads.",
+    "Exa grouping forms the identical integer alpha/beta coefficients: each width<=4 group stays inside one phi bucket and valid history-bit interval. The floating-point solver and accumulation input are unchanged.",
+    "Set/Q narrow IO touches every active register and leaves unused padding unchanged. Batch register-local input order preserves every intermediate increase, final bytes and estimates; actual page stats count batch traffic. Set initial minimum is a conservative cutoff because registers only increase. Q preflights every finite positive immutable weight before allocation. M/batch bounds keep increase totals inside u32.",
+    "Graph prefixes validate sorted vertices/nondecreasing bounded prefixes/output lengths before changes. The source geometry statically fixes two vertices/group, making each loaded span exact. Incremental XOR produces the same scalar accumulator at each prefix, including zero/repeats, and uses the unchanged row/level extraction order.",
+    "Graph and Set/Q fixture preparation/sort/scratch are inside the measured endpoint; scalar count 1 remains scalar. Graph samples are restored to original request positions; Set/Q checksum retains scalar intermediate increase counts. Sorted-builder fixture still verifies every original key/value in original order and drops the temporary owner."
+  ],
+  "remainingFindings": [],
+  "qualificationLimits": [
+    "Actual combined native/build/KEEP/rejection/rollback and all 26 matched IC comparisons are owned by root and remain separate.",
+    "Grouped APIs are opt-in equivalent logical work, not identical machine work; preparation, allocation, scratch and sorting cost remain part of endpoints.",
+    "No universal performance, cross-source representation compatibility, journal or legacy-adapter claim."
+  ],
+  "protectedDraft": "Never opened/read/hashed/staged; Git access limited to named tracked source paths."
+}

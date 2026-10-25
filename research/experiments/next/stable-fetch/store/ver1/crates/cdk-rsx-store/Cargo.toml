@@ -1,0 +1,24 @@
+[package]
+name = "cdk-rsx-store"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+sha2-const-stable = "=0.1.0"
+cdk-rsx-store-derive = { path = "../cdk-rsx-store-derive", optional = true }
+ic_principal = { version = "0.1.5", default-features = false, optional = true }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+getrandom = "0.4.3"
+
+[features]
+default = ["derive"]
+derive = ["dep:cdk-rsx-store-derive"]
+principal = ["dep:ic_principal"]
+
+[[test]]
+name = "codecs"
+path = "../../tests/codecs.rs"
+required-features = ["derive"]

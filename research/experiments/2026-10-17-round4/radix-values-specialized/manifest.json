@@ -1,0 +1,15 @@
+{
+  "base": "c2ae4faafac5f7b7628dd02a4d23709540953718",
+  "baseline_benchmark": "032600",
+  "predecessor_patch_sha256": "c5cb01e25e2837eec3bd2c1022efddd48c8ab0b2e5d6bde3fc912847c8d21bdf",
+  "predecessor_run": "034452",
+  "patch_sha256": "ec1ce5ab26b8e43154040217228aaf89778e81d37080be116769cf37059e2f7f",
+  "refinement_sha256": "c9512c39b4a5b8a3c9c7f1039cb9aa55bdf5dc885897c0c4b556e5f9798abb96",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "b6ef24d7873fe7873e82f9586974a9b2fc1752668dba76b30e591b299d9a160b",
+    "ver1/crates/cdk-rsx-collections/src/binding/radix.rs": "401ef7323735be2d2787f7492b538f576e45a159a03a43fbeaa9fa09fb4c202c",
+    "ver1/crates/cdk-rsx-collections/tests/scoped_radix.rs": "9c7877c9615c92517d3fae80de84a96bdd6e33307a6b43568c0939d668449805"
+  },
+  "status": "frozen for source review; no builds or measurement",
+  "changes": "const terminal key projection preserves original key/pair return shape and clone position; value specialization returns empty allocation-free Vec"
+}

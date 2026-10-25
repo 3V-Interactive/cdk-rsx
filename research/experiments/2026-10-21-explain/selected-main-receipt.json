@@ -1,0 +1,97 @@
+{
+  "format": "icrustmem-selected-main-qualification-v1",
+  "status": "PASS",
+  "compiled_source_state": "Actual MAIN HEAD 1dcd4dcebf82a75ef4e6959e20439c06b6649142 plus frozen staged implementation and package README changes; exact source archives in build manifests are authoritative",
+  "host_source_commit": "6be4407ef50e1b640251ce5f665173d3e5452834",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "artifacts": {
+    "stable": {
+      "wasm_sha256": "bb5712ad5a7ebeead54ff4753d3d64dca4cd1d76ef2d7143ea3beaf2178d3ca6",
+      "control_wasm_sha256": "ac3f0441f37a7a6368b07fe6305248dc8c94c420084d72c2229db3ede3f7fba9",
+      "features": [],
+      "source_files": 603,
+      "output_files": 18,
+      "build_manifest": {
+        "path": "rrt/tmp/explain-20261021/selected-main-build/manifest.json",
+        "sha256": "95561d4ae0ce8e3689df3d675e3f4f112ba12049b282c2abd87dc88860ef962b"
+      },
+      "full_audit": {
+        "path": "rrt/tmp/explain-20261021/selected-main-heavy16/heavy16-audit.json",
+        "sha256": "b98b12bf6e2041e699975b5a3e46bdad6dc404e429a75f5ba0263e21346b99d1"
+      },
+      "full_run_guard": {
+        "path": "rrt/tmp/explain-20261021/selected-main-heavy16/process-receipt.json",
+        "sha256": "e27922ec5e5befda4f64000750575223b3b14d3105e2072f0831d0df7485b9f2"
+      },
+      "lifecycle": {
+        "path": "rrt/tmp/explain-20261021/selected-main-lifecycle/result.json",
+        "sha256": "b27afce075995b4c23492f78162d79dd1b9502c4f6b5ac7312ec3bf8ec7e9c63"
+      }
+    },
+    "native": {
+      "wasm_sha256": "b3278537c633cd4e0db76c3e26dc0a681bd27197b37d3a3179d31887ad7a6e3b",
+      "control_wasm_sha256": "df1f914f6b33932ef5354b1e86da765d21f5bcc5f797b8fa1b0317c4cfa89f52",
+      "features": [],
+      "source_files": 671,
+      "output_files": 18,
+      "build_manifest": {
+        "path": "rrt/tmp/explain-20261021/selected-main-native-build/manifest.json",
+        "sha256": "a5f41f8c60c5606116688e9c0af3d14b945cc500b68d62f3172aff6f0e8b01ea"
+      },
+      "full_audit": {
+        "path": "rrt/tmp/explain-20261021/selected-main-native-heavy16/heavy16-audit.json",
+        "sha256": "687f858c24e6328aafb4a1f73d604d5562249ea77453577d314caced94cc0a8a"
+      },
+      "full_run_guard": {
+        "path": "rrt/tmp/explain-20261021/selected-main-native-heavy16/process-receipt.json",
+        "sha256": "bd3309557aebfc77a4186611bfc55c3d75c293764550cb110cbab67b06a05318"
+      },
+      "lifecycle": {
+        "path": "rrt/tmp/explain-20261021/selected-main-native-lifecycle/result.json",
+        "sha256": "fd5030a9683879d128219393419dc114d445dd855d4e1835475e6d2bd8e6b714"
+      }
+    }
+  },
+  "evidence": {
+    "comparison": {
+      "path": "rrt/tmp/explain-20261021/selected-main-comparison.json",
+      "sha256": "fba8627305c930a72a93650b66bff8250b6f96d2c4adfa904069800f5884de09"
+    },
+    "metrics": {
+      "path": "rrt/tmp/explain-20261021/metrics-ready.json",
+      "sha256": "49e94046ac8777c81b657e2541ee7096335346914f75a8bc3ba7ce1cec5d4842"
+    },
+    "post_guard": {
+      "path": "rrt/tmp/explain-20261021/selected-main-post-run-verification.json",
+      "sha256": "4748ee373f4a7814e79cee4351ff7d9a8aa87c9f0da9750ae0db63326bc46910"
+    },
+    "host_roles": {
+      "path": "rrt/tmp/explain-20261021/selected-main-host-roles.json",
+      "sha256": "25b1d1a83e908d283bd0ca4fde25edf8a8523ddf9671af5d9e8b95ebdae00aae"
+    },
+    "native_checks": {
+      "path": "rrt/tmp/explain-20261021/selected-main-checks/native-check-summary.json",
+      "sha256": "d46dd5747bd95b91620efd5799cabb20435086864b9bd2f4a6dd43d816a7017f"
+    },
+    "reused_compiler_case": {
+      "path": "rrt/tmp/explain-20261021/selected-main-checks/reused-compiler-check.json",
+      "sha256": "e7ab9f313a33320db62240daecf6142b30da4d48de31a6ad2ac8f011e462901a"
+    },
+    "negative_examples": {
+      "path": "rrt/tmp/explain-20261021/selected-main-checks/negative-fixtures.json",
+      "sha256": "761169b5f188695428d2df0f5df10c0facbebca5437f41a720d469c832eb7799"
+    },
+    "independent_main_review": {
+      "path": "research/experiments/2026-10-21-explain/main-independent-review.json",
+      "sha256": "9d129c95f137181486df5848a286ec981beb8ded48c4a414605cb2d86b501624"
+    }
+  },
+  "test_counts": {
+    "sdk_fresh": 184,
+    "rrts_fresh": 186,
+    "rrts_compiler_reused": 1,
+    "state_contract_fresh": 19,
+    "negative_examples_checked_separately": 2
+  },
+  "scope": "Matched complete ordinary Heavy16 on pinned old1fc; new2e profiler and fac30 debug/source captures are separate diagnostic evidence"
+}

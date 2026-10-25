@@ -1,0 +1,371 @@
+{
+  "artifacts": [
+    {
+      "artifact_manifest_sha256": "7cd90a43dcf1756b82bf0794c7b3fba34b31f923edaed033e319955401d7ae01",
+      "build": {
+        "candid_source": "root::candid() from the application's native rlib",
+        "cargo_profile": {
+          "debug_assertions": false,
+          "debuginfo": 0,
+          "opt_level": "3",
+          "overflow_checks": false,
+          "test": false
+        },
+        "feature_options": [],
+        "features": [
+          "default",
+          "default-api"
+        ],
+        "library": "validation_canister",
+        "manifest_path": "/srv/shared/code/icrustmem/ver1/tests/fixtures/standalone-app/Cargo.toml",
+        "package": "build-validation-app",
+        "profile": {
+          "codegen_units": 1,
+          "lto": "thin",
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/validation_canister.wasm",
+        "raw_wasm_sha256": "0022c7c959fb68ec2c72692706bd2331b6d2c54b645b3650abdc78cbda417480",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb"
+      },
+      "bytes": 731609,
+      "did_sha256": "1d2bc209fabd15957a1d8a18fde5866323bb20b0bb83ab4552eb5538290f02fe",
+      "exact_did_and_public_exports": true,
+      "inspection": {
+        "bytes": 731609,
+        "operators": 225582,
+        "simd_operators": 5005
+      },
+      "lifecycle_hooks": [
+        "canister_init",
+        "canister_post_upgrade",
+        "canister_pre_upgrade"
+      ],
+      "name": "standalone-v1",
+      "prepared_profile": {
+        "active_data_segments": 2,
+        "address_limit": 6442450944,
+        "durable_begin": 16777216,
+        "heap_base": 1108592,
+        "memory64": true,
+        "pointer_width": 64,
+        "profile": "icrustmem-retained-wasm64-v1",
+        "stack_bytes": 1048576,
+        "startup": "passive-reinitialize-runtime-zone",
+        "static_limit": 2097152,
+        "transient_begin": 2097152,
+        "transient_end": 16777216,
+        "upgrade_option": "wasm_memory_persistence=keep",
+        "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+      },
+      "sha256": "9a536351dbd3a3e55836b97a422efc35a4a11e06c941681f73653361d3acec7e",
+      "toolchain": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+    },
+    {
+      "artifact_manifest_sha256": "94a7abb1a31bb2824f6aee8404e83ab2978b2d3bd2265466e3d640ea25898f04",
+      "build": {
+        "candid_source": "root::candid() from the application's native rlib",
+        "cargo_profile": {
+          "debug_assertions": false,
+          "debuginfo": 0,
+          "opt_level": "3",
+          "overflow_checks": false,
+          "test": false
+        },
+        "feature_options": [
+          "--features",
+          "revision-two,extra-api",
+          "--no-default-features"
+        ],
+        "features": [
+          "extra-api",
+          "revision-two"
+        ],
+        "library": "validation_canister",
+        "manifest_path": "/srv/shared/code/icrustmem/ver1/tests/fixtures/standalone-app/Cargo.toml",
+        "package": "build-validation-app",
+        "profile": {
+          "codegen_units": 1,
+          "lto": "thin",
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/validation_canister.wasm",
+        "raw_wasm_sha256": "b9e890706ee543452694088ed47f86a2a80ef21ed1ae410ca4d6aa8d4dfdf255",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb"
+      },
+      "bytes": 935846,
+      "did_sha256": "2819f0c140d24540ffc448cc2d1ebecf2a25ded9c5ca89f63b9cb76bdbc044ae",
+      "exact_did_and_public_exports": true,
+      "inspection": {
+        "bytes": 935846,
+        "operators": 296816,
+        "simd_operators": 6905
+      },
+      "lifecycle_hooks": [
+        "canister_init",
+        "canister_post_upgrade",
+        "canister_pre_upgrade"
+      ],
+      "name": "standalone-v2",
+      "prepared_profile": {
+        "active_data_segments": 2,
+        "address_limit": 6442450944,
+        "durable_begin": 16777216,
+        "heap_base": 1112752,
+        "memory64": true,
+        "pointer_width": 64,
+        "profile": "icrustmem-retained-wasm64-v1",
+        "stack_bytes": 1048576,
+        "startup": "passive-reinitialize-runtime-zone",
+        "static_limit": 2097152,
+        "transient_begin": 2097152,
+        "transient_end": 16777216,
+        "upgrade_option": "wasm_memory_persistence=keep",
+        "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+      },
+      "sha256": "99c244be71cce76c1f4c87c897850630e90f93233e471b7feb0c9c8bf1510151",
+      "toolchain": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+    },
+    {
+      "artifact_manifest_sha256": "40b123bc6e60f235e970078a40118f2e3e0b7d90ae87e9d0628f08f6ca2b1ac4",
+      "build": {
+        "candid_source": "root::candid() from the application's native rlib",
+        "cargo_profile": {
+          "debug_assertions": false,
+          "debuginfo": 0,
+          "opt_level": "3",
+          "overflow_checks": false,
+          "test": false
+        },
+        "feature_options": [],
+        "features": [],
+        "library": "recursive_folders_canister",
+        "manifest_path": "/srv/shared/code/icrustmem/ver1/tests/fixtures/recursive-folders/Cargo.toml",
+        "package": "recursive-folders-app",
+        "profile": {
+          "codegen_units": 1,
+          "lto": "thin",
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/recursive_folders_canister.wasm",
+        "raw_wasm_sha256": "4a77decaba45c7a116262005b5caa9c28fbf0ed4c489aa0f24dedb2dea4b864b",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb"
+      },
+      "bytes": 989981,
+      "did_sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+      "exact_did_and_public_exports": true,
+      "inspection": {
+        "bytes": 989981,
+        "operators": 306370,
+        "simd_operators": 7115
+      },
+      "lifecycle_hooks": [
+        "canister_init",
+        "canister_post_upgrade",
+        "canister_pre_upgrade"
+      ],
+      "name": "recursive-v1",
+      "prepared_profile": {
+        "active_data_segments": 2,
+        "address_limit": 6442450944,
+        "durable_begin": 16777216,
+        "heap_base": 1119360,
+        "memory64": true,
+        "pointer_width": 64,
+        "profile": "icrustmem-retained-wasm64-v1",
+        "stack_bytes": 1048576,
+        "startup": "passive-reinitialize-runtime-zone",
+        "static_limit": 2097152,
+        "transient_begin": 2097152,
+        "transient_end": 16777216,
+        "upgrade_option": "wasm_memory_persistence=keep",
+        "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+      },
+      "sha256": "12c21ad1d4d211b4716425d906478e5824cdcb0230154a94a61e5a1b8cd457bd",
+      "toolchain": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+    },
+    {
+      "artifact_manifest_sha256": "b279d5b0c7b54080d90afa362d45124474133315cb20fe2640522acb8ac3a822",
+      "build": {
+        "candid_source": "root::candid() from the application's native rlib",
+        "cargo_profile": {
+          "debug_assertions": false,
+          "debuginfo": 0,
+          "opt_level": "3",
+          "overflow_checks": false,
+          "test": false
+        },
+        "feature_options": [
+          "--features",
+          "revision-two"
+        ],
+        "features": [
+          "revision-two"
+        ],
+        "library": "recursive_folders_canister",
+        "manifest_path": "/srv/shared/code/icrustmem/ver1/tests/fixtures/recursive-folders/Cargo.toml",
+        "package": "recursive-folders-app",
+        "profile": {
+          "codegen_units": 1,
+          "lto": "thin",
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/recursive_folders_canister.wasm",
+        "raw_wasm_sha256": "78ddd87fd1526f75649cfca532a0a5abb9a919b789f0cf3bed31753fc0414ed2",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb"
+      },
+      "bytes": 1302934,
+      "did_sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+      "exact_did_and_public_exports": true,
+      "inspection": {
+        "bytes": 1302934,
+        "operators": 419401,
+        "simd_operators": 10407
+      },
+      "lifecycle_hooks": [
+        "canister_init",
+        "canister_post_upgrade",
+        "canister_pre_upgrade"
+      ],
+      "name": "recursive-v2",
+      "prepared_profile": {
+        "active_data_segments": 2,
+        "address_limit": 6442450944,
+        "durable_begin": 16777216,
+        "heap_base": 1125184,
+        "memory64": true,
+        "pointer_width": 64,
+        "profile": "icrustmem-retained-wasm64-v1",
+        "stack_bytes": 1048576,
+        "startup": "passive-reinitialize-runtime-zone",
+        "static_limit": 2097152,
+        "transient_begin": 2097152,
+        "transient_end": 16777216,
+        "upgrade_option": "wasm_memory_persistence=keep",
+        "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+      },
+      "sha256": "26db0a6d7579e6c2d80f90e687fd3cea898655cc46e339b4502a51a257c78030",
+      "toolchain": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+    }
+  ],
+  "harness_sha256": "dd723057c215e66589b24be90a2727a94be31e135368521fa9c34652ac6b0743",
+  "provenance_checked_before_execution_and_report": true,
+  "recursive": {
+    "canister_id": "xbze6-vd777-77777-aaaba-cai",
+    "cycle_rejection_rolls_back_stable_folder_canary": true,
+    "detach_preserves_surviving_document_alias": true,
+    "explicit_reclaim_budget_checked": 1,
+    "fresh_v2": true,
+    "fresh_v2_canister_id": "xgyck-y3777-77777-aaabq-cai",
+    "guard_before_decode": true,
+    "nested_self_referential_folder_graph": true,
+    "placement": "retained root and documents; stable folders",
+    "recursive_folder_and_document_conversion": true,
+    "same_version_keep_preserves_stable_image": true,
+    "scope": "public operations and physical stable snapshots; exact resource identity and reclamation counts are native fixture assertions",
+    "shared_document_identity_before_and_after_conversion": true,
+    "stable_v1_before_cycle": {
+      "bytes": 1376256,
+      "sha256": "133e58cd9013d7fad5632fc5738e6ff3b6f3515dc94acd61bff24bcb55b14197"
+    },
+    "stable_v2_before_repeat": {
+      "bytes": 1376256,
+      "sha256": "19a94c70be0fc06d5ebb7aec580bff32a85d5ed49a1b9020515a3109f1045892"
+    },
+    "subtree_move": true
+  },
+  "schema": "cdk-rsx.standalone-proof.v1",
+  "scope": "actual newly prepared wasm64 artifacts on PocketIC 16; behavior qualification, no performance claim",
+  "server": "pocket-ic-server 16.0.0",
+  "source_manifest_sha256": "2607679ef20b57e6c5dc3f4fb849df91e2d41485ccec70a93852e2c3e50c6980",
+  "standalone": {
+    "canister_id": "xp3jw-ot777-77777-aaaaa-cai",
+    "converted_bonus": 200,
+    "feature_selection_matches_actual_exports": true,
+    "fresh_v2": true,
+    "fresh_v2_canister_id": "xi2pc-dl777-77777-aaaaq-cai",
+    "guard_before_decode": true,
+    "malformed_authorized_candid_preserves_state": true,
+    "post_conversion_write": 1668079279560356243,
+    "root_and_stable_child_v1_to_v2_conversion": true,
+    "same_version_keep_preserves_stable_image": true,
+    "saved_value": 1668079279560356224,
+    "stable_initial": {
+      "bytes": 1376256,
+      "sha256": "2f7dd22d8fa4db2a5371ca01f867b359960015a660d5fb9034fc154202fc2626"
+    },
+    "stable_v1_saved": {
+      "bytes": 1376256,
+      "sha256": "ccf9a75ce2d672fbdc6a6b6ff06fe8d1d08d3f5c3d31cdc33885a748288d52af"
+    },
+    "stable_v2_after_mutation": {
+      "bytes": 1376256,
+      "sha256": "2183b514d3febd98b9c649d00b0c28229876720acb8f55be84fd741815d92ff3"
+    }
+  },
+  "tested_at_unix_seconds": 1792263098
+}

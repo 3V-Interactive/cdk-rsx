@@ -1,0 +1,650 @@
+{
+  "status": "PASS",
+  "label": "rrt-packed-ingress-maintenance-unbounded-complete",
+  "budget": 18446744073709551615,
+  "wasm_sha256": "325e1dbab236f5028cc44cd7c5530facf08edbdeb339c4e3e3f545523f4b16d4",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "manifest_sha256": "2b86b2689d5c4950d64d016338e2499d577340e04b76585f18d5f53beb45cf88",
+  "launch_source_before_identical_to_500m": true,
+  "host_source_git_objects_verified": 43,
+  "launch_flag_differences_vs_500m": {
+    "--results-dir": [
+      "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-packed-ingress-maintenance-500m-complete",
+      "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/runs/rrt-packed-ingress-maintenance-unbounded-complete"
+    ],
+    "--budget": [
+      "500000000",
+      "18446744073709551615"
+    ]
+  },
+  "result_sha256": "fd01b5b0783369b8a81905e1c7b96b06aa65827b9f64b4731732578db7b5eaad",
+  "launch_sha256": "c3679ef617f63e759be0e9adccbef6ea080d71105483d136bb8849b472328a3d",
+  "process_receipt_sha256": "ff1fe3671aaacd518cffea46b17ad2f2a52c3d39ee0bd4ac81a2c4fa8a262b13",
+  "trace_indexes_sha256": {
+    "primary": "7acb870ef355e9f908fc68fda8e8622b579b05a2851f107a513d82d7e0528b74",
+    "completed": "cc5618ff2cb5c14461378335affb1f532f1836fcf2ac84c14fcf25ccaee3432f"
+  },
+  "raw_files_verified": [
+    {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "gzipSha256": "8d016b68bebde4f5de84fdc0ac288cbc209b2ba02d7dcdff21343395adb9a931",
+      "rawSha256": "521033132e14a7594c47fb0413d55c696896992b3e848adb16b5a0c248aef5cb"
+    },
+    {
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "gzipSha256": "1b65f5d535511977f1a6e7fccc8d1d85127ad75500573558060c25cb7a1ff558",
+      "rawSha256": "b36e36db1897c30cfdc687bcf8ca5d13acd58dbd8c8490c1d87a462836e4c29d"
+    },
+    {
+      "canisterId": "xbze6-vd777-77777-aaaba-cai",
+      "gzipSha256": "9e871ad158f3a5aa39a1eb160332386217f272d17b94462d42c3359530ab90d0",
+      "rawSha256": "18f4a68908079e28c18b092ad741ce2ae6e2e7645981f3c7df84083298cb1b0d"
+    },
+    {
+      "canisterId": "xgyck-y3777-77777-aaabq-cai",
+      "gzipSha256": "1919711b0ea89d3a8c3a087278ca177408b372c66826890d387b9946ba20e35d",
+      "rawSha256": "76c783a4151c55949163baf41866b6a4de08077ab944719d439896a02dd6fd4c"
+    },
+    {
+      "canisterId": "xt7th-zt777-77777-aaaca-cai",
+      "gzipSha256": "343605f07b940567a0902a580a3b4ca67b95e3076d7232a4e0e23b5cecf00dd9",
+      "rawSha256": "bfea121b605a624fa39fc37c4858022d057a24ada021d7cfd9d2bfabbe8921ac"
+    },
+    {
+      "canisterId": "xu6vt-ul777-77777-aaacq-cai",
+      "gzipSha256": "2c850a01e63a9c85d23a1e0f3da23dc9fef6d2889804c4785fe081c7268fa8ac",
+      "rawSha256": "b170e46d66c3318a714b943bad243df28d9dedb9b3dd43f09111e34a302c3eb8"
+    },
+    {
+      "canisterId": "x556p-cd777-77777-aaada-cai",
+      "gzipSha256": "3e781df0ede4309438857fd6a1e30eef086dd85568c9e3348d1dd10b65397c91",
+      "rawSha256": "163cc35481edfc5448814c30ed7d36f905b59e3fec3461e1ca209ed876f8a117"
+    },
+    {
+      "canisterId": "x24y3-p3777-77777-aaadq-cai",
+      "gzipSha256": "233afa70c680b0051712cb5406391547f05f4f4bee882b845f716d63e429f0d5",
+      "rawSha256": "daea193348c05bb87b84f6158e7a822004a9c98eabeb889fc7d0dc095e6a36ba"
+    },
+    {
+      "canisterId": "wxs4v-at777-77777-aaaea-cai",
+      "gzipSha256": "4fe2e5c52629f017f412639165659d608db62d53171409fca921e2d61fabc3a8",
+      "rawSha256": "8f79fa8eab8f7143a09838fc06be0978b5623f4bc99d35645638416fdb29f619"
+    },
+    {
+      "canisterId": "wqt2b-nl777-77777-aaaeq-cai",
+      "gzipSha256": "8f1c56aeb8d512da628652a59f2c71133ee92490e25696f1d0889d98355e0cda",
+      "rawSha256": "00b904ac6b30c6e6cc89c4243d6ed68bbd33108670fce61453eb6749ba100215"
+    },
+    {
+      "canisterId": "wzqr5-3d777-77777-aaafa-cai",
+      "gzipSha256": "92019e84ab4cbeeb0b98311a0e343fb1f8019f07e6a23e9f7f6222611abc6b68",
+      "rawSha256": "f5d98d87139f0e61b38539356dacf9de4ace82f0864e2a79ec46e825982d861b"
+    },
+    {
+      "canisterId": "w6rxj-w3777-77777-aaafq-cai",
+      "gzipSha256": "e9dee6657dacb8d6c94b6e7bf750737093b2aedf57c364d8b694521d1a15510a",
+      "rawSha256": "f19f3df4e2de5571848072541edfbd143922fda85e3030a3e911c2ff6249ba05"
+    },
+    {
+      "canisterId": "wlwge-xt777-77777-aaaga-cai",
+      "gzipSha256": "67129d2cd7a11528b160ae799bc80f17997db2c02bc576df6db320fdb3ead000",
+      "rawSha256": "a4beeaea6caf16524b428652448ad59aef74f2ef1be1c48baa4ac58c4f2fa81b"
+    },
+    {
+      "canisterId": "wmxaq-2l777-77777-aaagq-cai",
+      "gzipSha256": "e3ba1ebdbb661d1482f0d4373288c8848922f7de04c4a19c09a2bb24308815f3",
+      "rawSha256": "ee2f771e077281137428b6b067ae74c7557395c98efe08f41fb5d59f79b58177"
+    },
+    {
+      "canisterId": "wfulm-md777-77777-aaaha-cai",
+      "gzipSha256": "f4b7f46e37fcf0fbcda59f46d8f589407ccb8ce957ac1f26aa34a9873cbd6b8c",
+      "rawSha256": "d401a6f7b9979291fc8ecaac625613ad5c6012e8a6bf7df80abea1b7e29e9073"
+    },
+    {
+      "canisterId": "wcvny-b3777-77777-aaahq-cai",
+      "gzipSha256": "f26528475c74e93ed55b65f14a73780b6679577234620901ccc0f5b4b22ab88b",
+      "rawSha256": "8c6127a01a75047ee5c602d899b046b11c95ebe0211311ec3ccde09595a5e00e"
+    }
+  ],
+  "totals": {
+    "primary": {
+      "replicated": {
+        "executions": 23478,
+        "instructions": 372832180081,
+        "pageAccessInstructions": 53822880000,
+        "access64": 368770,
+        "dirty64": 304016,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 917,
+        "instructions": 1197489533,
+        "pageAccessInstructions": 1026880000,
+        "access64": 12836,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "completed": {
+      "replicated": {
+        "executions": 23478,
+        "instructions": 372832180081,
+        "pageAccessInstructions": 53822880000,
+        "access64": 368770,
+        "dirty64": 304016,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 19333,
+        "instructions": 23107104690,
+        "pageAccessInstructions": 19348880000,
+        "access64": 241861,
+        "dirty64": 0,
+        "errors": 0
+      }
+    }
+  },
+  "tail_replicated": {
+    "executions": 0,
+    "instructions": 0,
+    "pageAccessInstructions": 0,
+    "access64": 0,
+    "dirty64": 0,
+    "errors": 0
+  },
+  "function_totals": {
+    "canister_update start": {
+      "executions": 18000,
+      "instructions": 18776689219,
+      "pageAccessInstructions": 18387840000,
+      "access64": 133121,
+      "dirty64": 96727,
+      "errors": 0
+    },
+    "canister_global_timer": {
+      "executions": 428,
+      "instructions": 329272141,
+      "pageAccessInstructions": 319200000,
+      "access64": 2011,
+      "dirty64": 1979,
+      "errors": 0
+    },
+    "canister_update <cdk-rsx internal> timer_executor": {
+      "executions": 734,
+      "instructions": 326994820019,
+      "pageAccessInstructions": 18000400000,
+      "access64": 116150,
+      "dirty64": 108855,
+      "errors": 0
+    },
+    "callback (table index 1002)": {
+      "executions": 734,
+      "instructions": 502615886,
+      "pageAccessInstructions": 500560000,
+      "access64": 3157,
+      "dirty64": 3100,
+      "errors": 0
+    },
+    "callback (table index 983)": {
+      "executions": 1791,
+      "instructions": 5562231205,
+      "pageAccessInstructions": 5086160000,
+      "access64": 39174,
+      "dirty64": 24403,
+      "errors": 0
+    },
+    "canister_update reactor_receive": {
+      "executions": 1791,
+      "instructions": 20666551611,
+      "pageAccessInstructions": 11528720000,
+      "access64": 75157,
+      "dirty64": 68952,
+      "errors": 0
+    }
+  },
+  "maximum_finished_entry": {
+    "instructions": 3898993325,
+    "function": "canister_update <cdk-rsx internal> timer_executor",
+    "sequence_number": 14235,
+    "page_access_instructions": 59920000
+  },
+  "work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "taskAttempts": 202800,
+    "wireItems": 360000,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "instruction_yields": 0,
+  "physical_calls": 1791,
+  "scheduler_turns": 440,
+  "complete_cycles": 919078512045,
+  "complete_rounds": 69,
+  "store_debt_empty_all_16_before_and_after_tail": true,
+  "ingress": {
+    "totals": {
+      "executions": 18000,
+      "instructions": 18776689219,
+      "pageAccessInstructions": 18387840000,
+      "access64": 133121,
+      "dirty64": 96727,
+      "errors": 0
+    },
+    "mean_access64": 7.395611111111111,
+    "mean_dirty64": 5.373722222222222,
+    "one_payload_page_A_and_D_verified_entries": 18000,
+    "per_canister_payload_records": [
+      371,
+      371,
+      371,
+      12
+    ]
+  },
+  "comparisons": {
+    "500m": {
+      "instructions_percent": -3.672841362381274,
+      "heap_component_percent": -23.588897899105266,
+      "cycles_percent": -3.968243134675231,
+      "complete_rounds": [
+        69,
+        62
+      ],
+      "finished_replicated_executions": [
+        23478,
+        25332
+      ]
+    },
+    "1500m": {
+      "instructions_percent": -0.15675173578230117,
+      "heap_component_percent": -3.168951243804008,
+      "cycles_percent": -0.03998066639374631,
+      "complete_rounds": [
+        69,
+        65
+      ],
+      "finished_replicated_executions": [
+        23478,
+        23323
+      ]
+    }
+  },
+  "latency": [
+    {
+      "budget": "500m",
+      "aggregate_mean_nominal_submission_to_entry_ms": 619.0,
+      "root_latency_ms": {
+        "scope": "request receipt to completion; excludes IC ingress queue",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 19800,
+        "p95": 26400,
+        "maximum": 30000
+      },
+      "queue_delay_ms": {
+        "scope": "durable request receipt to workflow start",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 600,
+        "p95": 1200,
+        "maximum": 2400
+      }
+    },
+    {
+      "budget": "1500m",
+      "aggregate_mean_nominal_submission_to_entry_ms": 751.1,
+      "root_latency_ms": {
+        "scope": "request receipt to completion; excludes IC ingress queue",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 12000,
+        "p95": 22800,
+        "maximum": 32400
+      },
+      "queue_delay_ms": {
+        "scope": "durable request receipt to workflow start",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 1200,
+        "p95": 3000,
+        "maximum": 4800
+      }
+    },
+    {
+      "budget": "unbounded",
+      "aggregate_mean_nominal_submission_to_entry_ms": 962.3333333333334,
+      "root_latency_ms": {
+        "scope": "request receipt to completion; excludes IC ingress queue",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 13800,
+        "p95": 24600,
+        "maximum": 35400
+      },
+      "queue_delay_ms": {
+        "scope": "durable request receipt to workflow start",
+        "samples": 18000,
+        "total": 18000,
+        "p50": 1200,
+        "p95": 3600,
+        "maximum": 5400
+      }
+    }
+  ],
+  "dts": {
+    "reviewed_source_head": "ee8086a9773725fd1058832a9400297cf0990112 plus custom tracing changes",
+    "application_slice_limit": 2000000000,
+    "application_message_limit": 40000000000,
+    "callback_cleanup_reservation_percent": 5,
+    "page_sets_survive_pause_resume": true,
+    "entries_above_2B": 36,
+    "entries_nonpage_residual_above_2B": 32,
+    "long_entries": [
+      {
+        "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 11473,
+        "instructions": 2036744515,
+        "page_access_instructions": 42880000,
+        "time_nanos": 1620328640800000000
+      },
+      {
+        "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20111,
+        "instructions": 2200322781,
+        "page_access_instructions": 66080000,
+        "time_nanos": 1620328648600000000
+      },
+      {
+        "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20875,
+        "instructions": 2355032621,
+        "page_access_instructions": 69600000,
+        "time_nanos": 1620328654600000000
+      },
+      {
+        "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 11867,
+        "instructions": 2051681740,
+        "page_access_instructions": 43120000,
+        "time_nanos": 1620328641400000000
+      },
+      {
+        "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 15178,
+        "instructions": 2029361173,
+        "page_access_instructions": 49520000,
+        "time_nanos": 1620328644400000000
+      },
+      {
+        "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20048,
+        "instructions": 2725953710,
+        "page_access_instructions": 70080000,
+        "time_nanos": 1620328648000000000
+      },
+      {
+        "canisterId": "xbze6-vd777-77777-aaaba-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 11355,
+        "instructions": 2051577318,
+        "page_access_instructions": 43680000,
+        "time_nanos": 1620328640200000000
+      },
+      {
+        "canisterId": "xbze6-vd777-77777-aaaba-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 15036,
+        "instructions": 2038137406,
+        "page_access_instructions": 50480000,
+        "time_nanos": 1620328643800000000
+      },
+      {
+        "canisterId": "xbze6-vd777-77777-aaaba-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 21740,
+        "instructions": 2167676657,
+        "page_access_instructions": 72720000,
+        "time_nanos": 1620328659400000000
+      },
+      {
+        "canisterId": "xgyck-y3777-77777-aaabq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 11291,
+        "instructions": 2039435110,
+        "page_access_instructions": 42960000,
+        "time_nanos": 1620328640200000000
+      },
+      {
+        "canisterId": "xgyck-y3777-77777-aaabq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20323,
+        "instructions": 2379063396,
+        "page_access_instructions": 64800000,
+        "time_nanos": 1620328649800000000
+      },
+      {
+        "canisterId": "xgyck-y3777-77777-aaabq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20698,
+        "instructions": 2073248799,
+        "page_access_instructions": 66320000,
+        "time_nanos": 1620328652800000000
+      },
+      {
+        "canisterId": "xt7th-zt777-77777-aaaca-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 17909,
+        "instructions": 2602867126,
+        "page_access_instructions": 62960000,
+        "time_nanos": 1620328646200000000
+      },
+      {
+        "canisterId": "xt7th-zt777-77777-aaaca-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 21376,
+        "instructions": 2112839193,
+        "page_access_instructions": 66480000,
+        "time_nanos": 1620328657600000000
+      },
+      {
+        "canisterId": "x556p-cd777-77777-aaada-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 8715,
+        "instructions": 2048689367,
+        "page_access_instructions": 40560000,
+        "time_nanos": 1620328637800000000
+      },
+      {
+        "canisterId": "x556p-cd777-77777-aaada-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20287,
+        "instructions": 2101779772,
+        "page_access_instructions": 64000000,
+        "time_nanos": 1620328649200000000
+      },
+      {
+        "canisterId": "x556p-cd777-77777-aaada-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20921,
+        "instructions": 2146066261,
+        "page_access_instructions": 70400000,
+        "time_nanos": 1620328655200000000
+      },
+      {
+        "canisterId": "x24y3-p3777-77777-aaadq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 17910,
+        "instructions": 2171892819,
+        "page_access_instructions": 61440000,
+        "time_nanos": 1620328646200000000
+      },
+      {
+        "canisterId": "x24y3-p3777-77777-aaadq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20943,
+        "instructions": 2359192422,
+        "page_access_instructions": 68240000,
+        "time_nanos": 1620328655200000000
+      },
+      {
+        "canisterId": "x24y3-p3777-77777-aaadq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 21272,
+        "instructions": 2573346050,
+        "page_access_instructions": 73200000,
+        "time_nanos": 1620328657000000000
+      },
+      {
+        "canisterId": "wxs4v-at777-77777-aaaea-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 14235,
+        "instructions": 3898993325,
+        "page_access_instructions": 59920000,
+        "time_nanos": 1620328642600000000
+      },
+      {
+        "canisterId": "wxs4v-at777-77777-aaaea-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 18155,
+        "instructions": 2521029659,
+        "page_access_instructions": 60160000,
+        "time_nanos": 1620328646800000000
+      },
+      {
+        "canisterId": "wqt2b-nl777-77777-aaaeq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 11354,
+        "instructions": 2295741152,
+        "page_access_instructions": 46400000,
+        "time_nanos": 1620328640200000000
+      },
+      {
+        "canisterId": "wqt2b-nl777-77777-aaaeq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 15354,
+        "instructions": 2541177072,
+        "page_access_instructions": 56880000,
+        "time_nanos": 1620328644400000000
+      },
+      {
+        "canisterId": "wqt2b-nl777-77777-aaaeq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20305,
+        "instructions": 3418476276,
+        "page_access_instructions": 78480000,
+        "time_nanos": 1620328649800000000
+      },
+      {
+        "canisterId": "wzqr5-3d777-77777-aaafa-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 18566,
+        "instructions": 3093735155,
+        "page_access_instructions": 64720000,
+        "time_nanos": 1620328646800000000
+      },
+      {
+        "canisterId": "wzqr5-3d777-77777-aaafa-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20596,
+        "instructions": 3444984376,
+        "page_access_instructions": 79520000,
+        "time_nanos": 1620328651600000000
+      },
+      {
+        "canisterId": "w6rxj-w3777-77777-aaafq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20729,
+        "instructions": 2841091482,
+        "page_access_instructions": 67840000,
+        "time_nanos": 1620328652800000000
+      },
+      {
+        "canisterId": "wlwge-xt777-77777-aaaga-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 14998,
+        "instructions": 2387194939,
+        "page_access_instructions": 50720000,
+        "time_nanos": 1620328643800000000
+      },
+      {
+        "canisterId": "wlwge-xt777-77777-aaaga-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20313,
+        "instructions": 2486019748,
+        "page_access_instructions": 65680000,
+        "time_nanos": 1620328649800000000
+      },
+      {
+        "canisterId": "wmxaq-2l777-77777-aaagq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 14274,
+        "instructions": 2080039677,
+        "page_access_instructions": 48400000,
+        "time_nanos": 1620328642600000000
+      },
+      {
+        "canisterId": "wmxaq-2l777-77777-aaagq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20824,
+        "instructions": 3290183087,
+        "page_access_instructions": 69760000,
+        "time_nanos": 1620328654000000000
+      },
+      {
+        "canisterId": "wfulm-md777-77777-aaaha-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 14476,
+        "instructions": 2205447050,
+        "page_access_instructions": 49440000,
+        "time_nanos": 1620328643200000000
+      },
+      {
+        "canisterId": "wfulm-md777-77777-aaaha-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 19903,
+        "instructions": 2884084868,
+        "page_access_instructions": 68640000,
+        "time_nanos": 1620328648000000000
+      },
+      {
+        "canisterId": "wfulm-md777-77777-aaaha-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 21197,
+        "instructions": 2653341676,
+        "page_access_instructions": 69440000,
+        "time_nanos": 1620328656400000000
+      },
+      {
+        "canisterId": "wcvny-b3777-77777-aaahq-cai",
+        "function": "canister_update <cdk-rsx internal> timer_executor",
+        "sequence_number": 20786,
+        "instructions": 2698049736,
+        "page_access_instructions": 68880000,
+        "time_nanos": 1620328653400000000
+      }
+    ],
+    "direct_pause_counter_or_log_available": false,
+    "same_canister_later_query_finishes_before_old_replicated_entry": 0,
+    "scope": "DTS-enabled source path and long-execution evidence; trace has no per-slice count, so no independently observed pause/resume total is asserted."
+  },
+  "limits": [
+    "Finished replicated executions only; aborted attempts omitted. Query/inspect entries excluded and preserved separately.",
+    "Heap fee already included in total; residual is not pure CPU.",
+    "u64::MAX disables the cooperative Reactor instruction cutoff in this workload, not IC limits or batch/callback fairness.",
+    "2B-crossing alone is not direct pause proof: page charges may overshoot before dynamic checks.",
+    "Root latency excludes IC ingress waiting; aggregate submission-to-entry mean uses known arrival schedule and includes the mandatory next tick, not client/network latency or per-request quantiles.",
+    "Custom binary/source correspondence is user-reported; no reproduced IC build claim."
+  ]
+}

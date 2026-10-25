@@ -1,0 +1,77 @@
+{
+  "base": "0e438796",
+  "engineSourceCommit": "d2ea242919315ed18a3a1dbfd07e24c0b00c3767",
+  "callbackSourceCommit": "f0f745c88ce44429a78d5587e1e31ddeac4a43c2",
+  "sourceChangedDuringEitherBuild": false,
+  "sourcePinsPerBuild": 677,
+  "onlySourceInputDifference": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs",
+  "fixturePolicyChange": "Allocator provider policy v1 to v2; add exact srrt-arena/src/shared.rs source bytes, no engine/runtime change.",
+  "runtimeInputsIdenticalBetweenOrdinaryAndCallback": true,
+  "ordinary": {
+    "artifactDirectory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/direct-completion-build2",
+    "wasmSha256": "1a459649f3bb753eb1c22e71151c37e2f4e431064a0522b076b1d117dd8ee4e9",
+    "manifest": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/direct-completion-build2/manifest.json",
+      "bytes": 198567,
+      "sha256": "7497cbbf4c68a07aa208fb3bebe2518b619de22b2f7f163f67a96dd2b6842a34"
+    },
+    "buildSeconds": 84.55781497305725,
+    "publicWireEqual": true
+  },
+  "callback": {
+    "artifactDirectory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/direct-completion-callback-build1",
+    "wasmSha256": "a901c77e3008290a2517eab3aa1562349e30ff3e70b9cbe26dd61eb9c7a131dc",
+    "manifest": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/direct-completion-callback-build1/manifest.json",
+      "bytes": 197997,
+      "sha256": "1a95c53d6600818cc2922db8c41b67443893a1337c97e7337be585b45fb4ef2b"
+    },
+    "buildSeconds": 40.22513787599746,
+    "verifiedRecords": 689,
+    "server": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+      "bytes": 108580704,
+      "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+    },
+    "ownedInstance": "/instances/73",
+    "ownInstanceDeletedAfterRun": true,
+    "sharedServerUrl": "http://127.0.0.1:42653",
+    "gates": 11,
+    "trapCounts": {
+      "intentional real Reactor finalization callback trap": 1,
+      "intentional real native mapper callback trap": 1,
+      "intentional real handler callback trap": 2
+    },
+    "runnerSha256": "41e197eb6696cca07f1021063cea6c71eba81229b054020fb2914374a739a799",
+    "collectorSha256": "979f905a67ed3d5fcd501329c7dcde7e153b82dc4326ed43375d1dbdc0b253ae"
+  },
+  "collectorMetadataNote": "The unchanged original collector scope prose retains its initial 668f69 artifact label. Current artifact identity is dynamically bound by actual-ic.json and the matching build manifest, as recorded above.",
+  "evidence": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/direct-completion/callback-actual-ic1/actual-ic.json",
+      "bytes": 11183,
+      "sha256": "fbfa707ba8b948f1e44cdc20dc643b2c38d8d227fa1baf559add596a66cab632"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/direct-completion/callback-actual-ic1/callback-trap-logs.json",
+      "bytes": 3941,
+      "sha256": "0283616fbc13342b7931149b3fd627e39021e5a6a67fcbfdb6c9896790560edd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/direct-completion/callback-actual-ic1.log",
+      "bytes": 1232,
+      "sha256": "eb3dbf5c1ba091b1184d06f6d1af69fd5d747355eaff6b5a5e36b05ff58ba29f"
+    }
+  ],
+  "qualificationScope": "Existing eleven real awaited callback recovery gates plus four injected trap log assertions; same compiled catalog and fully drained KEEP. No arbitrary-live-upgrade claim.",
+  "parentReportedOrdinaryScreen": {
+    "instructions": 125641551522,
+    "heapPageInstructions": 80629360000,
+    "rounds": 51,
+    "maxMemoryMiB": 387.625,
+    "baselineInstructionsApprox": 131499000000,
+    "instructionReductionPercentApprox": 4.45,
+    "appICGatesPassed": 5,
+    "evidenceAuthority": "Parent-run exact Heavy16 and five application IC gates; raw benchmark evidence is parent-owned."
+  }
+}

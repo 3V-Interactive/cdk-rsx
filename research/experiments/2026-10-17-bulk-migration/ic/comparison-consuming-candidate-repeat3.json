@@ -1,0 +1,6634 @@
+{
+  "candidate": "consuming-candidate",
+  "baseline": "consuming-baseline",
+  "matched_cases": 6,
+  "population_kind": "payload",
+  "post_upgrade_prefix_boundary": "post_upgrade entry through startup bind after conversion and cleanup; excludes tail, compile and pre_upgrade",
+  "rate_limiting_exception": "Disabled; instruction/page limits unchanged",
+  "runner_binary_sha256_baseline": "3552ee5b80b9e21d7979823f753b522e04001051b8e2315b99414df5fd734939",
+  "runner_binary_sha256_candidate": "3552ee5b80b9e21d7979823f753b522e04001051b8e2315b99414df5fd734939",
+  "rows": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "post_upgrade_prefix_baseline": 117781168,
+      "post_upgrade_prefix_candidate": 112467649,
+      "prefix_percent": -4.511348537484361,
+      "charged_cycles_baseline": "6119895154",
+      "charged_cycles_candidate": "5383209637",
+      "charged_cycle_percent": -12.037551272728875,
+      "allocated_bytes_baseline": 766976,
+      "allocated_bytes_candidate": 766464,
+      "retained_capacity_baseline": 2376192,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 65536,
+      "stable_capacity_candidate": 65536
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "post_upgrade_prefix_baseline": 2555625895,
+      "post_upgrade_prefix_candidate": 2344663783,
+      "prefix_percent": -8.25481195869633,
+      "charged_cycles_baseline": "5192088361",
+      "charged_cycles_candidate": "4689581551",
+      "charged_cycle_percent": -9.678317760817478,
+      "allocated_bytes_baseline": 33736704,
+      "allocated_bytes_candidate": 33736192,
+      "retained_capacity_baseline": 68993536,
+      "retained_capacity_candidate": 35160576,
+      "stable_capacity_baseline": 65536,
+      "stable_capacity_candidate": 65536
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "post_upgrade_prefix_baseline": 30197118547,
+      "post_upgrade_prefix_candidate": 27563734193,
+      "prefix_percent": -8.720647799230562,
+      "charged_cycles_baseline": "32841706217",
+      "charged_cycles_candidate": "29916617183",
+      "charged_cycle_percent": -8.906629316615323,
+      "allocated_bytes_baseline": 541099520,
+      "allocated_bytes_candidate": 541099008,
+      "retained_capacity_baseline": 955990528,
+      "retained_capacity_candidate": 549995008,
+      "stable_capacity_baseline": 65536,
+      "stable_capacity_candidate": 65536
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "post_upgrade_prefix_baseline": 118028809,
+      "post_upgrade_prefix_candidate": 112969802,
+      "prefix_percent": -4.28624760587053,
+      "charged_cycles_baseline": "6119060795",
+      "charged_cycles_candidate": "5383729790",
+      "charged_cycle_percent": -12.017056696035,
+      "allocated_bytes_baseline": 766976,
+      "allocated_bytes_candidate": 766464,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 2424832,
+      "stable_capacity_candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "post_upgrade_prefix_baseline": 2598914095,
+      "post_upgrade_prefix_candidate": 2369618605,
+      "prefix_percent": -8.822742176862908,
+      "charged_cycles_baseline": "5234294561",
+      "charged_cycles_candidate": "4714554373",
+      "charged_cycle_percent": -9.929517377040863,
+      "allocated_bytes_baseline": 33736704,
+      "allocated_bytes_candidate": 33736192,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 69009408,
+      "stable_capacity_candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "post_upgrade_prefix_baseline": 30791250205,
+      "post_upgrade_prefix_candidate": 27914965133,
+      "prefix_percent": -9.341241595747018,
+      "charged_cycles_baseline": "33434595893",
+      "charged_cycles_candidate": "30267866123",
+      "charged_cycle_percent": -9.471416314210634,
+      "allocated_bytes_baseline": 541099520,
+      "allocated_bytes_candidate": 541099008,
+      "retained_capacity_baseline": 1327616,
+      "retained_capacity_candidate": 1327616,
+      "stable_capacity_baseline": 956039168,
+      "stable_capacity_candidate": 550043648
+    }
+  ],
+  "operations": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "fill_16_gaps_one_scope",
+      "baseline": 8240341,
+      "candidate": 8225086,
+      "delta": -15255,
+      "percent": -0.185125833991584,
+      "baseline_samples": [
+        8240341,
+        8240341,
+        8240341
+      ],
+      "candidate_samples": [
+        8225086,
+        8225086,
+        8225086
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "get_hit_checked",
+      "baseline": 497517,
+      "candidate": 417517,
+      "delta": -80000,
+      "percent": -16.07985254775214,
+      "baseline_samples": [
+        497517,
+        497517,
+        497517
+      ],
+      "candidate_samples": [
+        417517,
+        417517,
+        417517
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "get_miss",
+      "baseline": 259053,
+      "candidate": 179053,
+      "delta": -80000,
+      "percent": -30.881711464449356,
+      "baseline_samples": [
+        259053,
+        259053,
+        259053
+      ],
+      "candidate_samples": [
+        179053,
+        179053,
+        179053
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "growth_31_to_32",
+      "baseline": 1489558,
+      "candidate": 1413613,
+      "delta": -75945,
+      "percent": -5.098492304428559,
+      "baseline_samples": [
+        1489558,
+        1489558,
+        1489558
+      ],
+      "candidate_samples": [
+        1413613,
+        1413613,
+        1413613
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "insert_gap",
+      "baseline": 1104996,
+      "candidate": 1029051,
+      "delta": -75945,
+      "percent": -6.872875557920577,
+      "baseline_samples": [
+        1104996,
+        1104996,
+        1104996
+      ],
+      "candidate_samples": [
+        1029051,
+        1029051,
+        1029051
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "insert_maximum",
+      "baseline": 1302521,
+      "candidate": 1386576,
+      "delta": 84055,
+      "percent": 6.453254880343584,
+      "baseline_samples": [
+        1302521,
+        1302521,
+        1302521
+      ],
+      "candidate_samples": [
+        1386576,
+        1386576,
+        1386576
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "overwrite_changed",
+      "baseline": 1096555,
+      "candidate": 1020610,
+      "delta": -75945,
+      "percent": -6.925781196565605,
+      "baseline_samples": [
+        1096555,
+        1096555,
+        1096555
+      ],
+      "candidate_samples": [
+        1020610,
+        1020610,
+        1020610
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "remove",
+      "baseline": 2160922,
+      "candidate": 1841003,
+      "delta": -319919,
+      "percent": -14.804745381832385,
+      "baseline_samples": [
+        2160922,
+        2160922,
+        2160922
+      ],
+      "candidate_samples": [
+        1841003,
+        1841003,
+        1841003
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "scan_256_checked",
+      "baseline": 16880004,
+      "candidate": 16800004,
+      "delta": -80000,
+      "percent": -0.4739335369825737,
+      "baseline_samples": [
+        16880004,
+        16880004,
+        16880004
+      ],
+      "candidate_samples": [
+        16800004,
+        16800004,
+        16800004
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "operation": "split_32_to_33",
+      "baseline": 2185118,
+      "candidate": 1868214,
+      "delta": -316904,
+      "percent": -14.502832341319783,
+      "baseline_samples": [
+        2185118,
+        2185118,
+        2185118
+      ],
+      "candidate_samples": [
+        1868214,
+        1868214,
+        1868214
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "fill_16_gaps_one_scope",
+      "baseline": 8430588,
+      "candidate": 8335333,
+      "delta": -95255,
+      "percent": -1.1298737407165471,
+      "baseline_samples": [
+        8430588,
+        8430588,
+        8430588
+      ],
+      "candidate_samples": [
+        8335333,
+        8335333,
+        8335333
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "get_hit_checked",
+      "baseline": 418693,
+      "candidate": 418693,
+      "delta": 0,
+      "percent": 0.0,
+      "baseline_samples": [
+        418693,
+        418693,
+        418693
+      ],
+      "candidate_samples": [
+        418693,
+        418693,
+        418693
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "get_miss",
+      "baseline": 180176,
+      "candidate": 180176,
+      "delta": 0,
+      "percent": 0.0,
+      "baseline_samples": [
+        180176,
+        180176,
+        180176
+      ],
+      "candidate_samples": [
+        180176,
+        180176,
+        180176
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "growth_31_to_32",
+      "baseline": 1651440,
+      "candidate": 1495495,
+      "delta": -155945,
+      "percent": -9.442970982899768,
+      "baseline_samples": [
+        1651440,
+        1651440,
+        1651440
+      ],
+      "candidate_samples": [
+        1495495,
+        1495495,
+        1495495
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "insert_gap",
+      "baseline": 1187121,
+      "candidate": 1031176,
+      "delta": -155945,
+      "percent": -13.136403113077776,
+      "baseline_samples": [
+        1187121,
+        1187121,
+        1187121
+      ],
+      "candidate_samples": [
+        1031176,
+        1031176,
+        1031176
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "insert_maximum",
+      "baseline": 2824686,
+      "candidate": 2507755,
+      "delta": -316931,
+      "percent": -11.22004357298475,
+      "baseline_samples": [
+        2824686,
+        2824686,
+        2824686
+      ],
+      "candidate_samples": [
+        2507755,
+        2507755,
+        2507755
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "overwrite_changed",
+      "baseline": 1174364,
+      "candidate": 1018419,
+      "delta": -155945,
+      "percent": -13.279102561045807,
+      "baseline_samples": [
+        1174364,
+        1174364,
+        1174364
+      ],
+      "candidate_samples": [
+        1018419,
+        1018419,
+        1018419
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "remove",
+      "baseline": 2992578,
+      "candidate": 2592336,
+      "delta": -400242,
+      "percent": -13.374488484510682,
+      "baseline_samples": [
+        2992578,
+        2992578,
+        2992578
+      ],
+      "candidate_samples": [
+        2592336,
+        2592336,
+        2592336
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "scan_256_checked",
+      "baseline": 44291015,
+      "candidate": 42851015,
+      "delta": -1440000,
+      "percent": -3.2512237527182464,
+      "baseline_samples": [
+        44291015,
+        44291015,
+        44291015
+      ],
+      "candidate_samples": [
+        42851015,
+        42851015,
+        42851015
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "operation": "split_32_to_33",
+      "baseline": 2825363,
+      "candidate": 2588432,
+      "delta": -236931,
+      "percent": -8.385860507127752,
+      "baseline_samples": [
+        2825363,
+        2825363,
+        2825363
+      ],
+      "candidate_samples": [
+        2588432,
+        2588432,
+        2588432
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "fill_16_gaps_one_scope",
+      "baseline": 8151939,
+      "candidate": 8136693,
+      "delta": -15246,
+      "percent": -0.18702298925445948,
+      "baseline_samples": [
+        8151939,
+        8151939,
+        8151939
+      ],
+      "candidate_samples": [
+        8136693,
+        8136693,
+        8136693
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "get_hit_checked",
+      "baseline": 658706,
+      "candidate": 578715,
+      "delta": -79991,
+      "percent": -12.143657413170672,
+      "baseline_samples": [
+        658706,
+        658706,
+        658706
+      ],
+      "candidate_samples": [
+        578715,
+        578715,
+        578715
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "get_miss",
+      "baseline": 420189,
+      "candidate": 340198,
+      "delta": -79991,
+      "percent": -19.036909581164664,
+      "baseline_samples": [
+        420189,
+        420189,
+        420189
+      ],
+      "candidate_samples": [
+        340198,
+        340198,
+        340198
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "growth_31_to_32",
+      "baseline": 1670715,
+      "candidate": 1594779,
+      "delta": -75936,
+      "percent": -4.545119903753781,
+      "baseline_samples": [
+        1670715,
+        1670715,
+        1670715
+      ],
+      "candidate_samples": [
+        1594779,
+        1594779,
+        1594779
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "insert_gap",
+      "baseline": 1593929,
+      "candidate": 1517993,
+      "delta": -75936,
+      "percent": -4.764076693503916,
+      "baseline_samples": [
+        1593929,
+        1593929,
+        1593929
+      ],
+      "candidate_samples": [
+        1517993,
+        1517993,
+        1517993
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "insert_maximum",
+      "baseline": 2909019,
+      "candidate": 2753074,
+      "delta": -155945,
+      "percent": -5.360741885838493,
+      "baseline_samples": [
+        2909019,
+        2909019,
+        2909019
+      ],
+      "candidate_samples": [
+        2753074,
+        2753074,
+        2753074
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "overwrite_changed",
+      "baseline": 1421172,
+      "candidate": 1345236,
+      "delta": -75936,
+      "percent": -5.3431956160126965,
+      "baseline_samples": [
+        1421172,
+        1421172,
+        1421172
+      ],
+      "candidate_samples": [
+        1345236,
+        1345236,
+        1345236
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "remove",
+      "baseline": 3884744,
+      "candidate": 3564009,
+      "delta": -320735,
+      "percent": -8.256271198308053,
+      "baseline_samples": [
+        3884744,
+        3884744,
+        3884744
+      ],
+      "candidate_samples": [
+        3564009,
+        3564009,
+        3564009
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "scan_256_checked",
+      "baseline": 43010578,
+      "candidate": 43010587,
+      "delta": 9,
+      "percent": 2.092508499806911e-05,
+      "baseline_samples": [
+        43010578,
+        43010578,
+        43010578
+      ],
+      "candidate_samples": [
+        43010587,
+        43010587,
+        43010587
+      ]
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "operation": "split_32_to_33",
+      "baseline": 3085503,
+      "candidate": 2929558,
+      "delta": -155945,
+      "percent": -5.054119214922171,
+      "baseline_samples": [
+        3085503,
+        3085503,
+        3085503
+      ],
+      "candidate_samples": [
+        2929558,
+        2929558,
+        2929558
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "fill_16_gaps_one_scope",
+      "baseline": 8314973,
+      "candidate": 8379718,
+      "delta": 64745,
+      "percent": 0.7786555650872273,
+      "baseline_samples": [
+        8314973,
+        8314973,
+        8314973
+      ],
+      "candidate_samples": [
+        8379718,
+        8379718,
+        8379718
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "get_hit_checked",
+      "baseline": 268315,
+      "candidate": 268315,
+      "delta": 0,
+      "percent": 0.0,
+      "baseline_samples": [
+        268315,
+        268315,
+        268315
+      ],
+      "candidate_samples": [
+        268315,
+        268315,
+        268315
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "get_miss",
+      "baseline": 107692,
+      "candidate": 107692,
+      "delta": 0,
+      "percent": 0.0,
+      "baseline_samples": [
+        107692,
+        107692,
+        107692
+      ],
+      "candidate_samples": [
+        107692,
+        107692,
+        107692
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "growth_31_to_32",
+      "baseline": 1497890,
+      "candidate": 1501945,
+      "delta": 4055,
+      "percent": 0.2707141378872846,
+      "baseline_samples": [
+        1497890,
+        1497890,
+        1497890
+      ],
+      "candidate_samples": [
+        1501945,
+        1501945,
+        1501945
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "insert_gap",
+      "baseline": 1033339,
+      "candidate": 1037394,
+      "delta": 4055,
+      "percent": 0.3924172028733963,
+      "baseline_samples": [
+        1033339,
+        1033339,
+        1033339
+      ],
+      "candidate_samples": [
+        1037394,
+        1037394,
+        1037394
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "insert_maximum",
+      "baseline": 1390864,
+      "candidate": 1394919,
+      "delta": 4055,
+      "percent": 0.29154539911881994,
+      "baseline_samples": [
+        1390864,
+        1390864,
+        1390864
+      ],
+      "candidate_samples": [
+        1394919,
+        1394919,
+        1394919
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "overwrite_changed",
+      "baseline": 1024898,
+      "candidate": 1028953,
+      "delta": 4055,
+      "percent": 0.3956491280107777,
+      "baseline_samples": [
+        1024898,
+        1024898,
+        1024898
+      ],
+      "candidate_samples": [
+        1028953,
+        1028953,
+        1028953
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "remove",
+      "baseline": 2172420,
+      "candidate": 1852501,
+      "delta": -319919,
+      "percent": -14.726388083335639,
+      "baseline_samples": [
+        2172420,
+        2172420,
+        2172420
+      ],
+      "candidate_samples": [
+        1852501,
+        1852501,
+        1852501
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "scan_256_checked",
+      "baseline": 16883758,
+      "candidate": 16883758,
+      "delta": 0,
+      "percent": 0.0,
+      "baseline_samples": [
+        16883758,
+        16883758,
+        16883758
+      ],
+      "candidate_samples": [
+        16883758,
+        16883758,
+        16883758
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "operation": "split_32_to_33",
+      "baseline": 1946393,
+      "candidate": 1790448,
+      "delta": -155945,
+      "percent": -8.011999632140066,
+      "baseline_samples": [
+        1946393,
+        1946393,
+        1946393
+      ],
+      "candidate_samples": [
+        1790448,
+        1790448,
+        1790448
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "fill_16_gaps_one_scope",
+      "baseline": 8561018,
+      "candidate": 8625763,
+      "delta": 64745,
+      "percent": 0.7562768820250199,
+      "baseline_samples": [
+        8561018,
+        8561018,
+        8561018
+      ],
+      "candidate_samples": [
+        8625763,
+        8625763,
+        8625763
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "get_hit_checked",
+      "baseline": 272984,
+      "candidate": 272984,
+      "delta": 0,
+      "percent": 0.0,
+      "baseline_samples": [
+        272984,
+        272984,
+        272984
+      ],
+      "candidate_samples": [
+        272984,
+        272984,
+        272984
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "get_miss",
+      "baseline": 112308,
+      "candidate": 112308,
+      "delta": 0,
+      "percent": 0.0,
+      "baseline_samples": [
+        112308,
+        112308,
+        112308
+      ],
+      "candidate_samples": [
+        112308,
+        112308,
+        112308
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "growth_31_to_32",
+      "baseline": 1503265,
+      "candidate": 1507320,
+      "delta": 4055,
+      "percent": 0.2697461858022443,
+      "baseline_samples": [
+        1503265,
+        1503265,
+        1503265
+      ],
+      "candidate_samples": [
+        1507320,
+        1507320,
+        1507320
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "insert_gap",
+      "baseline": 1198957,
+      "candidate": 1043012,
+      "delta": -155945,
+      "percent": -13.006721675589706,
+      "baseline_samples": [
+        1198957,
+        1198957,
+        1198957
+      ],
+      "candidate_samples": [
+        1043012,
+        1043012,
+        1043012
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "insert_maximum",
+      "baseline": 2756440,
+      "candidate": 2758881,
+      "delta": 2441,
+      "percent": 0.08855625371857467,
+      "baseline_samples": [
+        2756440,
+        2756440,
+        2756440
+      ],
+      "candidate_samples": [
+        2758881,
+        2758881,
+        2758881
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "overwrite_changed",
+      "baseline": 1186200,
+      "candidate": 1030255,
+      "delta": -155945,
+      "percent": -13.146602596526725,
+      "baseline_samples": [
+        1186200,
+        1186200,
+        1186200
+      ],
+      "candidate_samples": [
+        1030255,
+        1030255,
+        1030255
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "remove",
+      "baseline": 2861157,
+      "candidate": 2700915,
+      "delta": -160242,
+      "percent": -5.600601435013875,
+      "baseline_samples": [
+        2861157,
+        2861157,
+        2861157
+      ],
+      "candidate_samples": [
+        2700915,
+        2700915,
+        2700915
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "scan_256_checked",
+      "baseline": 44212364,
+      "candidate": 42852364,
+      "delta": -1360000,
+      "percent": -3.0760626145211356,
+      "baseline_samples": [
+        44212364,
+        44212364,
+        44212364
+      ],
+      "candidate_samples": [
+        42852364,
+        42852364,
+        42852364
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "operation": "split_32_to_33",
+      "baseline": 2913689,
+      "candidate": 2756130,
+      "delta": -157559,
+      "percent": -5.407543495548084,
+      "baseline_samples": [
+        2913689,
+        2913689,
+        2913689
+      ],
+      "candidate_samples": [
+        2756130,
+        2756130,
+        2756130
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "fill_16_gaps_one_scope",
+      "baseline": 8217378,
+      "candidate": 8282123,
+      "delta": 64745,
+      "percent": 0.7879033920552336,
+      "baseline_samples": [
+        8217378,
+        8217378,
+        8217378
+      ],
+      "candidate_samples": [
+        8282123,
+        8282123,
+        8282123
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "get_hit_checked",
+      "baseline": 273006,
+      "candidate": 273006,
+      "delta": 0,
+      "percent": 0.0,
+      "baseline_samples": [
+        273006,
+        273006,
+        273006
+      ],
+      "candidate_samples": [
+        273006,
+        273006,
+        273006
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "get_miss",
+      "baseline": 112330,
+      "candidate": 112330,
+      "delta": 0,
+      "percent": 0.0,
+      "baseline_samples": [
+        112330,
+        112330,
+        112330
+      ],
+      "candidate_samples": [
+        112330,
+        112330,
+        112330
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "growth_31_to_32",
+      "baseline": 1522549,
+      "candidate": 1526604,
+      "delta": 4055,
+      "percent": 0.2663296879115151,
+      "baseline_samples": [
+        1522549,
+        1522549,
+        1522549
+      ],
+      "candidate_samples": [
+        1526604,
+        1526604,
+        1526604
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "insert_gap",
+      "baseline": 1365774,
+      "candidate": 1369829,
+      "delta": 4055,
+      "percent": 0.2969012442761487,
+      "baseline_samples": [
+        1365774,
+        1365774,
+        1365774
+      ],
+      "candidate_samples": [
+        1369829,
+        1369829,
+        1369829
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "insert_maximum",
+      "baseline": 2275390,
+      "candidate": 2759568,
+      "delta": 484178,
+      "percent": 21.27890163883994,
+      "baseline_samples": [
+        2275390,
+        2275390,
+        2275390
+      ],
+      "candidate_samples": [
+        2759568,
+        2759568,
+        2759568
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "overwrite_changed",
+      "baseline": 1193017,
+      "candidate": 1197072,
+      "delta": 4055,
+      "percent": 0.33989456981753374,
+      "baseline_samples": [
+        1193017,
+        1193017,
+        1193017
+      ],
+      "candidate_samples": [
+        1197072,
+        1197072,
+        1197072
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "remove",
+      "baseline": 3515525,
+      "candidate": 3675534,
+      "delta": 160009,
+      "percent": 4.551496575902614,
+      "baseline_samples": [
+        3515525,
+        3515525,
+        3515525
+      ],
+      "candidate_samples": [
+        3675534,
+        3675534,
+        3675534
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "scan_256_checked",
+      "baseline": 42931936,
+      "candidate": 43011936,
+      "delta": 80000,
+      "percent": 0.18634146850493583,
+      "baseline_samples": [
+        42931936,
+        42931936,
+        42931936
+      ],
+      "candidate_samples": [
+        43011936,
+        43011936,
+        43011936
+      ]
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "operation": "split_32_to_33",
+      "baseline": 2612119,
+      "candidate": 3096297,
+      "delta": 484178,
+      "percent": 18.53583240273511,
+      "baseline_samples": [
+        2612119,
+        2612119,
+        2612119
+      ],
+      "candidate_samples": [
+        3096297,
+        3096297,
+        3096297
+      ]
+    }
+  ],
+  "memory_comparisons": 2262,
+  "memory_differences": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "after",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "after",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "after",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "after",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/base",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/base",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/base",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/base",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/insert_gap",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/insert_gap",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/insert_gap",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/insert_gap",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/prepared_31",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/prepared_31",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/prepared_31",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/prepared_31",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/remove",
+      "stat_index": 2,
+      "baseline": 48,
+      "candidate": 46
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/remove",
+      "stat_index": 3,
+      "baseline": 634880,
+      "candidate": 634368
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/remove",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/remove",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 52,
+      "candidate": 50
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 833536,
+      "candidate": 833024
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/base",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/base",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/base",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/base",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/insert_gap",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/insert_gap",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/insert_gap",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/insert_gap",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/prepared_31",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/prepared_31",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/prepared_31",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/prepared_31",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/remove",
+      "stat_index": 2,
+      "baseline": 48,
+      "candidate": 46
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/remove",
+      "stat_index": 3,
+      "baseline": 634880,
+      "candidate": 634368
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/remove",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/remove",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 52,
+      "candidate": 50
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 833536,
+      "candidate": 833024
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/base",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/base",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/base",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/base",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/insert_gap",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/insert_gap",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/insert_gap",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/insert_gap",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/prepared_31",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/prepared_31",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/prepared_31",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/prepared_31",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/remove",
+      "stat_index": 2,
+      "baseline": 48,
+      "candidate": 46
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/remove",
+      "stat_index": 3,
+      "baseline": 634880,
+      "candidate": 634368
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/remove",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/remove",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 52,
+      "candidate": 50
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 833536,
+      "candidate": 833024
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 4,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 100,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 5,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "after",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "after",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "after",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "after",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/base",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/base",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/base",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/base",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/insert_gap",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/insert_gap",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/insert_gap",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/insert_gap",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/prepared_31",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/prepared_31",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/prepared_31",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/prepared_31",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/remove",
+      "stat_index": 2,
+      "baseline": 549,
+      "candidate": 547
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/remove",
+      "stat_index": 3,
+      "baseline": 33604608,
+      "candidate": 33604096
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/remove",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/remove",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/base",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/base",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/base",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/base",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/insert_gap",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/insert_gap",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/insert_gap",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/insert_gap",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/prepared_31",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/prepared_31",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/prepared_31",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/prepared_31",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/remove",
+      "stat_index": 2,
+      "baseline": 549,
+      "candidate": 547
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/remove",
+      "stat_index": 3,
+      "baseline": 33604608,
+      "candidate": 33604096
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/remove",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/remove",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/base",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/base",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/base",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/base",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/insert_gap",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/insert_gap",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/insert_gap",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/insert_gap",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/prepared_31",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/prepared_31",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/prepared_31",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/prepared_31",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/remove",
+      "stat_index": 2,
+      "baseline": 549,
+      "candidate": 547
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/remove",
+      "stat_index": 3,
+      "baseline": 33604608,
+      "candidate": 33604096
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/remove",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/remove",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 4,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 5,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "after",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "after",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "after",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "after",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/base",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/base",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/base",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/base",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/insert_gap",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/insert_gap",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/insert_gap",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/insert_gap",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/prepared_31",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/prepared_31",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/prepared_31",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/prepared_31",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/remove",
+      "stat_index": 2,
+      "baseline": 8288,
+      "candidate": 8286
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/remove",
+      "stat_index": 3,
+      "baseline": 540963328,
+      "candidate": 540962816
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/remove",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/remove",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/base",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/base",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/base",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/base",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/insert_gap",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/insert_gap",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/insert_gap",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/insert_gap",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/prepared_31",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/prepared_31",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/prepared_31",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/prepared_31",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/remove",
+      "stat_index": 2,
+      "baseline": 8288,
+      "candidate": 8286
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/remove",
+      "stat_index": 3,
+      "baseline": 540963328,
+      "candidate": 540962816
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/remove",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/remove",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/base",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/base",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/base",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/base",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/insert_gap",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/insert_gap",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/insert_gap",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/insert_gap",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/prepared_31",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/prepared_31",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/prepared_31",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/prepared_31",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/remove",
+      "stat_index": 2,
+      "baseline": 8288,
+      "candidate": 8286
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/remove",
+      "stat_index": 3,
+      "baseline": 540963328,
+      "candidate": 540962816
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/remove",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/remove",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 4,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 5,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "after",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "after",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "after",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "after",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/base",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/base",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/base",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/base",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/insert_gap",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/insert_gap",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/insert_gap",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/insert_gap",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/prepared_31",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/prepared_31",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/prepared_31",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/prepared_31",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/remove",
+      "stat_index": 2,
+      "baseline": 48,
+      "candidate": 46
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/remove",
+      "stat_index": 3,
+      "baseline": 634880,
+      "candidate": 634368
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/remove",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/remove",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 52,
+      "candidate": 50
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 833536,
+      "candidate": 833024
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/base",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/base",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/base",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/base",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/insert_gap",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/insert_gap",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/insert_gap",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/insert_gap",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/prepared_31",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/prepared_31",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/prepared_31",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/prepared_31",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/remove",
+      "stat_index": 2,
+      "baseline": 48,
+      "candidate": 46
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/remove",
+      "stat_index": 3,
+      "baseline": 634880,
+      "candidate": 634368
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/remove",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/remove",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 52,
+      "candidate": 50
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 833536,
+      "candidate": 833024
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/base",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/base",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/base",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/base",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/insert_gap",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/insert_gap",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/insert_gap",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/insert_gap",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/prepared_31",
+      "stat_index": 2,
+      "baseline": 50,
+      "candidate": 48
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/prepared_31",
+      "stat_index": 3,
+      "baseline": 766976,
+      "candidate": 766464
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/prepared_31",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/prepared_31",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/remove",
+      "stat_index": 2,
+      "baseline": 48,
+      "candidate": 46
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/remove",
+      "stat_index": 3,
+      "baseline": 634880,
+      "candidate": 634368
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/remove",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/remove",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 52,
+      "candidate": 50
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 833536,
+      "candidate": 833024
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 6,
+      "baseline": 2424832,
+      "candidate": 1376256
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 7,
+      "baseline": 2376192,
+      "candidate": 1327616
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "after",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "after",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "after",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "after",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/base",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/base",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/base",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/base",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/insert_gap",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/insert_gap",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/insert_gap",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/insert_gap",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/prepared_31",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/prepared_31",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/prepared_31",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/prepared_31",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/remove",
+      "stat_index": 2,
+      "baseline": 549,
+      "candidate": 547
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/remove",
+      "stat_index": 3,
+      "baseline": 33604608,
+      "candidate": 33604096
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/remove",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/remove",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/base",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/base",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/base",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/base",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/insert_gap",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/insert_gap",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/insert_gap",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/insert_gap",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/prepared_31",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/prepared_31",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/prepared_31",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/prepared_31",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/remove",
+      "stat_index": 2,
+      "baseline": 549,
+      "candidate": 547
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/remove",
+      "stat_index": 3,
+      "baseline": 33604608,
+      "candidate": 33604096
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/remove",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/remove",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/base",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/base",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/base",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/base",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/insert_gap",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/insert_gap",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/insert_gap",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/insert_gap",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/prepared_31",
+      "stat_index": 2,
+      "baseline": 551,
+      "candidate": 549
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/prepared_31",
+      "stat_index": 3,
+      "baseline": 33736704,
+      "candidate": 33736192
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/prepared_31",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/prepared_31",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/remove",
+      "stat_index": 2,
+      "baseline": 549,
+      "candidate": 547
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/remove",
+      "stat_index": 3,
+      "baseline": 33604608,
+      "candidate": 33604096
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/remove",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/remove",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 553,
+      "candidate": 551
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 33803264,
+      "candidate": 33802752
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 6,
+      "baseline": 69009408,
+      "candidate": 35192832
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 7,
+      "baseline": 68993536,
+      "candidate": 35160576
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "after",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "after",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "after",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "after",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/base",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/base",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/base",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/base",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/fill_16_gaps_one_scope",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/growth_31_to_32",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/insert_gap",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/insert_gap",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/insert_gap",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/insert_gap",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/insert_maximum",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/overwrite_changed",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/prepared_31",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/prepared_31",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/prepared_31",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/prepared_31",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/remove",
+      "stat_index": 2,
+      "baseline": 8288,
+      "candidate": 8286
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/remove",
+      "stat_index": 3,
+      "baseline": 540963328,
+      "candidate": 540962816
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/remove",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/remove",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat0/split_32_to_33",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/base",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/base",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/base",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/base",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/fill_16_gaps_one_scope",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/growth_31_to_32",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/insert_gap",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/insert_gap",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/insert_gap",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/insert_gap",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/insert_maximum",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/overwrite_changed",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/prepared_31",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/prepared_31",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/prepared_31",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/prepared_31",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/remove",
+      "stat_index": 2,
+      "baseline": 8288,
+      "candidate": 8286
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/remove",
+      "stat_index": 3,
+      "baseline": 540963328,
+      "candidate": 540962816
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/remove",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/remove",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat1/split_32_to_33",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/base",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/base",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/base",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/base",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/fill_16_gaps_one_scope",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/growth_31_to_32",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/insert_gap",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/insert_gap",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/insert_gap",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/insert_gap",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/insert_maximum",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/overwrite_changed",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/prepared_31",
+      "stat_index": 2,
+      "baseline": 8291,
+      "candidate": 8289
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/prepared_31",
+      "stat_index": 3,
+      "baseline": 541099520,
+      "candidate": 541099008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/prepared_31",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/prepared_31",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/remove",
+      "stat_index": 2,
+      "baseline": 8288,
+      "candidate": 8286
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/remove",
+      "stat_index": 3,
+      "baseline": 540963328,
+      "candidate": 540962816
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/remove",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/remove",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 2,
+      "baseline": 8293,
+      "candidate": 8291
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 3,
+      "baseline": 541166080,
+      "candidate": 541165568
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 6,
+      "baseline": 956039168,
+      "candidate": 550043648
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "state": "repeat2/split_32_to_33",
+      "stat_index": 7,
+      "baseline": 955990528,
+      "candidate": 549995008
+    }
+  ],
+  "increases": 18,
+  "decreases": 33,
+  "equal": 9,
+  "snapshot_repeats_identical_baseline": true,
+  "snapshot_repeats_identical_candidate": true
+}

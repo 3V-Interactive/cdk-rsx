@@ -1,0 +1,104 @@
+{
+  "artifact": "node-store-stable",
+  "provenance": "bench/results/2026-10-17-045958/merged/provenance.json",
+  "provenance_sha256": "87cecb3278cdfd8768ab8c5489330dea5504e9a10558448bab2e6f0571647463",
+  "wasm": "/srv/shared/code/icrustmem/bench/results/2026-10-17-045958/merged/artifacts/node-store-stable.wasm",
+  "wasm_sha256": "0d208a4763db3070906b4b4fde97428e71fb6516517236b7a7c54a7e3b98f485",
+  "wasm_bytes": 1085637,
+  "wasm2wat": "1.0.36",
+  "static_opcodes": {
+    "memory.copy": 851,
+    "memory.fill": 44,
+    "call": 9382,
+    "call_indirect": 184,
+    "v128.load": 3529,
+    "v128.store": 3752
+  },
+  "selected_functions": [
+    {
+      "symbol": "$_RINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage12with_privateINtNtB4_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1o_12StableMemoryEECsa5cnyjI2lPa_24cdk_rsx_bench_node_store",
+      "wat_lines": 155,
+      "static_direct_calls": 10,
+      "static_opcodes": {
+        "memory.copy": 0,
+        "memory.fill": 0,
+        "call": 6,
+        "call_indirect": 0,
+        "v128.load": 2,
+        "v128.store": 2
+      },
+      "wat_sha256": "6b782ce34b552a79d05f9c3e63f9abbd7321e6d6a7ee3c5d8160354ce207b0f7"
+    },
+    {
+      "symbol": "$_RINvXs0_NtCs8Wz3Hs6YpGB_13cdk_rsx_store6memoryINtB6_12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB14_12StableMemoryENtB6_6Memory10with_bytesuQDG_INtNtNtCskWZPj53a0AE_4core3ops8function5FnMutTRL0_ShEEp6OutputINtNtB2S_6result6ResultuNtNtB8_5error5ErrorEEL_ECsa5cnyjI2lPa_24cdk_rsx_bench_node_store",
+      "wat_lines": 174,
+      "static_direct_calls": 2,
+      "static_opcodes": {
+        "memory.copy": 0,
+        "memory.fill": 1,
+        "call": 2,
+        "call_indirect": 2,
+        "v128.load": 1,
+        "v128.store": 1
+      },
+      "wat_sha256": "0d571a53c25d53a40be328e613dd0d5465a13f3ed41f77fc8b8b41ebb7fa51ed"
+    },
+    {
+      "symbol": "$_RINvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage12with_scratchINtNtB4_6memory12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB1o_12StableMemoryEECsa5cnyjI2lPa_24cdk_rsx_bench_node_store",
+      "wat_lines": 167,
+      "static_direct_calls": 8,
+      "static_opcodes": {
+        "memory.copy": 0,
+        "memory.fill": 0,
+        "call": 5,
+        "call_indirect": 0,
+        "v128.load": 2,
+        "v128.store": 2
+      },
+      "wat_sha256": "c612ecae936618fb66a23c57268f1808feb988a832d7fc654f337121b0770025"
+    },
+    {
+      "symbol": "$_RINvXs0_NtCs8Wz3Hs6YpGB_13cdk_rsx_store6memoryINtB6_12HybridMemoryNtNtCs6QMuInTDmV9_16cdk_rsx_platform4wasm14RetainedMemoryNtB14_12StableMemoryENtB6_6Memory10with_bytesINtNtCskWZPj53a0AE_4core6option6OptionNtNtB8_7storage5BlockENCNvMs5_B3k_INtB3k_5StoreBI_E16with_cold_object0ECsa5cnyjI2lPa_24cdk_rsx_bench_node_store",
+      "wat_lines": 181,
+      "static_direct_calls": 1,
+      "static_opcodes": {
+        "memory.copy": 0,
+        "memory.fill": 1,
+        "call": 4,
+        "call_indirect": 0,
+        "v128.load": 1,
+        "v128.store": 1
+      },
+      "wat_sha256": "948feb46ab6f9c581b9f14b2420ce58577f1d9038c43e3449cd39b0b94ae44d7"
+    },
+    {
+      "symbol": "$_RNvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5id_at",
+      "wat_lines": 64,
+      "static_direct_calls": 9,
+      "static_opcodes": {
+        "memory.copy": 0,
+        "memory.fill": 0,
+        "call": 2,
+        "call_indirect": 0,
+        "v128.load": 0,
+        "v128.store": 0
+      },
+      "wat_sha256": "627087736e08093bdc23a2c0ad354937ad0e96901f6804cbe905f868555f1402"
+    },
+    {
+      "symbol": "$_RNvNtCs8Wz3Hs6YpGB_13cdk_rsx_store7storage5put64",
+      "wat_lines": 28,
+      "static_direct_calls": 43,
+      "static_opcodes": {
+        "memory.copy": 0,
+        "memory.fill": 0,
+        "call": 1,
+        "call_indirect": 0,
+        "v128.load": 0,
+        "v128.store": 0
+      },
+      "wat_sha256": "c75b6838f7f3f2c4ff0b88ff74352cb741cfdbb7fc919a922362b95f459b5986"
+    }
+  ],
+  "limits": "Static code sites, not execution frequency, metered charges or native Wasmtime machine code."
+}

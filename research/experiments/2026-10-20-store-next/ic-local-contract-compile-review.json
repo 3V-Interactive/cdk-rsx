@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "default-none",
+      "expected_build_success": true,
+      "exit_code": 0,
+      "command": [
+        "cargo",
+        "build",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/store-round2/ic/compile-contract-1/probe/Cargo.toml",
+        "--lib",
+        "--offline",
+        "--locked"
+      ],
+      "log_sha256": "1d97a982e40298f9131dd46c91c8697999a913d04d546f1be89be2caffeac2e9"
+    },
+    {
+      "name": "qualified",
+      "expected_build_success": true,
+      "exit_code": 0,
+      "command": [
+        "cargo",
+        "build",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/store-round2/ic/compile-contract-1/probe/Cargo.toml",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--features",
+        "qualified"
+      ],
+      "log_sha256": "dc18e394b02807973d0cd2962471a25b776fcba1c0460381b8583f06f0780967"
+    },
+    {
+      "name": "source-only",
+      "expected_build_success": false,
+      "exit_code": 101,
+      "command": [
+        "cargo",
+        "build",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/store-round2/ic/compile-contract-1/probe/Cargo.toml",
+        "--lib",
+        "--offline",
+        "--locked",
+        "--features",
+        "source-only"
+      ],
+      "log_sha256": "82f30729fe38c944035dbf244d2dc6d0243ba7b0266c4864fac0a1fde57f40e5"
+    }
+  ],
+  "compiler": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+  "source": {
+    "rrt/crates/cdk-rsx-takt/src/types.rs": "9a4c470bb7dbaaed3043badb11435dff799ce011a4c1c1bbec6e1c57b7b39f7c",
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": "b27935874973f925c959c02bf48dd786bf1f00c5ac7953de6754906c33a17a96",
+    "rrt/tools/test-local-upgrade-contract.py": "1b326131538ac3b71b64e3b57c1d8ea2c0aaccea8374bdb51c13a69c26ac7370"
+  },
+  "raw_result": {
+    "path": "rrt/tmp/store-round2/ic/compile-contract-1/result.json",
+    "sha256": "7f590c4edd11c71d230d1853ffff0101b9156cb6dcb60661626eb431232612e2"
+  },
+  "focused_native": {
+    "passed": 7,
+    "log_sha256": "abe7fcbaa7e35e3d2e7967333a41a5056dbc41744e912a6a319452db3e3b55e0"
+  },
+  "qualification_scope": "subsequent native compile/declaration check; earlier actual Wasm receipts remain frozen at2a15f7b1"
+}

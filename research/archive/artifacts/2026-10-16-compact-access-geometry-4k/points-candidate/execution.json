@@ -1,0 +1,141 @@
+{
+  "status": "complete",
+  "started_unix_ms": 1792191298605,
+  "effective_jobs": 2,
+  "before": {
+    "status": "verified",
+    "sha256": {
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-plan.json": "6793d6631d96cae240ae32d28ba90068c680ce36888ad1ea72b67d10bf626082",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/jobs.json": "6793d6631d96cae240ae32d28ba90068c680ce36888ad1ea72b67d10bf626082",
+      "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/experiments/compact-access-bench/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/bench/tools/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/bench/runner/src/bin/map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/bench__runner__src__bin__map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/bench/protocol/src/lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/bench__protocol__src__lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/bench/protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/bench__protocol__src__search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/bench/Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/bench__Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-retained.wasm": "cfcb087c9ec34e1d630fd5fcd8c7a202c55f6d61e740f205332fa5a44d4bd9e5",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-retained.wasm": "cfcb087c9ec34e1d630fd5fcd8c7a202c55f6d61e740f205332fa5a44d4bd9e5",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/source-before-build.json": "9153ee29af4acc215af03839ba7c82862cb9368ab44a776151e1764340d1b55d",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-retained-build.json": "9153ee29af4acc215af03839ba7c82862cb9368ab44a776151e1764340d1b55d",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-stable.wasm": "fe847a635661dbbb0fbcf6705d7563e5a4a15be816b9f0de391ddcbcb292c919",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-stable.wasm": "fe847a635661dbbb0fbcf6705d7563e5a4a15be816b9f0de391ddcbcb292c919",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-stable-build.json": "9153ee29af4acc215af03839ba7c82862cb9368ab44a776151e1764340d1b55d"
+    },
+    "changed": []
+  },
+  "workers": [
+    {
+      "id": "new-retained",
+      "status": "complete",
+      "started_unix_ms": 1792191298703,
+      "driver_cleanup": {
+        "pid": 1795128,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1795200,
+          "start": "29120857",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p98ppm2xa",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/map-points",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-retained.wasm",
+        "new-retained",
+        "retained",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/new-retained/results.json"
+      ],
+      "pid": 1795128,
+      "samples": 156,
+      "sha256": "a6d0ab1a2d690aec8206de5df67c3135a66ec843718df6c772cd0709d5dab6ce",
+      "owned_servers_remaining": 0,
+      "finished_unix_ms": 1792191315564
+    },
+    {
+      "id": "new-stable",
+      "status": "complete",
+      "started_unix_ms": 1792191298703,
+      "driver_cleanup": {
+        "pid": 1795129,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1795201,
+          "start": "29120857",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pqc1ec834",
+      "command": [
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/map-points",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-stable.wasm",
+        "new-stable",
+        "stable",
+        "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/new-stable/results.json"
+      ],
+      "pid": 1795129,
+      "samples": 156,
+      "sha256": "13824332abf2b1c4fd3a6fd7741946eb2bfb2b32b8fba437451cfff140856416",
+      "owned_servers_remaining": 0,
+      "finished_unix_ms": 1792191315954
+    }
+  ],
+  "errors": [],
+  "after": {
+    "status": "verified",
+    "sha256": {
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-plan.json": "6793d6631d96cae240ae32d28ba90068c680ce36888ad1ea72b67d10bf626082",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/jobs.json": "6793d6631d96cae240ae32d28ba90068c680ce36888ad1ea72b67d10bf626082",
+      "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/map-points": "40e955979c42cfedb0965d70bec07b873ff2f19197c591201ec0d8e9973ab838",
+      "/srv/shared/code/icrustmem/research/experiments/compact-access-bench/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/run-points.py": "c8c9efd815ed56092384c4f46e46e79c51bbb1e43a1d4c1d647da8770eec20e6",
+      "/srv/shared/code/icrustmem/bench/tools/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/run-api-shards.py": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+      "/srv/shared/code/icrustmem/bench/runner/src/bin/map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/bench__runner__src__bin__map-points.rs": "e6e2ebdcecaf14531866fbcc9c518ea25df8a0a1362631fb6ac2cb168fc2e21d",
+      "/srv/shared/code/icrustmem/bench/protocol/src/lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/bench__protocol__src__lib.rs": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "/srv/shared/code/icrustmem/bench/protocol/src/search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/bench__protocol__src__search.rs": "58b399f8aee97faf406d75073b87d696f1a60f4d8299831b6979f967d6685b14",
+      "/srv/shared/code/icrustmem/bench/Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/bench__Cargo.lock": "cf964e48cf9ae53c2c95d75330b5184fc8d6f437e1606ea3ba7200f186b02252",
+      "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-retained.wasm": "cfcb087c9ec34e1d630fd5fcd8c7a202c55f6d61e740f205332fa5a44d4bd9e5",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-retained.wasm": "cfcb087c9ec34e1d630fd5fcd8c7a202c55f6d61e740f205332fa5a44d4bd9e5",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/source-before-build.json": "9153ee29af4acc215af03839ba7c82862cb9368ab44a776151e1764340d1b55d",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-retained-build.json": "9153ee29af4acc215af03839ba7c82862cb9368ab44a776151e1764340d1b55d",
+      "/srv/shared/code/icrustmem/bench/artifacts/api/map-stable.wasm": "fe847a635661dbbb0fbcf6705d7563e5a4a15be816b9f0de391ddcbcb292c919",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-stable.wasm": "fe847a635661dbbb0fbcf6705d7563e5a4a15be816b9f0de391ddcbcb292c919",
+      "/srv/shared/code/icrustmem/research/artifacts/2026-10-16-compact-access-geometry-4k/points-candidate/inputs/new-stable-build.json": "9153ee29af4acc215af03839ba7c82862cb9368ab44a776151e1764340d1b55d"
+    },
+    "changed": []
+  },
+  "finished_unix_ms": 1792191316052
+}

@@ -1,0 +1,11 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-owning-degree/ver1/crates/cdk-rsx-store)
+    Finished `release` profile [optimized] target(s) in 6.13s
+     Running tests/native_cell_set.rs (rrt/tmp/target-native-cell-direct/x86_64-unknown-linux-gnu/release/build/cdk-rsx-store/af32725f077fa059/out/native_cell_set-af32725f077fa059)
+
+running 3 tests
+test leaf_replacement_skips_old_slot_but_unknown_contract_keeps_it ... ok
+test leaf_replacement_rejects_stale_foreign_and_control_root_allocations ... ok
+test leaf_replacement_preserves_typed_root_owner_storage_and_extent_admission ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

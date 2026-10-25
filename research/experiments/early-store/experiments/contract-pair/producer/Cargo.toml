@@ -1,0 +1,9 @@
+[package]
+name = "contract-pair-producer"
+version = "0.0.0"
+edition = "2024"
+[features]
+lazy-boundary = []
+hash-reuse = []
+[dependencies]
+cdk-rsx-store.workspace = true

@@ -1,0 +1,12 @@
+service : () -> {
+  measure : (nat64) -> (vec nat64) query;
+  measure_dynamic : (nat64) -> (vec nat64) query;
+  measure_handle : (nat64, bool) -> (vec nat64) query;
+  measure_scalar : (nat64, bool) -> (vec nat64) query;
+  replace : (nat64) -> (vec nat64);
+  replace_handle : (nat64) -> ();
+  replace_scalars : (nat64) -> ();
+  replace_trap : (nat64) -> ();
+  set_cell : (nat64) -> ();
+  warm : () -> (vec nat64);
+}

@@ -1,0 +1,32 @@
+{
+  "code_base": "be687a225fa71d6312e44c0dab2e1d2fe4f19731",
+  "head_at_build": "ab7cc3dc20b85b81f1cc8ab86d0a7b1486ff3337",
+  "build_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
+  "server_path": "/home/devbox/.local/bin/pocket-ic",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "sizes": [
+    100,
+    100000
+  ],
+  "trials": 1,
+  "jobs": 4,
+  "measured_intervals": 96,
+  "measured_updates": 856,
+  "commands": [
+    "bash rrt/tmp/perf-round9/shared-pages-sdk/build.sh > rrt/tmp/perf-round9/shared-pages-sdk/main-be687a22/build.log 2>&1",
+    "python3 rrt/tmp/perf-round9/shared-pages-sdk/run.py > rrt/tmp/perf-round9/shared-pages-sdk/main-be687a22/run-driver.log 2>&1",
+    "python3 rrt/tmp/perf-round9/shared-pages-sdk/compare.py > rrt/tmp/perf-round9/shared-pages-sdk/main-be687a22/compare.log 2>&1"
+  ],
+  "frozen_runtime_input_root": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/shared-pages-sdk/main-be687a22",
+  "baseline_archive_paths": {
+    "first-ten": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/unified-screen/combined-main",
+    "296f": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/unified-screen/control-1fc9"
+  },
+  "reused_control_files": {
+    "inputs/upstream-stable.historical.instructions.json": "b8de0ad5cb1c0624edecffbf4756c52321479fa219792d5ce7d4f7856b84270f",
+    "inputs/upstream-stable.instructions.json": "83a7e8c1adaca3c226560edf4cf8ce94be4fd72a42378532d6e442390fd8fa70",
+    "inputs/upstream-stable.original.wasm": "4fb0eecef714cf210a5deb7681decfbc0bf0966ff3cfe7cb0d4e9b7612983ceb",
+    "inputs/upstream-stable.wasm": "c5936e159a6d94783e44d88d1cd7e181c47d3f765f7c0113abc9c46fec854ebf"
+  },
+  "note": "Binaries remain in the shared ignored immutable archives; this compact packet stores source fingerprints, artifacts/receipts, exact drivers and all raw measurement rows. Do not rebuild or relabel historical RSX controls as Wire. The external upstream guest remains its actual fixed Candid protocol."
+}

@@ -1,0 +1,95 @@
+Minima direct-indexed collection findings, 2026-10-21
+
+Source:
+- Base c2e3b59e.
+- Foundation a1661f57 cherry-picked in indexed worktree as 6c529e16.
+- Implementation 667d9a7a (only own collection source/tests committed).
+- Local lib.rs export additions are intentionally uncommitted, owned by parent.
+- Worktree /srv/shared/code/icrustmem/playground/minima-collections-20261021/worktrees/indexed
+- No main-tree edits. The protected user draft was not read, hashed, or changed.
+
+Implemented:
+FixedVec<T> owns a Collection descriptor and retained length. Each 4KiB node holds
+floor(4096 / T::WIDTH) values with unused tail bytes; no value crosses a node or
+has a per-entry length/tag. Exclusive64KiB blocks have16nodes. Ordinary point get
+and pop read exactly WIDTH bytes in one provider call, using borrowed workspace.
+Set/push write exactly WIDTH bytes. Pop releases whole unused trailing blocks.
+Scan and sorted nondecreasing get_many read each distinct selected node once;
+duplicates are visited separately. Visitors return owned values synchronously.
+
+SlotArena<T> owns Collection, initialized high-water, live count, free-list head.
+Each slot is generation:u64 + live/free/retired:u64 + fixed value. For u64 this
+is24B,170slots/node,16unusedtailbytes. No per-entry allocation. Fresh allocation
+writes one slot; reuse reads one16Bheader then writes one slot. Get/remove read
+one complete slot in one call; set reads one16Bheader then writes only the value.
+Removal increments generation; removing generationMAX retires that slot forever.
+Removed slots/blocks stay allocated until arena retirement so old generations
+cannot be lost and later revive. Free list is LIFO and O(1), no allocator scan.
+
+SlotId is a40B fixed nonowning identity (CollectionId24B,index8B,generation8B),
+with named codec contract and canonical FixedKey implementation. Safe construction
+rejects generation0. Every access checks actual arena owner, slot bounds, live
+state and generation; forged identities never grant provider authority. Fresh
+benchmark handles can be reconstructed from one arena identity and gen1 rather
+than retaining100k handle records. All public operations take Workspace last.
+
+Shared boundaries:
+- Sibling cdk-rsx-collections-minima uses shared engine foundation; no separate
+  stable allocator, journal, cache, buffer per collection, or lifecycle.
+- Descriptors are move-only NyxusData and belong in private rooted module Data.
+- Collection Drop/retire returns whole blocks through the retained shared root.
+- Root admission must include COLLECTIONS_POLICY plus the concrete Fixed contract.
+- Known invalid widths are const errors; dynamic bounds/owner/generation remain.
+- Valid access paths avoid an extra outer authority validation; checked provider
+  access validates owner and block. Empty/no-fetch invalid paths still validate.
+
+Operation counts below are native counting-provider assertions, not IC charges:
+FixedVec u64 get/pop:1read8B; set/ordinarypush:0reads,1write8B.
+FixedVec scan/get_many:1read4096B per distinct selected node;0stablewrites.
+SlotArena u64 get:1read24B,0writes. set:1read16B,1write8B.
+SlotArena freshallocate withincapacity:0reads,1write24B.
+SlotArena freelistreuse:1read16B,1write24B.
+SlotArena remove:1read24B,1write16B.
+Foreign-owner/out-of-bounds rejected slot requests read/write0payloadbytes.
+Retained directory/allocator metadata accesses are NOT counted as stable I/O.
+
+Allocation overhead is not hidden: foundation uses zeroed Memory growth for a
+new physical block; reused blocks explicitly write16zero4KiB nodes (65536B)
+before the collection's record write. These allocation details are source-derived
+here; the native operation-count assertions exclude allocation as named in tests.
+At100k u64 entries, FixedVec needs196nodes/13blocks/851968payloadcapacitybytes.
+SlotArena high-water100k needs589nodes/37blocks/2424832payloadcapacitybytes,
+including1600000B slot headers. Shared authority block and retained directory/
+allocator memory are additional; these formulas are not complete IC memory fees.
+
+Verification completed before commit:
+- Pinned ver1/tools/env.sh, isolated targets/indexed and tmp/indexed.
+- Full cargo metadata --offline --locked --format-version1 succeeded; metadata.json.
+- cargo fmt -p cdk-rsx-collections-minima.
+- cargo test -p cdk-rsx-collections-minima --offline --locked passed:
+  1unit saturation test,6FixedVec integration tests,6SlotArena integration tests,
+  2APIexample doctests,2compile-fail doctests. Total17passed.
+-20k mixed operations per collection compared against transient models.
+- Actual [u8;10] fixed arrays tested across409-record node and6544-record block
+  boundaries; u64 arena tested170-slot node and2720-slot block boundaries.
+- Shared workspace sequential reuse, exact narrow spans, grouped node reads,
+  no-straddle writes, release, stale handles and retired-owner reuse checked.
+- Zero-width FixedVec<()> and oversized SlotArena<[u8;4096]> fail compilation.
+  Rustdoc reports compilefail successes; separate diagnostic-text probe not run.
+- Only preexisting manifest redundant-homepage warnings appeared.
+
+Deferred/rejected:
+RingLog was optional and is deferred: persistent sequence/eviction semantics add
+another contract and API without a matched demand/measurement in this pass.
+Arbitrary-order get_many was not added: sorting/result allocations are caller
+choices; sorted visitor API is cheap, bounded by request length, and page-aware.
+No speculative cache: repeated scalar reads of one4KiB source page may use native
+fallback in one execution. Batch scans/get_many coalesce; exact IC performance
+must compare complete calls under fresh execution tracking.
+
+Limits:
+Native tests establish layout/behavior and provider spans only. Parent owns
+actual wasm64/PocketIC instruction, first-read page-fee, rollback, KEEP/restore,
+source-policy/ABI admission and composed-provider qualification. No such claims
+are made for these collection changes alone. Parent requested stop after notes;
+no additional collection implementation or builds were run after that request.

@@ -1,0 +1,21 @@
+{
+  "mode": "ordinary timer controller",
+  "proof": "Controller source matches qualified timer control; canonical check-wire validates public/raw exports; inspect and memory reports agree.",
+  "controller_sha256": "ed09d2939242eadd4f6634953e0f043f797d558dc94146397f8fb42ad80b6b80",
+  "inspection": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/scheduler-build/canonical/rrt-fourcans-canister.inspect.json",
+    "sha256": "5c088977d3e7b426819dae60671e08aa0c3a15a8ff1f6b7eec33857f149818ca"
+  },
+  "memory": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/scheduler-build/canonical/rrt-fourcans-canister.memory.json",
+    "sha256": "de114f4ba0a56255803ece94e7f739ecd8f5a3ad2119e076c2d0657465644a57"
+  },
+  "raw_methods": {
+    "<cdk-rsx internal> timer_executor": "update",
+    "get_blocks_wire": "query",
+    "reactor_receive": "update",
+    "reactor_turn": "update"
+  },
+  "public_wire_sha256": "40ea1f509e861a5014a1f9a26d89da83c39a99233253f14fd77a64657bf50f31",
+  "matches_control_public_interface": true
+}

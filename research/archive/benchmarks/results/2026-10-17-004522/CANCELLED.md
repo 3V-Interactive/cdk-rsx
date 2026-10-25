@@ -1,0 +1,1 @@
+Cancelled for a test-only qualification correction. Execution completed48 cohorts and cancelled6; this is not a complete benchmark matrix and is not published as one. The launcher verified original source/artifact guards and cleaned all54 owned drivers/servers and temporary directories. See execution.json and the optimized-store interrupted-benchmark receipt.

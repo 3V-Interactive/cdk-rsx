@@ -1,0 +1,20 @@
+{
+  "scope": "Copied Chat runner with before/after diagnostic observer queries only; same workload/load/round/drain/verification implementations. Short in-repository PocketIC temporary directory avoids Unix socket path limit. Every runner source is embedded by the ordinary harness snapshot.",
+  "changes": [
+    {
+      "path": "bench/benchmark.mjs",
+      "sha256": "782115fd5f151711c5a4febb7971d711403b25906a4d1c95d4300577d5f714cc",
+      "original": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/benchmark.mjs"
+    },
+    {
+      "path": "bench/message-instructions.mjs",
+      "sha256": "554b4e3b21b3c62d756cd5258f2c9fb186e3c8646d45aab25d614251a989a601",
+      "original": "/srv/shared/code/icrustmem/rrt/bench/fourcans-rsx/bench/message-instructions.mjs"
+    },
+    {
+      "path": "bench/session.mjs",
+      "sha256": "80f384bb24f039da3ed4516db4581833c604e54e4cd4a9263a894d05f115288a",
+      "original": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/session.mjs"
+    }
+  ]
+}

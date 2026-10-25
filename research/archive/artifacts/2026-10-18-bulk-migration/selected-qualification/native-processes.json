@@ -1,0 +1,34 @@
+{
+  "command": [
+    "bash",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-18-bulk-migration/selected-qualification/native.sh"
+  ],
+  "returncode": 0,
+  "started_unix": 1792285269.544887,
+  "elapsed_seconds": 362.9062099456787,
+  "runner_pid": 3605112,
+  "signalled_owned_descendants": [],
+  "reaped_owned_descendants": [
+    {
+      "pid": 3631961,
+      "status": 9
+    },
+    {
+      "pid": 3632478,
+      "status": 30720
+    },
+    {
+      "pid": 3632501,
+      "status": 0
+    },
+    {
+      "pid": 3632533,
+      "status": 0
+    },
+    {
+      "pid": 3632540,
+      "status": 30720
+    }
+  ],
+  "remaining_owned_descendants": []
+}

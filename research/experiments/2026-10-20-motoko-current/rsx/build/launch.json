@@ -1,0 +1,41 @@
+{
+  "command": [
+    "python3",
+    "ver1/research/experiments/build-parallel/build-parallel.py",
+    "--manifest-path",
+    "rrt/bench/fourcans/Cargo.toml",
+    "--package",
+    "rrt-fourcans-canister",
+    "--name",
+    "rrt-fourcans-canister",
+    "--locked",
+    "--offline",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/canonical",
+    "--native-target",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+    "--frozen-inputs",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/frozen-inputs.json",
+    "--source-root",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/worktrees/admission-time",
+    "--evidence",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/stages"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/worktrees/admission-time",
+  "commit": "f95f065138bb4cbecb6191f958a0b16e83a7d470",
+  "environment": {
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/const-sha",
+    "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true"
+  },
+  "started_utc": "2026-10-20T02:07:37.298836+00:00",
+  "driver_sha256": "da36d57f2fc1b070e5e1bdbd0b8f478b2d2b98f744893d628b2308bac066c958",
+  "coordinator_sha256": "e84651819bad53683ad53e0572104ad068c01d64a2596e4fdc4932afa9cc2476",
+  "snapshot_sha256": "8d5706dc77195fcc92e7e098ef842b6a5ad99d73b1119cff4d4c6aea2b7b3709",
+  "source_files": 694,
+  "server_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "verifier_reuse_sha256": "fe7b59705da2022c9f386780f2be8b7cdbf8e300a5bedc103b7a98f88fc6f8fd"
+}

@@ -1,0 +1,2796 @@
+{
+  "build_rows": [
+    {
+      "backend": 0,
+      "from": 0,
+      "instructions": 4904424,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 512,
+      "instructions": 4985557,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 1024,
+      "instructions": 4986557,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 1536,
+      "instructions": 4981715,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 2048,
+      "instructions": 5144075,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 2560,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 3072,
+      "instructions": 5310271,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 3584,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 4096,
+      "instructions": 5304075,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 4608,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 5120,
+      "instructions": 5146557,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 5632,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 6144,
+      "instructions": 5304075,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 6656,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 7168,
+      "instructions": 5470271,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 7680,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 8192,
+      "instructions": 5304075,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 8704,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 9216,
+      "instructions": 5146557,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 9728,
+      "instructions": 2944593,
+      "operations": 289,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 0,
+      "instructions": 365728,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 512,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 1024,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 1536,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 2048,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 2560,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 3072,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 3584,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 4096,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 4608,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 5120,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 5632,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 6144,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 6656,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 7168,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 7680,
+      "instructions": 525743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 8192,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 8704,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 9216,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 1
+    },
+    {
+      "backend": 1,
+      "from": 9728,
+      "instructions": 346037,
+      "operations": 289,
+      "trial": 1
+    },
+    {
+      "backend": 0,
+      "from": 0,
+      "instructions": 4904424,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 512,
+      "instructions": 4985557,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 1024,
+      "instructions": 4986557,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 1536,
+      "instructions": 4981715,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 2048,
+      "instructions": 5144075,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 2560,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 3072,
+      "instructions": 5310271,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 3584,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 4096,
+      "instructions": 5304075,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 4608,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 5120,
+      "instructions": 5146557,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 5632,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 6144,
+      "instructions": 5304075,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 6656,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 7168,
+      "instructions": 5470271,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 7680,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 8192,
+      "instructions": 5304075,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 8704,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 9216,
+      "instructions": 5146557,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 9728,
+      "instructions": 2944593,
+      "operations": 289,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 0,
+      "instructions": 365728,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 512,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 1024,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 1536,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 2048,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 2560,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 3072,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 3584,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 4096,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 4608,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 5120,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 5632,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 6144,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 6656,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 7168,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 7680,
+      "instructions": 525743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 8192,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 8704,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 9216,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 2
+    },
+    {
+      "backend": 1,
+      "from": 9728,
+      "instructions": 346037,
+      "operations": 289,
+      "trial": 2
+    },
+    {
+      "backend": 0,
+      "from": 0,
+      "instructions": 4904424,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 512,
+      "instructions": 4985557,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 1024,
+      "instructions": 4986557,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 1536,
+      "instructions": 4981715,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 2048,
+      "instructions": 5144075,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 2560,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 3072,
+      "instructions": 5310271,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 3584,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 4096,
+      "instructions": 5304075,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 4608,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 5120,
+      "instructions": 5146557,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 5632,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 6144,
+      "instructions": 5304075,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 6656,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 7168,
+      "instructions": 5470271,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 7680,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 8192,
+      "instructions": 5304075,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 8704,
+      "instructions": 5061715,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 9216,
+      "instructions": 5146557,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 0,
+      "from": 9728,
+      "instructions": 2944593,
+      "operations": 289,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 0,
+      "instructions": 365728,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 512,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 1024,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 1536,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 2048,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 2560,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 3072,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 3584,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 4096,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 4608,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 5120,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 5632,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 6144,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 6656,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 7168,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 7680,
+      "instructions": 525743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 8192,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 8704,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 9216,
+      "instructions": 365743,
+      "operations": 512,
+      "trial": 3
+    },
+    {
+      "backend": 1,
+      "from": 9728,
+      "instructions": 346037,
+      "operations": 289,
+      "trial": 3
+    }
+  ],
+  "rows": [
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_read",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 85020,
+      "operations": 1,
+      "second": 5020,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_read",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 112052,
+      "operations": 32,
+      "second": 32052,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_read",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 977076,
+      "operations": 1024,
+      "second": 897076,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_overwrite",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 165024,
+      "operations": 1,
+      "second": 5024,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_overwrite",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 223025,
+      "operations": 32,
+      "second": 63025,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_overwrite",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 2079057,
+      "operations": 1024,
+      "second": 1919057,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_back",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 168213,
+      "operations": 1,
+      "second": 8213,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_back",
+      "checksum_first": 320512,
+      "checksum_second": 320512,
+      "first": 257524,
+      "operations": 32,
+      "second": 97524,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_back",
+      "checksum_first": 10256384,
+      "checksum_second": 10256384,
+      "first": 3115476,
+      "operations": 1024,
+      "second": 2955476,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_append",
+      "checksum_first": 10017,
+      "checksum_second": 10018,
+      "first": 330805,
+      "operations": 1,
+      "second": 10805,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_append",
+      "checksum_first": 321040,
+      "checksum_second": 322064,
+      "first": 646626,
+      "operations": 32,
+      "second": 242906,
+      "stats": [
+        1077248,
+        354048,
+        336,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_append",
+      "checksum_first": 10781184,
+      "checksum_second": 11829760,
+      "first": 10451228,
+      "operations": 1024,
+      "second": 9969984,
+      "stats": [
+        1077248,
+        419584,
+        400,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_pop_restore",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 336074,
+      "operations": 1,
+      "second": 16074,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_pop_restore",
+      "checksum_first": 320016,
+      "checksum_second": 320016,
+      "first": 850604,
+      "operations": 32,
+      "second": 450604,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_pop_restore",
+      "checksum_first": 9732608,
+      "checksum_second": 9732608,
+      "first": 17056956,
+      "operations": 1024,
+      "second": 16576956,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 80333,
+      "operations": 1,
+      "second": 333,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 80323,
+      "operations": 1,
+      "second": 323,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 80555,
+      "operations": 32,
+      "second": 555,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 81811,
+      "operations": 32,
+      "second": 1811,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 87871,
+      "operations": 1024,
+      "second": 7871,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 129427,
+      "operations": 1024,
+      "second": 49427,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 160336,
+      "operations": 1,
+      "second": 336,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 160321,
+      "operations": 1,
+      "second": 321,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 160704,
+      "operations": 32,
+      "second": 704,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 161933,
+      "operations": 32,
+      "second": 1933,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 172608,
+      "operations": 1024,
+      "second": 12608,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 213517,
+      "operations": 1024,
+      "second": 53517,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_back",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 160351,
+      "operations": 1,
+      "second": 351,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_back",
+      "checksum_first": 320512,
+      "checksum_second": 320512,
+      "first": 161405,
+      "operations": 32,
+      "second": 1405,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_back",
+      "checksum_first": 10256384,
+      "checksum_second": 10256384,
+      "first": 195133,
+      "operations": 1024,
+      "second": 35133,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_append",
+      "checksum_first": 10017,
+      "checksum_second": 10018,
+      "first": 320398,
+      "operations": 1,
+      "second": 398,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_append",
+      "checksum_first": 321040,
+      "checksum_second": 322064,
+      "first": 323245,
+      "operations": 32,
+      "second": 3245,
+      "stats": [
+        1179712,
+        86144,
+        316,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_append",
+      "checksum_first": 10781184,
+      "checksum_second": 11829760,
+      "first": 414261,
+      "operations": 1024,
+      "second": 94261,
+      "stats": [
+        1179712,
+        103008,
+        378,
+        0
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_pop_restore",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 320655,
+      "operations": 1,
+      "second": 655,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        2
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_pop_restore",
+      "checksum_first": 320016,
+      "checksum_second": 320016,
+      "first": 326421,
+      "operations": 32,
+      "second": 6421,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        2
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_pop_restore",
+      "checksum_first": 9732608,
+      "checksum_second": 9732608,
+      "first": 515614,
+      "operations": 1024,
+      "second": 195614,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        64
+      ],
+      "trial": 1,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_read",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 85020,
+      "operations": 1,
+      "second": 5020,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_read",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 112052,
+      "operations": 32,
+      "second": 32052,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_read",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 977076,
+      "operations": 1024,
+      "second": 897076,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_overwrite",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 165024,
+      "operations": 1,
+      "second": 5024,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_overwrite",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 223025,
+      "operations": 32,
+      "second": 63025,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_overwrite",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 2079057,
+      "operations": 1024,
+      "second": 1919057,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_back",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 168213,
+      "operations": 1,
+      "second": 8213,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_back",
+      "checksum_first": 320512,
+      "checksum_second": 320512,
+      "first": 257524,
+      "operations": 32,
+      "second": 97524,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_back",
+      "checksum_first": 10256384,
+      "checksum_second": 10256384,
+      "first": 3115476,
+      "operations": 1024,
+      "second": 2955476,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_append",
+      "checksum_first": 10017,
+      "checksum_second": 10018,
+      "first": 330805,
+      "operations": 1,
+      "second": 10805,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_append",
+      "checksum_first": 321040,
+      "checksum_second": 322064,
+      "first": 646626,
+      "operations": 32,
+      "second": 242906,
+      "stats": [
+        1077248,
+        354048,
+        336,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_append",
+      "checksum_first": 10781184,
+      "checksum_second": 11829760,
+      "first": 10451228,
+      "operations": 1024,
+      "second": 9969984,
+      "stats": [
+        1077248,
+        419584,
+        400,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_pop_restore",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 336074,
+      "operations": 1,
+      "second": 16074,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_pop_restore",
+      "checksum_first": 320016,
+      "checksum_second": 320016,
+      "first": 850604,
+      "operations": 32,
+      "second": 450604,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_pop_restore",
+      "checksum_first": 9732608,
+      "checksum_second": 9732608,
+      "first": 17056956,
+      "operations": 1024,
+      "second": 16576956,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 80333,
+      "operations": 1,
+      "second": 333,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 80323,
+      "operations": 1,
+      "second": 323,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 80555,
+      "operations": 32,
+      "second": 555,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 81811,
+      "operations": 32,
+      "second": 1811,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 87871,
+      "operations": 1024,
+      "second": 7871,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 129427,
+      "operations": 1024,
+      "second": 49427,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 160336,
+      "operations": 1,
+      "second": 336,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 160321,
+      "operations": 1,
+      "second": 321,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 160704,
+      "operations": 32,
+      "second": 704,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 161933,
+      "operations": 32,
+      "second": 1933,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 172608,
+      "operations": 1024,
+      "second": 12608,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 213517,
+      "operations": 1024,
+      "second": 53517,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_back",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 160351,
+      "operations": 1,
+      "second": 351,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_back",
+      "checksum_first": 320512,
+      "checksum_second": 320512,
+      "first": 161405,
+      "operations": 32,
+      "second": 1405,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_back",
+      "checksum_first": 10256384,
+      "checksum_second": 10256384,
+      "first": 195133,
+      "operations": 1024,
+      "second": 35133,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_append",
+      "checksum_first": 10017,
+      "checksum_second": 10018,
+      "first": 320398,
+      "operations": 1,
+      "second": 398,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_append",
+      "checksum_first": 321040,
+      "checksum_second": 322064,
+      "first": 323245,
+      "operations": 32,
+      "second": 3245,
+      "stats": [
+        1179712,
+        86144,
+        316,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_append",
+      "checksum_first": 10781184,
+      "checksum_second": 11829760,
+      "first": 414261,
+      "operations": 1024,
+      "second": 94261,
+      "stats": [
+        1179712,
+        103008,
+        378,
+        0
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_pop_restore",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 320655,
+      "operations": 1,
+      "second": 655,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        2
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_pop_restore",
+      "checksum_first": 320016,
+      "checksum_second": 320016,
+      "first": 326421,
+      "operations": 32,
+      "second": 6421,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        2
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_pop_restore",
+      "checksum_first": 9732608,
+      "checksum_second": 9732608,
+      "first": 515614,
+      "operations": 1024,
+      "second": 195614,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        64
+      ],
+      "trial": 2,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_read",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 85020,
+      "operations": 1,
+      "second": 5020,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_read",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 112052,
+      "operations": 32,
+      "second": 32052,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_read",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 977076,
+      "operations": 1024,
+      "second": 897076,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_overwrite",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 165024,
+      "operations": 1,
+      "second": 5024,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_overwrite",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 223025,
+      "operations": 32,
+      "second": 63025,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "cell_overwrite",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 2079057,
+      "operations": 1024,
+      "second": 1919057,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_back",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 168213,
+      "operations": 1,
+      "second": 8213,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_back",
+      "checksum_first": 320512,
+      "checksum_second": 320512,
+      "first": 257524,
+      "operations": 32,
+      "second": 97524,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_back",
+      "checksum_first": 10256384,
+      "checksum_second": 10256384,
+      "first": 3115476,
+      "operations": 1024,
+      "second": 2955476,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_append",
+      "checksum_first": 10017,
+      "checksum_second": 10018,
+      "first": 330805,
+      "operations": 1,
+      "second": 10805,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_append",
+      "checksum_first": 321040,
+      "checksum_second": 322064,
+      "first": 646626,
+      "operations": 32,
+      "second": 242906,
+      "stats": [
+        1077248,
+        354048,
+        336,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_append",
+      "checksum_first": 10781184,
+      "checksum_second": 11829760,
+      "first": 10451228,
+      "operations": 1024,
+      "second": 9969984,
+      "stats": [
+        1077248,
+        419584,
+        400,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_pop_restore",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 336074,
+      "operations": 1,
+      "second": 16074,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_pop_restore",
+      "checksum_first": 320016,
+      "checksum_second": 320016,
+      "first": 850604,
+      "operations": 32,
+      "second": 450604,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 0,
+      "case": "sequence_pop_restore",
+      "checksum_first": 9732608,
+      "checksum_second": 9732608,
+      "first": 17056956,
+      "operations": 1024,
+      "second": 16576956,
+      "stats": [
+        1077248,
+        352000,
+        334,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 80333,
+      "operations": 1,
+      "second": 333,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 80323,
+      "operations": 1,
+      "second": 323,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 80555,
+      "operations": 32,
+      "second": 555,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 81811,
+      "operations": 32,
+      "second": 1811,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 87871,
+      "operations": 1024,
+      "second": 7871,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_read",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 129427,
+      "operations": 1024,
+      "second": 49427,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 160336,
+      "operations": 1,
+      "second": 336,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7,
+      "checksum_second": 7,
+      "first": 160321,
+      "operations": 1,
+      "second": 321,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 160704,
+      "operations": 32,
+      "second": 704,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 224,
+      "checksum_second": 224,
+      "first": 161933,
+      "operations": 32,
+      "second": 1933,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 172608,
+      "operations": 1024,
+      "second": 12608,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "per_operation",
+      "backend": 1,
+      "case": "cell_overwrite",
+      "checksum_first": 7168,
+      "checksum_second": 7168,
+      "first": 213517,
+      "operations": 1024,
+      "second": 53517,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_back",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 160351,
+      "operations": 1,
+      "second": 351,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_back",
+      "checksum_first": 320512,
+      "checksum_second": 320512,
+      "first": 161405,
+      "operations": 32,
+      "second": 1405,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_back",
+      "checksum_first": 10256384,
+      "checksum_second": 10256384,
+      "first": 195133,
+      "operations": 1024,
+      "second": 35133,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_append",
+      "checksum_first": 10017,
+      "checksum_second": 10018,
+      "first": 320398,
+      "operations": 1,
+      "second": 398,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_append",
+      "checksum_first": 321040,
+      "checksum_second": 322064,
+      "first": 323245,
+      "operations": 32,
+      "second": 3245,
+      "stats": [
+        1179712,
+        86144,
+        316,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_append",
+      "checksum_first": 10781184,
+      "checksum_second": 11829760,
+      "first": 414261,
+      "operations": 1024,
+      "second": 94261,
+      "stats": [
+        1179712,
+        103008,
+        378,
+        0
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_pop_restore",
+      "checksum_first": 10016,
+      "checksum_second": 10016,
+      "first": 320655,
+      "operations": 1,
+      "second": 655,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        2
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_pop_restore",
+      "checksum_first": 320016,
+      "checksum_second": 320016,
+      "first": 326421,
+      "operations": 32,
+      "second": 6421,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        2
+      ],
+      "trial": 3,
+      "verified": true
+    },
+    {
+      "admission": "once_per_scope",
+      "backend": 1,
+      "case": "sequence_pop_restore",
+      "checksum_first": 9732608,
+      "checksum_second": 9732608,
+      "first": 515614,
+      "operations": 1024,
+      "second": 195614,
+      "stats": [
+        1179712,
+        85600,
+        314,
+        64
+      ],
+      "trial": 3,
+      "verified": true
+    }
+  ],
+  "server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "settings": "PocketIC16 application subnet defaults. Fresh canister per backend/trial, setup separate messages of512. Identical populated snapshot restored for every case. State/engine access before timing; counter0 includes scope/admission+loop and excludes transport/reply. Already-open current Store. Two consecutive timed passes in one update. Typed scalar accesses volatile. Typed sequence has32 slots/chunk but omits current Deque radix indexed access and encoded lengths; this is NOT an algorithm-matched sequence comparison.",
+  "stats": [],
+  "status": "complete",
+  "trials": 3,
+  "wasm_sha256": "09aca17b36ccce8a526a9304e374906482a074616fbe1d1a935069861d0870a9"
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "kind": "deque",
+    "size": 10000,
+    "operation": "build",
+    "instructions": 6072200,
+    "operations": 10000,
+    "source": "queue/results.json",
+    "source_operation": "push_back",
+    "counter": 0
+  },
+  {
+    "kind": "deque",
+    "size": 100000,
+    "operation": "build",
+    "instructions": 60709612,
+    "operations": 100000,
+    "source": "queue/results.json",
+    "source_operation": "push_back",
+    "counter": 0
+  },
+  {
+    "kind": "history-ring",
+    "size": 100000,
+    "operation": "build",
+    "instructions": 114229718,
+    "operations": 100000,
+    "source": "history-ring/results.json",
+    "source_operation": "append",
+    "counter": 0
+  },
+  {
+    "kind": "history-ring",
+    "size": 100000,
+    "operation": "overwrite",
+    "instructions": 112300291,
+    "operations": 100000,
+    "source": "history-ring/results.json",
+    "source_operation": "overwrite",
+    "counter": 0
+  },
+  {
+    "kind": "set",
+    "size": 10000,
+    "operation": "build",
+    "instructions": 36424865,
+    "operations": 10000,
+    "source": "set/results.json",
+    "source_operation": "build",
+    "counter": 1
+  },
+  {
+    "kind": "set",
+    "size": 10000,
+    "operation": "read",
+    "instructions": 57112,
+    "operations": 32,
+    "source": "set/results.json",
+    "source_operation": "lookup-hit",
+    "counter": 1
+  },
+  {
+    "kind": "set",
+    "size": 10000,
+    "operation": "append",
+    "instructions": 105181,
+    "operations": 32,
+    "source": "set/results.json",
+    "source_operation": "insert-new",
+    "counter": 1
+  },
+  {
+    "kind": "set",
+    "size": 10000,
+    "operation": "remove",
+    "instructions": 100505,
+    "operations": 32,
+    "source": "set/results.json",
+    "source_operation": "delete-present",
+    "counter": 1
+  },
+  {
+    "kind": "set",
+    "size": 100000,
+    "operation": "build",
+    "instructions": 426381283,
+    "operations": 100000,
+    "source": "set/results.json",
+    "source_operation": "build",
+    "counter": 1
+  },
+  {
+    "kind": "set",
+    "size": 100000,
+    "operation": "read",
+    "instructions": 74429,
+    "operations": 32,
+    "source": "set/results.json",
+    "source_operation": "lookup-hit",
+    "counter": 1
+  },
+  {
+    "kind": "set",
+    "size": 100000,
+    "operation": "append",
+    "instructions": 135056,
+    "operations": 32,
+    "source": "set/results.json",
+    "source_operation": "insert-new",
+    "counter": 1
+  },
+  {
+    "kind": "set",
+    "size": 100000,
+    "operation": "remove",
+    "instructions": 139569,
+    "operations": 32,
+    "source": "set/results.json",
+    "source_operation": "delete-present",
+    "counter": 1
+  }
+]

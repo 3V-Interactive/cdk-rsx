@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "built": false,
+  "verified": "Round7 inline Hash and universal clear geometry source, pinned rustfmt only; no builds or IC runs.",
+  "files": {
+    "Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+    "README.md": "a67908eddb5f21618b309601d6cb9808e587d3a3fbdaa69cb9c980d7de1b856a",
+    "src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+    "src/lib.rs": "02b3976fa35b9b5464e2124a110c137c819e93d43d9d55650114d97d8efc3564",
+    "src/probe/clear.rs": "3f24316e4f1ce93d2f8c0de7d3653a81968c3aa8004cd8915454ffc5dc44383b",
+    "src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+    "src/probe/hash_inline.rs": "499be58ab1c04f17f31dae1ed83cdc19d78a29645f4317155f29d19b2087bb6f",
+    "src/probe/inline.rs": "085f2c835c6c6c77c12b00a878b9ab755f80c333aff9f74b676c5fa1278d4281",
+    "src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "src/probe/memory/v1.rs": "356c641f68a6afd9f5530fbc291ca8b31dacc4eed2658d5534162fda62560485",
+    "src/probe/mod.rs": "d93e9037f9721f7a1f981139787dc72a599c1e9308730bf81c1ca5e2604c1c57",
+    "src/probe/packed.rs": "6a6e9b8c419c47b5fb9923cf12d01ae67ea3bb8a354d40f576d157a49bebc548",
+    "src/probe/radix_links.rs": "81a910206aac2848f24336964059af7594f73f824998b7e47a479bfe9785e75d",
+    "src/probe/timing.rs": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+    "src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+    "src/root/mod.rs": "8448ffc67fd612892cc3e7a142d328004ed69e7fbdf2c55acfdae8a2a84f505e"
+  }
+}

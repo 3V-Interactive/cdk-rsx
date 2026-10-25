@@ -1,0 +1,22 @@
+   Compiling syn v2.0.119
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem/rrt/tmp/perf-round6/worktrees/rrt-wire-followup/ver1/crates/cdk-rsx-macros)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.79s
+     Running unittests src/lib.rs (/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-inline-native-target/debug/build/cdk-rsx-macros/e20218e733dcdaa2/out/cdk_rsx_macros-e20218e733dcdaa2)
+
+running 7 tests
+test root::tests::private_upgrade_options_must_be_paired ... ok
+test export::tests::conditions_cover_the_export_and_native_descriptor ... ok
+test export::tests::paths_are_rust_syntax_and_contradictions_fail ... ok
+test export::tests::raw_endpoints_have_no_candid_descriptor_and_require_owned_bytes ... ok
+test export::tests::tuple_returns_match_candid_argument_shape ... ok
+test root::tests::public_upgrade_keeps_its_declared_candid_unit_contract ... ok
+test root::tests::private_upgrade_decoder_is_bounded_and_precedes_store_access ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests cdk_rsx_macros
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

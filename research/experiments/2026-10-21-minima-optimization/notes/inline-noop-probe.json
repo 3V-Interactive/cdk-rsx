@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "tracePath": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/ic-review/main-inline-v1-noop-v2/traces/profile-noop/trace.json.gz",
+  "summary": {
+    "formatVersion": 2,
+    "serverGeneration": "65746676-bab5-4621-b316-282cd2c801fa",
+    "serverBinaryHash": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+    "traceGeneration": "0",
+    "truncated": false,
+    "droppedExecutions": "0",
+    "droppedInstructions": "0",
+    "droppedInstructionsIncomplete": false,
+    "recordedBytes": "56521486",
+    "instructionTotalsComplete": true,
+    "memoryDetailsComplete": true,
+    "expectedCalls": 1,
+    "observedExecutions": 1,
+    "missingExecutionRows": 0,
+    "cacheOrNoWasmExecution": false,
+    "runtimeCostsTruncated": false,
+    "subnetRuntimeCostsTruncated": false,
+    "runtimeCostTotalsIncomplete": false,
+    "subnetRuntimeCostTotalsIncomplete": false,
+    "groups": {
+      "replicated": {
+        "executions": 1,
+        "instructions": "401660",
+        "pageAccessInstructions": "400000",
+        "accessedPages": "3",
+        "dirtyPages": "2",
+        "roundInstructions": "401660",
+        "completed": 1,
+        "aborted": 0,
+        "committed": 1,
+        "discarded": 0,
+        "unavailableInstructionCounters": 0,
+        "unavailableMemoryDetails": 0
+      },
+      "query": {
+        "executions": 0,
+        "instructions": "0",
+        "pageAccessInstructions": "0",
+        "accessedPages": "0",
+        "dirtyPages": "0",
+        "roundInstructions": "0",
+        "completed": 0,
+        "aborted": 0,
+        "committed": 0,
+        "discarded": 0,
+        "unavailableInstructionCounters": 0,
+        "unavailableMemoryDetails": 0
+      },
+      "inspection": {
+        "executions": 0,
+        "instructions": "0",
+        "pageAccessInstructions": "0",
+        "accessedPages": "0",
+        "dirtyPages": "0",
+        "roundInstructions": "0",
+        "completed": 0,
+        "aborted": 0,
+        "committed": 0,
+        "discarded": 0,
+        "unavailableInstructionCounters": 0,
+        "unavailableMemoryDetails": 0
+      }
+    },
+    "rows": [
+      {
+        "sequence": "0",
+        "api": "update",
+        "function": "canister_update noop",
+        "category": "replicated",
+        "instructions": "401660",
+        "pageAccessInstructions": "400000",
+        "accessedPages": "3",
+        "dirtyPages": "2",
+        "instructionsAvailable": true,
+        "memoryAvailable": true,
+        "detailTruncated": false,
+        "attempt": {
+          "attempt_id": "1",
+          "status": "completed",
+          "slice_count": "1",
+          "total_round_instructions": "401660",
+          "slices": [
+            {
+              "slice_index": "0",
+              "event": "finished",
+              "instructions": "401660",
+              "instruction_kind": "round_instructions"
+            }
+          ],
+          "slice_details_truncated": false,
+          "memory_details_available": true,
+          "instructions_available": true
+        },
+        "disposition": {
+          "logical_execution_id": "1",
+          "state": "committed",
+          "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+        },
+        "moduleHash": "c0846bad7d8a8d62ffb78b6e63a4ac2a60758dbd9712e377b296cc1680f7d66b",
+        "moduleHashKind": "installed_uncompressed_sha256"
+      }
+    ]
+  }
+}

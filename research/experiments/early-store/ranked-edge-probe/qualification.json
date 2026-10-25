@@ -1,0 +1,17 @@
+{
+  "baseline": "d3aad515",
+  "kind": "Native cost and behavior screen, not IC qualification",
+  "passed": 872,
+  "resultGroups": 121,
+  "failed": 0,
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-store/src/storage/graph.rs": "7d7caf81565ad726101c644c15a8a4a9d16c57a497f17224cf7370499477ac87",
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "b46ca5a52c992b0bff7b095d7710ed1f9969fbd028de1814c12b02307cc5beb3",
+    "ver1/crates/cdk-rsx-store/tests/graph_scaling.rs": "963768bc5730b489797cec0d03acaa55d91bc430348b4a967a8f5c886065ebce"
+  },
+  "logs_sha256": {
+    "ranked-edges-final-all.log.gz": "aa5cdfa43e6db29e8f2340dde64ac52c15c97ee1405d26e17f35e97afa9d7ea2",
+    "ranked-edges-final-graph.log.gz": "66c81248b544d6d8d0eb59e8d2bf817903ceef1a7e6b1cfbde87506066fb8425"
+  },
+  "review": "Independent SDK and IC source review; no algorithmic blocker. Final explicit rank guard avoids reading/writing reverse neighbors for ranked targets."
+}

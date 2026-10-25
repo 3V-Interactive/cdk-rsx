@@ -1,0 +1,110 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {
+    "Id": "fixture.recipes",
+    "Version": 1
+  },
+  "Modules": {
+    "M": "./memory/lib",
+    "R": "./Rules",
+    "O": "./Operations",
+    "I": "./interface"
+  },
+  "Types": {
+    "Data": "M.Progress",
+    "Error": "M.Error",
+    "Memory": "M.Memory",
+    "Operations": "O.Operations"
+  },
+  "Progress": {
+    "Request": "M.Request",
+    "Result": "M.Result"
+  },
+  "Defaults": {
+    "Retry": [
+      {
+        "When": "R.all",
+        "Backoff": {
+          "IntervalMillis": 1,
+          "MaxDelayMillis": 3
+        }
+      }
+    ]
+  },
+  "StartAt": "Native",
+  "States": {
+    "Native": {
+      "Type": "Remote",
+      "Input": "Request",
+      "Output": "Result",
+      "Contract": "R.contract",
+      "Call": {
+        "Interface": "I.Service",
+        "Method": "read",
+        "RequestType": "M.Request",
+        "ReplyType": "M.Result",
+        "Request": "ops.request",
+        "Reply": "R.reply"
+      },
+      "Next": "Reactor"
+    },
+    "Reactor": {
+      "Type": "Remote",
+      "Input": "Request",
+      "Output": "Result",
+      "Contract": "R.contract",
+      "Call": {
+        "Reactor": "ops.reactor",
+        "Endpoint": "I.endpoint",
+        "Caller": "R.caller",
+        "RequestType": "M.Request",
+        "ReplyType": "M.Result",
+        "Request": "ops.request",
+        "Reply": "R.reply",
+        "SendError": "R.sendError",
+        "Priority": "Maintenance"
+      },
+      "Next": "Dispatch"
+    },
+    "Dispatch": {
+      "Type": "Local",
+      "Input": "Request",
+      "Output": "Result",
+      "Dispatch": {
+        "ActionType": "M.Request",
+        "Plan": "ops.plan",
+        "Submit": "ops.submit",
+        "Error": "ops.dispatchError"
+      },
+      "Next": "Local",
+      "Capabilities": [
+        "Dispatch"
+      ]
+    },
+    "Local": {
+      "Type": "Local",
+      "Operation": "ops.local",
+      "Next": "Read",
+      "Capabilities": [
+        "State"
+      ]
+    },
+    "Read": {
+      "Type": "Read",
+      "Operation": "ops.read",
+      "Next": "Transform",
+      "Capabilities": [
+        "Read"
+      ]
+    },
+    "Transform": {
+      "Type": "Transform",
+      "Operation": "ops.transform",
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed",
+      "Input": "Result"
+    }
+  }
+}

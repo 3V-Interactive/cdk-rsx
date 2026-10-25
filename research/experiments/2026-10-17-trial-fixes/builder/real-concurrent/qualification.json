@@ -1,0 +1,147 @@
+{
+  "canonical_process_lifetimes": [
+    {
+      "revision": 1,
+      "name": "concurrent-recursive-v1",
+      "argv": [
+        "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+        "/srv/shared/code/icrustmem/ver1/tools/build-app.py",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/ver1/tests/fixtures/recursive-folders/Cargo.toml",
+        "--out-dir",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/builder/real-concurrent/artifacts",
+        "--name",
+        "concurrent-recursive-v1",
+        "--offline",
+        "--locked"
+      ],
+      "pid": 2999927,
+      "started_utc": "2026-10-17T18:54:11.694097+00:00",
+      "started_ns": 363161390181728,
+      "finished_ns": 363162162161888,
+      "finished_utc": "2026-10-17T18:54:12.465619+00:00",
+      "exit_code": 0
+    },
+    {
+      "revision": 2,
+      "name": "concurrent-recursive-v2",
+      "argv": [
+        "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+        "/srv/shared/code/icrustmem/ver1/tools/build-app.py",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/ver1/tests/fixtures/recursive-folders/Cargo.toml",
+        "--out-dir",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/builder/real-concurrent/artifacts",
+        "--name",
+        "concurrent-recursive-v2",
+        "--offline",
+        "--locked",
+        "--features",
+        "revision-two"
+      ],
+      "pid": 2999928,
+      "started_utc": "2026-10-17T18:54:11.694604+00:00",
+      "started_ns": 363161390746968,
+      "finished_ns": 363162622057242,
+      "finished_utc": "2026-10-17T18:54:12.925512+00:00",
+      "exit_code": 0
+    }
+  ],
+  "pipeline_overlap_seconds": 0.77141492,
+  "app_gate_wait_examples": [
+    {
+      "waiting_pipeline": {
+        "revision": 2,
+        "at_ns": 363161854376890,
+        "at_utc": "2026-10-17T18:54:12.157832+00:00",
+        "pid": 2999928,
+        "command": "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/bin/python3.12 /srv/shared/code/icrustmem/ver1/tools/build-app.py --manifest-path /srv/shared/code/icrustmem/ver1/tests/fixtures/recursive-folders/Cargo.toml --out-dir /srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/builder/real-concurrent/artifacts --name concurrent-recursive-v2 --offline --locked --features revision-two",
+        "wchan": "locks_lock_inode_wait",
+        "gates": [
+          {
+            "fd": 3,
+            "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/builder/real-concurrent/artifacts/.cdk-rsx-build-locks/4c813cbc500e57f929fae41f3a61751e1a32b0f0d0580ff593ecd841d149b935.lock",
+            "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t90723006\nlock:\t1: FLOCK  ADVISORY  WRITE 2999928 103:04:90723006 0 EOF\n"
+          },
+          {
+            "fd": 4,
+            "path": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9ba3e888cf37a1cfa390870dfe80e03fd62b11a1568296da94d902257cb40f83.lock",
+            "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t75021395\n"
+          }
+        ]
+      },
+      "other_pipeline_with_same_gate_held": {
+        "revision": 1,
+        "at_ns": 363161854100430,
+        "at_utc": "2026-10-17T18:54:12.157555+00:00",
+        "pid": 2999927,
+        "command": "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/bin/python3.12 /srv/shared/code/icrustmem/ver1/tools/build-app.py --manifest-path /srv/shared/code/icrustmem/ver1/tests/fixtures/recursive-folders/Cargo.toml --out-dir /srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/builder/real-concurrent/artifacts --name concurrent-recursive-v1 --offline --locked",
+        "wchan": "do_wait",
+        "gates": [
+          {
+            "fd": 3,
+            "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/builder/real-concurrent/artifacts/.cdk-rsx-build-locks/dc5784949541a17f166c7fec2b5b86a336abc62cf3354782ecf693363831d6e2.lock",
+            "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t90723005\nlock:\t1: FLOCK  ADVISORY  WRITE 2999927 103:04:90723005 0 EOF\n"
+          },
+          {
+            "fd": 4,
+            "path": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9ba3e888cf37a1cfa390870dfe80e03fd62b11a1568296da94d902257cb40f83.lock",
+            "fdinfo": "pos:\t0\nflags:\t02102002\nmnt_id:\t30\nino:\t75021395\nlock:\t1: FLOCK  ADVISORY  WRITE 2999927 103:04:75021395 0 EOF\n"
+          }
+        ]
+      },
+      "snapshot_time_gap_seconds": 0.00027646
+    }
+  ],
+  "source_inputs": 269,
+  "sources_unchanged": true,
+  "pocketic_reuse": {
+    "report": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/cleanup/artifacts/standalone/report.json",
+    "report_sha256": "0f98fc842ba157c89d4afe523b56d323cc825720b1520f379966e279fd0964eb",
+    "server": "pocket-ic-server 16.0.0",
+    "qualified_byte_identical_artifacts": [
+      {
+        "revision": 1,
+        "serial_artifact": "recursive-v1",
+        "wasm_sha256": "12c21ad1d4d211b4716425d906478e5824cdcb0230154a94a61e5a1b8cd457bd",
+        "did_sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+        "features": []
+      },
+      {
+        "revision": 2,
+        "serial_artifact": "recursive-v2",
+        "wasm_sha256": "26db0a6d7579e6c2d80f90e687fd3cea898655cc46e339b4502a51a257c78030",
+        "did_sha256": "3c11cf1537cf1871261396b6360621722d07b53071cbf35b3e0c85393b6977c0",
+        "features": [
+          "revision-two"
+        ]
+      }
+    ],
+    "recursive_checks": {
+      "canister_id": "xbze6-vd777-77777-aaaba-cai",
+      "cycle_rejection_rolls_back_stable_folder_canary": true,
+      "detach_preserves_surviving_document_alias": true,
+      "explicit_reclaim_budget_checked": 1,
+      "fresh_v2": true,
+      "fresh_v2_canister_id": "xgyck-y3777-77777-aaabq-cai",
+      "guard_before_decode": true,
+      "nested_self_referential_folder_graph": true,
+      "placement": "retained root and documents; stable folders",
+      "recursive_folder_and_document_conversion": true,
+      "same_version_keep_preserves_stable_image": true,
+      "scope": "public operations and physical stable snapshots; exact resource identity and reclamation counts are native fixture assertions",
+      "shared_document_identity_before_and_after_conversion": true,
+      "stable_v1_before_cycle": {
+        "bytes": 1376256,
+        "sha256": "133e58cd9013d7fad5632fc5738e6ff3b6f3515dc94acd61bff24bcb55b14197"
+      },
+      "stable_v2_before_repeat": {
+        "bytes": 1376256,
+        "sha256": "19a94c70be0fc06d5ebb7aec580bff32a85d5ed49a1b9020515a3109f1045892"
+      },
+      "subtree_move": true
+    }
+  },
+  "no_additional_pocketic_run": true,
+  "owned_processes_reaped": true
+}

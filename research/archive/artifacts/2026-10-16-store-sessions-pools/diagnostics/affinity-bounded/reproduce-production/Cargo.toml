@@ -1,0 +1,14 @@
+[package]
+name = "cdk-rsx-affinity-bounded-production"
+version = "0.1.0"
+edition = "2024"
+autobins = false
+[workspace]
+[dependencies]
+cdk-rsx-store = { path = "../compiled-source/production/cdk-rsx-store" }
+[[bin]]
+name = "affinity_bounded_reproduce_production"
+path = "../main.rs"
+[profile.release]
+lto = "thin"
+codegen-units = 1

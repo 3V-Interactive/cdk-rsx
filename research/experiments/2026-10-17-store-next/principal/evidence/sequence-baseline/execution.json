@@ -1,0 +1,30 @@
+{
+  "variant": "sequence-baseline",
+  "started_unix_ms": 1792276284251,
+  "temporary": "/srv/shared/code/icrustmem/tmp/p1-htnr1nmc",
+  "pid": 3338879,
+  "exit_code": 0,
+  "status": "complete",
+  "report_sha256": "04c23fe79cf887e912e80c56bf12a2364bb0b9d5fa595d940fe3cdacda700d93",
+  "runner_sha256": "1512577340fced534d22228a0883a3c48b6fa88dc4ed75a7bd7506283e1587a2",
+  "driver_cleanup": {
+    "pid": 3338879,
+    "signals": [],
+    "reaped": true,
+    "exit_code": 0
+  },
+  "server_cleanup": [
+    {
+      "pid": 3338915,
+      "start": "37619395",
+      "signals": [
+        "SIGTERM"
+      ],
+      "final_state": "gone",
+      "stopped": true
+    }
+  ],
+  "remaining_owned_servers": 0,
+  "temporary_removed": true,
+  "finished_unix_ms": 1792276291708
+}

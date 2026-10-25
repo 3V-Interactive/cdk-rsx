@@ -1,0 +1,160 @@
+type Acknowledgement = variant { Rejected : Rejection; Accepted : vec Prefix };
+type ArchiveInfo = record { end : nat; canister_id : principal; start : nat };
+type ArchivedBlocks = record {
+  args : vec TransactionRange;
+  chain : nat8;
+  callback : func (vec TransactionRange, opt nat8) -> (Result_1) query;
+};
+type AuditEntry = record { blockId : nat; message : text; timestamp : nat64 };
+type Batch = record { segments : vec Segment; version : nat };
+type Block = record { phash : opt blob; payload : blob };
+type CertifiedTip = record { tip : Tip; chain : nat8 };
+type ChainError = variant { UnknownChain : nat8 };
+type ChainInfo = record {
+  local_records : nat;
+  local_bytes : nat;
+  chain : ChainMetadata;
+  first_index : nat;
+  next_archive : opt principal;
+  log_length : nat;
+  chains : vec ChainMetadata;
+  archives : vec ArchiveInfo;
+  format : Format;
+};
+type ChainMetadata = record {
+  id : nat8;
+  name : text;
+  description : text;
+  settings : ChainSettings;
+};
+type ChainSettings = record {
+  maxRecordsToArchive : nat;
+  maxTransactionBytes : nat;
+  archiveAfterSeconds : opt nat;
+  maxActiveBytes : opt nat;
+  maxLocalPayloadBytes : nat;
+  settleToRecords : nat;
+  archiveDelayNanos : nat;
+  archiveEnabled : bool;
+  archiveDelaySeconds : nat;
+  settleToBytes : opt nat;
+  maxLocalRecords : nat;
+  maxActiveRecords : nat;
+  archiveAfterNanos : opt nat;
+  recordTransactions : bool;
+};
+type DataCertificate = record {
+  certificate : blob;
+  tips : vec CertifiedTip;
+  hash_tree : blob;
+};
+type DispatchError = variant { App : Error_1; Rechain : LibraryError };
+type DispatchError_1 = variant { App : text; Rechain : LibraryError };
+type Error = variant { overflow; invalidPrincipal; nonCanonical };
+type Error_1 = variant { Dcid : Error; EmptyName; ObjectAlreadyExists : nat };
+type Format = record {
+  block_hash : text;
+  version : nat;
+  payload_encoding : text;
+  payload_profile : text;
+};
+type Frame = record {
+  origin : Origin;
+  sequence : nat;
+  payload : Payload;
+  requiredReader : nat;
+};
+type GetBlocksResult = record {
+  chain : nat8;
+  log_length : nat;
+  blocks : vec ServiceBlock;
+  archived_blocks : Vec;
+};
+type GetBlocksResult_1 = record {
+  chain : nat8;
+  log_length : nat;
+  blocks : vec ServiceBlock;
+  archived_blocks : vec ArchivedBlocks;
+};
+type GetChainInfoArgs = record { from : opt principal };
+type LibraryError = variant {
+  StorageFull;
+  UnknownChain : nat8;
+  TransactionTooLarge : record { actual_bytes : nat64; max_bytes : nat64 };
+  PayloadEncodingFailed : text;
+};
+type Object = record { id : nat; blockId : nat; name : text };
+type Origin = record {
+  issuer : principal;
+  operation : blob;
+  caller : principal;
+};
+type Outcome = variant { Reply : blob; Expired };
+type Payload = variant {
+  Event : record { id : nat; body : blob };
+  Request : record { id : nat; expiresAt : opt int; body : blob; route : text };
+  Notify : record { body : blob; route : text };
+  Response : record { id : nat; outcome : Outcome; route : text };
+};
+type Prefix = record { priority : Priority; accepted : nat };
+type Priority = variant { Interactive; Maintenance; Control };
+type Rejection = variant { TooLarge; Version; Unauthorized };
+type Result = variant { Ok : Object; Err : DispatchError };
+type Result_1 = variant { Ok : GetBlocksResult; Err : ChainError };
+type Result_2 = variant { Ok : GetBlocksResult_1; Err : ChainError };
+type Result_3 = variant { Ok : ChainInfo; Err : ChainError };
+type Result_4 = variant { Ok : opt DataCertificate; Err : ChainError };
+type Result_5 = variant { Ok : nat; Err : DispatchError_1 };
+type SchedulerStats = record {
+  instructionYields : nat;
+  turns : nat;
+  permits : nat;
+  steps : nat;
+  drivers : nat;
+  instructionBudget : nat64;
+  callbackUnits : nat;
+  ready : nat;
+};
+type Segment = record { frames : vec Frame; priority : Priority };
+type ServiceBlock = record { id : nat; block : Block };
+type Tip = variant {
+  Tip : record { hash : blob; index : nat };
+  Empty;
+  Unrecorded;
+};
+type TransactionRange = record { start : nat; length : nat };
+type Vec = vec record {
+  args : vec record { start : nat; length : nat };
+  chain : nat8;
+  callback : func (vec record { start : nat; length : nat }, opt nat8) -> (
+      variant {
+        Ok : record {
+          chain : nat8;
+          log_length : nat;
+          blocks : vec record {
+            id : nat;
+            block : record { phash : opt blob; payload : blob };
+          };
+          archived_blocks : Vec;
+        };
+        Err : variant { UnknownChain : nat8 };
+      },
+    ) query;
+};
+service : () -> {
+  allow_reactor_peer : (principal) -> (bool);
+  audit_count : () -> (nat) query;
+  create : (text) -> (Result);
+  get_blocks : (vec TransactionRange, opt nat8) -> (Result_2) query;
+  get_chain_info : (GetChainInfoArgs, opt nat8) -> (Result_3) query;
+  get_format : () -> (Format) query;
+  get_object : (nat) -> (opt Object) query;
+  get_tip_certificate : (opt nat8) -> (Result_4) query;
+  last_audit : () -> (opt AuditEntry) query;
+  note : (text) -> (Result_5);
+  reactor_receive : (Batch) -> (Acknowledgement);
+  reactor_turn : () -> (bool);
+  rechain_maintenance_error : () -> (opt text) query;
+  rechain_retry_maintenance : () -> ();
+  scheduler_stats : () -> (SchedulerStats) query;
+}

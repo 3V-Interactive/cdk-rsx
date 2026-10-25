@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "bench_root": "/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench",
+  "runner": "/srv/shared/code/icrustmem/bench/target/x86_64-unknown-linux-gnu/release/api",
+  "runner_sha256": "a57bdbd0667d4c027ec3e5139951ad57dd052f8f3606b40fa2a29fb927e7bcdf",
+  "source_manifest_sha256": "69c505dc99f78bb49187f606ea4220e950145c8e3bb2e7475e8953bfa2050074",
+  "artifacts": {
+    "artifacts/api/map-retained.wasm": "36f15da73bccb81491f35e06a27524f31c7f4367560aa8a424e77379aecc7423",
+    "artifacts/api/map-stable.wasm": "0324ae7b1d98bf02d9615c0c174b37240f0fe791da5c323d50f33a011bc3c3d7"
+  },
+  "configuration": {
+    "kinds": [
+      "map"
+    ],
+    "placements": [
+      "retained",
+      "stable"
+    ],
+    "sizes": [
+      100000
+    ],
+    "trials": 1
+  },
+  "workers": [
+    {
+      "id": "map-retained-100000",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "retained"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    },
+    {
+      "id": "map-stable-100000",
+      "kinds": [
+        "map"
+      ],
+      "placements": [
+        "stable"
+      ],
+      "sizes": [
+        100000
+      ],
+      "trials": 1,
+      "role": "measurement"
+    }
+  ]
+}

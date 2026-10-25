@@ -1,0 +1,325 @@
+{
+  "status": "PASS",
+  "scope": "Frozen final compact/result-pool/body composition populated SDK screen only. Components and RRT/lifecycle gates remain separately scoped.",
+  "runtime_revision": "623f8d6b9ef538bf9663b2638b386f5bee713348",
+  "composition": "selected8b plus bb14/af0 compact values and body7e/584/44b; no writer/e210/graphpool/origin",
+  "rows": 96,
+  "intervals": 288,
+  "measured_calls": 2568,
+  "sizes": [
+    100,
+    100000
+  ],
+  "trials": 3,
+  "all_288_full_samples_bit_identical_to_control": true,
+  "actions_outcomes_state_reported_memory_identical": true,
+  "source_files": 356,
+  "source_guard_unchanged_build_and_run": true,
+  "canonical_fresh_native_DID_all3_equal_qualified_control": true,
+  "runner_sha256": "526a1fdb8721b89e824ae7a022177caba6c98011464580b06467234e94cbc4b7",
+  "observer_sha256": "7c4795b61dcaae4dd34e1da68cb6e49ba2431d611183397a4684b7ee9926df5b",
+  "control": {
+    "runtime_revision": "30620aa9",
+    "path": "rrt/tmp/perf-round3/allocator-control-align/main-composition/results.json",
+    "sha256": "1e90c3178c1b08bd179ab2b0b7fe657cd375dcfea03f1c8eddaddf46101b49de",
+    "no_control_rebuild_or_execution": true
+  },
+  "candidate_results_sha256": "e31e3d385b58600acd99cde3b5e3326580038e4e582276195a3f0efd01a8cf07",
+  "canonical_build_wall_seconds": [
+    11.606174210028257,
+    5.845886457012966,
+    4.088359071989544
+  ],
+  "canonical_build_sum_wall_seconds": 21.540419739030767,
+  "execution_wall_seconds": 19.391678766987752,
+  "independent_root_review_sha256": "66b0602a2ba8d48f50b508bc947487ecb29eb5aafab6e1ad3e6fcbde5cdb62ee",
+  "archive": {
+    "path": "evidence.tar.gz",
+    "sha256": "9571146a15702378cd563d0bc09aa262c08aade300af8d4d861dfc096e5839ae",
+    "bytes": 1896227,
+    "members": {
+      "actual/canonical/rsx-heap/rsx-heap.SHA256SUMS": {
+        "sha256": "63ed5117766a23bc5ddab6f53af90095c0cb549a9946fec254edb7cfaaa8d1ed",
+        "bytes": 509
+      },
+      "actual/canonical/rsx-heap/rsx-heap.build.json": {
+        "sha256": "4e72ca3eac6faa53d5287be25dc5fec4900ff7e8e2dfb0462bd4f795391ee947",
+        "bytes": 2643
+      },
+      "actual/canonical/rsx-heap/rsx-heap.did": {
+        "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6",
+        "bytes": 910
+      },
+      "actual/canonical/rsx-heap/rsx-heap.inspect.json": {
+        "sha256": "803769de3127e9e3a4d395006b9d8b2b6b2775c336803efd03c14290c437ab8f",
+        "bytes": 58
+      },
+      "actual/canonical/rsx-heap/rsx-heap.memory.json": {
+        "sha256": "b49dea272cacfb0f4d885ed8061eb613d02ee211ea9d65cf0ddffeb982553e08",
+        "bytes": 626
+      },
+      "actual/canonical/rsx-heap/rsx-heap.toolchain.txt": {
+        "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+        "bytes": 214
+      },
+      "actual/canonical/rsx-heap/rsx-heap.wasm": {
+        "sha256": "1e0813f47515c3183ac8aef6c4ba9a884068b8a14fe1a44ecac55bd3f72414f3",
+        "bytes": 821891
+      },
+      "actual/canonical/rsx-retained/rsx-retained.SHA256SUMS": {
+        "sha256": "1b9dac02ea3cd2d610a448f5b2fb35f69e90a99ea7d6f69659946a5bcaad21fb",
+        "bytes": 533
+      },
+      "actual/canonical/rsx-retained/rsx-retained.build.json": {
+        "sha256": "c816baa4ac56cff9f768937e3995cfe27baf5456dcfeca2244c324a2ed254eaa",
+        "bytes": 2663
+      },
+      "actual/canonical/rsx-retained/rsx-retained.did": {
+        "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6",
+        "bytes": 910
+      },
+      "actual/canonical/rsx-retained/rsx-retained.inspect.json": {
+        "sha256": "41be7a42fda03d114221e45a66e749352f051e9ec25d0638cbcb9e35bbf30962",
+        "bytes": 58
+      },
+      "actual/canonical/rsx-retained/rsx-retained.memory.json": {
+        "sha256": "f83248a0fa4be7097f0bf9f73f883c52139bc24fc987b234d4f31eafba63b818",
+        "bytes": 626
+      },
+      "actual/canonical/rsx-retained/rsx-retained.toolchain.txt": {
+        "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+        "bytes": 214
+      },
+      "actual/canonical/rsx-retained/rsx-retained.wasm": {
+        "sha256": "d4cf553ea7ed85b4e24dab38a143d36ba867dc653f68078f5a661c49575e81ff",
+        "bytes": 897685
+      },
+      "actual/canonical/rsx-stable/rsx-stable.SHA256SUMS": {
+        "sha256": "98ca2581f99a06edb6b895da9f1062f1067a0a08124e8e77396e871def3023f3",
+        "bytes": 521
+      },
+      "actual/canonical/rsx-stable/rsx-stable.build.json": {
+        "sha256": "260ca4ba0785cd424f9991c7d7e47537b8e036e106074e5949feb6edf2341cd4",
+        "bytes": 2652
+      },
+      "actual/canonical/rsx-stable/rsx-stable.did": {
+        "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6",
+        "bytes": 910
+      },
+      "actual/canonical/rsx-stable/rsx-stable.inspect.json": {
+        "sha256": "dc7c85bf44699c704f9bac94cf00a061bb68fa844535ec248e083954ae67eb5a",
+        "bytes": 58
+      },
+      "actual/canonical/rsx-stable/rsx-stable.memory.json": {
+        "sha256": "f83248a0fa4be7097f0bf9f73f883c52139bc24fc987b234d4f31eafba63b818",
+        "bytes": 626
+      },
+      "actual/canonical/rsx-stable/rsx-stable.toolchain.txt": {
+        "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+        "bytes": 214
+      },
+      "actual/canonical/rsx-stable/rsx-stable.wasm": {
+        "sha256": "859fad7afdd5154891050fda5a8aa63a971b5758ed9a216963b543973f5c72ce",
+        "bytes": 927983
+      },
+      "actual/comparison-final306.json": {
+        "sha256": "d04fd9a6575f824d83dcf399c73940e92773f5eef6ef681e196bc30c615a776f",
+        "bytes": 37985
+      },
+      "actual/controls.json": {
+        "sha256": "4a0ac29b62e9cce85e6ea572c677a7ff9495b9981c8b920cb8c495eae47a1340",
+        "bytes": 2085
+      },
+      "actual/execution-audit.json": {
+        "sha256": "697c5d68eaf52ae2ce603436a6d4f45462d8015fc126390bba56a7513576c443",
+        "bytes": 956
+      },
+      "actual/inputs/rsx-heap.instructions.json": {
+        "sha256": "75036ecb207155099b5deeda7518d58219f209a06c3fba608d0759ee19a67532",
+        "bytes": 1529
+      },
+      "actual/inputs/rsx-heap.wasm": {
+        "sha256": "c71937e7822f15a6b4316128bb67cebf3b609ee00415334bf15f101f053029a4",
+        "bytes": 822335
+      },
+      "actual/inputs/rsx-retained.instructions.json": {
+        "sha256": "74b005a413c44be46be0aa7de6b4378b7cab99fc8eb384d3dc86bc4685754686",
+        "bytes": 1529
+      },
+      "actual/inputs/rsx-retained.wasm": {
+        "sha256": "a2ca3475635df9490e1be6657ada87b04b10380aa4a149d18c1be18861d4f884",
+        "bytes": 898129
+      },
+      "actual/inputs/rsx-stable.instructions.json": {
+        "sha256": "bd27782fae9f6db1caa9336936a089e3ee0d6476c9b31ebf6db4d80fe5c9645a",
+        "bytes": 1529
+      },
+      "actual/inputs/rsx-stable.wasm": {
+        "sha256": "a4a169c2f5f1a8366fff3417996397bc1d2bd3f6748acc298d6b930ff3fb1fc7",
+        "bytes": 928427
+      },
+      "actual/launch.json": {
+        "sha256": "0260854560da6823cc836cd021142ec49fef21a582dd0e24f46ad52f24ecf7a0",
+        "bytes": 9459
+      },
+      "actual/results.json": {
+        "sha256": "e31e3d385b58600acd99cde3b5e3326580038e4e582276195a3f0efd01a8cf07",
+        "bytes": 703818
+      },
+      "actual/root-review.json": {
+        "sha256": "66b0602a2ba8d48f50b508bc947487ecb29eb5aafab6e1ad3e6fcbde5cdb62ee",
+        "bytes": 554
+      },
+      "actual/rsx-heap-100.json": {
+        "sha256": "dd55eb055c1279b110dde8267f834436ab74b02cfbf5fc95bbd604605c3fd8eb",
+        "bytes": 85293
+      },
+      "actual/rsx-heap-100000.json": {
+        "sha256": "dc0a548f0e7418ee5be5a9f29407c707c4c53d2487d2992857cb56d48f97a133",
+        "bytes": 90532
+      },
+      "actual/rsx-heap-build.log": {
+        "sha256": "874afeeca5e655e03790a691b7b28bb59113cb698fe64ffe6c7736fa1a967f72",
+        "bytes": 6253
+      },
+      "actual/rsx-heap-inputs.json": {
+        "sha256": "4afa9efdbfa1e5badcd32a2bd995e4f37ff25c4d2f814ec5dfc34d76e65d51f2",
+        "bytes": 43998
+      },
+      "actual/rsx-heap-observe.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "actual/rsx-heap-observer-smoke.json": {
+        "sha256": "c4ad8faa0d5d1112e2ceaa67e7abdb6db82d120c3c3de15fab03405fc9cfca8a",
+        "bytes": 28522
+      },
+      "actual/rsx-retained-100.json": {
+        "sha256": "f71b721fd11b32bbfd617966183862a77ba240a2f062d1a294d5989b2475206e",
+        "bytes": 85300
+      },
+      "actual/rsx-retained-100000.json": {
+        "sha256": "1b3d9e82133270bcc7f498b5e553042c4b535725ea13934886d6e41ae7728157",
+        "bytes": 90548
+      },
+      "actual/rsx-retained-build.log": {
+        "sha256": "ca76dced7486cc0595665192a121f9f95f590e6619d936ea2c069cd6f64daf30",
+        "bytes": 7485
+      },
+      "actual/rsx-retained-inputs.json": {
+        "sha256": "37523b0f9b1c647a7337376d4ff06e0b8647e9d8a103a59eda24331457269335",
+        "bytes": 44002
+      },
+      "actual/rsx-retained-observe.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "actual/rsx-retained-observer-smoke.json": {
+        "sha256": "8240415fc349538c0bb6fc1ea9a0abe10cd70f60e2be44f89feab198d02c1986",
+        "bytes": 28529
+      },
+      "actual/rsx-stable-100.json": {
+        "sha256": "247c33fea36417cdeddeb23045299ba9aec0caafcde08f4c269efca92e1fe0c2",
+        "bytes": 85478
+      },
+      "actual/rsx-stable-100000.json": {
+        "sha256": "ef3741dfbec2a5d0f353051ff20d10efb6bb9f88e9006a7421e877fe0b511c9a",
+        "bytes": 90713
+      },
+      "actual/rsx-stable-build.log": {
+        "sha256": "708866386a7ff9337eb52137be3a6f3733f0702c8576ed44819eb1d1ceeffb03",
+        "bytes": 4836
+      },
+      "actual/rsx-stable-inputs.json": {
+        "sha256": "773f4118de8190a815628811a7f1b8bfad911729d401ecccea23d19e05259329",
+        "bytes": 44000
+      },
+      "actual/rsx-stable-observe.log": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "actual/rsx-stable-observer-smoke.json": {
+        "sha256": "0a25b3a0b4a8eac2f5a0a92801934665c1df4ae7b16e9b98eda36d08926d3a93",
+        "bytes": 28574
+      },
+      "actual/run.log": {
+        "sha256": "09561801fad23cf19dee064c63dfde95a7129e99f69d4a577fc55afd7961c065",
+        "bytes": 297
+      },
+      "actual/source-after-build.json": {
+        "sha256": "118565d5097600841f112274548d210d65ca185378392bcd8cdcc8d168b0f972",
+        "bytes": 43081
+      },
+      "actual/source-after-run.json": {
+        "sha256": "118565d5097600841f112274548d210d65ca185378392bcd8cdcc8d168b0f972",
+        "bytes": 43081
+      },
+      "actual/source-before.json": {
+        "sha256": "118565d5097600841f112274548d210d65ca185378392bcd8cdcc8d168b0f972",
+        "bytes": 43081
+      },
+      "actual/stages/rsx-heap/events.jsonl": {
+        "sha256": "467bb662a97215f432bfa28c3ddb8459dc0d95e5eb14ca912a702f2cb8d13982",
+        "bytes": 2176
+      },
+      "actual/stages/rsx-heap/native-cargo.json": {
+        "sha256": "484a9e9840d06c7b7c52392776a6422b0218abd3000718620efa20dd94e58a47",
+        "bytes": 256057
+      },
+      "actual/stages/rsx-heap/wasm-cargo.json": {
+        "sha256": "dcd546c341f8ae4738278043906c3f6f953d7a92dcb725ea7306921f35a8b9af",
+        "bytes": 365239
+      },
+      "actual/stages/rsx-retained/events.jsonl": {
+        "sha256": "362c171df4e711cab7076ce6bc4281c41cca9b6cc0ef2e046955b0f32a6eb895",
+        "bytes": 2188
+      },
+      "actual/stages/rsx-retained/native-cargo.json": {
+        "sha256": "8f39bd2c6d93650fa2ce1788ef95c5e99ce91159f1ebe460b5dd86299a7ae9f4",
+        "bytes": 258806
+      },
+      "actual/stages/rsx-retained/wasm-cargo.json": {
+        "sha256": "08d2d26f436a09a442c2837e27c2576b7aca8c9d692f3869a67e479db507bd0f",
+        "bytes": 369407
+      },
+      "actual/stages/rsx-stable/events.jsonl": {
+        "sha256": "32884fd4acf56c08f91ea9e76c8f8c38a58238c37badc76a99c84ad15fca77ff",
+        "bytes": 2178
+      },
+      "actual/stages/rsx-stable/native-cargo.json": {
+        "sha256": "3ae98e4caf844e454f2ef5d806abf535c3750517ee0c7230e217281ee322d846",
+        "bytes": 258790
+      },
+      "actual/stages/rsx-stable/wasm-cargo.json": {
+        "sha256": "0b9c35464df8762bc476d1f4966724a794bfb369979c9f1f00dcaef1ba767cf6",
+        "bytes": 369391
+      },
+      "actual/upstream-stable-100.json": {
+        "sha256": "b0af9fcbb04bf89763900ca9634d64091cfa5c7ec217fbabe577aa4a2605b50e",
+        "bytes": 85343
+      },
+      "actual/upstream-stable-100000.json": {
+        "sha256": "c9a449e75179d9afb950b8ae703772e4fd2ab645b8b88f4e5220788d1a021187",
+        "bytes": 90540
+      },
+      "actual/upstream-stable-observer-smoke.json": {
+        "sha256": "8a4cf6ac128b8cb155e64f26d6922b1650b114e572723f97ad4739476795c665",
+        "bytes": 28536
+      },
+      "host/compare.py": {
+        "sha256": "a9ae9372b60ebb3a94281e0bd1fa263d3ee03442523adbf30216193e00a4fc55",
+        "bytes": 3748
+      },
+      "host/run.py": {
+        "sha256": "e84884c011d5cc2ededa13d3a01e2f637b355c0b3a1ed7377c5b1ad7dd78858e",
+        "bytes": 6236
+      }
+    }
+  },
+  "immutable_raw_outputs": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-sdk-app",
+  "limits": [
+    "The existing application scenarios do not instantiate the new compact/body representations; exact nonregression here is a shared SDK regression gate, not feature lifecycle or RRT throughput evidence.",
+    "Original metered returning-wrapper instructions and no-op/cycles remain separate; no subtraction or bytes-to-instruction conversion.",
+    "Old controls and qualified host binaries are reused by exact hash, not duplicated in this packet. Full canister input/artifact hashes remain in actual/launch.json."
+  ]
+}

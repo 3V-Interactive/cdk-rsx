@@ -1,0 +1,182 @@
+{
+  "status": "passed",
+  "started_at": "2026-10-20T04:18:47.246Z",
+  "checks": {
+    "four_source_built_variants_verified": true,
+    "v1_install_has_one_nested_root_and_inventoried_alias": true,
+    "child_move_cycle_rejection_forgotten_ticket_retirement_and_stale_binding": true,
+    "ordinary_ic_trap_rolls_back_native_allocations_and_payloads": true,
+    "changed_business_wasm_preserves_native_addresses_and_payloads": true,
+    "repeated_keep_drops_transient_cycle_and_retained_alias_before_static_reset": true,
+    "clean_marker_cannot_be_reused_by_skip_pre_upgrade": true,
+    "changed_physical_layout_rejected_without_reinterpreting_saved_state": true,
+    "nested_conversion_trap_restores_old_code_memory_allocator_and_services": true,
+    "root_and_children_convert_without_copying_unchanged_payload_buffers": true,
+    "already_converted_root_reopens_without_reapplying_v1_conversion": true,
+    "converted_modules_continue_to_mutate_and_manage_nested_owners": true,
+    "fresh_v2_install_needs_no_historical_root": true
+  },
+  "snapshots": {
+    "installed": {
+      "schema": 1,
+      "business": 1,
+      "value": "7",
+      "len": "2",
+      "checksum": "225",
+      "buffer": "2229024",
+      "leaf": {
+        "value": "17",
+        "len": "2048",
+        "checksum": "3672178547022291732",
+        "strong": "2",
+        "buffer": "2236448",
+        "added": "0"
+      },
+      "branch": "55",
+      "added": "0",
+      "fail_upgrade": false
+    },
+    "before_conversion": {
+      "schema": 1,
+      "business": 2,
+      "value": "161",
+      "len": "156",
+      "checksum": "15333124441841173413",
+      "buffer": "2240544",
+      "leaf": {
+        "value": "171",
+        "len": "2048",
+        "checksum": "3672178547022291732",
+        "strong": "2",
+        "buffer": "2236448",
+        "added": "0"
+      },
+      "branch": "55",
+      "added": "0",
+      "fail_upgrade": false
+    },
+    "converted": {
+      "schema": 2,
+      "business": 1,
+      "value": "161",
+      "len": "156",
+      "checksum": "15333124441841173413",
+      "buffer": "2240544",
+      "leaf": {
+        "value": "171",
+        "len": "2048",
+        "checksum": "3672178547022291732",
+        "strong": "2",
+        "buffer": "2236448",
+        "added": "700"
+      },
+      "branch": "55",
+      "added": "900",
+      "fail_upgrade": false
+    },
+    "final": {
+      "schema": 2,
+      "business": 1,
+      "value": "417",
+      "len": "412",
+      "checksum": "7264597098654098469",
+      "buffer": "2261024",
+      "leaf": {
+        "value": "427",
+        "len": "2048",
+        "checksum": "3672178547022291732",
+        "strong": "2",
+        "buffer": "2236448",
+        "added": "700"
+      },
+      "branch": "55",
+      "added": "900",
+      "fail_upgrade": false
+    },
+    "fresh_v2": {
+      "schema": 2,
+      "business": 1,
+      "value": "7",
+      "len": "2",
+      "checksum": "225",
+      "buffer": "2229024",
+      "leaf": {
+        "value": "17",
+        "len": "2048",
+        "checksum": "3672178547022291732",
+        "strong": "2",
+        "buffer": "2236448",
+        "added": "700"
+      },
+      "branch": "55",
+      "added": "900",
+      "fail_upgrade": false
+    }
+  },
+  "rejections": {
+    "ordinary_late_trap": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional retained allocator rollback'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\nsrrt_arena_probe_canister::trap_after_append\nsrrt_arena_probe_canister::__canister_method_trap_after_append::{closure#0}\ncdk_rsx_executor::machinery::enter_current_method::<(), cdk_rsx_executor::machinery::in_tracking_executor_context<(), srrt_arena_probe_canister::__canister_method_trap_after_append::{closure#0}>::{closure#1}>\ncanister_update trap_after_append\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true",
+    "skip_old_shutdown": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister trapped: unreachable.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped. Reject code: CanisterError. Error code: CanisterTrapped. Certified: true",
+    "incompatible_physical_layout": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister trapped: unreachable.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped. Reject code: CanisterError. Error code: CanisterTrapped. Certified: true",
+    "nested_conversion_late_trap": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'intentional nested root conversion rollback'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\nsrrt_arena_probe_canister::root::upgrade::{closure#1}\nsrrt_arena_probe_canister::root::upgrade\nsrrt_arena_probe_canister::root::restore\ncanister_post_upgrade\nunknown function at index 526\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+  },
+  "artifacts": {
+    "v1": {
+      "directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/probe-v1-qualified",
+      "manifest_sha256": "b6a6e658a03f1fbdcf047189ed0421a0837f4e0126979ba22ae1eff671d6758c",
+      "files_checked": 603,
+      "wasm_sha256": "de950b8b8d77a145a01209ea115ab969129b7d2c27d27bd11c87797bd0bad18a",
+      "raw_sha256": "aa35e2c575be7a170cb612c4db8156382b42ccd6e1d2413d4a5de55aae1ea737",
+      "wasm_bytes": 268992,
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "features": []
+    },
+    "business": {
+      "directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/probe-business-two",
+      "manifest_sha256": "8bafe34667104f5d69fa01ddf9b75d87134a0788ca164a5c70f399a30dd376f0",
+      "files_checked": 603,
+      "wasm_sha256": "00202d8038d152d530b7b2d48b2add64a284e69cbb6e67767820f998e4f1e7ab",
+      "raw_sha256": "b06991d6b561068445b9573a66cce758cbbf9dd9f79aacfbe4829b753c489294",
+      "wasm_bytes": 268992,
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "features": [
+        "business-two"
+      ]
+    },
+    "v2": {
+      "directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/probe-v2",
+      "manifest_sha256": "1dbe4376f2f6af0a18381c5fdf94167c99c0e69bcd4ad4e75d5a2b3655273e74",
+      "files_checked": 603,
+      "wasm_sha256": "fca8c665f426113f1cc7ca73fb0485f098fde2fd51e78042b30da20745af5ce0",
+      "raw_sha256": "f3eda3fe5a8b00d0b5310f7f4875d74c3b67e6473bddbae16c24e44c137bccc7",
+      "wasm_bytes": 306363,
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "features": [
+        "revision-two"
+      ]
+    },
+    "incompatible": {
+      "directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/probe-incompatible",
+      "manifest_sha256": "738f80489a8b25af9a7407a7f848ce2be1db2703dc10a258623ba316ddb4e27d",
+      "files_checked": 603,
+      "wasm_sha256": "f87c7f442097457272e0bd04b252acd8857783971c1f2027f87534a419bd136a",
+      "raw_sha256": "ffe2ef391d16164c9a4066708943ef5e085ffec5e0ed8b81a6501d5746197dcf",
+      "wasm_bytes": 269054,
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "features": [
+        "incompatible-layout"
+      ]
+    }
+  },
+  "scope": "Nested native root conversion and allocator/teardown lifecycle fixture; no pending async work or Heavy16 performance claim",
+  "runner": {
+    "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-20-minimal-upgrades/lifecycle.mjs",
+    "sha256": "1aa5a0f4c5848d75c4e8f9f6078c0999a06a7d2e4b98831aa9bb5f7b4d2221f7"
+  },
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+    "url": "http://127.0.0.1:42653"
+  },
+  "canister_id": "xp3jw-ot777-77777-aaaaa-cai",
+  "finished_at": "2026-10-20T04:18:49.292Z"
+}

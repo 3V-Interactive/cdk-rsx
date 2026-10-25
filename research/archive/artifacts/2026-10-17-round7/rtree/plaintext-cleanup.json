@@ -1,0 +1,52 @@
+{
+  "status": "complete",
+  "policy": "Remove only independently audited plaintext worker duplicates after exact original-byte/gzip preflight; preserve compressed evidence and receipts.",
+  "run": "bench/results/2026-10-17-111349",
+  "canonical_sha256": "92bc07652183955057b0538f2d3b85b8ccce7ac739e09e49eb7a60dd0ef230f0",
+  "files_removed": 6,
+  "bytes_released": 1302590,
+  "records": [
+    {
+      "path": "bench/results/2026-10-17-111349/workers/worker-0001/api.json",
+      "sha256": "1b190b344798ff749f0141beccc63b9a2dcbf8ec7a86a477e31c7a9411747f9f",
+      "bytes": 378543,
+      "archive": "bench/results/2026-10-17-111349/merged/inputs/shard-01/api.json.gz",
+      "archive_sha256": "6da1d68a77f18e335b14b08561ecdff476bb6fcd375c5c4d74d665678f4cf6ae"
+    },
+    {
+      "path": "bench/results/2026-10-17-111349/workers/worker-0002/api.json",
+      "sha256": "78edaa0e7cae33745e3ffc9e4b718b87381ef6a49d92e93136a76d2c6344e30f",
+      "bytes": 380595,
+      "archive": "bench/results/2026-10-17-111349/merged/inputs/shard-02/api.json.gz",
+      "archive_sha256": "bfb25fe058dc9cf3f2ef4ecab195c2e38245342ad47a1f0eb8906ef14917e0d2"
+    },
+    {
+      "path": "bench/results/2026-10-17-111349/workers/worker-0003/api.json",
+      "sha256": "e424832b3b9145d6ac6b94621b5ad9e70091309dac2f7f563f25037ff6fd7b8e",
+      "bytes": 148515,
+      "archive": "bench/results/2026-10-17-111349/merged/inputs/shard-03/api.json.gz",
+      "archive_sha256": "7908f396e19bd9c15d2f6f1b4f97dd4814b7a87aca6b8f8e629ba0bbbfc08e58"
+    },
+    {
+      "path": "bench/results/2026-10-17-111349/workers/worker-0004/api.json",
+      "sha256": "bd9c272f173e892c932fa7c3869e5b8d59eaa1cb0c7986d28fa7e5ba17585fd5",
+      "bytes": 148881,
+      "archive": "bench/results/2026-10-17-111349/merged/inputs/shard-04/api.json.gz",
+      "archive_sha256": "ba90b87d4ffc6515e43ec42fd045debc40f3aefb96a8c56af19bb2e6f487a842"
+    },
+    {
+      "path": "bench/results/2026-10-17-111349/workers/worker-0005/api.json",
+      "sha256": "003429bc7647fda96a12d9050f9f4a8f0aa542b627cd2bdeaded2a24629ac58d",
+      "bytes": 122917,
+      "archive": "bench/results/2026-10-17-111349/merged/inputs/shard-05/api.json.gz",
+      "archive_sha256": "c3d5e19a33dbfc725a0cdd83906e01be9ddcd14fe3d37e90b79ad6c5a5962b35"
+    },
+    {
+      "path": "bench/results/2026-10-17-111349/workers/worker-0006/api.json",
+      "sha256": "358aef3b6e724579cf0f53aed00c2ff610cde171df3613a55ac74abbd8b6b6c9",
+      "bytes": 123139,
+      "archive": "bench/results/2026-10-17-111349/merged/inputs/shard-06/api.json.gz",
+      "archive_sha256": "14d297b3e0253a5268fa92df9803e03e8276beaa4a208432459d4a967aa3ce84"
+    }
+  ]
+}

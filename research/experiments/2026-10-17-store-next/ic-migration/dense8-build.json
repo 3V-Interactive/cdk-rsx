@@ -1,0 +1,26 @@
+{
+  "sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1",
+  "sdk_git_head": "ba69e2e522b8a6bfb76ed3a9f8b70e48b623f3f0",
+  "sdk_source_inventory_sha256": "48bd9e3b9772bd16e4d4a8cd9e78b9ee1c3547a419644f6b352d9e7a224a9979",
+  "fixture_inputs": {
+    "Cargo.lock": "75c967aecebd05ea2776666c65dc23e2a8561b856c0779eedcf4c54ba8955ed6",
+    "Cargo.toml": "5f6b223a6f714b9659aba08c736d521fb1292a06092fb1ed1a483fc59888ada7",
+    "src/catalog/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/catalog/memory/v1.rs": "104ae437d590e00788f207ac8d2545b0fbb5b75d6d1a62024034d922ad44eb01",
+    "src/catalog/memory/v2.rs": "ee8ccb9f42e273a4dee222652742db156c93586d960cef005272ecb4d78777d0",
+    "src/catalog/mod.rs": "2710c25542ecd21a231378d670703f95f77d9c2721c99544483e878e671cfdc0",
+    "src/lib.rs": "f53cb30a103a3d7ef90021a2d7187f9bc7d36f23c30d32aec4f301ebee2e2bab",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "00f1c1409111c23421a8901c8ad2cb95c51e2f8b19b6a063268074711affd5a1",
+    "src/root/memory/v2.rs": "d0a4c08af8d8d781ff565098aa7badb3ad2406d94c1a9b280350e3a160ec666a",
+    "src/root/mod.rs": "63a2c029e91ae765a7b2d76c4c646843da24d31320b7d8d49630bc33b9491847"
+  },
+  "artifacts": {
+    "retained-fail.wasm": "8cc6fd5bce17f305ec7cdc7a720400c356bdb1b588949c9e19c30d0130e4d928",
+    "retained-v1.wasm": "ded88d0f9a0da4394c6c0fa6c4319cde1c185bf2ddea09dd4e2bc329a055b978",
+    "retained-v2.wasm": "f055453aae714eeecbfa7371b4d040d7b14e66f7ed40de660e316c93477f148d",
+    "stable-fail.wasm": "c9ba872576a11ca20bc346d5bf736c9cd920e30a8ef8015128766b7a80ecb8ca",
+    "stable-v1.wasm": "cc0e75929beb5cd950f449a620653f4480e89cbc998e6982549f1e4ff6a0ecc2",
+    "stable-v2.wasm": "7604dfd8c5373c32b18a0a121881e52871adfbb86257d9e2fda92e694f3fdf7a"
+  }
+}

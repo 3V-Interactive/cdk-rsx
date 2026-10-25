@@ -1,0 +1,35 @@
+{
+  "FormatVersion": 1,
+  "Workflow": {
+    "Id": "fixture.contract",
+    "Version": 1
+  },
+  "Modules": {
+    "M": "./memory/lib",
+    "R": "./Rules",
+    "O": "./Operations"
+  },
+  "Types": {
+    "Data": "M.Progress",
+    "Error": "M.Error",
+    "Memory": "M.Memory",
+    "Operations": "O.Operations"
+  },
+  "Progress": {
+    "Request": "M.Request",
+    "Result": "M.Result"
+  },
+  "StartAt": "Send",
+  "States": {
+    "Send": {
+      "Type": "Remote",
+      "Operation": "ops.send",
+      "Contract": "R.contract",
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed",
+      "Input": "Result"
+    }
+  }
+}

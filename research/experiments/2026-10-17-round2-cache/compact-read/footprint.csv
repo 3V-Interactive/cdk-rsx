@@ -1,0 +1,49 @@
+variant,type,size,alignment
+baseline,Descriptor,280,8
+baseline,Block,136,8
+baseline,ObjectAccess,48,8
+baseline,InlineCache<u64; u64>,48,8
+baseline,InlineCache<ResourceId; Descriptor>,336,8
+baseline,InlineCache<(ResourceId; BlockId); Block>,208,8
+baseline,InlineCache<(ResourceId; BlockId); (u64;u64)>,96,8
+baseline,InlineCache<ResourceId; ObjectAccess>,104,8
+baseline,ReadCache,648,8
+baseline,Store<VecMemory>,184,8
+baseline,Read<'static;VecMemory>,704,8
+baseline,Write<'static;VecMemory>,704,8
+compact_read,Descriptor,280,8
+compact_read,Block,136,8
+compact_read,ObjectAccess,48,8
+compact_read,InlineCache<u64; u64>,48,8
+compact_read,InlineCache<ResourceId; Descriptor>,336,8
+compact_read,InlineCache<(ResourceId; BlockId); Block>,208,8
+compact_read,InlineCache<(ResourceId; BlockId); (u64;u64)>,96,8
+compact_read,InlineCache<ResourceId; ObjectAccess>,104,8
+compact_read,ReadCache,536,8
+compact_read,Store<VecMemory>,184,8
+compact_read,Read<'static;VecMemory>,592,8
+compact_read,Write<'static;VecMemory>,704,8
+inline_four,Descriptor,280,8
+inline_four,Block,136,8
+inline_four,ObjectAccess,48,8
+inline_four,InlineCache<u64; u64>,120,8
+inline_four,InlineCache<ResourceId; Descriptor>,1272,8
+inline_four,InlineCache<(ResourceId; BlockId); Block>,760,8
+inline_four,InlineCache<(ResourceId; BlockId); (u64;u64)>,312,8
+inline_four,InlineCache<ResourceId; ObjectAccess>,344,8
+inline_four,ReadCache,2376,8
+inline_four,Store<VecMemory>,328,8
+inline_four,Read<'static;VecMemory>,2432,8
+inline_four,Write<'static;VecMemory>,2216,8
+compact_inline_four,Descriptor,280,8
+compact_inline_four,Block,136,8
+compact_inline_four,ObjectAccess,48,8
+compact_inline_four,InlineCache<u64; u64>,120,8
+compact_inline_four,InlineCache<ResourceId; Descriptor>,1272,8
+compact_inline_four,InlineCache<(ResourceId; BlockId); Block>,760,8
+compact_inline_four,InlineCache<(ResourceId; BlockId); (u64;u64)>,312,8
+compact_inline_four,InlineCache<ResourceId; ObjectAccess>,344,8
+compact_inline_four,ReadCache,1928,8
+compact_inline_four,Store<VecMemory>,328,8
+compact_inline_four,Read<'static;VecMemory>,1984,8
+compact_inline_four,Write<'static;VecMemory>,2216,8

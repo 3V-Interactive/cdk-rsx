@@ -1,0 +1,23 @@
+2026-10-19T04:21:40.783127Z  INFO pocket_ic_server: The PocketIC server is listening on port 40677
+rtree-stable n=100 trial=1 len: 13300 body / 8909 inner, verified
+rtree-stable n=100 trial=1 is-empty: 13294 body / 8903 inner, verified
+rtree-stable n=100 trial=1 search-point-hit: 108005 body / 103470 inner, verified
+rtree-stable n=100 trial=1 search-point-miss: 18716 body / 14060 inner, verified
+rtree-stable n=100 trial=1 search-boundary: 104821 body / 100165 inner, verified
+rtree-stable n=100 trial=1 search-window: 131576 body / 126680 inner, verified
+rtree-stable n=100 trial=1 search-page-node-budget: 20291 body / 15635 inner, verified
+rtree-stable n=100 trial=1 search-pages-budget-1: 263748 body / 259213 inner, verified
+rtree-stable n=100 trial=1 search-pages-budget-8: 187902 body / 183367 inner, verified
+rtree-stable n=100 trial=1 search-pages-budget-128: 191452 body / 186917 inner, verified
+rtree-stable n=100 trial=1 search-pages-result-1: 619413 body / 614878 inner, verified
+rtree-stable n=100 trial=1 search-pages-result-256: 174299 body / 169764 inner, verified
+rtree-stable n=100 trial=1 insert-single: 353949 body / 269870 inner, verified
+rtree-stable n=100 trial=1 insert-batch: 1554852 body / 1470773 inner, verified
+rtree-stable n=100 trial=1 insert-duplicate: 470192 body / 386113 inner, verified
+rtree-stable n=100 trial=1 remove-single: 352099 body / 268020 inner, verified
+rtree-stable n=100 trial=1 remove-batch: 1247731 body / 1163652 inner, verified
+rtree-stable n=100 trial=1 remove-budget-4096: 352078 body / 267999 inner, verified
+rtree-stable n=100 trial=1 remove-budget-65536: 352078 body / 267999 inner, verified
+rtree-stable n=100 trial=1 remove-missing: 94727 body / 10648 inner, verified
+rtree-stable n=100 trial=1 remove-missing-budget-1: 94706 body / 10627 inner, verified
+PASS: 22 verified samples; /srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-cache-align/bench/results/2026-10-19-042034/workers/worker-0014/api.json

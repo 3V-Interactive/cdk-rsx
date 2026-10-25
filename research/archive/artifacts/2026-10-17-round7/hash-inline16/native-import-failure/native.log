@@ -1,0 +1,957 @@
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+error[E0599]: no method named `with_storage` found for mutable reference `&mut cdk_rsx_store::storage::Write<'_, HybridMemory<VecMemory, VecMemory>>` in the current scope
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:35:16
+   |
+35 |             tx.with_storage(placement, HashMap::<u64, u64>::new)
+   |                ^^^^^^^^^^^^
+   |
+   = help: items from traits can only be used if the trait is in scope
+help: there is a method `storage` with a similar name, but with different arguments
+  --> crates/cdk-rsx-store/src/storage.rs:96:5
+   |
+92 | pub trait StoreRead {
+...
+96 |     fn storage(&self, resource: ResourceId) -> Result<Storage>;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: trait `StoreWrite` which provides `with_storage` is implemented but not in scope; perhaps you want to import it
+   |
+ 2 + use cdk_rsx_store::StoreWrite;
+   |
+
+warning: method call on a diverging inference variable
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:41:29
+   |
+41 |                 assert!(map.insert(tx, key, key * 11)?);
+   |                             ^^^^^^
+   |
+   = help: consider providing a type annotation
+   = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+   = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+   = note: `#[warn(method_call_on_diverging_infer_var)]` (part of `#[warn(future_incompatible)]`) on by default
+
+error[E0599]: no method named `insert` found for type `!` in the current scope
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:41:29
+   |
+41 |                 assert!(map.insert(tx, key, key * 11)?);
+   |                             ^^^^^^ method not found in `!`
+
+error[E0599]: `!` is not an iterator
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:49:49
+   |
+49 |                     store.write(OWNER, |tx| map.take(tx, &key))?,
+   |                                                 ^^^^ `!` is not an iterator
+   |
+   = note: the following trait bounds were not satisfied:
+           `!: Iterator`
+           which is required by `&mut !: Iterator`
+
+warning: unreachable expression
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:49:54
+   |
+49 |                     store.write(OWNER, |tx| map.take(tx, &key))?,
+   |                                             ---      ^^ unreachable expression
+   |                                             |
+   |                                             any code following this expression is unreachable
+   |
+   = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+error[E0599]: no method named `swap` found for type `!` in the current scope
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:53:49
+   |
+53 |                     store.write(OWNER, |tx| map.swap(tx, key, 99))?,
+   |                                                 ^^^^ method not found in `!`
+
+warning: unreachable expression
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:53:54
+   |
+53 |                     store.write(OWNER, |tx| map.swap(tx, key, 99))?,
+   |                                             ---      ^^ unreachable expression
+   |                                             |
+   |                                             any code following this expression is unreachable
+
+error[E0599]: no method named `replace` found for type `!` in the current scope
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:60:60
+   |
+60 |                     assert_eq!(store.write(OWNER, |tx| map.replace(tx, key, 88))?, old);
+   |                                                            ^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:60:68
+   |
+60 |                     assert_eq!(store.write(OWNER, |tx| map.replace(tx, key, 88))?, old);
+   |                                                        ---         ^^ unreachable expression
+   |                                                        |
+   |                                                        any code following this expression is unreachable
+
+error[E0599]: no method named `edit` found for type `!` in the current scope
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:69:53
+   |
+69 |                         store.write(OWNER, |tx| map.edit(tx, &key, |value| {
+   |                                                     ^^^^ method not found in `!`
+
+warning: unreachable expression
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:69:58
+   |
+69 |                         store.write(OWNER, |tx| map.edit(tx, &key, |value| {
+   |                                                 ---      ^^ unreachable expression
+   |                                                 |
+   |                                                 any code following this expression is unreachable
+
+error[E0599]: no method named `upsert` found for type `!` in the current scope
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:82:30
+   |
+81 |                         store.write(OWNER, |tx| map
+82 |                             .upsert(tx, key, |old| Ok(old.unwrap_or(0) + 1)))?,
+   |                              ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:82:37
+   |
+81 |                         store.write(OWNER, |tx| map
+   |                                                 --- any code following this expression is unreachable
+82 |                             .upsert(tx, key, |old| Ok(old.unwrap_or(0) + 1)))?,
+   |                                     ^^ unreachable expression
+
+warning: unreachable call
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:89:30
+   |
+89 |                 let actual = rows(&store, map)?;
+   |                              ^^^^         --- any code following this expression is unreachable
+   |                              |
+   |                              unreachable call
+
+warning: unreachable call
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:94:24
+   |
+94 |         let expected = rows(&store, map)?;
+   |                        ^^^^         --- any code following this expression is unreachable
+   |                        |
+   |                        unreachable call
+
+error[E0599]: no method named `cursor` found for type `!` in the current scope
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:96:55
+   |
+96 |         let mut cursor = store.read(OWNER, |read| map.cursor(read))?;
+   |                                                       ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:96:62
+   |
+96 |         let mut cursor = store.read(OWNER, |read| map.cursor(read))?;
+   |                                                   ---        ^^^^ unreachable expression
+   |                                                   |
+   |                                                   any code following this expression is unreachable
+
+error[E0599]: no method named `clear_step` found for type `!` in the current scope
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:97:48
+   |
+97 |         assert_eq!(store.write(OWNER, |tx| map.clear_step(tx, 0))?, 0);
+   |                                                ^^^^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:97:59
+   |
+97 |         assert_eq!(store.write(OWNER, |tx| map.clear_step(tx, 0))?, 0);
+   |                                            ---            ^^ unreachable expression
+   |                                            |
+   |                                            any code following this expression is unreachable
+
+warning: method call on a diverging inference variable
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:99:45
+   |
+99 |             store.read(OWNER, |read| cursor.next(read))?,
+   |                                             ^^^^
+   |
+   = help: consider providing a type annotation
+   = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+   = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+error[E0599]: no method named `next` found for type `!` in the current scope
+  --> crates/cdk-rsx-collections/tests/hash_inline.rs:99:45
+   |
+99 |             store.read(OWNER, |read| cursor.next(read))?,
+   |                                             ^^^^
+   |
+help: there is a method `ne` with a similar name
+   |
+99 -             store.read(OWNER, |read| cursor.next(read))?,
+99 +             store.read(OWNER, |read| cursor.ne(read))?,
+   |
+
+error[E0599]: no method named `cursor` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:104:58
+    |
+104 |             let mut stale = store.read(OWNER, |read| map.cursor(read))?;
+    |                                                          ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:104:65
+    |
+104 |             let mut stale = store.read(OWNER, |read| map.cursor(read))?;
+    |                                                      ---        ^^^^ unreachable expression
+    |                                                      |
+    |                                                      any code following this expression is unreachable
+
+error[E0599]: no method named `clear_step` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:105:53
+    |
+105 |             let count = store.write(OWNER, |tx| map.clear_step(tx, budget))? as usize;
+    |                                                     ^^^^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:105:64
+    |
+105 |             let count = store.write(OWNER, |tx| map.clear_step(tx, budget))? as usize;
+    |                                                 ---            ^^ unreachable expression
+    |                                                 |
+    |                                                 any code following this expression is unreachable
+
+warning: method call on a diverging inference variable
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:109:48
+    |
+109 |                 store.read(OWNER, |read| stale.next(read)),
+    |                                                ^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+error[E0599]: no method named `next` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:109:48
+    |
+109 |                 store.read(OWNER, |read| stale.next(read)),
+    |                                                ^^^^
+    |
+help: there is a method `ne` with a similar name
+    |
+109 -                 store.read(OWNER, |read| stale.next(read)),
+109 +                 store.read(OWNER, |read| stale.ne(read)),
+    |
+
+warning: unreachable call
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:113:24
+    |
+113 |             assert_eq!(rows(&store, map)?, expected[removed..]);
+    |                        ^^^^         --- any code following this expression is unreachable
+    |                        |
+    |                        unreachable call
+
+error[E0599]: no method named `is_empty` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:118:46
+    |
+118 |         assert!(store.read(OWNER, |read| map.is_empty(read))?);
+    |                                              ^^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:118:55
+    |
+118 |         assert!(store.read(OWNER, |read| map.is_empty(read))?);
+    |                                          ---          ^^^^ unreachable expression
+    |                                          |
+    |                                          any code following this expression is unreachable
+
+error[E0599]: no method named `put` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:119:37
+    |
+119 |         store.write(OWNER, |tx| map.put(tx, 0, 0))?;
+    |                                     ^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:119:41
+    |
+119 |         store.write(OWNER, |tx| map.put(tx, 0, 0))?;
+    |                                 ---     ^^ unreachable expression
+    |                                 |
+    |                                 any code following this expression is unreachable
+
+warning: unreachable call
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:120:20
+    |
+120 |         assert_eq!(rows(&store, map)?, vec![(0, 0)]);
+    |                    ^^^^         --- any code following this expression is unreachable
+    |                    |
+    |                    unreachable call
+
+error[E0599]: no method named `with_storage` found for mutable reference `&mut cdk_rsx_store::storage::Write<'_, HybridMemory<VecMemory, VecMemory>>` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:187:16
+    |
+187 |             tx.with_storage(placement, |tx| {
+    |                ^^^^^^^^^^^^
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: there is a method `storage` with a similar name, but with different arguments
+   --> crates/cdk-rsx-store/src/storage.rs:96:5
+    |
+ 92 | pub trait StoreRead {
+...
+ 96 |     fn storage(&self, resource: ResourceId) -> Result<Storage>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: trait `StoreWrite` which provides `with_storage` is implemented but not in scope; perhaps you want to import it
+    |
+  2 + use cdk_rsx_store::StoreWrite;
+    |
+
+warning: method call on a diverging inference variable
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:215:48
+    |
+215 |                 store.read(OWNER, |read| stale.next(read)),
+    |                                                ^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+error[E0599]: no method named `next` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:215:48
+    |
+215 |                 store.read(OWNER, |read| stale.next(read)),
+    |                                                ^^^^
+    |
+help: there is a method `ne` with a similar name
+    |
+215 -                 store.read(OWNER, |read| stale.next(read)),
+215 +                 store.read(OWNER, |read| stale.ne(read)),
+    |
+
+warning: method call on a diverging inference variable
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:221:18
+    |
+221 |                 .unwrap();
+    |                  ^^^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+error[E0599]: no method named `unwrap` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:221:18
+    |
+219 |             let (saved, value) = store
+220 |                 .read(OWNER, |read| inline.get_key_value(read, &key(identity, 0)))?
+221 |                 .unwrap();
+    |                  ^^^^^^ method not found in `!`
+
+error[E0599]: no method named `with_storage` found for mutable reference `&mut cdk_rsx_store::storage::Write<'_, HybridMemory<VecMemory, VecMemory>>` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:287:16
+    |
+287 |             tx.with_storage(placement, HashMap::<InlineKey, EncodeOnly>::new)
+    |                ^^^^^^^^^^^^
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: there is a method `storage` with a similar name, but with different arguments
+   --> crates/cdk-rsx-store/src/storage.rs:96:5
+    |
+ 92 | pub trait StoreRead {
+...
+ 96 |     fn storage(&self, resource: ResourceId) -> Result<Storage>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: trait `StoreWrite` which provides `with_storage` is implemented but not in scope; perhaps you want to import it
+    |
+  2 + use cdk_rsx_store::StoreWrite;
+    |
+
+warning: method call on a diverging inference variable
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:290:17
+    |
+290 |             map.put(tx, key(0, 0), EncodeOnly(0))?;
+    |                 ^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+error[E0599]: no method named `put` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:290:17
+    |
+290 |             map.put(tx, key(0, 0), EncodeOnly(0))?;
+    |                 ^^^ method not found in `!`
+
+error[E0599]: no method named `put` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:291:17
+    |
+291 |             map.put(tx, key(0, 99), EncodeOnly(1))?;
+    |                 ^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:291:21
+    |
+291 |             map.put(tx, key(0, 99), EncodeOnly(1))?;
+    |             ---     ^^ unreachable expression
+    |             |
+    |             any code following this expression is unreachable
+
+error[E0599]: no method named `insert` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:293:25
+    |
+293 |             assert!(map.insert(tx, key(1, 1), EncodeOnly(2))?);
+    |                         ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:293:32
+    |
+293 |             assert!(map.insert(tx, key(1, 1), EncodeOnly(2))?);
+    |                     ---        ^^ unreachable expression
+    |                     |
+    |                     any code following this expression is unreachable
+
+error[E0599]: no method named `insert` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:294:25
+    |
+294 |             assert!(map.insert(tx, key(2, 2), EncodeOnly(3))?);
+    |                         ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:294:32
+    |
+294 |             assert!(map.insert(tx, key(2, 2), EncodeOnly(3))?);
+    |                     ---        ^^ unreachable expression
+    |                     |
+    |                     any code following this expression is unreachable
+
+error[E0599]: no method named `insert` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:295:26
+    |
+295 |             assert!(!map.insert(tx, key(1, 99), EncodeOnly(4))?);
+    |                          ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:295:33
+    |
+295 |             assert!(!map.insert(tx, key(1, 99), EncodeOnly(4))?);
+    |                      ---        ^^ unreachable expression
+    |                      |
+    |                      any code following this expression is unreachable
+
+error[E0599]: no method named `contains_key` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:301:29
+    |
+301 |                 assert!(map.contains_key(read, &key(identity, 0))?);
+    |                             ^^^^^^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:301:42
+    |
+301 |                 assert!(map.contains_key(read, &key(identity, 0))?);
+    |                         ---              ^^^^ unreachable expression
+    |                         |
+    |                         any code following this expression is unreachable
+
+error[E0599]: no method named `get` found for type `!` in the current scope
+    --> crates/cdk-rsx-collections/tests/hash_inline.rs:304:21
+     |
+ 304 |                 map.get(read, &key(0, 0)),
+     |                     ^^^
+     |
+help: there is a method `ge` with a similar name, but with different arguments
+    --> .rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:1556:5
+     |
+1458 | pub const trait PartialOrd<Rhs: PointeeSized = Self>:
+...
+1556 |     fn ge(&self, other: &Rhs) -> bool {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:304:25
+    |
+304 |                 map.get(read, &key(0, 0)),
+    |                 ---     ^^^^ unreachable expression
+    |                 |
+    |                 any code following this expression is unreachable
+
+error[E0599]: no method named `cursor` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:307:34
+    |
+307 |             let mut cursor = map.cursor(read)?;
+    |                                  ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:307:41
+    |
+307 |             let mut cursor = map.cursor(read)?;
+    |                              ---        ^^^^ unreachable expression
+    |                              |
+    |                              any code following this expression is unreachable
+
+error[E0599]: no method named `remove` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:315:45
+    |
+315 |         assert!(store.write(OWNER, |tx| map.remove(tx, &key(0, 0)))?);
+    |                                             ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:315:52
+    |
+315 |         assert!(store.write(OWNER, |tx| map.remove(tx, &key(0, 0)))?);
+    |                                         ---        ^^ unreachable expression
+    |                                         |
+    |                                         any code following this expression is unreachable
+
+error[E0599]: no method named `clear_step` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:316:48
+    |
+316 |         assert_eq!(store.write(OWNER, |tx| map.clear_step(tx, 1))?, 1);
+    |                                                ^^^^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:316:59
+    |
+316 |         assert_eq!(store.write(OWNER, |tx| map.clear_step(tx, 1))?, 1);
+    |                                            ---            ^^ unreachable expression
+    |                                            |
+    |                                            any code following this expression is unreachable
+
+error[E0599]: no method named `clear_step` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:317:48
+    |
+317 |         assert_eq!(store.write(OWNER, |tx| map.clear_step(tx, 10))?, 1);
+    |                                                ^^^^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:317:59
+    |
+317 |         assert_eq!(store.write(OWNER, |tx| map.clear_step(tx, 10))?, 1);
+    |                                            ---            ^^ unreachable expression
+    |                                            |
+    |                                            any code following this expression is unreachable
+
+error[E0599]: no method named `put` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:318:37
+    |
+318 |         store.write(OWNER, |tx| map.put(tx, key(9, 9), EncodeOnly(5)))?;
+    |                                     ^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:318:41
+    |
+318 |         store.write(OWNER, |tx| map.put(tx, key(9, 9), EncodeOnly(5)))?;
+    |                                 ---     ^^ unreachable expression
+    |                                 |
+    |                                 any code following this expression is unreachable
+
+error[E0599]: no method named `clear_step` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:319:48
+    |
+319 |         assert_eq!(store.write(OWNER, |tx| map.clear_step(tx, 1))?, 1);
+    |                                                ^^^^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:319:59
+    |
+319 |         assert_eq!(store.write(OWNER, |tx| map.clear_step(tx, 1))?, 1);
+    |                                            ---            ^^ unreachable expression
+    |                                            |
+    |                                            any code following this expression is unreachable
+
+error[E0599]: no method named `is_empty` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:320:46
+    |
+320 |         assert!(store.read(OWNER, |read| map.is_empty(read))?);
+    |                                              ^^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:320:55
+    |
+320 |         assert!(store.read(OWNER, |read| map.is_empty(read))?);
+    |                                          ---          ^^^^ unreachable expression
+    |                                          |
+    |                                          any code following this expression is unreachable
+
+error[E0599]: no method named `with_storage` found for mutable reference `&mut cdk_rsx_store::storage::Write<'_, HybridMemory<VecMemory, VecMemory>>` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:331:42
+    |
+331 |     let map = store.write(OWNER, |tx| tx.with_storage(placement, HashMap::<K, V>::new))?;
+    |                                          ^^^^^^^^^^^^
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: there is a method `storage` with a similar name, but with different arguments
+   --> crates/cdk-rsx-store/src/storage.rs:96:5
+    |
+ 92 | pub trait StoreRead {
+...
+ 96 |     fn storage(&self, resource: ResourceId) -> Result<Storage>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: trait `StoreWrite` which provides `with_storage` is implemented but not in scope; perhaps you want to import it
+    |
+  2 + use cdk_rsx_store::StoreWrite;
+    |
+
+warning: method call on a diverging inference variable
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:333:41
+    |
+333 |     assert!(store.write(OWNER, |tx| map.insert(tx, key.clone(), value.clone()))?);
+    |                                         ^^^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+error[E0599]: no method named `insert` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:333:41
+    |
+333 |     assert!(store.write(OWNER, |tx| map.insert(tx, key.clone(), value.clone()))?);
+    |                                         ^^^^^^ method not found in `!`
+
+warning: unreachable call
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:342:16
+    |
+342 |     assert_eq!(rows(&store, map)?, vec![(key.clone(), value.clone())]);
+    |                ^^^^         --- any code following this expression is unreachable
+    |                |
+    |                unreachable call
+
+error[E0599]: no method named `swap` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:344:37
+    |
+344 |         store.write(OWNER, |tx| map.swap(tx, key.clone(), value.clone()))?,
+    |                                     ^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:344:42
+    |
+344 |         store.write(OWNER, |tx| map.swap(tx, key.clone(), value.clone()))?,
+    |                                 ---      ^^ unreachable expression
+    |                                 |
+    |                                 any code following this expression is unreachable
+
+error[E0599]: `!` is not an iterator
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:347:44
+    |
+347 |     assert_eq!(store.write(OWNER, |tx| map.take(tx, &key))?, Some(value));
+    |                                            ^^^^ `!` is not an iterator
+    |
+    = note: the following trait bounds were not satisfied:
+            `!: Iterator`
+            which is required by `&mut !: Iterator`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:347:49
+    |
+347 |     assert_eq!(store.write(OWNER, |tx| map.take(tx, &key))?, Some(value));
+    |                                        ---      ^^ unreachable expression
+    |                                        |
+    |                                        any code following this expression is unreachable
+
+error[E0599]: no method named `is_empty` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:348:42
+    |
+348 |     assert!(store.read(OWNER, |read| map.is_empty(read))?);
+    |                                          ^^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:348:51
+    |
+348 |     assert!(store.read(OWNER, |read| map.is_empty(read))?);
+    |                                      ---          ^^^^ unreachable expression
+    |                                      |
+    |                                      any code following this expression is unreachable
+
+error[E0599]: no method named `with_storage` found for mutable reference `&mut cdk_rsx_store::storage::Write<'_, HybridMemory<VecMemory, VecMemory>>` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:380:46
+    |
+380 |         let map = store.write(OWNER, |tx| tx.with_storage(placement, Inline::new))?;
+    |                                              ^^^^^^^^^^^^
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: there is a method `storage` with a similar name, but with different arguments
+   --> crates/cdk-rsx-store/src/storage.rs:96:5
+    |
+ 92 | pub trait StoreRead {
+...
+ 96 |     fn storage(&self, resource: ResourceId) -> Result<Storage>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: trait `StoreWrite` which provides `with_storage` is implemented but not in scope; perhaps you want to import it
+    |
+  2 + use cdk_rsx_store::StoreWrite;
+    |
+
+warning: method call on a diverging inference variable
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:381:37
+    |
+381 |         store.write(OWNER, |tx| map.put(tx, key(0, 0), 0))?;
+    |                                     ^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+error[E0599]: no method named `put` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:381:37
+    |
+381 |         store.write(OWNER, |tx| map.put(tx, key(0, 0), 0))?;
+    |                                     ^^^ method not found in `!`
+
+error[E0599]: no method named `id` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:384:60
+    |
+384 |             store.read(OWNER, |read| Variable::from_id(map.id()).len(read)),
+    |                                                            ^^ method not found in `!`
+
+warning: unreachable call
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:384:60
+    |
+384 |             store.read(OWNER, |read| Variable::from_id(map.id()).len(read)),
+    |                                                        --- ^^ unreachable call
+    |                                                        |
+    |                                                        any code following this expression is unreachable
+
+error[E0599]: no method named `id` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:388:64
+    |
+388 |             store.read(OWNER, |read| UnknownEdges::from_id(map.id()).len(read)),
+    |                                                                ^^ method not found in `!`
+
+warning: unreachable call
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:388:64
+    |
+388 |             store.read(OWNER, |read| UnknownEdges::from_id(map.id()).len(read)),
+    |                                                            --- ^^ unreachable call
+    |                                                            |
+    |                                                            any code following this expression is unreachable
+
+warning: unreachable call
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:391:20
+    |
+391 |         assert_eq!(rows(&store, map)?, vec![(key(0, 0), 0)]);
+    |                    ^^^^         --- any code following this expression is unreachable
+    |                    |
+    |                    unreachable call
+
+error[E0599]: no method named `with_storage` found for mutable reference `&mut cdk_rsx_store::storage::Write<'_, HybridMemory<VecMemory, VecMemory>>` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:433:16
+    |
+433 |             tx.with_storage(placement, HashMap::<RankedKey, u64>::new)
+    |                ^^^^^^^^^^^^
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: there is a method `storage` with a similar name, but with different arguments
+   --> crates/cdk-rsx-store/src/storage.rs:96:5
+    |
+ 92 | pub trait StoreRead {
+...
+ 96 |     fn storage(&self, resource: ResourceId) -> Result<Storage>;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: trait `StoreWrite` which provides `with_storage` is implemented but not in scope; perhaps you want to import it
+    |
+  2 + use cdk_rsx_store::StoreWrite;
+    |
+
+warning: method call on a diverging inference variable
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:439:29
+    |
+439 |                 assert!(map.insert(tx, RankedKey { rank, identity: 0 }, value)?);
+    |                             ^^^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+error[E0599]: no method named `insert` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:439:29
+    |
+439 |                 assert!(map.insert(tx, RankedKey { rank, identity: 0 }, value)?);
+    |                             ^^^^^^ method not found in `!`
+
+error[E0599]: no method named `get` found for type `!` in the current scope
+    --> crates/cdk-rsx-collections/tests/hash_inline.rs:445:39
+     |
+ 445 |             store.read(OWNER, |r| map.get(
+     |                                       ^^^
+     |
+help: there is a method `ge` with a similar name, but with different arguments
+    --> .rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:1556:5
+     |
+1458 | pub const trait PartialOrd<Rhs: PointeeSized = Self>:
+...
+1556 |     fn ge(&self, other: &Rhs) -> bool {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:446:17
+    |
+445 |             store.read(OWNER, |r| map.get(
+    |                                   --- any code following this expression is unreachable
+446 |                 r,
+    |                 ^ unreachable expression
+
+error[E0599]: no method named `replace` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:458:45
+    |
+458 |                 store.write(OWNER, |tx| map.replace(tx, key, replacement))?,
+    |                                             ^^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:458:53
+    |
+458 |                 store.write(OWNER, |tx| map.replace(tx, key, replacement))?,
+    |                                         ---         ^^ unreachable expression
+    |                                         |
+    |                                         any code following this expression is unreachable
+
+error[E0599]: no method named `remove` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:461:49
+    |
+461 |             assert!(store.write(OWNER, |tx| map.remove(tx, &key))?);
+    |                                                 ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:461:56
+    |
+461 |             assert!(store.write(OWNER, |tx| map.remove(tx, &key))?);
+    |                                             ---        ^^ unreachable expression
+    |                                             |
+    |                                             any code following this expression is unreachable
+
+error[E0599]: no method named `insert` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:463:49
+    |
+463 |             assert!(store.write(OWNER, |tx| map.insert(tx, key, replacement + 1))?);
+    |                                                 ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:463:56
+    |
+463 |             assert!(store.write(OWNER, |tx| map.insert(tx, key, replacement + 1))?);
+    |                                             ---        ^^ unreachable expression
+    |                                             |
+    |                                             any code following this expression is unreachable
+
+error[E0599]: no method named `put` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:469:17
+    |
+469 |             map.put(
+    |                 ^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:470:17
+    |
+469 |             map.put(
+    |             --- any code following this expression is unreachable
+470 |                 tx,
+    |                 ^^ unreachable expression
+
+error[E0599]: no method named `cursor` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:481:59
+    |
+481 |                 let mut stale = store.read(OWNER, |r| map.cursor(r))?;
+    |                                                           ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:481:66
+    |
+481 |                 let mut stale = store.read(OWNER, |r| map.cursor(r))?;
+    |                                                       ---        ^ unreachable expression
+    |                                                       |
+    |                                                       any code following this expression is unreachable
+
+error[E0599]: no method named `insert` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:482:53
+    |
+482 |                 assert!(store.write(OWNER, |tx| map.insert(
+    |                                                     ^^^^^^ method not found in `!`
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:483:21
+    |
+482 |                 assert!(store.write(OWNER, |tx| map.insert(
+    |                                                 --- any code following this expression is unreachable
+483 |                     tx,
+    |                     ^^ unreachable expression
+
+warning: method call on a diverging inference variable
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:492:49
+    |
+492 |                     store.read(OWNER, |r| stale.next(r)),
+    |                                                 ^^^^
+    |
+    = help: consider providing a type annotation
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: for more information, see issue #156047 <https://github.com/rust-lang/rust/issues/156047>
+
+error[E0599]: no method named `next` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:492:49
+    |
+492 |                     store.read(OWNER, |r| stale.next(r)),
+    |                                                 ^^^^
+    |
+help: there is a method `ne` with a similar name
+    |
+492 -                     store.read(OWNER, |r| stale.next(r)),
+492 +                     store.read(OWNER, |r| stale.ne(r)),
+    |
+
+error[E0599]: no method named `len` found for type `!` in the current scope
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:498:32
+    |
+498 |                 assert_eq!(map.len(r)?, expected.len() as u64);
+    |                                ^^^
+    |
+help: there is a method `le` with a similar name
+    |
+498 -                 assert_eq!(map.len(r)?, expected.len() as u64);
+498 +                 assert_eq!(map.le(r)?, expected.len() as u64);
+    |
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:498:36
+    |
+498 |                 assert_eq!(map.len(r)?, expected.len() as u64);
+    |                            ---     ^ unreachable expression
+    |                            |
+    |                            any code following this expression is unreachable
+
+error[E0599]: no method named `get` found for type `!` in the current scope
+    --> crates/cdk-rsx-collections/tests/hash_inline.rs:500:36
+     |
+ 500 |                     assert_eq!(map.get(r, &RankedKey { rank, identity })?, Some(value));
+     |                                    ^^^
+     |
+help: there is a method `ge` with a similar name, but with different arguments
+    --> .rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:1556:5
+     |
+1458 | pub const trait PartialOrd<Rhs: PointeeSized = Self>:
+...
+1556 |     fn ge(&self, other: &Rhs) -> bool {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:500:40
+    |
+500 |                     assert_eq!(map.get(r, &RankedKey { rank, identity })?, Some(value));
+    |                                ---     ^ unreachable expression
+    |                                |
+    |                                any code following this expression is unreachable
+
+error[E0599]: no method named `get` found for type `!` in the current scope
+    --> crates/cdk-rsx-collections/tests/hash_inline.rs:503:25
+     |
+ 503 |                     map.get(
+     |                         ^^^
+     |
+help: there is a method `ge` with a similar name, but with different arguments
+    --> .rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/cmp.rs:1556:5
+     |
+1458 | pub const trait PartialOrd<Rhs: PointeeSized = Self>:
+...
+1556 |     fn ge(&self, other: &Rhs) -> bool {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unreachable expression
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:504:25
+    |
+503 |                     map.get(
+    |                     --- any code following this expression is unreachable
+504 |                         r,
+    |                         ^ unreachable expression
+
+warning: unreachable call
+   --> crates/cdk-rsx-collections/tests/hash_inline.rs:514:26
+    |
+514 |             let actual = rows(&store, map)?;
+    |                          ^^^^         --- any code following this expression is unreachable
+    |                          |
+    |                          unreachable call
+
+For more information about this error, try `rustc --explain E0599`.
+warning: `cdk-rsx-collections` (test "hash_inline") generated 56 warnings
+error: could not compile `cdk-rsx-collections` (test "hash_inline") due to 55 previous errors; 66 warnings emitted
+warning: build failed, waiting for other jobs to finish...

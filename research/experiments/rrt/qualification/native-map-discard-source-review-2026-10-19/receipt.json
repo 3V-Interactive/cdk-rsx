@@ -1,0 +1,45 @@
+{
+  "scope": "Read-only frozen generic NativeMap discard and three Takt call sites; no builds or performance claim.",
+  "SDK_revision": "e7d5d12ec274668635cfb06a1502ccb09c49ce3b",
+  "Takt_revision": "50c7c7ec287012239c47f81232d447b271680e7a",
+  "verdict": "No source blocker found. Native/IC qualification remains distinct.",
+  "source_pins": {
+    "ver1/crates/cdk-rsx-collections/src/retained/native_map.rs": {
+      "revision": "e7d5d12ec274668635cfb06a1502ccb09c49ce3b",
+      "sha256": "333bad61c34164febde2e1f78b274a47022d57c6714656aa941739e78b1bc76f"
+    },
+    "ver1/crates/cdk-rsx-collections/tests/native_map.rs": {
+      "revision": "e7d5d12ec274668635cfb06a1502ccb09c49ce3b",
+      "sha256": "039ccc0215f6986a07d874ce42ca79b38e75dc574090d9214f8acf7261561fe2"
+    },
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": {
+      "revision": "50c7c7ec287012239c47f81232d447b271680e7a",
+      "sha256": "927cb865d74304b09bbdd424b3279e8f3fc73c8d347b342e0ca63a7afa270409"
+    },
+    "rrt/crates/cdk-rsx-takt/src/memory/v1.rs": {
+      "revision": "50c7c7ec287012239c47f81232d447b271680e7a",
+      "sha256": "a72485435e2763045ca0f7dd92c9b344e7b43c68c54275b43179c55a4d56abce"
+    },
+    "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs": {
+      "revision": "50c7c7ec287012239c47f81232d447b271680e7a",
+      "sha256": "51663a1569d77b3e5b96db6fdd75ef36fd362b1b794af2c12dab325870d1dd1b"
+    },
+    "ver1/crates/cdk-rsx-store/src/retained/value.rs": {
+      "revision": "50c7c7ec287012239c47f81232d447b271680e7a",
+      "sha256": "4844f53d6e39c8b4e3a254a2b9b85a37afb2e978dc2b1ccce055975cb88ba361"
+    }
+  },
+  "invariants": [
+    "Identical typed IndirectMap admission/index removal, current private-slot read, full ReferenceChanges removal, slotfree and existing mutation traps.",
+    "Retained slot is Copy: dropping returned slot does not run a domain destructor or release refs again.",
+    "Only Native::lift and subsequently materialized domain destructor omitted, explicit new API behavior, existing remove unchanged.",
+    "Takt Node/Execution store owning ValueSlot tokens; old derived head lift does not invoke custom application D/E lift or Drop.",
+    "Both completed-node call sites already hold current node and unchanged result ownership/order; forget reads existing execution first; all ignore prior returned head and still propagate Store errors.",
+    "No scope boundary/reclaim budget/revision/ABI change; no view or address retained across callback/await."
+  ],
+  "limits": [
+    "Public discard intentionally omits arbitrary custom Native::lift errors/side effects and custom domain Drop; it is not remove plus unobservable result for all T.",
+    "No eliminated slot read or ownership scan is claimed; actual IndirectMap removal remains intact.",
+    "Generic NativeMap/ValueSlot existing lifecycle safety is prior evidence; new Takt caller/runtime performance gates are separate."
+  ]
+}

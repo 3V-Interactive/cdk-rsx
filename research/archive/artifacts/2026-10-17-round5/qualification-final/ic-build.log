@@ -1,0 +1,13 @@
+    Finished `release` profile [optimized] target(s) in 0.18s
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-platform)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+   Compiling memory-demo v0.1.0 (/srv/shared/code/icrustmem/ver1/canisters/memory-demo)
+    Finished `release` profile [optimized] target(s) in 32.29s
+validated and prepared target/ic/memory-demo-v1.wasm (1493973 bytes)
+   Compiling memory-demo v0.1.0 (/srv/shared/code/icrustmem/ver1/canisters/memory-demo)
+    Finished `release` profile [optimized] target(s) in 29.90s
+validated and prepared target/ic/memory-demo-v2.wasm (1564648 bytes)
+   Compiling memory-demo v0.1.0 (/srv/shared/code/icrustmem/ver1/canisters/memory-demo)
+    Finished `release` profile [optimized] target(s) in 28.69s
+validated and prepared target/ic/memory-demo-stable-placement.wasm (1493982 bytes)

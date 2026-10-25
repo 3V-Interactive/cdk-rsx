@@ -1,0 +1,43 @@
+{
+  "base": "0e438796",
+  "productionFiles": [
+    "prototype/crates/srrt-takt/src/engine.rs"
+  ],
+  "changedTestFiles": [
+    "prototype/crates/srrt-takt/tests/engine.rs",
+    "prototype/crates/srrt-takt/src/memory/cell.rs (cfg(test) only)"
+  ],
+  "command": "cargo test --manifest-path research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.toml --locked --offline -p srrt-takt -p srrt-fourcans-canister -j 16",
+  "cargoTarget": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+  "cargoFingerprint": "content",
+  "checksumFreshness": true,
+  "nativeTests": {
+    "fourcans": 12,
+    "taktUnit": 5,
+    "admission": 1,
+    "coordinatedInline": 9,
+    "coordination": 3,
+    "engine": 37,
+    "total": 67,
+    "failed": 0,
+    "ignored": 0
+  },
+  "newRegressions": [
+    "reply_mapper_reads_original_calling_node_and_reenters_admission_before_commit",
+    "reply_mapper_reentrant_resolution_is_revalidated_before_outer_capture",
+    "custom_size_and_reply_drop_run_outside_saved_row_loans"
+  ],
+  "log": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/direct-completion/native3.log",
+    "bytes": 11164,
+    "sha256": "03589533fa45dd0b1540cae7dbdaffaf37c47205864cb275cb198d7d88827623"
+  },
+  "physicalRepresentationChanged": false,
+  "newProductionUnsafe": false,
+  "newPerRecordAllocations": false,
+  "actualICQualification": "11 fresh callback gates plus four real awaited trap log assertions passed; see callback/receipt.json",
+  "performanceQualification": "Parent-run matched Heavy16 passed at 125641551522 instructions (about 4.45% below the 0e438796 baseline), plus five application IC gates",
+  "sourcePins": 650,
+  "failurePathRegression": "A held history read loan rejects final commit; the fresh application reply Drop successfully borrows Nodes after edit guards end. Native case qualifies Drop ordering only, not IC rollback.",
+  "nativeSourceCommit": "d2ea242919315ed18a3a1dbfd07e24c0b00c3767"
+}

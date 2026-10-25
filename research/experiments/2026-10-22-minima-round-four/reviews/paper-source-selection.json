@@ -1,0 +1,39 @@
+{
+  "status": "PASS_SELECTED_PAPER_SCOPE",
+  "selectedSource": "53f7b15fbd617505874a3da03934a8a99f634f1c",
+  "baseline": "ea1bf9f5bda30291fdb4205fcf514637144c9351",
+  "files": [
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs",
+      "sha256": "913b65bf6ce96795af7e1193b2f0e72c8617029dc4c62c09cca9a02f9d0b22eb",
+      "exactBaselineRestoration": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/set_sketch_tests.rs",
+      "sha256": "c336f9fd32d1bb8a706d947b8b7f89c53002ed430671cbc7152cb61ab73e512e",
+      "exactBaselineRestoration": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/omni_sketch.rs",
+      "sha256": "098b3ab1f8383141e303e166f8eeb24463af594d62ee384f0e1fe49367110f03",
+      "exactBaselineRestoration": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs",
+      "sha256": "79f56c79fcc8eaecb1441f1567e54bcba10996a9fbd7b5a64a2e937a77bb3969",
+      "exactRetainedPaperCommit": "65cbcba8"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/memento.rs",
+      "sha256": "5cfba780c27ac5fe51257621f03d8ba0b5a250f6ea329f23669391145018748e",
+      "exactRetainedPaperCommit": "7242118d"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections-minima/src/memento_tests.rs",
+      "sha256": "eabd0e6c2d4f0867fd1d97ed1fe773d91a0ce9ebf9d0c194df0df14d6c35f525",
+      "exactRetainedPaperCommit": "7242118d"
+    }
+  ],
+  "rejectedCandidateEvidence": "playground/minima-r4-20261022/results/papers/measured-review.json",
+  "scope": "Git source-object comparison only; final actual Main artifacts/results qualify separately. No source mutation, build or server action."
+}

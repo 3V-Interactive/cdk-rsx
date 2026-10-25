@@ -1,0 +1,189 @@
+upstream-four-way-map v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-four-way-comparison/upstream)
+├── candid v0.10.38
+│   ├── anyhow v1.0.104
+│   ├── binrw v0.15.2
+│   │   ├── array-init v2.1.0
+│   │   ├── binrw_derive v0.15.2 (proc-macro)
+│   │   │   ├── either v1.19.0
+│   │   │   ├── proc-macro2 v1.0.107
+│   │   │   │   └── unicode-ident v1.0.27
+│   │   │   ├── quote v1.0.47
+│   │   │   │   └── proc-macro2 v1.0.107 (*)
+│   │   │   └── syn v2.0.119
+│   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │       ├── quote v1.0.47 (*)
+│   │   │       └── unicode-ident v1.0.27
+│   │   └── bytemuck v1.25.2
+│   ├── byteorder v1.5.0
+│   ├── candid_derive v0.10.38 (proc-macro)
+│   │   ├── lazy_static v1.5.1
+│   │   ├── proc-macro2 v1.0.107 (*)
+│   │   ├── quote v1.0.47 (*)
+│   │   └── syn v2.0.119 (*)
+│   ├── hex v0.4.3
+│   ├── ic_principal v0.1.5
+│   │   ├── crc32fast v1.5.2
+│   │   │   └── cfg-if v1.0.5
+│   │   ├── data-encoding v2.11.1
+│   │   ├── serde v1.0.229
+│   │   │   ├── serde_core v1.0.229
+│   │   │   └── serde_derive v1.0.229 (proc-macro)
+│   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │       ├── quote v1.0.47 (*)
+│   │   │       └── syn v3.0.9
+│   │   │           ├── proc-macro2 v1.0.107 (*)
+│   │   │           ├── quote v1.0.47 (*)
+│   │   │           └── unicode-ident v1.0.27
+│   │   ├── sha2 v0.10.9
+│   │   │   ├── cfg-if v1.0.5
+│   │   │   ├── cpufeatures v0.2.17
+│   │   │   └── digest v0.10.7
+│   │   │       ├── block-buffer v0.10.4
+│   │   │       │   └── generic-array v0.14.7
+│   │   │       │       └── typenum v1.20.1
+│   │   │       │       [build-dependencies]
+│   │   │       │       └── version_check v0.9.5
+│   │   │       └── crypto-common v0.1.7
+│   │   │           ├── generic-array v0.14.7 (*)
+│   │   │           └── typenum v1.20.1
+│   │   └── thiserror v1.0.69
+│   │       └── thiserror-impl v1.0.69 (proc-macro)
+│   │           ├── proc-macro2 v1.0.107 (*)
+│   │           ├── quote v1.0.47 (*)
+│   │           └── syn v2.0.119 (*)
+│   ├── leb128 v0.2.7
+│   ├── num-bigint v0.4.8
+│   │   ├── num-integer v0.1.47
+│   │   │   └── num-traits v0.2.19
+│   │   │       [build-dependencies]
+│   │   │       └── autocfg v1.5.1
+│   │   ├── num-traits v0.2.19 (*)
+│   │   └── serde v1.0.229 (*)
+│   ├── num-traits v0.2.19 (*)
+│   ├── paste v1.0.15 (proc-macro)
+│   ├── pretty v0.12.5
+│   │   ├── arrayvec v0.5.2
+│   │   ├── typed-arena v2.0.2
+│   │   └── unicode-width v0.2.2
+│   ├── serde v1.0.229 (*)
+│   ├── serde_bytes v0.11.19
+│   │   └── serde_core v1.0.229
+│   ├── stacker v0.1.25
+│   │   ├── cfg-if v1.0.5
+│   │   ├── libc v0.2.190
+│   │   └── psm v0.1.32
+│   │       [build-dependencies]
+│   │       ├── ar_archive_writer v0.5.3
+│   │       │   └── object v0.39.1
+│   │       │       └── memchr v2.8.3
+│   │       └── cc v1.8.0
+│   │           ├── find-msvc-tools v0.1.14
+│   │           └── shlex v2.0.1
+│   │   [build-dependencies]
+│   │   └── cc v1.8.0 (*)
+│   └── thiserror v1.0.69 (*)
+├── ic-cdk v0.20.3
+│   ├── candid v0.10.38 (*)
+│   ├── ic-cdk-executor v2.0.0
+│   │   ├── ic0 v1.2.0
+│   │   ├── slotmap v1.1.1
+│   │   │   [build-dependencies]
+│   │   │   └── version_check v0.9.5
+│   │   └── smallvec v1.16.3
+│   ├── ic-cdk-macros v0.20.3 (proc-macro)
+│   │   ├── candid v0.10.38
+│   │   │   ├── anyhow v1.0.104
+│   │   │   ├── binrw v0.15.2
+│   │   │   │   ├── array-init v2.1.0
+│   │   │   │   ├── binrw_derive v0.15.2 (proc-macro) (*)
+│   │   │   │   └── bytemuck v1.25.2
+│   │   │   ├── byteorder v1.5.0
+│   │   │   ├── candid_derive v0.10.38 (proc-macro) (*)
+│   │   │   ├── hex v0.4.3
+│   │   │   ├── ic_principal v0.1.5
+│   │   │   │   ├── crc32fast v1.5.2
+│   │   │   │   │   └── cfg-if v1.0.5
+│   │   │   │   ├── data-encoding v2.11.1
+│   │   │   │   ├── serde v1.0.229
+│   │   │   │   │   ├── serde_core v1.0.229
+│   │   │   │   │   └── serde_derive v1.0.229 (proc-macro) (*)
+│   │   │   │   ├── sha2 v0.10.9
+│   │   │   │   │   ├── cfg-if v1.0.5
+│   │   │   │   │   ├── cpufeatures v0.2.17
+│   │   │   │   │   └── digest v0.10.7
+│   │   │   │   │       ├── block-buffer v0.10.4
+│   │   │   │   │       │   └── generic-array v0.14.7
+│   │   │   │   │       │       └── typenum v1.20.1
+│   │   │   │   │       │       [build-dependencies]
+│   │   │   │   │       │       └── version_check v0.9.5
+│   │   │   │   │       └── crypto-common v0.1.7
+│   │   │   │   │           ├── generic-array v0.14.7 (*)
+│   │   │   │   │           └── typenum v1.20.1
+│   │   │   │   └── thiserror v1.0.69
+│   │   │   │       └── thiserror-impl v1.0.69 (proc-macro) (*)
+│   │   │   ├── leb128 v0.2.7
+│   │   │   ├── num-bigint v0.4.8
+│   │   │   │   ├── num-integer v0.1.47
+│   │   │   │   │   └── num-traits v0.2.19
+│   │   │   │   │       [build-dependencies]
+│   │   │   │   │       └── autocfg v1.5.1
+│   │   │   │   ├── num-traits v0.2.19 (*)
+│   │   │   │   └── serde v1.0.229 (*)
+│   │   │   ├── num-traits v0.2.19 (*)
+│   │   │   ├── paste v1.0.15 (proc-macro)
+│   │   │   ├── pretty v0.12.5
+│   │   │   │   ├── arrayvec v0.5.2
+│   │   │   │   ├── typed-arena v2.0.2
+│   │   │   │   └── unicode-width v0.2.2
+│   │   │   ├── serde v1.0.229 (*)
+│   │   │   ├── serde_bytes v0.11.19
+│   │   │   │   └── serde_core v1.0.229
+│   │   │   ├── stacker v0.1.25
+│   │   │   │   ├── cfg-if v1.0.5
+│   │   │   │   ├── libc v0.2.190
+│   │   │   │   └── psm v0.1.32
+│   │   │   │       [build-dependencies]
+│   │   │   │       ├── ar_archive_writer v0.5.3 (*)
+│   │   │   │       └── cc v1.8.0 (*)
+│   │   │   │   [build-dependencies]
+│   │   │   │   └── cc v1.8.0 (*)
+│   │   │   └── thiserror v1.0.69 (*)
+│   │   ├── darling v0.23.0
+│   │   │   ├── darling_core v0.23.0
+│   │   │   │   ├── ident_case v1.0.1
+│   │   │   │   ├── proc-macro2 v1.0.107 (*)
+│   │   │   │   ├── quote v1.0.47 (*)
+│   │   │   │   ├── strsim v0.11.1
+│   │   │   │   └── syn v2.0.119 (*)
+│   │   │   └── darling_macro v0.23.0 (proc-macro)
+│   │   │       ├── darling_core v0.23.0 (*)
+│   │   │       ├── quote v1.0.47 (*)
+│   │   │       └── syn v2.0.119 (*)
+│   │   ├── proc-macro2 v1.0.107 (*)
+│   │   ├── quote v1.0.47 (*)
+│   │   └── syn v2.0.119 (*)
+│   ├── ic-error-types v0.2.0
+│   │   ├── serde v1.0.229 (*)
+│   │   ├── strum v0.26.3
+│   │   │   └── strum_macros v0.26.4 (proc-macro)
+│   │   │       ├── heck v0.5.0
+│   │   │       ├── proc-macro2 v1.0.107 (*)
+│   │   │       ├── quote v1.0.47 (*)
+│   │   │       ├── rustversion v1.0.23 (proc-macro)
+│   │   │       └── syn v2.0.119 (*)
+│   │   └── strum_macros v0.26.4 (proc-macro) (*)
+│   ├── ic0 v1.2.0
+│   ├── pin-project-lite v0.2.17
+│   ├── serde v1.0.229 (*)
+│   └── thiserror v2.0.21
+│       └── thiserror-impl v2.0.21 (proc-macro)
+│           ├── proc-macro2 v1.0.107 (*)
+│           ├── quote v1.0.47 (*)
+│           └── syn v3.0.9 (*)
+├── ic-stable-structures v0.7.2
+│   └── ic_principal v0.1.5 (*)
+├── ic0 v1.2.0
+├── retained-native-protocol v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-four-way-comparison/upstream/protocol)
+│   ├── candid v0.10.38 (*)
+│   └── serde v1.0.229 (*)
+└── serde v1.0.229 (*)

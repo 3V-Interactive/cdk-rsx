@@ -1,0 +1,43 @@
+{
+  "scope": "Independent read-only source/IC lifetime review; no build or execution.",
+  "source_revision": "1ee070bfa652af6f5b65fc507c943419a478155a",
+  "base_revision": "dacd875f",
+  "result": "No source-review blocker for isolated saved-completion sharing; not selected/actualIC-qualified.",
+  "source_files": {
+    "rrt/crates/cdk-rsx-reactor/src/transport.rs": "9f2b866fd712a88524f78fa42bf9e85f06901234641eae6b443d3c7f031afeff",
+    "rrt/crates/cdk-rsx-reactor/src/tests.rs": "0545c3a4b42e87ec73d384077f2a29ce1c71d9730c5671223224891cf7ddbf35",
+    "rrt/crates/cdk-rsx-reactor/src/memory/v1.rs": "dbd40537d4fb3fb80b4f9bdafe88084d311cbdec14237094393a421a3c36ddff",
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "05ee9f54160bbd8426c178343e76ed70a31c1389f43118e1fa350044da49fe76",
+    "ver1/crates/cdk-rsx-store/src/retained.rs": "695240bff9a39af386f4083aa90f9e298a2904aa2859e06a1b3ebe4acfc94b65"
+  },
+  "findings": [
+    "Private SavedOutcome contains Copy immutable ByteSlot, not a borrowed arena view or external pointer. Native lowering is identity over that saved slot; no body is reread/reallocated.",
+    "Existing inbox ownership is retained while completion Map.put attaches the same resource; wake executes after that publication and before incoming removal. If wake consumes/fences the completion, inbox still owns the bytes until outer removal.",
+    "No Store loan or Runtime indexes borrow survives wake; ordinary views retain capabilities rather than active loans. The private synchronous ProcessFrame never escapes across await.",
+    "Producer, completion kind, expected route, fence and duplicate order/decisions are unchanged. Response route UTF8 still materializes/validates; Event route stays None.",
+    "Unused completion Origin.operation no longer materializes into Vec; it stays owned by SavedFrame and normal inbox removal still releases it. Public frame inspection and routed Request/Notify decoding remain original behavior.",
+    "take_result/result still materialize owned public Vec bytes before deleting persistent ownership; callers do not gain mutable access to shared SavedBytes.",
+    "No saved schema/ABI/format or public interface changes. Existing root/slot contract gate and complete graph visitor retain alias multiplicity through native reopen/KEEP; no migration adapter needed.",
+    "IC trap restores both completion and inbox state plus heap indexes atomically; native snapshot restoration is separate simulation evidence. No local journal added."
+  ],
+  "native_evidence_reviewed": {
+    "author_reports_tests": 34,
+    "new_tests": [
+      "inline/external identity through inbox-to-completion/reopen/last detach, sizes0/16/32/33/256/65537/1800001 for Response/Event",
+      "wrong producer/kind/route/duplicate/fence preserves blocked owners",
+      "late native abort restores original inbox source before retry"
+    ],
+    "wake_boundary": "Native callback queries Runtime readiness and acquires/releases scheduler permit; this is not an actualIC rollback/KEEP or exhaustive nested Store consumer proof.",
+    "reviewer_reran": false
+  },
+  "IC_cost_hypothesis": [
+    "Avoids read/Vec materialization plus new payload resource lowering/allocation and later old-source retirement for accepted Response/Event bodies.",
+    "Retains one ordinary completion owning edge before dropping inbox ownership; metadata and eventual consumer materialization remain.",
+    "Request/Notify and outbound wire encoding unchanged; no protocol batching/workload/budget adjustment.",
+    "Real whole-entry benefit depends on actual body-size mix, existing small-inline threshold32 and scheduler packing; native byte/allocation reductions are not instruction estimates."
+  ],
+  "remaining_qualification": [
+    "Matched native complete receive/process/consume/reclaim sequence, including inline/small bodies, before selected IC screen.",
+    "If selected, actualIC alias/late trap/KEEP and fullpipeline counts/tails, reusing unchanged qualified controls."
+  ]
+}

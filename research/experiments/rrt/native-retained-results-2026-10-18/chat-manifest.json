@@ -1,0 +1,136 @@
+{
+  "format": "rrt-chat-rsx-artifacts-v1",
+  "implementation": "cdk-rsx",
+  "packagedAt": "2026-10-18T20:39:45.017Z",
+  "provenance": "Canonical build-app.py outputs verified against its publication marker. This packages existing outputs; source capture timing and any unchanged-source build guard are recorded separately.",
+  "canonicalBuild": {
+    "manifest_path": "/srv/shared/code/icrustmem/rrt/examples/chat/Cargo.toml",
+    "package": "rrt-chat-canister",
+    "library": "rrt_chat_canister",
+    "features": [],
+    "feature_options": [],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=1075904512",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target/wasm64-unknown-unknown/release/rrt_chat_canister.wasm",
+    "raw_wasm_sha256": "9258d2e043848656ac7f482aef99ad6340b99dc77c1dbf3ed06d86c4dd30c2df",
+    "wasm_tool_sha256": "00bd1f12c74ef82d84601fb91299b63cb8262f637587bbccd534619c206114b0",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib"
+  },
+  "sourceSnapshot": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/source.json",
+      "bytes": 42015,
+      "sha256": "95405fc82e8dd539dbf443644e384a15fc84923c44c16dd6abfa10d6cc8f6564"
+    },
+    "snapshot": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/source.json.gz",
+      "bytes": 714909,
+      "sha256": "907cf6b31567b999e4fc73f2fe0196dcc3f8105489f6ffbf21bc76b15228441f"
+    },
+    "scope": "Local SDK/tools and RRT application/library source captured before canonical native-retained Chat build; external dependencies pinned by lockfiles. Library integration tests excluded.",
+    "capturedAt": "2026-10-18T20:31:33.102291+00:00",
+    "files": 266
+  },
+  "sourceBuildReceipt": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/source-build-receipt.json",
+      "bytes": 273,
+      "sha256": "cb524a00a71a5e95b168ba85250b612ddeff5fb4cdeafc1a122312a754a9d09d"
+    },
+    "source_snapshot_sha256": "907cf6b31567b999e4fc73f2fe0196dcc3f8105489f6ffbf21bc76b15228441f",
+    "source_files": 266,
+    "source_unchanged_during_build": true,
+    "wasm_sha256": "93614f0da936a4e26b4404cba811a1bc0a45a77c209bcd8bc0dc5869ec9f09d6",
+    "wasm_bytes": 3954097
+  },
+  "sourceOverlay": null,
+  "canonical": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/rrt-chat-canister.wasm",
+      "bytes": 3954097,
+      "sha256": "93614f0da936a4e26b4404cba811a1bc0a45a77c209bcd8bc0dc5869ec9f09d6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/rrt-chat-canister.did",
+      "bytes": 6559,
+      "sha256": "14faa987d13b3d2d2066bbdbf0b3234ce902529052c27db7bb76f2f55b967427"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/rrt-chat-canister.memory.json",
+      "bytes": 626,
+      "sha256": "41852b3ae875d261d99d84179afe84397015c71095f94cd64c605469215de6d8"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/rrt-chat-canister.inspect.json",
+      "bytes": 61,
+      "sha256": "7bc12da00a25daa28e6bd50cf5b1baea3e916ec950c3b29a44113a78ef46ad28"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/rrt-chat-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/rrt-chat-canister.build.json",
+      "bytes": 1320,
+      "sha256": "6573903029eb903c8c7b984e110551c5cbabe2ea83b7029ff7e8387878a17873"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/rrt-chat-canister.SHA256SUMS",
+      "bytes": 563,
+      "sha256": "0073a0112d209a5c005033e2618a85cf62ed34c026d66a77dd9f42535acd32de"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/chat.wasm",
+      "bytes": 3954097,
+      "sha256": "93614f0da936a4e26b4404cba811a1bc0a45a77c209bcd8bc0dc5869ec9f09d6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/chat.did",
+      "bytes": 6559,
+      "sha256": "14faa987d13b3d2d2066bbdbf0b3234ce902529052c27db7bb76f2f55b967427"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/chat-native-retained/chat.idl.mjs",
+      "bytes": 10058,
+      "sha256": "81723fc3528bb85f400b02deadbd1c05d5b9f28a08ebfc22214cf9b6095ee847"
+    }
+  ],
+  "server": {
+    "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "bytes": 124304016,
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "tools": {
+    "node": "v24.11.1",
+    "didc": "didc 0.5.3"
+  }
+}

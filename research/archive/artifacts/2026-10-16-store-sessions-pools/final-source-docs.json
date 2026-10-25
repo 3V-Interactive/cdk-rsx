@@ -1,0 +1,11 @@
+{
+  "note": "include_str! Rust crate documentation inputs omitted by extension-only final source filter; exact bytes unchanged from immutable baseline.",
+  "files": {
+    "ver1/crates/cdk-rsx/README.md": "2b7963b851a3bb5e9c0b4c2592bd8d615be17521d3daf0d59bf0681ef57f4cb8",
+    "ver1/crates/cdk-rsx-management/README.md": "fb095def0d2d7e1dc15f822aaea6b57f53697a526eaebaa441732dd0f668e3cd",
+    "ver1/crates/cdk-rsx-macros/README.md": "bbceb16e5c3954907d6baedf4a234041990635b1e501da1105ba4f5a23bcaebb"
+  },
+  "original_source_manifest": "final-source.json",
+  "original_source_manifest_sha256": "7ea1d1dabf03cb9ed0ece4a9e2f4e6736311374d6834248bec413070a8d3bfd0",
+  "archive_sha256": "8a2eae7a62b0d45c43131c80839c486d62dc2c2e75a07687d9c1d5ed744d065e"
+}

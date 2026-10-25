@@ -1,0 +1,391 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/sequence.rs b/ver1/crates/cdk-rsx-collections/src/sequence.rs
+index e125d41..fd978f2 100644
+--- a/ver1/crates/cdk-rsx-collections/src/sequence.rs
++++ b/ver1/crates/cdk-rsx-collections/src/sequence.rs
+@@ -1089,6 +1089,10 @@ pub type PersistentDeque<T> = Deque<T>;
+ pub type PersistentQueue<T> = Deque<T>;
+ 
+ /// A revision-checked forward cursor. It owns no persistent borrows.
++///
++/// Individual steps copy the live suffix of one chunk into a reusable byte
++/// window (at most 2,304 bytes), but decode only the requested value. Pages read
++/// their exact requested slots directly instead of prefetching another window.
+ #[derive(Debug)]
+ pub struct DequeCursor<T> {
+     id: ResourceId,
+@@ -1097,6 +1101,8 @@ pub struct DequeCursor<T> {
+     chunk: Option<PrivateLink>,
+     slot: u64,
+     remaining: u64,
++    window: Vec<u8>,
++    window_slot: u64,
+     marker: PhantomData<fn() -> T>,
+ }
+ impl<T: Codec> DequeCursor<T> {
+@@ -1138,6 +1144,8 @@ impl<T: Codec> DequeCursor<T> {
+             chunk,
+             slot,
+             remaining: m.len.saturating_sub(index),
++            window: Vec::new(),
++            window_slot: CHUNK_SLOTS,
+             marker: PhantomData,
+         })
+     }
+@@ -1173,6 +1181,11 @@ impl<T: Codec> DequeCursor<T> {
+     ) -> Result<Vec<T>> {
+         let count = self.remaining.min(limit as u64) as usize;
+         let mut values = Vec::with_capacity(count);
++        if count != 0 {
++            // A page may advance over several chunks before a later decode
++            // fails. Invalidate the old window before its position can diverge.
++            self.window_slot = CHUNK_SLOTS;
++        }
+         let width = slot_width::<T>() as usize;
+         while values.len() < count {
+             let chunk = self.chunk.ok_or(Error::Corrupt("cursor chunk"))?;
+@@ -1216,10 +1229,48 @@ impl<T: Codec> DequeCursor<T> {
+             return Ok(None);
+         }
+         let chunk = self.chunk.ok_or(Error::Corrupt("cursor chunk"))?;
+-        let value = read_value::<T>(store, self.id, chunk, self.slot)?;
++        let width = slot_width::<T>() as usize;
++        let value = if width == 0 {
++            // A zero-width object has no bytes to fetch or cache, but still
++            // decodes once per requested entry and observes decoder errors.
++            slot_offset::<T>(self.slot)?;
++            decode_inline::<T>(&[])?
++        } else {
++            if self.window_slot == CHUNK_SLOTS {
++                if self.window.capacity() == 0 {
++                    // Reserve once, including a possible following full chunk.
++                    // Exact reservation keeps capacity within the byte bound.
++                    self.window
++                        .reserve_exact(self.remaining.min(CHUNK_SLOTS) as usize * width);
++                }
++                let run = self.remaining.min(CHUNK_SLOTS - self.slot) as usize;
++                let bytes = run * width;
++                if self.window.len() < bytes {
++                    self.window.resize(bytes, 0);
++                }
++                read_private(
++                    store,
++                    self.id,
++                    chunk,
++                    slot_offset::<T>(self.slot)?,
++                    &mut self.window[..bytes],
++                )?;
++                self.window_slot = self.slot;
++            }
++            let offset = (self.slot - self.window_slot) as usize * width;
++            let bytes = &self.window[offset..offset + width];
++            if inline::<T>() {
++                decode_inline::<T>(bytes)?
++            } else {
++                // Only the descriptor is prefetched. The selected external
++                // value retains its checked identity and exact-length read.
++                read_external::<T>(store, self.id, bytes)?
++            }
++        };
+         self.remaining -= 1;
+         self.slot += 1;
+         if self.remaining != 0 && self.slot == CHUNK_SLOTS {
++            self.window_slot = CHUNK_SLOTS;
+             self.chunk = links(store, self.id, chunk)?.1;
+             self.slot = 0;
+         }
+diff --git a/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs b/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs
+index 36deb46..71f0b63 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs
+@@ -182,14 +182,17 @@ mod fixture {
+                 assert!(iter.read_page(3)?.is_empty());
+                 assert_eq!(iter.remaining(), 0);
+                 let mut history_iter = history.iter()?;
++                assert_eq!(history_iter.next(), Some(Ok(0)));
+                 history.push(3)?;
+                 assert_eq!(history_iter.read_page(2), Err(Error::StaleCursor));
+                 assert_eq!(history_iter.try_next()?, None);
+                 let mut log_iter = log.iter()?;
++                assert_eq!(log_iter.next(), Some(Ok(0)));
+                 log.prune_before(1, 1)?;
+                 assert_eq!(log_iter.next(), Some(Err(Error::StaleCursor)));
+                 assert_eq!(log_iter.next(), None);
+                 let mut next_log_iter = log.iter()?;
++                assert_eq!(next_log_iter.next(), Some(Ok(1)));
+                 log.append(3)?;
+                 assert_eq!(next_log_iter.try_next(), Err(Error::StaleCursor));
+                 assert_eq!(next_log_iter.try_next()?, None);
+@@ -205,6 +208,56 @@ mod fixture {
+         Ok(())
+     }
+ 
++    #[test]
++    fn ordinary_folds_release_reads_stop_lazily_and_check_cached_revisions() -> Result<()> {
++        for storage in [Storage::Retained, Storage::Stable] {
++            let (mut store, actor) = setup(storage)?;
++            actor.update(&mut store, |app| {
++                let service = app.fixture();
++                let deque = service.memory.deque()?;
++                for value in 0..100 {
++                    deque.push_back(value)?;
++                }
++                let mut iter = deque.iter()?;
++                assert_eq!(
++                    iter.by_ref().take(5).try_fold(0, |sum, value| {
++                        let value = value?;
++                        service.memory.cell()?.set(value)?;
++                        Ok::<_, Error>(sum + value)
++                    })?,
++                    10
++                );
++                assert_eq!(iter.remaining(), 95);
++                assert_eq!(
++                    iter.try_fold(0, |sum, value| {
++                        let value = value?;
++                        if value == 8 {
++                            return Err(Error::InvalidInput("stop fold"));
++                        }
++                        Ok(sum + value)
++                    }),
++                    Err(Error::InvalidInput("stop fold"))
++                );
++                assert_eq!(iter.remaining(), 91);
++                assert_eq!(iter.next(), Some(Ok(9)));
++                let mut callbacks = 0;
++                assert_eq!(
++                    iter.try_fold(0, |sum, value| {
++                        let value = value?;
++                        callbacks += 1;
++                        deque.push_back(100)?;
++                        Ok(sum + value)
++                    }),
++                    Err(Error::StaleCursor)
++                );
++                assert_eq!(callbacks, 1);
++                assert_eq!(iter.next(), None);
++                Ok(())
++            })?;
++        }
++        Ok(())
++    }
++
+     #[test]
+     fn scoped_blob_cursor_reads_caller_buffers_and_preserves_position_on_failed_seek() -> Result<()>
+     {
+diff --git a/ver1/crates/cdk-rsx-collections/tests/sequence_windows.rs b/ver1/crates/cdk-rsx-collections/tests/sequence_windows.rs
+index 3abba1f..d91c04f 100644
+--- a/ver1/crates/cdk-rsx-collections/tests/sequence_windows.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/sequence_windows.rs
+@@ -147,12 +147,66 @@ fn boundary_sweep<T: Codec + Debug + PartialEq>(
+                 );
+                 assert_eq!(cursor.remaining(), COUNT.saturating_sub(end.max(start)));
+                 assert_eq!(cursor.next(r)?, (end < COUNT).then(|| value(end)));
++
++                // Prime the ordinary-step window before a page, including a
++                // zero page and runs ending before/on/after chunk boundaries.
++                let mut mixed = queue.cursor_at(r, start)?;
++                assert_eq!(mixed.next(r)?, (start < COUNT).then(|| value(start)));
++                let from = start.saturating_add(1).min(COUNT);
++                let end = from.saturating_add(limit as u64).min(COUNT);
++                assert_eq!(
++                    mixed.read_page(r, limit)?,
++                    (from..end).map(&value).collect::<Vec<_>>()
++                );
++                assert_eq!(mixed.remaining(), COUNT - end);
++                assert_eq!(mixed.next(r)?, (end < COUNT).then(|| value(end)));
+             }
+         }
+         Ok(())
+     })
+ }
+ 
++#[test]
++fn ordinary_steps_fetch_one_bounded_live_window_per_chunk() -> Result<()> {
++    for storage in [Storage::Retained, Storage::Stable] {
++        for lends in [false, true] {
++            let (mut store, traffic) = observed_store(lends, storage)?;
++            let queue = store.write(OWNER, |w| {
++                w.with_storage(storage, |w| {
++                    let queue = Deque::<u64>::new(w)?;
++                    for index in 0..385 {
++                        queue.push_back(w, index * 7)?;
++                    }
++                    Ok(queue)
++                })
++            })?;
++            store = Store::open(store.into_memory())?;
++            store.read(OWNER, |r| {
++                let mut cursor = queue.cursor_at(r, 17)?;
++                traffic.reset();
++                for index in 17..274 {
++                    assert_eq!(cursor.next(r)?, Some(index * 7));
++                }
++                // Nine live chunk windows, plus bounded metadata/link reads.
++                // This rejects per-entry lending without prescribing a backend.
++                assert!(traffic.windows.get() <= 12);
++                assert!(traffic.reads.get() + traffic.windows.get() <= 64);
++                assert!(traffic.read_bytes.get() + traffic.window_bytes.get() <= 288 * 8 + 4096);
++
++                // The requested suffix contains one value. Earlier live and
++                // unused slots must not be requested with that last value.
++                let mut tail = queue.cursor_at(r, 384)?;
++                traffic.reset();
++                assert_eq!(tail.next(r)?, Some(384 * 7));
++                assert_eq!(tail.next(r)?, None);
++                assert!(traffic.read_bytes.get() + traffic.window_bytes.get() <= 8 + 256);
++                Ok(())
++            })?;
++        }
++    }
++    Ok(())
++}
++
+ #[test]
+ fn pages_cover_every_chunk_offset_and_representation_on_lending_and_copying_backends() -> Result<()>
+ {
+@@ -214,7 +268,145 @@ fn fixed_pages_fetch_bounded_chunk_windows_instead_of_one_window_per_entry() ->
+ 
+ thread_local! {
+     static DECODES: Counter<usize> = const { Counter::new(0) };
++    static FAIL_AT: Counter<Option<u64>> = const { Counter::new(None) };
+ }
++
++#[derive(Debug, PartialEq, Eq)]
++struct Fallible<const LIMIT: usize>(u64);
++impl<const LIMIT: usize> Codec for Fallible<LIMIT> {
++    const SCHEMA: u64 = 0x534551580000 + LIMIT as u64;
++    const MAX_SIZE: usize = LIMIT;
++    const REFERENCE_DEPTH: Option<u32> = Some(0);
++    fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++        out.extend_from_slice(&self.0.to_le_bytes());
++        Ok(())
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        DECODES.with(|count| count.set(count.get() + 1));
++        let value = u64::from_le_bytes(
++            bytes
++                .try_into()
++                .map_err(|_| Error::Codec("fallible width"))?,
++        );
++        if FAIL_AT.with(Counter::get) == Some(value) {
++            return Err(Error::Codec("selected decode failure"));
++        }
++        Ok(Self(value))
++    }
++}
++
++fn lazy_decode_errors<const LIMIT: usize>(storage: Storage, lends: bool) -> Result<()> {
++    let (mut store, _) = observed_store(lends, storage)?;
++    let queue = store.write(OWNER, |w| {
++        w.with_storage(storage, |w| {
++            let queue = Deque::<Fallible<LIMIT>>::new(w)?;
++            for index in 0..70 {
++                queue.push_back(w, Fallible(index))?;
++            }
++            Ok(queue)
++        })
++    })?;
++    store.read(OWNER, |r| {
++        let mut cursor = queue.cursor(r)?;
++        DECODES.with(|count| count.set(0));
++        FAIL_AT.with(|at| at.set(Some(5)));
++        assert_eq!(cursor.next(r)?, Some(Fallible(0)));
++        assert!(cursor.read_page(r, 0)?.is_empty());
++        assert_eq!(DECODES.with(Counter::get), 1);
++        assert_eq!(
++            cursor.read_page(r, 4)?,
++            (1..5).map(Fallible).collect::<Vec<_>>()
++        );
++        assert_eq!(cursor.next(r), Err(Error::Codec("selected decode failure")));
++        assert_eq!(cursor.remaining(), 65);
++        assert_eq!(
++            cursor.read_page(r, 3),
++            Err(Error::Codec("selected decode failure"))
++        );
++        assert_eq!(cursor.remaining(), 65);
++        FAIL_AT.with(|at| at.set(None));
++        assert_eq!(cursor.next(r)?, Some(Fallible(5)));
++        assert_eq!(
++            cursor.read_page(r, 33)?,
++            (6..39).map(Fallible).collect::<Vec<_>>()
++        );
++        assert_eq!(cursor.next(r)?, Some(Fallible(39)));
++
++        let mut cursor = queue.cursor(r)?;
++        assert_eq!(cursor.next(r)?, Some(Fallible(0)));
++        FAIL_AT.with(|at| at.set(Some(25)));
++        assert_eq!(
++            cursor.read_page(r, 40),
++            Err(Error::Codec("selected decode failure"))
++        );
++        // The completed first chunk advanced; the failed second chunk did
++        // not. Its next entry must not come from the old first-chunk window.
++        assert_eq!(cursor.remaining(), 54);
++        FAIL_AT.with(|at| at.set(None));
++        assert_eq!(cursor.next(r)?, Some(Fallible(16)));
++        Ok(())
++    })
++}
++
++#[test]
++fn prefetched_slots_decode_lazily_and_failed_pages_keep_their_position() -> Result<()> {
++    for storage in [Storage::Retained, Storage::Stable] {
++        for lends in [false, true] {
++            lazy_decode_errors::<64>(storage, lends)?;
++            lazy_decode_errors::<1024>(storage, lends)?;
++        }
++    }
++    Ok(())
++}
++
++#[test]
++fn prefetched_reference_descriptors_never_pin_retired_resources() -> Result<()> {
++    for storage in [Storage::Retained, Storage::Stable] {
++        let (mut store, _) = observed_store(false, storage)?;
++        let (queue, child) = store.write(OWNER, |w| {
++            w.with_storage(storage, |w| {
++                let queue = Deque::<(Option<Cell<u64>>, Option<Cell<u64>>)>::new(w)?;
++                let child = Cell::new(w, 77u64)?;
++                for _ in 0..40 {
++                    queue.push_back(w, (Some(child), Some(child)))?;
++                }
++                child.dispose(w)?;
++                Ok((queue, child))
++            })
++        })?;
++        let mut cursor = store.read(OWNER, |r| {
++            let mut cursor = queue.cursor(r)?;
++            let value = cursor.next(r)?.unwrap();
++            assert_eq!(value.0.unwrap().resource(), child.resource());
++            assert_eq!(value.1.unwrap().resource(), child.resource());
++            assert_eq!(r.inbound_refs(child.resource())?, 80);
++            Ok(cursor)
++        })?;
++        store.write(OWNER, |w| {
++            assert_eq!(queue.truncate_front(w, 40)?, 40);
++            Ok(())
++        })?;
++        assert!(store.read(OWNER, |r| child.get(r)).is_err());
++        assert!(matches!(
++            store.read(OWNER, |r| cursor.next(r)),
++            Err(Error::StaleCursor)
++        ));
++        store.write(OWNER, |w| {
++            queue.retire(w)?;
++            while w.reclaim_step(8)? != 0 {}
++            Ok(())
++        })?;
++        let replacement = store.write(OWNER, |w| {
++            let replacement = Deque::<(Option<Cell<u64>>, Option<Cell<u64>>)>::new(w)?;
++            replacement.push_back(w, (None, None))?;
++            Ok(replacement)
++        })?;
++        assert_ne!(queue.id(), replacement.id());
++        assert!(store.read(OWNER, |r| cursor.next(r)).is_err());
++    }
++    Ok(())
++}
++
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ struct Counted(u64);
+ impl Codec for Counted {

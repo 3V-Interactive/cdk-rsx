@@ -1,0 +1,13 @@
+{
+  "audit.json": "9cab39da183ca48c4363fdf03dda8e6a0fac81ecb837fe6ed5defbec174b4f67",
+  "debug-derive-c544-dep-info.d.gz": "3966976e5dbe1f47b6a05be2a077357d5b527181e06c504b41c4387b1e5601f6",
+  "debug-derive-c544-fingerprint.json": "18ec8e24274c89f3fc1153a09219f4677d4a8fbbe58318f2ec8b6834da016f50",
+  "debug-derive-ca48-dep-info.d.gz": "f47bbb4c6e313c7d477fbb0ba9fb270f8139e4e6b0d1f77c2110d7fcc4a42d66",
+  "debug-derive-ca48-fingerprint.json": "d7fd1afdd3d346bbf4ccf049561ae5bba9bad883d170ac3a8a6782c646ae0b63",
+  "native-release-store-dep-info.d.gz": "2330f6e3443de9799caf3533a426f9a2ac70c19f7b191aa87c37962e50340a36",
+  "native-release-store-fingerprint.json": "dcc1924e3cf8c047748f1c4bfaf95335e968657ff2b32b8e58eb9f3018365911",
+  "release-derive-dep-info.d.gz": "08b006309b298635a1651a3a41a1e383cbec55ecfbdb5e0883336531d8e53126",
+  "release-derive-fingerprint.json": "662cadbdd345b9312eaecf930caaf50b91cb6cfc97f9b5a27b800e53d190bb4b",
+  "wasm-release-store-dep-info.d.gz": "1a7961e4eca7527b7ee085eec6a9d7c317b72f6a09e2b05919c21fb0b1f368ba",
+  "wasm-release-store-fingerprint.json": "5947c4c5f134fd00d30abffc50f93ee2524e4fc0f5fb4cd2bc2a547605a83636"
+}

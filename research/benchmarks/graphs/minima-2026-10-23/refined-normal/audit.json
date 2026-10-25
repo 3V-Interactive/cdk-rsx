@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "before": "before-refined-normal-projection.json",
+  "after": "ic-refined-normal/result.json",
+  "comparison": "comparison-refined-normal.json",
+  "operation_rows": 140,
+  "population_memory_rows": 10,
+  "bfs_constructor_rows": 10,
+  "mixed_physical_rows": 20,
+  "bounded_profiles": 40,
+  "scope": "Exact matched inputs/replies are required by compare.mjs before these tables. Complete instructions include all guest charges. Body Counter0 and heap-only page charges stay separate. Stable fees are reported only for selected reconciled profiles. Live owner reservation, stable capacity and Wasm heap capacity are separate; retained live heap allocation and read masks are unavailable. Mixed rows state two physical updates per logical step. Native provider traffic is not used to infer IC fees."
+}

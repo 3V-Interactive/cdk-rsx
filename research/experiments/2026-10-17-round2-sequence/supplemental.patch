@@ -1,0 +1,64 @@
+diff --git a/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs b/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs
+--- a/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/scoped_sequences.rs
+@@ -60,6 +60,60 @@
+     #[derive(Bindings)]
+     pub struct Fixture {
+         memory: Memory<Mem::Memory>,
++    }
++
++    #[test]
++    fn warmed_scoped_sequence_views_reject_retired_resources() -> Result<()> {
++        for storage in [Storage::Retained, Storage::Stable] {
++            let (mut store, actor) = setup(storage)?;
++            actor.update(&mut store, |app| {
++                let service = app.fixture();
++                let deque = service.memory.deque()?;
++                let history = service.memory.history()?;
++                let log = service.memory.log()?;
++                for value in 0..96 {
++                    deque.push_back(value)?;
++                    history.push(value)?;
++                    log.append(value)?;
++                }
++                assert_eq!(deque.get(40)?, Some(40));
++                assert_eq!(history.get(40)?, Some(40));
++                assert_eq!(log.get(40)?, Some(40));
++                // This owning-module lifecycle test removes the persistent
++                // attachments, then retires aliases through trusted Store APIs.
++                // The warmed scoped views remain alive but are not owners.
++                let previous = service.memory.get()?;
++                let replacements = service.memory.create(|tx| {
++                    Ok((
++                        Deque::<u64>::new(tx)?,
++                        HistoryRing::<u64>::new(tx, 64)?,
++                        AppendLog::<u64>::new(tx)?,
++                    ))
++                })?;
++                service.memory.set_deque(replacements.0)?;
++                service.memory.set_history(replacements.1)?;
++                service.memory.set_log(replacements.2)?;
++                service.memory.create(|tx| {
++                    previous.deque.retire(tx)?;
++                    previous.history.retire(tx)?;
++                    previous.log.retire(tx)
++                })?;
++                // State admission must fail even if the cached revision and
++                // private addresses could still name readable allocation bytes.
++                assert_eq!(deque.get(40), Err(Error::Retired));
++                assert_eq!(history.get(40), Err(Error::Retired));
++                assert_eq!(log.get(40), Err(Error::Retired));
++                while service.memory.reclaim(64)? != 0 {}
++                for result in [deque.get(40), history.get(40), log.get(40)] {
++                    assert!(matches!(result, Err(Error::Retired | Error::StaleHandle)));
++                }
++                assert!(service.memory.deque()?.is_empty()?);
++                assert!(service.memory.history()?.is_empty()?);
++                assert!(service.memory.log()?.is_empty()?);
++                Ok(())
++            })?;
++        }
++        Ok(())
+     }
+ 
+     #[test]

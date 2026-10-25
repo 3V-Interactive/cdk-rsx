@@ -1,0 +1,28 @@
+{
+  "ver1/tmp/pocketic16/pocket-ic": {
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "bytes": 124304016
+  },
+  "ver1/target/x86_64-unknown-linux-gnu/release/cdk-rsx-app-tests": {
+    "sha256": "e8d66676d4b7ff14b5a6284189f796445f2d6c9931747ecdd7e68243a8f148ab",
+    "bytes": 17539960
+  },
+  "ver1/target/x86_64-unknown-linux-gnu/release/cdk-rsx-ic-tests": {
+    "sha256": "75e6ade4caa9f19c0be194b8f91389c7dde220e93542512d67e23ae013e6dae7",
+    "bytes": 13905880
+  },
+  "pocketic_version": "16.0.0",
+  "source_manifest": "../final-source.json",
+  "bench/target/x86_64-unknown-linux-gnu/release/cdk-rsx-map-bench-runner": {
+    "sha256": "9b34149ccb4e6110594a9ada07ec1367f29223ef2a0f3fe4d2ed9ae08ecaa814",
+    "bytes": 10692264
+  },
+  "bench/target/x86_64-unknown-linux-gnu/release/collections": {
+    "sha256": "acce210043c24217910a0e918fe6f0ab407396bffb92fd31826bd7ad70162250",
+    "bytes": 10776256
+  },
+  "ver1/target/x86_64-unknown-linux-gnu/release/store_trace": {
+    "sha256": "9875be2db2ca6fb5b0839b538ba2ab62b24d49a62019012abf298efac2536305",
+    "bytes": 673496
+  }
+}

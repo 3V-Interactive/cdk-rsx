@@ -1,0 +1,865 @@
+{
+  "status": "passed",
+  "verdict": "happy_with_caveats",
+  "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+  "kernel_format": 10,
+  "git_head": "976a31e317b35953af70900d293b7ef6d938d47f",
+  "tested_at_utc": "2026-10-17T20:07:20.715446+00:00",
+  "source_guards": {
+    "source-before": {
+      "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+      "checked_files": 404,
+      "mismatches": [],
+      "frozen_manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+      "verified_at_utc": "2026-10-17T20:00:11.070730+00:00"
+    },
+    "source-native-before": {
+      "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+      "checked_files": 404,
+      "mismatches": [],
+      "frozen_manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+      "verified_at_utc": "2026-10-17T20:01:39.015661+00:00"
+    },
+    "source-native-after": {
+      "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+      "checked_files": 404,
+      "mismatches": [],
+      "frozen_manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+      "verified_at_utc": "2026-10-17T20:02:34.458335+00:00"
+    },
+    "source-build-before": {
+      "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+      "checked_files": 404,
+      "mismatches": [],
+      "frozen_manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+      "verified_at_utc": "2026-10-17T20:02:41.900606+00:00"
+    },
+    "source-build-after": {
+      "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+      "checked_files": 404,
+      "mismatches": [],
+      "frozen_manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+      "verified_at_utc": "2026-10-17T20:06:30.637998+00:00"
+    },
+    "source-runtime-before": {
+      "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+      "checked_files": 404,
+      "mismatches": [],
+      "frozen_manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+      "verified_at_utc": "2026-10-17T20:06:37.396748+00:00"
+    },
+    "source-runtime-after": {
+      "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+      "checked_files": 404,
+      "mismatches": [],
+      "frozen_manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+      "verified_at_utc": "2026-10-17T20:06:39.539292+00:00"
+    }
+  },
+  "app_source_hashes": {
+    "Cargo.toml": "17875ca032b2106a18768853db3f49fda9003946e7562a288ff327565d53fe5b",
+    "Cargo.lock": "2e8173d437950d32ee7a82eb8fe7bcf74ea0768e67f1b497c2ec90dde1bc07c4",
+    "src/api.rs": "374914b2d5b5b29680b7940dc06de0b4189acb8d28af48b938bf54bf2ca3cb4d",
+    "src/tests.rs": "4561dac490690d188444caba21b7a64dc87995766b189f51ee0bbcf57b6010be",
+    "src/lib.rs": "165feb974bc7de468ad618f6fc5fa6218556f0b62a17bcc85481684d7e4ccf98",
+    "src/trial.rs": "ae2511acbbe5365409c7b742d95e19da1e184fb05082bfb59d8bf54d8c57268f",
+    "src/users/mod.rs": "cd9455f8ad2b70918fa26b173f646cb5234f671edbff410c2c5f521c97cc4039",
+    "src/topics/mod.rs": "fe8bab1322701e7e0fba4c5812fa24fadd6d458badb390d3ca0d5f4e19a1d44e",
+    "src/topics/followup_tests.rs": "efbc432b141f7cdb9bfb432eddb34726b590fff5cf84eef049844a5b4f377e4a",
+    "src/root/mod.rs": "337f2cccbe52342db564f75d31c68add44746cf60b4bcaadaa9f392f6d5fa08d",
+    "src/bin/pocketic.rs": "f727fbfb9ef46a6fb33612bec820373c83d67a01e6b6a994c64d9c18f871dbcf",
+    "src/posts/mod.rs": "dfd2aabaf5f1055754e1b6933977657b9ccdcfe6d29719d21a8357617bfcee6c",
+    "src/users/memory/v1.rs": "4d293155fb4b6229e1650d20ddebe7193acdb20f59ac5d70923c16d443edc10e",
+    "src/users/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "src/topics/memory/v2.rs": "93a43b1ad92b1dadfe008da13ab6a303f0dbc14bbf0fcf44582f345e20905b65",
+    "src/topics/memory/v1.rs": "75c22a88d64af51b0d8809d33bd0a9bb185995c77d63f634face51060d47f58d",
+    "src/topics/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v2.rs": "4814758c2a8b59deaddcae122730c6c354ad5b5cc78d3fe2c08048e18da043bc",
+    "src/root/memory/v1.rs": "7bc62aad84e8ccae18a9b249a37e2f3304be3ee8311f0d687f9ea39e980809e7",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/bin/population/mod.rs": "fd5b062e23af41b9ac2b41b9f652993493a8698b91a8f4cd45e07bd823dccb6b",
+    "src/posts/memory/v1.rs": "b810d00628a0d890e1ae58a2874de1fabc253a095d9201ffe2c34c645e207bd7",
+    "src/posts/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "followup/runner.rs": "263f480bb0e365fc933fc869d3c9109b03fd7a998428cc91ee96b73d1fc9709e"
+  },
+  "frozen_memory_contracts_unchanged": {
+    "src/users/memory/v1.rs": "4d293155fb4b6229e1650d20ddebe7193acdb20f59ac5d70923c16d443edc10e",
+    "src/topics/memory/v2.rs": "93a43b1ad92b1dadfe008da13ab6a303f0dbc14bbf0fcf44582f345e20905b65",
+    "src/topics/memory/v1.rs": "75c22a88d64af51b0d8809d33bd0a9bb185995c77d63f634face51060d47f58d",
+    "src/root/memory/v2.rs": "4814758c2a8b59deaddcae122730c6c354ad5b5cc78d3fe2c08048e18da043bc",
+    "src/root/memory/v1.rs": "7bc62aad84e8ccae18a9b249a37e2f3304be3ee8311f0d687f9ea39e980809e7",
+    "src/posts/memory/v1.rs": "b810d00628a0d890e1ae58a2874de1fabc253a095d9201ffe2c34c645e207bd7"
+  },
+  "prior_reports_artifacts_preserved": true,
+  "provisional_source93e_archived": "followup/provisional-source93e",
+  "native": {
+    "v1": {
+      "passed": 5,
+      "failed": 0,
+      "log": "followup/native-v1.log",
+      "sha256": "5236adedc521df44dcf42ae6f74080dd723bd4cf9daf643ddcf03dcaac520904"
+    },
+    "v2": {
+      "passed": 6,
+      "failed": 0,
+      "log": "followup/native-v2.log",
+      "sha256": "4c0aa528d78b3813aa02e6d328c36f55275044fef007141af76e6a0005a14e64"
+    }
+  },
+  "all_target_host_check": "passed",
+  "principal_workaround_removed": true,
+  "private_runner_sha256": "30b2d9d9ca92b8393da4936e01f4679cf428bf2f348bacdd6cada6b9dc8aed05",
+  "artifacts": {
+    "v1": {
+      "wasm": "followup/artifacts/forum-v1.wasm",
+      "bytes": 1453458,
+      "sha256": "22dca43353b4bdd3df89bbe9c2ae8afe6d14ecb818930271663b1eae1f11780f",
+      "completion_manifest": "22dca43353b4bdd3df89bbe9c2ae8afe6d14ecb818930271663b1eae1f11780f  forum-v1.wasm\nf67404e27267eeac2d674e82b3d664e1fd67561252a5fa0793ed85a987bfaa66  forum-v1.did\nea880b0d832d10f7083dbf5422796e595ed807562df65b3834b537f62fdeee63  forum-v1.memory.json\n5e98af7cfb421aaf0906567813525f6cb982c534d13e65606a613c09b7e65283  forum-v1.inspect.json\nb1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  forum-v1.toolchain.txt\n31346bfa7fd47e728d871c4f68cad626806cbe35bc709ad31ee02913bf21ae5d  forum-v1.build.json\n",
+      "build": {
+        "manifest_path": "/srv/shared/code/icrustmem/playground/forum/Cargo.toml",
+        "package": "neighborhood-forum",
+        "library": "neighborhood_forum",
+        "features": [
+          "default"
+        ],
+        "feature_options": [],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "profile": {
+          "lto": "thin",
+          "codegen_units": 1,
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/neighborhood_forum.wasm",
+        "raw_wasm_sha256": "9efb504f745b285c14ae8290a0e51ecb6a9d05ec6e6c7d8020a5718edc148c18",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb",
+        "cargo_profile": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        },
+        "candid_source": "root::candid() from the application's native rlib"
+      }
+    },
+    "v2": {
+      "wasm": "followup/artifacts/forum-v2.wasm",
+      "bytes": 1725797,
+      "sha256": "5e6215dbe4384d53a96fac978553a0d608d5ae2ce29e9e4320f6082eb082ba47",
+      "completion_manifest": "5e6215dbe4384d53a96fac978553a0d608d5ae2ce29e9e4320f6082eb082ba47  forum-v2.wasm\nf67404e27267eeac2d674e82b3d664e1fd67561252a5fa0793ed85a987bfaa66  forum-v2.did\n9864cf3bfd5817808844dbe9414c77f33ed8cac4ced7068dbc1fb971ddda0a3d  forum-v2.memory.json\n1dfe54bd06d72982d7aaef851a3d82c86f77bdd893347cf1537a06d34469f5dc  forum-v2.inspect.json\nb1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  forum-v2.toolchain.txt\n5cfa4d152a05ed0e768460b7846aab3885d216a2a0f30327a192c43f0b07d8ef  forum-v2.build.json\n",
+      "build": {
+        "manifest_path": "/srv/shared/code/icrustmem/playground/forum/Cargo.toml",
+        "package": "neighborhood-forum",
+        "library": "neighborhood_forum",
+        "features": [
+          "default",
+          "revision-two"
+        ],
+        "feature_options": [
+          "--features",
+          "revision-two"
+        ],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "profile": {
+          "lto": "thin",
+          "codegen_units": 1,
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/neighborhood_forum.wasm",
+        "raw_wasm_sha256": "ef09c7fb54d8ba8851edadc53a72ce17dcfc0e824aa5af145f808fd87ae9afb0",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb",
+        "cargo_profile": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        },
+        "candid_source": "root::candid() from the application's native rlib"
+      }
+    }
+  },
+  "pocketic": {
+    "app": "forum",
+    "canister": "xp3jw-ot777-77777-aaaaa-cai",
+    "checks": [
+      "real wasm64 V1 install",
+      "anonymous and unregistered rejection",
+      "registered roles",
+      "category authorization",
+      "topic with nested Posts",
+      "32768-byte growing stable Blob edit",
+      "forbidden edit preserves body, revision and logical counts",
+      "exclusive cursor pagination",
+      "bounded sizes and pages",
+      "nested topic deletion",
+      "category index isolation",
+      "populated V1 to V2 KEEP conversion",
+      "users/categories/posts/body bytes preserved",
+      "locked defaults false",
+      "authorized locking rejects edits/replies",
+      "next IDs preserved and post-upgrade writes"
+    ],
+    "git_head": "976a31e317b35953af70900d293b7ef6d938d47f",
+    "instruction_scope": "bench_reclaim covers dedicated root::reclaim including admission, explicit maintenance and finalization; excludes guard, request decode, result DTO construction/encoding and stats queries",
+    "largest_body_bytes": 32768,
+    "memory_after_upgrade": [
+      [
+        "store_exposed_bytes",
+        2703872
+      ],
+      [
+        "store_logical_high_water_bytes",
+        2655232
+      ],
+      [
+        "allocated_block_bytes",
+        91904
+      ],
+      [
+        "allocated_blocks",
+        68
+      ],
+      [
+        "private_slots",
+        0
+      ],
+      [
+        "private_slot_bytes",
+        0
+      ],
+      [
+        "pool_reserved_bytes",
+        0
+      ],
+      [
+        "live_resources",
+        18
+      ],
+      [
+        "retired_resources",
+        0
+      ],
+      [
+        "descriptor_pages",
+        1
+      ],
+      [
+        "arenas",
+        2
+      ],
+      [
+        "allocation_groups",
+        0
+      ],
+      [
+        "group_reserved_bytes",
+        0
+      ],
+      [
+        "retained_exposed_bytes",
+        1327616
+      ],
+      [
+        "stable_capacity_bytes",
+        1376256
+      ]
+    ],
+    "memory_before_upgrade": [
+      [
+        "store_exposed_bytes",
+        2703872
+      ],
+      [
+        "store_logical_high_water_bytes",
+        2655232
+      ],
+      [
+        "allocated_block_bytes",
+        90880
+      ],
+      [
+        "allocated_blocks",
+        64
+      ],
+      [
+        "private_slots",
+        0
+      ],
+      [
+        "private_slot_bytes",
+        0
+      ],
+      [
+        "pool_reserved_bytes",
+        0
+      ],
+      [
+        "live_resources",
+        18
+      ],
+      [
+        "retired_resources",
+        0
+      ],
+      [
+        "descriptor_pages",
+        1
+      ],
+      [
+        "arenas",
+        2
+      ],
+      [
+        "allocation_groups",
+        0
+      ],
+      [
+        "group_reserved_bytes",
+        0
+      ],
+      [
+        "retained_exposed_bytes",
+        1327616
+      ],
+      [
+        "stable_capacity_bytes",
+        1376256
+      ]
+    ],
+    "new_cleanup": {
+      "empty_status_false": true,
+      "exact_budget_final_completion": true,
+      "memory_after": [
+        [
+          "store_exposed_bytes",
+          2703872
+        ],
+        [
+          "store_logical_high_water_bytes",
+          2655232
+        ],
+        [
+          "allocated_block_bytes",
+          99072
+        ],
+        [
+          "allocated_blocks",
+          81
+        ],
+        [
+          "private_slots",
+          0
+        ],
+        [
+          "private_slot_bytes",
+          0
+        ],
+        [
+          "pool_reserved_bytes",
+          0
+        ],
+        [
+          "live_resources",
+          22
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "descriptor_pages",
+          1
+        ],
+        [
+          "arenas",
+          2
+        ],
+        [
+          "allocation_groups",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          0
+        ],
+        [
+          "retained_exposed_bytes",
+          1327616
+        ],
+        [
+          "stable_capacity_bytes",
+          1376256
+        ]
+      ],
+      "memory_before": [
+        [
+          "store_exposed_bytes",
+          2703872
+        ],
+        [
+          "store_logical_high_water_bytes",
+          2655232
+        ],
+        [
+          "allocated_block_bytes",
+          99072
+        ],
+        [
+          "allocated_blocks",
+          81
+        ],
+        [
+          "private_slots",
+          0
+        ],
+        [
+          "private_slot_bytes",
+          0
+        ],
+        [
+          "pool_reserved_bytes",
+          0
+        ],
+        [
+          "live_resources",
+          22
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "descriptor_pages",
+          1
+        ],
+        [
+          "arenas",
+          2
+        ],
+        [
+          "allocation_groups",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          0
+        ],
+        [
+          "retained_exposed_bytes",
+          1327616
+        ],
+        [
+          "stable_capacity_bytes",
+          1376256
+        ]
+      ],
+      "pending_samples": [
+        {
+          "instructions": 550315,
+          "pending": true,
+          "retired_resources": 2,
+          "work_units": 1
+        },
+        {
+          "instructions": 558722,
+          "pending": true,
+          "retired_resources": 3,
+          "work_units": 1
+        },
+        {
+          "instructions": 496877,
+          "pending": true,
+          "retired_resources": 3,
+          "work_units": 1
+        },
+        {
+          "instructions": 497537,
+          "pending": true,
+          "retired_resources": 3,
+          "work_units": 1
+        },
+        {
+          "instructions": 171640,
+          "pending": true,
+          "retired_resources": 2,
+          "work_units": 1
+        },
+        {
+          "instructions": 561290,
+          "pending": true,
+          "retired_resources": 3,
+          "work_units": 1
+        },
+        {
+          "instructions": 496877,
+          "pending": true,
+          "retired_resources": 3,
+          "work_units": 1
+        },
+        {
+          "instructions": 495680,
+          "pending": true,
+          "retired_resources": 3,
+          "work_units": 1
+        },
+        {
+          "instructions": 171640,
+          "pending": true,
+          "retired_resources": 2,
+          "work_units": 1
+        },
+        {
+          "instructions": 552294,
+          "pending": true,
+          "retired_resources": 3,
+          "work_units": 1
+        },
+        {
+          "instructions": 498540,
+          "pending": true,
+          "retired_resources": 3,
+          "work_units": 1
+        },
+        {
+          "instructions": 499427,
+          "pending": true,
+          "retired_resources": 3,
+          "work_units": 1
+        },
+        {
+          "instructions": 171633,
+          "pending": true,
+          "retired_resources": 2,
+          "work_units": 1
+        },
+        {
+          "instructions": 502979,
+          "pending": true,
+          "retired_resources": 2,
+          "work_units": 1
+        },
+        {
+          "instructions": 497843,
+          "pending": true,
+          "retired_resources": 2,
+          "work_units": 1
+        },
+        {
+          "instructions": 171633,
+          "pending": true,
+          "retired_resources": 1,
+          "work_units": 1
+        },
+        {
+          "instructions": 497843,
+          "pending": true,
+          "retired_resources": 1,
+          "work_units": 1
+        },
+        {
+          "instructions": 170286,
+          "pending": false,
+          "retired_resources": 0,
+          "work_units": 1
+        }
+      ],
+      "setup_instructions": 1500985,
+      "setup_posts": 3,
+      "zero_budget_no_maintenance": true
+    },
+    "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "server": "pocket-ic-server 16.0.0",
+    "server_cleanup": {
+      "exit": "signal: 9 (SIGKILL)",
+      "pid": 3099502,
+      "reaped": true
+    },
+    "status": "passed",
+    "surviving_posts_at_upgrade": 4,
+    "surviving_topics_at_upgrade": 3,
+    "upgrade_host_ms": 435.237777
+  },
+  "rejection_observation": {
+    "after_bytes": 1376256,
+    "before_bytes": 1376256,
+    "different_bytes": 29,
+    "first_differences": [
+      [
+        512,
+        215,
+        211
+      ],
+      [
+        513,
+        1,
+        0
+      ],
+      [
+        17408,
+        3,
+        1
+      ],
+      [
+        18944,
+        2,
+        1
+      ],
+      [
+        20993,
+        3,
+        0
+      ],
+      [
+        20994,
+        1,
+        0
+      ],
+      [
+        25600,
+        31,
+        0
+      ],
+      [
+        25608,
+        138,
+        0
+      ],
+      [
+        25609,
+        40,
+        0
+      ],
+      [
+        25616,
+        11,
+        0
+      ],
+      [
+        25624,
+        5,
+        0
+      ],
+      [
+        25628,
+        0,
+        1
+      ],
+      [
+        25633,
+        106,
+        0
+      ],
+      [
+        25639,
+        128,
+        0
+      ],
+      [
+        25641,
+        0,
+        128
+      ],
+      [
+        25647,
+        0,
+        128
+      ],
+      [
+        27136,
+        32,
+        0
+      ],
+      [
+        27144,
+        138,
+        0
+      ],
+      [
+        27145,
+        40,
+        0
+      ],
+      [
+        27152,
+        11,
+        0
+      ]
+    ],
+    "logical_counts_unchanged": true,
+    "note": "Complete arena identity is not a domain invariant; deferred Store reclamation may progress at a later update boundary. Body/revision equality is checked separately.",
+    "statistics_after": [
+      [
+        "store_exposed_bytes",
+        2703872
+      ],
+      [
+        "store_logical_high_water_bytes",
+        2655232
+      ],
+      [
+        "allocated_block_bytes",
+        81408
+      ],
+      [
+        "allocated_blocks",
+        46
+      ],
+      [
+        "private_slots",
+        0
+      ],
+      [
+        "private_slot_bytes",
+        0
+      ],
+      [
+        "pool_reserved_bytes",
+        0
+      ],
+      [
+        "live_resources",
+        12
+      ],
+      [
+        "retired_resources",
+        0
+      ],
+      [
+        "descriptor_pages",
+        1
+      ],
+      [
+        "arenas",
+        2
+      ],
+      [
+        "allocation_groups",
+        0
+      ],
+      [
+        "group_reserved_bytes",
+        0
+      ],
+      [
+        "retained_exposed_bytes",
+        1327616
+      ],
+      [
+        "stable_capacity_bytes",
+        1376256
+      ]
+    ],
+    "statistics_before": [
+      [
+        "store_exposed_bytes",
+        2703872
+      ],
+      [
+        "store_logical_high_water_bytes",
+        2655232
+      ],
+      [
+        "allocated_block_bytes",
+        83712
+      ],
+      [
+        "allocated_blocks",
+        48
+      ],
+      [
+        "private_slots",
+        0
+      ],
+      [
+        "private_slot_bytes",
+        0
+      ],
+      [
+        "pool_reserved_bytes",
+        0
+      ],
+      [
+        "live_resources",
+        12
+      ],
+      [
+        "retired_resources",
+        1
+      ],
+      [
+        "descriptor_pages",
+        1
+      ],
+      [
+        "arenas",
+        2
+      ],
+      [
+        "allocation_groups",
+        0
+      ],
+      [
+        "group_reserved_bytes",
+        0
+      ],
+      [
+        "retained_exposed_bytes",
+        1327616
+      ],
+      [
+        "stable_capacity_bytes",
+        1376256
+      ]
+    ]
+  },
+  "server_reaped_and_absent": true,
+  "commands": [
+    "flock -x /srv/shared/code/icrustmem/playground/followup/build.lock bash followup/native.sh",
+    "bash followup/build.sh",
+    "bash followup/run-pocketic.sh",
+    "python3 followup/write_report.py"
+  ],
+  "not_measured": [
+    "No repeat of unchanged100k forum dataset",
+    "No claimed matched before/after cleanup instruction gain",
+    "No app measurement of the generic durable upgrade Engine replacement; it remains unchanged"
+  ],
+  "remaining_caveats": [
+    "The durable upgrade Engine/Job still stages graphs and bookkeeping; no recurring leak is claimed.",
+    "Fresh format 10 V1/V2 were tested; old prototype formats were neither opened nor migrated.",
+    "Only focused forum checks were repeated; full collection-performance qualification is separate SDK evidence."
+  ],
+  "blockers": [],
+  "sdk_bugs_found": []
+}

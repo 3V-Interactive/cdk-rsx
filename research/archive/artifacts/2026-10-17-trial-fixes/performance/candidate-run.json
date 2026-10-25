@@ -1,0 +1,8 @@
+{
+  "label": "candidate",
+  "stamp": "2026-10-17-190539",
+  "snapshot_run": "/srv/shared/code/icrustmem/ver1/tmp/pf/bench/results/2026-10-17-190539",
+  "status": "complete",
+  "orchestrator_sha256": "17ef9a557bd1a792acdc6b2123cca15ee39ca3d814a43e335a8756bc25a20be5",
+  "final_run": "bench/results/2026-10-17-190539"
+}

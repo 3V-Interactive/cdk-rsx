@@ -1,0 +1,1710 @@
+use cdk_rsx_common::hylix::ReadOptionExt as _;
+use crate::{
+    Address, CompletionKind, Settings,
+    scheduler::{Lease, Permit, Readiness, Scheduler},
+    wire::*,
+};
+use cdk_rsx::Principal;
+use cdk_rsx_common::{Error, Result};
+use cdk_rsx_store::{
+    Access, Detached, ModuleRef, Scope, hylix::binding::Memory, hylix::binding::MemoryView,
+};
+pub mod memory;
+use memory::v1::{
+    self, Completion, Incoming, Indexes, Lane, Peer, PeerKey, Publication, SavedOption,
+    SavedOrigin, State,
+};
+pub use memory::v1::{Metrics, SharedFrame, SharedOutcome, SharedPayload, Stats};
+use cdk_rsx_common::hylix::{
+    Map as BTreeMap, Queue as VecDeque, Rc, SharedSlice, SharedString, Vec as HylixVec,
+};
+use std::ops::Deref;
+use cdk_rsx_store::hylix::ModuleMemory;
+use std::{cell::RefCell, collections::BTreeMap as TransientMap, rc::Rc as ServiceRc};
+type Alarm = (u64, u64);
+type Wake = ServiceRc<dyn for<'s> Fn(&Scope<'s>, Address)>;
+
+// Budget instrumentation is not an application hook: reads cannot reenter the
+// transport while receive holds its one bounded peer edit.
+struct ReceiveMeter {
+    #[cfg(test)]
+    samples: Option<(Vec<u64>, usize)>,
+}
+impl ReceiveMeter {
+    fn system() -> Self {
+        Self {
+            #[cfg(test)]
+            samples: None,
+        }
+    }
+    #[cfg(test)]
+    fn samples(values: &[u64]) -> Self {
+        assert!(!values.is_empty());
+        Self { samples: Some((values.to_vec(), 0)) }
+    }
+    fn read(&mut self) -> u64 {
+        #[cfg(test)]
+        if let Some((values, next)) = &mut self.samples {
+            let value = values[(*next).min(values.len() - 1)];
+            *next += 1;
+            return value;
+        }
+        #[cfg(target_family = "wasm")]
+        { cdk_rsx::api::performance_counter(0) }
+        #[cfg(not(target_family = "wasm"))]
+        { 0 }
+    }
+}
+
+/// Byte ownership accepted at a transport ingress. Hylix owners are moved
+/// directly; transient DTOs are copied once into stable memory.
+pub trait IntoBytes {
+    fn into_bytes(self) -> SharedSlice<u8>;
+    fn discard(self) where Self:Sized { drop(self); }
+}
+impl IntoBytes for SharedSlice<u8> {
+    fn discard(self) { cdk_rsx_common::hylix::retire(self); }
+    fn into_bytes(self) -> SharedSlice<u8> {
+        self
+    }
+}
+impl IntoBytes for HylixVec<u8> {
+    fn discard(self) { cdk_rsx_common::hylix::retire(self); }
+    fn into_bytes(self) -> SharedSlice<u8> {
+        SharedSlice::copy_from_slice(&self.into_transient())
+    }
+}
+impl IntoBytes for Vec<u8> {
+    fn into_bytes(self) -> SharedSlice<u8> {
+        SharedSlice::copy_from_slice(&self)
+    }
+}
+impl IntoBytes for &[u8] {
+    fn into_bytes(self) -> SharedSlice<u8> {
+        SharedSlice::copy_from_slice(self)
+    }
+}
+fn hylix_route(route: &str) -> SharedString {
+    SharedString::from(route)
+}
+impl From<Origin> for SavedOrigin {
+    fn from(origin: Origin) -> Self {
+        Self {
+            caller: origin.caller,
+            issuer: origin.issuer,
+            operation: SharedSlice::copy_from_slice(&origin.operation),
+        }
+    }
+}
+impl SavedOrigin {
+    fn snapshot(&self) -> Origin {
+        Origin {
+            caller: self.caller,
+            issuer: self.issuer,
+            operation: self.operation.to_vec(),
+        }
+    }
+}
+impl SharedOutcome {
+    fn to_owned(&self) -> Outcome {
+        match self {
+            Self::Reply(b) => Outcome::Reply(b.as_ref().to_vec()),
+            Self::Expired => Outcome::Expired,
+        }
+    }
+}
+impl From<Outcome> for SharedOutcome {
+    fn from(o: Outcome) -> Self {
+        match o {
+            Outcome::Reply(b) => Self::Reply(b.into_bytes()),
+            Outcome::Expired => Self::Expired,
+        }
+    }
+}
+impl From<Frame> for SharedFrame {
+    fn from(f: Frame) -> Self {
+        let wire_bytes = f.wire_bound();
+        Self {
+            sequence: f.sequence,
+            origin: Rc::new(f.origin.into()),
+            required_reader: f.required_reader,
+            wire_bytes,
+            payload: match f.payload {
+                Payload::Request {
+                    id,
+                    route,
+                    body,
+                    expires_at,
+                } => SharedPayload::Request {
+                    id,
+                    route: hylix_route(&route),
+                    body: body.into_bytes(),
+                    expires_at: expires_at.into(),
+                },
+                Payload::Response { id, route, outcome } => SharedPayload::Response {
+                    id,
+                    route: hylix_route(&route),
+                    outcome: outcome.into(),
+                },
+                Payload::Notify { route, body } => SharedPayload::Notify {
+                    route: hylix_route(&route),
+                    body: body.into_bytes(),
+                },
+                Payload::Event { id, body } => SharedPayload::Event {
+                    id,
+                    body: body.into_bytes(),
+                },
+            },
+        }
+    }
+}
+impl From<FrameRef<'_>> for SharedFrame {
+    fn from(frame: FrameRef<'_>) -> Self {
+        let wire_bytes = frame.wire_bound();
+        Self {
+            sequence: frame.sequence,
+            origin: Rc::new(SavedOrigin {
+                caller: frame.origin.caller,
+                issuer: frame.origin.issuer,
+                operation: SharedSlice::copy_from_slice(frame.origin.operation),
+            }),
+            required_reader: frame.required_reader,
+            wire_bytes,
+            payload: match frame.payload {
+                PayloadRef::Request {
+                    id,
+                    route,
+                    body,
+                    expires_at,
+                } => SharedPayload::Request {
+                    id,
+                    route: hylix_route(route),
+                    body: body.into_bytes(),
+                    expires_at: expires_at.into(),
+                },
+                PayloadRef::Response { id, route, outcome } => SharedPayload::Response {
+                    id,
+                    route: hylix_route(route),
+                    outcome: match outcome {
+                        OutcomeRef::Reply(bytes) => SharedOutcome::Reply(bytes.into_bytes()),
+                        OutcomeRef::Expired => SharedOutcome::Expired,
+                    },
+                },
+                PayloadRef::Notify { route, body } => SharedPayload::Notify {
+                    route: hylix_route(route),
+                    body: body.into_bytes(),
+                },
+                PayloadRef::Event { id, body } => SharedPayload::Event {
+                    id,
+                    body: body.into_bytes(),
+                },
+            },
+        }
+    }
+}
+impl SharedFrame {
+    /// Borrow the same stable edges without retaining them or copying hot caches.
+    ///
+    /// # Safety
+    /// The original owning frame must remain live whenever this transient alias
+    /// or any of its descendants is used. The alias must never be published or
+    /// retired as an owning value. Moving its owner within a queue/map is safe;
+    /// acknowledging/removing that owner ends the alias's usable lifetime.
+    unsafe fn snapshot_handle(&self) -> Self {
+        Self {
+            sequence: self.sequence,
+            origin: unsafe { self.origin.snapshot_handle() },
+            required_reader: self.required_reader,
+            wire_bytes: self.wire_bytes,
+            payload: match &self.payload {
+                SharedPayload::Request { id, route, body, expires_at } => SharedPayload::Request {
+                    id: *id,
+                    route: unsafe { route.snapshot_handle() },
+                    body: unsafe { body.snapshot_handle() },
+                    expires_at: *expires_at,
+                },
+                SharedPayload::Response { id, route, outcome } => SharedPayload::Response {
+                    id: *id,
+                    route: unsafe { route.snapshot_handle() },
+                    outcome: match outcome {
+                        SharedOutcome::Reply(body) => SharedOutcome::Reply(unsafe { body.snapshot_handle() }),
+                        SharedOutcome::Expired => SharedOutcome::Expired,
+                    },
+                },
+                SharedPayload::Notify { route, body } => SharedPayload::Notify {
+                    route: unsafe { route.snapshot_handle() },
+                    body: unsafe { body.snapshot_handle() },
+                },
+                SharedPayload::Event { id, body } => SharedPayload::Event {
+                    id: *id,
+                    body: unsafe { body.snapshot_handle() },
+                },
+            },
+        }
+    }
+    fn to_owned(&self) -> Frame {
+        Frame {
+            sequence: self.sequence,
+            origin: self.origin.snapshot(),
+            required_reader: self.required_reader,
+            payload: match &self.payload {
+                SharedPayload::Request {
+                    id,
+                    route,
+                    body,
+                    expires_at,
+                } => Payload::Request {
+                    id: *id,
+                    route: route.to_string(),
+                    body: body.as_ref().to_vec(),
+                    expires_at: expires_at.snapshot(),
+                },
+                SharedPayload::Response { id, route, outcome } => Payload::Response {
+                    id: *id,
+                    route: route.to_string(),
+                    outcome: outcome.to_owned(),
+                },
+                SharedPayload::Notify { route, body } => Payload::Notify {
+                    route: route.to_string(),
+                    body: body.as_ref().to_vec(),
+                },
+                SharedPayload::Event { id, body } => Payload::Event {
+                    id: *id,
+                    body: body.as_ref().to_vec(),
+                },
+            },
+        }
+    }
+}
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub(crate) struct SharedSegment {
+    pub priority: Priority,
+    pub frames: Vec<SharedFrame>,
+}
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub(crate) struct SharedBatch {
+    pub version: u32,
+    pub segments: Vec<SharedSegment>,
+}
+impl From<Batch> for SharedBatch {
+    fn from(b: Batch) -> Self {
+        Self {
+            version: b.version,
+            segments: b
+                .segments
+                .into_iter()
+                .map(|s| SharedSegment {
+                    priority: s.priority,
+                    frames: s.frames.into_iter().map(SharedFrame::from).collect(),
+                })
+                .collect(),
+        }
+    }
+}
+impl SharedBatch {
+    /// Native transport fixtures can materialize the ordinary receive DTO.
+    /// The IC path borrows these same immutable frames without this copy.
+    pub fn to_batch(&self) -> Batch {
+        Batch {
+            version: self.version,
+            segments: self
+                .segments
+                .iter()
+                .map(|s| Segment {
+                    priority: s.priority,
+                    frames: s.frames.iter().map(SharedFrame::to_owned).collect(),
+                })
+                .collect(),
+        }
+    }
+}
+#[derive(Clone, Copy)]
+pub(crate) enum TransportKind {
+    Receive,
+    Send,
+    Publish,
+}
+pub struct Runtime {
+    pub canister: Principal,
+    pub reader_version: u32,
+    pub scheduler: Scheduler,
+    indexes: Memory<v1::RuntimeMemory>,
+    watches: RefCell<TransientMap<u64, Wake>>,
+    leases: RefCell<[Option<Lease>; 3]>,
+    bound: std::cell::Cell<bool>,
+}
+fn store<T>(result: cdk_rsx_store::Result<T>) -> T {
+    result.unwrap_or_else(|error| cdk_rsx::trap(format!("Reactor memory: {error:?}")))
+}
+struct Scoped<'a, A: Access, M: ModuleMemory> {
+    memory: MemoryView<'a, A, M>,
+}
+impl<A: Access, M: ModuleMemory> Scoped<'_, A, M> {
+    fn borrow(&self) -> cdk_rsx_store::hylix::Read<'_, M::HylixData> {
+        store(self.memory.read())
+    }
+}
+impl<M: ModuleMemory> Scoped<'_, Scope<'_>, M> {
+    fn borrow_mut(&self) -> cdk_rsx_store::hylix::Write<'_, M::HylixData> {
+        store(self.memory.write())
+    }
+}
+pub struct RuntimeView<'a, A: Access> {
+    service: &'a Runtime,
+    indexes: Scoped<'a, A, v1::RuntimeMemory>,
+}
+impl<A: Access> Deref for RuntimeView<'_, A> {
+    type Target = Runtime;
+    fn deref(&self) -> &Runtime {
+        self.service
+    }
+}
+impl Runtime {
+    pub fn bind(
+        access: &impl Access,
+        reference: ModuleRef<v1::RuntimeMemory>,
+        canister: Principal,
+        reader_version: u32,
+        scheduler: Scheduler,
+    ) -> Result<ServiceRc<Self>> {
+        if reader_version == 0 {
+            return Err(Error::InvalidInput(
+                "Reactor reader version must be positive",
+            ));
+        }
+        let indexes = Memory::bind(reference, &memory::RUNTIME_KEY);
+        {
+            let saved = indexes.view(access).read()?;
+            if saved.canister != canister || saved.reader_version != reader_version {
+                return Err(Error::InvalidInput("saved Reactor identity/reader differs"));
+            }
+        }
+        Ok(ServiceRc::new(Self {
+            canister,
+            reader_version,
+            scheduler,
+            indexes,
+            watches: RefCell::new(TransientMap::new()),
+            leases: RefCell::new(std::array::from_fn(|_| None)),
+            bound: std::cell::Cell::new(false),
+        }))
+    }
+    pub fn view<'a, A: Access>(&'a self, access: &'a A) -> RuntimeView<'a, A> {
+        RuntimeView {
+            service: self,
+            indexes: Scoped {
+                memory: self.indexes.view(access),
+            },
+        }
+    }
+    /// Called only after a read-frame drain check by the root/controller.
+    pub fn shutdown(&self) -> Result<()> {
+        if !self.watches.borrow().is_empty() {
+            return Err(Error::InvalidInput("Reactor watches remain"));
+        }
+        let leases = std::mem::take(&mut *self.leases.borrow_mut());
+        let watches = std::mem::take(&mut *self.watches.borrow_mut());
+        drop((leases, watches));
+        Ok(())
+    }
+    pub(crate) fn add_lease(&self, kind: TransportKind, lease: Lease) {
+        self.leases.borrow_mut()[kind as usize] = Some(lease);
+    }
+}
+impl<A: Access> RuntimeView<'_, A> {
+    pub fn assert_drained(&self) -> Result<()> {
+        let saved = self.indexes.borrow();
+        if !saved.in_flight.is_empty()
+            || saved.incoming != 0
+            || saved.outgoing != 0
+            || saved.subscriptions != 0
+            || saved.recipients != 0
+            || !self.watches.borrow().is_empty()
+        {
+            return Err(Error::InvalidInput(
+                "Reactor shutdown requires drained addressed transport",
+            ));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn readiness(&self, kind: TransportKind, now: u64) -> Result<Readiness> {
+        Ok(match kind {
+            TransportKind::Receive => self.incoming_readiness(now),
+            TransportKind::Send => self.outgoing_readiness(now),
+            TransportKind::Publish => self.publication_readiness(),
+        })
+    }
+    fn changed(&self, kind: TransportKind, now: u64) {
+        let lease = self.leases.borrow()[kind as usize].clone();
+        if let Some(lease) = lease {
+            lease.publish(store_common(self.readiness(kind, now)), now);
+        }
+    }
+    fn first_receive(&self, p: Priority) -> Option<(Alarm, IncomingKey)> {
+        let i = self.indexes.borrow();
+        let a = i.ready[p.rank()].front().copied();
+        let b = i.delayed[p.rank()].first_key_value().map(|(a, k)| (*a, *k));
+        match (a, b) {
+            (Some(a), Some(b)) => Some(if a.0 <= b.0 { a } else { b }),
+            (a, b) => a.or(b),
+        }
+    }
+    pub fn incoming_readiness(&self, now: u64) -> Readiness {
+        let mut r = Readiness {
+            backlog: self.indexes.borrow().incoming,
+            ..Readiness::default()
+        };
+        for p in Priority::ALL {
+            if let Some((a, _)) = self.first_receive(p) {
+                if a.0 <= now && r.priority.is_none() {
+                    r.priority = Some(p);
+                }
+                if a.0 > now {
+                    r.deadline = Some(r.deadline.map_or(a.0, |old| old.min(a.0)));
+                }
+            }
+        }
+        r
+    }
+    pub fn outgoing_readiness(&self, now: u64) -> Readiness {
+        let i = self.indexes.borrow();
+        let mut r = Readiness {
+            backlog: i.outgoing,
+            ..Readiness::default()
+        };
+        for p in Priority::ALL {
+            if !self.scheduler.can_acquire(p, 2) {
+                continue;
+            }
+            if let Some((a, _)) = i.sends[p.rank()].first_key_value() {
+                if a.0 <= now && r.priority.is_none() {
+                    r.priority = Some(p);
+                }
+                if a.0 > now {
+                    r.deadline = Some(r.deadline.map_or(a.0, |old| old.min(a.0)));
+                }
+            }
+        }
+        r
+    }
+    pub fn publication_readiness(&self) -> Readiness {
+        let n = self.indexes.borrow().recipients;
+        Readiness {
+            priority: (n > 0).then_some(Priority::Control),
+            deadline: None,
+            backlog: n,
+        }
+    }
+    pub fn metrics(&self) -> Metrics {
+        self.indexes.borrow().metrics
+    }
+}
+impl RuntimeView<'_, Scope<'_>> {
+    fn alarm(&self, at: u64) -> Alarm {
+        let mut i = self.indexes.borrow_mut();
+        let n = i.ticket;
+        i.ticket = n.checked_add(1).expect("Reactor alarm overflow");
+        (at, n)
+    }
+    fn receive_at(&self, key: IncomingKey, due: u64, ready: bool) {
+        let alarm = self.alarm(due);
+        let mut i = self.indexes.borrow_mut();
+        if ready {
+            i.ready[key.priority.rank()].push_back((alarm, key));
+        } else {
+            i.delayed[key.priority.rank()].insert(alarm, key);
+        }
+    }
+}
+/// Bound services contain no persistent owners; all state is rooted by modules.
+pub struct Reactor {
+    settings: Settings,
+    runtime: ServiceRc<Runtime>,
+    state: Memory<v1::ReactorMemory>,
+}
+pub struct ReactorView<'a, A: Access> {
+    service: &'a Reactor,
+    state: Scoped<'a, A, v1::ReactorMemory>,
+    runtime: RuntimeView<'a, A>,
+}
+impl<A: Access> Deref for ReactorView<'_, A> {
+    type Target = Reactor;
+    fn deref(&self) -> &Reactor {
+        self.service
+    }
+}
+impl<A: Access> Copy for ReactorView<'_, A> {}
+impl<A: Access> Clone for ReactorView<'_, A> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+impl<A: Access, M: ModuleMemory> Copy for Scoped<'_, A, M> {}
+impl<A: Access, M: ModuleMemory> Clone for Scoped<'_, A, M> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+impl<A: Access> Copy for RuntimeView<'_, A> {}
+impl<A: Access> Clone for RuntimeView<'_, A> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+fn store_common<T>(result: Result<T>) -> T {
+    result.unwrap_or_else(|error| cdk_rsx::trap(format!("Reactor invariant: {error:?}")))
+}
+pub fn new_runtime_memory<'s>(
+    scope: &Scope<'s>,
+    canister: Principal,
+    reader_version: u32,
+) -> Result<Detached<'s, v1::RuntimeMemory>> {
+    if reader_version == 0 {
+        return Err(Error::InvalidInput(
+            "Reactor reader version must be positive",
+        ));
+    }
+    Ok(cdk_rsx_store::hylix::create(scope, &memory::RUNTIME_KEY, Indexes::new(canister, reader_version))?)
+}
+pub fn new_reactor_memory<'s>(
+    scope: &Scope<'s>,
+    settings: Settings,
+) -> Result<Detached<'s, v1::ReactorMemory>> {
+    settings.validate()?;
+    Ok(cdk_rsx_store::hylix::create(scope, &memory::REACTOR_KEY, State::new(settings))?)
+}
+/// Owned shared packet and callback permit; no borrowed state crosses await.
+pub struct Exchange {
+    pub destination: Principal,
+    pub(crate) batch: SharedBatch,
+    pub timeout_millis: u32,
+    permit: Permit,
+    finished: bool,
+}
+impl Exchange {
+    /// Copy the exact packet into an owned receive DTO while the producing
+    /// actor's Store frame is active. The DTO can then cross a frame or await.
+    pub fn to_batch(&self) -> Batch {
+        self.batch.to_batch()
+    }
+}
+impl Reactor {
+    pub fn bind(
+        access: &impl Access,
+        reference: ModuleRef<v1::ReactorMemory>,
+        settings: Settings,
+        runtime: ServiceRc<Runtime>,
+    ) -> Result<ServiceRc<Self>> {
+        settings.validate()?;
+        if settings.scheduler != runtime.scheduler.settings() {
+            return Err(Error::InvalidInput(
+                "shared scheduler settings differ from Reactor",
+            ));
+        }
+        let state = Memory::bind(reference, &memory::REACTOR_KEY);
+        if state.view(access).read()?.settings != settings {
+            return Err(Error::InvalidInput("saved Reactor settings differ"));
+        }
+        if runtime.bound.replace(true) {
+            return Err(Error::InvalidInput("Reactor runtime already bound"));
+        }
+        Ok(ServiceRc::new(Self {
+            settings,
+            runtime,
+            state,
+        }))
+    }
+    pub fn runtime_handle(&self) -> ServiceRc<Runtime> {
+        self.runtime.clone()
+    }
+    pub fn view<'a, A: Access>(&'a self, access: &'a A) -> ReactorView<'a, A> {
+        ReactorView {
+            service: self,
+            state: Scoped {
+                memory: self.state.view(access),
+            },
+            runtime: self.runtime.view(access),
+        }
+    }
+}
+impl<A: Access> ReactorView<'_, A> {
+    pub fn runtime_handle(&self) -> ServiceRc<Runtime> {
+        self.service.runtime.clone()
+    }
+    pub fn authorized(&self, peer: Principal) -> Result<bool> {
+        Ok(self.state.borrow().peers.contains_key(peer.as_slice()))
+    }
+    pub fn peers(&self) -> Result<Vec<Principal>> {
+        Ok(self.state.borrow().peer_order.to_transient())
+    }
+    pub fn settings(&self) -> Result<Settings> {
+        Ok(self.settings)
+    }
+    pub fn origin(&self, caller: Principal, operation: Vec<u8>) -> Origin {
+        Origin {
+            caller,
+            issuer: self.runtime.canister,
+            operation,
+        }
+    }
+    pub fn result(&self,address:Address)->Result<Option<Outcome>> {
+        if address.canister!=self.runtime.canister { return Ok(None); }
+        let state=self.state.borrow();
+        Ok(state.completions.get(&address.id).and_then(|completion| completion.value.as_ref().map(SharedOutcome::to_owned)))
+    }
+    pub fn stats(&self) -> Result<Stats> {
+        let s = self.state.borrow();
+        let i = self.runtime.indexes.borrow();
+        Ok(Stats {
+            peers: s.peers.len() as u64,
+            incoming: i.incoming,
+            outgoing: i.outgoing,
+            completions: s.completions.len() as u64,
+            active_calls: s.active_calls,
+            peak_active_calls: i.peak,
+            attempts: i.attempts,
+            processed: i.processed,
+            subscriptions: i.subscriptions,
+            publications: s.publications.len() as u64,
+            recipients: i.recipients,
+        })
+    }
+    pub fn inbox(&self, after: Option<IncomingKey>, limit: usize) -> Result<InboxPage> {
+        let s = self.state.borrow();
+        let limit = limit.clamp(1, 128);
+        let mut entries = Vec::new();
+        let start = after.map_or(std::ops::Bound::Unbounded, |a| {
+            std::ops::Bound::Included(PeerKey(a.sender))
+        });
+        for (sender, peer) in s.peers.range((start, std::ops::Bound::Unbounded)) {
+            for p in Priority::ALL {
+                for (sequence, e) in peer.lanes[p.rank()].incoming.iter() {
+                    let sequence = *sequence;
+                    let key = IncomingKey {
+                        sender: sender.0,
+                        priority: p,
+                        sequence,
+                    };
+                    if after.is_some_and(|a| key <= a) {
+                        continue;
+                    }
+                    if entries.len() == limit {
+                        return Ok(InboxPage {
+                            next: entries.last().map(|e: &InboxEntry| e.key),
+                            entries,
+                        });
+                    }
+                    let waiting = (e.frame.required_reader > self.runtime.reader_version)
+                        .then_some(e.frame.required_reader);
+                    entries.push(InboxEntry {
+                        key,
+                        blocked: e.blocked,
+                        waiting_for_upgrade: waiting,
+                        due: (!e.blocked && waiting.is_none()).then_some(e.due),
+                    });
+                }
+            }
+        }
+        Ok(InboxPage {
+            entries,
+            next: None,
+        })
+    }
+}
+impl ReactorView<'_, Scope<'_>> {
+    fn index_peer(&self, destination: Principal) -> Result<()> {
+        let s = self.state.borrow();
+        let peer = s.peers.get(destination.as_slice()).ok_or(Error::NotFound)?;
+        for p in Priority::ALL {
+            let mut i = self.runtime.indexes.borrow_mut();
+            if let Some(old) = i.send_keys.remove(&(destination, p)) {
+                i.sends[p.rank()].remove(&old);
+            }
+            let due = (!i.in_flight.contains(&destination)
+                && !peer.lanes[p.rank()].outgoing.is_empty())
+            .then_some(peer.contact_due.max(peer.lanes[p.rank()].due));
+            drop(i);
+            if let Some(due) = due {
+                let alarm = self.runtime.alarm(due);
+                let mut i = self.runtime.indexes.borrow_mut();
+                i.sends[p.rank()].insert(alarm, destination);
+                i.send_keys.insert((destination, p), alarm);
+            }
+        }
+        Ok(())
+    }
+    pub fn add_peer(&self, peer: Principal, now: u64) -> Result<bool> {
+        let mut s = self.state.borrow_mut();
+        if s.peers.contains_key(peer.as_slice()) {
+            return Ok(false);
+        }
+        let retry = self.settings.retry_millis;
+        s.peers.insert(
+            PeerKey(peer),
+            Peer {
+                lanes: std::array::from_fn(|_| Lane {
+                    next_sequence: 1,
+                    accepted: 0,
+                    acknowledged: 0,
+                    due: now,
+                    retry_millis: retry,
+                    outgoing: VecDeque::new(),
+                    incoming: BTreeMap::new(),
+                }),
+                contact_due: now,
+                contact_retry_millis: retry,
+            },
+        );
+        s.peer_order.push(peer);
+        Ok(true)
+    }
+    fn queue(
+        &self,
+        destination: Principal,
+        priority: Priority,
+        origin: Origin,
+        reader: u32,
+        payload: Payload,
+        now: u64,
+    ) -> Result<()> {
+        self.queue_shared(
+            destination,
+            priority,
+            SharedFrame::from(Frame {
+                sequence: 0,
+                origin,
+                required_reader: reader,
+                payload,
+            }),
+            now,
+        )
+    }
+    fn queue_shared(
+        &self,
+        destination: Principal,
+        priority: Priority,
+        mut frame: SharedFrame,
+        now: u64,
+    ) -> Result<()> {
+        let empty = {
+            let mut s = self.state.borrow_mut();
+            let mut peer = s
+                .peers
+                .get_mut(destination.as_slice())
+                .ok_or(Error::InvalidInput(
+                    "committed destination is not a Reactor peer",
+                ))?;
+            let lane = &mut peer.lanes[priority.rank()];
+            let next = lane.next_sequence.checked_add(1).ok_or(Error::Overflow)?;
+            let empty = lane.outgoing.is_empty();
+            frame.sequence = lane.next_sequence;
+            lane.outgoing.push_back(frame);
+            lane.next_sequence = next;
+            if empty {
+                lane.due = now;
+                lane.retry_millis = self.settings.retry_millis;
+            }
+            empty
+        };
+        self.runtime.indexes.borrow_mut().outgoing += 1;
+        if empty {
+            self.index_peer(destination)?;
+            self.runtime.changed(TransportKind::Send, now);
+        }
+        Ok(())
+    }
+    fn new_completion(
+        &self,
+        producer: Principal,
+        kind: CompletionKind,
+        route: Option<&str>,
+    ) -> Result<Address> {
+        let mut s = self.state.borrow_mut();
+        if !s.peers.contains_key(producer.as_slice()) {
+            return Err(Error::InvalidInput(
+                "completion producer is not a Reactor peer",
+            ));
+        }
+        let id = s.next_completion;
+        let next = id.checked_add(1).ok_or(Error::Overflow)?;
+        s.completions.insert(
+            id,
+            Completion {
+                producer,
+                kind,
+                route: route.map(hylix_route).into(),
+                value: SavedOption::None,
+                fenced: false,
+            },
+        );
+        s.next_completion = next;
+        Ok(Address {
+            canister: self.runtime.canister,
+            id,
+        })
+    }
+    pub fn open(&self, producer: Principal, kind: CompletionKind) -> Result<Address> {
+        self.new_completion(producer, kind, None)
+    }
+    pub fn request_encoded_until(
+        &self,
+        destination: Principal,
+        priority: WorkPriority,
+        origin: Origin,
+        route: &str,
+        reader: u32,
+        bytes: impl IntoBytes,
+        expires_at: Option<u64>,
+        now: u64,
+    ) -> Result<std::result::Result<Address, SendError>> {
+        if !self.authorized(destination)? {
+            bytes.discard();
+            return Ok(Err(SendError::UnknownPeer));
+        }
+        let body = bytes.into_bytes();
+        let wire_bytes =
+            512 + route.len() as u64 + body.len() as u64 + origin.operation.len() as u64;
+        if 256 + wire_bytes > u64::from(self.settings.max_batch_bytes) {
+            cdk_rsx_common::hylix::retire(body);
+            return Ok(Err(SendError::TooLarge));
+        }
+        let address = self.new_completion(destination, CompletionKind::Response, Some(route))?;
+        self.queue_shared(
+            destination,
+            priority.into(),
+            SharedFrame {
+                sequence: 0,
+                origin: Rc::new(origin.into()),
+                required_reader: reader,
+                payload: SharedPayload::Request {
+                    id: address.id,
+                    route: hylix_route(&route),
+                    body,
+                    expires_at: expires_at.into(),
+                },
+                wire_bytes,
+            },
+            now,
+        )?;
+        Ok(Ok(address))
+    }
+    pub fn notify_encoded(
+        &self,
+        destination: Principal,
+        priority: WorkPriority,
+        origin: Origin,
+        route: &str,
+        reader: u32,
+        bytes: impl IntoBytes,
+        now: u64,
+    ) -> Result<std::result::Result<(), SendError>> {
+        if !self.authorized(destination)? {
+            bytes.discard();
+            return Ok(Err(SendError::UnknownPeer));
+        }
+        let body = bytes.into_bytes();
+        let wire_bytes =
+            512 + route.len() as u64 + body.len() as u64 + origin.operation.len() as u64;
+        if 256 + wire_bytes > u64::from(self.settings.max_batch_bytes) {
+            cdk_rsx_common::hylix::retire(body);
+            return Ok(Err(SendError::TooLarge));
+        }
+        self.queue_shared(
+            destination,
+            priority.into(),
+            SharedFrame {
+                sequence: 0,
+                origin: Rc::new(origin.into()),
+                required_reader: reader,
+                payload: SharedPayload::Notify {
+                    route: hylix_route(&route),
+                    body,
+                },
+                wire_bytes,
+            },
+            now,
+        )?;
+        Ok(Ok(()))
+    }
+    pub fn notify_with_event(
+        &self,
+        destination: Principal,
+        priority: WorkPriority,
+        origin: Origin,
+        route: &str,
+        encode: impl FnOnce(Address) -> Result<Vec<u8>>,
+        now: u64,
+    ) -> Result<std::result::Result<Address, SendError>> {
+        if !self.authorized(destination)? {
+            return Ok(Err(SendError::UnknownPeer));
+        }
+        let candidate = Address {
+            canister: self.runtime.canister,
+            id: self.state.borrow().next_completion,
+        };
+        let body = encode(candidate)?;
+        if self.state.borrow().next_completion != candidate.id {
+            return Err(Error::InvalidInput("event input builder mutated Reactor"));
+        }
+        let payload = Payload::Notify {
+            route: route.into(),
+            body,
+        };
+        if 256 + frame_bound(&origin, &payload) > u64::from(self.settings.max_batch_bytes) {
+            return Ok(Err(SendError::TooLarge));
+        }
+        let address = self.new_completion(destination, CompletionKind::Event, None)?;
+        self.queue(
+            destination,
+            priority.into(),
+            origin,
+            self.runtime.reader_version,
+            payload,
+            now,
+        )?;
+        Ok(Ok(address))
+    }
+    fn take_saved_result(&self, address: Address) -> Result<Option<SharedOutcome>> {
+        if address.canister != self.runtime.canister {
+            return Ok(None);
+        }
+        let value = {
+            let mut s = self.state.borrow_mut();
+            match s
+                .completions
+                .get_mut(&address.id)
+                .and_then(|mut c| c.value.take())
+            {
+                Some(v) => {
+                    if let Some(removed) = s.completions.remove(&address.id) { cdk_rsx_common::hylix::retire(removed); }
+                    Some(v)
+                }
+                None => None,
+            }
+        };
+        if value.is_some() {
+            self.runtime.watches.borrow_mut().remove(&address.id);
+        }
+        Ok(value)
+    }
+    pub fn take_result(&self,address:Address)->Result<Option<Outcome>> {
+        let Some(saved)=self.take_saved_result(address)? else {return Ok(None);};
+        let outcome=saved.to_owned();
+        cdk_rsx_common::hylix::retire(saved);
+        Ok(Some(outcome))
+    }
+    pub fn fence(&self, address: Address) -> Result<bool> {
+        if address.canister != self.runtime.canister {
+            return Ok(false);
+        }
+        let mut s = self.state.borrow_mut();
+        let ready = {
+            let Some(mut c) = s.completions.get_mut(&address.id) else { return Ok(false); };
+            let ready=c.value.is_some();
+            if !ready { c.fenced=true; }
+            ready
+        };
+        if ready { if let Some(removed)=s.completions.remove(&address.id) { cdk_rsx_common::hylix::retire(removed); } }
+        drop(s);
+        self.runtime.watches.borrow_mut().remove(&address.id);
+        Ok(true)
+    }
+    pub fn watch(&self, address: Address, wake: Wake) -> Result<()> {
+        if address.canister != self.runtime.canister {
+            return Err(Error::InvalidInput("cannot watch foreign completion"));
+        }
+        let ready = {
+            let s = self.state.borrow();
+            let c = s.completions.get(&address.id).ok_or(Error::NotFound)?;
+            if c.fenced {
+                return Ok(());
+            }
+            c.value.is_some()
+        };
+        self.runtime
+            .watches
+            .borrow_mut()
+            .insert(address.id, wake.clone());
+        if ready {
+            wake(self.state.memory.scope(), address);
+        }
+        Ok(())
+    }
+    fn deposit(
+        &self,
+        sender: Principal,
+        id: u64,
+        kind: CompletionKind,
+        route: Option<&str>,
+        outcome: &SharedOutcome,
+    ) -> Result<bool> {
+        {
+            let mut s = self.state.borrow_mut();
+            let Some(mut c) = s.completions.get_mut(&id) else {
+                return Ok(false);
+            };
+            if c.producer != sender
+                || c.kind != kind
+                || c.route.as_ref().is_some_and(|r| Some(r.as_str()) != route)
+            {
+                return Ok(false);
+            }
+            if c.fenced {
+                drop(c);
+                if let Some(removed)=s.completions.remove(&id) { cdk_rsx_common::hylix::retire(removed); }
+                drop(s);
+                self.runtime.watches.borrow_mut().remove(&id);
+                return Ok(true);
+            }
+            if c.value.is_some() {
+                return Ok(false);
+            }
+            c.value = SavedOption::Some(outcome.share());
+        }
+        let wake = self.runtime.watches.borrow().get(&id).cloned();
+        if let Some(wake) = wake {
+            wake(
+                self.state.memory.scope(),
+                Address {
+                    canister: self.runtime.canister,
+                    id,
+                },
+            );
+        }
+        Ok(true)
+    }
+    /// Store an accepted prefix first; handlers run in later synchronous turns.
+    /// Check the platform's current-message instruction counter before each
+    /// fresh frame. This kernel meter cannot invoke application callbacks.
+    pub fn receive(
+        &self,
+        sender: Principal,
+        batch: BatchRef<'_>,
+        now: u64,
+    ) -> Result<Acknowledgement> {
+        self.receive_metered(sender, batch, now, &mut ReceiveMeter::system())
+    }
+    fn receive_metered(
+        &self,
+        sender: Principal,
+        batch: BatchRef<'_>,
+        now: u64,
+        meter: &mut ReceiveMeter,
+    ) -> Result<Acknowledgement> {
+        self.runtime.indexes.borrow_mut().metrics.received_batches += 1;
+        if !self.authorized(sender)? {
+            return Ok(Acknowledgement::Rejected(Rejection::Unauthorized));
+        }
+        if batch.version != WIRE_VERSION || batch.segments.len() > 3 {
+            return Ok(Acknowledgement::Rejected(Rejection::Version));
+        }
+        let mut count = 0usize;
+        let mut bytes = 256u64;
+        let mut seen = 0u8;
+        for segment in &batch.segments {
+            let bit = 1 << segment.priority.rank();
+            if seen & bit != 0 {
+                return Ok(Acknowledgement::Rejected(Rejection::Version));
+            }
+            seen |= bit;
+            count += segment.frames.len();
+            for frame in &segment.frames {
+                bytes = bytes.saturating_add(frame.wire_bound());
+            }
+        }
+        if count == 0
+            || count > self.settings.max_batch_items as usize
+            || bytes > u64::from(self.settings.max_batch_bytes)
+        {
+            return Ok(Acknowledgement::Rejected(Rejection::TooLarge));
+        }
+        // IC segment order is not priority order. Sort only the at-most-three headers.
+        let mut segments = batch.segments;
+        segments.sort_unstable_by_key(|s| s.priority);
+        let mut prefixes = Vec::with_capacity(segments.len());
+        // Gross limits above bound this edit. Only concrete kernel operations
+        // run until both loans end; route, wake and scheduler callbacks run later.
+        let mut state = self.state.borrow_mut();
+        let mut peer = state.peers.get_mut(sender.as_slice()).expect("authorized peer");
+        for segment in segments {
+            let priority = segment.priority;
+            let last = segment.frames.last().map(|f| f.sequence);
+            let lane = &mut peer.lanes[priority.rank()];
+            for frame in segment.frames {
+                let accepted = lane.accepted;
+                if frame.sequence > accepted {
+                    if meter.read() >= self.settings.scheduler.instruction_budget
+                        || accepted.checked_add(1) != Some(frame.sequence)
+                    {
+                        break;
+                    }
+                    let sequence = frame.sequence;
+                    let supported = frame.required_reader <= self.runtime.reader_version;
+                    crate::profile::measure(crate::profile::Phase::PrefixStorage, || {
+                        let e = Incoming {
+                            frame: frame.into(),
+                            due: now,
+                            blocked: false,
+                            retry_millis: self.settings.retry_millis,
+                        };
+                        lane.incoming.insert(sequence, e);
+                        lane.accepted = sequence;
+                    });
+                    {
+                        let mut i = self.runtime.indexes.borrow_mut();
+                        i.incoming += 1;
+                        i.metrics.accepted_frames += 1;
+                    }
+                    if supported {
+                        self.runtime.receive_at(
+                            IncomingKey {
+                                sender,
+                                priority,
+                                sequence,
+                            },
+                            now,
+                            true,
+                        );
+                    }
+                } else {
+                    self.runtime.indexes.borrow_mut().metrics.duplicate_frames += 1;
+                }
+            }
+            let accepted = lane.accepted;
+            prefixes.push(Prefix {
+                priority,
+                accepted: last.map_or(accepted, |last| accepted.min(last)),
+            });
+        }
+        drop(peer);
+        drop(state);
+        self.runtime.changed(TransportKind::Receive, now);
+        Ok(Acknowledgement::Accepted(prefixes))
+    }
+    /// Native fixture projection; production receives only borrowed Wire DTOs.
+    #[cfg(test)]
+    pub(crate) fn receive_fixture(
+        &self,
+        sender: Principal,
+        batch: Batch,
+        now: u64,
+        instructions: u64,
+    ) -> Result<Acknowledgement> {
+        self.receive_samples_fixture(sender, BatchRef::from(&batch), now, &[instructions])
+    }
+    #[cfg(test)]
+    pub(crate) fn receive_samples_fixture(
+        &self,
+        sender: Principal,
+        batch: BatchRef<'_>,
+        now: u64,
+        samples: &[u64],
+    ) -> Result<Acknowledgement> {
+        self.receive_metered(sender, batch, now, &mut ReceiveMeter::samples(samples))
+    }
+    /// No heap borrow survives a user handler or completion wake. Later and Blocked
+    /// handlers must perform no effects; the same immutable input can run again.
+    pub fn process_one(
+        &self,
+        priority: Priority,
+        now: u64,
+        mut route: impl FnMut(Context, &str, &[u8]) -> Result<Decision<Vec<u8>>>,
+    ) -> Result<bool> {
+        let Some((alarm, key)) = self.runtime.first_receive(priority) else {
+            return Ok(false);
+        };
+        if alarm.0 > now {
+            return Ok(false);
+        }
+        let frame = {
+            let s=self.state.borrow();
+            let peer=s.peers.get(key.sender.as_slice()).ok_or(Error::NotFound)?;
+            let incoming=peer.lanes[priority.rank()].incoming.get(&key.sequence).ok_or(Error::NotFound)?;
+            // The incoming row stays owned through routing, including reentrant
+            // appends. It is retired only below, after this alias's last use.
+            unsafe { incoming.frame.snapshot_handle() }
+        };
+        {
+            let mut i = self.runtime.indexes.borrow_mut();
+            if i.ready[priority.rank()]
+                .front()
+                .is_some_and(|v| v.0 == alarm)
+            {
+                i.ready[priority.rank()].pop_front();
+            } else {
+                i.delayed[priority.rank()].remove(&alarm);
+            }
+        }
+        let mut request_done = false;
+        let mut notify_done = false;
+        let decision = match &frame.payload {
+            SharedPayload::Response { id, route, outcome } => {
+                if priority == Priority::Control
+                    && self.deposit(
+                        key.sender,
+                        *id,
+                        CompletionKind::Response,
+                        Some(route),
+                        outcome,
+                    )?
+                {
+                    Decision::Reply(())
+                } else {
+                    Decision::Blocked
+                }
+            }
+            SharedPayload::Event { id, body } => {
+                if priority == Priority::Control
+                    && self.deposit(
+                        key.sender,
+                        *id,
+                        CompletionKind::Event,
+                        None,
+                        &SharedOutcome::Reply(unsafe { body.snapshot_handle() }),
+                    )?
+                {
+                    Decision::Reply(())
+                } else {
+                    Decision::Blocked
+                }
+            }
+            SharedPayload::Request {
+                id,
+                route: route_name,
+                body,
+                expires_at,
+            } => {
+                if priority == Priority::Control {
+                    Decision::Blocked
+                } else {
+                    let expired = expires_at.as_ref().is_some_and(|at| now >= *at);
+                    let result = if expired {
+                        Decision::Reply(SharedOutcome::Expired)
+                    } else {
+                        match route(
+                            Context {
+                                peer: key.sender,
+                                origin: frame.origin.snapshot(),
+                                priority,
+                                request: Some(Address {
+                                    canister: key.sender,
+                                    id: *id,
+                                }),
+                            },
+                            route_name,
+                            body,
+                        )? {
+                            Decision::Reply(bytes) => {
+                                Decision::Reply(SharedOutcome::Reply(bytes.into_bytes()))
+                            }
+                            Decision::Later => Decision::Later,
+                            Decision::Blocked => Decision::Blocked,
+                        }
+                    };
+                    match result {
+                        Decision::Reply(outcome) => {
+                            let size = match &outcome {
+                                SharedOutcome::Reply(b) => b.len(),
+                                SharedOutcome::Expired => 0,
+                            };
+                            self.queue_shared(
+                                key.sender,
+                                Priority::Control,
+                                SharedFrame {
+                                    sequence: 0,
+                                    origin: frame.origin.share(),
+                                    required_reader: self.runtime.reader_version,
+                                    payload: SharedPayload::Response {
+                                        id: *id,
+                                        route: route_name.share(),
+                                        outcome,
+                                    },
+                                    wire_bytes: 512
+                                        + size as u64
+                                        + route_name.len() as u64
+                                        + frame.origin.operation.len() as u64,
+                                },
+                                now,
+                            )?;
+                            request_done = !expired;
+                            Decision::Reply(())
+                        }
+                        Decision::Later => Decision::Later,
+                        Decision::Blocked => Decision::Blocked,
+                    }
+                }
+            }
+            SharedPayload::Notify {
+                route: route_name,
+                body,
+            } => {
+                if priority == Priority::Control {
+                    Decision::Blocked
+                } else {
+                    match route(
+                        Context {
+                            peer: key.sender,
+                            origin: frame.origin.snapshot(),
+                            priority,
+                            request: None,
+                        },
+                        route_name,
+                        body,
+                    )? {
+                        Decision::Reply(_) => {
+                            notify_done = true;
+                            Decision::Reply(())
+                        }
+                        Decision::Later => Decision::Later,
+                        Decision::Blocked => Decision::Blocked,
+                    }
+                }
+            }
+        };
+        let mut s = self.state.borrow_mut();
+        let mut peer = s.peers.get_mut(key.sender.as_slice()).ok_or(Error::NotFound)?;
+        let lane = &mut peer.lanes[priority.rank()];
+        match decision {
+            Decision::Reply(()) => {
+                if let Some(removed)=lane.incoming.remove(&key.sequence) { cdk_rsx_common::hylix::retire(removed); }
+                let mut i = self.runtime.indexes.borrow_mut();
+                i.incoming -= 1;
+                i.processed += 1;
+                i.metrics.processed_requests += u64::from(request_done);
+                i.metrics.processed_notifications += u64::from(notify_done);
+            }
+            Decision::Later => {
+                let mut e = lane
+                    .incoming
+                    .get_mut(&key.sequence)
+                    .ok_or(Error::NotFound)?;
+                e.due = later(now, e.retry_millis);
+                e.retry_millis = backoff(e.retry_millis, self.settings);
+                self.runtime.receive_at(key, e.due, false);
+            }
+            Decision::Blocked => {
+                lane.incoming
+                    .get_mut(&key.sequence)
+                    .ok_or(Error::NotFound)?
+                    .blocked = true;
+            }
+        }
+        drop(peer);
+        drop(s);
+        self.runtime.changed(TransportKind::Receive, now);
+        Ok(true)
+    }
+    pub fn resume(&self, key: IncomingKey, now: u64) -> Result<bool> {
+        {
+            let mut s = self.state.borrow_mut();
+            let Some(mut peer) = s.peers.get_mut(key.sender.as_slice()) else {
+                return Ok(false);
+            };
+            let Some(mut e) = peer.lanes[key.priority.rank()]
+                .incoming
+                .get_mut(&key.sequence)
+            else {
+                return Ok(false);
+            };
+            if !e.blocked || e.frame.required_reader > self.runtime.reader_version {
+                return Ok(false);
+            }
+            e.blocked = false;
+            e.due = now;
+            e.retry_millis = self.settings.retry_millis;
+        }
+        self.runtime.receive_at(key, now, true);
+        self.runtime.changed(TransportKind::Receive, now);
+        Ok(true)
+    }
+    pub fn prepare_exchange(&self, priority: Priority, now: u64) -> Result<Option<Exchange>> {
+        let Some((alarm, destination)) = self.runtime.indexes.borrow().sends[priority.rank()]
+            .first_key_value()
+            .map(|(a, p)| (*a, *p))
+        else {
+            return Ok(None);
+        };
+        if alarm.0 > now {
+            return Ok(None);
+        }
+        let ordinary = self.runtime.scheduler.can_acquire(Priority::Interactive, 2);
+        let Some(permit) = self.runtime.scheduler.acquire(priority, 2) else {
+            return Ok(None);
+        };
+        let mut segments = Vec::with_capacity(3);
+        let mut count = 0usize;
+        let mut bytes = 256u64;
+        {
+            let s = self.state.borrow();
+            let peer = s.peers.get(destination.as_slice()).ok_or(Error::NotFound)?;
+            for p in Priority::ALL {
+                let lane = &peer.lanes[p.rank()];
+                if (ordinary || p == Priority::Control) && lane.due <= now {
+                    let mut frames = Vec::new();
+                    lane.outgoing.for_each_prefix(
+                        self.settings.max_batch_items as usize - count,
+                        |saved| {
+                            if count > 0
+                                && (count >= self.settings.max_batch_items as usize
+                                    || bytes.saturating_add(saved.wire_bytes)
+                                        > u64::from(self.settings.max_batch_bytes))
+                            {
+                                return false;
+                            }
+                            // Outgoing owns this frame through the exchange.
+                            // Use ends when finish_exchange retires its acked prefix.
+                            frames.push(unsafe { saved.snapshot_handle() });
+                            bytes = bytes.saturating_add(saved.wire_bytes);
+                            count += 1;
+                            true
+                        },
+                    );
+                    if !frames.is_empty() {
+                        segments.push(SharedSegment {
+                            priority: p,
+                            frames,
+                        });
+                    }
+                }
+            }
+        }
+        if count == 0 {
+            return Ok(None);
+        }
+        let active = {
+            let mut s = self.state.borrow_mut();
+            s.active_calls = s.active_calls.checked_add(1).ok_or(Error::Overflow)?;
+            s.active_calls
+        };
+        {
+            let mut i = self.runtime.indexes.borrow_mut();
+            i.in_flight.insert(destination);
+            i.attempts += 1;
+            i.peak = i.peak.max(active);
+            i.metrics.sent_batches += 1;
+            for segment in &segments {
+                for frame in &segment.frames {
+                    match &frame.payload {
+                        SharedPayload::Request { .. } => i.metrics.sent_requests += 1,
+                        SharedPayload::Response { .. } => i.metrics.sent_results += 1,
+                        SharedPayload::Notify { .. } => i.metrics.sent_notifications += 1,
+                        SharedPayload::Event { .. } => i.metrics.sent_events += 1,
+                    }
+                }
+            }
+        }
+        self.index_peer(destination)?;
+        self.runtime.changed(TransportKind::Send, now);
+        Ok(Some(Exchange {
+            destination,
+            batch: SharedBatch {
+                version: WIRE_VERSION,
+                segments,
+            },
+            timeout_millis: self.settings.call_timeout_millis,
+            permit,
+            finished: false,
+        }))
+    }
+    pub fn finish_exchange(
+        &self,
+        exchange: &mut Exchange,
+        ack: Option<Acknowledgement>,
+        now: u64,
+    ) -> Result<()> {
+        if exchange.finished
+            || !self
+                .runtime
+                .indexes
+                .borrow()
+                .in_flight
+                .contains(&exchange.destination)
+        {
+            return Err(Error::InvalidInput("stale Reactor exchange"));
+        }
+        let mut s = self.state.borrow_mut();
+        let mut peer = s
+            .peers
+            .get_mut(exchange.destination.as_slice())
+            .ok_or(Error::NotFound)?;
+        if let Some(ack) = ack {
+            self.runtime.indexes.borrow_mut().metrics.acknowledgements += 1;
+            peer.contact_due = now;
+            peer.contact_retry_millis = self.settings.retry_millis;
+            for segment in &exchange.batch.segments {
+                let lane = &mut peer.lanes[segment.priority.rank()];
+                let mut progress = false;
+                if let Acknowledgement::Accepted(prefixes) = &ack {
+                    for prefix in prefixes {
+                        let last = segment
+                            .frames
+                            .last()
+                            .ok_or(Error::Corrupt("empty outgoing segment"))?
+                            .sequence;
+                        if prefix.priority == segment.priority
+                            && prefix.accepted >= lane.acknowledged
+                            && prefix.accepted <= last
+                        {
+                            let removed = crate::profile::measure(
+                                crate::profile::Phase::AcknowledgementRemoval,
+                                || {
+                                    lane.outgoing.retire_front_while(
+                                        segment.frames.len(),
+                                        |frame| frame.sequence <= prefix.accepted,
+                                    )
+                                },
+                            );
+                            self.runtime.indexes.borrow_mut().outgoing -= removed as u64;
+                            progress |= removed != 0;
+                            lane.acknowledged = prefix.accepted;
+                        }
+                    }
+                }
+                if progress {
+                    lane.due = now;
+                    lane.retry_millis = self.settings.retry_millis;
+                } else {
+                    lane.due = later(now, lane.retry_millis);
+                    lane.retry_millis = backoff(lane.retry_millis, self.settings);
+                }
+            }
+        } else {
+            self.runtime.indexes.borrow_mut().metrics.call_failures += 1;
+            peer.contact_due = later(now, peer.contact_retry_millis);
+            peer.contact_retry_millis = backoff(peer.contact_retry_millis, self.settings);
+        }
+        drop(peer);
+        s.active_calls = s
+            .active_calls
+            .checked_sub(1)
+            .ok_or(Error::Corrupt("Reactor active calls"))?;
+        drop(s);
+        self.runtime
+            .indexes
+            .borrow_mut()
+            .in_flight
+            .remove(&exchange.destination);
+        self.index_peer(exchange.destination)?;
+        exchange.finished = true;
+        exchange.permit.release();
+        self.runtime.changed(TransportKind::Send, now);
+        Ok(())
+    }
+    pub fn subscribe(&self, topic: &[u8], address: Address) -> Result<bool> {
+        check_topic(topic)?;
+        let mut s = self.state.borrow_mut();
+        if !s.peers.contains_key(address.canister.as_slice()) {
+            return Ok(false);
+        }
+        if !s.topics.contains_key(topic) { s.topics.insert(SharedSlice::copy_from_slice(topic), cdk_rsx_common::hylix::Set::new()); }
+        let inserted=s.topics.get_mut(topic).expect("inserted topic").insert(address);
+        if inserted { self.runtime.indexes.borrow_mut().subscriptions += 1; }
+        Ok(true)
+    }
+    pub fn unsubscribe(&self, topic: &[u8], address: Address) -> Result<()> {
+        check_topic(topic)?;
+        let mut s = self.state.borrow_mut();
+        let Some(mut bucket) = s.topics.get_mut(topic) else {
+            return Ok(());
+        };
+        if bucket.remove(&address) {
+            self.runtime.indexes.borrow_mut().subscriptions -= 1;
+            if bucket.is_empty() {
+                drop(bucket);
+                if let Some(removed)=s.topics.remove(topic) { cdk_rsx_common::hylix::retire(removed); }
+            }
+        }
+        Ok(())
+    }
+    /// Captures a recipient bucket without visiting recipients in a commit listener.
+    pub fn publish(&self, origin: Origin, topic: &[u8], payload: Vec<u8>) -> Result<()> {
+        check_topic(topic)?;
+        let mut s = self.state.borrow_mut();
+        if !s.topics.contains_key(topic) {
+            return Ok(());
+        }
+        let id = s.next_publication;
+        let next = id.checked_add(1).ok_or(Error::Overflow)?;
+        let recipients = s.topics.remove(topic).expect("checked topic");
+        let count = recipients.len() as u64;
+        s.publications.insert(
+            id,
+            Publication {
+                origin: Rc::new(origin.into()),
+                body: payload.into_bytes(),
+                required_reader: self.runtime.reader_version,
+                recipients,
+            },
+        );
+        s.next_publication = next;
+        drop(s);
+        {
+            let mut i = self.runtime.indexes.borrow_mut();
+            i.subscriptions -= count;
+            i.recipients += count;
+        }
+        self.runtime.changed(TransportKind::Publish, 0);
+        Ok(())
+    }
+    pub fn fanout_one(&self, now: u64) -> Result<bool> {
+        let (id, address, origin, body, reader) = {
+            let mut s = self.state.borrow_mut();
+            let Some((id,p))=s.publications.first_key_value() else { return Ok(false); };
+            let id=*id;
+            let address=p.recipients.first().copied();
+            let Some(address)=address else {
+                drop(p);
+                if let Some(removed)=s.publications.remove(&id) { cdk_rsx_common::hylix::retire(removed); }
+                return Ok(true);
+            };
+            (id,address,p.origin.share(),p.body.share(),p.required_reader)
+        };
+        let wire_bytes = 512 + body.len() as u64 + origin.operation.len() as u64;
+        self.queue_shared(
+            address.canister,
+            Priority::Control,
+            SharedFrame {
+                sequence: 0,
+                origin,
+                payload: SharedPayload::Event {
+                    id: address.id,
+                    body,
+                },
+                required_reader: reader,
+                wire_bytes,
+            },
+            now,
+        )?;
+        {
+            let mut s = self.state.borrow_mut();
+            let mut p = s.publications.get_mut(&id).ok_or(Error::NotFound)?;
+            p.recipients.remove(&address);
+            if p.recipients.is_empty() {
+                drop(p);
+                if let Some(removed)=s.publications.remove(&id) { cdk_rsx_common::hylix::retire(removed); }
+            }
+        }
+        self.runtime.indexes.borrow_mut().recipients -= 1;
+        self.runtime.changed(TransportKind::Publish, now);
+        Ok(true)
+    }
+}
+fn check_topic(topic: &[u8]) -> Result<()> {
+    if topic.len() > 512 {
+        return Err(Error::InvalidInput("Reactor topic exceeds 512 bytes"));
+    }
+    Ok(())
+}
+fn later(now: u64, millis: u32) -> u64 {
+    now.saturating_add(u64::from(millis) * 1_000_000)
+}
+fn backoff(delay: u32, settings: Settings) -> u32 {
+    settings
+        .max_retry_millis
+        .min(delay.saturating_add(1.max(delay / 2)))
+}
+
+#[cfg(test)]
+#[path="transport_heap_tests.rs"]
+mod heap_tests;

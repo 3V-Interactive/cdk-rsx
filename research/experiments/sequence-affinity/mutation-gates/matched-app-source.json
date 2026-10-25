@@ -1,0 +1,13 @@
+{
+  "canister/Cargo.toml": "5805c2ea28965a446ee280c5afcda09834a060b7efd67dd9876a0c2608ef7c99",
+  "canister/src/bin/candid.rs": "83deb2715c1bb6ed523c887861e71960ca617a60e0c7bb95279e0450134c5579",
+  "canister/src/lib.rs": "714ea2540e29fe6fa2f46e371dbd0d3d90462a9b76b2588b436a57524d59d2f1",
+  "canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+  "canister/src/root/memory/v1.rs": "548bb56ea57e16f0934767a5510f27eda5da853436d50e6761969ace16b4d718",
+  "canister/src/root/mod.rs": "d4d5a3b92ec6bd37f73ada165c1c7d5ad23af17280f7d1c737935358d0e3e44b",
+  "canister/src/workload/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+  "canister/src/workload/memory/v1.rs": "6974ded2478a2c2430efffe352da4abd3670826615e8bd36675777ef46a6a7f3",
+  "canister/src/workload/mod.rs": "3549a7b721fb29e1679d9ddd69b9e5137707578cdac14c5cef7e5555e9ebce0b",
+  "protocol/Cargo.toml": "474915c9c56b08600b72ea0e786a72e8c450dbba9c2d9702e19f86b1d3876187",
+  "protocol/src/lib.rs": "79d4b4c3ce1f4b19196204682071c227a677afe4d429935307e492446e97990d"
+}

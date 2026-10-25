@@ -1,0 +1,150 @@
+{
+  "runtime": "1ee070bfa652af6f5b65fc507c943419a478155a",
+  "source_freeze": "db1fcc9c97a4bab63a1158abb87ee6aa795a05fa",
+  "control_runtime": "87e836c42a64d11b16ab4bc604e124b378662d75",
+  "status": "mixed short; one exploratory full8 authorized/running; unselected for adoption",
+  "build": {
+    "native_seconds": 97.21103063394548,
+    "wasm_seconds": 152.35315029596677,
+    "total_wall_seconds": 153.10348394600442,
+    "jobs_per_stage": 16,
+    "guarded_inputs": 566,
+    "changed_inputs": [],
+    "fresh_did_equal_selected87e": true,
+    "workers_reaped": true
+  },
+  "raw_results": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e667a344.json",
+      "bytes": 163422,
+      "sha256": "d6525b76a76ed5ff8edd798d91aef4f2aa07cb7fb035f2742ed8aafde778d632"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-terminal-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ee760e76.json",
+      "bytes": 264332,
+      "sha256": "3ee34bc1eef50d5c5d706f8832ae56b2a0102646e10a17108d4b2449471d7814"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-short-ordinary/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ed7dd20d.json",
+      "bytes": 122599,
+      "sha256": "7f19f7f3dcf016083a6b85aba5125fe0ac9d961ea05c4cbfb90d88f12b58a430"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-41164a08.json",
+      "bytes": 264888,
+      "sha256": "86fa1b661c8fcb8124326166f9e95503dc244c24f4c45438eb26a59011fd3e7a"
+    }
+  ],
+  "canonical_outputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.wasm",
+      "bytes": 6021398,
+      "sha256": "ed7dd20df87d406c8463fd4640a67989aadeb841e4908b011ff6f1ff1030f7ec"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.did",
+      "bytes": 14927,
+      "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.memory.json",
+      "bytes": 626,
+      "sha256": "cb29167d083ac4e19abec31181c6a2a175e9b21ed03d1c6bf7fee642babbec52"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.SHA256SUMS",
+      "bytes": 587,
+      "sha256": "b178ac02030106faa6ba46a3f0da82557ae997601ddd7f35dd23a89832c0dd4d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.inspect.json",
+      "bytes": 61,
+      "sha256": "134a49ded1d769d0d6c7f32ad302c5df10582eafbc561a4e888799aa39c4d2d4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/canonical/rrt-fourcans-canister.build.json",
+      "bytes": 2480,
+      "sha256": "297675e558d6c6960bd448d33a34957195f31f595309cf8529e87b47568e14b8"
+    }
+  ],
+  "source_snapshot": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/source-before.json.gz",
+    "bytes": 1182453,
+    "sha256": "602ce94d69c44834453611e52c88a3ef488dafe9f13b541e8015ef8c2c287d48"
+  },
+  "source_manifest": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-fourcans-canonical/frozen-inputs.json",
+    "bytes": 70715,
+    "sha256": "e4f04d4b573aa074df7f83d7575f79a8b330d5198d08b440f6bbbf4f3d517e5f"
+  },
+  "original_reproduction_wrappers": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/tmp/saved-completion-screen/build-canonical.py",
+      "bytes": 3298,
+      "sha256": "677ce16ad7ace9713a141db8d26c3a369f9641cbf9bce0f947bdc355d70840a8"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/tmp/saved-completion-screen/package-and-screen.py",
+      "bytes": 6925,
+      "sha256": "1a991266700b404703a480e1f82632c94c01c69145b75ed36c511ba6a1d9bd85"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/tmp/saved-completion-screen/audit-short.py",
+      "bytes": 5508,
+      "sha256": "50909987ee145cb6231095e57a26dc3ca818f0f25583ff8736ec2d3805317fb3"
+    }
+  ],
+  "qualification": "Entire returning-entry Counter0 plus matched observer overhead. Ordinary cycles separate; no body-phase attribution. Existing controls reused by SHA. No full16, Chat, rollback/KEEP or lifecycle IC claimed. Canonical artifacts/raw/source retained at pinned original paths; no heavy archive at screening stage.",
+  "files": {
+    "independent-ic-review.json": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/research/qualification/reactor-saved-completion-short-ic-2026-10-19/independent-ic-review.json",
+      "bytes": 4276,
+      "sha256": "7b10aa03f92df9114f442b48affcc292d09ce77f45dbedcfbdfe4d7d10157614"
+    },
+    "canonical-process-receipt.json": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/research/qualification/reactor-saved-completion-short-ic-2026-10-19/canonical-process-receipt.json",
+      "bytes": 1888,
+      "sha256": "1d7a7147e18c8f97e58b28db53d9b568e5407ef05cd3fad84c55162743917edb"
+    },
+    "package-receipt.json": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/research/qualification/reactor-saved-completion-short-ic-2026-10-19/package-receipt.json",
+      "bytes": 586,
+      "sha256": "1d5aca481bcc3b9dcd6ba91d21f60010e4bcdf55d81d3e11cf43387da733a31a"
+    },
+    "comparison.json": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/research/qualification/reactor-saved-completion-short-ic-2026-10-19/comparison.json",
+      "bytes": 4798,
+      "sha256": "6aa52aaa75d2c0e6d4e48ba7710e1a754448c4087995eee1caa38f35d1bbdfcb"
+    },
+    "message-counters.json": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/research/qualification/reactor-saved-completion-short-ic-2026-10-19/message-counters.json",
+      "bytes": 155722,
+      "sha256": "abc685822feb343c557d7b9497d69d95ea127b9ef85410a6bca1ff52d2eaf1ce"
+    },
+    "harness-source-review.json": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/research/qualification/reactor-saved-completion-short-ic-2026-10-19/harness-source-review.json",
+      "bytes": 4601,
+      "sha256": "50607a81e2b96ff7285b35f4011cb8ca3bc3b59de86a3e1b865c018a38c305a0"
+    },
+    "build-events.jsonl": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/research/qualification/reactor-saved-completion-short-ic-2026-10-19/build-events.jsonl",
+      "bytes": 2117,
+      "sha256": "2d2ddf9bd62fbc969f4b60ea91451a225092f68e85a9a754cf2db4fefbbeb0f3"
+    },
+    "observer-process-receipt.json": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/research/qualification/reactor-saved-completion-short-ic-2026-10-19/observer-process-receipt.json",
+      "bytes": 785,
+      "sha256": "fd4aaf73f03b5757d6beb5e3c5453d8618d550dc3163c4448c8c89b86a4f7cee"
+    },
+    "ordinary-process-receipt.json": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-saved-completion/rrt/research/qualification/reactor-saved-completion-short-ic-2026-10-19/ordinary-process-receipt.json",
+      "bytes": 843,
+      "sha256": "29ddb724d49eae75456d1cf826fdaeb275dcf7db02501c7ba159c21faa62b5eb"
+    }
+  }
+}

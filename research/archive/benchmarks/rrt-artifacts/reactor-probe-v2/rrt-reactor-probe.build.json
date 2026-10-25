@@ -1,0 +1,44 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/rrt/Cargo.toml",
+  "package": "rrt-reactor-probe",
+  "library": "rrt_reactor_probe",
+  "features": [
+    "revision-two"
+  ],
+  "feature_options": [
+    "--features",
+    "revision-two"
+  ],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=1075904512",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/rrt_reactor_probe.wasm",
+  "raw_wasm_sha256": "f553d2fd16cc00ecbd09c66b030a62eb07f8871a5609a5008025b81dbc55a9b6",
+  "wasm_tool_sha256": "41eff8b8fe5c233a124ce568f16474d7dc73641c83c83777692b2be26ef2b081",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "candid_source": "root::candid() from the application's native rlib"
+}

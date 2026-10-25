@@ -1,0 +1,23 @@
+[package]
+name = "root-authoring-probe-canister"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+v2 = []
+undeclared-source = ["v2"]
+bad-policy = []
+trap-after-save = ["v2"]
+
+[dependencies]
+cdk-rsx = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx-engine-nyxus = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-collections = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-collections" }

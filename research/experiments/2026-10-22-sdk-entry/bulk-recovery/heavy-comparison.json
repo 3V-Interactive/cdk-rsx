@@ -1,0 +1,1291 @@
+{
+  "format": "matched-heavy16-comparison-v1",
+  "candidatePrefix": "bulk-affinity-main",
+  "engines": {
+    "nyxus": {
+      "baseline": {
+        "audit": {
+          "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/rrt-entry-gate/selected-controls/baseline-nyxus-heavy2/heavy16-audit.json",
+          "bytes": 4105,
+          "sha256": "aea69c9495434d6a28697e0a980dbef46d088f6bc381fa6505572be4ec6c355e"
+        },
+        "receipt": {
+          "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/rrt-entry-gate/selected-controls/baseline-nyxus-heavy2/process-receipt.json",
+          "bytes": 207,
+          "sha256": "b575e4ab9e94ec03d73e13cb1d0da255c2a2db76666d4273e4e616316bceb51d"
+        },
+        "hostSeconds": 462.05853991105687
+      },
+      "candidate": {
+        "audit": {
+          "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/nyxus-heavy/heavy16-audit.json",
+          "bytes": 4103,
+          "sha256": "d56d71fb7af4f436d1c9f2d57148e7cc7f183d4940ef3b30d0d4220651cdfb91"
+        },
+        "receipt": {
+          "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/nyxus-heavy/process-receipt.json",
+          "bytes": 206,
+          "sha256": "f660eda49806afa62228bac4815e615e093f1b322d49a8f8c9f48fe243d5e101"
+        },
+        "hostSeconds": 462.7355221490143
+      },
+      "exactWork": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "baselineWasmSha256": "317c45e91955ef7a1dcb30dbefa2e6e86d24960e24ebced88dc26b6e34279cc1",
+      "candidateWasmSha256": "3545d06da4cab6272b0ee8b3668e72da8b4a7b6f155378ce9c7fb6e2b4acce4c",
+      "scopes": {
+        "primary": {
+          "replicated": {
+            "executions": {
+              "baseline": 25088,
+              "candidate": 25088,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "instructions": {
+              "baseline": 95875302766,
+              "candidate": 93129461363,
+              "delta": -2745841403,
+              "percent": -2.8639715586627075
+            },
+            "pageAccessInstructions": {
+              "baseline": 51658480000,
+              "candidate": 48712800000,
+              "delta": -2945680000,
+              "percent": -5.702219654933711
+            },
+            "access64": {
+              "baseline": 343716,
+              "candidate": 313901,
+              "delta": -29815,
+              "percent": -8.67431251381955
+            },
+            "dirty64": {
+              "baseline": 302015,
+              "candidate": 295009,
+              "delta": -7006,
+              "percent": -2.3197523301822756
+            },
+            "errors": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "otherInstructions": {
+              "baseline": 44216822766,
+              "candidate": 44416661363,
+              "delta": 199838597,
+              "percent": 0.4519515073653449
+            }
+          },
+          "discarded": {
+            "executions": {
+              "baseline": 762,
+              "candidate": 762,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "instructions": {
+              "baseline": 408347164,
+              "candidate": 369835867,
+              "delta": -38511297,
+              "percent": -9.431018602592768
+            },
+            "pageAccessInstructions": {
+              "baseline": 350800000,
+              "candidate": 315360000,
+              "delta": -35440000,
+              "percent": -10.102622576966933
+            },
+            "access64": {
+              "baseline": 4385,
+              "candidate": 3942,
+              "delta": -443,
+              "percent": -10.102622576966933
+            },
+            "dirty64": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "errors": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "otherInstructions": {
+              "baseline": 57547164,
+              "candidate": 54475867,
+              "delta": -3071297,
+              "percent": -5.337008440589705
+            }
+          }
+        },
+        "complete": {
+          "replicated": {
+            "executions": {
+              "baseline": 25091,
+              "candidate": 25091,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "instructions": {
+              "baseline": 95877333318,
+              "candidate": 93131411948,
+              "delta": -2745921370,
+              "percent": -2.863994309158034
+            },
+            "pageAccessInstructions": {
+              "baseline": 51660160000,
+              "candidate": 48714400000,
+              "delta": -2945760000,
+              "percent": -5.7021890756823055
+            },
+            "access64": {
+              "baseline": 343728,
+              "candidate": 313912,
+              "delta": -29816,
+              "percent": -8.674300609784481
+            },
+            "dirty64": {
+              "baseline": 302024,
+              "candidate": 295018,
+              "delta": -7006,
+              "percent": -2.3196832039837894
+            },
+            "errors": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "otherInstructions": {
+              "baseline": 44217173318,
+              "candidate": 44417011948,
+              "delta": 199838630,
+              "percent": 0.4519479989433186
+            }
+          },
+          "discarded": {
+            "executions": {
+              "baseline": 19181,
+              "candidate": 19181,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "instructions": {
+              "baseline": 11624499391,
+              "candidate": 10145619323,
+              "delta": -1478880068,
+              "percent": -12.722096825476964
+            },
+            "pageAccessInstructions": {
+              "baseline": 10831440000,
+              "candidate": 9328880000,
+              "delta": -1502560000,
+              "percent": -13.872209050689474
+            },
+            "access64": {
+              "baseline": 135393,
+              "candidate": 116611,
+              "delta": -18782,
+              "percent": -13.872209050689474
+            },
+            "dirty64": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "errors": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "otherInstructions": {
+              "baseline": 793059391,
+              "candidate": 816739323,
+              "delta": 23679932,
+              "percent": 2.985896424496157
+            }
+          }
+        }
+      },
+      "functions": {
+        "callback (table index 2165)": {
+          "executions": {
+            "baseline": 2434,
+            "candidate": 0,
+            "delta": -2434,
+            "percent": -100.0
+          },
+          "instructions": {
+            "baseline": 15696176839,
+            "candidate": 0,
+            "delta": -15696176839,
+            "percent": -100.0
+          },
+          "pageAccessInstructions": {
+            "baseline": 14940400000,
+            "candidate": 0,
+            "delta": -14940400000,
+            "percent": -100.0
+          },
+          "access64": {
+            "baseline": 99556,
+            "candidate": 0,
+            "delta": -99556,
+            "percent": -100.0
+          },
+          "dirty64": {
+            "baseline": 87199,
+            "candidate": 0,
+            "delta": -87199,
+            "percent": -100.0
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 755776839,
+            "candidate": 0,
+            "delta": -755776839,
+            "percent": -100.0
+          }
+        },
+        "callback (table index 2167)": {
+          "executions": {
+            "baseline": 0,
+            "candidate": 2434,
+            "delta": 2434,
+            "percent": null
+          },
+          "instructions": {
+            "baseline": 0,
+            "candidate": 15455608412,
+            "delta": 15455608412,
+            "percent": null
+          },
+          "pageAccessInstructions": {
+            "baseline": 0,
+            "candidate": 14700880000,
+            "delta": 14700880000,
+            "percent": null
+          },
+          "access64": {
+            "baseline": 0,
+            "candidate": 96842,
+            "delta": 96842,
+            "percent": null
+          },
+          "dirty64": {
+            "baseline": 0,
+            "candidate": 86919,
+            "delta": 86919,
+            "percent": null
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 0,
+            "candidate": 754728412,
+            "delta": 754728412,
+            "percent": null
+          }
+        },
+        "callback (table index 2181)": {
+          "executions": {
+            "baseline": 858,
+            "candidate": 0,
+            "delta": -858,
+            "percent": -100.0
+          },
+          "instructions": {
+            "baseline": 494051541,
+            "candidate": 0,
+            "delta": -494051541,
+            "percent": -100.0
+          },
+          "pageAccessInstructions": {
+            "baseline": 491520000,
+            "candidate": 0,
+            "delta": -491520000,
+            "percent": -100.0
+          },
+          "access64": {
+            "baseline": 3072,
+            "candidate": 0,
+            "delta": -3072,
+            "percent": -100.0
+          },
+          "dirty64": {
+            "baseline": 3072,
+            "candidate": 0,
+            "delta": -3072,
+            "percent": -100.0
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 2531541,
+            "candidate": 0,
+            "delta": -2531541,
+            "percent": -100.0
+          }
+        },
+        "callback (table index 2183)": {
+          "executions": {
+            "baseline": 0,
+            "candidate": 858,
+            "delta": 858,
+            "percent": null
+          },
+          "instructions": {
+            "baseline": 0,
+            "candidate": 459954085,
+            "delta": 459954085,
+            "percent": null
+          },
+          "pageAccessInstructions": {
+            "baseline": 0,
+            "candidate": 457360000,
+            "delta": 457360000,
+            "percent": null
+          },
+          "access64": {
+            "baseline": 0,
+            "candidate": 3117,
+            "delta": 3117,
+            "percent": null
+          },
+          "dirty64": {
+            "baseline": 0,
+            "candidate": 2600,
+            "delta": 2600,
+            "percent": null
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 0,
+            "candidate": 2594085,
+            "delta": 2594085,
+            "percent": null
+          }
+        },
+        "canister_global_timer": {
+          "executions": {
+            "baseline": 507,
+            "candidate": 507,
+            "delta": 0,
+            "percent": 0.0
+          },
+          "instructions": {
+            "baseline": 350169834,
+            "candidate": 321167191,
+            "delta": -29002643,
+            "percent": -8.282450452313947
+          },
+          "pageAccessInstructions": {
+            "baseline": 337600000,
+            "candidate": 308640000,
+            "delta": -28960000,
+            "percent": -8.578199052132701
+          },
+          "access64": {
+            "baseline": 2110,
+            "candidate": 1929,
+            "delta": -181,
+            "percent": -8.578199052132701
+          },
+          "dirty64": {
+            "baseline": 2110,
+            "candidate": 1929,
+            "delta": -181,
+            "percent": -8.578199052132701
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 12569834,
+            "candidate": 12527191,
+            "delta": -42643,
+            "percent": -0.33924871243327476
+          }
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": {
+            "baseline": 858,
+            "candidate": 858,
+            "delta": 0,
+            "percent": 0.0
+          },
+          "instructions": {
+            "baseline": 47819707415,
+            "candidate": 47911317707,
+            "delta": 91610292,
+            "percent": 0.1915743465449641
+          },
+          "pageAccessInstructions": {
+            "baseline": 9362800000,
+            "candidate": 9300160000,
+            "delta": -62640000,
+            "percent": -0.6690306318622634
+          },
+          "access64": {
+            "baseline": 60951,
+            "candidate": 60330,
+            "delta": -621,
+            "percent": -1.018851208347689
+          },
+          "dirty64": {
+            "baseline": 56084,
+            "candidate": 55922,
+            "delta": -162,
+            "percent": -0.28885243563226587
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 38456907415,
+            "candidate": 38611157707,
+            "delta": 154250292,
+            "percent": 0.40109905441807614
+          }
+        },
+        "canister_update reactor_receive": {
+          "executions": {
+            "baseline": 2434,
+            "candidate": 2434,
+            "delta": 0,
+            "percent": 0.0
+          },
+          "instructions": {
+            "baseline": 14487735892,
+            "candidate": 14335535002,
+            "delta": -152200890,
+            "percent": -1.050549866001105
+          },
+          "pageAccessInstructions": {
+            "baseline": 9842720000,
+            "candidate": 9638240000,
+            "delta": -204480000,
+            "percent": -2.0774745192385846
+          },
+          "access64": {
+            "baseline": 64701,
+            "candidate": 62206,
+            "delta": -2495,
+            "percent": -3.8562000587317042
+          },
+          "dirty64": {
+            "baseline": 58333,
+            "candidate": 58272,
+            "delta": -61,
+            "percent": -0.10457202612586358
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 4645015892,
+            "candidate": 4697295002,
+            "delta": 52279110,
+            "percent": 1.125488291440274
+          }
+        },
+        "canister_update start": {
+          "executions": {
+            "baseline": 18000,
+            "candidate": 18000,
+            "delta": 0,
+            "percent": 0.0
+          },
+          "instructions": {
+            "baseline": 17029491797,
+            "candidate": 14647829551,
+            "delta": -2381662246,
+            "percent": -13.98551568297279
+          },
+          "pageAccessInstructions": {
+            "baseline": 16685120000,
+            "candidate": 14309120000,
+            "delta": -2376000000,
+            "percent": -14.240233213785697
+          },
+          "access64": {
+            "baseline": 113338,
+            "candidate": 89488,
+            "delta": -23850,
+            "percent": -21.043251160246342
+          },
+          "dirty64": {
+            "baseline": 95226,
+            "candidate": 89376,
+            "delta": -5850,
+            "percent": -6.143280196584966
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 344371797,
+            "candidate": 338709551,
+            "delta": -5662246,
+            "percent": -1.644224657572641
+          }
+        }
+      },
+      "metrics": {
+        "primary_rounds": {
+          "baseline": 48,
+          "candidate": 48,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "tail_rounds": {
+          "baseline": 1,
+          "candidate": 1,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "complete_rounds": {
+          "baseline": 49,
+          "candidate": 49,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "complete_millis": {
+          "baseline": 29400,
+          "candidate": 29400,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "complete_cycles": {
+          "baseline": 373461578636,
+          "candidate": 367969735896,
+          "delta": -5491842740,
+          "percent": -1.4705241594216867
+        },
+        "physical_calls": {
+          "baseline": 2434,
+          "candidate": 2434,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      "workflowLatencyMillis": {
+        "p50": {
+          "baseline": 4800,
+          "candidate": 4800,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "p95": {
+          "baseline": 11400,
+          "candidate": 11400,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "maximum": {
+          "baseline": 18600,
+          "candidate": 18600,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      "memoryCapacity": {
+        "wasm_memory_size": {
+          "baseline": 269484032,
+          "candidate": 269484032,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "stable_memory_size": {
+          "baseline": 0,
+          "candidate": 0,
+          "delta": 0,
+          "percent": null
+        }
+      },
+      "noRegressionGates": {
+        "totalInstructions": true,
+        "heapPageInstructions": true,
+        "completeCycles": true,
+        "completeRounds": true,
+        "workflowLatency": true,
+        "memoryCapacity": true
+      }
+    },
+    "hylix": {
+      "baseline": {
+        "audit": {
+          "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/rrt-entry-gate/selected-controls/baseline-hylix-heavy2/heavy16-audit.json",
+          "bytes": 4336,
+          "sha256": "fa6aab4b25ec84503caf07de222e372ca272eeada6d847a6365df1346133f246"
+        },
+        "receipt": {
+          "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/rrt-entry-gate/selected-controls/baseline-hylix-heavy2/process-receipt.json",
+          "bytes": 206,
+          "sha256": "d2d9f10aeecf92eb113c069ec4a22bd4485b832d6291081f61cb34f52a1a147b"
+        },
+        "hostSeconds": 569.6407821980538
+      },
+      "candidate": {
+        "audit": {
+          "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/hylix-heavy/heavy16-audit.json",
+          "bytes": 4334,
+          "sha256": "d5853f0672f9dc2003e0214ce2a15a9bd5be9a4d3304c3b7dfac381e5e5a6689"
+        },
+        "receipt": {
+          "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/hylix-heavy/process-receipt.json",
+          "bytes": 205,
+          "sha256": "d32a4814cd99f18c6de0d1aadc2789bf2839981ccef60f59613b43b6edde481e"
+        },
+        "hostSeconds": 580.489760828088
+      },
+      "exactWork": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "baselineWasmSha256": "9dc08e735fa37e21a42ff955deb79ae1d9043515aa24db143b03e20e5aae8bc8",
+      "candidateWasmSha256": "bd0064ee9be015333cb684dbe51a81d090d9cc23646392e097101227c63e66d0",
+      "scopes": {
+        "primary": {
+          "replicated": {
+            "executions": {
+              "baseline": 24164,
+              "candidate": 24199,
+              "delta": 35,
+              "percent": 0.14484356894553882
+            },
+            "instructions": {
+              "baseline": 379321764081,
+              "candidate": 370682539859,
+              "delta": -8639224222,
+              "percent": -2.2775450923388587
+            },
+            "pageAccessInstructions": {
+              "baseline": 56360800000,
+              "candidate": 53129680000,
+              "delta": -3231120000,
+              "percent": -5.732920753431463
+            },
+            "access64": {
+              "baseline": 386448,
+              "candidate": 354046,
+              "delta": -32402,
+              "percent": -8.384569204653666
+            },
+            "dirty64": {
+              "baseline": 318062,
+              "candidate": 310075,
+              "delta": -7987,
+              "percent": -2.5111456256956193
+            },
+            "errors": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "otherInstructions": {
+              "baseline": 322960964081,
+              "candidate": 317552859859,
+              "delta": -5408104222,
+              "percent": -1.6745380474662022
+            }
+          },
+          "discarded": {
+            "executions": {
+              "baseline": 990,
+              "candidate": 1007,
+              "delta": 17,
+              "percent": 1.7171717171717171
+            },
+            "instructions": {
+              "baseline": 1642141841,
+              "candidate": 1548651806,
+              "delta": -93490035,
+              "percent": -5.693176598135288
+            },
+            "pageAccessInstructions": {
+              "baseline": 1387360000,
+              "candidate": 1299440000,
+              "delta": -87920000,
+              "percent": -6.337216007380925
+            },
+            "access64": {
+              "baseline": 17342,
+              "candidate": 16243,
+              "delta": -1099,
+              "percent": -6.337216007380925
+            },
+            "dirty64": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "errors": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "otherInstructions": {
+              "baseline": 254781841,
+              "candidate": 249211806,
+              "delta": -5570035,
+              "percent": -2.186197798923982
+            }
+          }
+        },
+        "complete": {
+          "replicated": {
+            "executions": {
+              "baseline": 24179,
+              "candidate": 24202,
+              "delta": 23,
+              "percent": 0.09512386781918193
+            },
+            "instructions": {
+              "baseline": 379336556097,
+              "candidate": 370685292676,
+              "delta": -8651263421,
+              "percent": -2.2806300320783714
+            },
+            "pageAccessInstructions": {
+              "baseline": 56373840000,
+              "candidate": 53132080000,
+              "delta": -3241760000,
+              "percent": -5.750468657093432
+            },
+            "access64": {
+              "baseline": 386540,
+              "candidate": 354062,
+              "delta": -32478,
+              "percent": -8.402235214984218
+            },
+            "dirty64": {
+              "baseline": 318133,
+              "candidate": 310089,
+              "delta": -8044,
+              "percent": -2.528502230199319
+            },
+            "errors": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "otherInstructions": {
+              "baseline": 322962716097,
+              "candidate": 317553212676,
+              "delta": -5409503421,
+              "percent": -1.674962201945096
+            }
+          },
+          "discarded": {
+            "executions": {
+              "baseline": 19424,
+              "candidate": 19426,
+              "delta": 2,
+              "percent": 0.01029654036243822
+            },
+            "instructions": {
+              "baseline": 21125730039,
+              "candidate": 16901310887,
+              "delta": -4224419152,
+              "percent": -19.99655938138631
+            },
+            "pageAccessInstructions": {
+              "baseline": 17962560000,
+              "candidate": 13747840000,
+              "delta": -4214720000,
+              "percent": -23.463916056508648
+            },
+            "access64": {
+              "baseline": 224532,
+              "candidate": 171848,
+              "delta": -52684,
+              "percent": -23.463916056508648
+            },
+            "dirty64": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "errors": {
+              "baseline": 0,
+              "candidate": 0,
+              "delta": 0,
+              "percent": null
+            },
+            "otherInstructions": {
+              "baseline": 3163170039,
+              "candidate": 3153470887,
+              "delta": -9699152,
+              "percent": -0.3066275881604606
+            }
+          }
+        }
+      },
+      "functions": {
+        "callback (table index 930)": {
+          "executions": {
+            "baseline": 2548,
+            "candidate": 2528,
+            "delta": -20,
+            "percent": -0.7849293563579278
+          },
+          "instructions": {
+            "baseline": 33827374910,
+            "candidate": 33933107663,
+            "delta": 105732753,
+            "percent": 0.3125656462593065
+          },
+          "pageAccessInstructions": {
+            "baseline": 10320960000,
+            "candidate": 10198880000,
+            "delta": -122080000,
+            "percent": -1.1828357052057172
+          },
+          "access64": {
+            "baseline": 67732,
+            "candidate": 65687,
+            "delta": -2045,
+            "percent": -3.0192523474871553
+          },
+          "dirty64": {
+            "baseline": 61280,
+            "candidate": 61799,
+            "delta": 519,
+            "percent": 0.8469321148825065
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 23506414910,
+            "candidate": 23734227663,
+            "delta": 227812753,
+            "percent": 0.9691514162080278
+          }
+        },
+        "callback (table index 946)": {
+          "executions": {
+            "baseline": 379,
+            "candidate": 404,
+            "delta": 25,
+            "percent": 6.596306068601583
+          },
+          "instructions": {
+            "baseline": 246143435,
+            "candidate": 248181532,
+            "delta": 2038097,
+            "percent": 0.8280119272732177
+          },
+          "pageAccessInstructions": {
+            "baseline": 244960000,
+            "candidate": 246880000,
+            "delta": 1920000,
+            "percent": 0.7838014369693012
+          },
+          "access64": {
+            "baseline": 1584,
+            "candidate": 1567,
+            "delta": -17,
+            "percent": -1.0732323232323233
+          },
+          "dirty64": {
+            "baseline": 1478,
+            "candidate": 1519,
+            "delta": 41,
+            "percent": 2.774018944519621
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 1183435,
+            "candidate": 1301532,
+            "delta": 118097,
+            "percent": 9.979170803635181
+          }
+        },
+        "canister_global_timer": {
+          "executions": {
+            "baseline": 325,
+            "candidate": 338,
+            "delta": 13,
+            "percent": 4.0
+          },
+          "instructions": {
+            "baseline": 267095786,
+            "candidate": 237089985,
+            "delta": -30005801,
+            "percent": -11.234097493398867
+          },
+          "pageAccessInstructions": {
+            "baseline": 261360000,
+            "candidate": 230880000,
+            "delta": -30480000,
+            "percent": -11.662075298438936
+          },
+          "access64": {
+            "baseline": 1840,
+            "candidate": 1443,
+            "delta": -397,
+            "percent": -21.57608695652174
+          },
+          "dirty64": {
+            "baseline": 1427,
+            "candidate": 1443,
+            "delta": 16,
+            "percent": 1.1212333566923616
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 5735786,
+            "candidate": 6209985,
+            "delta": 474199,
+            "percent": 8.267376084114714
+          }
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "executions": {
+            "baseline": 379,
+            "candidate": 404,
+            "delta": 25,
+            "percent": 6.596306068601583
+          },
+          "instructions": {
+            "baseline": 33903809374,
+            "candidate": 33758573795,
+            "delta": -145235579,
+            "percent": -0.4283753999377356
+          },
+          "pageAccessInstructions": {
+            "baseline": 802000000,
+            "candidate": 808560000,
+            "delta": 6560000,
+            "percent": 0.8179551122194514
+          },
+          "access64": {
+            "baseline": 5218,
+            "candidate": 5177,
+            "delta": -41,
+            "percent": -0.7857416634725949
+          },
+          "dirty64": {
+            "baseline": 4807,
+            "candidate": 4930,
+            "delta": 123,
+            "percent": 2.5587684626586227
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 33101809374,
+            "candidate": 32950013795,
+            "delta": -151795579,
+            "percent": -0.4585718480973088
+          }
+        },
+        "canister_update reactor_receive": {
+          "executions": {
+            "baseline": 2069,
+            "candidate": 2058,
+            "delta": -11,
+            "percent": -0.5316578057032383
+          },
+          "instructions": {
+            "baseline": 44038915274,
+            "candidate": 44198399310,
+            "delta": 159484036,
+            "percent": 0.3621434247590501
+          },
+          "pageAccessInstructions": {
+            "baseline": 9485040000,
+            "candidate": 9336160000,
+            "delta": -148880000,
+            "percent": -1.569629648372595
+          },
+          "access64": {
+            "baseline": 61631,
+            "candidate": 59625,
+            "delta": -2006,
+            "percent": -3.254855511025296
+          },
+          "dirty64": {
+            "baseline": 56932,
+            "candidate": 57077,
+            "delta": 145,
+            "percent": 0.25468980538185904
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 34553875274,
+            "candidate": 34862239310,
+            "delta": 308364036,
+            "percent": 0.8924152025056014
+          }
+        },
+        "canister_update reactor_turn": {
+          "executions": {
+            "baseline": 479,
+            "candidate": 470,
+            "delta": -9,
+            "percent": -1.8789144050104385
+          },
+          "instructions": {
+            "baseline": 228772330192,
+            "candidate": 222893196812,
+            "delta": -5879133380,
+            "percent": -2.5698620873712588
+          },
+          "pageAccessInstructions": {
+            "baseline": 3272720000,
+            "candidate": 3181600000,
+            "delta": -91120000,
+            "percent": -2.7842284093964653
+          },
+          "access64": {
+            "baseline": 21201,
+            "candidate": 20377,
+            "delta": -824,
+            "percent": -3.8866091222112162
+          },
+          "dirty64": {
+            "baseline": 19708,
+            "candidate": 19393,
+            "delta": -315,
+            "percent": -1.598335701238076
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 225499610192,
+            "candidate": 219711596812,
+            "delta": -5788013380,
+            "percent": -2.5667509469625416
+          }
+        },
+        "canister_update start": {
+          "executions": {
+            "baseline": 18000,
+            "candidate": 18000,
+            "delta": 0,
+            "percent": 0.0
+          },
+          "instructions": {
+            "baseline": 38280887126,
+            "candidate": 35416743579,
+            "delta": -2864143547,
+            "percent": -7.481915289927286
+          },
+          "pageAccessInstructions": {
+            "baseline": 31986800000,
+            "candidate": 29129120000,
+            "delta": -2857680000,
+            "percent": -8.93393524828992
+          },
+          "access64": {
+            "baseline": 227334,
+            "candidate": 200186,
+            "delta": -27148,
+            "percent": -11.941900463635005
+          },
+          "dirty64": {
+            "baseline": 172501,
+            "candidate": 163928,
+            "delta": -8573,
+            "percent": -4.969826261876743
+          },
+          "errors": {
+            "baseline": 0,
+            "candidate": 0,
+            "delta": 0,
+            "percent": null
+          },
+          "otherInstructions": {
+            "baseline": 6294087126,
+            "candidate": 6287623579,
+            "delta": -6463547,
+            "percent": -0.10269236619397887
+          }
+        }
+      },
+      "metrics": {
+        "primary_rounds": {
+          "baseline": 63,
+          "candidate": 67,
+          "delta": 4,
+          "percent": 6.349206349206349
+        },
+        "tail_rounds": {
+          "baseline": 1,
+          "candidate": 1,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "complete_rounds": {
+          "baseline": 64,
+          "candidate": 68,
+          "delta": 4,
+          "percent": 6.25
+        },
+        "complete_millis": {
+          "baseline": 38400,
+          "candidate": 40800,
+          "delta": 2400,
+          "percent": 6.25
+        },
+        "complete_cycles": {
+          "baseline": 935699428999,
+          "candidate": 918512658160,
+          "delta": -17186770839,
+          "percent": -1.8367832988191732
+        },
+        "physical_calls": {
+          "baseline": 2069,
+          "candidate": 2058,
+          "delta": -11,
+          "percent": -0.5316578057032383
+        }
+      },
+      "workflowLatencyMillis": {
+        "p50": {
+          "baseline": 20400,
+          "candidate": 20400,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "p95": {
+          "baseline": 28200,
+          "candidate": 28200,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "maximum": {
+          "baseline": 31200,
+          "candidate": 31200,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      "memoryCapacity": {
+        "wasm_memory_size": {
+          "baseline": 269484032,
+          "candidate": 269484032,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "stable_memory_size": {
+          "baseline": 282853376,
+          "candidate": 279773184,
+          "delta": -3080192,
+          "percent": -1.0889712696941614
+        }
+      },
+      "noRegressionGates": {
+        "totalInstructions": true,
+        "heapPageInstructions": true,
+        "completeCycles": true,
+        "completeRounds": false,
+        "workflowLatency": true,
+        "memoryCapacity": true
+      }
+    }
+  },
+  "scope": "Complete finished replicated entries through normal maintenance; control artifacts/runs reused by exact SHA256.",
+  "caveats": [
+    "Other instructions means total minus measured heap page charges. Stable page/API charges remain in other for Hylix.",
+    "Memory metrics describe grown capacity, not live payload or resident RAM.",
+    "Local host seconds are diagnostic; acceptance uses exact work, IC instructions, simulated time and workflow latency."
+  ],
+  "status": "REGRESSION"
+}

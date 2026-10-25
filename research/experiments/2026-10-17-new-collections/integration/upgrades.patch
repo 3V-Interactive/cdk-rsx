@@ -1,0 +1,1022 @@
+--- a/ver1/crates/cdk-rsx-collections/src/upgrade.rs
++++ b/ver1/crates/cdk-rsx-collections/src/upgrade.rs
+@@ -4,7 +4,10 @@
+ //! convert collection contents. The Store owns alias preservation, placement,
+ //! bounded work and nested continuations; this crate supplies collection access.
+ 
+-use crate::{cell::Cell, map::Map, nodes::NodeStore};
++use crate::{
++    cell::Cell, hash_map::HashMap, hashing::StableHash, map::Map, nodes::NodeStore, radix::RadixMap,
++};
++use cdk_rsx_store::codec::BoundedBytes;
+ use cdk_rsx_store::module::{CollectionConversion, UpgradeContext};
+ use cdk_rsx_store::{Codec, Error, ResourceId, Result, StoreRead, StoreWrite};
+ use core::marker::PhantomData;
+@@ -44,6 +47,57 @@
+         V: Codec + 'static,
+         U: Codec + 'static;
+ 
++    /// Rebuild a hash map with a pure, key-preserving value conversion.
++    fn rebuild_hash_map<K, V, U>(
++        &mut self,
++        previous: HashMap<K, V>,
++        convert: impl Fn(V) -> Result<U> + 'static,
++    ) -> Result<HashMap<K, U>>
++    where
++        K: StableHash + Eq + 'static,
++        V: Codec + 'static,
++        U: Codec + 'static,
++    {
++        self.rebuild_hash_map_with(previous, move |_, value| convert(value))
++    }
++
++    /// Convert hash-map values and their children, preserving keys and aliases.
++    /// Continuations store a logical key and reconstruct its current source path.
++    /// Equal-hash collision chains retain ordinary hash-map lookup costs.
++    fn rebuild_hash_map_with<K, V, U>(
++        &mut self,
++        previous: HashMap<K, V>,
++        convert: impl Fn(&mut UpgradeContext<'_>, V) -> Result<U> + 'static,
++    ) -> Result<HashMap<K, U>>
++    where
++        K: StableHash + Eq + 'static,
++        V: Codec + 'static,
++        U: Codec + 'static;
++
++    /// Rebuild a radix map with a pure, byte-key-preserving value conversion.
++    fn rebuild_radix_map<V, U, const N: usize>(
++        &mut self,
++        previous: RadixMap<V, N>,
++        convert: impl Fn(V) -> Result<U> + 'static,
++    ) -> Result<RadixMap<U, N>>
++    where
++        V: Codec + 'static,
++        U: Codec + 'static,
++    {
++        self.rebuild_radix_map_with(previous, move |_, value| convert(value))
++    }
++
++    /// Convert radix-map values and their children with bounded continuations.
++    /// Reopening seeks strictly past the last completed byte key.
++    fn rebuild_radix_map_with<V, U, const N: usize>(
++        &mut self,
++        previous: RadixMap<V, N>,
++        convert: impl Fn(&mut UpgradeContext<'_>, V) -> Result<U> + 'static,
++    ) -> Result<RadixMap<U, N>>
++    where
++        V: Codec + 'static,
++        U: Codec + 'static;
++
+     /// Rebuild nodes while preserving their namespace and logical identities.
+     /// Convert links with [`NodeId::rebind`](crate::nodes::NodeId::rebind).
+     fn rebuild_nodes<S: Codec + 'static, T: Codec + 'static>(
+@@ -87,6 +141,31 @@
+         U: Codec + 'static,
+     {
+         self.rebuild_collection::<MapConversion<K, V, U>>(previous, convert)
++    }
++
++    fn rebuild_hash_map_with<K, V, U>(
++        &mut self,
++        previous: HashMap<K, V>,
++        convert: impl Fn(&mut UpgradeContext<'_>, V) -> Result<U> + 'static,
++    ) -> Result<HashMap<K, U>>
++    where
++        K: StableHash + Eq + 'static,
++        V: Codec + 'static,
++        U: Codec + 'static,
++    {
++        self.rebuild_collection::<HashMapConversion<K, V, U>>(previous, convert)
++    }
++
++    fn rebuild_radix_map_with<V, U, const N: usize>(
++        &mut self,
++        previous: RadixMap<V, N>,
++        convert: impl Fn(&mut UpgradeContext<'_>, V) -> Result<U> + 'static,
++    ) -> Result<RadixMap<U, N>>
++    where
++        V: Codec + 'static,
++        U: Codec + 'static,
++    {
++        self.rebuild_collection::<RadixMapConversion<V, U, N>>(previous, convert)
+     }
+ 
+     fn convert_cell<S: Codec, T: Codec>(
+@@ -169,3 +248,150 @@
+         Ok(())
+     }
+ }
++
++struct HashMapConversion<K, V, U>(PhantomData<fn() -> (K, V, U)>);
++
++impl<K, V, U> CollectionConversion for HashMapConversion<K, V, U>
++where
++    K: StableHash + Eq + 'static,
++    V: Codec + 'static,
++    U: Codec + 'static,
++{
++    type Source = HashMap<K, V>;
++    type Target = HashMap<K, U>;
++    type Cursor = K;
++    type Old = V;
++    type New = U;
++
++    fn source_id(source: Self::Source) -> ResourceId {
++        source.id()
++    }
++
++    fn target_id(target: Self::Target) -> ResourceId {
++        target.id()
++    }
++
++    fn target_from_id(id: ResourceId) -> Self::Target {
++        HashMap::from_id(id)
++    }
++
++    fn create(source: Self::Source, write: &mut dyn StoreWrite) -> Result<Self::Target> {
++        source.len(write)?;
++        HashMap::new(write)
++    }
++
++    fn next(
++        source: Self::Source,
++        read: &dyn StoreRead,
++        after: Option<&Self::Cursor>,
++    ) -> Result<Option<Self::Cursor>> {
++        let mut cursor = match after {
++            Some(key) => source.cursor_after(read, key)?,
++            None => source.cursor(read)?,
++        };
++        cursor.next_key(read)
++    }
++
++    fn read(
++        source: Self::Source,
++        read: &dyn StoreRead,
++        cursor: &Self::Cursor,
++    ) -> Result<Self::Old> {
++        source
++            .get(read, cursor)?
++            .ok_or(Error::Corrupt("upgrade source entry disappeared"))
++    }
++
++    fn insert(
++        target: Self::Target,
++        write: &mut dyn StoreWrite,
++        cursor: Self::Cursor,
++        value: Self::New,
++    ) -> Result<()> {
++        if target.contains_key(write, &cursor)? {
++            return Err(Error::Corrupt("upgrade target entry already exists"));
++        }
++        target.put(write, cursor, value)
++    }
++
++    fn validate(source: Self::Source, target: Self::Target, read: &dyn StoreRead) -> Result<()> {
++        if source.len(read)? != target.len(read)? {
++            return Err(Error::Corrupt("upgrade hash map cardinality"));
++        }
++        Ok(())
++    }
++}
++
++struct RadixMapConversion<V, U, const N: usize>(PhantomData<fn() -> (V, U)>);
++
++impl<V: Codec + 'static, U: Codec + 'static, const N: usize> CollectionConversion
++    for RadixMapConversion<V, U, N>
++{
++    type Source = RadixMap<V, N>;
++    type Target = RadixMap<U, N>;
++    type Cursor = BoundedBytes<N>;
++    type Old = V;
++    type New = U;
++
++    fn source_id(source: Self::Source) -> ResourceId {
++        source.id()
++    }
++
++    fn target_id(target: Self::Target) -> ResourceId {
++        target.id()
++    }
++
++    fn target_from_id(id: ResourceId) -> Self::Target {
++        RadixMap::from_id(id)
++    }
++
++    fn create(source: Self::Source, write: &mut dyn StoreWrite) -> Result<Self::Target> {
++        source.len(write)?;
++        RadixMap::new(write)
++    }
++
++    fn next(
++        source: Self::Source,
++        read: &dyn StoreRead,
++        after: Option<&Self::Cursor>,
++    ) -> Result<Option<Self::Cursor>> {
++        source
++            .cursor(
++                read,
++                after.map_or(Unbounded, |key| Excluded(key.as_slice())),
++                Unbounded,
++            )?
++            .next_key(read)?
++            .map(BoundedBytes::try_from)
++            .transpose()
++    }
++
++    fn read(
++        source: Self::Source,
++        read: &dyn StoreRead,
++        cursor: &Self::Cursor,
++    ) -> Result<Self::Old> {
++        source
++            .get(read, cursor.as_slice())?
++            .ok_or(Error::Corrupt("upgrade source entry disappeared"))
++    }
++
++    fn insert(
++        target: Self::Target,
++        write: &mut dyn StoreWrite,
++        cursor: Self::Cursor,
++        value: Self::New,
++    ) -> Result<()> {
++        if target.contains_key(write, cursor.as_slice())? {
++            return Err(Error::Corrupt("upgrade target entry already exists"));
++        }
++        target.put(write, cursor.as_slice(), value)
++    }
++
++    fn validate(source: Self::Source, target: Self::Target, read: &dyn StoreRead) -> Result<()> {
++        if source.len(read)? != target.len(read)? {
++            return Err(Error::Corrupt("upgrade radix map cardinality"));
++        }
++        Ok(())
++    }
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/new_collection_upgrades.rs
+@@ -0,0 +1,377 @@
++#![cfg(feature = "derive")]
++
++use cdk_rsx_collections::{HashMap, RadixMap, UpgradeCollections, cell::Cell};
++use cdk_rsx_store::module::{
++    MigrationPhase, Module, ModuleRef, UpgradeContext, UpgradePlan, WorkBudget,
++};
++use cdk_rsx_store::{
++    Error, HybridMemory, MemoryContract, Persistent, ResourceId, Result, Storage, Store, StoreRead,
++    StoreWrite, VecMemory,
++};
++use core::ops::Bound::Unbounded;
++
++type Backing = HybridMemory<VecMemory, VecMemory>;
++
++const KEYS: &[&[u8]] = &[
++    b"",
++    b"\0",
++    b"\0\0",
++    b"\0a",
++    b"a",
++    b"ab",
++    b"abc",
++    b"ab\0",
++    b"b",
++    b"\x80",
++    b"\xff",
++    b"\xff\0",
++    b"\xff\xff",
++];
++
++#[derive(Persistent)]
++struct Leaf1 {
++    value: Cell<u32>,
++    values: RadixMap<HashMap<u64, u32>>,
++    wide_values: RadixMap<HashMap<u64, u32>, 4096>,
++}
++impl MemoryContract for Leaf1 {
++    const VERSION: u32 = 1;
++}
++#[derive(Persistent)]
++struct Leaf2 {
++    value: Cell<u64>,
++    values: RadixMap<HashMap<u64, u64>>,
++    wide_values: RadixMap<HashMap<u64, u64>, 4096>,
++}
++impl MemoryContract for Leaf2 {
++    const VERSION: u32 = 2;
++}
++#[derive(Persistent)]
++struct Child1 {
++    index: u32,
++    leaf: ModuleRef<Leaf1>,
++}
++impl MemoryContract for Child1 {
++    const VERSION: u32 = 1;
++}
++#[derive(Persistent)]
++struct Child2 {
++    index: u64,
++    leaf: ModuleRef<Leaf2>,
++}
++impl MemoryContract for Child2 {
++    const VERSION: u32 = 2;
++}
++#[derive(Persistent)]
++struct Root1 {
++    hash: HashMap<u64, ModuleRef<Child1>>,
++    radix: RadixMap<ModuleRef<Child1>, 32>,
++}
++impl MemoryContract for Root1 {
++    const VERSION: u32 = 1;
++}
++#[derive(Persistent)]
++struct Root2 {
++    hash: HashMap<u64, ModuleRef<Child2>>,
++    radix: RadixMap<ModuleRef<Child2>, 32>,
++}
++impl MemoryContract for Root2 {
++    const VERSION: u32 = 2;
++}
++
++fn other(storage: Storage) -> Storage {
++    match storage {
++        Storage::Retained => Storage::Stable,
++        Storage::Stable => Storage::Retained,
++    }
++}
++
++fn fresh() -> Store<Backing> {
++    Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new())).unwrap()
++}
++
++fn long_key(length: usize, suffix: u8) -> Vec<u8> {
++    let mut key = vec![0x80; length];
++    key[length - 1] = suffix;
++    key
++}
++
++fn long_values<const N: usize>(
++    write: &mut impl StoreWrite,
++    base: u32,
++    obsolete: &mut Vec<ResourceId>,
++) -> Result<RadixMap<HashMap<u64, u32>, N>> {
++    let values = RadixMap::new(write)?;
++    for suffix in [2, 0, 1] {
++        // Two nested entries force the full-length radix key into the active
++        // frame across steps, then into its completed cursor before the next.
++        let nested = HashMap::new(write)?;
++        for key in [1, 0] {
++            nested.put(write, key, base + u32::from(suffix) + key as u32 * 100)?;
++        }
++        obsolete.push(nested.id());
++        values.put(write, &long_key(N, suffix), nested)?;
++    }
++    Ok(values)
++}
++
++fn convert_child(cx: &mut UpgradeContext<'_>, old: &Child1) -> Result<Child2> {
++    Ok(Child2 {
++        index: u64::from(old.index) + 100,
++        leaf: cx.upgrade_module(old.leaf, |cx, old| {
++            Ok(Leaf2 {
++                value: cx.convert_cell(old.value, |_, value| Ok(u64::from(*value) + 1000))?,
++                values: cx.rebuild_radix_map_with(old.values, |cx, values| {
++                    cx.rebuild_hash_map(values, |value| Ok(u64::from(value) + 2000))
++                })?,
++                wide_values: cx.rebuild_radix_map_with(old.wide_values, |cx, values| {
++                    cx.rebuild_hash_map(values, |value| Ok(u64::from(value) + 3000))
++                })?,
++            })
++        })?,
++    })
++}
++
++fn convert_root(cx: &mut UpgradeContext<'_>, old: &Root1) -> Result<Root2> {
++    Ok(Root2 {
++        hash: cx.rebuild_hash_map_with(old.hash, |cx, child| {
++            cx.upgrade_module(child, convert_child)
++        })?,
++        radix: cx.rebuild_radix_map_with(old.radix, |cx, child| {
++            cx.upgrade_module(child, convert_child)
++        })?,
++    })
++}
++
++const PLAN: UpgradePlan<Root1, Root2> = UpgradePlan::new([203; 32], convert_root);
++
++fn finish<S: MemoryContract, T: MemoryContract>(
++    mut store: Store<Backing>,
++    plan: UpgradePlan<S, T>,
++) -> (Store<Backing>, usize) {
++    let mut copying_steps = 0;
++    for _ in 0..10_000 {
++        // Every step must recover its position from persisted logical keys;
++        // no transient hash-trie or radix traversal survives this reopen.
++        store = Store::open(store.into_memory()).unwrap();
++        let job = plan.open(&store).unwrap();
++        let before = job.progress(&store).unwrap();
++        let after = job.step(&mut store, WorkBudget::new(1, 64 * 1024)).unwrap();
++        if before.phase == MigrationPhase::Copying {
++            copying_steps += 1;
++            assert!(after.items - before.items <= 1);
++            assert!(after.bytes - before.bytes <= 64 * 1024);
++        }
++        if after.phase == MigrationPhase::Complete {
++            for _ in 0..10_000 {
++                if store
++                    .write(job.owner(), |write| write.reclaim_step(8))
++                    .unwrap()
++                    == 0
++                {
++                    assert_eq!(store.stats().unwrap().retired_resources, 0);
++                    return (store, copying_steps);
++                }
++            }
++            panic!("reclamation did not finish");
++        }
++    }
++    panic!("upgrade did not finish");
++}
++
++#[test]
++fn bounded_hash_and_radix_upgrade_preserves_nested_aliases_and_each_placement() {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = fresh();
++        let mut obsolete: Vec<ResourceId> = Vec::new();
++        let source = Module::create_in(&mut store, placement, |write| {
++            let hash = HashMap::new(write)?;
++            let radix = write.with_storage(other(placement), RadixMap::new)?;
++            obsolete.extend([hash.id(), radix.id()]);
++            let mut children = Vec::new();
++            for index in 0..3u32 {
++                let child_storage = if index == 1 {
++                    other(placement)
++                } else {
++                    placement
++                };
++                let child = ModuleRef::new_in(write, child_storage, |write| {
++                    let leaf = ModuleRef::new_in(write, other(child_storage), |write| {
++                        let value = Cell::new(write, index * 10)?;
++                        let values = long_values(write, index * 10, &mut obsolete)?;
++                        let wide_values = long_values(write, index * 10, &mut obsolete)?;
++                        obsolete.extend([value.resource(), values.id(), wide_values.id()]);
++                        Ok(Leaf1 {
++                            value,
++                            values,
++                            wide_values,
++                        })
++                    })?;
++                    obsolete.push(leaf.resource());
++                    Ok(Child1 { index, leaf })
++                })?;
++                obsolete.push(child.resource());
++                children.push(child);
++            }
++            // Split the hash trie, populate in a non-key order, and revisit
++            // all three children long after their first conversion completes.
++            for index in 0..97u64 {
++                hash.put(write, index * 37 % 97, children[index as usize % 3])?;
++            }
++            for (index, key) in KEYS.iter().enumerate().rev() {
++                radix.put(write, key, children[index % 3])?;
++            }
++            Ok(Root1 { hash, radix })
++        })
++        .unwrap();
++        let before = store.stats().unwrap().live_resources;
++        PLAN.begin(&source, &mut store).unwrap();
++        let (store, copying_steps) = finish(store, PLAN);
++        assert!(copying_steps > 97 + KEYS.len());
++        assert_eq!(source.read(&store, |_, _| Ok(())), Err(Error::StaleHandle));
++
++        Module::<Root2>::open(&store)
++            .unwrap()
++            .read(&store, |read, root| {
++                assert_eq!(read.storage(root.hash.id())?, placement);
++                assert_eq!(read.storage(root.radix.id())?, other(placement));
++                assert_eq!(root.hash.len(read)?, 97);
++                assert_eq!(root.radix.len(read)?, KEYS.len() as u64);
++                let children = [
++                    root.hash.get(read, &0)?.unwrap(),
++                    root.hash.get(read, &37)?.unwrap(),
++                    root.hash.get(read, &74)?.unwrap(),
++                ];
++                assert_ne!(children[0], children[1]);
++                assert_ne!(children[0], children[2]);
++                assert_ne!(children[1], children[2]);
++                for index in 0..97u64 {
++                    assert_eq!(
++                        root.hash.get(read, &(index * 37 % 97))?,
++                        Some(children[index as usize % 3])
++                    );
++                }
++                for (index, key) in KEYS.iter().enumerate() {
++                    assert_eq!(root.radix.get(read, key)?, Some(children[index % 3]));
++                }
++                for (index, child) in children.into_iter().enumerate() {
++                    let child_storage = if index == 1 {
++                        other(placement)
++                    } else {
++                        placement
++                    };
++                    assert_eq!(child.storage(read)?, child_storage);
++                    let child = child.get(read)?;
++                    assert_eq!(child.index, index as u64 + 100);
++                    assert_eq!(child.leaf.storage(read)?, other(child_storage));
++                    let leaf = child.leaf.get(read)?;
++                    assert_eq!(read.storage(leaf.value.resource())?, other(child_storage));
++                    assert_eq!(leaf.value.get(read)?, index as u64 * 10 + 1000);
++                    assert_eq!(read.storage(leaf.values.id())?, other(child_storage));
++                    assert_eq!(read.storage(leaf.wide_values.id())?, other(child_storage));
++                    assert_eq!(leaf.values.len(read)?, 3);
++                    assert_eq!(leaf.wide_values.len(read)?, 3);
++                    for suffix in 0..3u8 {
++                        let value = index as u64 * 10 + u64::from(suffix);
++                        let values = leaf.values.get(read, &long_key(1024, suffix))?.unwrap();
++                        let wide_values = leaf
++                            .wide_values
++                            .get(read, &long_key(4096, suffix))?
++                            .unwrap();
++                        for (map, delta) in [(values, 2000), (wide_values, 3000)] {
++                            assert_eq!(read.storage(map.id())?, other(child_storage));
++                            assert_eq!(map.len(read)?, 2);
++                            for key in 0..2 {
++                                assert_eq!(map.get(read, &key)?, Some(value + key * 100 + delta));
++                            }
++                        }
++                    }
++                }
++                let mut cursor = root.radix.cursor(read, Unbounded, Unbounded)?;
++                let mut actual = Vec::new();
++                while let Some(key) = cursor.next_key(read)? {
++                    actual.push(key);
++                }
++                let mut expected: Vec<_> = KEYS.iter().map(|key| key.to_vec()).collect();
++                expected.sort();
++                assert_eq!(actual, expected);
++                for resource in &obsolete {
++                    assert_eq!(read.meta(*resource), Err(Error::StaleHandle));
++                }
++                Ok(())
++            })
++            .unwrap();
++        assert_eq!(store.stats().unwrap().live_resources, before);
++    }
++}
++
++#[derive(Persistent)]
++struct Scalars1 {
++    hash: HashMap<u64, u32>,
++    radix: RadixMap<u32, 32>,
++    empty_hash: HashMap<u64, u32>,
++    empty_radix: RadixMap<u32, 32>,
++}
++impl MemoryContract for Scalars1 {
++    const VERSION: u32 = 1;
++}
++#[derive(Persistent)]
++struct Scalars2 {
++    hash: HashMap<u64, u64>,
++    radix: RadixMap<u64, 32>,
++    empty_hash: HashMap<u64, u64>,
++    empty_radix: RadixMap<u64, 32>,
++}
++impl MemoryContract for Scalars2 {
++    const VERSION: u32 = 2;
++}
++
++#[test]
++fn pure_rebuild_helpers_convert_values_and_empty_maps() {
++    fn convert(cx: &mut UpgradeContext<'_>, old: &Scalars1) -> Result<Scalars2> {
++        Ok(Scalars2 {
++            hash: cx.rebuild_hash_map(old.hash, |value| Ok(u64::from(value) + 7))?,
++            radix: cx.rebuild_radix_map(old.radix, |value| Ok(u64::from(value) + 9))?,
++            empty_hash: cx.rebuild_hash_map(old.empty_hash, |value| Ok(u64::from(value)))?,
++            empty_radix: cx.rebuild_radix_map(old.empty_radix, |value| Ok(u64::from(value)))?,
++        })
++    }
++    let mut store = fresh();
++    let source = Module::create(&mut store, |write| {
++        let hash = write.with_storage(Storage::Stable, HashMap::new)?;
++        let radix = RadixMap::new(write)?;
++        for (index, key) in KEYS.iter().enumerate().rev() {
++            hash.put(write, index as u64, index as u32)?;
++            radix.put(write, key, index as u32)?;
++        }
++        Ok(Scalars1 {
++            hash,
++            radix,
++            empty_hash: HashMap::new(write)?,
++            empty_radix: RadixMap::new(write)?,
++        })
++    })
++    .unwrap();
++    let plan = UpgradePlan::new([204; 32], convert);
++    plan.begin(&source, &mut store).unwrap();
++    let (store, _) = finish(store, plan);
++    Module::<Scalars2>::open(&store)
++        .unwrap()
++        .read(&store, |read, root| {
++            assert_eq!(read.storage(root.hash.id())?, Storage::Stable);
++            assert_eq!(read.storage(root.radix.id())?, Storage::Retained);
++            assert_eq!(root.hash.len(read)?, KEYS.len() as u64);
++            assert_eq!(root.radix.len(read)?, KEYS.len() as u64);
++            for (index, key) in KEYS.iter().enumerate() {
++                assert_eq!(
++                    root.hash.get(read, &(index as u64))?,
++                    Some(index as u64 + 7)
++                );
++                assert_eq!(root.radix.get(read, key)?, Some(index as u64 + 9));
++            }
++            assert!(root.empty_hash.is_empty(read)?);
++            assert!(root.empty_radix.is_empty(read)?);
++            Ok(())
++        })
++        .unwrap();
++}
+--- a/ver1/crates/cdk-rsx-store/src/module/upgrade.rs
++++ b/ver1/crates/cdk-rsx-store/src/module/upgrade.rs
+@@ -18,7 +18,6 @@
+ use engine::{Alias, Engine, Operation};
+ use tasks::{CollectionTask, RebuildCollection};
+ 
+-const MAX_CURSOR_BYTES: usize = 512;
+ const DECLARATIONS_CHANGED: Error = Error::InvalidInput("upgrade declarations changed");
+ 
+ type Converter<S, T> = fn(&mut UpgradeContext<'_>, &S) -> Result<T>;
+@@ -383,17 +382,16 @@
+     /// The Store owns alias reuse, placement, budgets, nested conversions and
+     /// durable continuations. The adapter supplies only the collection's typed
+     /// traversal and insertion operations. Collection crates normally expose a
+-    /// domain-named extension method that delegates here.
++    /// domain-named extension method that delegates here. Continuation frames use
++    /// the cursor codec's compiled maximum; the complete frame must fit one Store
++    /// allocation, which is checked during compilation.
+     pub fn rebuild_collection<C: CollectionConversion>(
+         &mut self,
+         previous: C::Source,
+         convert: impl Fn(&mut UpgradeContext<'_>, C::Old) -> Result<C::New> + 'static,
+     ) -> Result<C::Target> {
+         const {
+-            assert!(
+-                C::Cursor::MAX_SIZE <= MAX_CURSOR_BYTES,
+-                "upgrade collection cursor exceeds continuation capacity"
+-            );
++            let _ = engine::Frame::size::<C::Cursor>();
+             crate::codec::validate_codec::<C::Source>();
+             crate::codec::validate_codec::<C::Target>();
+             crate::codec::validate_codec::<C::Cursor>();
+@@ -429,7 +427,7 @@
+                 write.dispose_later(source)?;
+                 let mut operation =
+                     Operation::new(1, source, target, C::Source::SCHEMA, C::Target::SCHEMA);
+-                operation.frame = Some(self.engine.new_frame(*write)?);
++                operation.frame = Some(self.engine.new_frame::<C::Cursor>(*write)?);
+                 operation.required.insert(target);
+                 self.engine.set_alias(
+                     *write,
+--- a/ver1/crates/cdk-rsx-store/src/module/upgrade/engine.rs
++++ b/ver1/crates/cdk-rsx-store/src/module/upgrade/engine.rs
+@@ -4,7 +4,7 @@
+ use crate::BlockId;
+ 
+ const ENGINE_KIND: u32 = 42;
+-const ENGINE_SCHEMA: u64 = 0x5550475241444533;
++const ENGINE_SCHEMA: u64 = 0x5550475241444534;
+ const HEADER: usize = 32;
+ const ALIAS_NODE_SIZE: usize = 96;
+ const ALIAS_NODE_MAGIC: u64 = 0x525358414c490000;
+@@ -217,23 +217,27 @@
+         }
+         Ok(())
+     }
+-    pub fn new_frame(&self, write: &mut dyn StoreWrite) -> Result<BlockId> {
+-        let block = write.alloc(self.id, Frame::SIZE as u64)?;
+-        self.save_frame(write, block, &Frame::default())?;
++    pub fn new_frame<C: Codec>(&self, write: &mut dyn StoreWrite) -> Result<BlockId> {
++        let block = write.alloc(self.id, Frame::size::<C>() as u64)?;
++        self.save_frame::<C>(write, block, &Frame::default())?;
+         Ok(block)
+     }
+-    pub fn frame(&self, read: &dyn StoreRead, block: BlockId) -> Result<Frame> {
+-        let mut bytes = vec![0; Frame::SIZE];
++    pub fn frame<C: Codec>(&self, read: &dyn StoreRead, block: BlockId) -> Result<Frame> {
++        let size = Frame::size::<C>();
++        if read.block_len(self.id, block)? != size as u64 {
++            return Err(Error::Corrupt("upgrade frame extent"));
++        }
++        let mut bytes = vec![0; size];
+         read.read_block(self.id, block, 0, &mut bytes)?;
+-        Frame::decode(&bytes)
+-    }
+-    pub fn save_frame(
++        Frame::decode::<C>(&bytes)
++    }
++    pub fn save_frame<C: Codec>(
+         &self,
+         write: &mut dyn StoreWrite,
+         block: BlockId,
+         frame: &Frame,
+     ) -> Result<()> {
+-        write.write_block(self.id, block, 0, &frame.encode()?)
++        write.write_block(self.id, block, 0, &frame.encode::<C>()?)
+     }
+ }
+ 
+@@ -475,9 +479,23 @@
+     pub task: usize,
+ }
+ impl Frame {
+-    const SIZE: usize = 56 + MAX_CURSOR_BYTES * 2;
+-    fn encode(&self) -> Result<Vec<u8>> {
+-        let mut bytes = Vec::with_capacity(Self::SIZE);
++    // Each conversion supplies its compiled cursor codec. Small keys keep small
++    // frames; long keys require neither a global maximum nor saved layout metadata.
++    pub(super) const fn size<C: Codec>() -> usize {
++        let Some(cursors) = C::MAX_SIZE.checked_mul(2) else {
++            panic!("upgrade collection frame size overflows");
++        };
++        let Some(size) = cursors.checked_add(56) else {
++            panic!("upgrade collection frame size overflows");
++        };
++        assert!(
++            size <= crate::storage::MAX_ALLOCATION as usize,
++            "upgrade collection frame exceeds allocation capacity"
++        );
++        size
++    }
++    fn encode<C: Codec>(&self) -> Result<Vec<u8>> {
++        let mut bytes = Vec::with_capacity(Self::size::<C>());
+         (self
+             .cursor
+             .as_ref()
+@@ -498,37 +516,36 @@
+         )?;
+         (self.active.as_ref().map_or(0, |active| active.task) as u64).encode(&mut bytes)?;
+         if let Some(cursor) = &self.cursor {
+-            if cursor.len() > MAX_CURSOR_BYTES {
++            if cursor.len() > C::MAX_SIZE {
+                 return Err(Error::InvalidInput("upgrade cursor exceeds cursor bound"));
+             }
+             bytes.extend_from_slice(cursor);
+         }
+-        bytes.resize(56 + MAX_CURSOR_BYTES, 0);
++        bytes.resize(56 + C::MAX_SIZE, 0);
+         if let Some(active) = &self.active {
+-            if active.cursor.len() > MAX_CURSOR_BYTES {
++            if active.cursor.len() > C::MAX_SIZE {
+                 return Err(Error::InvalidInput("upgrade cursor exceeds cursor bound"));
+             }
+             bytes.extend_from_slice(&active.cursor);
+         }
+-        bytes.resize(Self::SIZE, 0);
++        bytes.resize(Self::size::<C>(), 0);
+         Ok(bytes)
+     }
+-    fn decode(bytes: &[u8]) -> Result<Self> {
++    fn decode<C: Codec>(bytes: &[u8]) -> Result<Self> {
+         let previous = u64_at(bytes, 0);
+         let current = u64_at(bytes, 8);
+         let cursor = if previous == u64::MAX {
+             None
+-        } else if previous <= MAX_CURSOR_BYTES as u64 {
++        } else if previous <= C::MAX_SIZE as u64 {
+             Some(bytes[56..56 + previous as usize].to_vec())
+         } else {
+             return Err(Error::Corrupt("upgrade cursor bound"));
+         };
+         let active = if current == u64::MAX {
+             None
+-        } else if current <= MAX_CURSOR_BYTES as u64 {
++        } else if current <= C::MAX_SIZE as u64 {
+             Some(Active {
+-                cursor: bytes[56 + MAX_CURSOR_BYTES..56 + MAX_CURSOR_BYTES + current as usize]
+-                    .to_vec(),
++                cursor: bytes[56 + C::MAX_SIZE..56 + C::MAX_SIZE + current as usize].to_vec(),
+                 operations: decode_block(&bytes[16..32])?,
+                 value: decode_block(&bytes[32..48])?,
+                 task: u64_at(bytes, 48) as usize,
+--- a/ver1/crates/cdk-rsx-store/src/module/upgrade/tasks.rs
++++ b/ver1/crates/cdk-rsx-store/src/module/upgrade/tasks.rs
+@@ -36,7 +36,7 @@
+                 None => panic!("upgrade item work bound overflows"),
+             }
+         };
+-        let mut frame = engine.frame(write, self.frame)?;
++        let mut frame = engine.frame::<C::Cursor>(write, self.frame)?;
+         loop {
+             if frame.active.is_none() {
+                 let after = frame.cursor.as_deref().map(C::Cursor::decode).transpose()?;
+@@ -60,7 +60,7 @@
+                 if declarations.tasks.is_empty() {
+                     C::insert(self.target, write, cursor, value)?;
+                     frame.cursor = Some(encoded_cursor);
+-                    engine.save_frame(write, self.frame, &frame)?;
++                    engine.save_frame::<C::Cursor>(write, self.frame, &frame)?;
+                     continue;
+                 }
+                 let bytes = to_bytes(&value)?;
+@@ -84,7 +84,7 @@
+                     value,
+                     declarations.tasks,
+                 )? {
+-                    engine.save_frame(write, self.frame, &frame)?;
++                    engine.save_frame::<C::Cursor>(write, self.frame, &frame)?;
+                     return Ok(false);
+                 }
+             } else {
+@@ -117,7 +117,7 @@
+                     value,
+                     declarations.tasks,
+                 )? {
+-                    engine.save_frame(write, self.frame, &frame)?;
++                    engine.save_frame::<C::Cursor>(write, self.frame, &frame)?;
+                     return Ok(false);
+                 }
+             }
+@@ -160,7 +160,7 @@
+             active.value.ok_or(Error::Corrupt("upgrade active value"))?,
+         )?;
+         frame.cursor = Some(active.cursor);
+-        engine.save_frame(write, self.frame, frame)?;
++        engine.save_frame::<C::Cursor>(write, self.frame, frame)?;
+         Ok(true)
+     }
+ }
+--- a/ver1/crates/cdk-rsx-store/src/module/upgrade/engine/tests.rs
++++ b/ver1/crates/cdk-rsx-store/src/module/upgrade/engine/tests.rs
+@@ -212,3 +212,139 @@
+     })?;
+     Ok(())
+ }
++
++#[test]
++fn cursor_frames_use_exact_compiled_bounds_in_both_slots() -> Result<()> {
++    use crate::codec::BoundedBytes;
++    fn check<const N: usize>() -> Result<()> {
++        let previous = vec![0x35; N];
++        let active = vec![0x71; N];
++        let operations = BlockId {
++            offset: 256,
++            incarnation: 17,
++        };
++        let value = BlockId {
++            offset: 512,
++            incarnation: 19,
++        };
++        let frame = Frame {
++            cursor: Some(previous.clone()),
++            active: Some(Active {
++                cursor: active.clone(),
++                operations: Some(operations),
++                value: Some(value),
++                task: 23,
++            }),
++        };
++        let bytes = frame.encode::<BoundedBytes<N>>()?;
++        assert_eq!(bytes.len(), 56 + 2 * N);
++        assert_eq!(&bytes[56..56 + N], previous);
++        assert_eq!(&bytes[56 + N..], active);
++        let decoded = Frame::decode::<BoundedBytes<N>>(&bytes)?;
++        assert_eq!(decoded.cursor, Some(previous));
++        let decoded = decoded.active.unwrap();
++        assert_eq!(decoded.cursor, active);
++        assert_eq!(decoded.operations, Some(operations));
++        assert_eq!(decoded.value, Some(value));
++        assert_eq!(decoded.task, 23);
++        let empty =
++            Frame::decode::<BoundedBytes<N>>(&Frame::default().encode::<BoundedBytes<N>>()?)?;
++        assert!(empty.cursor.is_none());
++        assert!(empty.active.is_none());
++        Ok(())
++    }
++    check::<0>()?;
++    check::<3>()?;
++    check::<1024>()?;
++    check::<4096>()?;
++    assert_eq!(Frame::size::<u64>(), 72);
++    Ok(())
++}
++
++#[test]
++fn cursor_frame_rejects_encoded_lengths_outside_its_compiled_bound() -> Result<()> {
++    use crate::codec::BoundedBytes;
++    let mut frame = Frame {
++        cursor: Some(vec![0; 4]),
++        active: None,
++    };
++    assert!(matches!(
++        frame.encode::<BoundedBytes<3>>(),
++        Err(Error::InvalidInput(_))
++    ));
++    frame.cursor = None;
++    frame.active = Some(Active {
++        cursor: vec![0; 4],
++        operations: None,
++        value: None,
++        task: 0,
++    });
++    assert!(matches!(
++        frame.encode::<BoundedBytes<3>>(),
++        Err(Error::InvalidInput(_))
++    ));
++    for (offset, expected) in [
++        (0, "upgrade cursor bound"),
++        (8, "upgrade active cursor bound"),
++    ] {
++        let mut bytes = Frame::default().encode::<BoundedBytes<3>>()?;
++        bytes[offset..offset + 8].copy_from_slice(&4u64.to_le_bytes());
++        assert!(
++            matches!(Frame::decode::<BoundedBytes<3>>(&bytes), Err(Error::Corrupt(message)) if message == expected)
++        );
++    }
++    Ok(())
++}
++
++#[test]
++fn compiled_frame_extents_reopen_in_both_backings_and_reject_mismatches() -> Result<()> {
++    use crate::codec::BoundedBytes;
++    use crate::{HybridMemory, Storage};
++    let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++    let frames = store.write(OWNER, |write| {
++        [Storage::Retained, Storage::Stable]
++            .map(|storage| {
++                write.with_storage(storage, |write| {
++                    let engine = Engine::allocate(write)?;
++                    let short = engine.new_frame::<u64>(write)?;
++                    let long = engine.new_frame::<BoundedBytes<4096>>(write)?;
++                    assert_eq!(write.block_len(engine.id, short)?, 72);
++                    assert_eq!(write.block_len(engine.id, long)?, 8248);
++                    engine.save_frame::<BoundedBytes<4096>>(
++                        write,
++                        long,
++                        &Frame {
++                            cursor: Some(vec![3; 4096]),
++                            active: Some(Active {
++                                cursor: vec![7; 4096],
++                                operations: None,
++                                value: None,
++                                task: 0,
++                            }),
++                        },
++                    )?;
++                    Ok((engine, short, long))
++                })
++            })
++            .into_iter()
++            .collect::<Result<Vec<_>>>()
++    })?;
++    let store = Store::open(store.into_memory())?;
++    store.read(OWNER, |read| {
++        for (engine, short, long) in frames {
++            assert!(engine.frame::<u64>(read, short)?.cursor.is_none());
++            let frame = engine.frame::<BoundedBytes<4096>>(read, long)?;
++            assert_eq!(frame.cursor, Some(vec![3; 4096]));
++            assert_eq!(frame.active.unwrap().cursor, vec![7; 4096]);
++            assert!(matches!(
++                engine.frame::<BoundedBytes<3>>(read, short),
++                Err(Error::Corrupt("upgrade frame extent"))
++            ));
++            assert!(matches!(
++                engine.frame::<u64>(read, long),
++                Err(Error::Corrupt("upgrade frame extent"))
++            ));
++        }
++        Ok(())
++    })
++}
+--- a/ver1/tools/check-codec-contracts.py
++++ b/ver1/tools/check-codec-contracts.py
+@@ -187,10 +187,16 @@
+         source = source.replace('[' + role.upper() + ']', types.get(role, 'Value<true>'))
+     return source
+ 
+-CASES['collection_conversion_cursor_bound'] = (
+-    collection_conversion_program(cursor='cdk_rsx_store::codec::BoundedBytes<513>'),
+-    'upgrade collection cursor exceeds continuation capacity',
+-)
++CASES['collection_conversion_frame_allocation_bound'] = (
++    collection_conversion_program(cursor='cdk_rsx_store::codec::BoundedBytes<'
++        '{(cdk_rsx_store::storage::MAX_ALLOCATION as usize - 56) / 2 + 1}>'),
++    'upgrade collection frame exceeds allocation capacity',
++)
++for suffix, bound in [('multiply', 'usize::MAX'), ('add', 'usize::MAX / 2')]:
++    CASES['collection_conversion_frame_' + suffix + '_overflow'] = (
++        collection_conversion_program(cursor='cdk_rsx_store::codec::BoundedBytes<{' + bound + '}>'),
++        'upgrade collection frame size overflows',
++    )
+ for role in ('source', 'target', 'cursor', 'old', 'new'):
+     CASES['collection_conversion_' + role + '_validation'] = (
+         collection_conversion_program(**{role: 'Value<false>'}),
+@@ -521,6 +527,12 @@
+             env=env, check=True,
+         )
+         print("PASS: generic external collection conversion contract compiles")
++        source.write_text(collection_conversion_program(cursor='cdk_rsx_store::codec::BoundedBytes<4096>'))
++        subprocess.run(
++            ["cargo", "build", "--offline", "--quiet", "--manifest-path", str(fixture / "Cargo.toml")],
++            env=env, check=True,
++        )
++        print("PASS: external collection cursor uses its compiled 4096-byte capacity")
+         source.write_text(SERVICE_SETUP + 'actor.update(&mut store, |v|v.increment()).unwrap(); assert_eq!(actor.read(&store, |v|v.count()).unwrap(),1);}')
+         subprocess.run(
+             ["cargo", "run", "--offline", "--quiet", "--manifest-path", str(fixture / "Cargo.toml")],

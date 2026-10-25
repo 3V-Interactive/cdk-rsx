@@ -1,0 +1,122 @@
+{
+  "wasm_sha256": "e18ec43f207b6199d901a330c1a89ad1098dacf880a29121c2ef2a878c018555",
+  "heartbeat_present": true,
+  "raw_self_turn_absent": true,
+  "ic_exports": [
+    {
+      "name": "canister_heartbeat",
+      "kind": 0,
+      "index": 1898
+    },
+    {
+      "name": "canister_init",
+      "kind": 0,
+      "index": 3797
+    },
+    {
+      "name": "canister_post_upgrade",
+      "kind": 0,
+      "index": 3798
+    },
+    {
+      "name": "canister_pre_upgrade",
+      "kind": 0,
+      "index": 1901
+    },
+    {
+      "name": "canister_query get_blocks",
+      "kind": 0,
+      "index": 1902
+    },
+    {
+      "name": "canister_query get_blocks_wire",
+      "kind": 0,
+      "index": 1903
+    },
+    {
+      "name": "canister_query get_chain_info",
+      "kind": 0,
+      "index": 1904
+    },
+    {
+      "name": "canister_query get_format",
+      "kind": 0,
+      "index": 1905
+    },
+    {
+      "name": "canister_query get_tip_certificate",
+      "kind": 0,
+      "index": 1906
+    },
+    {
+      "name": "canister_query rechain_maintenance_error",
+      "kind": 0,
+      "index": 1907
+    },
+    {
+      "name": "canister_query request_status",
+      "kind": 0,
+      "index": 1908
+    },
+    {
+      "name": "canister_query state",
+      "kind": 0,
+      "index": 1909
+    },
+    {
+      "name": "canister_query takt_inspect",
+      "kind": 0,
+      "index": 1910
+    },
+    {
+      "name": "canister_update addPeer",
+      "kind": 0,
+      "index": 1911
+    },
+    {
+      "name": "canister_update reactor_receive",
+      "kind": 0,
+      "index": 1912
+    },
+    {
+      "name": "canister_update rechain_reconcile_no_archive_created",
+      "kind": 0,
+      "index": 1913
+    },
+    {
+      "name": "canister_update rechain_retry_maintenance",
+      "kind": 0,
+      "index": 1914
+    },
+    {
+      "name": "canister_update setEndpointTelemetry",
+      "kind": 0,
+      "index": 1915
+    },
+    {
+      "name": "canister_update setWorkflowTracing",
+      "kind": 0,
+      "index": 1916
+    },
+    {
+      "name": "canister_update start",
+      "kind": 0,
+      "index": 1917
+    },
+    {
+      "name": "canister_update test_reject_next",
+      "kind": 0,
+      "index": 1918
+    },
+    {
+      "name": "canister_global_timer",
+      "kind": 0,
+      "index": 3328
+    },
+    {
+      "name": "canister_update <cdk-rsx internal> timer_executor",
+      "kind": 0,
+      "index": 3329
+    }
+  ]
+}

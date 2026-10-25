@@ -1,0 +1,25 @@
+type Snapshot = record {
+  document_copies : nat32;
+  fallback_copies : nat32;
+  fallback_sum : nat64;
+  scalar : nat64;
+  fallback_edges : vec record { nat64; nat64 };
+  child_values : vec nat64;
+  document_bytes : blob;
+  child_ids : vec record { nat64; nat64 };
+  document_counter : opt nat64;
+};
+service : () -> {
+  audit : () -> (nat64, nat64);
+  binary_revision : () -> (nat32) query;
+  detach_one : () -> ();
+  discard_batch : (nat32) -> ();
+  drop_all : () -> ();
+  layout : () -> (nat64, nat64, nat64, bool, bool, bool) query;
+  move_last : () -> ();
+  populate : (nat64, bool) -> ();
+  reclaim : (nat32) -> (nat64, bool);
+  set_scalar : (nat64) -> ();
+  snapshot : () -> (Snapshot) query;
+  stale_copies_reject : () -> (bool, bool) query;
+}

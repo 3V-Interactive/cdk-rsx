@@ -1,0 +1,31 @@
+{
+  "baseCommit": "b20da38610a9717f021a39816e6dca63bc93c960",
+  "recordedAt": "2026-10-22T03:46:51.952095+00:00",
+  "baseline": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core-run/results.json",
+      "bytes": 1406845,
+      "sha256": "2958542f54379a5c0d9fd528a6ad57e695eedf7fe9255052074ccf2bc7fd7f26"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/operations-run/results.json",
+      "bytes": 557400,
+      "sha256": "d94c779a65978e72cba84b022cc212e974dc2367de90447e00cf66fc9ac399ff"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/main/core/minima-bench-canister.manifest.json",
+      "bytes": 2281594,
+      "sha256": "b05da406eba60cfd22edcb2b1813880fcdb51a4272d991435923b8923a663e1b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/frozen/e-static-function-attribution.json",
+      "bytes": 2589350,
+      "sha256": "b0f9a60f0b4d63fde29922c437357bb7181c9790fee945ff0f1c3d446d56ddc6"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/frozen/main-core-independent-review.json",
+      "bytes": 58273,
+      "sha256": "a6de6cfbfa3b69a6e803139a29c8808708f7f3faec943c3de8ff2f97ab697148"
+    }
+  ]
+}

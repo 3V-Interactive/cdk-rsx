@@ -1,0 +1,52 @@
+[
+  {
+    "name": "rsx-retained",
+    "kind": "NativeMap",
+    "v1": "inputs/rsx-retained-v1.wasm",
+    "v2": "inputs/rsx-retained-v2.wasm",
+    "raw_method": "diagnostic_get",
+    "eop": true,
+    "persistent": true,
+    "main_limit_bytes": 6442450944
+  },
+  {
+    "name": "rsx-stable",
+    "kind": "StableMap",
+    "v1": "inputs/rsx-stable-v1.wasm",
+    "v2": "inputs/rsx-stable-v2.wasm",
+    "raw_method": "diagnostic_get",
+    "eop": true,
+    "persistent": true,
+    "main_limit_bytes": 6442450944
+  },
+  {
+    "name": "rsx-heap",
+    "kind": "HeapBTreeMap",
+    "v1": "inputs/rsx-heap-v1.wasm",
+    "v2": "inputs/rsx-heap-v2.wasm",
+    "raw_method": "diagnostic_get",
+    "eop": true,
+    "persistent": false,
+    "main_limit_bytes": 6442450944
+  },
+  {
+    "name": "upstream-stable",
+    "kind": "StableMap",
+    "v1": "inputs/upstream-v1.wasm",
+    "v2": "inputs/upstream-v2.wasm",
+    "raw_method": "diagnostic_get",
+    "eop": false,
+    "persistent": true,
+    "main_limit_bytes": 4294967296
+  },
+  {
+    "name": "upstream-heap",
+    "kind": "HeapBTreeMap",
+    "v1": "inputs/upstream-v1.wasm",
+    "v2": "inputs/upstream-v2.wasm",
+    "raw_method": "diagnostic_heap",
+    "eop": false,
+    "persistent": false,
+    "main_limit_bytes": 4294967296
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "base_commit": "cf3cede10a7d253714afdfe66b6c6769ceaaffb4",
+  "status": "frozen for independent source review; no candidate execution",
+  "parent_files": {
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "5ebd473dc4f7fe21767c30647d80b9d65b2f51ae0b73dc82ab5820e6347ed93e",
+    "ver1/crates/cdk-rsx-collections/tests/radix_inline_values.rs": "5bab0aaa4fee756699e4ddab731c1902be9e2ebb96cc40085fa234f1ec80a5e2"
+  },
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "96c6ce8cdd99c878ec4783ff693b9408e54c93fa3863c370ea773eb0ee9b2a82",
+    "ver1/crates/cdk-rsx-collections/tests/radix_inline_values.rs": "b459e047c4d82cac0223144be2cc8fabf68b86c119388f19551741a27344c79a",
+    "ver1/crates/cdk-rsx-collections/tests/radix_inline_objects.rs": "1f3638abe45a1c651c60dd77287cab07586647a4402f966b04be0bb2b37f9216"
+  },
+  "patch_sha256": "277b00bcc8b4b5943ecc36ad0a91734120ec3d19b75b160a853c3e917b0370b4"
+}

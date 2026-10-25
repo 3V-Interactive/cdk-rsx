@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "checked_utc": "2026-10-20T03:13:59.886185+00:00",
+  "build_source_commit": "bde237be64090bc4e8eab8f60d74111d1da25690",
+  "final_script_commit": "7dc29a4e3d895d3948ccd73800a3d60c5ed2b933",
+  "unchanged_runtime_from_heavy16_commit": "b0c6aa7222da523b003d456d281ea6b7de35133d",
+  "unchanged_runtime_scope": [
+    "rrt/crates/cdk-rsx-takt",
+    "rrt/crates/cdk-rsx-reactor"
+  ],
+  "original_guarded_inputs_rechecked": 898,
+  "changed_inputs_since_build": [
+    "rrt/tests/takt-ic/completion-rollback.mjs"
+  ],
+  "changed_input_explanation": "Only the host script fixes milliseconds and the original inbox retry backoff; compiled fixture/runtime bytes are unchanged.",
+  "wasm_sha256": "af7c6e6554e332d037dc7d6ae3b5ee0c289b1ffe31d5244cee875d2180b29e9c",
+  "wire_sha256": "3b350b64a29f487fd6dc50717185a424bf053a51d6264d231b28b7629206cbfc",
+  "build_sha256": "e050fec774d63e6da380dfa283b9b16f3e0db8c97d3dcc32c8a8c8c7e1226a39",
+  "script_sha256": "c3eb7d96c1744cc76ff321231c06140fe0b499a20b4b83a380f5a8dbbcecbd1c",
+  "report_sha256": "c73ed22968e07bde8a474e44ffb3c466f93989d836a36d3032e914bd8d038e18",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "server_url": "http://127.0.0.1:42653",
+  "coverage": [
+    "invalid target preserves the completed mailbox and exact Calling visit without mapping",
+    "mapper sees the original mailbox; IC trap restores mailbox, Calling, absolute deadline, identity, request and accounting",
+    "the original completed mailbox replays successfully once, consumes once and drains without another request",
+    "logical timeout keeps the original physical Reactor address and uncertainty; retry cannot replace unresolved work",
+    "same-artifact KEEP retains the unresolved identity; its late positive reply settles exactly once with no replacement"
+  ],
+  "scope": "Manual consumer exercises actual completion boundary and normal Reactor transport with same-artifact KEEP; no cross-layout upgrade claim."
+}

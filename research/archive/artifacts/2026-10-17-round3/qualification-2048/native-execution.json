@@ -1,0 +1,17 @@
+[
+  {
+    "label": "format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "cwd": "ver1",
+    "started_unix": 1792206531.5949814,
+    "finished_unix": 1792206532.515504,
+    "exit_code": 1,
+    "log_sha256": "124bfe07d1dffcf48c1764b2aeafc794ef721c5fe26bc27c8a39d19afda89012"
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "head": "d967237d3fb4d97fc70c8c9e79597948077a7da4",
+  "root": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/instrumenter",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "ver1/research/experiments/page-profile/Cargo.toml",
+        "--locked",
+        "--offline",
+        "--format-version",
+        "1"
+      ],
+      "status": 0,
+      "seconds": 0.059937238693237305
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/research/experiments/page-profile/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "-j",
+        "12"
+      ],
+      "status": 0,
+      "seconds": 2.072265386581421
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--manifest-path",
+        "ver1/research/experiments/page-profile/Cargo.toml",
+        "--release",
+        "--locked",
+        "--offline",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "-j",
+        "12"
+      ],
+      "status": 0,
+      "seconds": 0.036200523376464844
+    }
+  ],
+  "source_unchanged": true,
+  "input_count": 10,
+  "environment": {
+    "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "RUSTUP_HOME": "/srv/shared/code/icrustmem/ver1/.rustup",
+    "RUSTC": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "RUSTFLAGS": null,
+    "CARGO_ENCODED_RUSTFLAGS": null
+  },
+  "binary_sha256": "e6e1b40325c96b62c06dd03bb4521fb4a25a383570444adcfe01242ed7e7c89a"
+}

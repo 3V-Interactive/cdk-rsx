@@ -1,0 +1,844 @@
+{
+  "scope": "Successful replicated executions in supplied trace windows; heap only. All query/inspect outcomes (including composite callbacks) are separate, followed by failed replicated executions. Callback table IDs are not Rust function attribution.",
+  "page_bytes": 65536,
+  "instructions_per_access_or_dirty_page": 80000,
+  "regions": [
+    {
+      "name": "stack_and_statics",
+      "start_page": 0,
+      "end_page_exclusive": 32
+    },
+    {
+      "name": "runtime_and_bootstrap",
+      "start_page": 32,
+      "end_page_exclusive": 16416
+    },
+    {
+      "name": "retained",
+      "start_page": 16416,
+      "end_page_exclusive": 18446744073709551616
+    }
+  ],
+  "successful_replicated": {
+    "executions": 25546,
+    "instructions": 524073531143,
+    "heap_page_instructions": 134396240000,
+    "heap_page_percent": 25.64453879341758,
+    "accessed_page_events": 922990,
+    "dirty_page_events": 756963,
+    "mean_instructions": 20514895.918852266,
+    "median_instructions": 4421678.5,
+    "regions": {
+      "stack_and_statics": {
+        "accessed_page_events": 123857,
+        "dirty_page_events": 51092,
+        "heap_page_instructions": 13995920000
+      },
+      "runtime_and_bootstrap": {
+        "accessed_page_events": 262490,
+        "dirty_page_events": 256792,
+        "heap_page_instructions": 41542560000
+      },
+      "retained": {
+        "accessed_page_events": 536643,
+        "dirty_page_events": 449079,
+        "heap_page_instructions": 78857760000
+      }
+    }
+  },
+  "query_or_inspect": {
+    "executions": 1642,
+    "instructions": 10796901881,
+    "heap_page_instructions": 5306160000,
+    "heap_page_percent": 49.14520904684324,
+    "accessed_page_events": 66327,
+    "dirty_page_events": 0,
+    "mean_instructions": 6575457.905602924,
+    "median_instructions": 2119409.0,
+    "regions": {
+      "stack_and_statics": {
+        "accessed_page_events": 8210,
+        "dirty_page_events": 0,
+        "heap_page_instructions": 656800000
+      },
+      "runtime_and_bootstrap": {
+        "accessed_page_events": 19937,
+        "dirty_page_events": 0,
+        "heap_page_instructions": 1594960000
+      },
+      "retained": {
+        "accessed_page_events": 38180,
+        "dirty_page_events": 0,
+        "heap_page_instructions": 3054400000
+      }
+    }
+  },
+  "failed_replicated": {
+    "executions": 0,
+    "instructions": 0,
+    "heap_page_instructions": 0,
+    "heap_page_percent": 0,
+    "accessed_page_events": 0,
+    "dirty_page_events": 0,
+    "mean_instructions": 0,
+    "median_instructions": 0,
+    "regions": {
+      "stack_and_statics": {
+        "accessed_page_events": 0,
+        "dirty_page_events": 0,
+        "heap_page_instructions": 0
+      },
+      "runtime_and_bootstrap": {
+        "accessed_page_events": 0,
+        "dirty_page_events": 0,
+        "heap_page_instructions": 0
+      },
+      "retained": {
+        "accessed_page_events": 0,
+        "dirty_page_events": 0,
+        "heap_page_instructions": 0
+      }
+    }
+  },
+  "per_canister": {
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/w6rxj-w3777-77777-aaafq-cai.json.gz": {
+      "executions": 1570,
+      "instructions": 32549801139,
+      "heap_page_instructions": 8255600000,
+      "heap_page_percent": 25.362981373512717,
+      "accessed_page_events": 56738,
+      "dirty_page_events": 46457,
+      "mean_instructions": 20732357.413375795,
+      "median_instructions": 4340769.0,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7641,
+          "dirty_page_events": 3140,
+          "heap_page_instructions": 862480000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16217,
+          "dirty_page_events": 15888,
+          "heap_page_instructions": 2568400000
+        },
+        "retained": {
+          "accessed_page_events": 32880,
+          "dirty_page_events": 27429,
+          "heap_page_instructions": 4824720000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/wcvny-b3777-77777-aaahq-cai.json.gz": {
+      "executions": 1555,
+      "instructions": 32547419850,
+      "heap_page_instructions": 8378480000,
+      "heap_page_percent": 25.74237846997878,
+      "accessed_page_events": 57471,
+      "dirty_page_events": 47260,
+      "mean_instructions": 20930816.623794213,
+      "median_instructions": 4481230,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7532,
+          "dirty_page_events": 3110,
+          "heap_page_instructions": 851360000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16254,
+          "dirty_page_events": 15876,
+          "heap_page_instructions": 2570400000
+        },
+        "retained": {
+          "accessed_page_events": 33685,
+          "dirty_page_events": 28274,
+          "heap_page_instructions": 4956720000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/wfulm-md777-77777-aaaha-cai.json.gz": {
+      "executions": 1598,
+      "instructions": 32633273974,
+      "heap_page_instructions": 8318400000,
+      "heap_page_percent": 25.490546877483215,
+      "accessed_page_events": 57393,
+      "dirty_page_events": 46587,
+      "mean_instructions": 20421322.8873592,
+      "median_instructions": 4409046.5,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7737,
+          "dirty_page_events": 3196,
+          "heap_page_instructions": 874640000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 15669,
+          "dirty_page_events": 15300,
+          "heap_page_instructions": 2477520000
+        },
+        "retained": {
+          "accessed_page_events": 33987,
+          "dirty_page_events": 28091,
+          "heap_page_instructions": 4966240000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/wlwge-xt777-77777-aaaga-cai.json.gz": {
+      "executions": 1613,
+      "instructions": 32849352776,
+      "heap_page_instructions": 8469040000,
+      "heap_page_percent": 25.781451640007802,
+      "accessed_page_events": 58020,
+      "dirty_page_events": 47843,
+      "mean_instructions": 20365376.79851209,
+      "median_instructions": 4434585,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7814,
+          "dirty_page_events": 3226,
+          "heap_page_instructions": 883200000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16473,
+          "dirty_page_events": 16048,
+          "heap_page_instructions": 2601680000
+        },
+        "retained": {
+          "accessed_page_events": 33733,
+          "dirty_page_events": 28569,
+          "heap_page_instructions": 4984160000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/wmxaq-2l777-77777-aaagq-cai.json.gz": {
+      "executions": 1557,
+      "instructions": 32338004608,
+      "heap_page_instructions": 8150080000,
+      "heap_page_percent": 25.202791881549107,
+      "accessed_page_events": 55670,
+      "dirty_page_events": 46206,
+      "mean_instructions": 20769431.34746307,
+      "median_instructions": 4378327,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7579,
+          "dirty_page_events": 3114,
+          "heap_page_instructions": 855440000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 15944,
+          "dirty_page_events": 15617,
+          "heap_page_instructions": 2524880000
+        },
+        "retained": {
+          "accessed_page_events": 32147,
+          "dirty_page_events": 27475,
+          "heap_page_instructions": 4769760000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/wqt2b-nl777-77777-aaaeq-cai.json.gz": {
+      "executions": 1621,
+      "instructions": 32977947679,
+      "heap_page_instructions": 8354880000,
+      "heap_page_percent": 25.334748181798762,
+      "accessed_page_events": 57105,
+      "dirty_page_events": 47331,
+      "mean_instructions": 20344199.67859346,
+      "median_instructions": 4358128,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7841,
+          "dirty_page_events": 3242,
+          "heap_page_instructions": 886640000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16585,
+          "dirty_page_events": 16282,
+          "heap_page_instructions": 2629360000
+        },
+        "retained": {
+          "accessed_page_events": 32679,
+          "dirty_page_events": 27807,
+          "heap_page_instructions": 4838880000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/wxs4v-at777-77777-aaaea-cai.json.gz": {
+      "executions": 1604,
+      "instructions": 32813138374,
+      "heap_page_instructions": 8535600000,
+      "heap_page_percent": 26.01275105938454,
+      "accessed_page_events": 58589,
+      "dirty_page_events": 48106,
+      "mean_instructions": 20457068.8117207,
+      "median_instructions": 4507490.5,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7786,
+          "dirty_page_events": 3208,
+          "heap_page_instructions": 879520000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 17185,
+          "dirty_page_events": 16800,
+          "heap_page_instructions": 2718800000
+        },
+        "retained": {
+          "accessed_page_events": 33618,
+          "dirty_page_events": 28098,
+          "heap_page_instructions": 4937280000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/wzqr5-3d777-77777-aaafa-cai.json.gz": {
+      "executions": 1605,
+      "instructions": 32782022160,
+      "heap_page_instructions": 8395040000,
+      "heap_page_percent": 25.608670383499003,
+      "accessed_page_events": 57442,
+      "dirty_page_events": 47496,
+      "mean_instructions": 20424935.925233644,
+      "median_instructions": 4372770,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7784,
+          "dirty_page_events": 3210,
+          "heap_page_instructions": 879520000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16533,
+          "dirty_page_events": 16194,
+          "heap_page_instructions": 2618160000
+        },
+        "retained": {
+          "accessed_page_events": 33125,
+          "dirty_page_events": 28092,
+          "heap_page_instructions": 4897360000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/x24y3-p3777-77777-aaadq-cai.json.gz": {
+      "executions": 1637,
+      "instructions": 33062323627,
+      "heap_page_instructions": 8612560000,
+      "heap_page_percent": 26.049469774612707,
+      "accessed_page_events": 59403,
+      "dirty_page_events": 48254,
+      "mean_instructions": 20196898.978008553,
+      "median_instructions": 4482255,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7919,
+          "dirty_page_events": 3274,
+          "heap_page_instructions": 895440000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16959,
+          "dirty_page_events": 16608,
+          "heap_page_instructions": 2685360000
+        },
+        "retained": {
+          "accessed_page_events": 34525,
+          "dirty_page_events": 28372,
+          "heap_page_instructions": 5031760000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/x556p-cd777-77777-aaada-cai.json.gz": {
+      "executions": 1608,
+      "instructions": 32902931304,
+      "heap_page_instructions": 8406080000,
+      "heap_page_percent": 25.548118866169457,
+      "accessed_page_events": 57603,
+      "dirty_page_events": 47473,
+      "mean_instructions": 20462021.95522388,
+      "median_instructions": 4436905.0,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7786,
+          "dirty_page_events": 3216,
+          "heap_page_instructions": 880160000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16650,
+          "dirty_page_events": 16328,
+          "heap_page_instructions": 2638240000
+        },
+        "retained": {
+          "accessed_page_events": 33167,
+          "dirty_page_events": 27929,
+          "heap_page_instructions": 4887680000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/xbze6-vd777-77777-aaaba-cai.json.gz": {
+      "executions": 1584,
+      "instructions": 32657453279,
+      "heap_page_instructions": 8326560000,
+      "heap_page_percent": 25.496660529112045,
+      "accessed_page_events": 57368,
+      "dirty_page_events": 46714,
+      "mean_instructions": 20617079.090277776,
+      "median_instructions": 4522489.0,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7710,
+          "dirty_page_events": 3168,
+          "heap_page_instructions": 870240000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16680,
+          "dirty_page_events": 16323,
+          "heap_page_instructions": 2640240000
+        },
+        "retained": {
+          "accessed_page_events": 32978,
+          "dirty_page_events": 27223,
+          "heap_page_instructions": 4816080000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/xgyck-y3777-77777-aaabq-cai.json.gz": {
+      "executions": 1607,
+      "instructions": 32766073605,
+      "heap_page_instructions": 8340960000,
+      "heap_page_percent": 25.45608637931887,
+      "accessed_page_events": 57429,
+      "dirty_page_events": 46833,
+      "mean_instructions": 20389591.5401369,
+      "median_instructions": 4354331,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7765,
+          "dirty_page_events": 3214,
+          "heap_page_instructions": 878320000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16393,
+          "dirty_page_events": 16034,
+          "heap_page_instructions": 2594160000
+        },
+        "retained": {
+          "accessed_page_events": 33271,
+          "dirty_page_events": 27585,
+          "heap_page_instructions": 4868480000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/xi2pc-dl777-77777-aaaaq-cai.json.gz": {
+      "executions": 1593,
+      "instructions": 32954707280,
+      "heap_page_instructions": 8595840000,
+      "heap_page_percent": 26.083800189652298,
+      "accessed_page_events": 59032,
+      "dirty_page_events": 48416,
+      "mean_instructions": 20687198.543628376,
+      "median_instructions": 4496523,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7730,
+          "dirty_page_events": 3186,
+          "heap_page_instructions": 873280000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16767,
+          "dirty_page_events": 16433,
+          "heap_page_instructions": 2656000000
+        },
+        "retained": {
+          "accessed_page_events": 34535,
+          "dirty_page_events": 28797,
+          "heap_page_instructions": 5066560000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/xp3jw-ot777-77777-aaaaa-cai.json.gz": {
+      "executions": 1588,
+      "instructions": 32573967557,
+      "heap_page_instructions": 8273040000,
+      "heap_page_percent": 25.39770442615966,
+      "accessed_page_events": 56918,
+      "dirty_page_events": 46495,
+      "mean_instructions": 20512574.02833753,
+      "median_instructions": 4320931.5,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7703,
+          "dirty_page_events": 3176,
+          "heap_page_instructions": 870320000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 15764,
+          "dirty_page_events": 15409,
+          "heap_page_instructions": 2493840000
+        },
+        "retained": {
+          "accessed_page_events": 33451,
+          "dirty_page_events": 27910,
+          "heap_page_instructions": 4908880000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/xt7th-zt777-77777-aaaca-cai.json.gz": {
+      "executions": 1607,
+      "instructions": 32962865645,
+      "heap_page_instructions": 8663440000,
+      "heap_page_percent": 26.28242366213728,
+      "accessed_page_events": 59546,
+      "dirty_page_events": 48747,
+      "mean_instructions": 20512050.80584941,
+      "median_instructions": 4521615,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7792,
+          "dirty_page_events": 3214,
+          "heap_page_instructions": 880480000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 16781,
+          "dirty_page_events": 16442,
+          "heap_page_instructions": 2657840000
+        },
+        "retained": {
+          "accessed_page_events": 34973,
+          "dirty_page_events": 29091,
+          "heap_page_instructions": 5125120000
+        }
+      }
+    },
+    "research/experiments/2026-10-19-page-locality/runs/rrt-runtime-segments-complete/memory-trace/1000load-1024batch/completed/xu6vt-ul777-77777-aaacq-cai.json.gz": {
+      "executions": 1599,
+      "instructions": 32702248286,
+      "heap_page_instructions": 8320640000,
+      "heap_page_percent": 25.443632887962963,
+      "accessed_page_events": 57263,
+      "dirty_page_events": 46745,
+      "mean_instructions": 20451687.48342714,
+      "median_instructions": 4287691,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 7738,
+          "dirty_page_events": 3198,
+          "heap_page_instructions": 874880000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 15636,
+          "dirty_page_events": 15210,
+          "heap_page_instructions": 2467680000
+        },
+        "retained": {
+          "accessed_page_events": 33889,
+          "dirty_page_events": 28337,
+          "heap_page_instructions": 4978080000
+        }
+      }
+    }
+  },
+  "per_function": [
+    {
+      "api_type": "update",
+      "function": "canister_update reactor_turn",
+      "executions": 761,
+      "instructions": 379310372430,
+      "heap_page_instructions": 36879680000,
+      "heap_page_percent": 9.722824019742824,
+      "accessed_page_events": 238017,
+      "dirty_page_events": 222979,
+      "mean_instructions": 498436757.4638633,
+      "median_instructions": 503346426,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 3805,
+          "dirty_page_events": 1522,
+          "heap_page_instructions": 426160000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 18184,
+          "dirty_page_events": 17233,
+          "heap_page_instructions": 2833360000
+        },
+        "retained": {
+          "accessed_page_events": 216028,
+          "dirty_page_events": 204224,
+          "heap_page_instructions": 33620160000
+        }
+      }
+    },
+    {
+      "api_type": "update",
+      "function": "canister_update start",
+      "executions": 18000,
+      "instructions": 89065425138,
+      "heap_page_instructions": 71046160000,
+      "heap_page_percent": 79.76850712823686,
+      "accessed_page_events": 502359,
+      "dirty_page_events": 385718,
+      "mean_instructions": 4948079.174333333,
+      "median_instructions": 4434538.5,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 90000,
+          "dirty_page_events": 36000,
+          "heap_page_instructions": 10080000000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 163512,
+          "dirty_page_events": 163303,
+          "heap_page_instructions": 26145200000
+        },
+        "retained": {
+          "accessed_page_events": 248847,
+          "dirty_page_events": 186415,
+          "heap_page_instructions": 34820960000
+        }
+      }
+    },
+    {
+      "api_type": "update",
+      "function": "canister_update reactor_receive",
+      "executions": 2521,
+      "instructions": 26737171720,
+      "heap_page_instructions": 13780000000,
+      "heap_page_percent": 51.538734703537294,
+      "accessed_page_events": 91504,
+      "dirty_page_events": 80746,
+      "mean_instructions": 10605780.134867117,
+      "median_instructions": 9528951,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 12605,
+          "dirty_page_events": 5042,
+          "heap_page_instructions": 1411760000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 34276,
+          "dirty_page_events": 32253,
+          "heap_page_instructions": 5322320000
+        },
+        "retained": {
+          "accessed_page_events": 44623,
+          "dirty_page_events": 43451,
+          "heap_page_instructions": 7045920000
+        }
+      }
+    },
+    {
+      "api_type": "update",
+      "function": "canister_update <cdk-rsx internal> timer_executor",
+      "executions": 251,
+      "instructions": 16538766903,
+      "heap_page_instructions": 1156960000,
+      "heap_page_percent": 6.9954429298482745,
+      "accessed_page_events": 8100,
+      "dirty_page_events": 6362,
+      "mean_instructions": 65891501.60557769,
+      "median_instructions": 1370273,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 820,
+          "dirty_page_events": 502,
+          "heap_page_instructions": 105760000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 2238,
+          "dirty_page_events": 2019,
+          "heap_page_instructions": 340560000
+        },
+        "retained": {
+          "accessed_page_events": 5042,
+          "dirty_page_events": 3841,
+          "heap_page_instructions": 710640000
+        }
+      }
+    },
+    {
+      "api_type": "reply callback",
+      "function": "callback (table index 1477)",
+      "executions": 3282,
+      "instructions": 11777223855,
+      "heap_page_instructions": 10894240000,
+      "heap_page_percent": 92.50261465799403,
+      "accessed_page_events": 78326,
+      "dirty_page_events": 57852,
+      "mean_instructions": 3588428.962522852,
+      "median_instructions": 3612001.0,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 14922,
+          "dirty_page_events": 6564,
+          "heap_page_instructions": 1718880000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 41301,
+          "dirty_page_events": 40140,
+          "heap_page_instructions": 6515280000
+        },
+        "retained": {
+          "accessed_page_events": 22103,
+          "dirty_page_events": 11148,
+          "heap_page_instructions": 2660080000
+        }
+      }
+    },
+    {
+      "api_type": "global timer",
+      "function": "canister_global_timer",
+      "executions": 480,
+      "instructions": 441345148,
+      "heap_page_instructions": 436720000,
+      "heap_page_percent": 98.95203379464817,
+      "accessed_page_events": 3185,
+      "dirty_page_events": 2274,
+      "mean_instructions": 919469.0583333333,
+      "median_instructions": 974570.0,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 1203,
+          "dirty_page_events": 960,
+          "heap_page_instructions": 173040000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 1982,
+          "dirty_page_events": 1314,
+          "heap_page_instructions": 263680000
+        },
+        "retained": {
+          "accessed_page_events": 0,
+          "dirty_page_events": 0,
+          "heap_page_instructions": 0
+        }
+      }
+    },
+    {
+      "api_type": "reply callback",
+      "function": "callback (table index 1494)",
+      "executions": 251,
+      "instructions": 203225949,
+      "heap_page_instructions": 202480000,
+      "heap_page_percent": 99.6329459876209,
+      "accessed_page_events": 1499,
+      "dirty_page_events": 1032,
+      "mean_instructions": 809665.1354581673,
+      "median_instructions": 802938,
+      "regions": {
+        "stack_and_statics": {
+          "accessed_page_events": 502,
+          "dirty_page_events": 502,
+          "heap_page_instructions": 80320000
+        },
+        "runtime_and_bootstrap": {
+          "accessed_page_events": 997,
+          "dirty_page_events": 530,
+          "heap_page_instructions": 122160000
+        },
+        "retained": {
+          "accessed_page_events": 0,
+          "dirty_page_events": 0,
+          "heap_page_instructions": 0
+        }
+      }
+    }
+  ],
+  "hot_absolute_pages_across_canisters": [
+    {
+      "page": 15,
+      "accessed_executions": 25546,
+      "dirty_executions": 25546
+    },
+    {
+      "page": 19,
+      "accessed_executions": 25546,
+      "dirty_executions": 25546
+    },
+    {
+      "page": 35,
+      "accessed_executions": 25537,
+      "dirty_executions": 25510
+    },
+    {
+      "page": 33,
+      "accessed_executions": 25546,
+      "dirty_executions": 24978
+    },
+    {
+      "page": 34,
+      "accessed_executions": 25469,
+      "dirty_executions": 24770
+    },
+    {
+      "page": 255,
+      "accessed_executions": 25058,
+      "dirty_executions": 25058
+    },
+    {
+      "page": 32,
+      "accessed_executions": 24714,
+      "dirty_executions": 24714
+    },
+    {
+      "page": 16416,
+      "accessed_executions": 23900,
+      "dirty_executions": 23874
+    },
+    {
+      "page": 16417,
+      "accessed_executions": 20878,
+      "dirty_executions": 19862
+    },
+    {
+      "page": 16419,
+      "accessed_executions": 16398,
+      "dirty_executions": 8760
+    },
+    {
+      "page": 18,
+      "accessed_executions": 24957,
+      "dirty_executions": 0
+    },
+    {
+      "page": 40,
+      "accessed_executions": 12027,
+      "dirty_executions": 12010
+    },
+    {
+      "page": 17,
+      "accessed_executions": 23908,
+      "dirty_executions": 0
+    },
+    {
+      "page": 16,
+      "accessed_executions": 23900,
+      "dirty_executions": 0
+    },
+    {
+      "page": 41,
+      "accessed_executions": 10885,
+      "dirty_executions": 10805
+    },
+    {
+      "page": 16434,
+      "accessed_executions": 9765,
+      "dirty_executions": 9765
+    },
+    {
+      "page": 38,
+      "accessed_executions": 9449,
+      "dirty_executions": 9423
+    },
+    {
+      "page": 39,
+      "accessed_executions": 8427,
+      "dirty_executions": 8250
+    },
+    {
+      "page": 43,
+      "accessed_executions": 8323,
+      "dirty_executions": 8226
+    },
+    {
+      "page": 42,
+      "accessed_executions": 7084,
+      "dirty_executions": 6997
+    }
+  ]
+}

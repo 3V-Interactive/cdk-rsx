@@ -1,0 +1,158 @@
+{
+  "freezeAuthorized": true,
+  "selectedCommit": "614c714fa372e48132ecf85006ccd43f056f3110",
+  "baselineCommit": "6ad75439e82e4ccddcc25c35adce5fc56fc77bae",
+  "scope": "ONE archive: new combined8f8ea9d8 and selectedMain614c seven-artifact590-case cohorts; two three-artifact workspace placement variants and their32-paper suites; newly measured install/KEEP controls; three4-row sorted singleton supplements and their preserved failed attempts; unique notes/native checks/source proofs/selected and rejected patches. Baseline prior590 corpus is referenced by exact13MB packet SHA only, not recopied. Installed Wasms/manifests/interfaces retained. Raw/debug/source wrappers and server/compiler caches excluded. Derived traces remove ONLY top-level modules and retain original gzip/raw hashes and matching receipts. New baseline lifecycle/singleton controls are new measurements in this round, not copies of historical baseline suites.",
+  "cohorts": [
+    {
+      "path": "combined-artifacts",
+      "role": "combined candidate; some source later rejected",
+      "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e",
+      "variants": [
+        "writes",
+        "writes-reject",
+        "core",
+        "core-reject",
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ],
+      "lanes": [
+        "writes",
+        "slot",
+        "core",
+        "batches",
+        "operations",
+        "sketches",
+        "papers"
+      ]
+    },
+    {
+      "path": "selected-main",
+      "role": "selected finalMain",
+      "commit": "614c714fa372e48132ecf85006ccd43f056f3110",
+      "variants": [
+        "writes",
+        "writes-reject",
+        "core",
+        "core-reject",
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ],
+      "lanes": [
+        "writes",
+        "slot",
+        "core",
+        "batches",
+        "operations",
+        "sketches",
+        "papers"
+      ]
+    }
+  ],
+  "artifactSets": [
+    {
+      "path": "results/workspace/inline-artifacts",
+      "commit": "5a094713fe4a85cfc6c0fa4caedc15edb30e9e5e",
+      "variants": [
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ]
+    },
+    {
+      "path": "results/workspace/stack-artifacts",
+      "commit": "dbc487d1b6e4a478f6353d0a5f65b6358090999f",
+      "variants": [
+        "papers",
+        "papers-io",
+        "papers-reject"
+      ]
+    }
+  ],
+  "supplementRuns": [
+    {
+      "path": "results/workspace/inline-run",
+      "result": "result.json",
+      "rows": 32
+    },
+    {
+      "path": "results/workspace/stack-run",
+      "result": "result.json",
+      "rows": 32
+    },
+    {
+      "path": "results/workspace/baseline-lifecycle",
+      "result": "result.json"
+    },
+    {
+      "path": "results/workspace/inline-lifecycle",
+      "result": "result.json"
+    },
+    {
+      "path": "results/workspace/stack-lifecycle",
+      "result": "result.json"
+    },
+    {
+      "path": "results/indexed/singletons-baseline-v2",
+      "result": "results.json",
+      "rows": 4
+    },
+    {
+      "path": "results/indexed/singletons-candidate-v2",
+      "result": "results.json",
+      "rows": 4
+    },
+    {
+      "path": "results/indexed/singletons-selected-main",
+      "result": "results.json",
+      "rows": 4
+    }
+  ],
+  "requiredPassFiles": [
+    "results/ic/ordered-get-page-mapping-peer-review.json",
+    "results/ic/selected-get-peer.json",
+    "results/ic/rrt-runtime-reuse.json",
+    "results/filters/combined-comparison/full-audit-summary.json",
+    "results/filters/selected-main-comparison/full-audit-summary.json"
+  ],
+  "finalReportFiles": [
+    "research/benchmarks/minima/access-scratch-2026-10-22.md",
+    "research/experiments/2026-10-22-minima-access-scratch/README.md",
+    "docs/initpath.md",
+    "research/experiments/2026-10-22-minima-access-scratch/evidence/README.md",
+    "docs/minima.md",
+    "docs/README.md",
+    "AGENTS.md"
+  ],
+  "finalReviewFiles": [
+    "research/experiments/2026-10-22-minima-access-scratch/reviews/final-report-peer.json",
+    "research/experiments/2026-10-22-minima-access-scratch/reviews/initpath-peer.json",
+    "research/experiments/2026-10-22-minima-access-scratch/reviews/current-get-peer.json",
+    "research/experiments/2026-10-22-minima-access-scratch/reviews/native-final.json",
+    "research/experiments/2026-10-22-minima-access-scratch/reviews/rrt-runtime-reuse.json"
+  ],
+  "repositoryGroups": [
+    "research/experiments/2026-10-22-minima-access-scratch/profile",
+    "research/experiments/2026-10-22-minima-access-scratch/comparisons",
+    "research/experiments/2026-10-22-minima-access-scratch/reviews",
+    "research/experiments/2026-10-22-minima-access-scratch/experiments"
+  ],
+  "extraResultGroups": [],
+  "extraResultFiles": [
+    "results/final-native.log",
+    "results/final-writes-metadata.json",
+    "results/pocketic-explain.json",
+    "results/final-papers-metadata.json",
+    "results/final-native-metadata.json",
+    "results/evidence/setup-receipt.json",
+    "results/evidence/cohort-preflight.json"
+  ],
+  "extraLocalTools": [
+    "CONTEXT.md",
+    "run-combined.py",
+    "native-final.sh"
+  ],
+  "freezeAuthorization": "Parent explicit old-round final freeze authorization2026-10-22: selected compiled source614c unchanged; both cohorts and final590 raw audits PASS; repaired permanent report and guide reviewed. Seal now, excluding every new SDK runtime experiment."
+}

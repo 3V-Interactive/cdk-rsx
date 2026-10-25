@@ -1,0 +1,38 @@
+[
+  {
+    "name": "rsx-retained",
+    "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/rsx-retained.wasm",
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/rsx-retained.original.wasm",
+    "target": "wasm64-unknown-unknown",
+    "memory64": true,
+    "persistent": true,
+    "receipt": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/rsx-retained.instructions.json"
+  },
+  {
+    "name": "rsx-stable",
+    "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/rsx-stable.wasm",
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/rsx-stable.original.wasm",
+    "target": "wasm64-unknown-unknown",
+    "memory64": true,
+    "persistent": true,
+    "receipt": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/rsx-stable.instructions.json"
+  },
+  {
+    "name": "rsx-heap",
+    "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/rsx-heap.wasm",
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/rsx-heap.original.wasm",
+    "target": "wasm64-unknown-unknown",
+    "memory64": true,
+    "persistent": false,
+    "receipt": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/rsx-heap.instructions.json"
+  },
+  {
+    "name": "upstream-stable",
+    "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/upstream-stable.wasm",
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/upstream-stable.original.wasm",
+    "target": "wasm32-unknown-unknown",
+    "memory64": false,
+    "persistent": true,
+    "receipt": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-allocation/worktrees/bench/tmp/frontier/inputs/upstream-stable.instructions.json"
+  }
+]

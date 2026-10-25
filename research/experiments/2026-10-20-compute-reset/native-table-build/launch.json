@@ -1,0 +1,33 @@
+{
+  "command": [
+    "python3",
+    "ver1/tools/build-app.py",
+    "--manifest-path",
+    "rrt/bench/fourcans/Cargo.toml",
+    "--package",
+    "rrt-fourcans-canister",
+    "--name",
+    "rrt-fourcans-canister",
+    "--locked",
+    "--offline",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/store-access/canonical-build/canonical"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/worktrees/store-access",
+  "commit": "a6bce022effbdded08197fee3d84f3ff30a325cd",
+  "started_utc": "2026-10-20T02:43:25.042248+00:00",
+  "environment": {
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/contract-pair",
+    "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "RUSTUP_HOME": "/srv/shared/code/icrustmem/ver1/.rustup",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true"
+  },
+  "driver_sha256": "3f04966bf539a7bd3669b2d9a0a4589577caec544d47019a383d2c63895a0ac7",
+  "coordinator_sha256": "b2938386636ca707eb113cdf4c503e53c59d9f32e99df17c33559573f534d7a4",
+  "source_files": 717,
+  "server_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "verifier_policy": "Fresh native verifier from this exact source and dependency scope; no historical executable reuse."
+}

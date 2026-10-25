@@ -1,0 +1,161 @@
+{
+  "status": "PASS_ALL_26_FAMILIES_590_MATCHED_CASES",
+  "baseline": "614c714fa372e48132ecf85006ccd43f056f3110",
+  "candidate": "7516eaf425c4098a38588526a3c57a100dd8fe81",
+  "businessRepliesCompared": {
+    "existing426": 13600,
+    "writes156": 4992,
+    "slot8": 256
+  },
+  "rows": 590,
+  "families": 26,
+  "existing426": {
+    "families": 26,
+    "rows": 426,
+    "targetFamilyRows": 383,
+    "controlRows": 43,
+    "savedRepliesCompared": 13600,
+    "primaryPhysicalExecutionsPerSide": 13632,
+    "instructions": {
+      "lower": 425,
+      "equal": 0,
+      "higher": 1
+    },
+    "heapPageFees": {
+      "lower": 426,
+      "equal": 0,
+      "higher": 0
+    },
+    "accessedHeapRegions": {
+      "lower": 424,
+      "equal": 2,
+      "higher": 0
+    },
+    "dirtyHeapRegions": {
+      "lower": 426,
+      "equal": 0,
+      "higher": 0
+    },
+    "bodyCounter0": {
+      "lower": 285,
+      "equal": 0,
+      "higher": 140
+    }
+  },
+  "writesRaw": {
+    "default156": {
+      "physicalAttempts": 5024,
+      "completeCommittedExecutions": 5024,
+      "rows": 156
+    },
+    "slot8": {
+      "physicalAttempts": 288,
+      "completeCommittedExecutions": 288,
+      "rows": 8
+    }
+  },
+  "baselineAuditsReused": {
+    "existing426": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/filters/selected-main-comparison/audited-existing426/comparison.json",
+      "bytes": 6198723,
+      "sha256": "8ffd1a6098dec6cc7071e752cebfb878a7013515c6ca14397ee0581d2afa1b03"
+    },
+    "default156": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/filters/selected-main-comparison/audited-default156.json",
+      "bytes": 6227477,
+      "sha256": "3f04d66b255549bb557d95dced1b8de0101fde888ceb35ded8ed9cc2c0cfed47"
+    },
+    "slot8": {
+      "path": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/filters/selected-main-comparison/audited-slot8.json",
+      "bytes": 616733,
+      "sha256": "e0c8a9162faa65f9e5629813bf34cfdcf8e855497d9e05ec774ccb0314b01c05"
+    }
+  },
+  "freshAudits": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/primary-existing426/comparison.json",
+      "bytes": 6387775,
+      "sha256": "912b924c432d7c319af5599a5ad911f8cb9bb3f2feba7d81ac18728961c99f5a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/audited-candidate-default156.json",
+      "bytes": 2508554,
+      "sha256": "4476d0de8999c165b2325b3de967c99070584b18030bb8215a853c0815db8ea0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/audited-candidate-slot8.json",
+      "bytes": 277045,
+      "sha256": "4bc6cd650f59678db670daa2c84ffc4296f2d98273c61b65b69c84834ebca7bb"
+    }
+  ],
+  "sourceAndBuildProofs": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/artifact-source-build-proofs.json",
+    "bytes": 115604,
+    "sha256": "f034aa84924af30ee790378424cb0e7fbbb4048607cef5a880e592c924ad73c8"
+  },
+  "policyNegativeControls": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/policy-negative-controls.json",
+    "bytes": 799,
+    "sha256": "e080b74b71ac31e1cc6ca6d267f96ef72f2e127dfdf1cdf284bab2a5c1fb66e8"
+  },
+  "executedHostPolicyProof": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/executed-host-policy-proof.json",
+    "bytes": 7329,
+    "sha256": "76d490af4393dcd6f4b4efd1fd6d6aa69c257d47ddeefb6bc54dee8f6fef78c1"
+  },
+  "completedCaptureSourceGuard": {
+    "status": "PASS_COMPLETED_CAPTURE_AND_UNCHANGED_OFFLINE_INPUTS",
+    "candidate": "c865965a5a028c2f96784f5da9d60b70188fcf50",
+    "main_head": "7516eaf425c4098a38588526a3c57a100dd8fe81",
+    "host_tools": {
+      "node": {
+        "path": "/nix/store/hkvwiwp6vdy0z1yqq5giinvbxj4h8516-nodejs-24.11.1/bin/node",
+        "bytes": 72503624,
+        "sha256": "eb0e7326b8ca3c18ae3ce878566c8c154b88132c28c794f337f0f69b521d7495"
+      },
+      "bun": {
+        "path": "/nix/store/4rb7w9md6573yhsyabyhvp8mbrgm7nb0-bun-1.2.13/bin/bun",
+        "bytes": 100613752,
+        "sha256": "e193be242824fc6322f0a3871a6c20215b4cc7713f4e38e16760bfc41c268ab9"
+      },
+      "python3": {
+        "path": "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3",
+        "bytes": 15856,
+        "sha256": "fc1811f505de2467e2a6e1f3aa7bab73fa86e44fa1f083766c3409e15e6515a5"
+      }
+    },
+    "sourceGuard": {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/full-capture-postguard.json",
+      "bytes": 3072,
+      "sha256": "8936f7b6cc460cb493a00323da51d9e26dda2acf1fb1c0f392e3b4c1b6f8bb0d"
+    },
+    "freeze": {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/freeze.json",
+      "bytes": 319497,
+      "sha256": "150a75044a2b3f0ddb4867fee8b07c81cecea734ab4c984bf33e1579a924d293"
+    },
+    "refreeze": {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/full590-refreeze.json",
+      "bytes": 1183,
+      "sha256": "a723b7aac24f9e063a9acf1164f30ebd3ff73ba6f791eb7d7c11a2580fefd671"
+    }
+  },
+  "comparisons": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/primary-summary.json",
+      "bytes": 42738,
+      "sha256": "74e28d6fa4a3a7af7d7d29586f89c9ea01aa37462ad8861b7605b1e2eb9f5d09"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/all-functions.csv",
+      "bytes": 163923,
+      "sha256": "320091a3a391597a4767baa104c09b24ec01093dd160a71a9a4e94590cdc12aa"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/capacity-comparison.csv",
+      "bytes": 8078,
+      "sha256": "92881d915fffcf3507fc0756bbba48edc767aa5ef2812d73b1903a54ce7f2acf"
+    }
+  ],
+  "scope": "Exact qualified selected Main baseline reused by SHA. All fresh primary captures audited; original raw/session/business/metric logic reused. Census SDK/control/layout/dependency changes are explicit exact-hash policy, no source fuzz. Per-function/cohort metrics remain separate; no aggregate performance claim."
+}

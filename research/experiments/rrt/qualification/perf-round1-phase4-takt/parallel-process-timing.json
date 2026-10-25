@@ -1,0 +1,18 @@
+{
+  "scope": "Independent process completion observations; <=250ms polling delay, no sequential wait-order inflation. Canonical Cargo stage timings remain exact tool output.",
+  "pollMillis": 250,
+  "jobs": {
+    "changed": {
+      "pid": 1223478,
+      "startedAt": "2026-10-19T00:32:22.190308+00:00",
+      "finishObservedAt": "2026-10-19T00:34:09.317646+00:00",
+      "hostProcessObservedSeconds": 107.127338
+    },
+    "bad": {
+      "pid": 1223470,
+      "startedAt": "2026-10-19T00:32:22.045975+00:00",
+      "finishObservedAt": "2026-10-19T00:36:23.946543+00:00",
+      "hostProcessObservedSeconds": 241.900568
+    }
+  }
+}

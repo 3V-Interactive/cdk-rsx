@@ -1,0 +1,22 @@
+test_changed_request_or_entry_contract_rejected (test_matched.MatchedContracts.test_changed_request_or_entry_contract_rejected) ... ok
+test_missing_counter_is_not_zero_filled (test_matched.MatchedContracts.test_missing_counter_is_not_zero_filled) ... ok
+test_null_bloom_is_unavailable_not_zero (test_matched.MatchedContracts.test_null_bloom_is_unavailable_not_zero) ... ok
+test_only_nodestore_request_identity_bytes_normalize (test_matched.MatchedContracts.test_only_nodestore_request_identity_bytes_normalize) ... ok
+test_pinned_baseline_metadata (test_matched.MatchedContracts.test_pinned_baseline_metadata) ... ok
+test_previous_round_pin_is_rejected (test_matched.MatchedContracts.test_previous_round_pin_is_rejected) ... ok
+test_protocol_fixture_or_runner_changes_rejected (test_matched.MatchedContracts.test_protocol_fixture_or_runner_changes_rejected) ... ok
+test_single_screen_uses_three_trial_control_median (test_matched.MatchedContracts.test_single_screen_uses_three_trial_control_median) ... ok
+test_three_trial_spreads_and_committed_memory_changes (test_matched.MatchedContracts.test_three_trial_spreads_and_committed_memory_changes) ... ok
+test_archived_shards_survive_removal_of_redundant_raw_originals (test_suite_adapter.SelectedSuiteContracts.test_archived_shards_survive_removal_of_redundant_raw_originals) ... ok
+test_cleanup_rejects_path_escape_and_symlinks_without_deleting (test_suite_adapter.SelectedSuiteContracts.test_cleanup_rejects_path_escape_and_symlinks_without_deleting) ... ok
+test_one_and_three_trial_selected_suites (test_suite_adapter.SelectedSuiteContracts.test_one_and_three_trial_selected_suites) ... ok
+test_profiles_reject_duplicates_omissions_and_nonrectangles (test_suite_adapter.SelectedSuiteContracts.test_profiles_reject_duplicates_omissions_and_nonrectangles) ... ok
+test_source_execution_catalog_and_cleanup_rejections (test_suite_adapter.SelectedSuiteContracts.test_source_execution_catalog_and_cleanup_rejections) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 5.957s
+
+OK
+
+Actual archived control validation (read-only; no measurements):
+{"artifacts": 26, "baseline_commit": "c2ae4faafac5f7b7628dd02a4d23709540953718", "cases": 2940, "evidence_paths": 153, "helpers": {"matched.py": "e944dddcd83e6775dbf053ed94e4dfd93793cfee6182276a39ce43183fab1a74", "suite_adapter.py": "d8991dd51debf6b6603d53443a8ac95a34f923103dc2dc9a15693d623d176e55"}, "kinds": 13, "raw": {"bytes": 16653965, "path": "bench/results/2026-10-17-032600/merged/api.json.gz", "sha256": "6c3724528a6262fc1c2b573757bb3890197f02170b8ddafe08c229568fdcf55c"}, "samples": 8820, "source_inputs": 413, "status": "pass"}

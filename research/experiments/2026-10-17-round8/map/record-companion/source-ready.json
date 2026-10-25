@@ -1,0 +1,29 @@
+{
+  "status": "source-ready",
+  "built": false,
+  "baseline_commit": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "validation": "Pinned rustfmt; Python AST and shell syntax; Cargo path inspection; offline pinned Cargo lockfile normalization. Actual builds and runs owned by compact_measurement.",
+  "files": {
+    "README.md": "fc032c38c0691547c11f5014fecd6ed635ec6b9cee333b68c350d5651dce4975",
+    "archive-sources.py": "4e21da59bc41b3fecb382ae0eb7d38cc1ada416dab89d6fa79435478269ab613",
+    "build-control.sh": "37221408179a0a7f73286361ac199916b0c567b8efe0b783a22b40f70862219e",
+    "build.sh": "1830b837b2d81a65304c65bf65b283e270c8c5080b26bbcd00a6fd0137833033",
+    "canister/Cargo.lock": "0ea8de873a72f731f74a46cf369505eb3a7fc2dc80feba27eba6b929a4db2182",
+    "canister/Cargo.toml": "e524cb0f912c0c4aa479fab90ccc848b676d402609b60ecc433fa7d5422a7b36",
+    "canister/src/bin/candid.rs": "aac5086f3b3d59c0bbc24d56f33dc8b90e921ca278708a62ab6ce807837cf620",
+    "canister/src/lib.rs": "bbcc630c34a71b7197bec869fab25c874fb0f09321cd442d7f0d8bb2e8c41579",
+    "canister/src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "canister/src/probe/memory/v1.rs": "f60386ffd046561d4d6800db37e2fc3c62b49d8c29522dce253b0b15d08a28c0",
+    "canister/src/probe/mod.rs": "2297d8c64daf5860f7e495996de81d3d1fbc11812cdb32b63480dc22158b8379",
+    "canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "canister/src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+    "canister/src/root/mod.rs": "6112713818ef1bdba466c550d68dc992aba5885de993d070e480a029a48ce740",
+    "freeze.py": "34ef69bf07e70ca082986881791be29b0445a1fe8725e69395bf4a026a757346",
+    "prepare-control.py": "f4c9607c841149bedef62b035b8d2674b489a71654ae4cba586c45542ce0ff5e",
+    "run.py": "5c445bf4ec4e3cd7d9ba10e1625b2846457c6588e5909026c7fd347493a1155c",
+    "runner/Cargo.lock": "09138dfff99fbf9fabddace694e5b809e4c260c779e19f4491e6ff333317b994",
+    "runner/Cargo.toml": "5a0b34a3e774c6fe99d3ab02e3dd775ebf2fcf762bc7812c1ca82e7ae6ce5ca0",
+    "runner/src/main.rs": "8219a89cc417e35abd6ddbe38d13df8db75b69ec33cb104204dad843133e8c71",
+    "summarize.py": "9e2e122db65fe628ca19a17c71733612138e447c72e8caf047a77fc591e38c8c"
+  }
+}

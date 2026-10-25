@@ -1,0 +1,12 @@
+{
+  "status": "complete",
+  "canonical_run": "bench/results/2026-10-17-152351",
+  "baseline_kind": "published exact three-trial control, not replayed",
+  "comparison": "research/artifacts/2026-10-17-playground-remediation/performance/comparison/summary.json",
+  "cases": 1092,
+  "samples": 3276,
+  "ordinary_runtime_gate": "pass; every body/inner/step/memory comparison unchanged",
+  "compile_scaling": "six cases passed; synthetic32-edge33-type chain timed out at90seconds",
+  "compile_scaling_is_runtime_measurement": false,
+  "source_after_measurement_note": "Native qualification may correct stale Collections tests/contracts.rs assertions after canonical measurement and guards completed. No production runtime difference."
+}

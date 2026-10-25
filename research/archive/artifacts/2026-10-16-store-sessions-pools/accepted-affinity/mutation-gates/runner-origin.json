@@ -1,0 +1,6 @@
+{
+  "path": "/srv/shared/code/icrustmem/research/experiments/sequence-affinity/mutation-gates/inputs/affinity/runner",
+  "sha256": "305aa2ca768fd2dde85a19255cada50bfa010eae59d5025fb65132e567d07275",
+  "source": "/srv/shared/code/icrustmem/research/experiments/sequence-affinity/mutation-gates/builds/affinity/runner",
+  "reuse": "Exact expanded 512-step runner; runtime config selects accepted artifacts."
+}

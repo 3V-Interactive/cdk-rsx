@@ -1,0 +1,1085 @@
+{
+  "phase": "primary",
+  "rawArchived": true,
+  "replicated": {
+    "executions": 30387,
+    "instructions": 144741895464,
+    "pageAccessInstructions": 73756800000,
+    "access64": 602906,
+    "dirty64": 319054,
+    "errors": 0
+  },
+  "discarded": {
+    "executions": 1232,
+    "instructions": 2042336524,
+    "pageAccessInstructions": 1891120000,
+    "access64": 23639,
+    "dirty64": 0,
+    "errors": 0
+  },
+  "byApi": {
+    "update": {
+      "executions": 23950,
+      "instructions": 123234637820,
+      "pageAccessInstructions": 54231200000,
+      "access64": 438337,
+      "dirty64": 239553,
+      "errors": 0,
+      "measured": true
+    },
+    "non replicated query": {
+      "executions": 1232,
+      "instructions": 2042336524,
+      "pageAccessInstructions": 1891120000,
+      "access64": 23639,
+      "dirty64": 0,
+      "errors": 0,
+      "measured": false
+    },
+    "global timer": {
+      "executions": 487,
+      "instructions": 484801085,
+      "pageAccessInstructions": 477920000,
+      "access64": 3544,
+      "dirty64": 2430,
+      "errors": 0,
+      "measured": true
+    },
+    "reply callback": {
+      "executions": 5950,
+      "instructions": 21022456559,
+      "pageAccessInstructions": 19047680000,
+      "access64": 161025,
+      "dirty64": 77071,
+      "errors": 0,
+      "measured": true
+    }
+  },
+  "files": [
+    {
+      "cell": 0,
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/xp3jw-ot777-77777-aaaaa-cai.json.gz",
+      "rawBytes": 976244,
+      "rawSha256": "b617eb73ba6580b02671e3c1453103666223ac0ecf3b4a2274f2f13822cf6d4d",
+      "gzipSha256": "aa9c56cde9304d7740b4317504b91a2807df5d29277409cc3f023fcf7afd96dc",
+      "replicated": {
+        "executions": 1924,
+        "instructions": 9070519635,
+        "pageAccessInstructions": 4626400000,
+        "access64": 37585,
+        "dirty64": 20245,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 76,
+        "instructions": 122910480,
+        "pageAccessInstructions": 113520000,
+        "access64": 1419,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1506,
+          "instructions": 7706503628,
+          "pageAccessInstructions": 3386640000,
+          "access64": 27261,
+          "dirty64": 15072,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 76,
+          "instructions": 122910480,
+          "pageAccessInstructions": 113520000,
+          "access64": 1419,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 30198098,
+          "pageAccessInstructions": 29760000,
+          "access64": 217,
+          "dirty64": 155,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 387,
+          "instructions": 1333817909,
+          "pageAccessInstructions": 1210000000,
+          "access64": 10107,
+          "dirty64": 5018,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 3,
+      "lastSequence": 31548
+    },
+    {
+      "cell": 1,
+      "canisterId": "xi2pc-dl777-77777-aaaaq-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/xi2pc-dl777-77777-aaaaq-cai.json.gz",
+      "rawBytes": 972319,
+      "rawSha256": "08197e1976d19a1fa745641e7b8a125f3d9a4ef513fcbd681f5eda694ccf3187",
+      "gzipSha256": "8095a1fef9d528c6443decae4206fb10877dcb2e804024fcca1194fcfc2d241f",
+      "replicated": {
+        "executions": 1916,
+        "instructions": 9093345843,
+        "pageAccessInstructions": 4661040000,
+        "access64": 38065,
+        "dirty64": 20198,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 76,
+        "instructions": 124910997,
+        "pageAccessInstructions": 115520000,
+        "access64": 1444,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1502,
+          "instructions": 7719946538,
+          "pageAccessInstructions": 3411520000,
+          "access64": 27597,
+          "dirty64": 15047,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 76,
+          "instructions": 124910997,
+          "pageAccessInstructions": 115520000,
+          "access64": 1444,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 30358409,
+          "pageAccessInstructions": 29920000,
+          "access64": 218,
+          "dirty64": 156,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 383,
+          "instructions": 1343040896,
+          "pageAccessInstructions": 1219600000,
+          "access64": 10250,
+          "dirty64": 4995,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 1,
+      "lastSequence": 31555
+    },
+    {
+      "cell": 2,
+      "canisterId": "xbze6-vd777-77777-aaaba-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/xbze6-vd777-77777-aaaba-cai.json.gz",
+      "rawBytes": 963690,
+      "rawSha256": "7ce1706671709a4b31568f14af17406de880ea90af1c0fee96d159851aeb068f",
+      "gzipSha256": "574f30d64ef8fc2e7245e01241c971f6aa48d07d3ccbfd316d53e8501d92b681",
+      "replicated": {
+        "executions": 1901,
+        "instructions": 9044574810,
+        "pageAccessInstructions": 4609600000,
+        "access64": 37669,
+        "dirty64": 19951,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 76,
+        "instructions": 124669361,
+        "pageAccessInstructions": 115280000,
+        "access64": 1441,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1495,
+          "instructions": 7693429714,
+          "pageAccessInstructions": 3381440000,
+          "access64": 27358,
+          "dirty64": 14910,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 76,
+          "instructions": 124669361,
+          "pageAccessInstructions": 115280000,
+          "access64": 1441,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 30198098,
+          "pageAccessInstructions": 29760000,
+          "access64": 217,
+          "dirty64": 155,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 375,
+          "instructions": 1320946998,
+          "pageAccessInstructions": 1198400000,
+          "access64": 10094,
+          "dirty64": 4886,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 2,
+      "lastSequence": 31560
+    },
+    {
+      "cell": 3,
+      "canisterId": "xgyck-y3777-77777-aaabq-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/xgyck-y3777-77777-aaabq-cai.json.gz",
+      "rawBytes": 961875,
+      "rawSha256": "8eab83bd68210955f89cdfbda494da63ebf6fbd1e290877846aa42ee83c9f56c",
+      "gzipSha256": "23eeb6397f844076e06bb732bd7716026e4d263fcdd7dd81e1f0ccafeb437912",
+      "replicated": {
+        "executions": 1903,
+        "instructions": 9015743848,
+        "pageAccessInstructions": 4573360000,
+        "access64": 37394,
+        "dirty64": 19773,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 77,
+        "instructions": 126552658,
+        "pageAccessInstructions": 117120000,
+        "access64": 1464,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1501,
+          "instructions": 7678147019,
+          "pageAccessInstructions": 3359680000,
+          "access64": 27220,
+          "dirty64": 14776,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 77,
+          "instructions": 126552658,
+          "pageAccessInstructions": 117120000,
+          "access64": 1464,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 29224064,
+          "pageAccessInstructions": 28800000,
+          "access64": 210,
+          "dirty64": 150,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 372,
+          "instructions": 1308372765,
+          "pageAccessInstructions": 1184880000,
+          "access64": 9964,
+          "dirty64": 4847,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 0,
+      "lastSequence": 31550
+    },
+    {
+      "cell": 4,
+      "canisterId": "xt7th-zt777-77777-aaaca-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/xt7th-zt777-77777-aaaca-cai.json.gz",
+      "rawBytes": 969685,
+      "rawSha256": "a0a78a9a5a3d7678c5591a1da0ee2ff0572676afe893188a9cc3c8cc7c1a81d8",
+      "gzipSha256": "a794902606296671b3360c76fa2e8d97db8437ee3800a89554b28fdde4f351eb",
+      "replicated": {
+        "executions": 1917,
+        "instructions": 9072899024,
+        "pageAccessInstructions": 4622960000,
+        "access64": 37938,
+        "dirty64": 19849,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 78,
+        "instructions": 129782071,
+        "pageAccessInstructions": 120240000,
+        "access64": 1503,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1506,
+          "instructions": 7705736627,
+          "pageAccessInstructions": 3380160000,
+          "access64": 27422,
+          "dirty64": 14830,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 78,
+          "instructions": 129782071,
+          "pageAccessInstructions": 120240000,
+          "access64": 1503,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 31798098,
+          "pageAccessInstructions": 31360000,
+          "access64": 237,
+          "dirty64": 155,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 380,
+          "instructions": 1335364299,
+          "pageAccessInstructions": 1211440000,
+          "access64": 10279,
+          "dirty64": 4864,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 181,
+      "lastSequence": 31610
+    },
+    {
+      "cell": 5,
+      "canisterId": "xu6vt-ul777-77777-aaacq-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/xu6vt-ul777-77777-aaacq-cai.json.gz",
+      "rawBytes": 963985,
+      "rawSha256": "f84f753d13bf64127eba2e69bee8af141b7b58784fcb81168964503a66190ca4",
+      "gzipSha256": "0e541e8bf9ded21de14b30c932198e8cd51f97cc511acae01033773349ee69b6",
+      "replicated": {
+        "executions": 1901,
+        "instructions": 9030021523,
+        "pageAccessInstructions": 4614080000,
+        "access64": 37649,
+        "dirty64": 20027,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 77,
+        "instructions": 126555398,
+        "pageAccessInstructions": 117120000,
+        "access64": 1464,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1499,
+          "instructions": 7688041220,
+          "pageAccessInstructions": 3395840000,
+          "access64": 27455,
+          "dirty64": 14993,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 77,
+          "instructions": 126555398,
+          "pageAccessInstructions": 117120000,
+          "access64": 1464,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 29224064,
+          "pageAccessInstructions": 28800000,
+          "access64": 210,
+          "dirty64": 150,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 372,
+          "instructions": 1312756239,
+          "pageAccessInstructions": 1189440000,
+          "access64": 9984,
+          "dirty64": 4884,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 179,
+      "lastSequence": 31616
+    },
+    {
+      "cell": 6,
+      "canisterId": "x556p-cd777-77777-aaada-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/x556p-cd777-77777-aaada-cai.json.gz",
+      "rawBytes": 968664,
+      "rawSha256": "2d8efac735cd7e9a663a5f80f2514bbc2fe76a574eed6f000c9b979314c305c5",
+      "gzipSha256": "47ba7eb8841acc77146db604779bb3a6a8c22256465420a535d6d25c84061f02",
+      "replicated": {
+        "executions": 1913,
+        "instructions": 9085924317,
+        "pageAccessInstructions": 4691120000,
+        "access64": 38610,
+        "dirty64": 20029,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 77,
+        "instructions": 130632431,
+        "pageAccessInstructions": 121200000,
+        "access64": 1515,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1504,
+          "instructions": 7700015902,
+          "pageAccessInstructions": 3429520000,
+          "access64": 27852,
+          "dirty64": 15017,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 77,
+          "instructions": 130632431,
+          "pageAccessInstructions": 121200000,
+          "access64": 1515,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 30744064,
+          "pageAccessInstructions": 30320000,
+          "access64": 229,
+          "dirty64": 150,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 379,
+          "instructions": 1355164351,
+          "pageAccessInstructions": 1231280000,
+          "access64": 10529,
+          "dirty64": 4862,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 183,
+      "lastSequence": 31556
+    },
+    {
+      "cell": 7,
+      "canisterId": "x24y3-p3777-77777-aaadq-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/x24y3-p3777-77777-aaadq-cai.json.gz",
+      "rawBytes": 968269,
+      "rawSha256": "05e0b9620b4f7970ac6f8f16030d12effe5e733041dd92037c28d97118ee61f1",
+      "gzipSha256": "012b3be58e1ca26e2dd3d266df6e0ff77525375ffee9d92acf40ef29267cb60e",
+      "replicated": {
+        "executions": 1906,
+        "instructions": 9052420581,
+        "pageAccessInstructions": 4660240000,
+        "access64": 38096,
+        "dirty64": 20157,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 78,
+        "instructions": 128021487,
+        "pageAccessInstructions": 118480000,
+        "access64": 1481,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1500,
+          "instructions": 7684226170,
+          "pageAccessInstructions": 3415920000,
+          "access64": 27600,
+          "dirty64": 15099,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 78,
+          "instructions": 128021487,
+          "pageAccessInstructions": 118480000,
+          "access64": 1481,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 30358098,
+          "pageAccessInstructions": 29920000,
+          "access64": 218,
+          "dirty64": 156,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 375,
+          "instructions": 1337836313,
+          "pageAccessInstructions": 1214400000,
+          "access64": 10278,
+          "dirty64": 4902,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 184,
+      "lastSequence": 31617
+    },
+    {
+      "cell": 8,
+      "canisterId": "wxs4v-at777-77777-aaaea-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/wxs4v-at777-77777-aaaea-cai.json.gz",
+      "rawBytes": 977799,
+      "rawSha256": "f0b8bf178aafec44d9768ac349e84ea4c9aa55a9afe223bd5190850ede614e2a",
+      "gzipSha256": "a55464aba9178254711c22ec39e930b9e195589c3e93720c84f86ece43d891d8",
+      "replicated": {
+        "executions": 1919,
+        "instructions": 9164378941,
+        "pageAccessInstructions": 4701440000,
+        "access64": 38489,
+        "dirty64": 20279,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 78,
+        "instructions": 128304472,
+        "pageAccessInstructions": 118800000,
+        "access64": 1485,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1506,
+          "instructions": 7790855314,
+          "pageAccessInstructions": 3452720000,
+          "access64": 27950,
+          "dirty64": 15209,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 78,
+          "instructions": 128304472,
+          "pageAccessInstructions": 118800000,
+          "access64": 1485,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 31717787,
+          "pageAccessInstructions": 31280000,
+          "access64": 237,
+          "dirty64": 154,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 382,
+          "instructions": 1341805840,
+          "pageAccessInstructions": 1217440000,
+          "access64": 10302,
+          "dirty64": 4916,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 364,
+      "lastSequence": 31614
+    },
+    {
+      "cell": 9,
+      "canisterId": "wqt2b-nl777-77777-aaaeq-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/wqt2b-nl777-77777-aaaeq-cai.json.gz",
+      "rawBytes": 968139,
+      "rawSha256": "afb75fa4f62059fd948a4d8507b4f8e1612a878f201bb2d2aae96b26ce83a974",
+      "gzipSha256": "ba08ccd4d4e9b0ada4274d3a119c5e133e76be769a9db7c034d2eaffe9efc1dd",
+      "replicated": {
+        "executions": 1898,
+        "instructions": 9040249028,
+        "pageAccessInstructions": 4592240000,
+        "access64": 37373,
+        "dirty64": 20030,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 78,
+        "instructions": 125264541,
+        "pageAccessInstructions": 115760000,
+        "access64": 1447,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1496,
+          "instructions": 7707716404,
+          "pageAccessInstructions": 3383760000,
+          "access64": 27257,
+          "dirty64": 15040,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 78,
+          "instructions": 125264541,
+          "pageAccessInstructions": 115760000,
+          "access64": 1447,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 31,
+          "instructions": 30037787,
+          "pageAccessInstructions": 29600000,
+          "access64": 216,
+          "dirty64": 154,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 371,
+          "instructions": 1302494837,
+          "pageAccessInstructions": 1178880000,
+          "access64": 9900,
+          "dirty64": 4836,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 356,
+      "lastSequence": 31618
+    },
+    {
+      "cell": 10,
+      "canisterId": "wzqr5-3d777-77777-aaafa-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/wzqr5-3d777-77777-aaafa-cai.json.gz",
+      "rawBytes": 959585,
+      "rawSha256": "15fdd02b9ec77d6c7c291f09fe0ade8cd7db562c4d2c26d7bab969bc7cf057a9",
+      "gzipSha256": "13c9a62f5d681e3df82c0fbf60a2ecdc8841b0529ac445b55b0199edda0d609d",
+      "replicated": {
+        "executions": 1890,
+        "instructions": 9064100334,
+        "pageAccessInstructions": 4611040000,
+        "access64": 37717,
+        "dirty64": 19921,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 77,
+        "instructions": 131155788,
+        "pageAccessInstructions": 121760000,
+        "access64": 1522,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1491,
+          "instructions": 7731896766,
+          "pageAccessInstructions": 3402480000,
+          "access64": 27458,
+          "dirty64": 15073,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 77,
+          "instructions": 131155788,
+          "pageAccessInstructions": 121760000,
+          "access64": 1522,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 30663753,
+          "pageAccessInstructions": 30240000,
+          "access64": 229,
+          "dirty64": 149,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 369,
+          "instructions": 1301539815,
+          "pageAccessInstructions": 1178320000,
+          "access64": 10030,
+          "dirty64": 4699,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 358,
+      "lastSequence": 31559
+    },
+    {
+      "cell": 11,
+      "canisterId": "w6rxj-w3777-77777-aaafq-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/w6rxj-w3777-77777-aaafq-cai.json.gz",
+      "rawBytes": 949113,
+      "rawSha256": "ab8a0374a57cedfed7b94afc9b9a9c79b3a29935bbcec7189c761dde132fcbac",
+      "gzipSha256": "75ebc60787ebf8d27e7d772b0e0f17ecf2ffccc7fc7f1af7c1dbbb8bbd89f20e",
+      "replicated": {
+        "executions": 1874,
+        "instructions": 9034025196,
+        "pageAccessInstructions": 4562880000,
+        "access64": 37266,
+        "dirty64": 19770,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 76,
+        "instructions": 125600566,
+        "pageAccessInstructions": 116240000,
+        "access64": 1453,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1484,
+          "instructions": 7724095450,
+          "pageAccessInstructions": 3376160000,
+          "access64": 27278,
+          "dirty64": 14924,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 76,
+          "instructions": 125600566,
+          "pageAccessInstructions": 116240000,
+          "access64": 1453,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 29063753,
+          "pageAccessInstructions": 28640000,
+          "access64": 209,
+          "dirty64": 149,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 360,
+          "instructions": 1280865993,
+          "pageAccessInstructions": 1158080000,
+          "access64": 9779,
+          "dirty64": 4697,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 368,
+      "lastSequence": 31558
+    },
+    {
+      "cell": 12,
+      "canisterId": "wlwge-xt777-77777-aaaga-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/wlwge-xt777-77777-aaaga-cai.json.gz",
+      "rawBytes": 955024,
+      "rawSha256": "27fb8789f150594017881ccdb89a54f4d30a3ab4f9918a44aa6f7f114c3bf317",
+      "gzipSha256": "c70b4d183422719432d16823442e3f3944aff758d41951167a129f941e0bf3f2",
+      "replicated": {
+        "executions": 1883,
+        "instructions": 9046612501,
+        "pageAccessInstructions": 4565760000,
+        "access64": 37410,
+        "dirty64": 19662,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 77,
+        "instructions": 132031984,
+        "pageAccessInstructions": 122560000,
+        "access64": 1532,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1491,
+          "instructions": 7721666661,
+          "pageAccessInstructions": 3364320000,
+          "access64": 27167,
+          "dirty64": 14887,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 77,
+          "instructions": 132031984,
+          "pageAccessInstructions": 122560000,
+          "access64": 1532,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 30663753,
+          "pageAccessInstructions": 30240000,
+          "access64": 229,
+          "dirty64": 149,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 362,
+          "instructions": 1294282087,
+          "pageAccessInstructions": 1171200000,
+          "access64": 10014,
+          "dirty64": 4626,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 480,
+      "lastSequence": 31615
+    },
+    {
+      "cell": 13,
+      "canisterId": "wmxaq-2l777-77777-aaagq-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/wmxaq-2l777-77777-aaagq-cai.json.gz",
+      "rawBytes": 953667,
+      "rawSha256": "4017fc664aea3881f379487a4b0b0c53b70c8a438b6b3906f4926fe5cfe77c69",
+      "gzipSha256": "5d54088abd183dc50905f2249ef4d486ef26efb38bf0dad6723ae716286a80a2",
+      "replicated": {
+        "executions": 1881,
+        "instructions": 9031104573,
+        "pageAccessInstructions": 4584080000,
+        "access64": 37484,
+        "dirty64": 19817,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 77,
+        "instructions": 130756979,
+        "pageAccessInstructions": 121280000,
+        "access64": 1516,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1490,
+          "instructions": 7703969832,
+          "pageAccessInstructions": 3380560000,
+          "access64": 27260,
+          "dirty64": 14997,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 77,
+          "instructions": 130756979,
+          "pageAccessInstructions": 121280000,
+          "access64": 1516,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 30663753,
+          "pageAccessInstructions": 30240000,
+          "access64": 229,
+          "dirty64": 149,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 361,
+          "instructions": 1296470988,
+          "pageAccessInstructions": 1173280000,
+          "access64": 9995,
+          "dirty64": 4671,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 481,
+      "lastSequence": 31613
+    },
+    {
+      "cell": 14,
+      "canisterId": "wfulm-md777-77777-aaaha-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/wfulm-md777-77777-aaaha-cai.json.gz",
+      "rawBytes": 964451,
+      "rawSha256": "b90768d5f0bcc4305eea59e6ec083d80d84d3ae21967ef0d5fd0bfd445b54810",
+      "gzipSha256": "0cf6ec9763c23f74d334506c18dfee87d7e07ef2d9ad839c9133fb2228d05415",
+      "replicated": {
+        "executions": 1897,
+        "instructions": 9071212562,
+        "pageAccessInstructions": 4649040000,
+        "access64": 38112,
+        "dirty64": 20001,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 77,
+        "instructions": 129313895,
+        "pageAccessInstructions": 119840000,
+        "access64": 1498,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1497,
+          "instructions": 7721773430,
+          "pageAccessInstructions": 3424240000,
+          "access64": 27737,
+          "dirty64": 15066,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 77,
+          "instructions": 129313895,
+          "pageAccessInstructions": 119840000,
+          "access64": 1498,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 30823753,
+          "pageAccessInstructions": 30400000,
+          "access64": 230,
+          "dirty64": 150,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 370,
+          "instructions": 1318615379,
+          "pageAccessInstructions": 1194400000,
+          "access64": 10145,
+          "dirty64": 4785,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 482,
+      "lastSequence": 31612
+    },
+    {
+      "cell": 15,
+      "canisterId": "wcvny-b3777-77777-aaahq-cai",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/motoko-current/run/memory-trace/1000load-1024batch/primary/wcvny-b3777-77777-aaahq-cai.json.gz",
+      "rawBytes": 943640,
+      "rawSha256": "bf4265dc52d03e3642645620c852761b3362314dc2854be61f07ee63f89d3495",
+      "gzipSha256": "230ac1e9bc5118457b9a4c7c49efe616355d7cd4e9ecc1f04bb3968603a840db",
+      "replicated": {
+        "executions": 1864,
+        "instructions": 8824762748,
+        "pageAccessInstructions": 4431520000,
+        "access64": 36049,
+        "dirty64": 19345,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 77,
+        "instructions": 125873416,
+        "pageAccessInstructions": 116400000,
+        "access64": 1455,
+        "dirty64": 0,
+        "errors": 0
+      },
+      "byApi": {
+        "update": {
+          "executions": 1482,
+          "instructions": 7556617145,
+          "pageAccessInstructions": 3286240000,
+          "access64": 26465,
+          "dirty64": 14613,
+          "errors": 0,
+          "measured": true
+        },
+        "non replicated query": {
+          "executions": 77,
+          "instructions": 125873416,
+          "pageAccessInstructions": 116400000,
+          "access64": 1455,
+          "dirty64": 0,
+          "errors": 0,
+          "measured": false
+        },
+        "global timer": {
+          "executions": 30,
+          "instructions": 29063753,
+          "pageAccessInstructions": 28640000,
+          "access64": 209,
+          "dirty64": 149,
+          "errors": 0,
+          "measured": true
+        },
+        "reply callback": {
+          "executions": 352,
+          "instructions": 1239081850,
+          "pageAccessInstructions": 1116640000,
+          "access64": 9375,
+          "dirty64": 4583,
+          "errors": 0,
+          "measured": true
+        }
+      },
+      "firstSequence": 483,
+      "lastSequence": 31611
+    }
+  ],
+  "scope": "Native host heap tracking of complete finished entries; aborted DTS attempts are not emitted. Replicated totals exclude all query/inspect APIs; query/error rows remain in exact raw JSON. Page access is a component of complete instructions, not an additional fee."
+}

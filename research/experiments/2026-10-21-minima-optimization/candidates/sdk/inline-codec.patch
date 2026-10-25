@@ -1,0 +1,388 @@
+diff --git a/docs/runtime-memory.md b/docs/runtime-memory.md
+index 09d5c821..65cbd259 100644
+--- a/docs/runtime-memory.md
++++ b/docs/runtime-memory.md
+@@ -42,7 +42,8 @@ its requested bytes.
+ 
+ ## Serialization and ordinary lifetimes
+ 
+-SDK serializers use the ordinary runtime allocator. The SDK's
++SDK codecs keep small typed endpoint buffers local; larger buffers and owned
++codec results use the ordinary runtime allocator. The SDK's
+ `codec_allocations` helper currently passes through; it does not select separate
+ codec slabs. The platform offers optional partial-slab preferences, but the SDK
+ makes no placement or reserved-capacity guarantee for codecs.
+diff --git a/docs/wire.md b/docs/wire.md
+index 3856c201..68b633b8 100644
+--- a/docs/wire.md
++++ b/docs/wire.md
+@@ -66,6 +66,11 @@ released while the decoded value remains owned across `await`. Codec allocation
+ scopes never reset or invalidate escaped values. Decode checks full consumption
+ and traversal bounds without a canonicalizing re-encode.
+ 
++Typed endpoints copy requests of at most 256 bytes into local storage. Replies
++serialize once into a local 256-byte buffer and spill fallibly when needed.
++The same byte and traversal limits apply on both paths; reply bytes reach the
++IC only after serialization succeeds. These buffers end before any await.
++
+ ## Calls, clients, and artifacts
+ 
+ `Call::with_args(&tuple)` and `with_arg(value)` encode bounded Wire.
+diff --git a/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs b/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs
+index f4383aa3..fe8cbe59 100644
+--- a/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs
++++ b/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs
+@@ -98,6 +98,106 @@ fn encode_prefixed<T: Serialize + ?Sized>(
+     Ok(bytes)
+ }
+ 
++/// Encode once and lend the complete bytes synchronously. Small values stay on
++/// the stack; larger values spill into fallible, byte-capped owned storage.
++/// The value is dropped before `consume`, as with an owned encode followed by a send.
++///
++/// The borrowed bytes cannot escape in a future:
++/// ```compile_fail
++/// # use ic_wire::{Limits, native::with_encoded};
++/// # let limits = Limits { bytes: 1024, allocation: 4096, nodes: 64, depth: 8 };
++/// let _ = with_encoded(7u64, limits, |bytes| async move { bytes.len() });
++/// ```
++pub fn with_encoded<T: Serialize, R>(
++    value: T,
++    limits: Limits,
++    consume: impl FnOnce(&[u8]) -> R,
++) -> Result<R, Error> {
++    if limits.allocation < limits.bytes {
++        return Err(Error::Limit);
++    }
++    let budget = Budget::new(limits);
++    let failure = Cell::new(None);
++    let mut output = InlineOutput {
++        inline: [0; 256],
++        len: 0,
++        heap: Vec::new(),
++        limit: limits.bytes,
++        failure: &failure,
++    };
++    postcard::serialize_with_flavor(
++        &encode::Bounded {
++            value: &value,
++            budget: &budget,
++            depth: 1,
++        },
++        &mut output,
++    )
++    .map_err(|_| failure.get().unwrap_or_else(|| budget.error()))?;
++    drop(value);
++    Ok(consume(if output.heap.capacity() == 0 {
++        &output.inline[..output.len]
++    } else {
++        &output.heap
++    }))
++}
++
++struct InlineOutput<'a> {
++    inline: [u8; 256],
++    len: usize,
++    heap: Vec<u8>,
++    limit: usize,
++    failure: &'a Cell<Option<Error>>,
++}
++impl InlineOutput<'_> {
++    fn append(&mut self, bytes: &[u8]) -> postcard::Result<()> {
++        let Some(needed) = self
++            .len
++            .checked_add(bytes.len())
++            .filter(|n| *n <= self.limit)
++        else {
++            self.failure.set(Some(Error::Limit));
++            return Err(postcard::Error::SerializeBufferFull);
++        };
++        if self.heap.capacity() == 0 && needed <= self.inline.len() {
++            self.inline[self.len..needed].copy_from_slice(bytes);
++        } else {
++            if needed > self.heap.capacity() {
++                let target = needed
++                    .max(self.heap.capacity().saturating_mul(2))
++                    .max(512)
++                    .min(self.limit);
++                if self
++                    .heap
++                    .try_reserve_exact(target - self.heap.len())
++                    .is_err()
++                {
++                    self.failure.set(Some(Error::Allocation));
++                    return Err(postcard::Error::SerializeBufferFull);
++                }
++                if self.heap.is_empty() {
++                    self.heap.extend_from_slice(&self.inline[..self.len]);
++                }
++            }
++            self.heap.extend_from_slice(bytes);
++        }
++        self.len = needed;
++        Ok(())
++    }
++}
++impl postcard::ser_flavors::Flavor for &mut InlineOutput<'_> {
++    type Output = ();
++    fn try_push(&mut self, byte: u8) -> postcard::Result<()> {
++        self.append(&[byte])
++    }
++    fn try_extend(&mut self, bytes: &[u8]) -> postcard::Result<()> {
++        self.append(bytes)
++    }
++    fn finalize(self) -> postcard::Result<()> {
++        Ok(())
++    }
++}
++
+ /// Encode into reusable caller storage. Previous contents are cleared, including on error.
+ /// Capacity is retained on success and failure; output growth never requests more than the byte cap.
+ /// Retain a separate immutable frame when bytes must survive subsequent calls for retries.
+diff --git a/ver1/crates/cdk-rsx-macros/src/export.rs b/ver1/crates/cdk-rsx-macros/src/export.rs
+index e3e6295c..0a01fd3d 100644
+--- a/ver1/crates/cdk-rsx-macros/src/export.rs
++++ b/ver1/crates/cdk-rsx-macros/src/export.rs
+@@ -343,9 +343,7 @@ fn dfn_macro(
+     } else {
+         quote! {
+             const __CDK_RSX_RESPONSE_LIMITS: #cratename::wire::Limits = #cratename::wire::assert_limits(#response_limits);
+-            let bytes = #cratename::encode_reply_with_limits(result, __CDK_RSX_RESPONSE_LIMITS)
+-                .unwrap_or_else(|error| #cratename::api::trap(format!("Wire reply rejected: {error}")));
+-            #cratename::api::msg_reply(bytes);
++            #cratename::reply_with_limits(result, __CDK_RSX_RESPONSE_LIMITS);
+         }
+     };
+ 
+@@ -545,9 +543,9 @@ mod tests {
+         )
+         .unwrap()
+         .to_string();
+-        assert!(scalar.contains("encode_reply_with_limits (result"));
+-        assert!(singleton.contains("encode_reply_with_limits (result"));
+-        assert!(pair.contains("encode_reply_with_limits (result"));
++        assert!(scalar.contains("reply_with_limits (result"));
++        assert!(singleton.contains("reply_with_limits (result"));
++        assert!(pair.contains("reply_with_limits (result"));
+     }
+     #[test]
+     fn conditions_cover_the_export_and_native_descriptor() {
+@@ -579,6 +577,7 @@ mod tests {
+         assert!(expanded.contains("cdk-rsx:raw-methods"));
+         assert!(!expanded.contains("inventory"));
+         assert!(!expanded.contains("encode_reply"));
++        assert!(!expanded.contains("reply_with_limits"));
+         assert!(!expanded.contains(":: argument ()"));
+         assert!(ic_query(quote!(raw, max_arg_bytes = 128), item).is_ok());
+         for item in [
+diff --git a/ver1/crates/cdk-rsx-wire/src/lib.rs b/ver1/crates/cdk-rsx-wire/src/lib.rs
+index 9328dd20..031660d0 100644
+--- a/ver1/crates/cdk-rsx-wire/src/lib.rs
++++ b/ver1/crates/cdk-rsx-wire/src/lib.rs
+@@ -8,6 +8,7 @@ include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
+ pub use ic_wire::native::{
+     decode, decode_request, decode_response, encode, encode_into, encode_request,
+     encode_request_into, encode_response, encode_response_into, encoded_frame_len, encoded_len,
++    with_encoded,
+ };
+ pub use ic_wire::{Error, Limits};
+ /// Serialize byte buffers as bytes rather than a sequence of individual integers.
+diff --git a/ver1/crates/cdk-rsx-wire/tests/bounded_decode.rs b/ver1/crates/cdk-rsx-wire/tests/bounded_decode.rs
+index 5305ed7a..836bf01c 100644
+--- a/ver1/crates/cdk-rsx-wire/tests/bounded_decode.rs
++++ b/ver1/crates/cdk-rsx-wire/tests/bounded_decode.rs
+@@ -435,3 +435,106 @@ fn single_pass_growth_keeps_byte_and_traversal_limits() {
+         );
+     }
+ }
++
++#[test]
++fn local_output_preserves_wire_bytes_one_visit_and_drop_before_consumer() {
++    use core::cell::Cell;
++    use serde::{Serialize, Serializer};
++
++    struct Counted<'a> {
++        visits: &'a Cell<u32>,
++        dropped: &'a Cell<bool>,
++        bytes: &'a [u8],
++    }
++    impl Serialize for Counted<'_> {
++        fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++            self.visits.set(self.visits.get() + 1);
++            serializer.serialize_bytes(self.bytes)
++        }
++    }
++    impl Drop for Counted<'_> {
++        fn drop(&mut self) {
++            self.dropped.set(true);
++        }
++    }
++    // Byte-string headers put lengths 254 and 255 on either side of the
++    // 256-byte output boundary. Larger values exercise repeated growth.
++    for length in [0, 1, 127, 128, 253, 254, 255, 256, 511, 512, 1024] {
++        let bytes: Vec<_> = (0..length).map(|i| (i % 251) as u8).collect();
++        let expected =
++            upstream_ic_wire::native::encode(serde_bytes::Bytes::new(&bytes), upstream_limits())
++                .unwrap();
++        let visits = Cell::new(0);
++        let dropped = Cell::new(false);
++        let result = cdk_rsx_wire::with_encoded(
++            Counted {
++                visits: &visits,
++                dropped: &dropped,
++                bytes: &bytes,
++            },
++            Limits {
++                bytes: expected.len(),
++                ..LIMITS
++            },
++            |output| {
++                assert!(dropped.get());
++                assert_eq!(visits.get(), 1);
++                assert_eq!(output, expected);
++                output.len()
++            },
++        );
++        assert_eq!(result, Ok(expected.len()));
++    }
++    assert_eq!(
++        cdk_rsx_wire::with_encoded((), LIMITS, |output| output.len()),
++        Ok(0)
++    );
++}
++
++#[test]
++fn local_output_rejects_before_consumer_with_the_same_budgets() {
++    use core::cell::Cell;
++    let value = vec![u64::MAX; 64];
++    for limits in [
++        Limits { bytes: 8, ..LIMITS },
++        Limits {
++            bytes: 257,
++            ..LIMITS
++        },
++        Limits { nodes: 0, ..LIMITS },
++        Limits { depth: 0, ..LIMITS },
++        Limits {
++            allocation: LIMITS.bytes - 1,
++            ..LIMITS
++        },
++    ] {
++        let consumed = Cell::new(false);
++        assert_eq!(
++            cdk_rsx_wire::with_encoded(&value, limits, |_| consumed.set(true)),
++            encode(&value, limits).map(|_| ())
++        );
++        assert!(!consumed.get());
++    }
++}
++
++#[test]
++fn serializer_failure_after_partial_output_never_calls_consumer() {
++    use core::cell::Cell;
++    use serde::{Serialize, Serializer, ser::Error as _, ser::SerializeSeq};
++    struct Fails;
++    impl Serialize for Fails {
++        fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++            let mut output = serializer.serialize_seq(Some(1024))?;
++            for _ in 0..512 {
++                output.serialize_element(&7u8)?;
++            }
++            Err(S::Error::custom("stop after spilling"))
++        }
++    }
++    let consumed = Cell::new(false);
++    assert_eq!(
++        cdk_rsx_wire::with_encoded(Fails, LIMITS, |_| consumed.set(true)),
++        encode(&Fails, LIMITS).map(|_| ())
++    );
++    assert!(!consumed.get());
++}
+diff --git a/ver1/crates/cdk-rsx/src/memory.rs b/ver1/crates/cdk-rsx/src/memory.rs
+index 48d66a90..74d1363e 100644
+--- a/ver1/crates/cdk-rsx/src/memory.rs
++++ b/ver1/crates/cdk-rsx/src/memory.rs
+@@ -26,6 +26,13 @@ pub fn encode_reply_with_limits<T: Serialize>(
+     crate::wire::encode(&value, limits)
+ }
+ 
++/// Encode and send a bounded reply while its local output storage is live.
++#[cfg(target_family = "wasm")]
++pub fn reply_with_limits<T: Serialize>(value: T, limits: crate::wire::Limits) {
++    crate::wire::with_encoded(value, limits, |bytes| crate::api::msg_reply(bytes))
++        .unwrap_or_else(|error| crate::trap(format!("Wire reply rejected: {error}")));
++}
++
+ #[cfg(target_family = "wasm")]
+ pub use crate::wasm::{
+     argument, argument_bytes, argument_bytes_with_limit, argument_with_limits, reply,
+diff --git a/ver1/crates/cdk-rsx/src/wasm.rs b/ver1/crates/cdk-rsx/src/wasm.rs
+index b6b4787c..adaaaa9f 100644
+--- a/ver1/crates/cdk-rsx/src/wasm.rs
++++ b/ver1/crates/cdk-rsx/src/wasm.rs
+@@ -15,10 +15,29 @@ pub fn argument<T: serde::de::DeserializeOwned>() -> T {
+     argument_with_limits(crate::wire::DEFAULT_LIMITS)
+ }
+ pub fn argument_with_limits<T: serde::de::DeserializeOwned>(limits: crate::wire::Limits) -> T {
+-    crate::decode_arguments_with_limits(&argument_bytes_with_limit(limits.bytes), limits)
+-        .unwrap_or_else(|_| crate::trap("invalid or excessive Wire arguments"))
++    let len = cdk_rsx_sys::msg_arg_data_size();
++    if len > limits.bytes {
++        crate::trap("raw request exceeds endpoint byte allowance");
++    }
++    if len <= 256 {
++        let mut bytes = [0; 256];
++        if len != 0 {
++            cdk_rsx_sys::msg_arg_data_copy(&mut bytes[..len], 0);
++        }
++        crate::decode_arguments_with_limits(&bytes[..len], limits)
++            .unwrap_or_else(|_| crate::trap("invalid or excessive Wire arguments"))
++    } else {
++        let mut bytes = Vec::new();
++        bytes
++            .try_reserve_exact(len)
++            .unwrap_or_else(|_| crate::trap("Wire argument allocation failed"));
++        cdk_rsx_sys::msg_arg_data_copy_uninit(&mut bytes.spare_capacity_mut()[..len], 0);
++        // SAFETY: the system copy initializes the complete destination or traps.
++        unsafe { bytes.set_len(len) };
++        crate::decode_arguments_with_limits(&bytes, limits)
++            .unwrap_or_else(|_| crate::trap("invalid or excessive Wire arguments"))
++    }
+ }
+ pub fn reply<T: serde::Serialize>(value: T) {
+-    let bytes = crate::encode_reply(value).unwrap_or_else(|_| crate::trap("Wire reply rejected"));
+-    crate::api::msg_reply(bytes);
++    crate::reply_with_limits(value, crate::wire::DEFAULT_LIMITS);
+ }
+diff --git a/ver1/crates/cdk-rsx/src/wire.rs b/ver1/crates/cdk-rsx/src/wire.rs
+index dbca4a8a..a4190013 100644
+--- a/ver1/crates/cdk-rsx/src/wire.rs
++++ b/ver1/crates/cdk-rsx/src/wire.rs
+@@ -2,7 +2,9 @@
+ //! Owned results may leave the allocation scope, including across await.
+ 
+ use cdk_rsx_page_profile::scope_block;
+-pub use cdk_rsx_wire::{DEFAULT_LIMITS, Error, Int, Limits, Nat, WIRE_POLICY, assert_limits, bytes};
++pub use cdk_rsx_wire::{
++    DEFAULT_LIMITS, Error, Int, Limits, Nat, WIRE_POLICY, assert_limits, bytes,
++};
+ #[cfg(not(target_family = "wasm"))]
+ pub use cdk_rsx_wire::{Registry, Schema, WireBytesType, WireType, bytes_schema, serde_json};
+ use serde::{Deserialize, Serialize};
+@@ -12,6 +14,16 @@ pub fn encode<T: Serialize + ?Sized>(value: &T, limits: Limits) -> Result<Vec<u8
+         crate::codec_allocations(|| cdk_rsx_wire::encode(value, limits))
+     })
+ }
++/// Serialize once, then consume local output synchronously without retaining a loan.
++pub fn with_encoded<T: Serialize, R>(
++    value: T,
++    limits: Limits,
++    consume: impl FnOnce(&[u8]) -> R,
++) -> Result<R, Error> {
++    scope_block!(cdk_rsx_page_profile::labels::WIRE_ENCODE, {
++        crate::codec_allocations(|| cdk_rsx_wire::with_encoded(value, limits, consume))
++    })
++}
+ pub fn decode<'de, T: Deserialize<'de>>(bytes: &'de [u8], limits: Limits) -> Result<T, Error> {
+     scope_block!(cdk_rsx_page_profile::labels::WIRE_DECODE, {
+         crate::codec_allocations(|| cdk_rsx_wire::decode(bytes, limits))

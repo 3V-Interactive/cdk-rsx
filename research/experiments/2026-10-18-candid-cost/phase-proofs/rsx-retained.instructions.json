@@ -1,0 +1,424 @@
+{
+  "appended_functions": 12,
+  "appended_i64_globals": 24,
+  "control": "rsx-retained",
+  "counter_order": "whole,input,decode,encode,reply; each sum,count,last",
+  "format": "candid-phase-probes-v1",
+  "input": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-targets/worktrees/apps/research/experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/inputs/rsx-retained.original.wasm",
+  "input_bytes": 839626,
+  "input_interval_metric": "bounded argument-buffer acquisition, including allocation and IC input copy; later input-buffer destruction excluded",
+  "input_sha256": "f28d66c9a67638f2ff88ef9ffb80069ca643a69fd263838f5e25542a54ec1c4f",
+  "measured_linear_memory_writes": false,
+  "modified_functions": [
+    126,
+    129,
+    332,
+    333,
+    337
+  ],
+  "original_function_count": 1194,
+  "original_function_indices_unchanged": true,
+  "original_import_data_memory_table_custom_sections_unchanged": true,
+  "original_operator_bytes_preserved_after_removing_probes": true,
+  "output": "/srv/shared/code/icrustmem/tmp/2026-10-18-candid-cost/phase/rsx-retained.wasm",
+  "output_bytes": 841212,
+  "output_sha256": "2d1404b26f8becb37320d43ff071cae4b93fb7630b82b72f1476fc1d0905d633",
+  "phase_guard": "active selected export; each phase starts and stops exactly once per successful call",
+  "plan": {
+    "control": "rsx-retained",
+    "exports": {
+      "canister_update checkout": "$canister_update_checkout",
+      "canister_update preview": "$canister_update_preview",
+      "canister_update transfer": "$canister_update_transfer"
+    },
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-targets/worktrees/apps/research/experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/inputs/rsx-retained.original.wasm",
+    "points": [
+      {
+        "action": "start",
+        "expected_operator": "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize15new_with_config",
+        "function": 126,
+        "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "ordinal": 40,
+        "phase": "decode",
+        "side": "before"
+      },
+      {
+        "action": "stop",
+        "expected_operator": "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "function": 126,
+        "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "ordinal": 207,
+        "phase": "decode",
+        "side": "after"
+      },
+      {
+        "action": "start",
+        "expected_operator": "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize15new_with_config",
+        "function": 337,
+        "function_name": "canister_update transfer",
+        "ordinal": 241,
+        "phase": "decode",
+        "side": "before"
+      },
+      {
+        "action": "stop",
+        "expected_operator": "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "function": 337,
+        "function_name": "canister_update transfer",
+        "ordinal": 371,
+        "phase": "decode",
+        "side": "after"
+      },
+      {
+        "action": "start",
+        "expected_operator": "call $_RNvMNtCs4oSafAROLES_6candid3serNtB2_10IDLBuilder3new",
+        "function": 129,
+        "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "ordinal": 14,
+        "phase": "encode",
+        "side": "before"
+      },
+      {
+        "action": "stop",
+        "expected_operator": "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "function": 129,
+        "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "ordinal": 434,
+        "phase": "encode",
+        "side": "after"
+      },
+      {
+        "action": "start",
+        "expected_operator": "call $_RNvMNtCs4oSafAROLES_6candid3serNtB2_10IDLBuilder3new",
+        "function": 333,
+        "function_name": "canister_update preview",
+        "ordinal": 982,
+        "phase": "encode",
+        "side": "before"
+      },
+      {
+        "action": "stop",
+        "expected_operator": "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "function": 333,
+        "function_name": "canister_update preview",
+        "ordinal": 1358,
+        "phase": "encode",
+        "side": "after"
+      },
+      {
+        "action": "start",
+        "expected_operator": "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+        "function": 126,
+        "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "ordinal": 8,
+        "phase": "input",
+        "side": "before"
+      },
+      {
+        "action": "stop",
+        "expected_operator": "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+        "function": 126,
+        "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+        "ordinal": 8,
+        "phase": "input",
+        "side": "after"
+      },
+      {
+        "action": "start",
+        "expected_operator": "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+        "function": 337,
+        "function_name": "canister_update transfer",
+        "ordinal": 211,
+        "phase": "input",
+        "side": "before"
+      },
+      {
+        "action": "stop",
+        "expected_operator": "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+        "function": 337,
+        "function_name": "canister_update transfer",
+        "ordinal": 211,
+        "phase": "input",
+        "side": "after"
+      },
+      {
+        "action": "start",
+        "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+        "function": 332,
+        "function_name": "canister_update checkout",
+        "ordinal": 1446,
+        "phase": "reply",
+        "side": "before"
+      },
+      {
+        "action": "stop",
+        "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply",
+        "function": 332,
+        "function_name": "canister_update checkout",
+        "ordinal": 1448,
+        "phase": "reply",
+        "side": "after"
+      },
+      {
+        "action": "start",
+        "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+        "function": 333,
+        "function_name": "canister_update preview",
+        "ordinal": 1536,
+        "phase": "reply",
+        "side": "before"
+      },
+      {
+        "action": "stop",
+        "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply",
+        "function": 333,
+        "function_name": "canister_update preview",
+        "ordinal": 1538,
+        "phase": "reply",
+        "side": "after"
+      },
+      {
+        "action": "start",
+        "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+        "function": 337,
+        "function_name": "canister_update transfer",
+        "ordinal": 1161,
+        "phase": "reply",
+        "side": "before"
+      },
+      {
+        "action": "stop",
+        "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply",
+        "function": 337,
+        "function_name": "canister_update transfer",
+        "ordinal": 1163,
+        "phase": "reply",
+        "side": "after"
+      }
+    ],
+    "sha256": "f28d66c9a67638f2ff88ef9ffb80069ca643a69fd263838f5e25542a54ec1c4f"
+  },
+  "query": "15 top-level Nat64 on temporary grown page; IC discards query writes and growth",
+  "query_export": "canister_query candid_cost_totals",
+  "reply_interval_metric": "reply append through reply completion; output-buffer destruction excluded",
+  "resolved_points": [
+    {
+      "action": "start",
+      "callee": 703,
+      "expected_operator": "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize15new_with_config",
+      "function": 126,
+      "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "helper": 1210,
+      "offset": 87056,
+      "ordinal": 40,
+      "phase": "decode",
+      "side": "before"
+    },
+    {
+      "action": "stop",
+      "callee": 125,
+      "expected_operator": "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "function": 126,
+      "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "helper": 1211,
+      "offset": 87488,
+      "ordinal": 207,
+      "phase": "decode",
+      "side": "after"
+    },
+    {
+      "action": "start",
+      "callee": 703,
+      "expected_operator": "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize15new_with_config",
+      "function": 337,
+      "function_name": "canister_update transfer",
+      "helper": 1210,
+      "offset": 248406,
+      "ordinal": 241,
+      "phase": "decode",
+      "side": "before"
+    },
+    {
+      "action": "stop",
+      "callee": 125,
+      "expected_operator": "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "function": 337,
+      "function_name": "canister_update transfer",
+      "helper": 1211,
+      "offset": 248746,
+      "ordinal": 371,
+      "phase": "decode",
+      "side": "after"
+    },
+    {
+      "action": "start",
+      "callee": 718,
+      "expected_operator": "call $_RNvMNtCs4oSafAROLES_6candid3serNtB2_10IDLBuilder3new",
+      "function": 129,
+      "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "helper": 1212,
+      "offset": 88476,
+      "ordinal": 14,
+      "phase": "encode",
+      "side": "before"
+    },
+    {
+      "action": "stop",
+      "callee": 130,
+      "expected_operator": "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "function": 129,
+      "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "helper": 1213,
+      "offset": 89511,
+      "ordinal": 434,
+      "phase": "encode",
+      "side": "after"
+    },
+    {
+      "action": "start",
+      "callee": 718,
+      "expected_operator": "call $_RNvMNtCs4oSafAROLES_6candid3serNtB2_10IDLBuilder3new",
+      "function": 333,
+      "function_name": "canister_update preview",
+      "helper": 1212,
+      "offset": 237662,
+      "ordinal": 982,
+      "phase": "encode",
+      "side": "before"
+    },
+    {
+      "action": "stop",
+      "callee": 130,
+      "expected_operator": "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "function": 333,
+      "function_name": "canister_update preview",
+      "helper": 1213,
+      "offset": 238579,
+      "ordinal": 1358,
+      "phase": "encode",
+      "side": "after"
+    },
+    {
+      "action": "start",
+      "callee": 349,
+      "expected_operator": "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+      "function": 126,
+      "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "helper": 1208,
+      "offset": 86960,
+      "ordinal": 8,
+      "phase": "input",
+      "side": "before"
+    },
+    {
+      "action": "stop",
+      "callee": 349,
+      "expected_operator": "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+      "function": 126,
+      "function_name": "_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+      "helper": 1209,
+      "offset": 86966,
+      "ordinal": 8,
+      "phase": "input",
+      "side": "after"
+    },
+    {
+      "action": "start",
+      "callee": 349,
+      "expected_operator": "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+      "function": 337,
+      "function_name": "canister_update transfer",
+      "helper": 1208,
+      "offset": 248307,
+      "ordinal": 211,
+      "phase": "input",
+      "side": "before"
+    },
+    {
+      "action": "stop",
+      "callee": 349,
+      "expected_operator": "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+      "function": 337,
+      "function_name": "canister_update transfer",
+      "helper": 1209,
+      "offset": 248313,
+      "ordinal": 211,
+      "phase": "input",
+      "side": "after"
+    },
+    {
+      "action": "start",
+      "callee": 1,
+      "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+      "function": 332,
+      "function_name": "canister_update checkout",
+      "helper": 1214,
+      "offset": 234563,
+      "ordinal": 1446,
+      "phase": "reply",
+      "side": "before"
+    },
+    {
+      "action": "stop",
+      "callee": 2,
+      "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply",
+      "function": 332,
+      "function_name": "canister_update checkout",
+      "helper": 1215,
+      "offset": 234576,
+      "ordinal": 1448,
+      "phase": "reply",
+      "side": "after"
+    },
+    {
+      "action": "start",
+      "callee": 1,
+      "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+      "function": 333,
+      "function_name": "canister_update preview",
+      "helper": 1214,
+      "offset": 239043,
+      "ordinal": 1536,
+      "phase": "reply",
+      "side": "before"
+    },
+    {
+      "action": "stop",
+      "callee": 2,
+      "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply",
+      "function": 333,
+      "function_name": "canister_update preview",
+      "helper": 1215,
+      "offset": 239056,
+      "ordinal": 1538,
+      "phase": "reply",
+      "side": "after"
+    },
+    {
+      "action": "start",
+      "callee": 1,
+      "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+      "function": 337,
+      "function_name": "canister_update transfer",
+      "helper": 1214,
+      "offset": 250754,
+      "ordinal": 1161,
+      "phase": "reply",
+      "side": "before"
+    },
+    {
+      "action": "stop",
+      "callee": 2,
+      "expected_operator": "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply",
+      "function": 337,
+      "function_name": "canister_update transfer",
+      "helper": 1215,
+      "offset": 250767,
+      "ordinal": 1163,
+      "phase": "reply",
+      "side": "after"
+    }
+  ],
+  "serialization_interval_metric": "metered constructor-through-successful-destructor intervals; caller setup and transport excluded; includes tiny probes/basic-block precharge; no subtraction",
+  "whole_metric": "actual original generated endpoint through return with all phase probes; excludes later validation bookkeeping except precharged block"
+}

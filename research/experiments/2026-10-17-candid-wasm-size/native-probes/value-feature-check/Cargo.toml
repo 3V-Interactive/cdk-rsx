@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "candid-value-feature-contract"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+candid = { path = "../../vendor/candid", features = ["value"] }
+serde = { version = "1", features = ["derive"] }
+
+[patch.crates-io]
+candid_derive = { path = "../../vendor/candid_derive" }
+
+[profile.dev]
+debug = 0
+incremental = false

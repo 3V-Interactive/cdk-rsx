@@ -1,0 +1,701 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/hylix/map.rs b/ver1/crates/cdk-rsx-collections/src/hylix/map.rs
+index 23ec422352b1eb2f3adbeff9436188de0d493d52..ba9988f143e197b5c679275d8c9dfd88e4cec41a 100644
+--- a/ver1/crates/cdk-rsx-collections/src/hylix/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hylix/map.rs
+@@ -6,6 +6,8 @@
+ //! mutations move packed planes without decoding unchanged owners. Retirement
+ //! and bulk conversion decode the owners they consume. Spare allocation bytes
+ //! never contain live owners and are neither decoded nor rewritten.
++//! Leaves reserve only their full key/value planes; branches also reserve
++//! their full child plane. Both use the same capacity and packed live prefix.
+ use super::{Edit, Read, must};
+ use cdk_rsx_engine_hylix::{
+     Block, Codec, Error, HylixValue, Result, Storage, with_storage, with_storage_read,
+@@ -94,8 +96,8 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
+         }
+     };
+     const DEGREE: usize = (Self::CAPACITY + 1) / 2;
+-    const NODE_SIZE: usize =
+-        NODE_HEADER + Self::CAPACITY * (K::SIZE + V::SIZE) + (Self::CAPACITY + 1) * Block::SIZE;
++    const LEAF_SIZE: usize = NODE_HEADER + Self::CAPACITY * (K::SIZE + V::SIZE);
++    const NODE_SIZE: usize = Self::LEAF_SIZE + (Self::CAPACITY + 1) * Block::SIZE;
+ 
+     pub const fn new() -> Self {
+         Self {
+@@ -117,10 +119,17 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
+     pub const fn node_keys() -> usize {
+         Self::CAPACITY
+     }
++    fn allocation_size(leaf: bool) -> usize {
++        if leaf {
++            Self::LEAF_SIZE
++        } else {
++            Self::NODE_SIZE
++        }
++    }
+ 
+     fn read_encoded(storage: &dyn Storage, block: Block) -> Result<EncodedNode> {
+         let mut encoded = None;
+-        storage.read_with(block, 0, Self::NODE_SIZE, &mut |bytes| {
++        storage.read_prefix_with(block, Self::NODE_SIZE, &mut |bytes| {
+             let (count, leaf) = Self::header(bytes)?;
+             encoded = Some(EncodedNode {
+                 bytes: bytes[..Self::encoded_size(count, leaf)].to_vec(),
+@@ -129,14 +138,21 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
+             });
+             Ok(())
+         })?;
+-        Ok(encoded.expect("Storage::read_with must call its visitor"))
++        Ok(encoded.expect("Storage::read_prefix_with must call its visitor"))
+     }
+     fn header(bytes: &[u8]) -> Result<(usize, bool)> {
++        if bytes.len() < NODE_HEADER {
++            return Err(Error::Bounds);
++        }
+         let count = u16::from_le_bytes(bytes[..2].try_into().unwrap()) as usize;
+         if count > Self::CAPACITY || bytes[2] > 1 {
+             return Err(Error::Corrupt("stable map node"));
+         }
+-        Ok((count, bytes[2] == 1))
++        let leaf = bytes[2] == 1;
++        if bytes.len() < Self::allocation_size(leaf) {
++            return Err(Error::Bounds);
++        }
++        Ok((count, leaf))
+     }
+     fn encoded_size(count: usize, leaf: bool) -> usize {
+         Self::children_at(count) + if leaf { 0 } else { (count + 1) * Block::SIZE }
+@@ -202,12 +218,12 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
+     }
+     fn read_node(storage: &dyn Storage, block: Block) -> Result<Node<K, V>> {
+         let mut node = None;
+-        storage.read_with(block, 0, Self::NODE_SIZE, &mut |bytes| {
++        storage.read_prefix_with(block, Self::NODE_SIZE, &mut |bytes| {
+             let (count, leaf) = Self::header(bytes)?;
+             node = Some(Self::decode_node(bytes, count, leaf)?);
+             Ok(())
+         })?;
+-        Ok(node.expect("Storage::read_with must call its visitor"))
++        Ok(node.expect("Storage::read_prefix_with must call its visitor"))
+     }
+     fn decode_node(bytes: &[u8], count: usize, leaf: bool) -> Result<Node<K, V>> {
+         let mut node = Node {
+@@ -248,7 +264,7 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
+         storage.write(block, 0, &bytes)
+     }
+     fn allocate_node(storage: &mut dyn Storage, node: &Node<K, V>) -> Result<Block> {
+-        let block = storage.allocate(Self::NODE_SIZE as u64)?;
++        let block = storage.allocate(Self::allocation_size(node.is_leaf()) as u64)?;
+         Self::write_node(storage, block, node)?;
+         Ok(block)
+     }
+@@ -266,7 +282,7 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
+         storage.write(block, 0, &node.bytes)
+     }
+     fn allocate_encoded(storage: &mut dyn Storage, node: &EncodedNode) -> Result<Block> {
+-        let block = storage.allocate(Self::NODE_SIZE as u64)?;
++        let block = storage.allocate(Self::allocation_size(node.leaf) as u64)?;
+         Self::write_encoded(storage, block, node)?;
+         Ok(block)
+     }
+@@ -436,7 +452,7 @@ impl<K: HylixValue, V: HylixValue> Map<K, V> {
+         while !block.is_null() {
+             let mut found = None;
+             let mut next = Block::NULL;
+-            storage.read_with(block, 0, Self::NODE_SIZE, &mut |bytes| {
++            storage.read_prefix_with(block, Self::NODE_SIZE, &mut |bytes| {
+                 let (count, leaf) = Self::header(bytes)?;
+                 match Self::search_in(bytes, count, compare)? {
+                     Ok(index) => {
+@@ -547,7 +563,7 @@ impl<K: Key<K>, V: HylixValue> Map<K, V> {
+         let compare = |saved: &K| saved.compare(&key, storage);
+         let mut encoded_root = None;
+         let mut existing = None;
+-        storage.read_with(self.root, 0, Self::NODE_SIZE, &mut |bytes| {
++        storage.read_prefix_with(self.root, Self::NODE_SIZE, &mut |bytes| {
+             let (count, leaf) = Self::header(bytes)?;
+             existing = match Self::search_in(bytes, count, &compare)? {
+                 Ok(index) => Some((
+diff --git a/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs b/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs
+index 9620c575fbfa6a7701967c7ae9f3111ca07b4a9d..daa62f9da9c1511929db15a862926e1cbbf411d3 100644
+--- a/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs
++++ b/ver1/crates/cdk-rsx-collections/src/hylix/map_decode_tests.rs
+@@ -83,7 +83,7 @@ impl LoanedNode {
+     fn new(count: usize, leaf: bool) -> Self {
+         type Tree = Map<u64, u64>;
+         // Poison unused slots: they are initialized storage, never live rows.
+-        let mut bytes = vec![0xa5; Tree::NODE_SIZE];
++        let mut bytes = vec![0xa5; Tree::allocation_size(leaf)];
+         (count as u16).encode(&mut bytes[..2]);
+         bytes[2] = u8::from(leaf);
+         if !leaf {
+@@ -195,7 +195,8 @@ fn packed_live_rows_keep_keys_contiguous_and_spare_bytes_inert() {
+     assert_eq!(Tree::value_at(&encoded, 2).unwrap(), 290);
+ 
+     node.children = (0..4).map(|index| block(64 + index * 64)).collect();
+-    storage.written_bytes = 0;
++    // Kind changes require a separately sized allocation, as on root split.
++    let mut storage = LoanedNode::new(0, false);
+     Tree::write_node(&mut storage, block(16), &node).unwrap();
+     expected[2] = 0;
+     for child in &node.children {
+@@ -330,23 +331,140 @@ fn node_visits_preserve_live_generation_and_logical_bounds() {
+             assert!(Tree::read_node(storage, old).is_err());
+             assert!(Tree::read_remove_node(storage, old).is_err());
+             assert_eq!(Tree::read_node(storage, current)?.entries.len(), 5);
+-            let short = storage.allocate(Tree::NODE_SIZE as u64 - 1)?;
+-            storage.write(short, 0, &encoded.bytes[..Tree::NODE_SIZE - 1])?;
+-            assert!(matches!(
+-                Tree::read_node(storage, short),
+-                Err(Error::Bounds)
+-            ));
+-            assert!(matches!(
+-                Tree::read_remove_node(storage, short),
+-                Err(Error::Bounds)
+-            ));
+-            storage.deallocate(short)?;
++            for leaf in [true, false] {
++                let encoded = LoanedNode::new(5, leaf);
++                let len = Tree::allocation_size(leaf) - 1;
++                let short = storage.allocate(len as u64)?;
++                storage.write(short, 0, &encoded.bytes[..len])?;
++                assert!(matches!(
++                    Tree::read_node(storage, short),
++                    Err(Error::Bounds)
++                ));
++                assert!(matches!(
++                    Tree::read_remove_node(storage, short),
++                    Err(Error::Bounds)
++                ));
++                assert!(matches!(
++                    Tree::locate_from(storage, short, &|key| key.cmp(&2)),
++                    Err(Error::Bounds)
++                ));
++                let mut tree = Tree {
++                    root: short,
++                    len: 5,
++                    marker: PhantomData,
++                };
++                assert!(matches!(tree.insert_in(storage, 2, 0), Err(Error::Bounds)));
++                storage.deallocate(short)?;
++            }
+             storage.deallocate(current)
+         })
+     })
+     .unwrap();
+ }
+ 
++#[test]
++fn short_prefixes_validate_the_declared_node_kind_before_any_row_decode() {
++    type Tree = Map<u64, Observed>;
++    for (leaf, len) in [
++        (true, 1),
++        (true, NODE_HEADER - 1),
++        (true, Tree::LEAF_SIZE - 1),
++        (false, Tree::LEAF_SIZE),
++        (false, Tree::NODE_SIZE - 1),
++    ] {
++        let mut storage = LoanedNode::new(0, leaf);
++        storage.bytes.truncate(len);
++        DECODES.set(0);
++        assert!(matches!(
++            Tree::read_encoded(&storage, block(16)),
++            Err(Error::Bounds)
++        ));
++        assert!(matches!(
++            Tree::read_node(&storage, block(16)),
++            Err(Error::Bounds)
++        ));
++        assert!(matches!(
++            Tree::locate_from(&storage, block(16), &|key| key.cmp(&2)),
++            Err(Error::Bounds)
++        ));
++        let mut tree = Tree {
++            root: block(16),
++            len: 0,
++            marker: PhantomData,
++        };
++        assert!(matches!(
++            tree.insert_in(&mut storage, 2, Observed(1002)),
++            Err(Error::Bounds)
++        ));
++        assert_eq!((DECODES.get(), storage.written_bytes), (0, 0));
++    }
++}
++
++#[test]
++fn split_borrow_merge_and_root_collapse_keep_kind_sized_allocations() {
++    use cdk_rsx_engine_hylix::{Arena, WorkingSetConfig, using};
++    use cdk_rsx_platform::memory::VecMemory;
++    type Tree = Map<u64, u64>;
++    fn validate(storage: &dyn Storage, block: Block) -> Result<(usize, usize)> {
++        let node = Tree::read_encoded(storage, block)?;
++        assert_eq!(storage.len(block)?, Tree::allocation_size(node.leaf) as u64);
++        let mut counts = (usize::from(node.leaf), usize::from(!node.leaf));
++        if !node.leaf {
++            for index in 0..=node.count {
++                let child = validate(storage, Tree::child_at(&node, index)?.unwrap())?;
++                counts.0 += child.0;
++                counts.1 += child.1;
++            }
++        }
++        Ok(counts)
++    }
++    assert_eq!(
++        (Tree::CAPACITY, Tree::LEAF_SIZE, Tree::NODE_SIZE),
++        (31, 504, 1016)
++    );
++    let mut arena = Arena::format_with_config(
++        VecMemory::new(),
++        [0x67; 32],
++        WorkingSetConfig {
++            max_segments: 1,
++            ..WorkingSetConfig::default()
++        },
++    )
++    .unwrap();
++    let mut tree = Tree::new();
++    let mut expected = std::collections::BTreeMap::new();
++    using(&mut arena, || {
++        // A permutation exercises non-edge splits before removing alternating
++        // and then all remaining rows through rotations, merges and collapse.
++        for index in 0..2048 {
++            let key = index * 701 % 2048;
++            assert_eq!(tree.insert(key, key + 9), expected.insert(key, key + 9));
++        }
++        let counts = with_storage_read(|storage| validate(storage, tree.root))?;
++        assert!(counts.0 > 1 && counts.1 > 1);
++        for parity in [1, 0] {
++            for key in (parity..2048).step_by(2) {
++                assert_eq!(tree.remove(&key), expected.remove(&key));
++                if key % 127 == 0 && !tree.root.is_null() {
++                    with_storage_read(|storage| validate(storage, tree.root))?;
++                    assert_eq!(
++                        tree.iter()
++                            .map(|(k, v)| (*k, *v))
++                            .collect::<std::vec::Vec<_>>(),
++                        expected
++                            .iter()
++                            .map(|(&k, &v)| (k, v))
++                            .collect::<std::vec::Vec<_>>()
++                    );
++                }
++            }
++        }
++        assert!(tree.is_empty() && tree.root.is_null());
++        Ok(())
++    })
++    .unwrap();
++}
++
+ #[test]
+ fn decode_errors_release_provider_pins_without_changing_ownership() {
+     use cdk_rsx_engine_hylix::{Arena, using};
+diff --git a/ver1/crates/cdk-rsx-collections/tests/hylix_map_prefix.rs b/ver1/crates/cdk-rsx-collections/tests/hylix_map_prefix.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8a77ec6f8f690d47b5faed341aad9a25a7abf42
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/hylix_map_prefix.rs
+@@ -0,0 +1,52 @@
++use cdk_rsx_collections::hylix::{self, Map, String};
++use cdk_rsx_engine_hylix::{Arena, WorkingSetConfig, using, using_read};
++use cdk_rsx_platform::memory::VecMemory;
++
++#[test]
++fn owned_key_comparisons_can_read_other_segments_with_one_cached_entry() {
++    let config = WorkingSetConfig {
++        max_segments: 1,
++        ..WorkingSetConfig::default()
++    };
++    let mut arena = Arena::format_with_config(VecMemory::new(), [0x68; 32], config).unwrap();
++    let name = |key| format!("{key:04}-{}", "k".repeat(257 + key as usize % 73));
++    let mut map = Map::<String, (u64, [u8; 13])>::new();
++    using(&mut arena, || {
++        for key in (0..256).map(|index| index * 197 % 256) {
++            assert!(
++                map.insert(String::from_str(&name(key)), (key, [key as u8; 13]))
++                    .is_none()
++            );
++        }
++        Ok(())
++    })
++    .unwrap();
++    let memory = arena.into_memory();
++    let mut arena = Arena::open_with_config(memory, [0x68; 32], config).unwrap();
++    using_read(&arena, || {
++        for key in 0..256 {
++            let row = map.get(name(key).as_str()).unwrap();
++            assert_eq!(*row, (key, [key as u8; 13]));
++        }
++        assert!(map.get("missing").is_none());
++        assert_eq!(
++            map.iter()
++                .map(|(key, _)| key.to_transient())
++                .collect::<Vec<_>>(),
++            (0..256).map(name).collect::<Vec<_>>()
++        );
++        Ok(())
++    })
++    .unwrap();
++    using(&mut arena, || {
++        for key in (0..256).rev() {
++            let (owner, row) = map.remove_entry(name(key).as_str()).unwrap();
++            assert_eq!(row, (key, [key as u8; 13]));
++            hylix::retire(owner);
++        }
++        assert!(map.is_empty());
++        hylix::retire(map);
++        Ok(())
++    })
++    .unwrap();
++}
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs b/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs
+index 45614b6a50d1f0ce62dc184a7e6e8988d09ed9c5..391d787282efd8a7c59bb0c084f85ab1ede2a93b 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/src/arena.rs
+@@ -124,6 +124,29 @@ pub trait Storage {
+         self.read(block, at, &mut bytes)?;
+         visit(&bytes)
+     }
++    /// Visit exactly the first `min(max_len, self.len(block)?)` initialized
++    /// allocation bytes, once after live-generation validation. Even a zero
++    /// maximum validates a nonnull identity. NULL has an empty prefix. The
++    /// slice is scoped to this call; spare bytes are not necessarily records.
++    /// The default preserves wrapper observation through `len` and `read_with`.
++    ///
++    /// ```compile_fail
++    /// use cdk_rsx_engine_hylix::{Block, Storage};
++    /// fn escape(storage: &dyn Storage, block: Block) -> Option<&[u8]> {
++    ///     let mut saved = None;
++    ///     storage.read_prefix_with(block, 8, &mut |bytes| { saved = Some(bytes); Ok(()) }).unwrap();
++    ///     saved
++    /// }
++    /// ```
++    fn read_prefix_with(
++        &self,
++        block: Block,
++        max_len: usize,
++        visit: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<()> {
++        let len = self.len(block)?.min(max_len as u64) as usize;
++        self.read_with(block, 0, len, visit)
++    }
+ }
+ 
+ /// One stable offset space with class-local slabs and bounded working segments.
+@@ -461,6 +484,34 @@ impl<M: Memory> Storage for Arena<M> {
+         let offset = self.checked_address(block, at, len)?;
+         self.working.visit(offset, len, visit)
+     }
++    fn read_prefix_with(&self, block: Block, max_len: usize, visit: &mut dyn FnMut(&[u8]) -> Result<()>) -> Result<()> {
++        if block.is_null() { return visit(&[]); }
++        if self.working.active() {
++            Self::address(block)?;
++            let header_at = block.offset - HEADER_BYTES;
++            let segment = self.working.segment_bytes() as u64;
++            let available = (segment - (header_at & (segment - 1)) - HEADER_BYTES) as usize;
++            let span = HEADER_BYTES as usize + max_len.min(available);
++            let crossing = self.working.visit(header_at, span, |bytes| {
++                let header = self.decode_header(block, bytes)?;
++                let len = header.len.min(max_len as u64) as usize;
++                if len <= available {
++                    visit(&bytes[HEADER_BYTES as usize..HEADER_BYTES as usize + len])?;
++                    Ok(None)
++                } else {
++                    Ok(Some(len))
++                }
++            })?;
++            // The header pin has ended before a crossing read loads any more
++            // segments or invokes the visitor. The validated length is enough.
++            return match crossing {
++                Some(len) => self.working.visit(block.offset, len, visit),
++                None => Ok(()),
++            };
++        }
++        let len = self.header(block)?.len.min(max_len as u64) as usize;
++        self.working.visit(block.offset, len, visit)
++    }
+     fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
+         let offset = self.checked_address(block, at, bytes.len())?;
+         self.persist(offset, bytes);
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/tests/allocation_prefix.rs b/ver1/crates/cdk-rsx-engine-hylix/tests/allocation_prefix.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b892d0e97da3613c4121c3ccae9c7fb1eb92d22d
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-engine-hylix/tests/allocation_prefix.rs
+@@ -0,0 +1,231 @@
++use cdk_rsx_engine_hylix::{Arena, Block, Error, Result, Storage, WorkingSetConfig, using_read};
++use cdk_rsx_platform::memory::VecMemory;
++use std::cell::RefCell;
++
++#[test]
++fn prefixes_are_bounded_at_segment_edges_and_visit_once() {
++    let mut arena = Arena::format(VecMemory::new(), [0x61; 32]).unwrap();
++    let mut blocks = Vec::new();
++    for index in 0..4 {
++        let block = arena.allocate(504).unwrap();
++        arena.write(block, 0, &[index + 1; 504]).unwrap();
++        blocks.push(block);
++    }
++    assert_eq!((blocks[3].offset() - 16) % 4096, 3072);
++    for active in [false, true] {
++        let check = || {
++            for (index, &block) in blocks.iter().enumerate() {
++                for max_len in [0, 1, 503, 504, 1016, usize::MAX] {
++                    let mut calls = 0;
++                    arena.read_prefix_with(block, max_len, &mut |bytes| {
++                        calls += 1;
++                        assert_eq!(bytes, &vec![index as u8 + 1; max_len.min(504)]);
++                        Ok(())
++                    })?;
++                    assert_eq!(calls, 1);
++                }
++            }
++            for max_len in [0, 1, usize::MAX] {
++                let mut calls = 0;
++                arena.read_prefix_with(Block::NULL, max_len, &mut |bytes| {
++                    assert!(bytes.is_empty());
++                    calls += 1;
++                    Ok(())
++                })?;
++                assert_eq!(calls, 1);
++            }
++            Ok(())
++        };
++        if active {
++            using_read(&arena, check).unwrap();
++        } else {
++            check().unwrap();
++        }
++    }
++}
++
++#[cfg(feature = "working-set-profile")]
++#[test]
++fn edge_prefixes_use_one_lookup_and_crossing_prefixes_release_the_header_pin() {
++    let config = WorkingSetConfig {
++        max_segments: 1,
++        ..WorkingSetConfig::default()
++    };
++    let mut arena = Arena::format_with_config(VecMemory::new(), [0x62; 32], config).unwrap();
++    let mut last = Block::NULL;
++    for _ in 0..4 {
++        last = arena.allocate(504).unwrap();
++        arena.write(last, 0, &[7; 504]).unwrap();
++    }
++    using_read(&arena, || {
++        arena.reset_working_set_stats();
++        for _ in 0..3 {
++            arena.read_prefix_with(last, 1016, &mut |bytes| {
++                assert_eq!(bytes, &[7; 504]);
++                Ok(())
++            })?;
++        }
++        let stats = arena.working_set_stats();
++        assert_eq!(
++            (stats.misses, stats.hits, stats.reads, stats.crossing_reads),
++            (1, 2, 1, 0)
++        );
++        Ok(())
++    })
++    .unwrap();
++    let wide = arena.allocate(8192).unwrap();
++    arena.write(wide, 0, &[9; 8192]).unwrap();
++    using_read(&arena, || {
++        arena.reset_working_set_stats();
++        arena.read_prefix_with(wide, usize::MAX, &mut |bytes| {
++            assert_eq!(bytes, &[9; 8192]);
++            // The crossing workspace is independent of every cache pin, so
++            // even a one-entry cache serves nested immutable reads normally.
++            arena.read_prefix_with(last, 1, &mut |nested| {
++                assert_eq!(nested, &[7]);
++                Ok(())
++            })?;
++            assert_eq!(bytes, &[9; 8192]);
++            Ok(())
++        })?;
++        let stats = arena.working_set_stats();
++        assert_eq!(stats.uncached_reads, 0);
++        assert_eq!(stats.crossing_reads, 1);
++        assert_eq!(stats.peak_segments, 1);
++        Ok(())
++    })
++    .unwrap();
++}
++
++#[test]
++fn zero_maximum_still_checks_stale_generation_and_errors_never_visit() {
++    let mut arena = Arena::format(VecMemory::new(), [0x63; 32]).unwrap();
++    let old = arena.allocate(19).unwrap();
++    arena.write(old, 0, &[3; 19]).unwrap();
++    arena.deallocate(old).unwrap();
++    let current = arena.allocate(19).unwrap();
++    assert_eq!(old.offset(), current.offset());
++    arena.write(current, 0, &[5; 19]).unwrap();
++    using_read(&arena, || {
++        for max_len in [0, 1, usize::MAX] {
++            assert_eq!(
++                arena.read_prefix_with(old, max_len, &mut |_| panic!("stale callback")),
++                Err(Error::Corrupt("stale Hylix block"))
++            );
++        }
++        let error = Error::InvalidInput("visitor error");
++        assert_eq!(
++            arena.read_prefix_with(current, 3, &mut |_| Err(error.clone())),
++            Err(error)
++        );
++        let unwind = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++            let _ = arena.read_prefix_with(current, 3, &mut |_| panic!("visitor unwind"));
++        }));
++        assert!(unwind.is_err());
++        arena.read_prefix_with(current, 19, &mut |bytes| {
++            assert_eq!(bytes, &[5; 19]);
++            Ok(())
++        })
++    })
++    .unwrap();
++    arena.deallocate(current).unwrap();
++}
++
++struct Observed {
++    arena: Arena<VecMemory>,
++    events: RefCell<Vec<(&'static str, usize)>>,
++}
++impl Storage for Observed {
++    fn frame_begin(&self, writable: bool) -> Result<()> {
++        self.events
++            .borrow_mut()
++            .push(("begin", usize::from(writable)));
++        self.arena.frame_begin(writable)
++    }
++    fn frame_finish(&mut self) -> Result<()> {
++        self.arena.frame_finish()
++    }
++    fn frame_discard(&self) {
++        self.events.borrow_mut().push(("discard", 0));
++        self.arena.frame_discard();
++    }
++    fn allocate(&mut self, len: u64) -> Result<Block> {
++        self.arena.allocate(len)
++    }
++    fn deallocate(&mut self, block: Block) -> Result<()> {
++        self.arena.deallocate(block)
++    }
++    fn resize(&mut self, block: Block, len: u64) -> Result<Block> {
++        self.arena.resize(block, len)
++    }
++    fn len(&self, block: Block) -> Result<u64> {
++        self.events.borrow_mut().push(("len", 0));
++        self.arena.len(block)
++    }
++    fn read(&self, block: Block, at: u64, bytes: &mut [u8]) -> Result<()> {
++        self.arena.read(block, at, bytes)
++    }
++    fn write(&mut self, block: Block, at: u64, bytes: &[u8]) -> Result<()> {
++        self.arena.write(block, at, bytes)
++    }
++    fn read_with(
++        &self,
++        block: Block,
++        at: u64,
++        len: usize,
++        visit: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<()> {
++        self.events.borrow_mut().push(("read_with", len));
++        self.arena.read_with(block, at, len, visit)
++    }
++}
++
++#[test]
++fn default_prefix_keeps_wrapper_len_read_and_frame_hooks() {
++    let arena = Arena::format(VecMemory::new(), [0x64; 32]).unwrap();
++    let mut storage = Observed {
++        arena,
++        events: RefCell::new(Vec::new()),
++    };
++    let block = storage.allocate(19).unwrap();
++    storage.write(block, 0, &[11; 19]).unwrap();
++    using_read(&storage, || {
++        for max_len in [0, 7, usize::MAX] {
++            let mut calls = 0;
++            storage.read_prefix_with(block, max_len, &mut |bytes| {
++                calls += 1;
++                assert_eq!(bytes, &vec![11; max_len.min(19)]);
++                Ok(())
++            })?;
++            assert_eq!(calls, 1);
++        }
++        storage.read_prefix_with(Block::NULL, usize::MAX, &mut |bytes| {
++            assert!(bytes.is_empty());
++            Ok(())
++        })
++    })
++    .unwrap();
++    assert_eq!(
++        &*storage.events.borrow(),
++        &[
++            ("begin", 0),
++            ("len", 0),
++            ("read_with", 0),
++            ("len", 0),
++            ("read_with", 7),
++            ("len", 0),
++            ("read_with", 19),
++            ("len", 0),
++            ("read_with", 0),
++            ("discard", 0)
++        ]
++    );
++    storage.deallocate(block).unwrap();
++    storage.events.borrow_mut().clear();
++    assert!(
++        storage
++            .read_prefix_with(block, 0, &mut |_| panic!("stale wrapper callback"))
++            .is_err()
++    );
++    assert_eq!(&*storage.events.borrow(), &[("len", 0)]);
++}
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/tests/arena_prefix.rs b/ver1/crates/cdk-rsx-engine-hylix/tests/arena_prefix.rs
+index b61d61216625d236d05cac66d266111e60c4726e..220850049a864db28116f05eb67c71c444ed4a08 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/tests/arena_prefix.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/tests/arena_prefix.rs
+@@ -45,6 +45,8 @@ unsafe impl Memory for Checked {
+             zeroed: out.iter().all(|byte| *byte == 0),
+         });
+         if self.trace.fail.replace(false) {
++            let prefix = out.len().min(7);
++            out[..prefix].fill(0xdd);
+             return Err(Error::Capacity);
+         }
+         self.memory.read(at, out)
+@@ -140,11 +142,30 @@ fn buffered_visitors_check_logical_ranges_and_corrupt_headers_before_callbacks()
+         let arena = Arena::open(changed, [53; 32]).unwrap();
+         cdk_rsx_engine_hylix::using_read(&arena, || {
+             assert_eq!(arena.read_with(block, 0, 1, &mut |_| panic!("corrupt header reached callback")), Err(Error::Corrupt(error)));
++            for max_len in [0, 1, usize::MAX] {
++                assert_eq!(arena.read_prefix_with(block, max_len, &mut |_| panic!("corrupt prefix reached callback")), Err(Error::Corrupt(error)));
++            }
+             Ok(())
+         }).unwrap();
+     }
+ }
+ 
++#[test]
++fn failed_prefix_fill_never_publishes_partial_provider_bytes() {
++    let (mut arena, trace) = fresh();
++    let block = arena.allocate(504).unwrap();
++    arena.write(block, 0, &[23; 504]).unwrap();
++    trace.fail.set(true);
++    cdk_rsx_engine_hylix::using_read(&arena, || {
++        assert_eq!(arena.read_prefix_with(block, usize::MAX,
++            &mut |_| panic!("partial failed fill reached visitor")), Err(Error::Capacity));
++        arena.read_prefix_with(block, usize::MAX, &mut |bytes| {
++            assert_eq!(bytes, &[23; 504]);
++            Ok(())
++        })
++    }).unwrap();
++}
++
+ #[test]
+ fn visitor_unwind_releases_segment_pin_and_provider_read_borrow() {
+     let (mut arena, trace) = fresh();

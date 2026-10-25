@@ -1,0 +1,24 @@
+type Action = variant { Read; Scan; Seal; Remove; Build; Replace; Append };
+type Measurement = record {
+  output : Output;
+  instructions : nat64;
+  loop_instructions : nat64;
+};
+type Output = record {
+  ids : vec blob;
+  values : vec opt nat64;
+  visited : nat64;
+  bytes : blob;
+};
+type Request = record {
+  ids : vec blob;
+  action : Action;
+  keys : vec nat64;
+  bytes : blob;
+};
+type State = record { entries : nat64; counters : vec record { text; nat64 } };
+service : (nat64) -> {
+  check : (Request) -> (Output) query;
+  measure : (Request) -> (Measurement);
+  state : () -> (State) query;
+}

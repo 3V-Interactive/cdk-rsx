@@ -1,0 +1,650 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling memchr v2.8.3
+   Compiling serde_core v1.0.229
+   Compiling libc v0.2.190
+   Compiling serde v1.0.229
+   Compiling fnv v1.0.7
+   Compiling version_check v0.9.5
+   Compiling regex-syntax v0.8.11
+   Compiling cfg-if v1.0.5
+   Compiling find-msvc-tools v0.1.14
+   Compiling object v0.39.1
+   Compiling shlex v2.0.1
+   Compiling strsim v0.11.1
+   Compiling typenum v1.20.1
+   Compiling parking_lot_core v0.9.12
+   Compiling either v1.19.0
+   Compiling ident_case v1.0.1
+   Compiling crunchy v0.2.4
+   Compiling autocfg v1.5.1
+   Compiling scopeguard v1.2.0
+   Compiling smallvec v1.16.3
+   Compiling foldhash v0.2.0
+   Compiling siphasher v1.0.4
+   Compiling equivalent v1.0.3
+   Compiling tiny-keccak v2.0.2
+   Compiling ucd-trie v0.1.7
+   Compiling lazy_static v1.5.1
+   Compiling hashbrown v0.17.1
+   Compiling log v0.4.34
+   Compiling thiserror v1.0.69
+   Compiling same-file v1.0.6
+   Compiling new_debug_unreachable v1.0.6
+   Compiling fixedbitset v0.4.2
+   Compiling zmij v1.0.23
+   Compiling bit-vec v0.6.3
+   Compiling binrw_derive v0.15.2
+   Compiling precomputed-hash v0.1.1
+   Compiling crc32fast v1.5.2
+   Compiling thiserror v2.0.21
+   Compiling cpufeatures v0.2.17
+   Compiling beef v0.5.2
+   Compiling anyhow v1.0.104
+   Compiling unicode-xid v0.2.6
+   Compiling paste v1.0.15
+   Compiling lock_api v0.4.14
+   Compiling serde_json v1.0.154
+   Compiling pico-args v0.5.0
+   Compiling binrw v0.15.2
+   Compiling arrayvec v0.5.2
+   Compiling itoa v1.0.18
+   Compiling unicode-width v0.2.2
+   Compiling num-modular v0.6.5
+   Compiling bytemuck v1.25.2
+   Compiling data-encoding v2.11.1
+   Compiling typed-arena v2.0.2
+   Compiling winnow v0.7.15
+   Compiling array-init v2.1.0
+   Compiling arbitrary v1.5.0
+   Compiling unicode-width v0.1.14
+   Compiling leb128 v0.2.7
+   Compiling unicode-segmentation v1.13.3
+   Compiling byteorder v1.5.0
+   Compiling bitflags v2.13.2
+   Compiling termcolor v1.4.1
+   Compiling cc v1.8.0
+   Compiling phf_shared v0.11.3
+   Compiling itertools v0.11.0
+   Compiling ena v0.14.4
+   Compiling walkdir v2.5.0
+   Compiling hex v0.4.3
+   Compiling semver v1.0.28
+   Compiling leb128fmt v0.1.0
+   Compiling lalrpop-util v0.20.2
+   Compiling generic-array v0.14.7
+   Compiling bit-set v0.5.3
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-platform)
+   Compiling num-traits v0.2.19
+   Compiling pretty v0.12.5
+   Compiling aho-corasick v1.1.5
+   Compiling pest v2.9.2
+   Compiling codespan-reporting v0.11.1
+   Compiling convert_case v0.6.0
+   Compiling indexmap v2.14.2
+   Compiling num-order v1.2.0
+   Compiling syn v2.0.119
+   Compiling syn v3.0.9
+   Compiling num-integer v0.1.47
+   Compiling petgraph v0.6.5
+   Compiling dirs-sys-next v0.1.2
+   Compiling stacker v0.1.25
+   Compiling dirs-next v2.0.0
+   Compiling term v0.7.0
+   Compiling parking_lot v0.12.5
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling pest_meta v2.9.2
+   Compiling regex-automata v0.4.18
+   Compiling string_cache v0.8.9
+   Compiling digest v0.10.7
+   Compiling ascii-canvas v3.0.0
+   Compiling sha2 v0.10.9
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_bytes v0.11.19
+   Compiling regex v1.13.1
+   Compiling lalrpop v0.20.2
+   Compiling ar_archive_writer v0.5.3
+   Compiling darling_core v0.20.11
+   Compiling pest_generator v2.9.2
+   Compiling logos-codegen v0.14.4
+   Compiling psm v0.1.32
+   Compiling thiserror-impl v1.0.69
+   Compiling candid_derive v0.10.38
+   Compiling pest_derive v2.9.2
+   Compiling logos-derive v0.14.4
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling num-bigint v0.4.8
+   Compiling wasmparser v0.262.0
+   Compiling logos v0.14.4
+   Compiling ic_principal v0.1.5
+   Compiling toml_edit v0.22.27
+   Compiling darling_macro v0.20.11
+   Compiling darling v0.20.11
+   Compiling derive_builder_core v0.20.2
+   Compiling derive_builder_macro v0.20.2
+   Compiling derive_builder v0.20.2
+   Compiling handlebars v6.4.4
+   Compiling toml v0.8.23
+   Compiling candid v0.10.38
+   Compiling candid_parser v0.4.1
+   Compiling wasm-encoder v0.262.0
+   Compiling cdk-rsx-wasm v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-wasm)
+    Finished `release` profile [optimized] target(s) in 24.64s
+   Compiling serde_core v1.0.229
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.229
+   Compiling memchr v2.8.3
+   Compiling cpufeatures v0.2.17
+   Compiling rustversion v1.0.23
+   Compiling data-encoding v2.11.1
+   Compiling either v1.19.0
+   Compiling getrandom v0.4.3
+   Compiling array-init v2.1.0
+   Compiling heck v0.5.0
+   Compiling unicode-width v0.2.2
+   Compiling bytemuck v1.25.2
+   Compiling typed-arena v2.0.2
+   Compiling arrayvec v0.5.2
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-executor)
+   Compiling leb128 v0.2.7
+   Compiling sha2-const-stable v0.1.0
+   Compiling thiserror v2.0.18
+   Compiling hex v0.4.3
+   Compiling byteorder v1.5.0
+   Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-sys)
+   Compiling smallvec v1.16.3
+   Compiling inventory v0.3.25
+   Compiling pin-project-lite v0.2.17
+   Compiling slotmap v1.1.1
+   Compiling generic-array v0.14.7
+   Compiling libc v0.2.190
+   Compiling crc32fast v1.5.2
+   Compiling anyhow v1.0.104
+   Compiling syn v3.0.9
+   Compiling num-traits v0.2.19
+   Compiling thiserror-impl v2.0.18
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-macros)
+   Compiling thiserror v1.0.69
+   Compiling binrw_derive v0.15.2
+   Compiling pretty v0.12.5
+   Compiling object v0.39.1
+   Compiling strum_macros v0.26.4
+   Compiling num-integer v0.1.47
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling strum v0.26.3
+   Compiling sha2 v0.10.9
+   Compiling serde_derive v1.0.229
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-store-derive)
+   Compiling binrw v0.15.2
+   Compiling serde_bytes v0.11.19
+   Compiling ar_archive_writer v0.5.3
+   Compiling psm v0.1.32
+   Compiling ic_principal v0.1.5
+   Compiling num-bigint v0.4.8
+   Compiling ic-error-types v0.2.0
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-store)
+   Compiling stacker v0.1.25
+   Compiling candid v0.10.38
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-collections)
+   Compiling map-bench-protocol v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/protocol)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-bench-set v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/set)
+   Compiling cdk-rsx-bench-blob v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/blob)
+   Compiling cdk-rsx-bench-hash-set v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/hash-set)
+   Compiling cdk-rsx-bench-radix-map v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/radix-map)
+   Compiling cdk-rsx-bench-deque v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/deque)
+   Compiling cdk-rsx-bench-map-stable v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/map-stable)
+   Compiling cdk-rsx-bench-bloom-filter v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/bloom-filter)
+   Compiling cdk-rsx-bench-history-ring v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/history-ring)
+   Compiling cdk-rsx-bench-rtree v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/rtree)
+   Compiling cdk-rsx-bench-append-log v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/append-log)
+   Compiling cdk-rsx-bench-hash-map v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/hash-map)
+   Compiling cdk-rsx-bench-node-store v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/node-store)
+   Compiling cdk-rsx-bench-cell v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/cell)
+   Compiling cdk-rsx-bench-map-retained v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/map-retained)
+warning: function `prepare` is never used
+  --> rtree/src/service.rs:10:8
+   |
+10 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> blob/src/service.rs:10:8
+   |
+10 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> history-ring/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> deque/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> append-log/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> cell/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-bench-rtree` (lib) generated 1 warning
+warning: `cdk-rsx-bench-blob` (lib) generated 1 warning
+warning: `cdk-rsx-bench-history-ring` (lib) generated 1 warning
+warning: `cdk-rsx-bench-append-log` (lib) generated 1 warning
+warning: `cdk-rsx-bench-deque` (lib) generated 1 warning
+warning: `cdk-rsx-bench-cell` (lib) generated 1 warning
+warning: function `prepare` is never used
+  --> bloom-filter/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> radix-map/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> node-store/src/service.rs:12:8
+   |
+12 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> hash-map/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> hash-set/src/service.rs:15:8
+   |
+15 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `prepare` is never used
+  --> set/src/service.rs:10:8
+   |
+10 | pub fn prepare(request: Request) -> Result<Prepared> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cdk-rsx-bench-bloom-filter` (lib) generated 1 warning
+warning: `cdk-rsx-bench-radix-map` (lib) generated 1 warning
+warning: `cdk-rsx-bench-node-store` (lib) generated 1 warning
+warning: `cdk-rsx-bench-hash-map` (lib) generated 1 warning
+warning: `cdk-rsx-bench-hash-set` (lib) generated 1 warning
+warning: `cdk-rsx-bench-set` (lib) generated 1 warning
+   Compiling cdk-rsx-bench-candid v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/candid)
+    Finished `release` profile [optimized] target(s) in 16.33s
+   Compiling libc v0.2.189
+   Compiling object v0.39.1
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling thiserror v1.0.69
+   Compiling crc32fast v1.5.2
+   Compiling anyhow v1.0.104
+   Compiling generic-array v0.14.7
+   Compiling num-traits v0.2.19
+   Compiling binrw v0.15.2
+   Compiling slotmap v1.1.1
+   Compiling cdk-rsx-executor v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-executor)
+   Compiling thiserror v2.0.18
+   Compiling adler2 v2.0.1
+   Compiling cfg-if v1.0.4
+   Compiling memchr v2.8.3
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling gimli v0.34.0
+   Compiling hashbrown v0.17.1
+   Compiling dlmalloc v0.2.14
+   Compiling miniz_oxide v0.9.1
+   Compiling unwind v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/unwind)
+   Compiling std_detect v0.1.5 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std_detect)
+   Compiling panic_unwind v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling addr2line v0.27.1
+   Compiling std v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std)
+   Compiling proc_macro v0.0.0 (/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/proc_macro)
+   Compiling typenum v1.20.1
+   Compiling cfg-if v1.0.5
+   Compiling data-encoding v2.11.1
+   Compiling bytemuck v1.25.2
+   Compiling unicode-width v0.2.2
+   Compiling array-init v2.1.0
+   Compiling sha2-const-stable v0.1.0
+   Compiling typed-arena v2.0.2
+   Compiling arrayvec v0.5.2
+   Compiling leb128 v0.2.7
+   Compiling byteorder v1.5.0
+   Compiling hex v0.4.3
+   Compiling cdk-rsx-sys v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-sys)
+   Compiling strum v0.26.3
+   Compiling smallvec v1.16.3
+   Compiling pin-project-lite v0.2.17
+   Compiling pretty v0.12.5
+   Compiling num-integer v0.1.47
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling serde_bytes v0.11.19
+   Compiling ic_principal v0.1.5
+   Compiling num-bigint v0.4.8
+   Compiling ic-error-types v0.2.0
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-store)
+   Compiling candid v0.10.38
+   Compiling cdk-rsx-platform v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-platform)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/ver1/crates/cdk-rsx)
+   Compiling map-bench-protocol v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/protocol)
+   Compiling cdk-rsx-bench-map-retained v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/map-retained)
+    Finished `release` profile [optimized] target(s) in 22.46s
+validated and prepared artifacts/api/map-retained.wasm (1290242 bytes)
+PASS: typed Candid metadata matches artifacts/api/map-retained.wasm
+   Compiling cdk-rsx-bench-map-stable v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/map-stable)
+    Finished `release` profile [optimized] target(s) in 9.60s
+validated and prepared artifacts/api/map-stable.wasm (1289204 bytes)
+PASS: typed Candid metadata matches artifacts/api/map-stable.wasm
+   Compiling cdk-rsx-bench-set v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/set)
+    Finished `release` profile [optimized] target(s) in 9.50s
+validated and prepared artifacts/api/set-retained.wasm (1213667 bytes)
+PASS: typed Candid metadata matches artifacts/api/set-retained.wasm
+   Compiling cdk-rsx-bench-set v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/set)
+    Finished `release` profile [optimized] target(s) in 9.42s
+validated and prepared artifacts/api/set-stable.wasm (1213739 bytes)
+PASS: typed Candid metadata matches artifacts/api/set-stable.wasm
+   Compiling cdk-rsx-bench-deque v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/deque)
+    Finished `release` profile [optimized] target(s) in 6.66s
+validated and prepared artifacts/api/deque-retained.wasm (1047784 bytes)
+PASS: typed Candid metadata matches artifacts/api/deque-retained.wasm
+   Compiling cdk-rsx-bench-deque v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/deque)
+    Finished `release` profile [optimized] target(s) in 6.68s
+validated and prepared artifacts/api/deque-stable.wasm (1047829 bytes)
+PASS: typed Candid metadata matches artifacts/api/deque-stable.wasm
+   Compiling cdk-rsx-bench-history-ring v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/history-ring)
+    Finished `release` profile [optimized] target(s) in 6.65s
+validated and prepared artifacts/api/history-ring-retained.wasm (1044129 bytes)
+PASS: typed Candid metadata matches artifacts/api/history-ring-retained.wasm
+   Compiling cdk-rsx-bench-history-ring v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/history-ring)
+    Finished `release` profile [optimized] target(s) in 6.59s
+validated and prepared artifacts/api/history-ring-stable.wasm (1044549 bytes)
+PASS: typed Candid metadata matches artifacts/api/history-ring-stable.wasm
+   Compiling cdk-rsx-bench-append-log v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/append-log)
+    Finished `release` profile [optimized] target(s) in 6.63s
+validated and prepared artifacts/api/append-log-retained.wasm (1048235 bytes)
+PASS: typed Candid metadata matches artifacts/api/append-log-retained.wasm
+   Compiling cdk-rsx-bench-append-log v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/append-log)
+    Finished `release` profile [optimized] target(s) in 6.65s
+validated and prepared artifacts/api/append-log-stable.wasm (1048280 bytes)
+PASS: typed Candid metadata matches artifacts/api/append-log-stable.wasm
+   Compiling cdk-rsx-bench-node-store v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/node-store)
+    Finished `release` profile [optimized] target(s) in 8.46s
+validated and prepared artifacts/api/node-store-retained.wasm (1112457 bytes)
+PASS: typed Candid metadata matches artifacts/api/node-store-retained.wasm
+   Compiling cdk-rsx-bench-node-store v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/node-store)
+    Finished `release` profile [optimized] target(s) in 8.42s
+validated and prepared artifacts/api/node-store-stable.wasm (1112512 bytes)
+PASS: typed Candid metadata matches artifacts/api/node-store-stable.wasm
+   Compiling cdk-rsx-bench-rtree v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/rtree)
+    Finished `release` profile [optimized] target(s) in 5.54s
+validated and prepared artifacts/api/rtree-retained.wasm (1026466 bytes)
+PASS: typed Candid metadata matches artifacts/api/rtree-retained.wasm
+   Compiling cdk-rsx-bench-rtree v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/rtree)
+    Finished `release` profile [optimized] target(s) in 5.53s
+validated and prepared artifacts/api/rtree-stable.wasm (1026490 bytes)
+PASS: typed Candid metadata matches artifacts/api/rtree-stable.wasm
+   Compiling cdk-rsx-bench-cell v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/cell)
+    Finished `release` profile [optimized] target(s) in 6.15s
+validated and prepared artifacts/api/cell-retained.wasm (998709 bytes)
+PASS: typed Candid metadata matches artifacts/api/cell-retained.wasm
+   Compiling cdk-rsx-bench-cell v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/cell)
+    Finished `release` profile [optimized] target(s) in 6.17s
+validated and prepared artifacts/api/cell-stable.wasm (998396 bytes)
+PASS: typed Candid metadata matches artifacts/api/cell-stable.wasm
+   Compiling cdk-rsx-bench-blob v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/blob)
+    Finished `release` profile [optimized] target(s) in 5.50s
+validated and prepared artifacts/api/blob-retained.wasm (999465 bytes)
+PASS: typed Candid metadata matches artifacts/api/blob-retained.wasm
+   Compiling cdk-rsx-bench-blob v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/blob)
+    Finished `release` profile [optimized] target(s) in 5.51s
+validated and prepared artifacts/api/blob-stable.wasm (999489 bytes)
+PASS: typed Candid metadata matches artifacts/api/blob-stable.wasm
+   Compiling cdk-rsx-bench-radix-map v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/radix-map)
+    Finished `release` profile [optimized] target(s) in 8.28s
+validated and prepared artifacts/api/radix-map-retained.wasm (1107729 bytes)
+PASS: typed Candid metadata matches artifacts/api/radix-map-retained.wasm
+   Compiling cdk-rsx-bench-radix-map v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/radix-map)
+    Finished `release` profile [optimized] target(s) in 8.28s
+validated and prepared artifacts/api/radix-map-stable.wasm (1107357 bytes)
+PASS: typed Candid metadata matches artifacts/api/radix-map-stable.wasm
+   Compiling cdk-rsx-bench-hash-map v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/hash-map)
+    Finished `release` profile [optimized] target(s) in 8.47s
+validated and prepared artifacts/api/hash-map-retained.wasm (1123361 bytes)
+PASS: typed Candid metadata matches artifacts/api/hash-map-retained.wasm
+   Compiling cdk-rsx-bench-hash-map v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/hash-map)
+    Finished `release` profile [optimized] target(s) in 8.43s
+validated and prepared artifacts/api/hash-map-stable.wasm (1123414 bytes)
+PASS: typed Candid metadata matches artifacts/api/hash-map-stable.wasm
+   Compiling cdk-rsx-bench-hash-set v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/hash-set)
+    Finished `release` profile [optimized] target(s) in 8.47s
+validated and prepared artifacts/api/hash-set-retained.wasm (1101489 bytes)
+PASS: typed Candid metadata matches artifacts/api/hash-set-retained.wasm
+   Compiling cdk-rsx-bench-hash-set v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/hash-set)
+    Finished `release` profile [optimized] target(s) in 8.49s
+validated and prepared artifacts/api/hash-set-stable.wasm (1101542 bytes)
+PASS: typed Candid metadata matches artifacts/api/hash-set-stable.wasm
+   Compiling cdk-rsx-bench-bloom-filter v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/bloom-filter)
+    Finished `release` profile [optimized] target(s) in 7.70s
+validated and prepared artifacts/api/bloom-filter-retained.wasm (1043009 bytes)
+PASS: typed Candid metadata matches artifacts/api/bloom-filter-retained.wasm
+   Compiling cdk-rsx-bench-bloom-filter v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/bloom-filter)
+    Finished `release` profile [optimized] target(s) in 7.73s
+validated and prepared artifacts/api/bloom-filter-stable.wasm (1043062 bytes)
+PASS: typed Candid metadata matches artifacts/api/bloom-filter-stable.wasm
+PASS compiler input closure: 213 local inputs
+   Compiling smallvec v1.16.3
+   Compiling pin-project-lite v0.2.17
+   Compiling once_cell v1.21.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling bytes v1.12.1
+   Compiling dunce v1.0.5
+   Compiling fs_extra v1.3.0
+   Compiling pkg-config v0.3.34
+   Compiling scopeguard v1.2.0
+   Compiling futures-core v0.3.34
+   Compiling futures-sink v0.3.34
+   Compiling aws-lc-rs v1.18.2
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling zeroize v1.9.1
+   Compiling utf8_iter v1.0.4
+   Compiling icu_normalizer_data v2.3.0
+   Compiling slab v0.4.12
+   Compiling icu_properties_data v2.3.0
+   Compiling percent-encoding v2.3.2
+   Compiling bitflags v2.13.2
+   Compiling futures-io v0.3.34
+   Compiling untrusted v0.9.0
+   Compiling futures-task v0.3.34
+   Compiling httparse v1.10.1
+   Compiling rustls v0.23.46
+   Compiling log v0.4.34
+   Compiling tower-service v0.3.3
+   Compiling fnv v1.0.7
+   Compiling subtle v2.6.1
+   Compiling atomic-waker v1.1.2
+   Compiling parking_lot_core v0.9.12
+   Compiling lock_api v0.4.14
+   Compiling try-lock v0.2.5
+   Compiling futures-channel v0.3.34
+   Compiling regex-syntax v0.8.11
+   Compiling crossbeam-utils v0.8.23
+   Compiling unicase v2.10.0
+   Compiling sync_wrapper v1.0.2
+   Compiling deranged v0.5.9
+   Compiling rustix v1.1.5
+   Compiling base64 v0.23.1
+   Compiling tower-layer v0.3.3
+   Compiling tracing-core v0.1.36
+   Compiling rustls-pki-types v1.15.1
+   Compiling form_urlencoded v1.2.2
+   Compiling openssl-probe v0.2.1
+   Compiling num-conv v0.2.2
+   Compiling ipnet v2.12.2
+   Compiling powerfmt v0.2.1
+   Compiling lazy_static v1.5.1
+   Compiling time-core v0.1.9
+   Compiling thread_local v1.1.10
+   Compiling adler2 v2.0.1
+   Compiling schemars v0.8.22
+   Compiling linux-raw-sys v0.12.1
+   Compiling fastrand v2.5.0
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling jobserver v0.1.35
+   Compiling errno v0.3.14
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.4
+   Compiling futures-util v0.3.34
+   Compiling want v0.3.2
+   Compiling slog v2.8.2
+   Compiling semver v1.0.28
+   Compiling simd-adler32 v0.3.10
+   Compiling mime v0.3.17
+   Compiling half v1.8.3
+   Compiling nu-ansi-term v0.50.3
+   Compiling getrandom v0.4.3
+   Compiling symlink v0.1.0
+   Compiling signal-hook-registry v1.4.8
+   Compiling mime_guess v2.0.5
+   Compiling sharded-slab v0.1.7
+   Compiling dyn-clone v1.0.20
+   Compiling wasm-encoder v0.262.0
+   Compiling base64 v0.13.1
+   Compiling backon v1.6.0
+   Compiling cc v1.8.0
+   Compiling parking_lot v0.12.5
+   Compiling miniz_oxide v0.9.1
+   Compiling rustls-native-certs v0.8.5
+   Compiling tracing-log v0.2.0
+   Compiling http v1.5.0
+   Compiling crossbeam-channel v0.5.17
+   Compiling flate2 v1.1.10
+   Compiling time v0.3.55
+   Compiling http-body v1.1.0
+   Compiling regex-automata v0.4.18
+   Compiling http-body-util v0.1.5
+   Compiling cmake v0.1.58
+   Compiling psm v0.1.32
+   Compiling stacker v0.1.25
+   Compiling aws-lc-sys v0.46.0
+   Compiling tempfile v3.27.0
+   Compiling synstructure v0.14.0
+   Compiling serde_derive_internals v0.29.1
+   Compiling matchers v0.2.0
+   Compiling serde_derive v1.0.229
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.6
+   Compiling displaydoc v0.2.7
+   Compiling tokio-macros v2.7.2
+   Compiling serde_repr v0.1.21
+   Compiling tracing-attributes v0.1.31
+   Compiling thiserror-impl v1.0.69
+   Compiling binrw_derive v0.15.2
+   Compiling candid_derive v0.10.38
+   Compiling thiserror-impl v2.0.18
+   Compiling strum_macros v0.26.4
+   Compiling schemars_derive v0.8.22
+   Compiling tokio v1.53.3
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.3
+   Compiling thiserror v1.0.69
+   Compiling tracing v0.1.44
+   Compiling thiserror v2.0.18
+   Compiling zerovec v0.11.8
+   Compiling zerotrie v0.2.5
+   Compiling strum v0.26.3
+   Compiling tinystr v0.8.4
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.3.0
+   Compiling icu_locale_core v2.3.0
+   Compiling serde v1.0.229
+   Compiling binrw v0.15.2
+   Compiling hex v0.4.3
+   Compiling num-bigint v0.4.8
+   Compiling ic_principal v0.1.5
+   Compiling tracing-serde v0.2.0
+   Compiling erased-serde v0.3.31
+   Compiling serde_cbor v0.11.2
+   Compiling wasmparser v0.262.0
+   Compiling tracing-subscriber v0.3.23
+   Compiling icu_provider v2.3.1
+   Compiling ic-certification v3.2.0
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_properties v2.3.0
+   Compiling candid v0.10.38
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling tracing-appender v0.2.5
+   Compiling url v2.5.8
+   Compiling tokio-util v0.7.20
+   Compiling tower v0.5.3
+   Compiling tower-http v0.6.11
+   Compiling h2 v0.4.20
+   Compiling ic-transport-types v0.49.2
+   Compiling ic-management-canister-types v0.8.0
+   Compiling map-bench-protocol v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/protocol)
+   Compiling hyper v1.12.0
+   Compiling four-way-instrument v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/four-way/instrument)
+   Compiling hyper-util v0.1.21
+   Compiling rustls-webpki v0.103.15
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling pocket-ic v16.0.0
+   Compiling cdk-rsx-map-bench-runner v0.1.0 (/srv/shared/code/icrustmem/tmp/2026-10-18-housekeeping/worktrees/benchmarks/bench/runner)
+    Finished `release` profile [optimized] target(s) in 1m 00s

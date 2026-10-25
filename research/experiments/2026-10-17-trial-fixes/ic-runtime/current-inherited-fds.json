@@ -1,0 +1,1048 @@
+{
+  "label": "current",
+  "exit_code": 0,
+  "observer": "/proc descendants, no compiler wrappers",
+  "events": [
+    {
+      "pid": 2984576,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo",
+        "metadata",
+        "--format-version=1",
+        "--no-deps",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/ver1/Cargo.toml",
+        "--locked",
+        "--offline"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984577,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo",
+        "build",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/ver1/Cargo.toml",
+        "--package",
+        "cdk-rsx-wasm",
+        "--release",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--locked",
+        "--offline",
+        "--message-format=json-render-diagnostics"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/4b8b80e0a687e29f2f930581f70e8e629c3195a94200b64788d82ced39d71ead.lock",
+          "inode": 75021307,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021307\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021307 0 EOF\n"
+        },
+        {
+          "fd": 5,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/919c28a3dc2a578f1857eaf7e7bc9f12b8aee8d079b70ea83fe19cf442eca890.lock",
+          "inode": 75021308,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021308\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021308 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984578,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/4b8b80e0a687e29f2f930581f70e8e629c3195a94200b64788d82ced39d71ead.lock",
+          "inode": 75021307,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021307\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021307 0 EOF\n"
+        },
+        {
+          "fd": 5,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/919c28a3dc2a578f1857eaf7e7bc9f12b8aee8d079b70ea83fe19cf442eca890.lock",
+          "inode": 75021308,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021308\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021308 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984580,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-",
+        "--crate-name",
+        "___",
+        "--print=file-names",
+        "--crate-type",
+        "bin",
+        "--crate-type",
+        "rlib",
+        "--crate-type",
+        "dylib",
+        "--crate-type",
+        "cdylib",
+        "--crate-type",
+        "staticlib",
+        "--crate-type",
+        "proc-macro",
+        "--print=sysroot",
+        "--print=split-debuginfo",
+        "--print=crate-name",
+        "--print=cfg",
+        "-Wwarnings"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/4b8b80e0a687e29f2f930581f70e8e629c3195a94200b64788d82ced39d71ead.lock",
+          "inode": 75021307,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021307\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021307 0 EOF\n"
+        },
+        {
+          "fd": 5,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/919c28a3dc2a578f1857eaf7e7bc9f12b8aee8d079b70ea83fe19cf442eca890.lock",
+          "inode": 75021308,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021308\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021308 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984583,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-",
+        "--crate-name",
+        "___",
+        "--print=file-names",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--crate-type",
+        "bin",
+        "--crate-type",
+        "rlib",
+        "--crate-type",
+        "dylib",
+        "--crate-type",
+        "cdylib",
+        "--crate-type",
+        "staticlib",
+        "--crate-type",
+        "proc-macro",
+        "--print=sysroot",
+        "--print=split-debuginfo",
+        "--print=crate-name",
+        "--print=cfg",
+        "-Wwarnings"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/4b8b80e0a687e29f2f930581f70e8e629c3195a94200b64788d82ced39d71ead.lock",
+          "inode": 75021307,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021307\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021307 0 EOF\n"
+        },
+        {
+          "fd": 5,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/919c28a3dc2a578f1857eaf7e7bc9f12b8aee8d079b70ea83fe19cf442eca890.lock",
+          "inode": 75021308,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021308\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021308 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984587,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/4b8b80e0a687e29f2f930581f70e8e629c3195a94200b64788d82ced39d71ead.lock",
+          "inode": 75021307,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021307\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021307 0 EOF\n"
+        },
+        {
+          "fd": 5,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/919c28a3dc2a578f1857eaf7e7bc9f12b8aee8d079b70ea83fe19cf442eca890.lock",
+          "inode": 75021308,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021308\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021308 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984590,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo",
+        "build",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/probe/Cargo.toml",
+        "--package",
+        "trial-fixes-ic-runtime-probe",
+        "--lib",
+        "--release",
+        "--offline",
+        "--locked",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--message-format=json-render-diagnostics"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984591,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984591,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984593,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-",
+        "--crate-name",
+        "___",
+        "--print=file-names",
+        "--crate-type",
+        "bin",
+        "--crate-type",
+        "rlib",
+        "--crate-type",
+        "dylib",
+        "--crate-type",
+        "cdylib",
+        "--crate-type",
+        "staticlib",
+        "--crate-type",
+        "proc-macro",
+        "--print=sysroot",
+        "--print=split-debuginfo",
+        "--print=crate-name",
+        "--print=cfg",
+        "-Wwarnings"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984596,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-",
+        "--crate-name",
+        "___",
+        "--print=file-names",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--crate-type",
+        "bin",
+        "--crate-type",
+        "rlib",
+        "--crate-type",
+        "dylib",
+        "--crate-type",
+        "cdylib",
+        "--crate-type",
+        "staticlib",
+        "--crate-type",
+        "proc-macro",
+        "--print=sysroot",
+        "--print=split-debuginfo",
+        "--print=crate-name",
+        "--print=cfg",
+        "-Wwarnings"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984599,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984601,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984601,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984604,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984713,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--edition=2024",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "/srv/shared/code/icrustmem/ver1/tmp/cdk-rsx-candid-7xbfaf6m/main.rs",
+        "--extern",
+        "rsx_app=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/trial-fixes-ic-runtime-probe/4819f907b6965193/out/libtrial_fixes_ic_runtime_probe.rmeta",
+        "--extern",
+        "rsx_app=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/libtrial_fixes_ic_runtime_probe.rlib",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/anyhow/9a5bf0a1389a5f97/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/ar_archive_writer/517fb8b743d13b25/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/autocfg/48ac1df823c1a6be/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/binrw/36fd10b417fc9582/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/binrw_derive/3df4eea8d7390e27/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/binrw_derive/8510fee17547d90e/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/block-buffer/a1d9a7bc9997490b/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/candid_derive/f7ef94bff004db89/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/cc/c3c66650095adf45/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/cdk-rsx-executor/12709f594c4d039e/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/cdk-rsx-macros/40d645d4e05c8178/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/cdk-rsx-store-derive/d3a101869f04ed30/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/cfg-if/9391adc41b1ba697/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/cpufeatures/be3c5ec1d3b7e0b1/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/crc32fast/e451074f5a3c2750/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/crypto-common/c6d301bab32681df/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/digest/22b48fb7d071424d/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/either/944e68fb4059b646/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/find-msvc-tools/0e4c6ece3a74b3f5/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/generic-array/a8dfbc49c21ea305/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/generic-array/f2185b12635da718/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/getrandom/9e8d9a76657a6712/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/heck/8079c0b14cf6b1b6/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/lazy_static/803c817b381fb976/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/libc/37d284910ac306ba/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/memchr/29f0f932e6d1f281/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/num-traits/a1f655172e136096/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/object/3acf5e05a788826b/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/object/fc838bd9b7f2478d/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/paste/5200b4d73b40970a/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/paste/a47cb526f097e1e4/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/proc-macro2/31564f5132360b44/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/proc-macro2/b8519b61a68de27e/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/psm/2649767539f3e2be/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/quote/3b6ac0cc819b9580/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/quote/84112217cdef79ac/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/rustversion/584de44ad9518c3e/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/rustversion/fb298ec8d241836e/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/serde/36b11b6904bb257d/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/serde_core/93b56eb09a9693a3/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/serde_derive/171bd5b8b9597e6f/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/sha2/a6c53076d218f5a2/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/shlex/9507858ef36fb832/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/slotmap/543235bba77da43c/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/stacker/a5059c9b8ef3e4f7/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/strum_macros/ab14375064c15401/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/syn/9de68153433c070a/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/syn/aa67be13c45a586c/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/thiserror-impl/00aa806430cd388d/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/thiserror-impl/81b0cabfb96ecef5/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/thiserror/0cf3920dd91ab6c1/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/thiserror/735c5ae06bb46c5d/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/typenum/1ec0755ac3fa92a4/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/unicode-ident/bc0994f5db6c4328/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/release/build/version_check/cbe6e2c3e87b4e7e/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/anyhow/9a9517312417a423/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/array-init/37739c7d6f3fba5b/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/arrayvec/75431e395aaf0b6c/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/binrw/4572d327b7f3b67b/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/block-buffer/bd0a3187e320fe2e/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/bytemuck/078bde0f332bc596/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/byteorder/53fd66cda246d1e8/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/candid/42f9990ce8919f1c/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/5f623b5d030ec8d1/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-executor/5b3bd61d10d948b9/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-store/8b82e4729ccca159/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-sys/5aa13c8b0a217c9b/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx/6b28260c25872f76/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/cfg-if/ac272a0356a137b0/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/cpufeatures/f3bf04ef02abe37e/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/crc32fast/c4f88d3952f1b8e2/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/crypto-common/40436aba6708c2cd/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/data-encoding/001dc6d9f23293b2/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/digest/06ec662792adaf34/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/generic-array/9922ac370e391b96/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/getrandom/1f1987141660dda9/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/hex/1b9651d3b31d7844/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/ic-error-types/00a31dbf3a9844ed/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/ic_principal/129da29eadaad553/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/inventory/42c5426fc4551fbe/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/leb128/e661790885f65a99/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/libc/4dd589648ca13c0c/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/num-bigint/d5075bbd2e6c0ce3/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/num-integer/6981cfd267077123/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/num-traits/35124ad169c36737/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/pin-project-lite/372444f22a60676f/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/pretty/4c4a0e8a3bc8d079/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/psm/4e915543b6953e06/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/serde/f97b179728daaac4/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/serde_bytes/39e9a9013c0d41f0/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/serde_core/0a706344fee6efb0/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/sha2-const-stable/bd0fec62f05dc495/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/sha2/a3514f6154d3a89d/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/slotmap/525c7a84769ddb5c/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/smallvec/4aa9f7be32db9e47/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/stacker/a8527bf1697b1c13/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/strum/f5d331c23eec9d06/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/thiserror/7d99147809cd62c8/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/thiserror/899391093704f87f/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/trial-fixes-ic-runtime-probe/4819f907b6965193/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/typed-arena/4fbc5c9a536110c6/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/typenum/c047a432ba13fb73/out",
+        "-L",
+        "dependency=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/unicode-width/29bb851ca2aa4c48/out",
+        "-L",
+        "native=/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/release/build/psm/312439a042ad3f11/out",
+        "-o",
+        "/srv/shared/code/icrustmem/ver1/tmp/cdk-rsx-candid-7xbfaf6m/candid"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984749,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/cargo",
+        "build",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/probe/Cargo.toml",
+        "--package",
+        "trial-fixes-ic-runtime-probe",
+        "--lib",
+        "--release",
+        "--offline",
+        "--locked",
+        "--target",
+        "wasm64-unknown-unknown",
+        "-Zbuild-std=std,panic_abort",
+        "--message-format=json-render-diagnostics"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984750,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984752,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-",
+        "--crate-name",
+        "___",
+        "--print=file-names",
+        "--crate-type",
+        "bin",
+        "--crate-type",
+        "rlib",
+        "--crate-type",
+        "dylib",
+        "--crate-type",
+        "cdylib",
+        "--crate-type",
+        "staticlib",
+        "--crate-type",
+        "proc-macro",
+        "--print=sysroot",
+        "--print=split-debuginfo",
+        "--print=crate-name",
+        "--print=cfg",
+        "-Wwarnings"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984755,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--print=target-spec-json",
+        "-Zunstable-options"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984758,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-",
+        "--crate-name",
+        "___",
+        "--print=file-names",
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end",
+        "--target",
+        "wasm64-unknown-unknown",
+        "--crate-type",
+        "bin",
+        "--crate-type",
+        "rlib",
+        "--crate-type",
+        "dylib",
+        "--crate-type",
+        "cdylib",
+        "--crate-type",
+        "staticlib",
+        "--crate-type",
+        "proc-macro",
+        "--print=sysroot",
+        "--print=split-debuginfo",
+        "--print=crate-name",
+        "--print=cfg",
+        "-Wwarnings"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984761,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "--print=target-spec-json",
+        "-Zunstable-options",
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end",
+        "--target",
+        "wasm64-unknown-unknown"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984764,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984766,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984769,
+      "executable": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "argv": [
+        "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+        "-vV"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984874,
+      "executable": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/cdk-rsx-wasm",
+      "argv": [
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/cdk-rsx-wasm",
+        "prepare",
+        "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/trial_fixes_ic_runtime_probe.wasm",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/trial-fixes-ic-runtime-probe.wasm",
+        "--candid",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/trial-fixes-ic-runtime-probe.did"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        },
+        {
+          "fd": 4,
+          "target": "/srv/shared/code/icrustmem/ver1/target/.cdk-rsx-build-locks/9477045d054b3ca4845a92653ce7a0f1ac689f1e44c1e044de8ad79d07130d47.lock",
+          "inode": 75021312,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t75021312\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:75021312 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984875,
+      "executable": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/cdk-rsx-wasm",
+      "argv": [
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/cdk-rsx-wasm",
+        "inspect",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/trial-fixes-ic-runtime-probe.wasm"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        }
+      ]
+    },
+    {
+      "pid": 2984876,
+      "executable": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/cdk-rsx-wasm",
+      "argv": [
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/cdk-rsx-wasm",
+        "check-candid",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/trial-fixes-ic-runtime-probe.wasm",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-pijcmrs5/trial-fixes-ic-runtime-probe.did"
+      ],
+      "gates": [
+        {
+          "fd": 3,
+          "target": "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/ic-runtime/artifacts/current/.cdk-rsx-build-locks/2a8e8b4df17b2886c27fd413683eaca76fbd51557abb5c7b586c23f6f8387679.lock",
+          "inode": 90599047,
+          "fdinfo": "pos:\t0\nflags:\t0102002\nmnt_id:\t30\nino:\t90599047\nlock:\t1: FLOCK  ADVISORY  WRITE 2984571 103:04:90599047 0 EOF\n"
+        }
+      ]
+    }
+  ],
+  "observed_roles": [
+    "cargo",
+    "cdk-rsx-wasm",
+    "rustc"
+  ],
+  "observed_prepare_gates": true,
+  "observed_cargo_build_gates": true,
+  "observed_rustc_gates": true
+}

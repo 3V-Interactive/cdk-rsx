@@ -1,0 +1,230 @@
+{
+  "audit": {
+    "status": "PASS",
+    "source_commit": "8d3eecfb7760e9ed7fe44cab7e06731116a03b4f",
+    "build_manifest_format": "rrt-typed-root-artifacts-v1",
+    "auditor_sha256": "7d2164a5a58d3353251f223c3411f4cf1769ea770b2b2fd5eff8dea4c674fe22",
+    "artifact_output_verification": "all output bytes",
+    "omitted_executables": [],
+    "artifact_sha256": "43b05e7f583ef3da099df4df96f4ec8dd18ac64ed041f6d9bd5f22150f0b89c0",
+    "result_sha256": "882a87a68fa031beab01302a572e5262ca0929fff1f1b5898803405964c34c8a",
+    "loader_sha256": "0768fd541a2dc9bed8032cecca9ea4acf84ead5ad19bafffbbfbbe40f1bbc084",
+    "build_input_files": 619,
+    "byte_identical_workflow_graphs": 7,
+    "exact_work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "taskAttempts": 202800,
+      "processedEndpointMessages": 180000,
+      "dispatches": 27600,
+      "wireItems": 360000,
+      "reofferedFrames": 0,
+      "verifiedCanonicalBlocks": 1024,
+      "traps": 0
+    },
+    "checked_trace_rows": 44272,
+    "primary": {
+      "replicated": {
+        "executions": 25088,
+        "instructions": 105188203324,
+        "pageAccessInstructions": 61359440000,
+        "access64": 404020,
+        "dirty64": 362973,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 762,
+        "instructions": 443719614,
+        "pageAccessInstructions": 386960000,
+        "access64": 4837,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "complete": {
+      "replicated": {
+        "executions": 25091,
+        "instructions": 105190232802,
+        "pageAccessInstructions": 61361120000,
+        "access64": 404032,
+        "dirty64": 362982,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 19181,
+        "instructions": 11999375602,
+        "pageAccessInstructions": 11212880000,
+        "access64": 140161,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "tail": {
+      "executions": 3,
+      "instructions": 2029478,
+      "pageAccessInstructions": 1680000,
+      "access64": 12,
+      "dirty64": 9,
+      "errors": 0
+    },
+    "functions": {
+      "canister_update start": {
+        "executions": 18000,
+        "instructions": 16995664634,
+        "pageAccessInstructions": 16653920000,
+        "access64": 113143,
+        "dirty64": 95031,
+        "errors": 0
+      },
+      "canister_global_timer": {
+        "executions": 507,
+        "instructions": 391574153,
+        "pageAccessInstructions": 379200000,
+        "access64": 2370,
+        "dirty64": 2370,
+        "errors": 0
+      },
+      "canister_update <cdk-rsx internal> timer_executor": {
+        "executions": 858,
+        "instructions": 48438045900,
+        "pageAccessInstructions": 10260160000,
+        "access64": 66230,
+        "dirty64": 62022,
+        "errors": 0
+      },
+      "callback (table index 2135)": {
+        "executions": 858,
+        "instructions": 541545271,
+        "pageAccessInstructions": 539040000,
+        "access64": 3369,
+        "dirty64": 3369,
+        "errors": 0
+      },
+      "canister_update reactor_receive": {
+        "executions": 2434,
+        "instructions": 20051809632,
+        "pageAccessInstructions": 15484640000,
+        "access64": 99963,
+        "dirty64": 93595,
+        "errors": 0
+      },
+      "callback (table index 2119)": {
+        "executions": 2434,
+        "instructions": 18771593212,
+        "pageAccessInstructions": 18044160000,
+        "access64": 118957,
+        "dirty64": 106595,
+        "errors": 0
+      }
+    },
+    "primary_rounds": 48,
+    "tail_rounds": 1,
+    "complete_rounds": 49,
+    "complete_millis": 29400,
+    "complete_cycles": 392087377604,
+    "physical_calls": 2434,
+    "workflow_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 4800,
+      "p95": 11400,
+      "maximum": 18600
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 0
+    },
+    "caveats": [
+      "Finished replicated entries include the normal maintenance tail; aborted DTS attempts and scheduler-only accounting are absent.",
+      "Grown logical memory is not live payload or resident RAM; throughput is simulated IC time, not mainnet throughput."
+    ]
+  },
+  "process": {
+    "returncode": 0,
+    "source_unchanged": true,
+    "changed_inputs": [],
+    "process_host_seconds": 129.54443363798782,
+    "runner_sha256": "3779580423c0bbb4c7f5005e70155d3969a71bea971c84c9abe43f5141e58519"
+  },
+  "artifact": {
+    "commit": "8d3eecfb7760e9ed7fe44cab7e06731116a03b4f",
+    "wasmSha256": "43b05e7f583ef3da099df4df96f4ec8dd18ac64ed041f6d9bd5f22150f0b89c0",
+    "server": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+      "bytes": 108580704,
+      "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+    },
+    "sourceUnchangedDuringBuild": true,
+    "canonicalBuild": {
+      "manifest_path": "/srv/shared/code/icrustmem/rrt/bench/fourcans/Cargo.toml",
+      "package": "rrt-fourcans-canister",
+      "library": "rrt_fourcans_canister",
+      "features": [],
+      "feature_options": [],
+      "target": "wasm64-unknown-unknown",
+      "toolchain": "nightly-2026-10-15",
+      "rustflags": [
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end"
+      ],
+      "compiler_path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "host": "x86_64-unknown-linux-gnu",
+      "profile": {
+        "lto": "thin",
+        "codegen_units": 1,
+        "opt_level": 3,
+        "panic": "abort"
+      },
+      "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+      "raw_wasm_sha256": "33a31af17d92706214bd49378b6fa3845993fd8754a39ea94fd7220a24cca34f",
+      "wasm_tool_sha256": "1897dfdfdd25daa4b4030207187087f07ad6ff1a7ef76e9d938e7c47f408a240",
+      "cargo_profile": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "wire_source": "root::wire_interface() from the application's native rlib",
+      "cargo_fingerprint": "content",
+      "runtime": "typed-root",
+      "source_unchanged_during_build": true,
+      "source_files": 619,
+      "build_seconds": 99.12743967305869
+    }
+  },
+  "native_validation": {
+    "sdk": {
+      "passed": 282,
+      "failed": 0,
+      "ignored_documentation": 9,
+      "scope": "main1464ae6b before final range/split collection followup"
+    },
+    "rrt": {
+      "passed": 176,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "interpretation": {
+    "previous_qualified_instructions": 107757066864,
+    "previous_heap_page_instructions": 63962320000,
+    "new_total_reduction_percent": 2.382056357602602,
+    "non_heap_instruction_increase": 34365938,
+    "note": "Matched work/time; lower tracked heap-page fees explain net reduction. Not a claim of faster native collection algorithms or a stable workload result."
+  }
+}

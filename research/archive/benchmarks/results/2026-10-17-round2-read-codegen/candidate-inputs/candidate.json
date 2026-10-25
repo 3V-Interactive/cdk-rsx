@@ -1,0 +1,23 @@
+{
+  "name": "round2-read-codegen",
+  "composition": "Standalone two helper inline(always) attributes against d8635bf; no other runtime changes",
+  "scope": "470-case one-trial ordinary-read screen plus312 three-trial100k Map points; not full qualification",
+  "baseline_commit": "d8635bfe951e98561d0b25703155a030d6e7054d",
+  "baseline_api": "bench/results/2026-10-17-005041/merged/api.json",
+  "baseline_metadata": "research/artifacts/2026-10-17-round2/baseline.json",
+  "source_build_manifest": "bench/results/2026-10-17-round2-read-codegen/source-before-build.json",
+  "source_build_sha256": "957d0d0e0b3ca2f8f03aaf3eca07ae5ac9be5747ca94b13ad57ba3a7864cd0c8",
+  "source_delta": {
+    "../ver1/crates/cdk-rsx-store/src/storage.rs": {
+      "baseline": "45915d1876048c542068e0abc2e3df5f65d7751cf4ade414372806ce7d9188be",
+      "candidate": "092a265ecb8dfa561cfa5a3b0bfd522eaf8a77886b36109be36cf0876782b709"
+    }
+  },
+  "native_passes": 88,
+  "inputs": {
+    "research/artifacts/2026-10-17-round2/baseline.json": "5eed7f7213b88af3102d6a692ffce4c2c4d45ee01aef8d9b4b6a60cd938f4217",
+    "research/artifacts/2026-10-17-round2/read-codegen/candidate.patch": "45636ce31987502eb79e04d55d05b54b1667a33a9c380cdf7200c7af78bab6aa",
+    "research/artifacts/2026-10-17-round2/read-codegen/native.log": "de2e9c6222be084af9353293d3d9f52ed2d649fa3c41586bc0ad4ec0f0833f34",
+    "research/artifacts/2026-10-17-round2/profiles/ordinary-read.json": "529766d80d185399fb858ef65937fe1912ebad772e3191a3c730a9a98303972b"
+  }
+}

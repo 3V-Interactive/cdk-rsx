@@ -1,0 +1,462 @@
+diff --git a/rrt/Cargo.lock b/rrt/Cargo.lock
+index 2ff9de9266755e4552cd4be56f4f19437ff5a600..29bc75c1e151aea3d3d8846996ea8354f2e99504 100644
+--- a/rrt/Cargo.lock
++++ b/rrt/Cargo.lock
+@@ -381,6 +381,7 @@ dependencies = [
+ name = "cdk-rsx-executor"
+ version = "0.1.0"
+ dependencies = [
++ "cdk-rsx-store",
+  "cdk-rsx-sys",
+  "slotmap",
+  "smallvec",
+@@ -461,6 +462,7 @@ name = "cdk-rsx-store"
+ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx-store-derive",
++ "cdk-rsx-sys",
+  "getrandom 0.4.3",
+  "ic_principal",
+  "sha2-const-stable",
+diff --git a/rrt/bench/fourcans/src/lib.rs b/rrt/bench/fourcans/src/lib.rs
+index 47ac96313761a976dc1bdc07928fb446a207101d..602634f42ad3e188cba6018ec72ebd58bb2245dc 100644
+--- a/rrt/bench/fourcans/src/lib.rs
++++ b/rrt/bench/fourcans/src/lib.rs
+@@ -248,3 +248,13 @@ fn set_workflow_tracing(kind: flows::Workflow, enabled: bool) -> bool {
+         Ok(true)
+     })
+ }
++
++#[cfg(feature="instruction-profile")]
++#[cdk_rsx::update(guard = cdk_rsx::guards::controller)]
++fn instruction_profile_set_mask(mask:u64) { cdk_rsx_store::instruction_profile::set_mask(mask); }
++#[cfg(feature="instruction-profile")]
++#[cdk_rsx::update(guard = cdk_rsx::guards::controller)]
++fn instruction_profile_calibrate(iterations:u32) {
++ assert!(iterations<=10000);
++ for _ in 0..iterations { let _probe=cdk_rsx_store::instruction_profile::span(cdk_rsx_store::instruction_profile::Phase::EmptyProbe); }
++}
+diff --git a/rrt/crates/cdk-rsx-reactor/Cargo.toml b/rrt/crates/cdk-rsx-reactor/Cargo.toml
+index f646c5a15eee493435e4c3165a63cd83ea2ced7d..0986145b46ff779836e8e95e66e57d10bcf4b79e 100644
+--- a/rrt/crates/cdk-rsx-reactor/Cargo.toml
++++ b/rrt/crates/cdk-rsx-reactor/Cargo.toml
+@@ -6,7 +6,7 @@ rust-version.workspace = true
+ license.workspace = true
+ 
+ [features]
+-instruction-profile = []
++instruction-profile = ["cdk-rsx-store/instruction-profile"]
+ 
+ [dependencies]
+ cdk-rsx.workspace = true
+diff --git a/rrt/crates/cdk-rsx-reactor/src/profile.rs b/rrt/crates/cdk-rsx-reactor/src/profile.rs
+index deb89246f13fd4b136cbfbd3c3a0304f92c9348e..d58f2053e1c8c91eb8f95dfe72cf07d766538949 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/profile.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/profile.rs
+@@ -73,8 +73,18 @@ pub struct Snapshot {
+     pub enabled: bool,
+     pub operations: Vec<(Operation, Boundary)>,
+     pub phases: Vec<(Phase, Counter)>,
++    pub detail: DetailSnapshot,
+ }
+ 
++#[derive(Clone, Debug, CandidType, serde::Deserialize)]
++pub struct DetailCounter { pub count:u64, pub inclusive:u64, pub exclusive:u64, pub maximum:u64, pub units:u64 }
++#[derive(Clone, Debug, CandidType, serde::Deserialize)]
++pub struct DetailSnapshot { pub enabled:bool, pub depth:u32, pub overflows:u64, pub active_mask:u64, pub rows:Vec<(String,DetailCounter)> }
++fn detail_snapshot()->DetailSnapshot {
++ let d=cdk_rsx_store::instruction_profile::snapshot();
++ DetailSnapshot { enabled:d.enabled,depth:d.depth,overflows:d.overflows,active_mask:d.active_mask,
++ rows:d.rows.into_iter().map(|(n,c)|(n.to_string(),DetailCounter{count:c.count,inclusive:c.inclusive,exclusive:c.exclusive,maximum:c.maximum,units:c.units})).collect() }
++}
+ #[cfg(feature = "instruction-profile")]
+ mod enabled {
+     use super::*;
+@@ -113,6 +123,7 @@ impl Scope {
+     pub fn body<T>(&mut self, f: impl FnOnce() -> T) -> T {
+         #[cfg(feature = "instruction-profile")]
+         {
++            if !cdk_rsx_store::instruction_profile::collecting() { return f(); }
+             let entered = enabled::clock();
+             enabled::COUNTERS.with_borrow_mut(|(ops, _)| {
+                 enabled::add(&mut ops[self.operation as usize].entry, entered - self.last)
+@@ -136,6 +147,9 @@ impl Scope {
+ pub fn scoped<T>(operation: Operation, f: impl FnOnce(&mut Scope) -> T) -> T {
+     #[cfg(feature = "instruction-profile")]
+     {
++        if !cdk_rsx_store::instruction_profile::collecting() {
++            return f(&mut Scope { operation, last: 0 });
++        }
+         let mut scope = Scope {
+             operation,
+             last: enabled::clock(),
+@@ -176,6 +190,7 @@ pub fn snapshot() -> Snapshot {
+     {
+         enabled::COUNTERS.with_borrow(|(ops, phases)| Snapshot {
+             enabled: true,
++            detail: detail_snapshot(),
+             operations: Operation::ALL
+                 .into_iter()
+                 .map(|v| (v, ops[v as usize]))
+@@ -190,6 +205,7 @@ pub fn snapshot() -> Snapshot {
+     {
+         Snapshot {
+             enabled: false,
++            detail: detail_snapshot(),
+             operations: vec![],
+             phases: vec![],
+         }
+diff --git a/ver1/Cargo.lock b/ver1/Cargo.lock
+index 39640914f3231e5b33ece2b23ff39e0ebd803974..846daeecf5acf3066fe1497cb09b321e1ddabbb1 100644
+--- a/ver1/Cargo.lock
++++ b/ver1/Cargo.lock
+@@ -259,6 +259,7 @@ dependencies = [
+ name = "cdk-rsx-executor"
+ version = "0.1.0"
+ dependencies = [
++ "cdk-rsx-store",
+  "cdk-rsx-sys",
+  "slotmap",
+  "smallvec",
+@@ -299,6 +300,7 @@ name = "cdk-rsx-store"
+ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx-store-derive",
++ "cdk-rsx-sys",
+  "getrandom 0.4.3",
+  "ic_principal",
+  "sha2-const-stable",
+diff --git a/ver1/crates/cdk-rsx-collections/README.md b/ver1/crates/cdk-rsx-collections/README.md
+index 0cf02cf01f39e76ae006db147e90ee5972a988f5..afdfeb1fe9d09aa1d12268d22aef92a6ba1a3b49 100644
+--- a/ver1/crates/cdk-rsx-collections/README.md
++++ b/ver1/crates/cdk-rsx-collections/README.md
+@@ -8,7 +8,7 @@ Store owns allocation, typed objects, reference lifetimes, two memory arenas and
+ generic root/module conversion.
+ 
+ ```rust,ignore
+-use cdk_rsx_collections::{Map, UpgradeCollections};
++use cdk_rsx_collections::nyxus::{Map, UpgradeCollections};
+ use cdk_rsx_store::{MemoryContract, Persistent, Result};
+ ```
+ 
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/deque.rs b/ver1/crates/cdk-rsx-collections/src/retained/deque.rs
+index 7ac7dcc4f19c350113065313eec6f8282247ec29..727f1393fc44ffcd19e795e564223d4c26f1d6a8 100644
+--- a/ver1/crates/cdk-rsx-collections/src/retained/deque.rs
++++ b/ver1/crates/cdk-rsx-collections/src/retained/deque.rs
+@@ -167,6 +167,7 @@ impl<T: Retained> Deque<T> {
+         store: &(impl StoreRead + ?Sized),
+         f: impl FnOnce(&DequeReader<'_, T>) -> Result<R>,
+     ) -> Result<R> {
++        let _instruction_span = cdk_rsx_store::instruction_profile::span(cdk_rsx_store::instruction_profile::Phase::NativeQueueRead);
+         let mut f = Some(f);
+         let mut out = None;
+         // SAFETY: this typed resource owns its directory and every selected segment.
+@@ -190,6 +191,7 @@ impl<T: Retained> Deque<T> {
+         additional: usize,
+         f: impl FnOnce(&mut DequeWriter<'_, T>) -> Result<R>,
+     ) -> Result<R> {
++        let _instruction_span = cdk_rsx_store::instruction_profile::span(cdk_rsx_store::instruction_profile::Phase::NativeQueueWrite);
+         mutation(store, |store| {
+             let block = self.prepare(store, additional)?;
+             let root = block.payload_address()? as usize;
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/map.rs b/ver1/crates/cdk-rsx-collections/src/retained/map.rs
+index adc272fa9990c53f05035c0cdde58849d996860e..9f97b6431ec3ad5a482f62496204df51b8fd7caf 100644
+--- a/ver1/crates/cdk-rsx-collections/src/retained/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/retained/map.rs
+@@ -1598,6 +1598,7 @@ impl<K: Retained + Ord, V: Retained> Map<K, V> {
+         store: &(impl StoreRead + ?Sized),
+         f: impl FnOnce(&MapReader<'_, K, V>) -> Result<R>,
+     ) -> Result<R> {
++        let _instruction_span = cdk_rsx_store::instruction_profile::span(cdk_rsx_store::instruction_profile::Phase::NativeMapRead);
+         let mut f = Some(f);
+         let mut out = None;
+         // SAFETY: the typed root is admitted once. Its private node links name
+@@ -1683,6 +1684,7 @@ impl<K: Retained + Ord, V: Retained> Map<K, V> {
+         additional: usize,
+         f: impl FnOnce(&mut MapWriter<'_, K, V>) -> Result<R>,
+     ) -> Result<R> {
++        let _instruction_span = cdk_rsx_store::instruction_profile::span(cdk_rsx_store::instruction_profile::Phase::NativeMapWrite);
+         let (block, root_len) = self.reserve(store, additional)?;
+         let root_offset = usize::try_from(block.payload_address()?).map_err(|_| Error::Capacity)?;
+         let mut f = Some(f);
+diff --git a/ver1/crates/cdk-rsx-collections/src/retained/vec.rs b/ver1/crates/cdk-rsx-collections/src/retained/vec.rs
+index 769ef2b73268916604b5bcde81aeec57fb88b072..c33949e6f345f6b4c6331b6816cdfdc29b752ac4 100644
+--- a/ver1/crates/cdk-rsx-collections/src/retained/vec.rs
++++ b/ver1/crates/cdk-rsx-collections/src/retained/vec.rs
+@@ -119,6 +119,7 @@ impl<T: Retained> Vec<T> {
+         store: &(impl StoreRead + ?Sized),
+         f: impl FnOnce(&VecReader<'_, T>) -> Result<R>,
+     ) -> Result<R> {
++        let _instruction_span = cdk_rsx_store::instruction_profile::span(cdk_rsx_store::instruction_profile::Phase::NativeVectorRead);
+         let mut f = Some(f);
+         let mut output = None;
+         // SAFETY: the admitted typed resource exclusively owns its root and
+@@ -145,6 +146,7 @@ impl<T: Retained> Vec<T> {
+         additional: usize,
+         f: impl FnOnce(&mut VecWriter<'_, T>) -> Result<R>,
+     ) -> Result<R> {
++        let _instruction_span = cdk_rsx_store::instruction_profile::span(cdk_rsx_store::instruction_profile::Phase::NativeVectorWrite);
+         mutation(store, |store| {
+             let block = self.prepare(store, additional)?;
+             let mut f = Some(f);
+diff --git a/ver1/crates/cdk-rsx-executor/Cargo.toml b/ver1/crates/cdk-rsx-executor/Cargo.toml
+index d601c94be972db748a49fac3b1cb4e5da0177d92..8d01c092b5c6d728ee0a1aae09fea938c69a121f 100644
+--- a/ver1/crates/cdk-rsx-executor/Cargo.toml
++++ b/ver1/crates/cdk-rsx-executor/Cargo.toml
+@@ -18,3 +18,6 @@ version = "1"
+ 
+ [dependencies.smallvec]
+ version = "1.15.1"
++
++[dependencies.cdk-rsx-store]
++path="../cdk-rsx-store"
+diff --git a/ver1/crates/cdk-rsx-executor/src/machinery.rs b/ver1/crates/cdk-rsx-executor/src/machinery.rs
+index b8b77e2b0ffd5abbe22eae34c9c8a5bb3a7fabc8..e67a614354ba2dacc28b570ad50fa7a22fe44b40 100644
+--- a/ver1/crates/cdk-rsx-executor/src/machinery.rs
++++ b/ver1/crates/cdk-rsx-executor/src/machinery.rs
+@@ -296,6 +296,7 @@ pub(crate) fn enter_current_method<R>(method_guard: MethodHandle, f: impl FnOnce
+             .is_some_and(|m| m.kind == ContextKind::Query)
+     });
+     let _query_guard = QueryExecutionGuard(QUERY_EXECUTION.replace(QUERY_EXECUTION.get() || query));
++    let _instruction_profile_query = QUERY_EXECUTION.get().then(cdk_rsx_store::instruction_profile::suspend);
+     let r = f();
+     drop(method_guard); // drop the guard *before* the method freeing logic, but *after* the in-context code
+     let method_id = CURRENT_METHOD.replace(None);
+diff --git a/ver1/crates/cdk-rsx-store/Cargo.toml b/ver1/crates/cdk-rsx-store/Cargo.toml
+index e2f5fec8f517634cd100501cdbc7d8dda951dbea..3f1876eae6d7878ac29c284472ef703d1009002d 100644
+--- a/ver1/crates/cdk-rsx-store/Cargo.toml
++++ b/ver1/crates/cdk-rsx-store/Cargo.toml
+@@ -6,6 +6,7 @@ rust-version.workspace = true
+ license.workspace = true
+ 
+ [dependencies]
++cdk-rsx-sys = { path = "../cdk-rsx-sys", optional = true }
+ sha2-const-stable = "=0.1.0"
+ cdk-rsx-store-derive = { path = "../cdk-rsx-store-derive", optional = true }
+ ic_principal = { version = "0.1.5", default-features = false, optional = true }
+@@ -14,6 +15,7 @@ ic_principal = { version = "0.1.5", default-features = false, optional = true }
+ getrandom = "0.4.3"
+ 
+ [features]
++instruction-profile = ["dep:cdk-rsx-sys"]
+ default = ["derive"]
+ derive = ["dep:cdk-rsx-store-derive"]
+ principal = ["dep:ic_principal"]
+diff --git a/ver1/crates/cdk-rsx-store/src/binding.rs b/ver1/crates/cdk-rsx-store/src/binding.rs
+index bfd5394eab67ffa7cca0a73357eaad4642d02b6b..7a322f2e0a36a7b06a1d743bce65ab3021a45c83 100644
+--- a/ver1/crates/cdk-rsx-store/src/binding.rs
++++ b/ver1/crates/cdk-rsx-store/src/binding.rs
+@@ -291,6 +291,7 @@ impl<R: MemoryContract> Binding for ModuleRef<R> {
+ }
+ impl<R: MemoryContract, A: Access> Bound<R, A> {
+     pub fn get(self) -> Result<R> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::ModuleGet);
+         self.access.read(KEY, |read| match self.target {
+             Target::Root(root) => root.read_record(read),
+             Target::Child(child) => child.get(read),
+@@ -303,6 +304,7 @@ impl<R: MemoryContract, A: Access> Bound<R, A> {
+         self,
+         decode: impl FnOnce(&[u8]) -> Result<T>,
+     ) -> Result<T::Projection<A>> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::ModuleProjection);
+         let value = self.access.read(KEY, |read| match self.target {
+             Target::Root(root) => root.read_projected(read, decode),
+             Target::Child(child) => child.read_projected(read, decode),
+@@ -317,6 +319,7 @@ impl<R: MemoryContract, A: Access> Bound<R, A> {
+         offset: Option<usize>,
+         decode: impl FnOnce(&[u8]) -> Result<T>,
+     ) -> Result<T::Projection<A>> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::ModuleProjection);
+         let Some(offset) = offset else {
+             return self.project(decode);
+         };
+diff --git a/ver1/crates/cdk-rsx-store/src/lib.rs b/ver1/crates/cdk-rsx-store/src/lib.rs
+index e2f82ef01e4be4c9533be7c975bd29afacd68f40..eb9212f9ea08d6d67b3367df29865375aa0dd84b 100644
+--- a/ver1/crates/cdk-rsx-store/src/lib.rs
++++ b/ver1/crates/cdk-rsx-store/src/lib.rs
+@@ -24,3 +24,6 @@ pub use storage::{BlockId, OwnerId, ReclaimProgress, ResourceMeta, Store, StoreR
+ #[cfg(test)]
+ #[path = "../tests/support/mod.rs"]
+ mod test_host;
++
++#[doc(hidden)]
++pub mod instruction_profile;
+diff --git a/ver1/crates/cdk-rsx-store/src/retained.rs b/ver1/crates/cdk-rsx-store/src/retained.rs
+index 98a6f4d2f0c3877798eec3bf4c4bac79b649ce55..7bb34e6849a17ac0570fbd42298cbbbf2002a447 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained.rs
+@@ -187,6 +187,7 @@ impl ReferenceChanges {
+     /// prove that its complete owning edge multiset remains unchanged.
+     #[inline(always)]
+     pub fn replace<T: Retained>(&mut self, previous: &T, next: &T) {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::ReferenceCollect);
+         if T::REFERENCE_DEPTH != Some(0) && !previous.same_references(next) {
+             self.add(next);
+             self.remove(previous);
+@@ -194,12 +195,14 @@ impl ReferenceChanges {
+     }
+     #[inline(always)]
+     pub fn add<T: Retained>(&mut self, value: &T) {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::ReferenceCollect);
+         if T::REFERENCE_DEPTH != Some(0) {
+             value.visit_references(&mut |id| self.0.push((id, 1)));
+         }
+     }
+     #[inline(always)]
+     pub fn remove<T: Retained>(&mut self, value: &T) {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::ReferenceCollect);
+         if T::REFERENCE_DEPTH != Some(0) {
+             value.visit_references(&mut |id| self.0.push((id, -1)));
+         }
+@@ -209,6 +212,7 @@ impl ReferenceChanges {
+         store: &mut (impl StoreWrite + ?Sized),
+         owner: ResourceId,
+     ) -> Result<()> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::ReferenceApply);
+         self.0.sort_unstable_by_key(|change| change.0);
+         let mut distinct = 0;
+         for index in 0..self.0.len() {
+diff --git a/ver1/crates/cdk-rsx-store/src/retained/cell.rs b/ver1/crates/cdk-rsx-store/src/retained/cell.rs
+index dbd637771c4298625d8c5195f0dc0ba00a71fb75..c663b8b390bce17e10dfdfc6473358c58f0deb2d 100644
+--- a/ver1/crates/cdk-rsx-store/src/retained/cell.rs
++++ b/ver1/crates/cdk-rsx-store/src/retained/cell.rs
+@@ -59,6 +59,7 @@ impl<T: Native> Cell<T> {
+     }
+ 
+     pub fn new(write: &mut dyn StoreWrite, value: T) -> Result<Self> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::NativeCellNew);
+         let () = Self::SLOT_VALIDATE;
+         with_storage(write, Storage::Retained, |write| {
+             mutation(write, |write| {
+@@ -103,9 +104,11 @@ impl<T: Native> Cell<T> {
+         slot.ok_or(Error::Corrupt("native Cell root"))
+     }
+     pub fn get(self, read: &dyn StoreRead) -> Result<T> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::NativeCellGet);
+         T::lift(self.slot(read)?, read)
+     }
+     pub fn set(self, write: &mut dyn StoreWrite, value: T) -> Result<()> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::NativeCellSet);
+         mutation(write, |write| {
+             let next = value.lower(write)?;
+             let () = Self::SLOT_VALIDATE;
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+index 228f8030faa037ed7fc68efbb4030559b2909845..3b7317a6f79c18006bf0f9b1e2c6768d581953ce 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -1165,6 +1165,7 @@ impl<'a, M: Memory> Read<'a, M> {
+         id: ResourceId,
+         select: impl FnOnce(&ReadDescriptor) -> T,
+     ) -> Result<T> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::MetadataRead);
+         // The complete key includes Store identity and resource incarnation.
+         // Misses still perform every descriptor decode and admission check.
+         if let Some(d) = self.cache.borrow().descriptors.get(&id) {
+@@ -2183,6 +2184,7 @@ impl<M: Memory> StoreRead for Read<'_, M> {
+         self.descriptor_field(resource, |d| d.reference_depth)
+     }
+     fn meta(&self, id: ResourceId) -> Result<ResourceMeta> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::MetadataRead);
+         self.descriptor_field(id, |d| d.meta.clone())
+     }
+     fn read_block(
+@@ -2366,6 +2368,7 @@ impl<M: Memory> StoreRead for Write<'_, M> {
+         self.descriptor_field(resource, false, |d| d.reference_depth)
+     }
+     fn meta(&self, id: ResourceId) -> Result<ResourceMeta> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::MetadataRead);
+         self.descriptor_field(id, false, |d| d.meta.clone())
+     }
+     fn read_block(
+@@ -2594,6 +2597,7 @@ impl<M: Memory> Write<'_, M> {
+         allow_retired: bool,
+         select: impl FnOnce(&Descriptor) -> T,
+     ) -> Result<T> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::MetadataRead);
+         self.store.check_identity(id)?;
+         {
+             let cache = self.descriptors.borrow();
+@@ -3024,6 +3028,7 @@ impl<M: Memory> Write<'_, M> {
+         })
+     }
+     fn alloc_raw(&mut self, resource: ResourceId, storage: Storage, len: u64) -> Result<BlockId> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::Allocation);
+         let order = allocation_order(len)?;
+         let offset = self.take_free_chunk(storage, order, None)?;
+         self.initialize_allocation(resource, len, offset, order, None, &[])
+@@ -3088,6 +3093,7 @@ impl<M: Memory> Write<'_, M> {
+         len: u64,
+         prefix: &[u8],
+     ) -> Result<BlockId> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::Allocation);
+         if prefix.len() as u64 > len {
+             return Err(Error::Bounds);
+         }
+@@ -3218,6 +3224,7 @@ impl<M: Memory> Write<'_, M> {
+         schema: u64,
+         reference_depth: Option<u32>,
+     ) -> Result<ResourceId> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::ResourceCreate);
+         if self.store.u64(H_FREE_SLOT)? == NONE {
+             self.descriptor_page()?;
+         }
+@@ -3283,6 +3290,7 @@ impl<M: Memory> Write<'_, M> {
+         Ok(id)
+     }
+     fn update_meta(&mut self, resource: ResourceId, meta: ResourceMeta) -> Result<()> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::MetadataWrite);
+         self.publish_blocks(resource, &[], Some(meta))
+     }
+     fn block_write(
+@@ -3439,6 +3447,7 @@ impl<M: Memory> Write<'_, M> {
+         Ok(())
+     }
+     fn finalize_disposals(&mut self) -> Result<()> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::DisposalFinalize);
+         // No descendants are traversed here. Only resources touched by this
+         // command are checked, once each; outgoing work stays in bounded reclaim.
+         while let Some(resource) = self.pending_disposals.pop_first() {
+@@ -3554,6 +3563,7 @@ impl<M: Memory> Write<'_, M> {
+         self.add(H_RETIRED, 1)
+     }
+     fn reclaim_units(&mut self, budget: usize) -> Result<usize> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::Reclamation);
+         let mut done = 0;
+         for _ in 0..budget {
+             let Some(metadata) = self.store.owner_metadata(self.owner)? else {
+@@ -3913,9 +3923,11 @@ impl<M: Memory> StoreWrite for Write<'_, M> {
+         mutation(self, |s| s.reclaim_units(budget))
+     }
+     fn retain(&mut self, from: ResourceId, to: ResourceId) -> Result<()> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::OwnershipRetain);
+         mutation(self, |s| s.retain_resource(from, to))
+     }
+     fn release(&mut self, from: ResourceId, to: ResourceId) -> Result<()> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::OwnershipRelease);
+         mutation(self, |s| s.remove_edge(from, to, false, false))
+     }
+ }
+diff --git a/ver1/crates/cdk-rsx-store/src/storage/placement.rs b/ver1/crates/cdk-rsx-store/src/storage/placement.rs
+index 73e29ba7735f1b32cca63bfcea4ca699bb1ec288..5fc4aea8a20e575b284f19c9ae01102f32971a38 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage/placement.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/placement.rs
+@@ -134,6 +134,7 @@ impl<M: Memory> Write<'_, M> {
+         group: AllocationGroup,
+         len: u64,
+     ) -> Result<BlockId> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::Allocation);
+         let mut descriptor = self.descriptor(resource, false)?;
+         self.store
+             .group_in_storage(resource, group, descriptor.storage)?;
+diff --git a/ver1/crates/cdk-rsx-store/src/storage/pool.rs b/ver1/crates/cdk-rsx-store/src/storage/pool.rs
+index 890b827be7c7aed502a49660156dfe74a4290d69..08433cad24a92573c71ffeff946b0d529ebefd59 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage/pool.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/pool.rs
+@@ -232,6 +232,7 @@ impl<M: Memory> Write<'_, M> {
+         len: u64,
+         prefix: &[u8],
+     ) -> Result<u64> {
++        let _instruction_span = crate::instruction_profile::span(crate::instruction_profile::Phase::Allocation);
+         if prefix.len() as u64 > len {
+             return Err(Error::Bounds);
+         }

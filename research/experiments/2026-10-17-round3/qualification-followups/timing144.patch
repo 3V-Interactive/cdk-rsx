@@ -1,0 +1,833 @@
+--- a/research/experiments/2026-10-17-round3/qualification/README.md
++++ b/research/experiments/2026-10-17-round3/qualification/README.md
+@@ -1,7 +1,7 @@
+ # Round 3 collection qualification
+ 
+-This standalone fixture qualifies the selected Radix value-pooling and adaptive
+-Hash node changes through the ordinary cdk-rsx lifecycle. It does not modify
++This standalone fixture qualifies selected Radix value-pooling changes and
++ordinary Hash growth through the cdk-rsx lifecycle. It does not modify
+ timed benchmark canisters or the prior qualification artifacts. Results belong
+ in a new directory under `research/artifacts/2026-10-17-round3/`.
+ 
+@@ -20,11 +20,12 @@
+ not a full Wasm-memory image. This is restoration of the same contract, not a
+ type-changing upgrade.
+ 
+-A temporary HashMap uses 191 deliberately selected hashes to exercise every
+-supported child capacity and leaf→branch conversion below both root and private
+-parents, including the 64→65 group boundary if the 64-group candidate is selected.
+-It also exercises deletion, bounded clear and reuse. Nonempty child extents do not physically
+-shrink. Exact-hash collision chains and broader collection APIs remain covered
++A temporary HashMap uses 191 deliberately selected hashes to exercise growth and
++leaf→branch conversion below both root and private parents, deletion, bounded
++clear and reuse. The selected Hash implementation retains ordinary 16-group
++leaves; both adaptive-layout candidates were rejected. The directed key sequence
++also reached their larger boundaries during source review, but the final run is
++not evidence that those layouts were selected. Exact-hash collision chains and broader collection APIs remain covered
+ by the separately rebuilt collection qualification/native/benchmark suites.
+ 
+ Run only after the measurement owner grants `bench/target` and freezes the
+@@ -44,3 +45,33 @@
+ and the existing owned-process cleanup helper, with at most two workers. Failed
+ attempts retain their evidence; no receipt is rewritten to turn a failed test
+ into a pass. These cases measure correctness, not comparative performance.
++
++## Separate variable-payload timing gate
++
++The same canister has an independent, child-owned timing map. It prepares 32
++records at one complete encoded width: 64, 512, 1024, 1025, 2048 or 2049 bytes.
++The no-reference byte payload is that width minus the eight-byte Radix header.
++One update replaces either one value or all 32 with different bytes at the same
++width. Counter 0 surrounds exactly one ordinary `root::with`, including payload
++construction and scope finalization. Argument validation, preparation, exact
++readback and memory snapshots are outside the interval.
++
++Each width/count/trial uses a fresh canister. Three trials, two placements and
++two source variants produce 144 observations. The control uses the committed
++`1f0076f` library source with byte-identical fixture inputs, compiler profile and
++toolchain. It is compared with the selected combination, without attributing the
++entire difference to Radix. Counts and widths stay separate in the summary;
++memory statistics describe committed usage, not intra-call peaks.
++
++After the selected build, while holding the measurement owner's target grant:
++
++```sh
++bash research/experiments/2026-10-17-round3/qualification/build-control.sh
++python3 research/experiments/2026-10-17-round3/qualification/run.py --timing
++python3 research/experiments/2026-10-17-round3/qualification/summarize-timing.py
++```
++
++The control builder captures a small immutable source closure directly from the
++commit, copies the already frozen fixture, and records its own source, artifact
++and compiler-input manifests. It does not check out or change canonical sources.
++Timing uses at most four owned PocketIC workers and separate execution receipts.
+--- /dev/null
++++ b/research/experiments/2026-10-17-round3/qualification/build-control.sh
+@@ -0,0 +1,33 @@
++#!/usr/bin/env bash
++# Run only after the measurement owner grants bench/target and selected build.sh completes.
++set -euo pipefail
++Q="$(cd "$(dirname "$0")" && pwd)"
++ROOT="$(cd "$Q/../../../.." && pwd)"
++OUT="${RSX_ROUND3_QUALIFICATION_OUT:-$ROOT/research/artifacts/2026-10-17-round3/qualification}"
++OUT="$(realpath -m "$OUT")"
++export RSX_ROUND3_QUALIFICATION_OUT="$OUT"
++python3 "$Q/prepare-control.py" prepare
++source "$ROOT/ver1/tools/env.sh"
++export CARGO_TARGET_DIR="$ROOT/bench/target" TMPDIR="$ROOT/bench/tmp" CARGO_INCREMENTAL=0
++CONTROL="$OUT/control"
++PROBE_MANIFEST="$OUT/control-source/research/experiments/2026-10-17-round3/qualification/pooling-canister/Cargo.toml"
++mkdir "$CONTROL/wasm"
++cp "$OUT/cdk-rsx-wasm.bin" "$CONTROL/cdk-rsx-wasm.bin"
++WASM_TOOL="$CONTROL/cdk-rsx-wasm.bin"
++source "$ROOT/ver1/tools/wasm-retain/env.sh"
++export CARGO_TARGET_DIR="$ROOT/bench/target" TMPDIR="$ROOT/bench/tmp" CARGO_INCREMENTAL=0
++for placement in retained stable; do
++    features=()
++    if [[ "$placement" == stable ]]; then features=(--features stable); fi
++    output="$CONTROL/wasm/pooling-$placement"
++    RUSTFLAGS='' cargo build --locked --manifest-path "$PROBE_MANIFEST" --bin cdk-rsx-radix-pooling-candid "${features[@]}" --release --target "$ICRUSTMEM_HOST_TARGET"
++    "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/cdk-rsx-radix-pooling-candid" > "$output.did"
++    cargo build --locked -Zbuild-std=std,panic_abort --manifest-path "$PROBE_MANIFEST" --lib "${features[@]}" --release --target wasm64-unknown-unknown
++    cp "$CARGO_TARGET_DIR/wasm64-unknown-unknown/release/cdk_rsx_radix_pooling_probe.d" "$output.d"
++    "$WASM_TOOL" prepare "$CARGO_TARGET_DIR/wasm64-unknown-unknown/release/cdk_rsx_radix_pooling_probe.wasm" "$output.wasm" --candid "$output.did"
++    "$WASM_TOOL" check-candid "$output.wasm" "$output.did"
++    "$WASM_TOOL" inspect "$output.wasm" > "$output.inspect.json"
++done
++rustc -Vv > "$CONTROL/toolchain.txt"
++python3 "$Q/prepare-control.py" verify
++python3 "$Q/prepare-control.py" artifacts
+--- a/research/experiments/2026-10-17-round3/qualification/build.sh
++++ b/research/experiments/2026-10-17-round3/qualification/build.sh
+@@ -21,7 +21,8 @@
+ RUSTFLAGS='' cargo build --locked --manifest-path "$ROOT/ver1/Cargo.toml" -p cdk-rsx-wasm --release --target "$ICRUSTMEM_HOST_TARGET"
+ RUSTFLAGS='' cargo build --locked --manifest-path "$Q/runner/Cargo.toml" --release --target "$ICRUSTMEM_HOST_TARGET"
+ cp "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/cdk-rsx-round3-qualification" "$OUT/runner.bin"
+-WASM_TOOL="$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/cdk-rsx-wasm"
++cp "$CARGO_TARGET_DIR/$ICRUSTMEM_HOST_TARGET/release/cdk-rsx-wasm" "$OUT/cdk-rsx-wasm.bin"
++WASM_TOOL="$OUT/cdk-rsx-wasm.bin"
+ source "$ROOT/ver1/tools/wasm-retain/env.sh"
+ export CARGO_TARGET_DIR="$ROOT/bench/target" TMPDIR="$ROOT/bench/tmp" CARGO_INCREMENTAL=0
+ for placement in retained stable; do
+--- a/research/experiments/2026-10-17-round3/qualification/freeze.py
++++ b/research/experiments/2026-10-17-round3/qualification/freeze.py
+@@ -73,7 +73,7 @@
+             dependencies[info.name] = sorted(set(local))
+         assert len(dependencies) == 2, "two Wasm compiler input closures required"
+         files = {str(p.relative_to(ROOT)): digest(p) for p in sorted((OUT / "wasm").iterdir()) if p.is_file()}
+-        for extra in [OUT / "runner.bin", OUT / "toolchain.txt"]:
++        for extra in [OUT / "runner.bin", OUT / "cdk-rsx-wasm.bin", OUT / "toolchain.txt"]:
+             files[str(extra.relative_to(ROOT))] = digest(extra)
+         (OUT / "artifacts.json").write_text(json.dumps(files, indent=2) + "\n")
+         (OUT / "compiler-inputs.json").write_text(json.dumps(dependencies, indent=2) + "\n")
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/README.md
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/README.md
+@@ -1,4 +1,4 @@
+-# Pooled Radix values and adaptive Hash geometry on the IC
++# Pooled Radix values and ordinary Hash growth on the IC
+ 
+ This qualification canister uses the ordinary SDK lifecycle and one root-owned
+ opaque Probe module. Build retained and `stable` variants; upgrade each with the
+@@ -36,6 +36,9 @@
+ | `hash_geometry` | update | `[191,191,191]` |
+ | `verify` | query | vector described below |
+ | `stats` | query | vector described below |
++| `timing_prepare(encoded_size: nat64)` | update | `()` |
++| `timing_replace(encoded_size: nat64, revision: nat8, count: nat64)` | update | `[instructions, count]` |
++| `timing_verify(encoded_size: nat64, revision: nat8, count: nat64)` | query | `[32, size, revision, actual_stable, checksum, count]` |
+ 
+ `verify` is `[phase, len, encoded_size, revision, a_refs, b_refs, a_value_or_zero,
+ b_value, actual_stable]`. It checks every key, duplicate alias identity, complete
+@@ -54,7 +57,9 @@
+ allocated_blocks, allocated_bytes, live_resources, retired_resources,
+ retained_logical_bytes, stable_logical_bytes]`.
+ 
+-`hash_geometry` temporarily creates a HashMap with identity-hashed u64 keys.
++`hash_geometry` is an ordinary HashMap growth/pruning correctness control; the
++adaptive Hash layout experiments were rejected. It temporarily creates a HashMap
++with identity-hashed u64 keys.
+ Let N(i) = (i/15)*16 + (i%15) + 1 for i in 0..63. Insert zero and all N(i),
+ then all 16*N(i) followed by 256, then all 256*N(i) except i=0 followed by 4096.
+ These 191 distinct keys force capacity growth and splits under both root and
+@@ -65,5 +70,23 @@
+ It returns inserted/cleared/refilled counts. It does not assume that a nonempty
+ leaf shrinks when entries are removed.
+ 
++The separate child-owned `timing` RadixMap contains 32 big-endian u64 keys.
++For each fresh canister and target size/count/trial, `timing_prepare(size)` creates
++32 values of that complete size with revision 1. `timing_replace(size, 2, count)`
++keeps the same width and changes the first `count` payloads, where count is 1 or
++32. It measures exactly one ordinary `root::with` scope, including payload
++construction and scope finalization. Both counter reads use IC performance
++counter 0. Input size/count validation runs before the first counter; result
++encoding, readback, statistics, and probe assertions are outside this interval.
++Supported complete sizes are 64, 512, 1024, 1025, 2048, and 2049 bytes; payload
++length is size minus 8. Each changed payload byte is `(key as u8) ^ revision`;
++untouched keys retain `(key as u8) ^ 1`. Untimed `timing_verify` checks all 32 keys,
++lengths, bytes, and actual placement, and sums all payload bytes for its checksum.
++Its final element echoes count. Preparation is checked with revision 1, count 32.
++The host reads `stats` separately. The timing endpoints do not invoke private-pool
++assertions, so identical fixture source can measure control and candidate
++libraries. Every size/count/trial starts with an identically populated new
++canister; there is no reset endpoint or unrelated full-suite performance claim.
++
+ Builds and actual IC receipts are owned by the qualification orchestrator; source
+ presence or formatting is not execution evidence.
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/manifest.json
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/manifest.json
+@@ -1,16 +1,17 @@
+ {
+   "schema": 1,
+   "built": false,
+-  "verified": "Source inspection and pinned rustfmt only; compilation and actual IC execution delegated.",
++  "verified": "Six-width, one/32-replacement timing source inspection and pinned rustfmt only; compilation and actual IC execution delegated.",
+   "files": {
+     "Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+-    "README.md": "9fc4840905623f93422842cbf5bb1b069336fe4a13b7c73aaecaaf579639a521",
++    "README.md": "1c660793968840d804bd9f4f55a6917b6d8e65785cf37c3c48a2129d637ca3bb",
+     "src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+-    "src/lib.rs": "76b64aa0f70a5423caab69d669e58d09c9eb03a0e6508b2f0b3bd4a4556211f2",
+-    "src/probe/hash_geometry.rs": "04d4d5bbd3f3dd30ce01cb3d0f2442fb740c6a3c61bd20e6dd9bf0553738361b",
++    "src/lib.rs": "da45e30613c72e23e866e7d9c11152361bd258f0b0f3d39f72addbb37627cf34",
++    "src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+     "src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+-    "src/probe/memory/v1.rs": "9a0c1ac99e5adaa0aaa67d05fbe107ba8b04dc14ae4770109b2e4d6c13d05fb2",
+-    "src/probe/mod.rs": "19a093fc2164f520c8de19c6fa548a43c561d512286fe3374cb195c59264ef83",
++    "src/probe/memory/v1.rs": "f700b498851fb1b0470c2166573572c7962ffd4c56e2f6c9b82c2940052c4471",
++    "src/probe/mod.rs": "17222a07e93fa0f65cad7826ac6708977fed1068e8abf9ec0a6a4042085f4a08",
++    "src/probe/timing.rs": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+     "src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+     "src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+     "src/root/mod.rs": "8448ffc67fd612892cc3e7a142d328004ed69e7fbdf2c55acfdae8a2a84f505e"
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/lib.rs
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/lib.rs
+@@ -71,3 +71,27 @@
+ fn hash_geometry() -> Vec<u64> {
+     root::with(|probe| probe.hash_geometry())
+ }
++
++// Timed operations deliberately omit ownership-probe assertions and readback.
++#[cdk_rsx::update]
++fn timing_prepare(encoded_size: u64) {
++    let payload_size = cdk_rsx::checked(probe::timing_payload_size(encoded_size));
++    root::with(|probe| probe.timing_prepare(payload_size));
++}
++
++#[cdk_rsx::update]
++fn timing_replace(encoded_size: u64, revision: u8, count: u64) -> Vec<u64> {
++    let payload_size = cdk_rsx::checked(probe::timing_payload_size(encoded_size));
++    cdk_rsx::checked(probe::timing_count(count));
++    let before = cdk_rsx::api::performance_counter(0);
++    root::with(|probe| probe.timing_replace(payload_size, revision, count));
++    let instructions = cdk_rsx::api::performance_counter(0) - before;
++    vec![instructions, count]
++}
++
++#[cdk_rsx::query]
++fn timing_verify(encoded_size: u64, revision: u8, count: u64) -> Vec<u64> {
++    cdk_rsx::checked(probe::timing_payload_size(encoded_size));
++    cdk_rsx::checked(probe::timing_count(count));
++    root::read(|probe| probe.timing_verify(encoded_size, revision, count))
++}
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/hash_geometry.rs
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/hash_geometry.rs
+@@ -1,4 +1,4 @@
+-//! Controlled hashes force capacity growth beneath root and private parents.
++//! Ordinary Hash growth/pruning control under root and private parents.
+ use cdk_rsx_collections::{HashMap, StableHash};
+ use cdk_rsx_store::{Codec, Error, Result, StoreWrite};
+ use std::collections::BTreeSet;
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/memory/v1.rs
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/memory/v1.rs
+@@ -10,6 +10,7 @@
+ #[derive(Persistent, MemoryContract)]
+ pub(in crate::probe) struct Memory {
+     pub(in crate::probe) data: RadixMap<Held>,
++    pub(in crate::probe) timing: RadixMap<Bytes>,
+     pub(in crate::probe) spare: Cell<u64>,
+     // Diagnostic non-owning identity bytes. A Cell/ResourceId here would pin a.
+     pub(in crate::probe) a_id: [u8; 32],
+@@ -69,6 +70,7 @@
+         inner: ModuleRef::new_in(tx, storage, |tx| {
+             Ok(Memory {
+                 data: RadixMap::new(tx)?,
++                timing: RadixMap::new(tx)?,
+                 spare: Cell::new(tx, 22)?,
+                 a_id: [0; 32],
+                 phase: 0,
+--- a/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/mod.rs
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/mod.rs
+@@ -5,6 +5,8 @@
+ use cdk_rsx_store::module::Module;
+ use cdk_rsx_store::{Bindings, Codec, Error, ResourceId, Result, Storage, Store, StoreRead};
+ mod hash_geometry;
++mod timing;
++pub(crate) use timing::{timing_count, timing_payload_size};
+ pub mod memory;
+ use memory::current as Mem;
+ 
+--- /dev/null
++++ b/research/experiments/2026-10-17-round3/qualification/pooling-canister/src/probe/timing.rs
+@@ -0,0 +1,78 @@
++//! Matched variable-payload timing, separate from the ownership probes.
++use super::ProbeView;
++use cdk_rsx_store::binding::{Access, MutAccess};
++use cdk_rsx_store::codec::{BoundedBytes, to_bytes};
++use cdk_rsx_store::{Error, Result, Storage};
++
++/// Endpoint validation runs before the measured root scope.
++pub(crate) fn timing_payload_size(encoded_size: u64) -> Result<usize> {
++    if !matches!(encoded_size, 64 | 512 | 1024 | 1025 | 2048 | 2049) {
++        return Err(Error::InvalidInput("unsupported timing value size"));
++    }
++    Ok(encoded_size as usize - 8)
++}
++
++pub(crate) fn timing_count(count: u64) -> Result<()> {
++    if !matches!(count, 1 | 32) {
++        return Err(Error::InvalidInput("expected timing count 1 or 32"));
++    }
++    Ok(())
++}
++
++impl<A: MutAccess> ProbeView<'_, A> {
++    pub(crate) fn timing_prepare(&self, payload_size: usize) -> Result<()> {
++        if !self.memory.timing()?.is_empty()? {
++            return Err(Error::AlreadyExists);
++        }
++        self.timing_replace(payload_size, 1, 32)
++    }
++
++    pub(crate) fn timing_replace(
++        &self,
++        payload_size: usize,
++        revision: u8,
++        count: u64,
++    ) -> Result<()> {
++        let data = self.memory.timing()?;
++        for key in 0..count {
++            let marker = key as u8 ^ revision;
++            data.put(
++                &key.to_be_bytes(),
++                BoundedBytes::new(vec![marker; payload_size])?,
++            )?;
++        }
++        Ok(())
++    }
++}
++
++impl<A: Access> ProbeView<'_, A> {
++    pub(crate) fn timing_verify(
++        &self,
++        encoded_size: u64,
++        revision: u8,
++        count: u64,
++    ) -> Result<Vec<u64>> {
++        let data = self.memory.timing()?;
++        assert_eq!(data.len()?, 32);
++        let mut checksum = 0;
++        for key in 0..32u64 {
++            let value = data.get(&key.to_be_bytes())?.ok_or(Error::NotFound)?;
++            assert_eq!(8 + to_bytes(&value)?.len() as u64, encoded_size);
++            let marker = key as u8 ^ if key < count { revision } else { 1 };
++            assert!(value.as_slice().iter().all(|byte| *byte == marker));
++            checksum += value
++                .as_slice()
++                .iter()
++                .map(|byte| u64::from(*byte))
++                .sum::<u64>();
++        }
++        Ok(vec![
++            32,
++            encoded_size,
++            u64::from(revision),
++            u64::from(data.storage()? == Storage::Stable),
++            checksum,
++            count,
++        ])
++    }
++}
+--- /dev/null
++++ b/research/experiments/2026-10-17-round3/qualification/prepare-control.py
+@@ -0,0 +1,161 @@
++#!/usr/bin/env python3
++"""Freeze the baseline Store/collections with the selected IC fixture unchanged."""
++import hashlib
++import io
++import json
++import os
++from pathlib import Path
++import shlex
++import subprocess
++import sys
++import tarfile
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parents[3]
++OUT = Path(os.environ.get("RSX_ROUND3_QUALIFICATION_OUT",
++                         ROOT / "research/artifacts/2026-10-17-round3/qualification")).resolve()
++assert OUT.is_relative_to(ROOT / "research/artifacts")
++CONTROL = OUT / "control"
++SOURCE = OUT / "control-source"
++FIXTURE = HERE / "pooling-canister"
++BASELINE = "1f0076f4e40a2863da31446490a54646f12af445"
++# Preserve all declared members: inherited workspace metadata must resolve
++# without rewriting the baseline manifest or leaving missing path dependencies.
++PATHS = ["ver1/crates", "ver1/canisters", "ver1/examples/custom-collections", "ver1/tests",
++         "ver1/Cargo.toml", "ver1/Cargo.lock",
++         "ver1/.cargo/config.toml", "ver1/rust-toolchain.toml"]
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def dump(path, value):
++    with path.open("x") as stream:
++        json.dump(value, stream, indent=2, sort_keys=True)
++        stream.write("\n")
++
++
++def verify_selected():
++    subprocess.run([sys.executable, str(HERE / "freeze.py"), "verify"], check=True)
++    manifest = json.loads((OUT / "sources.json").read_text())
++    # Control compilation follows a completed selected build, never its scratch Wasm.
++    artifacts = json.loads((OUT / "artifacts.json").read_text())
++    for relative, expected in artifacts.items():
++        assert digest(ROOT / relative) == expected, f"selected artifact changed: {relative}"
++    for placement in ["retained", "stable"]:
++        assert str((OUT / "wasm" / f"pooling-{placement}.wasm").relative_to(ROOT)) in artifacts
++    return manifest
++
++
++def fixture_files():
++    result = {}
++    for path in sorted(FIXTURE.rglob("*")):
++        if {"target", ".git", "tmp"}.intersection(path.relative_to(FIXTURE).parts):
++            continue
++        assert not path.is_symlink(), f"fixture symlink: {path}"
++        if path.is_file():
++            result[str(path.relative_to(ROOT))] = digest(path)
++    assert result
++    return result
++
++
++def prepare():
++    selected = verify_selected()
++    fixture = fixture_files()
++    for relative, expected in fixture.items():
++        assert selected.get(relative) == expected, f"fixture not selected/frozen: {relative}"
++    assert subprocess.check_output(["git", "rev-parse", BASELINE], cwd=ROOT, text=True).strip() == BASELINE
++    CONTROL.mkdir(exist_ok=False)
++    SOURCE.mkdir(exist_ok=False)
++    archive = subprocess.check_output(["git", "archive", BASELINE, "--", *PATHS], cwd=ROOT)
++    baseline = {}
++    with tarfile.open(fileobj=io.BytesIO(archive)) as stream:
++        for member in stream:
++            if member.isdir():
++                continue
++            assert member.isfile(), f"unsupported baseline input: {member.name}"
++            target = SOURCE / member.name
++            assert target.resolve().is_relative_to(SOURCE)
++            target.parent.mkdir(parents=True, exist_ok=True)
++            with target.open("xb") as output:
++                output.write(stream.extractfile(member).read())
++            target.chmod(member.mode & 0o777)
++            baseline[member.name] = digest(target)
++    for relative in ["ver1/.cargo/config.toml", "ver1/rust-toolchain.toml"]:
++        assert baseline[relative] == selected[relative], f"control build profile differs: {relative}"
++    for relative, expected in fixture.items():
++        target = SOURCE / relative
++        target.parent.mkdir(parents=True, exist_ok=True)
++        with target.open("xb") as output:
++            output.write((ROOT / relative).read_bytes())
++        assert digest(target) == expected
++    sources = {str(path.relative_to(ROOT)): digest(path)
++               for path in sorted(SOURCE.rglob("*")) if path.is_file()}
++    dump(CONTROL / "sources.json", sources)
++    dump(CONTROL / "preparation.json", {
++        "baseline_commit": BASELINE,
++        "baseline_inputs": baseline,
++        "fixture_inputs": fixture,
++        "fixture_matches_selected_sources": True,
++        "selected_sources_sha256": digest(OUT / "sources.json"),
++        "selected_artifacts_sha256": digest(OUT / "artifacts.json"),
++        "control_sources_sha256": digest(CONTROL / "sources.json"),
++        "source_root": str(SOURCE.relative_to(ROOT)),
++    })
++    verify()
++
++
++def verify():
++    selected = verify_selected()
++    preparation = json.loads((CONTROL / "preparation.json").read_text())
++    assert preparation["baseline_commit"] == BASELINE
++    for name in ["sources", "artifacts"]:
++        assert digest(OUT / f"{name}.json") == preparation[f"selected_{name}_sha256"]
++    assert digest(CONTROL / "sources.json") == preparation["control_sources_sha256"]
++    sources = json.loads((CONTROL / "sources.json").read_text())
++    actual = {str(path.relative_to(ROOT)): digest(path)
++              for path in sorted(SOURCE.rglob("*")) if path.is_file()}
++    assert actual == sources, "control source closure changed"
++    assert fixture_files() == preparation["fixture_inputs"], "current fixture changed"
++    for relative, expected in preparation["fixture_inputs"].items():
++        assert selected.get(relative) == expected
++        assert digest(SOURCE / relative) == expected
++    for relative, expected in preparation["baseline_inputs"].items():
++        assert digest(SOURCE / relative) == expected
++    return sources
++
++
++def artifacts():
++    sources = verify()
++    dependencies = {}
++    for info in sorted((CONTROL / "wasm").glob("*.d")):
++        words = shlex.split(info.read_text().replace("\\\n", "").splitlines()[0].split(": ", 1)[1])
++        local = []
++        for word in words:
++            path = Path(word).resolve()
++            if not path.is_relative_to(ROOT) or "target" in path.relative_to(ROOT).parts:
++                continue
++            relative = str(path.relative_to(ROOT))
++            assert relative in sources, f"control compiler input not frozen: {relative}"
++            assert digest(path) == sources[relative]
++            local.append(relative)
++        assert local, f"empty control compiler closure: {info}"
++        dependencies[info.name] = sorted(set(local))
++    assert set(dependencies) == {f"pooling-{placement}.d" for placement in ["retained", "stable"]}
++    files = list((CONTROL / "wasm").iterdir())
++    for placement in ["retained", "stable"]:
++        for suffix in ["wasm", "did", "d", "inspect.json", "memory.json"]:
++            assert (CONTROL / "wasm" / f"pooling-{placement}.{suffix}").is_file()
++    files += [CONTROL / "cdk-rsx-wasm.bin", CONTROL / "toolchain.txt", CONTROL / "preparation.json"]
++    assert (CONTROL / "toolchain.txt").read_bytes() == (OUT / "toolchain.txt").read_bytes()
++    dump(CONTROL / "artifacts.json", {str(path.relative_to(ROOT)): digest(path)
++                                    for path in sorted(files) if path.is_file()})
++    dump(CONTROL / "compiler-inputs.json", dependencies)
++
++
++if __name__ == "__main__":
++    commands = {"prepare": prepare, "verify": verify, "artifacts": artifacts}
++    if len(sys.argv) != 2 or sys.argv[1] not in commands:
++        raise SystemExit("expected prepare, verify or artifacts")
++    commands[sys.argv[1]]()
+--- a/research/experiments/2026-10-17-round3/qualification/run.py
++++ b/research/experiments/2026-10-17-round3/qualification/run.py
+@@ -7,6 +7,7 @@
+ from pathlib import Path
+ import shutil
+ import subprocess
++import sys
+ import tempfile
+ 
+ HERE = Path(__file__).resolve().parent
+@@ -75,14 +76,18 @@
+ 
+ def main():
+     subprocess.run(["python3", str(HERE / "freeze.py"), "verify"], check=True)
+-    cases = [(kind, placement) for kind in ["pooling"]
++    assert sys.argv[1:] in [[], ["--timing"]]
++    timing = sys.argv[1:] == ["--timing"]
++    if timing:
++        subprocess.run(["python3", str(HERE / "prepare-control.py"), "verify"], check=True)
++    cases = [(kind, placement) for kind in (["timing-control", "timing-selected"] if timing else ["pooling"])
+              for placement in ["retained", "stable"]]
+-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
++    with concurrent.futures.ThreadPoolExecutor(max_workers=4 if timing else 2) as pool:
+         results = list(pool.map(run, cases))
+     subprocess.run(["python3", str(HERE / "freeze.py"), "verify"], check=True)
+     report = {"status": "complete" if all(row["status"] == "complete" for row in results) else "failed",
+               "pocket_ic_sha256": lifecycle.digest(SERVER), "workers": results}
+-    lifecycle.publish_json(OUT / "execution.json", report)
++    lifecycle.publish_json(OUT / ("timing-execution.json" if timing else "execution.json"), report)
+     raise SystemExit(0 if report["status"] == "complete" else 1)
+ 
+ 
+--- a/research/experiments/2026-10-17-round3/qualification/runner/src/main.rs
++++ b/research/experiments/2026-10-17-round3/qualification/runner/src/main.rs
+@@ -1,4 +1,5 @@
+ //! Actual IC qualification for selected round3 collection allocation changes.
++mod timing;
+ use candid::{CandidType, Deserialize, Principal, utils::ArgumentEncoder};
+ use pocket_ic::{PocketIc, PocketIcBuilder};
+ use serde_json::{Value, json};
+@@ -103,9 +104,13 @@
+     assert!(out.starts_with(root.join("research/artifacts")));
+     let args: Vec<_> = std::env::args().skip(1).collect();
+     assert_eq!(args.len(), 2);
+-    assert_eq!(args[0], "pooling");
+     let placement = &args[1];
+     assert!(["retained", "stable"].contains(&placement.as_str()));
++    if args[0] == "timing-control" || args[0] == "timing-selected" {
++        timing::run(&root, &out, &args[0], placement);
++        return;
++    }
++    assert_eq!(args[0], "pooling");
+     let stable = u64::from(placement == "stable");
+     let label = format!("pooling-{placement}");
+     let sources = verify(&root, &out.join("sources.json"));
+@@ -245,7 +250,8 @@
+         "upgrade":{"same_artifact_and_contract":true,"sdk_binding_reload":true,"persisted_edge_payloads":true,
+             "before":before_reopen,"stable_image_sha256":digest(&stable_before_reopen)},
+         "hash_geometry":{"inserted_cleared_refilled":hash_geometry,"temporary_resources_only":true,
+-            "directed_root_and_private_parent_transitions":true,"nonempty_physical_shrink_claimed":false},
++            "directed_root_and_private_parent_growth_control":true,"selected_hash_geometry":"ordinary 16-group leaves",
++            "nonempty_physical_shrink_claimed":false},
+         "final":final_memory, "qualification_not_performance_comparison":true,
+         "retained_payload_evidence":"logical values, reference counts and Store counters; not a full Wasm image",
+     });
+--- /dev/null
++++ b/research/experiments/2026-10-17-round3/qualification/runner/src/timing.rs
+@@ -0,0 +1,119 @@
++//! Matched fixture timing; each observation uses a fresh canister.
++use super::{digest, memory, query, update, update_unit, verify};
++use pocket_ic::PocketIcBuilder;
++use serde_json::{Value, json};
++use sha2::{Digest, Sha256};
++use std::path::{Path, PathBuf};
++
++pub(super) fn run(root: &Path, out: &Path, kind: &str, placement: &str) {
++    let sources = verify(root, &out.join("sources.json"));
++    let artifacts = verify(root, &out.join("artifacts.json"));
++    let control_sources = verify(root, &out.join("control/sources.json"));
++    let control_artifacts = verify(root, &out.join("control/artifacts.json"));
++    let selected = kind == "timing-selected";
++    let artifact_dir = if selected {
++        out.to_path_buf()
++    } else {
++        out.join("control")
++    };
++    let label = format!("{kind}-{placement}");
++    let server = PathBuf::from(std::env::var_os("POCKET_IC_BIN").unwrap())
++        .canonicalize()
++        .unwrap();
++    let version = std::process::Command::new(&server)
++        .arg("--version")
++        .output()
++        .unwrap();
++    assert!(version.status.success());
++    let version = String::from_utf8(version.stdout).unwrap();
++    assert_eq!(version.trim(), "pocket-ic-server 16.0.0");
++    let server_hash = digest(&std::fs::read(&server).unwrap());
++    let wasm = std::fs::read(artifact_dir.join(format!("wasm/pooling-{placement}.wasm"))).unwrap();
++    let profile: Value = serde_json::from_slice(
++        &std::fs::read(artifact_dir.join(format!("wasm/pooling-{placement}.memory.json"))).unwrap(),
++    )
++    .unwrap();
++    assert_eq!(profile["memory64"], true);
++    assert_eq!(profile["pointer_width"], 64);
++    assert_eq!(profile["address_limit"], 6u64 * 1024 * 1024 * 1024);
++    let pic = PocketIcBuilder::new()
++        .with_application_subnet()
++        .with_server_binary(server)
++        .build();
++    let mut observations = Vec::new();
++    for encoded_size in [64u64, 512, 1024, 1025, 2048, 2049] {
++        for count in [1u64, 32] {
++            for trial in 0..3u64 {
++                let cid = pic.create_canister();
++                pic.add_cycles(cid, 100_000_000_000_000);
++                pic.install_canister(cid, wasm.clone(), candid::encode_args(()).unwrap(), None);
++                assert_eq!(
++                    pic.canister_status(cid, None).unwrap().module_hash,
++                    Some(Sha256::digest(&wasm).to_vec())
++                );
++                update_unit(&pic, cid, "timing_prepare", (encoded_size,));
++                let expected = |revision: u64, changed: u64| {
++                    let sum: u64 = (0..32u64)
++                        .map(|key| key ^ if key < changed { revision } else { 1 })
++                        .sum();
++                    vec![
++                        32,
++                        encoded_size,
++                        revision,
++                        u64::from(placement == "stable"),
++                        sum * (encoded_size - 8),
++                        changed,
++                    ]
++                };
++                assert_eq!(
++                    query::<Vec<u64>, _>(&pic, cid, "timing_verify", (encoded_size, 1u8, 32u64)),
++                    expected(1, 32)
++                );
++                let before = memory(&pic, cid);
++                let measured: Vec<u64> =
++                    update(&pic, cid, "timing_replace", (encoded_size, 2u8, count));
++                assert_eq!(measured.len(), 2);
++                assert!(measured[0] > 0);
++                assert_eq!(measured[1], count);
++                let verified: Vec<u64> =
++                    query(&pic, cid, "timing_verify", (encoded_size, 2u8, count));
++                assert_eq!(verified, expected(2, count));
++                let after = memory(&pic, cid);
++                let stable = pic.get_stable_memory(cid);
++                observations.push(json!({
++                    "encoded_size":encoded_size,"payload_bytes":encoded_size-8,"trial":trial,
++                    "replacements":count,"body_instructions":measured[0],"verification":verified,
++                    "before":before,"after":after,"canister_id":cid.to_text(),
++                    "stable_image":{"bytes":stable.len(),"sha256":digest(&stable)},
++                }));
++            }
++        }
++    }
++    assert_eq!(observations.len(), 36);
++    verify(root, &out.join("sources.json"));
++    verify(root, &out.join("artifacts.json"));
++    verify(root, &out.join("control/sources.json"));
++    verify(root, &out.join("control/artifacts.json"));
++    let report = json!({
++        "status":"complete","kind":kind,"placement":placement,
++        "provenance_checked_before_execution_and_report":true,
++        "provenance":{"sources":sources,"artifacts":artifacts,"control_sources":control_sources,
++            "control_artifacts":control_artifacts,"pocketic_version":version.trim(),
++            "pocketic_sha256":server_hash,"runner_sha256":digest(&std::fs::read(std::env::current_exe().unwrap()).unwrap())},
++        "interval":"counter0 immediately around one ordinary root::with; 1 or32 same-width replacements, including payload construction and scope finalization",
++        "preparation_and_exact_readback_timed":false,"trials_per_width_and_count":3,
++        "fresh_canister_per_observation":true,"control_commit":"1f0076f",
++        "scope":"selected combination versus committed control; not isolated attribution to Radix",
++        "observations":observations,
++    });
++    use std::io::Write;
++    let mut file = std::fs::OpenOptions::new()
++        .write(true)
++        .create_new(true)
++        .open(out.join(format!("{label}.json")))
++        .unwrap();
++    file.write_all(&serde_json::to_vec_pretty(&report).unwrap())
++        .unwrap();
++    file.write_all(b"\n").unwrap();
++    println!("PASS {label}: 36 matched-width/count observations with exact untimed readback");
++}
+--- /dev/null
++++ b/research/experiments/2026-10-17-round3/qualification/summarize-timing.py
+@@ -0,0 +1,87 @@
++#!/usr/bin/env python3
++"""Summarize all matched observations without hiding width/count regressions."""
++import hashlib
++import json
++import os
++from pathlib import Path
++import statistics
++
++ROOT = Path(__file__).resolve().parents[4]
++OUT = Path(os.environ["RSX_ROUND3_QUALIFICATION_OUT"]).resolve()
++assert OUT.is_relative_to(ROOT / "research/artifacts")
++
++
++def digest(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++execution = json.loads((OUT / "timing-execution.json").read_text())
++assert execution["status"] == "complete"
++assert len(execution["workers"]) == 4
++reports = {}
++for worker in execution["workers"]:
++    assert worker["status"] == "complete"
++    assert worker["driver_cleanup"]["reaped"]
++    assert worker["temporary_removed"] and worker["remaining_owned_servers"] == 0
++    path = OUT / (worker["label"] + ".json")
++    assert digest(path) == worker["report_sha256"]
++    report = json.loads(path.read_text())
++    assert report["status"] == "complete"
++    assert report["provenance_checked_before_execution_and_report"]
++    assert len(report["observations"]) == 36
++    reports[worker["label"]] = report
++
++rows = []
++for placement in ["retained", "stable"]:
++    for width in [64, 512, 1024, 1025, 2048, 2049]:
++        for count in [1, 32]:
++            sides = {}
++            for variant in ["control", "selected"]:
++                report = reports[f"timing-{variant}-{placement}"]
++                samples = [sample for sample in report["observations"]
++                           if sample["encoded_size"] == width and sample["replacements"] == count]
++                assert sorted(sample["trial"] for sample in samples) == [0, 1, 2]
++                memories = [sample["after"] for sample in samples]
++                # Fresh identical state should give repeatable committed usage.
++                assert memories[1:] == memories[:-1]
++                sides[variant] = {
++                    "body_instructions_median": statistics.median(sample["body_instructions"] for sample in samples),
++                    "body_instructions_samples": [sample["body_instructions"] for sample in samples],
++                    "committed_memory_after": memories[0],
++                }
++            control = sides["control"]["body_instructions_median"]
++            selected = sides["selected"]["body_instructions_median"]
++            rows.append({"placement": placement, "encoded_bytes": width, "payload_bytes": width-8,
++                         "replacements": count, **sides,
++                         "instruction_change_percent": (selected-control)*100/control})
++summary = {
++    "status": "complete", "observations": 144, "matched_rows": 24,
++    "control_commit": json.loads((OUT / "control/preparation.json").read_text())["baseline_commit"],
++    "selected_sources_sha256": digest(OUT / "sources.json"),
++    "control_sources_sha256": digest(OUT / "control/sources.json"),
++    "execution_sha256": digest(OUT / "timing-execution.json"),
++    "interval": "counter0 around one root::with, including payload construction and scope finalization",
++    "comparison": "committed baseline versus selected combination; no isolated Radix attribution",
++    "memory_scope": "committed post-call counters/capacities, not allocation traffic or intra-call peaks",
++    "rows": rows,
++}
++with (OUT / "timing-summary.json").open("x") as stream:
++    json.dump(summary, stream, indent=2)
++    stream.write("\n")
++lines = ["# Radix replacement width gate", "", "All 144 timed calls completed with exact untimed payload verification.", "",
++         "The same fixture compares commit `1f0076f` with the selected combination. Each observation starts in a fresh canister with 32 records of the measured width. Preparation and readback are outside the counter interval; payload construction, one ordinary `root::with` and finalization are inside. Positive percentages mean more instructions.", ""]
++for placement in ["retained", "stable"]:
++    lines += [f"## {placement.capitalize()}", "",
++              "| Encoded bytes | Replacements | Control instructions | Selected instructions | Change | Committed allocated bytes, control / selected | Pool reserved bytes, control / selected |",
++              "|---:|---:|---:|---:|---:|---:|---:|"]
++    for row in rows:
++        if row["placement"] != placement:
++            continue
++        c, s = row["control"], row["selected"]
++        cm, sm = c["committed_memory_after"]["stats"], s["committed_memory_after"]["stats"]
++        lines.append(f"| {row['encoded_bytes']} | {row['replacements']} | {c['body_instructions_median']:,.0f} | {s['body_instructions_median']:,.0f} | {row['instruction_change_percent']:+.2f}% | {cm[5]:,} / {sm[5]:,} | {cm[2]:,} / {sm[2]:,} |")
++    lines.append("")
++lines += ["These are separate three-trial medians, not an aggregate score. Encoded sizes include the eight-byte Radix value header. Memory columns are committed snapshots, not peak usage or allocation traffic; [raw summary](timing-summary.json) includes every sample, full Store counters and IC memory capacities. The comparison does not isolate Radix from other selected changes.", ""]
++with (OUT / "timing.md").open("x") as stream:
++    stream.write("\n".join(lines))
++print(f"PASS: {len(rows)} matched rows from 144 observations")
+--- a/research/experiments/2026-10-17-round3/qualification/source-ready.json
++++ b/research/experiments/2026-10-17-round3/qualification/source-ready.json
+@@ -1,23 +1,28 @@
+ {
+-  "README.md": "0286fbe1d19fb0acc7c5e59d02c855ee9a80022ddc318df9137ec82f725624e8",
++  "README.md": "13f27bd5ee1ab5c0c0b462fabb1892c308a691ce54c52ee27d8af1cdf7331f97",
+   "archive-sources.py": "b674650a35e2e9e6569e72f24f934b85c9b62e787be425ab4a7115a9426789a0",
+-  "build.sh": "1b4d1648cd85da54294648438120015465038091e9939457d25da6cef9555df1",
+-  "freeze.py": "79fc57b205e4ce7224b4d9ce9c5cf095167e3488cd004635bc2e221320a5f2fc",
++  "build-control.sh": "206aee135e3c1c51a567be9e0b17441f6a1ea69ff22239d3302c7b9b352c163c",
++  "build.sh": "caae43e3c22119304f3be68495851f9df599b6f3e9a306f3b227f69a2e8ef030",
++  "freeze.py": "0040da7c89749b9328358a7adf3a8c7ade5f80974ebbae764c475f19a6aa7df5",
+   "pooling-canister/Cargo.lock": "42e74f61441aa6d5e7fb9f5986662274670d51f5f23cdc87168ce1675b477ac4",
+   "pooling-canister/Cargo.toml": "ebda48cc3e07baf7e53cdd43764e1851b273806c2ab3638124767b28c6794cb7",
+-  "pooling-canister/README.md": "9fc4840905623f93422842cbf5bb1b069336fe4a13b7c73aaecaaf579639a521",
+-  "pooling-canister/manifest.json": "cdf7eb0742909aeaa68903f2fe3b99f851a88b448208f23de1a378df5c9c5466",
++  "pooling-canister/README.md": "1c660793968840d804bd9f4f55a6917b6d8e65785cf37c3c48a2129d637ca3bb",
++  "pooling-canister/manifest.json": "9e7742afc5415a89dbec8e000fedb736c3cf50c18da92f85b90944b1c8bc7cc7",
+   "pooling-canister/src/bin/candid.rs": "67001153a02db6d4f9895f827367032511dcc3f233a8fa4cafe79731d43a49ff",
+-  "pooling-canister/src/lib.rs": "76b64aa0f70a5423caab69d669e58d09c9eb03a0e6508b2f0b3bd4a4556211f2",
+-  "pooling-canister/src/probe/hash_geometry.rs": "04d4d5bbd3f3dd30ce01cb3d0f2442fb740c6a3c61bd20e6dd9bf0553738361b",
++  "pooling-canister/src/lib.rs": "da45e30613c72e23e866e7d9c11152361bd258f0b0f3d39f72addbb37627cf34",
++  "pooling-canister/src/probe/hash_geometry.rs": "f0da791c3a3844c1f8954908321fdf87fa69c82de4af553e35fe60698ccd37db",
+   "pooling-canister/src/probe/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+-  "pooling-canister/src/probe/memory/v1.rs": "9a0c1ac99e5adaa0aaa67d05fbe107ba8b04dc14ae4770109b2e4d6c13d05fb2",
+-  "pooling-canister/src/probe/mod.rs": "19a093fc2164f520c8de19c6fa548a43c561d512286fe3374cb195c59264ef83",
++  "pooling-canister/src/probe/memory/v1.rs": "f700b498851fb1b0470c2166573572c7962ffd4c56e2f6c9b82c2940052c4471",
++  "pooling-canister/src/probe/mod.rs": "17222a07e93fa0f65cad7826ac6708977fed1068e8abf9ec0a6a4042085f4a08",
++  "pooling-canister/src/probe/timing.rs": "167ab2679889d87df8ff1825c04541d81d792ee5fbb119708e9067954bb3cd77",
+   "pooling-canister/src/root/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+   "pooling-canister/src/root/memory/v1.rs": "9749763b5dda2a346b6860177df5a8e584faa29881f4b4164a941a0e16ac8876",
+   "pooling-canister/src/root/mod.rs": "8448ffc67fd612892cc3e7a142d328004ed69e7fbdf2c55acfdae8a2a84f505e",
+-  "run.py": "cebdb966bc63f653b8640250b5e5d160c21354de8ff4b5d6fea66de4a84b66be",
++  "prepare-control.py": "ab3b4f97b10141d14daea12629f9242872678a6030624bdbd0b15c56502658b0",
++  "run.py": "8537e43941e862ffd139c4db74e11cef8254e2ca67b6fa0b7392249cf4b12a97",
+   "runner/Cargo.lock": "8f92ecd3107ec4ecadc0003342bdf62e3ee912ae9e2434c1faae80130b76cf55",
+   "runner/Cargo.toml": "01b7070b2bda6846361d6059e0258ca8ac544682bf452a22b5492de2c65c2bc2",
+-  "runner/src/main.rs": "e76dc65813c1287ce770bd2a1141bdf67f89bb79cf8f1c99801bbd957d371644"
++  "runner/src/main.rs": "eaeb0fd262fab37a8982c36134b3fa5c089491f20809b6f04cc50eae9b0439c9",
++  "runner/src/timing.rs": "60c04b48720dbb51e771e1bd13019a5c5b572df61827ad83e2ad362794cabf91",
++  "summarize-timing.py": "40f3294eb4cabfcd8e1fc925256ccc522c1d0b94209a7d030e4e4b5e3904ec76"
+ }

@@ -1,0 +1,3 @@
+stage,retained_reads,retained_read_bytes,retained_writes,retained_write_bytes,retained_growths,retained_grown_bytes,stable_reads,stable_read_bytes,stable_writes,stable_write_bytes,stable_growths,stable_grown_bytes
+kernel_open,11,96,0,0,0,0,1,144,0,0,0,0
+root_open,117,2056,0,0,0,0,0,0,0,0,0,0

@@ -1,0 +1,13 @@
+{
+  "status": "DOCUMENTED_POST_QUALIFICATION_INPUT_DELTA",
+  "recordedAtUtc": "2026-10-22T00:49:51.252126+00:00",
+  "path": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/README.md",
+  "qualifiedManifest": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/minima-only/core/minima-bench-canister.manifest.json",
+  "qualifiedSourceSha256": "c67369b18b3cd89f6a6e8ec4332e5eb04981bd576215f82a31b9ac99207e23df",
+  "qualifiedSourceBytes": 14956,
+  "currentSourceSha256": "005c88a229c36533a3ac91b963b8866828d088fa73e3c7d575f08f5f6f6403d7",
+  "currentSourceBytes": 15032,
+  "parentAuthorizedScope": "Documentation only: replace caller-owned aligned NodeBuffer with caller-owned NodeBuffer and state that source nodes remain aligned. No Rust/Cargo/tool/host changes.",
+  "artifactResultsUnmodified": true,
+  "sourceFreshnessClaim": "Gate PASS applies to exact qualified artifact source; current package README differs by this recorded docs-only change. No claim that its old manifest verifies against the edited README."
+}

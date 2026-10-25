@@ -1,0 +1,40 @@
+{
+  "suite": "smoke",
+  "label": "smoke-ordinary-shard-0",
+  "artifacts": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/evidence/artifacts/ordinary-set",
+  "started_unix_ms": 1792285223674,
+  "temporary": "/srv/shared/code/icrustmem/tmp/hb-nj4rdkal",
+  "command": [
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/ver1/target/x86_64-unknown-linux-gnu/release/hash-bulk-ic-runner",
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/evidence/artifacts/ordinary-set",
+    "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/hash/research/experiments/2026-10-17-bulk-migration/hash/evidence/smoke-ordinary-shard-0/ic.json",
+    "smoke",
+    "0",
+    "8"
+  ],
+  "pid": 3600129,
+  "exit_code": 0,
+  "status": "complete",
+  "report_sha256": "e2847222ff16958d8e542041bd8a7f35eb68b34237077deac73cb6b97fb07c35",
+  "runner_sha256": "d1889d6fddab2c2db642e58e9320a80784a3ef467195273f75d90beb7bdaa0b5",
+  "driver_cleanup": {
+    "pid": 3600129,
+    "signals": [],
+    "reaped": true,
+    "exit_code": 0
+  },
+  "server_cleanup": [
+    {
+      "pid": 3600318,
+      "start": "38513337",
+      "signals": [
+        "SIGTERM"
+      ],
+      "final_state": "gone",
+      "stopped": true
+    }
+  ],
+  "remaining_owned_servers": 0,
+  "temporary_removed": true,
+  "finished_unix_ms": 1792285232999
+}

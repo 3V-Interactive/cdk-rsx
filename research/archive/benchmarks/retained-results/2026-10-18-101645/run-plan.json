@@ -1,0 +1,13 @@
+{
+  "kinds": [
+    "native-map",
+    "stable-map",
+    "heap-btree-map"
+  ],
+  "mode": "all",
+  "sizes": [
+    100000
+  ],
+  "status": "running",
+  "trials": 3
+}

@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checks": [
+    "due-wake pop and saved-node mutation roll back together",
+    "ready-queue trap permits a successful retry before KEEP reconstruction",
+    "same-artifact KEEP restores a separate fired wait continuation and the original future deadline",
+    "restored timer completes the remaining wait with no callback permits or logical calls"
+  ],
+  "wasmSha256": "fc5f24a1dc2f640dc25d6fdba2a92ff2a96820c661dfde34c67469079262c49d",
+  "wireSha256": "077d2b02f909df908cfc904482431df566924098dedb8c659c077d44eac2a35d",
+  "serverUrl": "http://127.0.0.1:42653",
+  "instancePath": "/instances/38",
+  "source": "/srv/shared/code/icrustmem/rrt/tests/takt-ic/scheduler-rollback.mjs",
+  "sourceSha256": "4b8eebc818abeb89fffdbdab76b51d346186b2e3700e2a3d99cd46ea730a13fe"
+}

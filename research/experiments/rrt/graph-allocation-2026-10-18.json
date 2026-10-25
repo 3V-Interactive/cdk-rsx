@@ -1,0 +1,36 @@
+{
+  "scope": "Read-only allocation geometry and existing experiment review. No new allocator, pool or inline-edge implementation and no performance claim. Canonical combined build explicitly held pending ValueSlot/native qualification.",
+  "sourceHead": "07cd91c69557b58753fa58a7ed4d086b9dcd1cd1",
+  "sourceHashes": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "50f1a04b9016ffb6df9091d21a07aaa7036f9836ec7a7a8c34be9d856a01575b",
+    "ver1/crates/cdk-rsx-store/src/storage/graph.rs": "06079ce80646f9141bcf1cd2c65860a6d2155605b79a8ee3ec752b9d3e71a038",
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "fd064c7b6b9c3c127cf75993c20faff3c8760558951fb74307eddf2731e64d9f",
+    "ver1/crates/cdk-rsx-store/src/storage/placement.rs": "4ef7b25a33104e1a8e2c42ae6f4cab21bd7e7dc230594774dfaeebb3b775f9c3",
+    "ver1/docs/storage-format.md": "2c7722dd595dfeb18ac58773714268c8588b3cc8297b17dfb9c3ac62693cbfbc",
+    "research/2026-10-17-round8-growth.md": "e6df51ec6a4842b62906dd810f982653200d07eb1306dd073526544cd7150ff4",
+    "research/experiments/2026-10-18-candid-allocation/allocator-locality.md": "0dbffbf0ae39fdae8e4af9f64a88e0584ef844a858be776fae7927de29cad250",
+    "research/experiments/2026-10-17-trial-investigation/upgrade/report.md": "d610662d98991f3416e483cd26028fde0bbc44b0915f945d1d8dc21424a483d0"
+  },
+  "history": {
+    "dac7bd2e": {
+      "storageRsSha256": "c703510d1a6e06577e4bb2b4eeea6ea6f8ad684e1179718a723901b71153e74d",
+      "geometryLines": [
+        "const MAX_ORDER: u64 = 12;",
+        "const MIN_BLOCK: u64 = 256;",
+        "const BLOCK_HEADER: u64 = 96;"
+      ]
+    },
+    "acbb2d7b": {
+      "storageRsSha256": "4155f43c6118bddc479812f6805f7f78b62151476925de2d36b9c2e6214fdaf0",
+      "geometryLines": [
+        "pub const ALLOCATION_ALIGNMENT: u64 = 256;",
+        "const MAX_ORDER: u64 = 12;",
+        "const MIN_BLOCK: u64 = ALLOCATION_ALIGNMENT;",
+        "const BLOCK_HEADER: u64 = 64;"
+      ]
+    }
+  },
+  "finding": "256-byte minimum predates64-byte headers; original96-byte headers meant ownership leaf and branch required256-byte class. Current128-byte possibility is a new geometry hypothesis, not IC requirement or measuredwin.",
+  "priorMeasurementSearch": "Searched currentresearch and full gitlog by128/minimum/graph-pool allocation patterns; found no completed128-minimum or dedicatedownership-node-pool experiment. This is scoped negativeevidence, not proofnoneeverexisted.",
+  "reportSha256": "c8b82d1a5a31be6eac8a5f0da62ed53215b545796a477885d16d47d5e23e84aa"
+}

@@ -1,0 +1,172 @@
+--- a/bench/runner/src/api_cases/new_common.rs
++++ b/bench/runner/src/api_cases/new_common.rs
+@@ -51,6 +51,19 @@
+         .push(step(request("get", keys, 0, 0), values(expected)));
+     case
+ }
++pub fn checked_survivors(mut case: Case, size: u64, removed: u64, pairs: bool) -> Case {
++    let mut check = step(
++        request("iter_prefix", vec![], 0, size),
++        values(vec![None; (size - removed) as usize]),
++    );
++    if pairs {
++        check.expected.numeric_pairs_upper = Some(size);
++    } else {
++        check.expected.numeric_values_upper = Some(size);
++    }
++    case.checks.push(check);
++    case
++}
+ pub fn clear_steps(size: u64, budget: u64) -> Vec<Step> {
+     (0..size)
+         .step_by(budget as usize)
+@@ -123,6 +136,95 @@
+                 .is_err()
+         );
+     }
++    fn surviving_output(pairs: bool) -> Output {
++        // A scattered subset ensures the oracle does not assume removal order.
++        let keys: Vec<u64> = (0..100)
++            .filter(|key| !(1..96).step_by(3).any(|removed| removed == *key))
++            .rev()
++            .collect();
++        Output {
++            ids: if pairs {
++                keys.iter().map(|key| key.to_le_bytes().to_vec()).collect()
++            } else {
++                vec![]
++            },
++            ..values(keys.into_iter().map(Some))
++        }
++    }
++    #[test]
++    fn unordered_clear_verifies_every_survivor() {
++        for (kind, pairs) in [("hash-map", true), ("hash-set", false)] {
++            let case = super::super::cases(kind, 100, &[])
++                .into_iter()
++                .find(|case| case.name == "clear_step32")
++                .unwrap();
++            assert_eq!(case.checks.len(), 1);
++            let check = &case.checks[0];
++            assert_eq!(check.request.operation, "iter_prefix");
++            assert_eq!(check.request.limit, 100);
++            assert!(check.request.keys.is_empty());
++            check
++                .expected
++                .check(&surviving_output(pairs), "valid unordered clear");
++        }
++    }
++    #[test]
++    fn unordered_clear_rejects_wrong_count_values_and_membership() {
++        for (kind, pairs) in [("hash-map", true), ("hash-set", false)] {
++            let case = super::super::cases(kind, 100, &[])
++                .into_iter()
++                .find(|case| case.name == "clear_step32")
++                .unwrap();
++            let expected = &case.checks[0].expected;
++            let valid = surviving_output(pairs);
++            let mut wrong = valid.clone();
++            wrong.values.pop(); // 33 removed, not 32.
++            if pairs {
++                wrong.ids.pop();
++            }
++            assert!(
++                std::panic::catch_unwind(|| expected.check(&wrong, "too few survivors")).is_err()
++            );
++            wrong = valid.clone();
++            wrong.values.push(Some(1)); // Only 31 removed.
++            if pairs {
++                wrong.ids.push(1u64.to_le_bytes().to_vec());
++            }
++            assert!(
++                std::panic::catch_unwind(|| expected.check(&wrong, "too many survivors")).is_err()
++            );
++            wrong = valid.clone();
++            wrong.values[0] = wrong.values[1];
++            if pairs {
++                wrong.ids[0] = wrong.ids[1].clone();
++            }
++            assert!(
++                std::panic::catch_unwind(|| expected.check(&wrong, "duplicate survivor")).is_err()
++            );
++            wrong = valid.clone();
++            wrong.values[0] = Some(100);
++            if pairs {
++                wrong.ids[0] = 100u64.to_le_bytes().to_vec();
++            }
++            assert!(
++                std::panic::catch_unwind(|| expected.check(&wrong, "non-original key")).is_err()
++            );
++            wrong = valid.clone();
++            wrong.values[0] = None;
++            assert!(
++                std::panic::catch_unwind(|| expected.check(&wrong, "missing survivor value"))
++                    .is_err()
++            );
++            if pairs {
++                wrong = valid.clone();
++                wrong.values[0] = Some(1);
++                assert!(
++                    std::panic::catch_unwind(|| expected.check(&wrong, "wrong survivor value"))
++                        .is_err()
++                );
++            }
++        }
++    }
+     #[test]
+     fn bloom_oracle_rejects_false_negatives_and_wrong_statistics() {
+         let cases = super::super::bloom_filter::cases(100, &[]);
+--- a/bench/runner/src/api_cases/hash_map.rs
++++ b/bench/runner/src/api_cases/hash_map.rs
+@@ -394,7 +394,7 @@
+         .checks
+         .push(step(Request::new("is_empty"), values([Some(1)])));
+     result.push(checked(clear, spread(size), vec![None; 32]));
+-    result.push(checked(
++    result.push(checked_survivors(
+         case(
+             "clear_step32",
+             &["HashMap::clear"],
+@@ -405,8 +405,9 @@
+             32,
+             "entries",
+         ),
+-        vec![size],
+-        vec![None],
++        size,
++        32,
++        true,
+     ));
+     let mut new = case(
+         "new_empty",
+--- a/bench/runner/src/api_cases/hash_set.rs
++++ b/bench/runner/src/api_cases/hash_set.rs
+@@ -273,15 +273,20 @@
+         .checks
+         .push(step(Request::new("is_empty"), values([Some(1)])));
+     result.push(checked(clear, spread(size), vec![None; 32]));
+-    result.push(case(
+-        "clear_step32",
+-        &["HashSet::clear"],
++    result.push(checked_survivors(
++        case(
++            "clear_step32",
++            &["HashSet::clear"],
++            false,
++            request("clear", vec![], 0, 32),
++            values([Some(32)]),
++            size - 32,
++            32,
++            "entries",
++        ),
++        size,
++        32,
+         false,
+-        request("clear", vec![], 0, 32),
+-        values([Some(32)]),
+-        size - 32,
+-        32,
+-        "entries",
+     ));
+     let mut new = case(
+         "new_empty",

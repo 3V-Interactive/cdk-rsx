@@ -1,0 +1,116 @@
+{
+  "scope": "Separate three-arrival-round exact-work screening workload; same limits, topology, timing, budget, callbacks and full drain checks as heavy final gate. Small scheduling wins can rank differently at full scale; this screen does not qualify final behavior or capacity.",
+  "command": [
+    "bun",
+    "bench/diagnostic.mjs",
+    "--canisters=8",
+    "--workload=heavy",
+    "--rates=1000",
+    "--arrival-rounds=3",
+    "--round-ms=600",
+    "--batches=1024",
+    "--budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=40",
+    "--max-rounds=1000",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase5-short-observer"
+  ],
+  "artifactDirectory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase5-fourcans-outer",
+  "compilationPerformed": false,
+  "screenProcessHostMillis": 16678.967699990608,
+  "timing": "Host execution and optional process wall time are separate from simulated IC milliseconds; source compilation time is recorded by the canonical build guard.",
+  "scriptSha256": "4defd6a94e1fd200638c1013e9d69e41ac3eb1189b94d941e0e724ac1eda0155",
+  "summary": {
+    "work": {
+      "rootWorkflows": 1800,
+      "childWorkflows": 120,
+      "totalWorkflows": 1920,
+      "workflowSteps": 59400,
+      "processedEndpointMessages": "18000",
+      "dispatches": 2760,
+      "wireItems": "36000",
+      "ingressSubmitted": 1800,
+      "ingressRejected": 0,
+      "traps": 0
+    },
+    "instructions": "109582660726",
+    "returningEntries": "3331",
+    "rounds": 20,
+    "simulatedMillis": 12000,
+    "measuredExecutionHostMillis": 12082.687044,
+    "batches": "528",
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 1920,
+      "totalExecutions": 1920,
+      "p50": 9000,
+      "p95": 10800,
+      "maximum": 10800
+    },
+    "endpointEntries": [
+      {
+        "label": "canister_update reactor_receive",
+        "instructions": "8868683773",
+        "count": "528",
+        "mean": 16796749.570075758
+      },
+      {
+        "label": "canister_update reactor_turn",
+        "instructions": "85176233282",
+        "count": "174",
+        "mean": 489518582.0804598
+      },
+      {
+        "label": "canister_update start",
+        "instructions": "5436551132",
+        "count": "1800",
+        "mean": 3020306.1844444443
+      },
+      {
+        "label": "canister_global_timer",
+        "instructions": "50313473",
+        "count": "69",
+        "mean": 729180.768115942
+      },
+      {
+        "label": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "4158448584",
+        "count": "29",
+        "mean": 143394778.75862068
+      },
+      {
+        "label": "cdk_reply_or_reject",
+        "instructions": "5871173756",
+        "count": "702",
+        "mean": 8363495.378917379
+      },
+      {
+        "label": "timer_scope_reply_or_reject",
+        "instructions": "21256726",
+        "count": "29",
+        "mean": 732990.551724138
+      }
+    ],
+    "callbackCounts": {
+      "canister_update addPeer": 0,
+      "canister_update reactor_receive": 528,
+      "canister_update reactor_turn": 174,
+      "canister_update rechain_reconcile_no_archive_created": 0,
+      "canister_update rechain_retry_maintenance": 0,
+      "canister_update setEndpointTelemetry": 0,
+      "canister_update setWorkflowTracing": 0,
+      "canister_update start": 1800,
+      "canister_update test_reject_next": 0,
+      "canister_global_timer": 69,
+      "canister_update <cdk-rsx internal> timer_executor": 29,
+      "cdk_reply_or_reject": 702,
+      "cdk_cleanup": 0,
+      "timer_scope_reply_or_reject": 29,
+      "timer_scope_cleanup": 0
+    },
+    "result": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase5-short-observer/heavy-sustained-3rounds-1000rps-8can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-462cbd82.json",
+      "sha256": "20d5b85199154299de421babccd89b8b3e2ea614f10f455773e9df5f87133257"
+    }
+  }
+}

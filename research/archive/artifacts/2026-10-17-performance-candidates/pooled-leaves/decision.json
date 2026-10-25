@@ -1,0 +1,6 @@
+{
+  "decision": "rejected for production this round; retained as measured experiment",
+  "basis": "100k Map allocation saves915200bytes but selected append/read costs regress20\u201329% and stable NodeStore100k insertion14%;392/1098screenrows improve,688regress,18same",
+  "qualification": "74nativepasses and complete logicaloracles; performance rejection, not correctness failure",
+  "final_source": "no pool-specific tags/schema/constants/helpers retained"
+}

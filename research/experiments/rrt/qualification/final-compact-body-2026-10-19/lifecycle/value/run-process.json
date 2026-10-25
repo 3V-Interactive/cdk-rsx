@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/worktrees/final-value-lifecycle/ver1/research/experiments/value-slot-ic/run.mjs",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-value-lifecycle",
+    "/srv/shared/code/icrustmem"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/worktrees/final-value-lifecycle",
+  "runtime": "623f8d6b",
+  "fixture_source": "31cd0987",
+  "runner_sha256": "92607d5cb0906773b91875a93374029f8b3a04848dba321ab7e429ba9d81f61e",
+  "started_at": "2026-10-19T06:38:42.102384+00:00",
+  "source_guarded": 540,
+  "scope": "Existing source-identical actualIC fixture on final623 production; controls reused byhash. No performance claim.",
+  "returncode": 0,
+  "wall_seconds": 8.096822572988458,
+  "changed_inputs": []
+}

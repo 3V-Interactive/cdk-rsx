@@ -1,0 +1,69 @@
+{
+  "sdk": "/srv/shared/code/icrustmem/ver1",
+  "sdk_git_head": "4b7609568267acaca0eb151d90efceedc84878a2",
+  "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/canister",
+  "sdk_source_inventory_sha256": "08c42ef5b2cfcc73b2a1e2f7de36b8ed0635a3ec58d65d0f48da6c3b3af71215",
+  "sdk_source_inventory_path": "evidence/sdk-inputs/08c42ef5b2cfcc73b2a1e2f7de36b8ed0635a3ec58d65d0f48da6c3b3af71215.sha256",
+  "fixture_inputs": {
+    "Cargo.lock": "923a8862a5aef624aa743f7afa9d4409b909e00528f7e3eeb0078834e2b74e6c",
+    "Cargo.toml": "14e3562b53f80aeb0dc9a9cfd09c211843ee993638205b79eab7b0c6da7e0a3b",
+    "src/catalog/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/catalog/memory/v1.rs": "104ae437d590e00788f207ac8d2545b0fbb5b75d6d1a62024034d922ad44eb01",
+    "src/catalog/memory/v2.rs": "ee8ccb9f42e273a4dee222652742db156c93586d960cef005272ecb4d78777d0",
+    "src/catalog/mod.rs": "d7d027072a96a6443170d470e0f5012e43da3978974ddc5d05d7f7e2bca7c90e",
+    "src/lib.rs": "c7cc104d2dd72dee63cad44b82146baf6f7f5a0868f58072dbf41e9b428f207f",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "00f1c1409111c23421a8901c8ad2cb95c51e2f8b19b6a063268074711affd5a1",
+    "src/root/memory/v2.rs": "d0a4c08af8d8d781ff565098aa7badb3ad2406d94c1a9b280350e3a160ec666a",
+    "src/root/mod.rs": "63a2c029e91ae765a7b2d76c4c646843da24d31320b7d8d49630bc33b9491847"
+  },
+  "built_versions": [
+    "v2",
+    "fail"
+  ],
+  "extra_fixture_features": "",
+  "expected_source_endpoints": {
+    "seed": "update",
+    "info": "query",
+    "observe": "update",
+    "verify": "query",
+    "scalar_read": "query",
+    "scalar_scan": "query",
+    "scalar_write": "update",
+    "payload_seed": "update",
+    "payload_verify": "query",
+    "payload_read": "query",
+    "payload_scan": "query",
+    "payload_write": "update",
+    "payload_fill": "update",
+    "stats": "query"
+  },
+  "fresh_artifact_checks": {
+    "retained-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "retained-fail": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-v2": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    },
+    "stable-fail": {
+      "fresh_root_compilations": 2,
+      "source_endpoint_inventory_matches": true,
+      "wasm_exports_checked_by": "cdk-rsx-wasm check-candid"
+    }
+  },
+  "artifacts": {
+    "retained-fail.wasm": "abd7f8f081029de35565c716324d892d3eeaa3b2c8e4e767eff69f370f5c1180",
+    "retained-v2.wasm": "f9444b561c87fb6ee0a45364d1b2dd10a23c30c962828b6102fa755bfb26196c",
+    "stable-fail.wasm": "fbe5a0111a4267ba083d968d6a84573fbe0cfc93e700f527556bccd1c5778521",
+    "stable-v2.wasm": "e433aa6ccd0078dd60ee08472506e2044cad57540d6da9f0dcec53446fdb463a"
+  }
+}

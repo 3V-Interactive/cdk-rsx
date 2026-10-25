@@ -1,0 +1,892 @@
+{
+  "verdict": "happy with caveats",
+  "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+  "sdk_files_verified": 404,
+  "app_source_id": "5f10a233b7eceaaf04e6144c820cd8d9185bc5fbf8a69388e48bce6a878302f1",
+  "app_files": {
+    "Cargo.toml": "23a5bbf714e4ef9f0b81ffae64ab111ef30b01daab8514abc9abedf543c566e4",
+    "Cargo.lock": "a38f12c1de771caa1d9b415c0967bc5d71cefcb342ad5591ce97527d97603c72",
+    "src/api.rs": "d0eafae8abdd68167b46cab1c3a83feb8f04523c47aaf5d752583b770a3354fa",
+    "src/audit/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "src/audit/memory/v1.rs": "5b43b0b4f340fee112e4f3bb0d36365954b1f3eae73ad4c397cff05d23967f99",
+    "src/audit/mod.rs": "4418afd4b1ed4d5a153668080b2d2b86f3a25f84d8ccdf0c3d82bdcdc729026e",
+    "src/bench.rs": "b601715c7db077fc2166d6e1d4263fcc2e6b527e93d276ca30044ec40d3de8e4",
+    "src/lib.rs": "566e7226b99114467abe43738af77656a0d040920984cdbb0cf2e8a1954390fe",
+    "src/locations/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/locations/memory/v1.rs": "307d8eadd473dc67d16ebf61e38913f554ee8defd2ec11c768c3f343e94198c6",
+    "src/locations/memory/v2.rs": "c76ddd800f5c575a8f0fcfec50ed9a7f150e957c6ab89691b1c0c7126f1e4dba",
+    "src/locations/mod.rs": "613020a1e18570705140d19db1e104414d2b2fcc0c4bd62af89fd02088ede693",
+    "src/locations/tests.rs": "9a6060ba92bec6df2d233da29ffc2e0515421c503f3d57b9ec3ba4b34660faf2",
+    "src/members/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "src/members/memory/v1.rs": "e83780708286040ff28d91b1031ee4016cec89aa11fe0c2f342d5d8da92165bd",
+    "src/members/mod.rs": "f503d98ba2ac80647dc128422e4316038c248015d809f7e8b5c1417590fa9469",
+    "src/profiling.rs": "59934bda0a538af71ce899514bf4ea6f4e44c4f5e773087857f8c67ce91d0bad",
+    "src/reservations/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "src/reservations/memory/v1.rs": "e8ffa286153daaaf2cc614348200db1c06081bf7e6966dd465b732ea0a6ffe9f",
+    "src/reservations/mod.rs": "19fe8f0441c4cced82bae24bc9a0bbfcc6585d9b457e5050366c6564a1016664",
+    "src/resource/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/resource/memory/v1.rs": "93ad7f2340c88dc8378c6d0f0070e94a4689e43585603291d7dd8bab47ad8acb",
+    "src/resource/memory/v2.rs": "d9922a9908cbddfa9163705f830af568dbc2582b242808652e9e95d880d4e992",
+    "src/resource/mod.rs": "dd777a6ab9e6d8af2ecbdfda6ecd678d25d305f543189c24388bb38afb069946",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "b2aa79d78bae3f61bdd8d287eafadabc46281ec1037e4ecc3bf6152c48c81ed9",
+    "src/root/memory/v2.rs": "feda38f2569791355e0b2ae9cb49f6e456af7cd216beb36291755bf4a0572f37",
+    "src/root/mod.rs": "a752ea42c4389f986918631c7da4a02fdfbef2f117bb8e43ae9e0d0b93394aaa",
+    "src/root/tests.rs": "595bb76ef54ceb6ac43bee22f16007913f05949630c12c633bfd2618bd78f294",
+    "src/tests.rs": "d46effe40ae4768a1cba66cd5e3834aff4e805c08d0e5ebff9d65e367cd653f2",
+    "tests/followup.rs": "b559ab80bc572bf4fdf7a1dfd4f2da05a0f276fcb643546c55b7e3795311ebb2"
+  },
+  "pocketic_test_functions_passed": 1,
+  "exact_commands": [
+    "cargo test --offline --locked --manifest-path /srv/shared/code/icrustmem/playground/reservations/Cargo.toml --target x86_64-unknown-linux-gnu -j 3 --lib -- --nocapture",
+    "cargo test --offline --locked --manifest-path /srv/shared/code/icrustmem/playground/reservations/Cargo.toml --target x86_64-unknown-linux-gnu -j 3 --lib --features revision-two -- --nocapture",
+    "cargo test --offline --locked --manifest-path /srv/shared/code/icrustmem/playground/reservations/Cargo.toml --target x86_64-unknown-linux-gnu -j 3 --test followup --no-run --message-format=json",
+    "python3 /srv/shared/code/icrustmem/ver1/tools/build-app.py --manifest-path /srv/shared/code/icrustmem/playground/reservations/Cargo.toml --offline --locked --out-dir /srv/shared/code/icrustmem/playground/reservations/followup/artifacts --name reservations-fixed-v1",
+    "python3 /srv/shared/code/icrustmem/ver1/tools/build-app.py --manifest-path /srv/shared/code/icrustmem/playground/reservations/Cargo.toml --offline --locked --out-dir /srv/shared/code/icrustmem/playground/reservations/followup/artifacts --name reservations-fixed-v2 --features revision-two",
+    "/srv/shared/code/icrustmem/playground/reservations/followup/pocketic-runner --ignored --nocapture --test-threads=1"
+  ],
+  "commands": [
+    "source followup/env.sh",
+    "export RESERVATIONS_BUILD_GO=1",
+    "python3 followup/build.py",
+    "python3 followup/run.py"
+  ],
+  "native": {
+    "v1": {
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "10821466b1b763a18cde461fdb14952c0b3213d32c9edc63815612b60c102688"
+    },
+    "v2": {
+      "passed": 11,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "ffd1c17d4f1efb2717836481e8c274729486a414daaff5683aae2b322a84204a"
+    }
+  },
+  "artifacts": {
+    "v1": {
+      "path": "followup/artifacts/reservations-fixed-v1.wasm",
+      "bytes": 1589456,
+      "sha256": "d6af1d3424a7f3004ee78000554d100f9c6c477d3e3e4ef75f0d1fad0a71d82b",
+      "receipt_sha256": "5a060043dcdee742b3660a5f149487d4569b4a72adf49a9c98e747e81344ae08",
+      "build": {
+        "manifest_path": "/srv/shared/code/icrustmem/playground/reservations/Cargo.toml",
+        "package": "reservations-canister",
+        "library": "reservations_canister",
+        "features": [],
+        "feature_options": [],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "profile": {
+          "lto": "thin",
+          "codegen_units": 1,
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/reservations_canister.wasm",
+        "raw_wasm_sha256": "c99c4a2a00023d824a5717aa4076fe423704625772fa706529e120af0c1e6ad3",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb",
+        "cargo_profile": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        },
+        "candid_source": "root::candid() from the application's native rlib"
+      }
+    },
+    "v2": {
+      "path": "followup/artifacts/reservations-fixed-v2.wasm",
+      "bytes": 1899894,
+      "sha256": "da47dc769cf4e6a739c3a4be694cc19df6e76eaf87ef51588d3946723e938610",
+      "receipt_sha256": "46aff12f072e478c69f603982c5e05b335e49ede20b48b3d5b2b7be19609a864",
+      "build": {
+        "manifest_path": "/srv/shared/code/icrustmem/playground/reservations/Cargo.toml",
+        "package": "reservations-canister",
+        "library": "reservations_canister",
+        "features": [
+          "revision-two"
+        ],
+        "feature_options": [
+          "--features",
+          "revision-two"
+        ],
+        "target": "wasm64-unknown-unknown",
+        "toolchain": "nightly-2026-10-15",
+        "rustflags": [
+          "-Zcrate-attr=feature(must_not_suspend)",
+          "-Dmust-not-suspend",
+          "-Cpanic=abort",
+          "-Ctarget-feature=+simd128",
+          "-Clink-arg=--stack-first",
+          "-Clink-arg=-zstack-size=1048576",
+          "-Clink-arg=--initial-memory=16842752",
+          "-Clink-arg=--max-memory=6442450944",
+          "-Clink-arg=--export=__stack_pointer",
+          "-Clink-arg=--export=__heap_base",
+          "-Clink-arg=--export=__data_end"
+        ],
+        "profile": {
+          "lto": "thin",
+          "codegen_units": 1,
+          "opt_level": 3,
+          "panic": "abort"
+        },
+        "raw_wasm": "/srv/shared/code/icrustmem/ver1/target/wasm64-unknown-unknown/release/reservations_canister.wasm",
+        "raw_wasm_sha256": "c87c31ffa56468c6fc06413ba029a2e656a9105983d93d4f26c35ec8274011cc",
+        "wasm_tool_sha256": "372ea2684848e5898ba526373974a528762c493214f2040d13375ed97ed7b9fb",
+        "cargo_profile": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        },
+        "candid_source": "root::candid() from the application's native rlib"
+      }
+    }
+  },
+  "pocketic": {
+    "counter_scope": "no timed instruction benchmark collected",
+    "scenarios": [
+      {
+        "after_cleanup": {
+          "canister_status": {
+            "memory_size_bytes": "21_446_330",
+            "stable_memory_bytes": "1_376_256",
+            "wasm_memory_bytes": "18_153_472"
+          },
+          "counts": {
+            "active": 33,
+            "audit": 51,
+            "locations": 24,
+            "members": 2,
+            "requests": 51,
+            "reservations": 42,
+            "resources": 3
+          },
+          "store_counters": [
+            [
+              "store_exposed_bytes",
+              2703872
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2655232
+            ],
+            [
+              "allocated_block_bytes",
+              144640
+            ],
+            [
+              "allocated_blocks",
+              151
+            ],
+            [
+              "private_slots",
+              4
+            ],
+            [
+              "private_slot_bytes",
+              2608
+            ],
+            [
+              "pool_reserved_bytes",
+              8192
+            ],
+            [
+              "live_resources",
+              43
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              2
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              10
+            ],
+            [
+              "group_reserved_bytes",
+              82944
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              1376256
+            ]
+          ]
+        },
+        "after_keep": {
+          "canister_status": {
+            "memory_size_bytes": "21_446_330",
+            "stable_memory_bytes": "1_376_256",
+            "wasm_memory_bytes": "18_153_472"
+          },
+          "counts": {
+            "active": 32,
+            "audit": 48,
+            "locations": 24,
+            "members": 2,
+            "requests": 48,
+            "reservations": 40,
+            "resources": 3
+          },
+          "store_counters": [
+            [
+              "store_exposed_bytes",
+              2703872
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2655232
+            ],
+            [
+              "allocated_block_bytes",
+              134656
+            ],
+            [
+              "allocated_blocks",
+              147
+            ],
+            [
+              "private_slots",
+              3
+            ],
+            [
+              "private_slot_bytes",
+              1824
+            ],
+            [
+              "pool_reserved_bytes",
+              8192
+            ],
+            [
+              "live_resources",
+              43
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              2
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              10
+            ],
+            [
+              "group_reserved_bytes",
+              70656
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              1376256
+            ]
+          ]
+        },
+        "before_cleanup": {
+          "canister_status": {
+            "memory_size_bytes": "21_446_330",
+            "stable_memory_bytes": "1_376_256",
+            "wasm_memory_bytes": "18_153_472"
+          },
+          "counts": {
+            "active": 33,
+            "audit": 51,
+            "locations": 24,
+            "members": 2,
+            "requests": 51,
+            "reservations": 42,
+            "resources": 3
+          },
+          "store_counters": [
+            [
+              "store_exposed_bytes",
+              2703872
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2655232
+            ],
+            [
+              "allocated_block_bytes",
+              144640
+            ],
+            [
+              "allocated_blocks",
+              151
+            ],
+            [
+              "private_slots",
+              4
+            ],
+            [
+              "private_slot_bytes",
+              2608
+            ],
+            [
+              "pool_reserved_bytes",
+              8192
+            ],
+            [
+              "live_resources",
+              43
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              2
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              10
+            ],
+            [
+              "group_reserved_bytes",
+              82944
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              1376256
+            ]
+          ]
+        },
+        "before_keep": {
+          "canister_status": {
+            "memory_size_bytes": "21_135_654",
+            "stable_memory_bytes": "1_376_256",
+            "wasm_memory_bytes": "18_153_472"
+          },
+          "counts": {
+            "active": 32,
+            "audit": 48,
+            "locations": 24,
+            "members": 2,
+            "requests": 48,
+            "reservations": 40,
+            "resources": 3
+          },
+          "store_counters": [
+            [
+              "store_exposed_bytes",
+              2703872
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2655232
+            ],
+            [
+              "allocated_block_bytes",
+              117248
+            ],
+            [
+              "allocated_blocks",
+              142
+            ],
+            [
+              "private_slots",
+              3
+            ],
+            [
+              "private_slot_bytes",
+              1824
+            ],
+            [
+              "pool_reserved_bytes",
+              8192
+            ],
+            [
+              "live_resources",
+              43
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              10
+            ],
+            [
+              "group_reserved_bytes",
+              70656
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              1376256
+            ]
+          ]
+        },
+        "cleanup_budget_zero": {
+          "pending": false,
+          "work_units": 0
+        },
+        "cleanup_calls": 1,
+        "expected_rejections": 12,
+        "keep_scheduler_rounds": 1,
+        "keep_terminal_ingress": "replied",
+        "passed": true,
+        "primary_active": 32,
+        "primary_reservations": 40,
+        "queries": 116,
+        "sibling_perturbation": false,
+        "updates": 84
+      },
+      {
+        "after_cleanup": {
+          "canister_status": {
+            "memory_size_bytes": "21_446_330",
+            "stable_memory_bytes": "1_376_256",
+            "wasm_memory_bytes": "18_153_472"
+          },
+          "counts": {
+            "active": 41,
+            "audit": 59,
+            "locations": 24,
+            "members": 10,
+            "requests": 59,
+            "reservations": 50,
+            "resources": 3
+          },
+          "store_counters": [
+            [
+              "store_exposed_bytes",
+              2703872
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2655232
+            ],
+            [
+              "allocated_block_bytes",
+              154112
+            ],
+            [
+              "allocated_blocks",
+              157
+            ],
+            [
+              "private_slots",
+              4
+            ],
+            [
+              "private_slot_bytes",
+              2608
+            ],
+            [
+              "pool_reserved_bytes",
+              8192
+            ],
+            [
+              "live_resources",
+              43
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              2
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              12
+            ],
+            [
+              "group_reserved_bytes",
+              92160
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              1376256
+            ]
+          ]
+        },
+        "after_keep": {
+          "canister_status": {
+            "memory_size_bytes": "21_446_330",
+            "stable_memory_bytes": "1_376_256",
+            "wasm_memory_bytes": "18_153_472"
+          },
+          "counts": {
+            "active": 40,
+            "audit": 56,
+            "locations": 24,
+            "members": 10,
+            "requests": 56,
+            "reservations": 48,
+            "resources": 3
+          },
+          "store_counters": [
+            [
+              "store_exposed_bytes",
+              2703872
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2655232
+            ],
+            [
+              "allocated_block_bytes",
+              148224
+            ],
+            [
+              "allocated_blocks",
+              153
+            ],
+            [
+              "private_slots",
+              4
+            ],
+            [
+              "private_slot_bytes",
+              2608
+            ],
+            [
+              "pool_reserved_bytes",
+              8192
+            ],
+            [
+              "live_resources",
+              43
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              2
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              12
+            ],
+            [
+              "group_reserved_bytes",
+              88064
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              1376256
+            ]
+          ]
+        },
+        "before_cleanup": {
+          "canister_status": {
+            "memory_size_bytes": "21_446_330",
+            "stable_memory_bytes": "1_376_256",
+            "wasm_memory_bytes": "18_153_472"
+          },
+          "counts": {
+            "active": 41,
+            "audit": 59,
+            "locations": 24,
+            "members": 10,
+            "requests": 59,
+            "reservations": 50,
+            "resources": 3
+          },
+          "store_counters": [
+            [
+              "store_exposed_bytes",
+              2703872
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2655232
+            ],
+            [
+              "allocated_block_bytes",
+              154112
+            ],
+            [
+              "allocated_blocks",
+              157
+            ],
+            [
+              "private_slots",
+              4
+            ],
+            [
+              "private_slot_bytes",
+              2608
+            ],
+            [
+              "pool_reserved_bytes",
+              8192
+            ],
+            [
+              "live_resources",
+              43
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              2
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              12
+            ],
+            [
+              "group_reserved_bytes",
+              92160
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              1376256
+            ]
+          ]
+        },
+        "before_keep": {
+          "canister_status": {
+            "memory_size_bytes": "21_135_654",
+            "stable_memory_bytes": "1_376_256",
+            "wasm_memory_bytes": "18_153_472"
+          },
+          "counts": {
+            "active": 40,
+            "audit": 56,
+            "locations": 24,
+            "members": 10,
+            "requests": 56,
+            "reservations": 48,
+            "resources": 3
+          },
+          "store_counters": [
+            [
+              "store_exposed_bytes",
+              2703872
+            ],
+            [
+              "store_logical_high_water_bytes",
+              2655232
+            ],
+            [
+              "allocated_block_bytes",
+              130816
+            ],
+            [
+              "allocated_blocks",
+              148
+            ],
+            [
+              "private_slots",
+              4
+            ],
+            [
+              "private_slot_bytes",
+              2608
+            ],
+            [
+              "pool_reserved_bytes",
+              8192
+            ],
+            [
+              "live_resources",
+              43
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "descriptor_pages",
+              1
+            ],
+            [
+              "arenas",
+              2
+            ],
+            [
+              "allocation_groups",
+              12
+            ],
+            [
+              "group_reserved_bytes",
+              88064
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_capacity_bytes",
+              1376256
+            ]
+          ]
+        },
+        "cleanup_budget_zero": {
+          "pending": false,
+          "work_units": 0
+        },
+        "cleanup_calls": 1,
+        "expected_rejections": 12,
+        "keep_scheduler_rounds": 1,
+        "keep_terminal_ingress": "replied",
+        "passed": true,
+        "primary_active": 32,
+        "primary_reservations": 40,
+        "queries": 142,
+        "sibling_perturbation": true,
+        "updates": 100
+      }
+    ],
+    "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "waiting_policy": "same ingress status + explicit ticks; inclusive 0..=2000 poll guard (maximum 2001 driven ticks if nonterminal)",
+    "runner_wait_guard": {
+      "status_checks_max": 2001,
+      "driven_ticks_max_if_nonterminal": 2001,
+      "inclusive_loop_upper_index": 2000,
+      "ceiling_reached": false
+    },
+    "waiting_policy_nominal_label_from_runner": "same ingress status + explicit ticks, bounded at 2000 rounds"
+  },
+  "server_cleanup": {
+    "server_started": true,
+    "server_reaped": true,
+    "server_pid": 3101648,
+    "runner_exit_code": 0,
+    "server_exit_code": 0
+  },
+  "runner_sha256": "4697496ff1d170cad23808cb278e61a5907806bdd0f23ad743368825357962ee",
+  "execution_scripts_sha256": {
+    "build.py": "105e8792daf8af27079e6953bcf3ad2010e0f77ce0be62162d2b27d2ca3afb04",
+    "provenance.py": "f544c4e0ef94168445f02ae972d0bf3d706d4571a9da0de8458c3be01087d2e5",
+    "run.py": "768557f1339bb33d15f2302e1ff76bfb1447618f9e15dd52798c4c8edb085021",
+    "write-report.py": "c162b9e4062c0a84c217f705abfcd5662cf65f0c5d36c621922d7d26c65b074a"
+  },
+  "pocketic_server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "memory_summary_bytes": [
+    {
+      "sibling_perturbation": false,
+      "before_keep": {
+        "memory_size_bytes": 21135654,
+        "stable_memory_bytes": 1376256,
+        "wasm_memory_bytes": 18153472
+      },
+      "after_keep": {
+        "memory_size_bytes": 21446330,
+        "stable_memory_bytes": 1376256,
+        "wasm_memory_bytes": 18153472
+      }
+    },
+    {
+      "sibling_perturbation": true,
+      "before_keep": {
+        "memory_size_bytes": 21135654,
+        "stable_memory_bytes": 1376256,
+        "wasm_memory_bytes": 18153472
+      },
+      "after_keep": {
+        "memory_size_bytes": 21446330,
+        "stable_memory_bytes": 1376256,
+        "wasm_memory_bytes": 18153472
+      }
+    }
+  ],
+  "validation_path": "followup/validation.json",
+  "instructions": {
+    "collected": false,
+    "reason": "Focused correctness follow-up; no matched performance rerun."
+  },
+  "scope": {
+    "fresh_format": 10,
+    "old_artifacts_reused": false,
+    "frozen_memory_contracts_changed": false,
+    "native_alias_conversion": true,
+    "public_pocketic_alias_fixture": false,
+    "scale_population_repeated": false
+  },
+  "remaining_blockers": []
+}

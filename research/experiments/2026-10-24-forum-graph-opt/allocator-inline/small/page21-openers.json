@@ -1,0 +1,206 @@
+{
+  "before": {
+    "guest_sha256": "5b292e689b9cddcf2ba6e0ac06a7178259576f7e2d421a126b54504ff7b486f6",
+    "sequence_events": [
+      {
+        "sequence": "3595",
+        "event": {
+          "memory": "heap",
+          "region_index": "21",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "140132899369307",
+          "module_offset": "4933184",
+          "origin_id": 553919,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 553919,
+            "function_index": 1868,
+            "body_offset": "41",
+            "operator_ordinal": 21,
+            "weight": "2"
+          },
+          "raw_dwarf_pc": "1334702",
+          "inline_frames": [
+            {
+              "function": "claim<cdk_rsx_platform::wasm::WasmBacking>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs",
+              "line": 304,
+              "column": 20,
+              "discriminator": 0,
+              "source_sha256": "c30cd18e6351588306ffba849e97208024cc731c72a46c9a16d3c92ef9b8c95b",
+              "source": "        if count > self.config.max_pages {"
+            }
+          ]
+        }
+      },
+      {
+        "sequence": "3596",
+        "event": {
+          "memory": "heap",
+          "region_index": "21",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "140132899369307",
+          "module_offset": "4933184",
+          "origin_id": 553919,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 553919,
+            "function_index": 1868,
+            "body_offset": "41",
+            "operator_ordinal": 21,
+            "weight": "2"
+          },
+          "raw_dwarf_pc": "1334702",
+          "inline_frames": [
+            {
+              "function": "claim<cdk_rsx_platform::wasm::WasmBacking>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/memory/page_pool.rs",
+              "line": 304,
+              "column": 20,
+              "discriminator": 0,
+              "source_sha256": "c30cd18e6351588306ffba849e97208024cc731c72a46c9a16d3c92ef9b8c95b",
+              "source": "        if count > self.config.max_pages {"
+            }
+          ]
+        }
+      }
+    ],
+    "interpretation": "First-opening physical access only; source context does not establish the load/store opcode."
+  },
+  "after": {
+    "guest_sha256": "616f368650e8645851347124236494ad8c8da2eb90448b1a7c5c95e0303fd04f",
+    "sequence_events": [
+      {
+        "sequence": "3575",
+        "event": {
+          "memory": "heap",
+          "region_index": "21",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "140037067899889",
+          "module_offset": "4929519",
+          "origin_id": 553383,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 553383,
+            "function_index": 1867,
+            "body_offset": "861",
+            "operator_ordinal": 440,
+            "weight": "2"
+          },
+          "raw_dwarf_pc": "1333529",
+          "inline_frames": [
+            {
+              "function": "write<cdk_rsx_platform::transient::PageHeader>",
+              "file": "/rust-src/library/core/src/ptr/mod.rs",
+              "line": 1962,
+              "column": 41,
+              "discriminator": 0,
+              "source_sha256": "82bc7866b3cded078a5e327d620ec4a8d4f140eb0c339914a3b790d8229f4e64",
+              "source": "        intrinsics::write_via_move(dst, src)"
+            },
+            {
+              "function": "write<cdk_rsx_platform::transient::PageHeader>",
+              "file": "/rust-src/library/core/src/ptr/mut_ptr.rs",
+              "line": 1402,
+              "column": 18,
+              "discriminator": 0,
+              "source_sha256": "7b4411dbd5ecc350396ddd7595f081ad226685315e5d1287b8317b4c1d84afb2",
+              "source": "        unsafe { write(self, val) }"
+            },
+            {
+              "function": "acquire_span<2, 1, cdk_rsx_platform::wasm::RuntimePages>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/transient.rs",
+              "line": 328,
+              "column": 22,
+              "discriminator": 0,
+              "source_sha256": "82591b24b36158720dd950198caaf4a3ce2fd6793c1f23e9087df135bc2b196c",
+              "source": "                page.write(PageHeader {"
+            },
+            {
+              "function": "allocate<2, 1, cdk_rsx_platform::wasm::RuntimePages>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/transient.rs",
+              "line": 152,
+              "column": 50,
+              "discriminator": 0,
+              "source_sha256": "82591b24b36158720dd950198caaf4a3ce2fd6793c1f23e9087df135bc2b196c",
+              "source": "                let Some(block) = (unsafe { self.acquire_span(source, span_order(class), domain) })"
+            }
+          ]
+        }
+      },
+      {
+        "sequence": "3576",
+        "event": {
+          "memory": "heap",
+          "region_index": "21",
+          "kind": "access",
+          "instructions": "80000",
+          "native_pc": "140037067899889",
+          "module_offset": "4929519",
+          "origin_id": 553383,
+          "origin_evidence": "native_fault_pc",
+          "original_operator": {
+            "origin_id": 553383,
+            "function_index": 1867,
+            "body_offset": "861",
+            "operator_ordinal": 440,
+            "weight": "2"
+          },
+          "raw_dwarf_pc": "1333529",
+          "inline_frames": [
+            {
+              "function": "write<cdk_rsx_platform::transient::PageHeader>",
+              "file": "/rust-src/library/core/src/ptr/mod.rs",
+              "line": 1962,
+              "column": 41,
+              "discriminator": 0,
+              "source_sha256": "82bc7866b3cded078a5e327d620ec4a8d4f140eb0c339914a3b790d8229f4e64",
+              "source": "        intrinsics::write_via_move(dst, src)"
+            },
+            {
+              "function": "write<cdk_rsx_platform::transient::PageHeader>",
+              "file": "/rust-src/library/core/src/ptr/mut_ptr.rs",
+              "line": 1402,
+              "column": 18,
+              "discriminator": 0,
+              "source_sha256": "7b4411dbd5ecc350396ddd7595f081ad226685315e5d1287b8317b4c1d84afb2",
+              "source": "        unsafe { write(self, val) }"
+            },
+            {
+              "function": "acquire_span<2, 1, cdk_rsx_platform::wasm::RuntimePages>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/transient.rs",
+              "line": 328,
+              "column": 22,
+              "discriminator": 0,
+              "source_sha256": "82591b24b36158720dd950198caaf4a3ce2fd6793c1f23e9087df135bc2b196c",
+              "source": "                page.write(PageHeader {"
+            },
+            {
+              "function": "allocate<2, 1, cdk_rsx_platform::wasm::RuntimePages>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/transient.rs",
+              "line": 152,
+              "column": 50,
+              "discriminator": 0,
+              "source_sha256": "82591b24b36158720dd950198caaf4a3ce2fd6793c1f23e9087df135bc2b196c",
+              "source": "                let Some(block) = (unsafe { self.acquire_span(source, span_order(class), domain) })"
+            }
+          ]
+        }
+      }
+    ],
+    "interpretation": "First-opening physical access only; source context does not establish the load/store opcode.",
+    "actual_instruction": {
+      "mnemonic": "v128.load",
+      "static_byte_address": 1380184,
+      "length": 16,
+      "raw_file_instruction_offset_hex": "0x147bd5",
+      "original_function_index": 1867,
+      "body_offset": 861,
+      "source_context": "PageHeader construction / INIT_FREE setup in acquire_span; context is page.write, actual opening instruction is a static read.",
+      "native_heap_page21_fee_eliminated": false
+    }
+  }
+}

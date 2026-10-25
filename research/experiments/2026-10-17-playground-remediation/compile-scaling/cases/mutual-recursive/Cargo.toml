@@ -1,0 +1,16 @@
+[package]
+name = "compile-scaling-mutual-recursive"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+resolver = "3"
+
+[dependencies]
+cdk-rsx-store = { path = "../../../../../../ver1/crates/cdk-rsx-store" }
+
+[profile.dev]
+opt-level = 0
+debug = 0
+incremental = false

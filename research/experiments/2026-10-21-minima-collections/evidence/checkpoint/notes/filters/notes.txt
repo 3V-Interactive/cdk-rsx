@@ -1,0 +1,23 @@
+Filters candidate handoff
+
+Owned commits: c8932bb0 bitmap/prefix; 95ce9d7c shared XXH64; 3fff615a Bloom.
+Foundation API and polish: a1661f57, 32f6c69a.
+Root integration lib.rs declarations (intentionally omitted from owned commits):
+  pub mod bitmap_set;
+  pub mod prefix_sums;
+  mod hash;
+  pub mod bloom_filter;
+
+BitmapSet is an exact u64 set for a bounded reasonably dense domain. It is O(highest inserted ID) space, rounded to exclusive 64KiB blocks. Empty/new allocates no block. Inserting a high ID initializes all preceding blocks. Removal does not reclaim address-space blocks. Scalar contains/insert/remove pre-read exactly 1B, changed mutation writes 1B. len is retained exact cardinality with no payload read. Sorted contains_grouped reads each distinct node once at 4096B. range returns ascending IDs with explicit max_nodes and output capacity bounds, including empty-node work and exact continuation. Out-of-domain contains/remove are false; insert rejects Bounds.
+
+FrozenPrefixSums stores exact nonnegative u64 prefixes. Overflow rejects before allocating the collection. Input and range endpoints use half-open indexing; 0 <= start <= end <= len. Empty/full sums and retained prefix endpoints take no payload read. Other single endpoints read 8B. Two needed endpoints in one logical node read their minimal common span once (16..4096B); endpoints in different nodes read 8B twice. No updates or original-value carrier is retained. This supports useful many-query immutable aggregate workloads; it is not a mutable vector.
+
+BlockedBloomFilter<K:FixedKey> uses the Parquet split-block algorithm over Minima canonical FixedKey bytes. It is not a Parquet file-format implementation. The scalar API encodes/hashes the actual key with XXH64 seed0 and reads exactly 32B in one provider call. The filter only adds bits and has no deletion. A positive always needs exact lookup. Logical split blocks are explicit in 1..2^31; physical blocks round up to 64KiB. insertions includes duplicate calls, not distinct cardinality. Empty filters allocate no payload blocks and validate their owner even for known-false answers.
+
+BloomProbe<K> is transient, private, filter-owner/generation-bound and statically key/hash-contract-bound. The measured grouped path must include prepare (canonical encoding+XXH64) and sorting by probe.page(); may_contain_grouped then fetches one 4096B page per distinct page. Output follows sorted probe order; root harness can carry original indexes when needed. Wrong length/order/filter generation rejects before output or payload reads. Repeated scalar32B source reads can lose first-read eligibility within a physical execution. Native tests establish widths and counts only. Parent IC work must compare scalar fresh, repeated same4KiB, grouped pages and complete Bloom+FrozenHash at actual 0/50/90/99% miss counts. Both Bloom hashing and FrozenHash's distinct hash, metadata, preparation/sort, false positives and surviving exact reads count.
+
+All 26 unit tests plus one compile-fail doctest pass with pinned locked/offline native Cargo and a small isolated target. The Bitmap model exercises 12000 deterministic randomized operations and bounded scans; prefix uses 8000 randomized ranges. Bloom verifies full construction against independent official C XXH64 block/lane fixtures and exercises duplicate insertion, partial node/block edges, foreign owners/generations, representative fixed key widths through4096B, zero width, exact UTF8, scalar/grouped equality and no false negatives. The deterministic Bloom sample is 18 false positives /16384 known misses (0.10986328125%) at16 logical bits/key. This finite sample does not promise a rate for arbitrary keys.
+
+Omitted ergonomic unsorted Bitmap contains_many: internally grouping while preserving original order needs extra caller scratch or transient index allocation/sorting. The sorted fast path remains explicit and allocation-free. No production compatibility adapters, migration chain, automatic hot-path cache or independent allocator were added. All persistent ownership and generation checks use the shared foundation.
+
+Source hashes, reference URLs and compiler identity are in receipt.json. Native Bloom sample log and original licensed reference header, C oracle, raw vectors and executable remain alongside these notes. Parent owns actual wasm64 lifecycle and end-to-end selection; no IC speed claim is made from native tests.

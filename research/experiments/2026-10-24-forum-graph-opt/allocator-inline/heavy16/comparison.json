@@ -1,0 +1,528 @@
+{
+  "status": "PASS_EXACT_FULL_HEAVY16_COMPARISON",
+  "time": "2026-10-24T09:47:23.591731+00:00",
+  "sourceProof": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-controls-source-proof.json",
+    "bytes": 4813,
+    "sha256": "ef76cf61c33951cd746e792dfdc4e68007be73ddeea8bb74f843bd5af1a8f4c3"
+  },
+  "buildClass": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-control-build-class.json",
+    "bytes": 1714,
+    "sha256": "1ce09e37e1b7e674120351671d5b85d69bdd0d7c9d5a0ee2b30bbb17d132252d"
+  },
+  "engines": [
+    {
+      "engine": "nyxus",
+      "inputs": [
+        {
+          "audit": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-nyxus-01/heavy16-audit.json",
+            "bytes": 4099,
+            "sha256": "e11eb084f6366e17e2971498eb2a4b63c6aab319da99f479e03059f3b70343cb"
+          },
+          "process": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-nyxus-01/process-receipt.json",
+            "bytes": 169,
+            "sha256": "2a28399430d8e6edb9a827da4bd264be4baefb0163568fb82a371060831e558a"
+          },
+          "launch": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-nyxus-01/launch.json",
+            "bytes": 128849,
+            "sha256": "66625dff19d5280062227f78dc934573fb216d552225de431173cb51a2bee301"
+          }
+        },
+        {
+          "audit": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-static-config-nyxus-01/heavy16-audit.json",
+            "bytes": 4099,
+            "sha256": "d1c7fda2bf754452b31b2ebd01293aab94c43bebe2ad18ca8ac7b1328e5bb388"
+          },
+          "process": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-static-config-nyxus-01/process-receipt.json",
+            "bytes": 206,
+            "sha256": "2f707467b0ac2e34f91c1f8b6592580afa40a803e4f6679b271967a5134b7a51"
+          },
+          "launch": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-static-config-nyxus-01/launch.json",
+            "bytes": 173345,
+            "sha256": "f8bfd787b48838bce5d6d9e31683b35cae77df2ed71d7cb6588ca264f68bbf16"
+          }
+        }
+      ],
+      "beforeGuest": "6d850d1157ed7473264f849c24b27253c7d3c08d9fe845ebae4abd042cad1bcf",
+      "afterGuest": "487870211b2d0e920d5983d10a270029a2a096ee8b53260bdd5d6e26352a7551",
+      "exactWork": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "fixedBenchmarkArgs": [
+        "bench/benchmark.mjs",
+        "--canisters=16",
+        "--workload=heavy",
+        "--rates=1000",
+        "--arrival-rounds=30",
+        "--round-ms=600",
+        "--batches=1024",
+        "--budget=500000000",
+        "--concurrency=4096",
+        "--callbacks=40",
+        "--batch-bytes=1900000",
+        "--max-rounds=1000",
+        "--topology=same",
+        "--memory-tracing=true",
+        "--trace-scope=complete",
+        "--pocket-ic=/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/server/pocket-ic"
+      ],
+      "measured": {
+        "primary": {
+          "replicated": {
+            "executions": {
+              "before": 25088,
+              "after": 25088,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "instructions": {
+              "before": 91439581956,
+              "after": 91393647013,
+              "delta": -45934943,
+              "percent": -0.05023529418813899
+            },
+            "pageAccessInstructions": {
+              "before": 47279680000,
+              "after": 47279680000,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "access64": {
+              "before": 313867,
+              "after": 313867,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "dirty64": {
+              "before": 277129,
+              "after": 277129,
+              "delta": 0,
+              "percent": 0.0
+            }
+          },
+          "discarded": {
+            "executions": {
+              "before": 762,
+              "after": 762,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "instructions": {
+              "before": 377155310,
+              "after": 376786502,
+              "delta": -368808,
+              "percent": -0.09778677118452705
+            },
+            "pageAccessInstructions": {
+              "before": 322880000,
+              "after": 322880000,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "access64": {
+              "before": 4036,
+              "after": 4036,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "dirty64": {
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "percent": null
+            }
+          }
+        },
+        "complete": {
+          "replicated": {
+            "executions": {
+              "before": 25091,
+              "after": 25091,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "instructions": {
+              "before": 91441531990,
+              "after": 91395596761,
+              "delta": -45935229,
+              "percent": -0.050234535664850366
+            },
+            "pageAccessInstructions": {
+              "before": 47281280000,
+              "after": 47281280000,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "access64": {
+              "before": 313878,
+              "after": 313878,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "dirty64": {
+              "before": 277138,
+              "after": 277138,
+              "delta": 0,
+              "percent": 0.0
+            }
+          },
+          "discarded": {
+            "executions": {
+              "before": 19181,
+              "after": 19181,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "instructions": {
+              "before": 8706780754,
+              "after": 8704666707,
+              "delta": -2114047,
+              "percent": -0.024280466681425583
+            },
+            "pageAccessInstructions": {
+              "before": 7891200000,
+              "after": 7891200000,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "access64": {
+              "before": 98640,
+              "after": 98640,
+              "delta": 0,
+              "percent": 0.0
+            },
+            "dirty64": {
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "percent": null
+            }
+          }
+        }
+      },
+      "completeInstructionNonregression": true,
+      "latencyMillis": {
+        "p50": {
+          "before": 4800,
+          "after": 4800,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "p95": {
+          "before": 11400,
+          "after": 11400,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "maximum": {
+          "before": 18600,
+          "after": 18600,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      "fleet16CapacityAfterDrainBytes": {
+        "wasm_memory_size": {
+          "before": 269484032,
+          "after": 269484032,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "stable_memory_size": {
+          "before": 0,
+          "after": 0,
+          "delta": 0,
+          "percent": null
+        }
+      },
+      "physicalCalls": {
+        "before": 2434,
+        "after": 2434,
+        "delta": 0,
+        "percent": 0.0
+      },
+      "completeSimulatedMillis": {
+        "before": 29400,
+        "after": 29400,
+        "delta": 0,
+        "percent": 0.0
+      }
+    },
+    {
+      "engine": "hylix",
+      "inputs": [
+        {
+          "audit": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-hylix-01/heavy16-audit.json",
+            "bytes": 4332,
+            "sha256": "1310caa6dad7c0352e9c9c8c189e956778cea87f6310620fec2d76e3bcfeb47a"
+          },
+          "process": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-hylix-01/process-receipt.json",
+            "bytes": 169,
+            "sha256": "5a6b9ff600c0873883082aae266d45da6ee71ef58392aa2ede16077276b58eb5"
+          },
+          "launch": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-6a9-hylix-01/launch.json",
+            "bytes": 120537,
+            "sha256": "514041d45ed33c7dc5896148c3c34d0a6535d955c76d9e2ea3ff0a276798528a"
+          }
+        },
+        {
+          "audit": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-static-config-hylix-01/heavy16-audit.json",
+            "bytes": 4330,
+            "sha256": "b24335a9edf0805586d94d2ff739f8f6d50c74f2fc8245dd165e2036dd1c22fc"
+          },
+          "process": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-static-config-hylix-01/process-receipt.json",
+            "bytes": 206,
+            "sha256": "a3d436605db989495b46e17db952fc1e06327f53373c4d19302d1d8cf762fca1"
+          },
+          "launch": {
+            "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/heavy16-static-config-hylix-01/launch.json",
+            "bytes": 161994,
+            "sha256": "1c0019b8946011fe927a21b1f94acf20419a356dbf512b787a19a4bbce7408af"
+          }
+        }
+      ],
+      "beforeGuest": "7a2f7a7b9281ae6a65165a6a42311d07d648e4e3977b615ab3425fe0ecb6472b",
+      "afterGuest": "bb23bd0c104f690415cbee9915c5e0a29ddf763817f9d71950a39c5920345c35",
+      "exactWork": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "taskAttempts": 202800,
+        "processedEndpointMessages": 180000,
+        "dispatches": 27600,
+        "wireItems": 360000,
+        "reofferedFrames": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "traps": 0
+      },
+      "fixedBenchmarkArgs": [
+        "bench/benchmark.mjs",
+        "--canisters=16",
+        "--workload=heavy",
+        "--rates=1000",
+        "--arrival-rounds=30",
+        "--round-ms=600",
+        "--batches=1024",
+        "--budget=500000000",
+        "--concurrency=4096",
+        "--callbacks=40",
+        "--batch-bytes=1900000",
+        "--max-rounds=1000",
+        "--topology=same",
+        "--memory-tracing=true",
+        "--trace-scope=complete",
+        "--pocket-ic=/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/server/pocket-ic"
+      ],
+      "measured": {
+        "primary": {
+          "replicated": {
+            "executions": {
+              "before": 24214,
+              "after": 24118,
+              "delta": -96,
+              "percent": -0.39646485504253315
+            },
+            "instructions": {
+              "before": 370891885534,
+              "after": 370902425251,
+              "delta": 10539717,
+              "percent": 0.0028417221867194087
+            },
+            "pageAccessInstructions": {
+              "before": 52245280000,
+              "after": 52808720000,
+              "delta": 563440000,
+              "percent": 1.0784514888234842
+            },
+            "access64": {
+              "before": 348102,
+              "after": 351598,
+              "delta": 3496,
+              "percent": 1.0043033363784204
+            },
+            "dirty64": {
+              "before": 304964,
+              "after": 308511,
+              "delta": 3547,
+              "percent": 1.1630881022022255
+            }
+          },
+          "discarded": {
+            "executions": {
+              "before": 1032,
+              "after": 988,
+              "delta": -44,
+              "percent": -4.263565891472865
+            },
+            "instructions": {
+              "before": 1579525992,
+              "after": 1524565326,
+              "delta": -54960666,
+              "percent": -3.4795670522907107
+            },
+            "pageAccessInstructions": {
+              "before": 1320880000,
+              "after": 1277680000,
+              "delta": -43200000,
+              "percent": -3.270546908121863
+            },
+            "access64": {
+              "before": 16511,
+              "after": 15971,
+              "delta": -540,
+              "percent": -3.270546908121863
+            },
+            "dirty64": {
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "percent": null
+            }
+          }
+        },
+        "complete": {
+          "replicated": {
+            "executions": {
+              "before": 24220,
+              "after": 24124,
+              "delta": -96,
+              "percent": -0.3963666391412102
+            },
+            "instructions": {
+              "before": 370896428086,
+              "after": 370907688275,
+              "delta": 11260189,
+              "percent": 0.0030359389164624773
+            },
+            "pageAccessInstructions": {
+              "before": 52249120000,
+              "after": 52813280000,
+              "delta": 564160000,
+              "percent": 1.0797502426835193
+            },
+            "access64": {
+              "before": 348128,
+              "after": 351628,
+              "delta": 3500,
+              "percent": 1.00537733247541
+            },
+            "dirty64": {
+              "before": 304986,
+              "after": 308538,
+              "delta": 3552,
+              "percent": 1.1646436229859836
+            }
+          },
+          "discarded": {
+            "executions": {
+              "before": 19454,
+              "after": 19411,
+              "delta": -43,
+              "percent": -0.22103423460471117
+            },
+            "instructions": {
+              "before": 16749259458,
+              "after": 16957294837,
+              "delta": 208035379,
+              "percent": 1.2420571758510413
+            },
+            "pageAccessInstructions": {
+              "before": 13593680000,
+              "after": 13816720000,
+              "delta": 223040000,
+              "percent": 1.640762471972268
+            },
+            "access64": {
+              "before": 169921,
+              "after": 172709,
+              "delta": 2788,
+              "percent": 1.640762471972268
+            },
+            "dirty64": {
+              "before": 0,
+              "after": 0,
+              "delta": 0,
+              "percent": null
+            }
+          }
+        }
+      },
+      "completeInstructionNonregression": false,
+      "latencyMillis": {
+        "p50": {
+          "before": 21600,
+          "after": 19800,
+          "delta": -1800,
+          "percent": -8.333333333333337
+        },
+        "p95": {
+          "before": 28800,
+          "after": 28200,
+          "delta": -600,
+          "percent": -2.083333333333337
+        },
+        "maximum": {
+          "before": 31200,
+          "after": 31200,
+          "delta": 0,
+          "percent": 0.0
+        }
+      },
+      "fleet16CapacityAfterDrainBytes": {
+        "wasm_memory_size": {
+          "before": 269484032,
+          "after": 269484032,
+          "delta": 0,
+          "percent": 0.0
+        },
+        "stable_memory_size": {
+          "before": 272891904,
+          "after": 275513344,
+          "delta": 2621440,
+          "percent": 0.9606147934678289
+        }
+      },
+      "physicalCalls": {
+        "before": 2061,
+        "after": 2032,
+        "delta": -29,
+        "percent": -1.4070839398350299
+      },
+      "completeSimulatedMillis": {
+        "before": 40200,
+        "after": 39000,
+        "delta": -1200,
+        "percent": -2.985074626865669
+      }
+    }
+  ],
+  "completeInstructionNonregressionBothEngines": false,
+  "scope": "Same actual6a9 and fixed ordinary complete-trace Heavy16 work. Before uses reviewed immutable NEW_PIN_REPLAY_BINDING; after uses original fresh current-live verifier/runner/audit. All maintenance and discarded-query costs remain. PageAccessInstructions is the heap access+dirty fee column, not all page fees; whole instructions include all charges. Capacity sums16canisters, not live allocation/RSS. Latency uses simulated admission-to-completion time. No origin profile completeness or cross-artifact KEEP claim."
+}

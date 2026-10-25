@@ -1,0 +1,7 @@
+{
+  "path": "ver1/tests/fixtures/standalone-app/Cargo.lock",
+  "before_sha256": "45dfc8c9c3bb7b2d192fddb1b1f6c921df25f333330fc54c4d22df2a35525a64",
+  "after_sha256": "b903d44c597d0c7636a6c281938584f7b0d89b8bb579f110a9526b9c422f7d92",
+  "change": "Add existing ic_principal dependency edge to cdk-rsx-store; no package/version changes",
+  "resolution": "offline Cargo metadata under shared build lock"
+}

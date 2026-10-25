@@ -1,0 +1,11 @@
+case,slot_bytes,value_bytes,value_alignment,generic_head_bytes
+scalar,8,8,1,24
+concrete_noncopy304,304,304,1,320
+maximum_fallback,1048512,32,1,48
+overaligned_fallback,524288,32,1,48
+empty,0,0,1,16
+generic_fixed,16,384,8,400
+custom_native_existing_slot,8,8,1,24
+custom_retained_fixed,8,384,8,400
+recursive_cell,32,32,1,48
+generic_array_fixed,304,384,8,400

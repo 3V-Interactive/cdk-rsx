@@ -1,0 +1,128 @@
+{
+  "scope": "Independent read-only primitive-only NativeMap SDK raw/source/artifact audit. No build or benchmark repeated.",
+  "runtimeSource": "e757e4888d525c2a10c6cbcee656bab5cf6ca0c4",
+  "sourceRevision": "3682130103852182854e24103c117d3abcc02874",
+  "status": "Exact behavior/state/reported memory. Heap/stable/upstream instructions equal; retained has explicit small positive deltas. Root accepts no material regression, not exact instruction equality.",
+  "rows": 96,
+  "intervals": 288,
+  "measuredCalls": 2568,
+  "sourceFiles": 352,
+  "committedSourceFilesMatch36821301": 351,
+  "additionalIgnoredLauncherHashVerified": true,
+  "beforeAfterSourceGuardsEqual": true,
+  "sdkCrateBytesMatchE757": true,
+  "benchBytesMatchPhase4": true,
+  "artifactHashesVerified": 12,
+  "canonicalMarkerOutputsVerified": 18,
+  "canonicalInputBytesMatchPublished": true,
+  "canonicalNativeCandidAndContentFreshness": true,
+  "observerOriginalBodyMemoryTableMetadataPreservation": true,
+  "rawOutcomeStateActionMemoryPairsExact": true,
+  "wholeAndNoopCounterDeltasVerified": true,
+  "retainedChanges": [
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-distributed32",
+      "all3trialDeltaInstructions": 320
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "checkout-success",
+      "all3trialDeltaInstructions": 10
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "mixed-sequence",
+      "all3trialDeltaInstructions": 26
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-available",
+      "all3trialDeltaInstructions": 10
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-distributed32",
+      "all3trialDeltaInstructions": 320
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "preview-missing",
+      "all3trialDeltaInstructions": 10
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-distributed32",
+      "all3trialDeltaInstructions": 192
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100,
+      "case": "transfer-success",
+      "all3trialDeltaInstructions": 6
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-distributed32",
+      "all3trialDeltaInstructions": 320
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "checkout-success",
+      "all3trialDeltaInstructions": 10
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "mixed-sequence",
+      "all3trialDeltaInstructions": 26
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-available",
+      "all3trialDeltaInstructions": 10
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-distributed32",
+      "all3trialDeltaInstructions": 320
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "preview-missing",
+      "all3trialDeltaInstructions": 10
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-distributed32",
+      "all3trialDeltaInstructions": 192
+    },
+    {
+      "control": "rsx-retained",
+      "size": 100000,
+      "case": "transfer-success",
+      "all3trialDeltaInstructions": 6
+    }
+  ],
+  "retainedSummedChangePercent": 0.0005429269571255446,
+  "maximumCaseChangePercent": 0.0012853907230381267,
+  "limits": [
+    "Positive retained deltas are metered costs, not zero or removed observer overhead",
+    "Synthetic mechanism/lifecycle results remain separate from Takt application throughput",
+    "No weakened delivery/admission/timeout/recovery setting supplied by this SDK screen"
+  ],
+  "rawSha256": "da5c58e37e7052301b75a134d1c04898519769463b094c96d58fd4e0007a1524"
+}

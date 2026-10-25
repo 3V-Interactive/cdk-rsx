@@ -1,0 +1,110 @@
+{
+  "scope": "Phase-one canonical Fourcans plus the outer observer, exact heavy eight-cell workload. Business, canonical block, certificate, drain and trap checks pass. It retains the ordinary phase-one schedule of 315 rounds and 4,976 batches. Counter queries add no rounds and all successful callback tails close. Complete covers each original returning Wasm update, timer or callback entry; replica-only round charges and post-sample observer bookkeeping remain excluded.",
+  "sourceHead": "308b0a800c145347b33ae7666900fdaf8f745c6e",
+  "instructions": "1474249233831",
+  "entries": "33737",
+  "endpointEntries": [
+    {
+      "label": "canister_update reactor_receive",
+      "instructions": "94027003961",
+      "count": "4976",
+      "mean": 18896102.082194533
+    },
+    {
+      "label": "canister_update reactor_turn",
+      "instructions": "1201956147491",
+      "count": "2392",
+      "mean": 502490028.215301
+    },
+    {
+      "label": "canister_update start",
+      "instructions": "106915197885",
+      "count": "18000",
+      "mean": 5939733.215833333
+    },
+    {
+      "label": "canister_global_timer",
+      "instructions": "498376555",
+      "count": "715",
+      "mean": 697030.1468531468
+    },
+    {
+      "label": "canister_update <cdk-rsx internal> timer_executor",
+      "instructions": "4126243280",
+      "count": "143",
+      "mean": 28854848.11188811
+    },
+    {
+      "label": "cdk_reply_or_reject",
+      "instructions": "66622460016",
+      "count": "7368",
+      "mean": 9042136.267100977
+    },
+    {
+      "label": "timer_scope_reply_or_reject",
+      "instructions": "103804643",
+      "count": "143",
+      "mean": 725906.5944055944
+    }
+  ],
+  "relativeToPriority": {
+    "instructionsPercent": -3.6526600660483965,
+    "batchesPercent": -14.384033035099797,
+    "throughputPercent": 3.1746031746031855
+  },
+  "observerCycleOverheadPercent": 0.0004948257675385648,
+  "callbackClosure": {
+    "sdk": 7368,
+    "peerBatches": 4976,
+    "continuations": 2392,
+    "timerExecutors": 143,
+    "timerScopeCallbacks": 143,
+    "cleanup": 0
+  },
+  "files": {
+    "fourcans-outer-8.json.gz": {
+      "bytes": 47833,
+      "sha256": "5ac2a1896e252cebb6419b0fbd03422dcca391c2ad54286cb777be6a292a661c"
+    },
+    "fourcans-observer-receipt.json": {
+      "bytes": 23529,
+      "sha256": "d7f92c51d826e1a8dedc67769f6dc5e77e8f64b4343220b9ab5eff412f523947"
+    },
+    "fourcans-observer-inspect.json": {
+      "bytes": 61,
+      "sha256": "0b6516a2090710c2fb946e7d406b12db2c57d2a6d3a52ee58e8e632fbec8be7c"
+    },
+    "fourcans-observer-check-candid.txt": {
+      "bytes": 123,
+      "sha256": "5e3bfcdc207befeb8895cea58ef2da3a44b10d44f388ce39729a88d8d2837dd2"
+    },
+    "observe-artifact.py": {
+      "bytes": 3056,
+      "sha256": "4ecce5c156511c4e0a16ad03b28c49b07afd659c1ee67a61eda715710e54fde8"
+    },
+    "chat-observer-adaptation.json": {
+      "bytes": 996,
+      "sha256": "8208927b2d2782a34be897b0bd422bb9bdb15601b6ef09b6cafc7a96d7cbf8e9"
+    },
+    "chat-outer-small.json.gz": {
+      "bytes": 18989,
+      "sha256": "38172ac50458c7ae3b8130ec7c6f0838312f01cba5b7893281eaa05a1c5d2b92"
+    },
+    "chat-observer-harness.json.gz": {
+      "bytes": 25940,
+      "sha256": "fab5c017851cd65588d668665475ca1f848fafc58f3e80d61f3d168c581214d3"
+    },
+    "chat-observer-receipt.json": {
+      "bytes": 15061,
+      "sha256": "c20b93ace7ea27af8f3d26d57fb748bdc82d3d73dfe8f860db1bc18f798e432a"
+    },
+    "chat-observer-inspect.json": {
+      "bytes": 61,
+      "sha256": "f7f948b4a524d062074c80ddd19fd547cb63eeab7d1d2946b7d2c7f19ea02056"
+    },
+    "chat-observer-check-candid.txt": {
+      "bytes": 111,
+      "sha256": "b8d8ea8a7d6a61f523b7907919c9ad9af12f7a398b1a725e7094b92e71156c8c"
+    }
+  }
+}

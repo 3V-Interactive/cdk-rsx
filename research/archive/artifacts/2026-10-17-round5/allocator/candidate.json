@@ -1,0 +1,57 @@
+{
+  "label": "allocator-coalesced-group-return",
+  "base_commit": "a86104512464a5c1f25e7bf1491f4347144469ce",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round5/baseline.json",
+    "sha256": "8003f39865cafd2ae2f45aeee2846f538bee6fc6f199a70e5b74e3dcec5a260f"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round5/allocator/source.patch": "bff3e78ba38fa0f4815e8afb340359559d04f5c7920e35566d68f5c606e390a3",
+    "research/artifacts/2026-10-17-round5/allocator/tests.patch": "1e82058587474bf753ad7a618c5a5b577e7fc0a73607e0bf9d974d4623c37f3e"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "fe3dc7bd0a88ddb44d990f0f6996e52595b96bb2342d789f061deed3103eea9d",
+    "ver1/crates/cdk-rsx-store/src/storage/placement.rs": "f6cc81e537afe6826cd1127790d998d12240b9f6d10b2eda0c18ab611265adc5",
+    "ver1/crates/cdk-rsx-store/tests/group_allocation.rs": "628d168d1bbf0d602cdb629b47d6ca0af0e5479a3b4c9da0f58c2dd047b84d81"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round5/profiles/allocator.json",
+  "trials": 1,
+  "benchmark_contract_preflight": "Exact414 baseline inputs restored before tests-only control; exact reviewed source+tests output hashes verified.",
+  "diagnostic": {
+    "baseline_log": "research/artifacts/2026-10-17-round5/allocator/baseline-diagnostic.log",
+    "baseline_execution": "research/artifacts/2026-10-17-round5/allocator/baseline-execution.json",
+    "scope": "Identical source diagnostic native backing operations; no IC/page attribution."
+  },
+  "native": {
+    "exit_code": 0,
+    "passed_executions": 158,
+    "logs": {
+      "native-store.log": {
+        "sha256": "9a8ac06db3d3448152c16c8f70fc91e942714bf5b7ad06d86197cd1213d5525f",
+        "passed_executions": 110,
+        "test_binary_counts": [
+          52,
+          4,
+          13,
+          6,
+          7,
+          27,
+          1
+        ]
+      },
+      "native-collections.log": {
+        "sha256": "1a4a0b6ab102492689f8be4fd7558c089114650a6c916cb01c4ed048f37ce697",
+        "passed_executions": 48,
+        "test_binary_counts": [
+          12,
+          5,
+          11,
+          4,
+          3,
+          13
+        ]
+      }
+    }
+  }
+}

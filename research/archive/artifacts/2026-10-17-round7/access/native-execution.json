@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "source_files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "c1196f67e84b22b72cbb0b8738e80f888bab8cff5ca89259445cbe4bf6884573",
+    "ver1/crates/cdk-rsx-store/tests/read_admission.rs": "35459efcf4a988a1ced9010377576f421645d357091854c5feb30947a556e515"
+  },
+  "command": [
+    "bash",
+    "-c",
+    "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-store --lib --test read_admission --test root_admission --test object_preflight --test object_access --test bindings --test storage_access --test storage_invariants"
+  ],
+  "cwd": "ver1",
+  "started_unix_ms": 1792237168445,
+  "exit_code": 0,
+  "finished_unix_ms": 1792237179149,
+  "log_sha256": "fc7a86cfc41c2913806fe4d93c507431e7b982aa1722410c99f70a5ff6e8f204",
+  "passing_executions": 115
+}

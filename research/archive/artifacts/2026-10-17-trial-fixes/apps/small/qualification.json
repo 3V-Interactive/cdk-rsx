@@ -1,0 +1,68 @@
+{
+  "status": "complete",
+  "scope": "Five small-graph native/public PocketIC follow-ups; distinct from separate100k capacity runs and complete collection performance gate",
+  "archived_at": "2026-10-17T20:17:10.975047+00:00",
+  "sdk_source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+  "sdk_frozen_file_count": 404,
+  "store_format": 10,
+  "native_test_executions": 70,
+  "fresh_app_wasms": 10,
+  "apps": {
+    "forum": {
+      "receipt": "forum.json",
+      "receipt_sha256": "3a54ab4cfe66accc09dfe830f56224d913626bef77b38d8a6dcf32647bf58bb7",
+      "receipt_bytes": 23297,
+      "local_original_receipt": "playground/forum/followup/results.json",
+      "local_report": "playground/forum/followup/report.md",
+      "local_report_sha256": "b3e9abc9d1f13e1894d8078aab128c65f723139958a00339f913adcda54a297c",
+      "verdict": "happy_with_caveats"
+    },
+    "dao": {
+      "receipt": "dao.json",
+      "receipt_sha256": "776fa4599a1727a898b0b2543b7564a6510091d994df2f271f7903e4b4969e2a",
+      "receipt_bytes": 21183,
+      "local_original_receipt": "playground/dao/followup/results.json",
+      "local_report": "playground/dao/followup/report.md",
+      "local_report_sha256": "8fafc15cfb8bbac449d719aeb7e2332cfca97918647ab666275d1fcc8c07db0e",
+      "verdict": "happy-with-caveats"
+    },
+    "issue_tracker": {
+      "receipt": "issue_tracker.json",
+      "receipt_sha256": "77d6f1265f3a7db4d45d6b9671ce077f054e74fdefa5f6df1b37e0165d263e5d",
+      "receipt_bytes": 13287,
+      "local_original_receipt": "playground/issue_tracker/followup/results.json",
+      "local_report": "playground/issue_tracker/followup/report.md",
+      "local_report_sha256": "fa7653f078cd53a19004f14aca08af2b2fa12dd20bb7c758726f9bdc8e980af7",
+      "verdict": "happy with caveats"
+    },
+    "knowledge_base": {
+      "receipt": "knowledge_base.json",
+      "receipt_sha256": "dace1711d3929df2aa1f712853722ab89de3a5ac3ac4ea4ef47fc88bd7dac445",
+      "receipt_bytes": 16059,
+      "local_original_receipt": "playground/knowledge_base/followup/results.json",
+      "local_report": "playground/knowledge_base/followup/report.md",
+      "local_report_sha256": "d2a02022ba67b754d5ccef762799da80a4bfbdb1f2e3ea30a69907f9ac657fa6",
+      "verdict": "happy with caveats"
+    },
+    "reservations": {
+      "receipt": "reservations.json",
+      "receipt_sha256": "18a752062872e38d4e4f211d804aa50b9504997ab6b3b24486bfff8ce9bfe126",
+      "receipt_bytes": 26255,
+      "local_original_receipt": "playground/reservations/followup/results.json",
+      "local_report": "playground/reservations/followup/report.md",
+      "local_report_sha256": "489aa7354501bd876956ce3eda9110e82ce011d8abdfeb9fcc42b25a943cb322",
+      "verdict": "happy with caveats"
+    }
+  },
+  "original_evidence_preserved": {
+    "local_manifest": "playground/followup/original-evidence.json",
+    "manifest_sha256": "af0e2435ddc2d3110b9ca44d1502330a12d9b0b2823fbf151a9b0d90838246b6",
+    "files_verified": 80,
+    "mismatches": []
+  },
+  "archive_limits": [
+    "Application source, native runners, Wasms and detailed local logs intentionally remain in gitignored playground; this archive retains the exact author result receipts and their hashes.",
+    "All tests used fresh format10 artifacts and fresh installs; no earlier Store-format compatibility or migration is claimed.",
+    "Memory snapshots are committed observations, not resident-memory or transient-upgrade peaks."
+  ]
+}

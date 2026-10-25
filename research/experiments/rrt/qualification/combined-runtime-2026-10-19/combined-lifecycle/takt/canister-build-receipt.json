@@ -1,0 +1,38 @@
+{
+  "source_unchanged_during_build": true,
+  "source_sha256": "91523f9e32476a1fe6e20ce365760cfd64063bd48cb4979b9c5e721561391f26",
+  "source_file_count": 1261,
+  "source": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+  "source_freeze": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/source-freeze.json",
+  "artifacts": [
+    {
+      "fixture": "v1",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/v1/rrt-takt-probe.wasm",
+      "sha256": "caa3c4322bbdcb24ae1ab0b83cc5159f053f306aef136135dbb3e2e7cf1fa860",
+      "did_sha256": "19cffecb73ef2da90573b80191b975a12b0a4528f1d05bc7fd29e68aee1c5617",
+      "bytes": 2072706
+    },
+    {
+      "fixture": "v2",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/v2/rrt-takt-probe.wasm",
+      "sha256": "56a7cf4536c1e0c8c02f7105fe61ea16d6339f52605467f12b189e18f87f155f",
+      "did_sha256": "19cffecb73ef2da90573b80191b975a12b0a4528f1d05bc7fd29e68aee1c5617",
+      "bytes": 2589690
+    },
+    {
+      "fixture": "bad",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/bad/rrt-takt-probe.wasm",
+      "sha256": "b767092fb4d68d9decc5798a352651e59cbb03ae5fd5880ef5fdbdd00498ed97",
+      "did_sha256": "19cffecb73ef2da90573b80191b975a12b0a4528f1d05bc7fd29e68aee1c5617",
+      "bytes": 2072791
+    },
+    {
+      "fixture": "changed",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/lifecycle/takt/changed/rrt-takt-probe.wasm",
+      "sha256": "85738a39b0fba8fd8f19d68171fd453432a9724a4e9eb676ccabaef240b75c83",
+      "did_sha256": "19cffecb73ef2da90573b80191b975a12b0a4528f1d05bc7fd29e68aee1c5617",
+      "bytes": 2072710
+    }
+  ],
+  "canonical_marker_files_verified": 24
+}

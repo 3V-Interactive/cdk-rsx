@@ -1,0 +1,5 @@
+running image cannot bypass old-code quiescence with skip_pre_upgrade
+forgotten Global Vec and Box permit KEEP; only Runtime ownership is recovered and all retained values survive
+late restore error rolls back recovered page ownership, forgotten payload bytes and old executable; old state remains writable
+subsequent KEEP succeeds after failed conversion without forging counters or old-code Runtime reset
+repeated forgotten-byte recovery returns Runtime ownership to the same baseline without growing the memory high-water

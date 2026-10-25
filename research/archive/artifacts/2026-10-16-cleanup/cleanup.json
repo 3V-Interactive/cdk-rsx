@@ -1,0 +1,80 @@
+{
+  "utc": "2026-10-16T22:18:48.618532+00:00",
+  "purpose": "Authorized cleanup of abandoned experiment target directories and reproducible Cargo build caches; source, benchmark evidence, current profiling targets and PocketIC binary preserved.",
+  "active_builds_using_other_targets": [
+    {
+      "pid": "1746340",
+      "cwd": "/srv/shared/code/icrustmem/research/experiments/map-insert-profile",
+      "target_env": [
+        "CARGO_TARGET_DIR=/srv/shared/code/icrustmem/bench/target"
+      ]
+    },
+    {
+      "pid": "1746379",
+      "cwd": "/srv/shared/code/icrustmem/research/experiments/map-insert-profile",
+      "target_env": [
+        "CARGO_TARGET_DIR=/srv/shared/code/icrustmem/bench/target"
+      ]
+    }
+  ],
+  "free_before_bytes": 5414821888,
+  "paths": [
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/next/direct-store/target",
+      "allocated_before_bytes": 546340864,
+      "deleted": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/next/typed-access/target",
+      "allocated_before_bytes": 529395712,
+      "deleted": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/next/host-lifetime/target",
+      "allocated_before_bytes": 599969792,
+      "deleted": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/next/resource-session/target",
+      "allocated_before_bytes": 637562880,
+      "deleted": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/next/stable-fetch/store/target",
+      "allocated_before_bytes": 593498112,
+      "deleted": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/debug/build",
+      "allocated_before_bytes": 16551313408,
+      "deleted": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/target/debug/incremental",
+      "allocated_before_bytes": 137388032,
+      "deleted": true
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/target/wasm32-unknown-unknown",
+      "allocated_before_bytes": 15380480,
+      "deleted": true
+    },
+    {
+      "path": "/tmp/icrustmem-root-marker-path-check.rmeta",
+      "allocated_before_bytes": 4096,
+      "deleted": true
+    },
+    {
+      "path": "/tmp/icrustmem-decoder-lifetime-check.rmeta",
+      "allocated_before_bytes": 4096,
+      "deleted": true
+    }
+  ],
+  "free_after_bytes": 24888315904,
+  "allocated_removed_bytes": 19610857472,
+  "completed_utc": "2026-10-16T22:19:42.199354+00:00",
+  "registered_worktrees": [
+    "/srv/shared/code/icrustmem"
+  ],
+  "retained_unknown_tmp": "Large /tmp/.tmp* IC state directories date October11; inspected gzip-compressed Wasms identify Takt fourcans/Reactor/Rechain tests. These are unrelated to this RSX task; no deletion. /tmp/astra2* and /tmp/mana* also preserved."
+}

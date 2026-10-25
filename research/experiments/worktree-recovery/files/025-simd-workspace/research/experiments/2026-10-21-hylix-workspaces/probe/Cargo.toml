@@ -1,0 +1,21 @@
+[package]
+name = "db-page-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[workspace]
+
+[dependencies]
+cdk-rsx = { path = "../../../../ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../ver1/crates/cdk-rsx-store" }
+cdk-rsx-engine-hylix = { path = "../../../../ver1/crates/cdk-rsx-engine-hylix" }
+cdk-rsx-collections = { path = "../../../../ver1/crates/cdk-rsx-collections" }
+cdk-rsx-platform = { path = "../../../../ver1/crates/cdk-rsx-platform" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

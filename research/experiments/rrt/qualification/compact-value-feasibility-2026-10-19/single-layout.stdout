@@ -1,0 +1,7 @@
+case,slot_bytes,compact_bytes,compact_align,generic_head_bytes
+tiny,8,8,1,16
+medium,304,304,1,312
+fallback,1024,32,1,40
+max_fallback,1048512,32,1,40
+aligned_fallback,524288,32,1,40
+empty,0,0,1,8

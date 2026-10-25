@@ -1,0 +1,254 @@
+{
+  "status": "read-only-investigation",
+  "archive": "/srv/shared/code/icrustmem/research/experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100",
+  "existing_phase_metrics": false,
+  "sample_fields": [
+    "actions",
+    "case",
+    "inspection_after",
+    "inspection_before",
+    "memory_after",
+    "memory_before",
+    "noop_cycles",
+    "noop_instructions",
+    "observer_after",
+    "observer_before",
+    "operations",
+    "outcomes",
+    "setup_actions",
+    "total_cycles",
+    "trial",
+    "whole_instructions"
+  ],
+  "artifacts": [
+    {
+      "control": "rsx-retained",
+      "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-targets/worktrees/apps/research/experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/inputs/rsx-retained.original.wasm",
+      "bytes": 839626,
+      "sha256": "f28d66c9a67638f2ff88ef9ffb80069ca643a69fd263838f5e25542a54ec1c4f",
+      "archive_hash_matches": true,
+      "name_section_retained": true,
+      "functions": 1194,
+      "named_phase_functions": [
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTINtNtCs8g27At1tZ4O_5alloc3vec3VecyEEECs2rl1XQlsuHv_26app_scenarios_rsx_canister (type 4) (param i32)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister (type 4) (param i32)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentuECs2rl1XQlsuHv_26app_scenarios_rsx_canister (type 8)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs2rl1XQlsuHv_26app_scenarios_rsx_canister (type 1) (param i32 i32)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyuECs2rl1XQlsuHv_26app_scenarios_rsx_canister (type 4) (param i32)",
+        "  (func $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data (type 4) (param i32)"
+      ],
+      "endpoint_call_boundaries": {
+        "transfer": {
+          "lines": 1369,
+          "phase_calls": [
+            "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+            "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize15new_with_config",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize4done",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply"
+          ]
+        },
+        "checkout": {
+          "lines": 1649,
+          "phase_calls": [
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply"
+          ]
+        },
+        "preview": {
+          "lines": 1739,
+          "phase_calls": [
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RNvMNtCs4oSafAROLES_6candid3serNtB2_10IDLBuilder3new",
+            "call $_RINvMNtCs4oSafAROLES_6candid3serNtB3_10IDLBuilder9serializeQINtNtCs8g27At1tZ4O_5alloc3vec3VechEECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs2rl1XQlsuHv_26app_scenarios_rsx_canister",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply"
+          ]
+        }
+      }
+    },
+    {
+      "control": "rsx-stable",
+      "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-targets/worktrees/apps/research/experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/inputs/rsx-stable.original.wasm",
+      "bytes": 868754,
+      "sha256": "02cec23350fee4a733d6b4a80b3e35c04d2b1b9a164c39fafd182314f488b36d",
+      "archive_hash_matches": true,
+      "name_section_retained": true,
+      "functions": 1221,
+      "named_phase_functions": [
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTINtNtCs8g27At1tZ4O_5alloc3vec3VecyEEECs7hyT4UHBP8j_26app_scenarios_rsx_canister (type 3) (param i32)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs7hyT4UHBP8j_26app_scenarios_rsx_canister (type 3) (param i32)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentuECs7hyT4UHBP8j_26app_scenarios_rsx_canister (type 7)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs7hyT4UHBP8j_26app_scenarios_rsx_canister (type 1) (param i32 i32)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyuECs7hyT4UHBP8j_26app_scenarios_rsx_canister (type 3) (param i32)",
+        "  (func $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data (type 3) (param i32)"
+      ],
+      "endpoint_call_boundaries": {
+        "transfer": {
+          "lines": 1369,
+          "phase_calls": [
+            "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+            "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize15new_with_config",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize4done",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply"
+          ]
+        },
+        "checkout": {
+          "lines": 1637,
+          "phase_calls": [
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply"
+          ]
+        },
+        "preview": {
+          "lines": 1723,
+          "phase_calls": [
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RNvMNtCs4oSafAROLES_6candid3serNtB2_10IDLBuilder3new",
+            "call $_RINvMNtCs4oSafAROLES_6candid3serNtB3_10IDLBuilder9serializeQINtNtCs8g27At1tZ4O_5alloc3vec3VechEECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs7hyT4UHBP8j_26app_scenarios_rsx_canister",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply"
+          ]
+        }
+      }
+    },
+    {
+      "control": "rsx-heap",
+      "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-targets/worktrees/apps/research/experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/inputs/rsx-heap.original.wasm",
+      "bytes": 774067,
+      "sha256": "33b27a0c16ca5e20a762e2414f7c81893e617a2a7ac76196c0721c916983f3c9",
+      "archive_hash_matches": true,
+      "name_section_retained": true,
+      "functions": 1122,
+      "named_phase_functions": [
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTINtNtCs8g27At1tZ4O_5alloc3vec3VecyEEECsdwpN8rnkY9R_26app_scenarios_rsx_canister (type 3) (param i32)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECsdwpN8rnkY9R_26app_scenarios_rsx_canister (type 3) (param i32)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentuECsdwpN8rnkY9R_26app_scenarios_rsx_canister (type 7)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECsdwpN8rnkY9R_26app_scenarios_rsx_canister (type 1) (param i32 i32)",
+        "  (func $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyuECsdwpN8rnkY9R_26app_scenarios_rsx_canister (type 3) (param i32)",
+        "  (func $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data (type 3) (param i32)"
+      ],
+      "endpoint_call_boundaries": {
+        "transfer": {
+          "lines": 1123,
+          "phase_calls": [
+            "call $_RNvNtCsjR0FBMstitv_7cdk_rsx4wasm16bounded_arg_data",
+            "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize15new_with_config",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize4done",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply"
+          ]
+        },
+        "checkout": {
+          "lines": 1418,
+          "phase_calls": [
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx6memory12encode_replyTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply"
+          ]
+        },
+        "preview": {
+          "lines": 1683,
+          "phase_calls": [
+            "call $_RINvNtCsjR0FBMstitv_7cdk_rsx4wasm8argumentTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RNvMNtCs4oSafAROLES_6candid3serNtB2_10IDLBuilder3new",
+            "call $_RINvMNtCs4oSafAROLES_6candid3serNtB3_10IDLBuilder9serializeQINtNtCs8g27At1tZ4O_5alloc3vec3VechEECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECsdwpN8rnkY9R_26app_scenarios_rsx_canister",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys21msg_reply_data_append",
+            "call $_RNvNtCsbjWKGBhnYsF_11cdk_rsx_sys3sys9msg_reply"
+          ]
+        }
+      }
+    },
+    {
+      "control": "upstream-stable",
+      "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-targets/worktrees/apps/research/experiments/2026-10-18-app-targets/wasm32-2026-10-18-143100/inputs/upstream-stable.original.wasm",
+      "bytes": 638376,
+      "sha256": "4317cb0d7a8eacf69ad1d879c72a78385d034010e1dbcb3fce45be0fc25cb92a",
+      "archive_hash_matches": true,
+      "name_section_retained": true,
+      "functions": 987,
+      "named_phase_functions": [
+        "  (func $_RINvNtCs4oSafAROLES_6candid5utils11encode_argsTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs4zDHBgIcFuz_22app_scenarios_upstream (type 1) (param i32 i32)",
+        "  (func $_RINvNtCs4oSafAROLES_6candid5utils11encode_argsTuEECs4zDHBgIcFuz_22app_scenarios_upstream (type 2) (param i32)",
+        "  (func $_RINvNtCs4oSafAROLES_6candid5utils23decode_args_with_configTINtNtCs8g27At1tZ4O_5alloc3vec3VecyEEECs4zDHBgIcFuz_22app_scenarios_upstream (type 21) (param i32 i32 i32 i32)",
+        "  (func $_RINvNtCs4oSafAROLES_6candid5utils23decode_args_with_configTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs4zDHBgIcFuz_22app_scenarios_upstream (type 21) (param i32 i32 i32 i32)"
+      ],
+      "endpoint_call_boundaries": {
+        "transfer": {
+          "lines": 837,
+          "phase_calls": [
+            "call $_RNvNtCs2GknIlr5w2t_6ic_cdk3api12msg_arg_data",
+            "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize15new_with_config",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RINvMNtCs4oSafAROLES_6candid2deNtB3_14IDLDeserialize21deserialize_with_typeyECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RNvMNtCs4oSafAROLES_6candid2deNtB2_14IDLDeserialize4done",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid2de14IDLDeserializeECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RINvNtCs4oSafAROLES_6candid5utils11encode_argsTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RNvNtCshYsffqaEHN3_3ic03sys21msg_reply_data_append",
+            "call $_RNvNtCshYsffqaEHN3_3ic03sys9msg_reply"
+          ]
+        },
+        "checkout": {
+          "lines": 1388,
+          "phase_calls": [
+            "call $_RNvNtCs2GknIlr5w2t_6ic_cdk3api12msg_arg_data",
+            "call $_RINvNtCs4oSafAROLES_6candid5utils23decode_args_with_configTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RINvNtCs4oSafAROLES_6candid5utils11encode_argsTNtCsjnAiId0mVn5_22app_scenarios_protocol8DecisionEECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RNvNtCshYsffqaEHN3_3ic03sys21msg_reply_data_append",
+            "call $_RNvNtCshYsffqaEHN3_3ic03sys9msg_reply"
+          ]
+        },
+        "preview": {
+          "lines": 1213,
+          "phase_calls": [
+            "call $_RNvNtCs2GknIlr5w2t_6ic_cdk3api12msg_arg_data",
+            "call $_RINvNtCs4oSafAROLES_6candid5utils23decode_args_with_configTyINtNtCs8g27At1tZ4O_5alloc3vec3VecyEyEECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RNvMNtCs4oSafAROLES_6candid3serNtB2_10IDLBuilder3new",
+            "call $_RINvMNtCs4oSafAROLES_6candid3serNtB3_10IDLBuilder9serializeQINtNtCs8g27At1tZ4O_5alloc3vec3VechEECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs4zDHBgIcFuz_22app_scenarios_upstream",
+            "call $_RNvNtCshYsffqaEHN3_3ic03sys21msg_reply_data_append",
+            "call $_RNvNtCshYsffqaEHN3_3ic03sys9msg_reply",
+            "call $_RINvNtCsk30tZgxb7XA_4core3ptr9drop_glueNtNtCs4oSafAROLES_6candid3ser10IDLBuilderECs4zDHBgIcFuz_22app_scenarios_upstream"
+          ]
+        }
+      }
+    }
+  ],
+  "method": "Disassembly only with installed wasm2wat; no compiler, SDK change, instrumentation or measurement executed."
+}

@@ -1,0 +1,16 @@
+{
+  "status": "complete",
+  "run": "bench/results/2026-10-17-045958",
+  "raw_sha256": "36c5737601b58cb4a3c3b773723c9018d09c69ef7205d0a5d95581f77ee4568e",
+  "execution_sha256": "744d3a3a2a064182fd7936bf96995d1ed4ccf4703b3bddff829d18e87c10db86",
+  "source_sha256": "d07a1412b9373f7e24ebe5d45cf390eaaed8e4c86f5fd18fd90cfc4f7c7b0082",
+  "source_inputs": 415,
+  "samples": 8820,
+  "cohorts": 78,
+  "trials": 3,
+  "source_guard_verified_after_execution": true,
+  "composition": {
+    "path": "research/artifacts/2026-10-17-round5/combined/composition.json",
+    "sha256": "0bd5d97a343f2576053611b36ad751c66d4038da0e566769b0933803f79bfd40"
+  }
+}

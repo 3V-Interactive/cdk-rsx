@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-10-17T18:20:06.146186+00:00",
+  "manifest": "ver1/tmp/remediation-cleanup-candidates.json",
+  "removed_generated_test_directories": 0,
+  "reclaimed_bytes": 0,
+  "removed": [],
+  "skipped": [
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/0719504023774b0e",
+      "reason": "modified since cutoff"
+    }
+  ],
+  "scope": "Only pre-audited generated native test executables/fingerprints; no source, release/Wasm artifacts or dependency libraries."
+}

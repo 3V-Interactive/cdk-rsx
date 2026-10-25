@@ -1,0 +1,100 @@
+{
+  "files": [
+    {
+      "baseline": "/srv/shared/code/icrustmem/rrt/bench/motoko-controls/takt-fourcans/examples/reactor/fourcans/test/benchmark.mjs",
+      "copy": "bench/benchmark.mjs",
+      "sha256": "b290b77c9b688fcc7d07e9f910fc3a4ce581bf1d7a584e871baa3830ce604f51",
+      "bytes": 25013
+    },
+    {
+      "baseline": "/srv/shared/code/icrustmem/rrt/bench/motoko-controls/takt-fourcans/examples/reactor/fourcans/test/support.mjs",
+      "copy": "bench/support.mjs",
+      "sha256": "00378700dea3380ed673c05a287b4a77b2bcbc4728ee729e4b4045d7f86022ab",
+      "bytes": 8194
+    },
+    {
+      "baseline": "/srv/shared/code/icrustmem/rrt/bench/motoko-controls/takt-fourcans/examples/reactor/fourcans/test/session.mjs",
+      "copy": "bench/session.mjs",
+      "sha256": "7ec811369e9f153439dd3f3275347a30f07c0673ea702cc15f5c7c8cdf715e99",
+      "bytes": 2655
+    },
+    {
+      "baseline": "/srv/shared/code/icrustmem/rrt/bench/motoko-controls/takt-fourcans/examples/reactor/fourcans/test/load.mjs",
+      "copy": "bench/load.mjs",
+      "sha256": "1b124db37ca2e9639cd7b38c7626da2c4e7a123debcf600efbb4861b44e33be5",
+      "bytes": 4282
+    },
+    {
+      "baseline": "/srv/shared/code/icrustmem/rrt/bench/motoko-controls/takt-fourcans/examples/reactor/fourcans/test/report.mjs",
+      "copy": "bench/report.mjs",
+      "sha256": "c7e6544492752964c4e870abba7fd96f48a43a0cdbbd0ecc4d0dd8efcce24a90",
+      "bytes": 5901
+    },
+    {
+      "baseline": "/srv/shared/code/icrustmem/rrt/bench/motoko-controls/takt-fourcans/examples/reactor/fourcans/test/profile.mjs",
+      "copy": "bench/profile.mjs",
+      "sha256": "daf2ee05b05b2222d22014777fb79c95fd5892f87c02c8059e930a466c2a0d4e",
+      "bytes": 9250
+    },
+    {
+      "baseline": "/srv/shared/code/icrustmem/rrt/bench/motoko-controls/takt-fourcans/examples/reactor/fourcans/test/workload.test.mjs",
+      "copy": "bench/workload.test.mjs",
+      "sha256": "9e7a4767ef0d809c1e794f7a58dfdcc1fdf13908265f4c20d5ae985551ae1cdf",
+      "bytes": 21480
+    },
+    {
+      "baseline": "/srv/shared/code/icrustmem/rrt/bench/motoko-controls/takt-fourcans/checks/support/harness.mjs",
+      "copy": "support/harness.mjs",
+      "sha256": "fafc3922117c4e7212ebd1c29615fd4f5ad6c1c6d50d7b89d71c874af61064e4",
+      "bytes": 2541
+    },
+    {
+      "baseline": "/srv/shared/code/icrustmem/rrt/bench/motoko-controls/takt-fourcans/checks/support/rechain-client.mjs",
+      "copy": "support/rechain-client.mjs",
+      "sha256": "f80da6716abe93085ed572916bee09101ebc2ef23765e48ddc9f81fd76f9588f",
+      "bytes": 4745
+    },
+    {
+      "baseline": "/srv/shared/code/candidx/ts/src/wire.ts",
+      "copy": "vendor/candidx/src/wire.ts",
+      "sha256": "da516c64929170d6196f1eac3671d31e3863b3bdb4ccb3f648149dd9fd9bd233",
+      "bytes": 10295
+    },
+    {
+      "baseline": "/srv/shared/code/candidx/ts/src/decode.ts",
+      "copy": "vendor/candidx/src/decode.ts",
+      "sha256": "ee52887d71ed170242604f455460592ccab9ddc0a94fcbc325f498c0ebee068a",
+      "bytes": 5654
+    },
+    {
+      "baseline": "/srv/shared/code/candidx/ts/src/index.ts",
+      "copy": "vendor/candidx/src/index.ts",
+      "sha256": "198ba3c6e66ad153d8aef59e6d0d61885aeb1ca6cf85524a176eeb75c41ad193",
+      "bytes": 127
+    },
+    {
+      "baseline": "/srv/shared/code/candidx/ts/src/canonical-bytes.ts",
+      "copy": "vendor/candidx/src/canonical-bytes.ts",
+      "sha256": "650fbe1c27a6b56b2c6423ddf3c22a693124baaec850f2c43a903238861156a1",
+      "bytes": 5065
+    },
+    {
+      "baseline": "/srv/shared/code/candidx/ts/src/candid.ts",
+      "copy": "vendor/candidx/src/candid.ts",
+      "sha256": "7b7633e0884b89722fcfeb6722ad708fb983320aafb086b6a156ac675c014e25",
+      "bytes": 19447
+    },
+    {
+      "baseline": "/srv/shared/code/candidx/ts/src/codec.ts",
+      "copy": "vendor/candidx/src/codec.ts",
+      "sha256": "b802f039c25c44157976235b3eb26e69e8417c455445f30ee072a4a84823b750",
+      "bytes": 7100
+    },
+    {
+      "baseline": "/srv/shared/code/candidx/LICENSE",
+      "copy": "vendor/candidx/LICENSE",
+      "sha256": "e1fafcceec58dd564d18425253ec132d46ad752ecd8110ca414820efeafa2d45",
+      "bytes": 1077
+    }
+  ]
+}

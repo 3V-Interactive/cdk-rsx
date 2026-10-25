@@ -1,0 +1,143 @@
+{
+  "status": "PASS_SELECTED_MAIN_RUNTIME_PROTECTION_SOURCE_PROOF",
+  "mainCommit": "17c8cec7d6ca1dfcdcb2d53e63d7931f64a98041",
+  "baseCommit": "b20da38610a9717f021a39816e6dca63bc93c960",
+  "scope": "Independent read-only source proof. No build, server, IC call, new RRT binary or new Heavy run. Actual Main Minima suites are separate root-owned qualification.",
+  "sourceScope": {
+    "changedFiles": 42,
+    "productionPaths": [
+      "ver1/crates/cdk-rsx-collections-minima/src/binary_fuse.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/bitmap_set.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/count_min.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/counting_bloom.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/cuckoo_filter.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/exaloglog.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/frozen_hash.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/frozen_sorted.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/graph_sketch.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/hash.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/indexed.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/prefix_sums.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/qsketch.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/set_sketch.rs",
+      "ver1/crates/cdk-rsx-collections-minima/src/slot_arena.rs",
+      "ver1/crates/cdk-rsx-engine-minima/src/lib.rs",
+      "ver1/crates/cdk-rsx-engine-minima/src/storage.rs"
+    ],
+    "fixturePaths": [
+      "bench/minima-papers/src/lab/mod.rs",
+      "bench/minima/src/tables/operations.rs"
+    ],
+    "testFiles": 19,
+    "documentationPaths": [
+      "docs/kernel.md",
+      "docs/minima.md",
+      "ver1/crates/cdk-rsx-engine-minima/README.md",
+      "ver1/crates/cdk-rsx-collections-minima/README.md"
+    ],
+    "allChangedCompiledSourcesConfinedToMinimaCratesAndFixtures": true,
+    "workingFilesMatchMainCommit": true
+  },
+  "rrt": {
+    "nyxus": {
+      "qualifiedManifest": "playground/allocator-papers-20261021/results/main-integration/nyxus-artifact/reactor_cell.manifest.json",
+      "manifestSha256": "8d6c7bb41249360b0b4cc3c1de9a2361da6cb068c39046fb0b3ca965828759cd",
+      "metadataSha256": "dcc48ec98f906d4aae84fc8edb8a548e82bf5dc38b847af8cda8740590225c12",
+      "qualifiedInstalledWasmSha256": "317c45e91955ef7a1dcb30dbefa2e6e86d24960e24ebced88dc26b6e34279cc1",
+      "savedRootGraphPackageCount": 146,
+      "projectDependencyRoots": [
+        "rrt/bench/fourcans",
+        "rrt/crates/cdk-rsx-common",
+        "rrt/crates/cdk-rsx-reactor",
+        "rrt/crates/cdk-rsx-rechain",
+        "rrt/crates/cdk-rsx-takt",
+        "rrt/crates/cdk-rsx-takt-generator",
+        "ver1/crates/cdk-rsx",
+        "ver1/crates/cdk-rsx-collections",
+        "ver1/crates/cdk-rsx-const-sha256",
+        "ver1/crates/cdk-rsx-engine-hylix",
+        "ver1/crates/cdk-rsx-engine-hylix-derive",
+        "ver1/crates/cdk-rsx-engine-nyxus",
+        "ver1/crates/cdk-rsx-engine-nyxus-derive",
+        "ver1/crates/cdk-rsx-executor",
+        "ver1/crates/cdk-rsx-ic-wire",
+        "ver1/crates/cdk-rsx-macros",
+        "ver1/crates/cdk-rsx-memory-abi",
+        "ver1/crates/cdk-rsx-memory-abi-derive",
+        "ver1/crates/cdk-rsx-page-profile",
+        "ver1/crates/cdk-rsx-platform",
+        "ver1/crates/cdk-rsx-store",
+        "ver1/crates/cdk-rsx-store-derive",
+        "ver1/crates/cdk-rsx-sys",
+        "ver1/crates/cdk-rsx-timers",
+        "ver1/crates/cdk-rsx-wire"
+      ],
+      "projectSourceRecordsVerified": 431,
+      "allSourceHashesMatchMainGitAndWorkingFiles": true,
+      "changedDependencySourceIntersection": [],
+      "workspaceCargoAndLockMatchQualifiedControl": true
+    },
+    "hylix": {
+      "qualifiedManifest": "playground/allocator-papers-20261021/results/main-integration/hylix-artifact/reactor_cell.manifest.json",
+      "manifestSha256": "8724f82a5b5905966989f79c5849f0577091c61df04b0a842d26fe67e5c4e4d6",
+      "metadataSha256": "6bafed31312355f9a6e85e2cee849d14704a5152d1b4de0be7e14f32f4a7f2d8",
+      "qualifiedInstalledWasmSha256": "9dc08e735fa37e21a42ff955deb79ae1d9043515aa24db143b03e20e5aae8bc8",
+      "savedRootGraphPackageCount": 146,
+      "projectDependencyRoots": [
+        "rrts/bench/fourcans",
+        "rrts/crates/cdk-rsx-rrts-common",
+        "rrts/crates/cdk-rsx-rrts-reactor",
+        "rrts/crates/cdk-rsx-rrts-rechain",
+        "rrts/crates/cdk-rsx-rrts-takt",
+        "rrts/crates/cdk-rsx-rrts-takt-generator",
+        "ver1/crates/cdk-rsx",
+        "ver1/crates/cdk-rsx-collections",
+        "ver1/crates/cdk-rsx-const-sha256",
+        "ver1/crates/cdk-rsx-engine-hylix",
+        "ver1/crates/cdk-rsx-engine-hylix-derive",
+        "ver1/crates/cdk-rsx-engine-nyxus",
+        "ver1/crates/cdk-rsx-engine-nyxus-derive",
+        "ver1/crates/cdk-rsx-executor",
+        "ver1/crates/cdk-rsx-ic-wire",
+        "ver1/crates/cdk-rsx-macros",
+        "ver1/crates/cdk-rsx-memory-abi",
+        "ver1/crates/cdk-rsx-memory-abi-derive",
+        "ver1/crates/cdk-rsx-page-profile",
+        "ver1/crates/cdk-rsx-platform",
+        "ver1/crates/cdk-rsx-store",
+        "ver1/crates/cdk-rsx-store-derive",
+        "ver1/crates/cdk-rsx-sys",
+        "ver1/crates/cdk-rsx-timers",
+        "ver1/crates/cdk-rsx-wire"
+      ],
+      "projectSourceRecordsVerified": 451,
+      "allSourceHashesMatchMainGitAndWorkingFiles": true,
+      "changedDependencySourceIntersection": [],
+      "workspaceCargoAndLockMatchQualifiedControl": true
+    }
+  },
+  "hll": {
+    "productionPath": "ver1/crates/cdk-rsx-collections-minima/src/hll.rs",
+    "bytes": 19610,
+    "sha256": "98b3d07d367c62aaeb499f2763c2584de0f7706096125cecc2a6369893fb2f7e",
+    "byteIdenticalToBase": true,
+    "scope": "Direct HLL production source restored; common Minima engine changes can still affect HLL endpoint behavior/cost."
+  },
+  "capabilitySafetyReview": {
+    "reviewedEngineCommit": "430ece6988d580566ddab2d4efcf749249c45883",
+    "mainEngineProductionFilesMatchReviewedCommit": true,
+    "newParagraphs": "PASS: Collection borrow proof, retained exact Root/ranges, distinct raw owner-generation checks, checked transfer and once-only release accurately described.",
+    "minorDocumentationFinding": {
+      "path": "docs/minima.md",
+      "line": 65,
+      "text": "The earlier general sentence says live ownership/generations still require runtime checks, overstating the Collection path.",
+      "suggestedText": "Runtime checks retain facts not proved by private capabilities: exact provider Root, raw-block owner generations, dynamic bounds and external input.",
+      "severity": "Documentation clarification only; root notified. No compiled-source issue."
+    }
+  },
+  "limitations": [
+    "Flat archival manifest sources include inactive workspace Minima files; the actual saved root dependency closure is used, not an assertion that the whole archive is unchanged.",
+    "No claim that newly built RRT Wasm was measured or compared this round. Existing qualified artifacts are reused with unchanged source dependencies.",
+    "No broader old-profile research or raw-session audit is part of this receipt."
+  ]
+}

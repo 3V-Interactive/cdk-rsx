@@ -1,0 +1,11 @@
+{
+  "scope": "Editorial explanation in the repository-level ordinary report only; frozen merged report, raw requests and all benchmark source remain unchanged.",
+  "report": "bench-2026-10-17-114639.md",
+  "before_sha256": "394f932da2536742dc28c086eac8459a9e33acf54dc9f58c03addd04d492c6ae",
+  "after_sha256": "1193c135c8c26e8294c45d90e248157372b5fba109b61dc2cfea98f66f1f1b06",
+  "frozen_merged_report": {
+    "path": "bench/results/2026-10-17-114639/merged/REPORT.md",
+    "sha256": "491c3a7f2796445c904a6578d27691054fa7e97707e5e72fa51ca6a521e804e9"
+  },
+  "note": "**Historical Hash probe:** `insert_partition_boundary_probe` (`hash_split_probe`) keeps the original baseline-16 request. At 100k entries in the selected 32-entry leaf geometry, its target leaf grows from 16 to 17 entries and does **not** split. This case is not evidence of current split performance."
+}

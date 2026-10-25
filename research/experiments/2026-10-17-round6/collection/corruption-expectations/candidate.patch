@@ -1,0 +1,56 @@
+diff --git a/ver1/crates/cdk-rsx-collections/tests/tree_access.rs b/ver1/crates/cdk-rsx-collections/tests/tree_access.rs
+--- a/ver1/crates/cdk-rsx-collections/tests/tree_access.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/tree_access.rs
+@@ -27,15 +27,28 @@
+         let image = store.into_memory();
+         // Corrupt the format's magic, kind, entry count, used length and entry
+         // body independently. Raw Store writes are intentional fixture plumbing.
+-        let patches: &[(u64, &[u8], &str)] = &[
+-            (0, &[0, 0, 0, 0], "map node magic"),
+-            (4, &[2], "map node kind"),
+-            (5, &[255, 255], "map leaf count"),
+-            (24, &[47, 0, 0, 0], "map node length"),
+-            (24, &[255, 255, 255, 255], "map node length"),
+-            (24, &[48, 0, 0, 0], "truncated map node"),
++        // Fixed-key search rejects an inconsistent whole leaf extent before
++        // parsing entries; the cursor detects the same missing body while
++        // decoding its first entry. Keep each path's exact rejection checked.
++        let patches: &[(u64, &[u8], &str, &str)] = &[
++            (0, &[0, 0, 0, 0], "map node magic", "map node magic"),
++            (4, &[2], "map node kind", "map node kind"),
++            (5, &[255, 255], "map leaf count", "map leaf count"),
++            (24, &[47, 0, 0, 0], "map node length", "map node length"),
++            (
++                24,
++                &[255, 255, 255, 255],
++                "map node length",
++                "map node length",
++            ),
++            (
++                24,
++                &[48, 0, 0, 0],
++                "map fixed leaf length",
++                "truncated map node",
++            ),
+         ];
+-        for &(offset, bytes, expected) in patches {
++        for &(offset, bytes, search_error, cursor_error) in patches {
+             let mut damaged = Store::open(image.clone())?;
+             damaged.write(OWNER, |tx| {
+                 tx.write_block(map.id(), tx.meta(map.id())?.root.unwrap(), offset, bytes)
+@@ -44,13 +57,13 @@
+             // by cursors; each must reject before slicing malformed data.
+             assert_eq!(
+                 damaged.read(OWNER, |read| map.get(read, &7)),
+-                Err(Error::Corrupt(expected))
++                Err(Error::Corrupt(search_error))
+             );
+             assert_eq!(
+                 damaged
+                     .read(OWNER, |read| map.cursor(read, Included(&7)))
+                     .err(),
+-                Some(Error::Corrupt(expected))
++                Some(Error::Corrupt(cursor_error))
+             );
+         }
+         let mut damaged = Store::open(image)?;

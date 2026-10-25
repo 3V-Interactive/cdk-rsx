@@ -1,0 +1,37 @@
+{
+  "status": "PASS_ALL_BASELINE_PROJECT_INPUTS_UNCHANGED",
+  "baseline": "b20da386",
+  "variants": [
+    {
+      "variant": "core",
+      "projectFilesChecked": 440,
+      "mismatches": [],
+      "sourceReceiptSha256": "52a96b419aececaaf81ba016ee0ffe26da56514d49c8b586dc9cd34ac6ed88ba"
+    },
+    {
+      "variant": "core-reject",
+      "projectFilesChecked": 440,
+      "mismatches": [],
+      "sourceReceiptSha256": "52a96b419aececaaf81ba016ee0ffe26da56514d49c8b586dc9cd34ac6ed88ba"
+    },
+    {
+      "variant": "papers",
+      "projectFilesChecked": 432,
+      "mismatches": [],
+      "sourceReceiptSha256": "e4bbc3383a5c3e29a12eac77b309c6d1f768acf6b99055cc1ac75c9ec977c53c"
+    },
+    {
+      "variant": "papers-io",
+      "projectFilesChecked": 432,
+      "mismatches": [],
+      "sourceReceiptSha256": "e4bbc3383a5c3e29a12eac77b309c6d1f768acf6b99055cc1ac75c9ec977c53c"
+    },
+    {
+      "variant": "papers-reject",
+      "projectFilesChecked": 432,
+      "mismatches": [],
+      "sourceReceiptSha256": "e4bbc3383a5c3e29a12eac77b309c6d1f768acf6b99055cc1ac75c9ec977c53c"
+    }
+  ],
+  "scope": "Current Main project inputs exactly match five previously qualified Main artifacts. Vendor/compiler/artifact pin qualification is inherited from preceding sealed receipts; no rebuild or new baseline run."
+}

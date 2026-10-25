@@ -1,0 +1,101 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -693,6 +693,7 @@
+ const H_RETIRED: u64 = 64;
+ const H_BLOCKS: u64 = 72;
+ const H_BYTES: u64 = 80;
++const _: () = assert!(H_BYTES == H_BLOCKS + 8);
+ const H_ARENAS: u64 = 88;
+ const H_STORE_ID: u64 = 128;
+ // Shared metadata lives in retained storage. The stable header is only a paired
+@@ -2078,6 +2079,30 @@
+                 .ok_or(Error::Corrupt("counter underflow"))?,
+         )
+     }
++    // These counters are adjacent in the compiled metadata layout. Updating
++    // them together avoids a second backing read and write per allocation.
++    fn add_counters(&mut self, offset: u64, first: u64, second: u64) -> Result<()> {
++        let mut bytes = [0; 16];
++        self.store.memory.read(offset, &mut bytes)?;
++        let first = get64(&bytes, 0).checked_add(first).ok_or(Error::Overflow)?;
++        let second = get64(&bytes, 8).checked_add(second).ok_or(Error::Overflow)?;
++        put64(&mut bytes, 0, first);
++        put64(&mut bytes, 8, second);
++        self.write(offset, &bytes)
++    }
++    fn sub_counters(&mut self, offset: u64, first: u64, second: u64) -> Result<()> {
++        let mut bytes = [0; 16];
++        self.store.memory.read(offset, &mut bytes)?;
++        let first = get64(&bytes, 0)
++            .checked_sub(first)
++            .ok_or(Error::Corrupt("counter underflow"))?;
++        let second = get64(&bytes, 8)
++            .checked_sub(second)
++            .ok_or(Error::Corrupt("counter underflow"))?;
++        put64(&mut bytes, 0, first);
++        put64(&mut bytes, 8, second);
++        self.write(offset, &bytes)
++    }
+     fn counter(&mut self, offset: u64) -> Result<u64> {
+         let n = self.store.u64(offset)?;
+         let next = n.checked_add(1).ok_or(Error::Overflow)?;
+@@ -2341,8 +2366,7 @@
+         self.write(offset, &b)?;
+         self.initialize_payload(offset + BLOCK_HEADER, initialized_len, prefix)?;
+         self.live_start(offset, true)?;
+-        self.add(H_BLOCKS, 1)?;
+-        self.add(H_BYTES, MIN_BLOCK << order)?;
++        self.add_counters(H_BLOCKS, 1, MIN_BLOCK << order)?;
+         Ok(BlockId {
+             offset,
+             incarnation,
+@@ -2476,8 +2500,7 @@
+         self.block_reads.get_mut().remove(&(b.resource, id));
+         self.object_reads.get_mut().remove(&b.resource);
+         self.live_start(id.offset, false)?;
+-        self.sub(H_BLOCKS, 1)?;
+-        self.sub(H_BYTES, MIN_BLOCK << b.order)?;
++        self.sub_counters(H_BLOCKS, 1, MIN_BLOCK << b.order)?;
+         if b.group.is_some() {
+             self.release_group_allocation(id, &b)
+         } else {
+--- a/ver1/crates/cdk-rsx-store/src/storage/pool.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage/pool.rs
+@@ -7,6 +7,7 @@
+ pub(super) const POOL_SLAB: u64 = 3;
+ pub(super) const H_PRIVATE_SLOTS: u64 = 208;
+ pub(super) const H_PRIVATE_BYTES: u64 = 216;
++const _: () = assert!(H_PRIVATE_BYTES == H_PRIVATE_SLOTS + 8);
+ pub(super) const H_POOL_RESERVED: u64 = 224;
+ const CONTROL_MAGIC: u64 = 0x504f4f4c43545231;
+ const SLAB_MAGIC: u64 = 0x504f4f4c534c4231;
+@@ -250,8 +251,7 @@
+         }
+         let payload = address + BLOCK_HEADER + SLAB_META + slot * slot_stride;
+         self.initialize_payload(payload, slot_stride, prefix)?;
+-        self.add(H_PRIVATE_SLOTS, 1)?;
+-        self.add(H_PRIVATE_BYTES, slot_stride)?;
++        self.add_counters(H_PRIVATE_SLOTS, 1, slot_stride)?;
+         self.pool_revision(resource)?;
+         Ok(payload)
+     }
+@@ -292,8 +292,7 @@
+         if slab.free == 0 {
+             self.add_available(slab.control, address)?;
+         }
+-        self.sub(H_PRIVATE_SLOTS, 1)?;
+-        self.sub(H_PRIVATE_BYTES, slab.stride)?;
++        self.sub_counters(H_PRIVATE_SLOTS, 1, slab.stride)?;
+         if free == mask(slab.capacity) {
+             let empty_at = slab.control.offset + BLOCK_HEADER + C_EMPTY;
+             if self.store.u64(empty_at)? == 0 {
+@@ -325,8 +324,7 @@
+             // A retired resource's class control may already be gone. Slab
+             // accounting is self-contained and never follows that stale link.
+             let slab = self.pool_slab(id.offset)?;
+-            self.sub(H_PRIVATE_SLOTS, slab.live())?;
+-            self.sub(H_PRIVATE_BYTES, slab.live() * slab.stride)?;
++            self.sub_counters(H_PRIVATE_SLOTS, slab.live(), slab.live() * slab.stride)?;
+             self.sub(H_POOL_RESERVED, SLAB_BYTES)?;
+         }
+         Ok(())

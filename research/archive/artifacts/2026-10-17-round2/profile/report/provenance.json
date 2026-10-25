@@ -1,0 +1,7 @@
+{
+  "script_sha256": "e5ee7eadcb3670cde99e63652b751836ceca9757ddb83c66c47cf3b47966fae7",
+  "results_sha256": "1953bf1c50d83b750dd6cf4e9d701c833fa58ade440fd8307c07c2b103bcfbbb",
+  "source_manifest_sha256": "78bc2e4012d916086ac06d8c78f5fc45fe8b64488c752fdc1b8323827845f79e",
+  "frozen_analyzer_sha256": "e9fe4764a0e5939034c1efbce34ac3c060432f4268e7fcf5d693e3705ba54ebb",
+  "note": "Presentation only. Disabled traces omitted from footprint CSV: no observation is not zero accessed pages. Gross instrumented costs are not uninstrumented phase shares."
+}

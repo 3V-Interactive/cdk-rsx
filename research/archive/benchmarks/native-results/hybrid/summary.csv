@@ -1,0 +1,5 @@
+workload,entries_per_map,operations,elapsed_ns,retained_reads,retained_read_bytes,retained_writes,retained_write_bytes,retained_growths,retained_grown_bytes,stable_reads,stable_read_bytes,stable_writes,stable_write_bytes,stable_growths,stable_grown_bytes,checksum
+retained_get,4096,4096,4217137,253952,13127680,0,0,0,0,0,0,0,0,0,0,142194593
+stable_get,4096,4096,4233847,20480,1048576,0,0,0,0,233472,12079104,0,0,0,0,142194593
+retained_replace,4096,4096,17255439,917504,36501400,28672,4860864,0,0,0,0,0,0,0,0,142198689
+stable_replace,4096,4096,17204439,131072,16973824,20480,2818048,0,0,786432,19527576,8192,2042816,0,0,142198689

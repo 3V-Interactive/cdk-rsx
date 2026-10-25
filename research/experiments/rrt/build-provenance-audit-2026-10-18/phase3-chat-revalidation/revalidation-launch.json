@@ -1,0 +1,24 @@
+{
+  "command": [
+    "python3",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/build-app-guard.py",
+    "--root",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/phase3",
+    "--app",
+    "chat",
+    "--out",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase3-chat-checksum",
+    "--target",
+    "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target"
+  ],
+  "environment": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_TERM_VERBOSE": "true"
+  },
+  "startedAt": "2026-10-18T23:47:31.077306+00:00",
+  "purpose": "Exact phase3 source and original source/target path hash validation with content freshness; no benchmark rerun",
+  "hostBuildSeconds": 406.636885517044,
+  "returncode": 0,
+  "finishedAt": "2026-10-18T23:54:17.714314+00:00"
+}

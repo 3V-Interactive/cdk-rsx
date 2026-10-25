@@ -1,0 +1,15 @@
+{
+  "baseline": {
+    "path": "bench/results/2026-10-16-205256-parallel/merged/api.json",
+    "sha256": "820b56a4fd8623569051edfa947f06322434c2d2695ac9b4338cfa63dc3953ab"
+  },
+  "candidate": {
+    "path": "bench/results/2026-10-16-205256-parallel/merged/api.json",
+    "sha256": "820b56a4fd8623569051edfa947f06322434c2d2695ac9b4338cfa63dc3953ab"
+  },
+  "rows": 2004,
+  "samples": 6012,
+  "exact_candidate_counter_repetition": true,
+  "body_improved_rows": 0,
+  "body_regressed_rows": 0
+}

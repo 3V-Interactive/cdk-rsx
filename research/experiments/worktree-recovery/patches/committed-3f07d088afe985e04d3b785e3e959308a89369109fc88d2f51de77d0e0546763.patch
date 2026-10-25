@@ -1,0 +1,1139 @@
+diff --git a/rrt/tools/arena-lifecycle.mjs b/rrt/tools/arena-lifecycle.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..25a71ff1eb6ca3684aba4872142b5c31f7b2ee0c
+--- /dev/null
++++ b/rrt/tools/arena-lifecycle.mjs
+@@ -0,0 +1,156 @@
++// Actual IC tests for the composable native runtime. Use independently built
++// source variants; never patch a Wasm to simulate a schema or business change.
++import assert from 'node:assert/strict';
++import {readFile, writeFile, mkdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {gzipSync} from 'node:zlib';
++import {resolve, join, relative} from 'node:path';
++import {pathToFileURL, fileURLToPath} from 'node:url';
++
++const option = (name, fallback) => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
++const required = name => {const value = option(name); assert.ok(value, `Missing --${name}=...`); return resolve(value)};
++const source = resolve(option('source-root', fileURLToPath(new URL('../../',import.meta.url))));
++const output = required('output');
++const relativeOutput = relative(join(source, 'rrt/tmp'), output);
++assert.ok(relativeOutput && !relativeOutput.startsWith('..') && !relativeOutput.startsWith('/'), 'Output must be a new directory under the source checkout rrt/tmp directory');
++const binary = required('pocket-ic');
++const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
++const stringify = value => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? v.toString() : v, 2) + '\n';
++const {createSession} = await import(pathToFileURL(join(source, 'rrt/bench/chat-rsx/bench/session.mjs')));
++const {createWireActor, encodeWireInit} = await import(pathToFileURL(join(source, 'ver1/tools/wire-client.mjs')));
++const {verifyBuild} = await import(pathToFileURL(join(source, 'rrt/bench/chat-rsx/scripts/verify-build.mjs')));
++await mkdir(output, {recursive: false});
++const report = {status: 'running', started_at: new Date().toISOString(), checks: {}, snapshots: {}, rejections: {}, artifacts: {},
++  scope: 'Nested native root conversion and allocator/teardown lifecycle fixture; no pending async work or Heavy16 performance claim',
++  runner: {path: fileURLToPath(import.meta.url), sha256: sha256(await readFile(fileURLToPath(import.meta.url)))},
++  server: {path: binary, sha256: sha256(await readFile(binary)), url: process.env.RRT_PIC_SERVER_URL ?? null}};
++const save = () => writeFile(join(output, 'result.json'), stringify(report));
++const passed = async name => {report.checks[name] = true; await save(); console.log(`PASS ${name}`)};
++let session;
++try {
++  const artifacts = {};
++  for (const name of ['v1', 'business', 'v2', 'incompatible']) {
++    const directory = required(name), manifestPath = join(directory, 'manifest.json');
++    const {manifest, filesChecked} = await verifyBuild(manifestPath);
++    assert.equal(manifest.format, 'rrt-typed-root-artifacts-v1');
++    assert.equal(manifest.sourceUnchangedDuringBuild, true);
++    const features = {v1: [], business: ['business-two'], v2: ['revision-two'], incompatible: ['incompatible-layout']};
++    assert.deepEqual(manifest.features, features[name], `${name} source features`);
++    const wasm = await readFile(join(directory, 'reactor_cell.wasm'));
++    const raw = await readFile(join(directory, 'reactor_cell.raw.wasm'));
++    const iface = JSON.parse(await readFile(join(directory, 'reactor_cell.wire.json'), 'utf8'));
++    artifacts[name] = {wasm, iface};
++    report.artifacts[name] = {directory, manifest_sha256: sha256(await readFile(manifestPath)), files_checked: filesChecked,
++      wasm_sha256: sha256(wasm), raw_sha256: sha256(raw), wasm_bytes: wasm.length, commit: manifest.commit, features: manifest.features};
++  }
++  assert.notEqual(report.artifacts.v1.raw_sha256, report.artifacts.business.raw_sha256, 'Business change must be a different compiler output');
++  assert.notEqual(report.artifacts.v1.wasm_sha256, report.artifacts.business.wasm_sha256);
++  await passed('four_source_built_variants_verified');
++  session = await createSession({binary, subnets: 1});
++  const pic = session.pic;
++  const canisterId = await pic.createCanister({cycles: 100_000_000_000_000n});
++  report.canister_id = canisterId.toText();
++  const init = encodeWireInit(artifacts.v1.iface, [7n]);
++  await pic.installCode({canisterId, wasm: gzipSync(artifacts.v1.wasm), arg: init});
++  const actor = name => createWireActor({pic, canisterId, interface: artifacts[name].iface});
++  let api = actor('v1');
++  const keep = (name, skip = false) => pic.upgradeCanister({canisterId, wasm: gzipSync(artifacts[name].wasm), arg: init,
++    upgradeModeOptions: {skip_pre_upgrade: skip ? [true] : [], wasm_memory_persistence: [{keep: null}]}});
++  const checksum = values => values.reduce((a, b) => BigInt.asUintN(64, a * 31n + b), 0n);
++  const values = [7n, 8n];
++  let increments = 0n;
++  function assertPayload(snapshot) {
++    assert.equal(snapshot.value, 7n + increments);
++    assert.equal(snapshot.len, BigInt(values.length));
++    assert.equal(snapshot.checksum, checksum(values));
++    assert.equal(snapshot.leaf.value, 17n + increments);
++    assert.equal(snapshot.leaf.len, 2048n);
++    assert.equal(snapshot.leaf.checksum, checksum(Array.from({length: 2048}, (_, n) => BigInt((17 + n) % 251))));
++    assert.equal(snapshot.leaf.strong, 2n, 'Exactly one retained owner and one inventoried transient alias');
++    assert.equal(snapshot.branch, 55n); // Branch seed 27 plus its own leaf seed 28.
++    assert.ok(snapshot.buffer > 0n && snapshot.leaf.buffer > 0n);
++  }
++  async function append(count, seed) {
++    const snapshot = await api.append(count, seed);
++    increments += BigInt(count);
++    for (let n = 0; n < count; n++) values.push(seed + BigInt(n));
++    assertPayload(snapshot);
++    return snapshot;
++  }
++  async function reject(name, operation, pattern) {
++    let failure;
++    try {await operation()} catch (error) {failure = String(error)}
++    assert.ok(failure, `${name} must reject`);
++    if (pattern) assert.match(failure, pattern);
++    report.rejections[name] = failure;
++  }
++  const installed = await api.state();
++  assertPayload(installed);
++  assert.equal(installed.schema, 1); assert.equal(installed.business, 1);
++  assert.equal(installed.added, 0n); assert.equal(installed.leaf.added, 0n);
++  assert.equal(installed.fail_upgrade, false);
++  report.snapshots.installed = installed;
++  await passed('v1_install_has_one_nested_root_and_inventoried_alias');
++  let before = await append(128, 100n);
++  assert.deepEqual(await api.tree_probe(), {moved: true, cycle_rejected: true, forgotten_retired: true, stale_rejected: true});
++  assert.deepEqual(await api.state(), before);
++  await passed('child_move_cycle_rejection_forgotten_ticket_retirement_and_stale_binding');
++  await reject('ordinary_late_trap', () => api.trap_after_append(4096, 900n), /intentional retained allocator rollback/);
++  assert.deepEqual(await api.state(), before);
++  before = await append(17, 500n);
++  await passed('ordinary_ic_trap_rolls_back_native_allocations_and_payloads');
++  await keep('business'); api = actor('business');
++  before = {...before, business: 2};
++  assert.deepEqual(await api.state(), before);
++  await passed('changed_business_wasm_preserves_native_addresses_and_payloads');
++  for (let n = 0; n < 3; n++) {
++    await keep('business');
++    assert.deepEqual(await api.state(), before);
++  }
++  await passed('repeated_keep_drops_transient_cycle_and_retained_alias_before_static_reset');
++  await reject('skip_old_shutdown', () => keep('business', true));
++  assert.deepEqual(await api.state(), before);
++  await passed('clean_marker_cannot_be_reused_by_skip_pre_upgrade');
++  await reject('incompatible_physical_layout', () => keep('incompatible'));
++  assert.deepEqual(await api.state(), before);
++  await passed('changed_physical_layout_rejected_without_reinterpreting_saved_state');
++  await api.set_upgrade_failure(true);
++  before = await api.state(); assertPayload(before); assert.equal(before.fail_upgrade, true);
++  await reject('nested_conversion_late_trap', () => keep('v2'), /intentional nested root conversion rollback/);
++  assert.deepEqual(await api.state(), before);
++  await append(9, 700n);
++  await api.set_upgrade_failure(false);
++  before = await api.state(); assertPayload(before);
++  await passed('nested_conversion_trap_restores_old_code_memory_allocator_and_services');
++  report.snapshots.before_conversion = before;
++  await keep('v2'); api = actor('v2');
++  const converted = await api.state();
++  assert.deepEqual(converted, {...before, schema: 2, business: 1, added: 900n, leaf: {...before.leaf, added: 700n}});
++  assertPayload(converted);
++  report.snapshots.converted = converted;
++  await passed('root_and_children_convert_without_copying_unchanged_payload_buffers');
++  for (let n = 0; n < 2; n++) {
++    await keep('v2');
++    assert.deepEqual(await api.state(), converted);
++  }
++  await passed('already_converted_root_reopens_without_reapplying_v1_conversion');
++  const final = await append(256, 1000n);
++  assert.deepEqual(await api.tree_probe(), {moved: true, cycle_rejected: true, forgotten_retired: true, stale_rejected: true});
++  assert.deepEqual(await api.state(), final);
++  report.snapshots.final = final;
++  await passed('converted_modules_continue_to_mutate_and_manage_nested_owners');
++  const freshId = await pic.createCanister({cycles: 100_000_000_000_000n});
++  await pic.installCode({canisterId: freshId, wasm: gzipSync(artifacts.v2.wasm), arg: encodeWireInit(artifacts.v2.iface, [7n])});
++  const fresh = await createWireActor({pic, canisterId: freshId, interface: artifacts.v2.iface}).state();
++  assert.deepEqual(fresh, {...installed, schema: 2, added: 900n, buffer: fresh.buffer, leaf: {...installed.leaf, added: 700n, buffer: fresh.leaf.buffer}});
++  assert.ok(fresh.buffer > 0n && fresh.leaf.buffer > 0n);
++  report.snapshots.fresh_v2 = fresh;
++  await passed('fresh_v2_install_needs_no_historical_root');
++  report.status = 'passed';
++} catch (error) {
++  report.status = 'failed'; report.error = String(error.stack ?? error); throw error;
++} finally {
++  report.finished_at = new Date().toISOString();
++  await save();
++  if (session) await session.shutdown();
++}
+diff --git a/rrt/tools/audit-heavy.mjs b/rrt/tools/audit-heavy.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a30937bae3deb64546ef8bf8ecb771ca5c236c0
+--- /dev/null
++++ b/rrt/tools/audit-heavy.mjs
+@@ -0,0 +1,193 @@
++// Audit the sole production typed-root Heavy16 receipt and exact archived traces.
++import assert from 'node:assert/strict';
++import {readFile,readdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {gunzipSync} from 'node:zlib';
++import {resolve,join,basename} from 'node:path';
++const [runArg,buildArg]=process.argv.slice(2);
++assert.ok(runArg&&buildArg,'usage: node rrt/tools/audit-heavy.mjs RUN_DIR ARTIFACT_DIR');
++const runDir=resolve(runArg),buildDir=resolve(buildArg);
++const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
++const load=async path=>JSON.parse(await readFile(path,'utf8'));
++const launch=await load(join(runDir,'launch.json'));
++const receipt=await load(join(runDir,'process-receipt.json'));
++assert.equal(receipt.returncode,0);assert.equal(receipt.source_unchanged,true);assert.deepEqual(receipt.changed_inputs,[]);
++const names=(await readdir(runDir)).filter(name=>name.startsWith('heavy-')&&name.endsWith('.json'));
++assert.equal(names.length,1);
++const resultBytes=await readFile(join(runDir,names[0]));
++const packet=JSON.parse(resultBytes),run=packet.runs[0];
++assert.equal(packet.runs.length,1);assert.equal(run.instructionProfile,null);
++const recordedLoader=packet.manifest.harness.find(row=>row.path.endsWith('/native-memory-trace.mjs'));
++assert.ok(recordedLoader);
++for(const row of packet.manifest.harness){
++  assert.equal(sha(Buffer.from(row.source)),row.sha256);assert.equal(Buffer.byteLength(row.source),row.bytes);
++  assert.equal(launch.source_before[row.path],row.sha256,'every runtime harness input was guarded');
++}
++const {summarizeTrace}=await import(`data:text/javascript;base64,${Buffer.from(recordedLoader.source).toString('base64')}`);
++const manifestBytes=await readFile(join(buildDir,'manifest.json')),manifest=JSON.parse(manifestBytes);
++assert.equal(manifest.format,'rrt-typed-root-artifacts-v1');assert.equal(manifest.implementation,'cdk-rsx');
++assert.equal(manifest.app,'fourcans');assert.equal(manifest.sourceUnchangedDuringBuild,true);assert.deepEqual(manifest.features,[]);
++assert.equal(sha(manifestBytes),launch.manifest_sha256);assert.equal(manifest.wasmSha256,launch.wasm_sha256);
++assert.equal(packet.manifest.wasmSha256,launch.wasm_sha256);assert.equal(manifest.server.sha256,launch.server_sha256);
++for(const row of manifest.outputs){const bytes=await readFile(join(buildDir,basename(row.path)));assert.equal(bytes.length,row.bytes);assert.equal(sha(bytes),row.sha256);}
++const sourceRows=JSON.parse(await readFile(join(buildDir,'reactor_cell.source-before.json'),'utf8'));
++assert.deepEqual(sourceRows,manifest.sources);
++const candidate=JSON.parse(gunzipSync(await readFile(join(buildDir,'reactor_cell.source-archive.json.gz'))));
++assert.equal(candidate.commit,manifest.commit);
++assert.deepEqual(candidate.files.map(row=>({path:candidate.recorded_build_root+row.path,bytes:row.bytes,sha256:row.sha256})),sourceRows);
++for(const row of candidate.files){const bytes=Buffer.from(row.contents_base64,'base64');assert.equal(bytes.length,row.bytes);assert.equal(sha(bytes),row.sha256);}
++const memory=await load(join(buildDir,'reactor_cell.memory.json'));
++assert.equal(memory.typed_root.contract,'cdk-rsx-closed-catalog-v1');
++assert.equal(memory.typed_root.admission_hook,'__cdk_rsx_memory_abi_admit');
++assert.equal(memory.typed_root.digest_check,'after-new-static-replay-before-retained-pointers');
++assert.equal(memory.typed_root.target_publication,'root-lifecycle-after-successful-conversion');
++assert.equal(memory.startup,'guard-bootstrap-and-clean-then-static-replay-then-catalog-admission');
++assert.equal(memory.upgrade_option,'wasm_memory_persistence=keep');assert.equal(memory.memory64,true);assert.equal(memory.pointer_width,64);
++assert.equal(memory.raw_methods.reactor_turn,'update');assert.equal(memory.raw_methods['<cdk-rsx internal> timer_executor'],'update');
++assert.deepEqual(manifest.canonicalBuild.profile,{lto:'thin',codegen_units:1,opt_level:3,panic:'abort'});
++assert.equal(manifest.canonicalBuild.runtime,'typed-root');assert.equal(manifest.canonicalBuild.cargo_fingerprint,'content');
++const graphHashes={
++  "rrt/bench/fourcans/src/workflows/child/child.takt.json": "8d50868ed563f791e1f1624ff5b050b4add831295ec0fdfbb0f9f83ad6bcb55f",
++  "rrt/bench/fourcans/src/workflows/fanout/fanout.takt.json": "f06ff100a31273bc79a6d3d123e5f57c92d7827235f03382e8efcb22efa57218",
++  "rrt/bench/fourcans/src/workflows/local/local.takt.json": "6ba2e06af62299b789fa4ccd399bdfac0ab478b3ea22b189d7e61db27f0098c4",
++  "rrt/bench/fourcans/src/workflows/parallel/parallel.takt.json": "336ff09605e43e0c5fd5645dcec0ee1b2a34666c6cf25487a421d5ab406f3ce0",
++  "rrt/bench/fourcans/src/workflows/relay/relay.takt.json": "d8761d27c0e7bf41e67a2cc293f14e71df19ef91a32c9041c3c93948e19808db",
++  "rrt/bench/fourcans/src/workflows/scheduled/scheduled.takt.json": "4024a0f66a563f02cdb71427b3127c587c7463d38de49cc37727836c0fc76f28",
++  "rrt/bench/fourcans/src/workflows/sequence/sequence.takt.json": "7718ee4b7ca53c189e54f1c37fda8902d97bebe6d2194e9fb1443fa20d8f0fa7"
++};
++for(const [path,hash] of Object.entries(graphHashes)){
++ const row=candidate.files.find(row=>row.path===path);assert.ok(row,`missing workload graph: ${path}`);assert.equal(row.sha256,hash,path);
++}
++const matchedSettings={
++  "mode": "sustained",
++  "workloadName": "heavy",
++  "selectedKinds": [
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Fanout",
++    "Relay",
++    "Scheduled",
++    "Child"
++  ],
++  "canisters": 16,
++  "mixSize": 240,
++  "roundMillis": 600,
++  "crossSubnet": false,
++  "budget": "500000000",
++  "concurrency": 4096,
++  "batchBytes": 1900000,
++  "callbacks": 40,
++  "rates": [
++    1000
++  ],
++  "arrivalRounds": 30,
++  "maxRounds": 1000,
++  "batchSizes": [
++    1024
++  ],
++  "dts": true,
++  "benchmarkingInstructionLimits": false
++};
++for(const [key,value] of Object.entries(matchedSettings))assert.deepEqual(packet.manifest.configuration[key],value,key);
++assert.equal(packet.manifest.configuration.nativeMemoryTracing,true);assert.equal(packet.manifest.configuration.nativeTraceScope,'complete');
++const expectedWork = {ingressSubmitted: 18000, ingressRejected: 0, rootWorkflows: 18000,
++  childWorkflows: 1200, totalWorkflows: 19200, workflowSteps: 594000, taskAttempts: 202800,
++  processedEndpointMessages: 180000, dispatches: 27600, wireItems: 360000,
++  reofferedFrames: 0, verifiedCanonicalBlocks: 1024, traps: 0};
++for (const [key, value] of Object.entries(expectedWork)) assert.equal(Number(run[key]), value, key);
++assert.equal(run.perCanister.length, 16);
++for (const row of run.perCanister) {
++  assert.equal(row.retryBytesMatch, true);
++  assert.equal(row.reclaimPending, false);
++  for (const key of ['rejected', 'queuedRequests', 'pending', 'eventWaits']) assert.equal(Number(row[key]), 0);
++  for (const key of ['outgoing', 'incoming', 'completions', 'activeCalls']) assert.equal(Number(row.transport[key]), 0);
++  for (const key of ['ready', 'callbackUnits', 'permits', 'immediateArmed']) assert.equal(Number(row.scheduler[key]), 0);
++  assert.equal(Number(row.workflow.failed), 0);
++  assert.equal(Number(row.workflow.failedExecutions), 0);
++  assert.equal(Number(row.metrics.callFailures), 0);
++  assert.equal(Number(row.metrics.duplicateFrames), 0);
++}
++const fleet = path => run.perCanister.reduce((n, row) => n + Number(path.reduce((v, key) => v[key], row)), 0);
++for (const [path, expected] of [[['admitted'], 18000], [['workflow', 'succeeded'], 19200],
++  [['workflow', 'completed'], 594000], [['workflow', 'attempts'], 202800],
++  [['metrics', 'acceptedFrames'], 360000], [['total'], 27600]]) assert.equal(fleet(path), expected);
++for (const field of ['sentBatches', 'receivedBatches', 'acknowledgements']) assert.equal(fleet(['metrics', field]), Number(run.physicalCalls));
++assert.equal(run.maintenanceTail.finished, true);
++if (run.maintenanceTail.samples.length) {
++  assert.deepEqual(run.maintenanceTail.samples.at(-1).quiescent, Array(16).fill(true));
++} else {
++  // Already published and quiescent at primary drain: the unchanged harness
++  // intentionally advances no round. Prove that zero tail, rather than assume it.
++  const tail = run.maintenanceTail;
++  for (const key of ['rounds', 'simulatedMillis', 'cyclesCharged']) assert.equal(Number(tail[key]), 0);
++  assert.equal(tail.timeAfter, tail.timeBefore);
++  assert.deepEqual(tail.balancesAfter, tail.balancesBefore);
++  assert.deepEqual(tail.certifiedThroughBefore.map(Number), Array(16).fill(1724));
++  assert.deepEqual(tail.storeReclamationBefore, Array(16).fill(false));
++  assert.deepEqual(tail.perCanisterBefore, run.perCanister);
++  assert.deepEqual(tail.perCanister, run.perCanister);
++}
++assert.deepEqual(run.maintenanceTail.traps, []);
++assert.deepEqual(run.maintenanceTail.certifiedThrough.map(Number), Array(16).fill(1724));
++assert.deepEqual(run.maintenanceTail.storeReclamationAfter, Array(16).fill(false));
++const fields = ['executions', 'instructions', 'pageAccessInstructions', 'access64', 'dirty64', 'errors'];
++const blank = () => Object.fromEntries(fields.map(key => [key, 0]));
++const sum = (a, b) => {for (const key of fields) a[key] += b[key];};
++const phases = ['primary', 'completed'];
++const traceDir = join(runDir, 'memory-trace/1000load-1024batch');
++const indexes = Object.fromEntries(await Promise.all(phases.map(async phase => [phase, await load(join(traceDir, phase, 'index.json'))])));
++const totals = Object.fromEntries(phases.map(phase => [phase, {replicated: blank(), discarded: blank()}]));
++const functions = {}, seen = new Set();
++for (let i = 0; i < 16; i++) {
++  const file = indexes.completed.files[i], prior = indexes.primary.files[i];
++  assert.equal(file.canisterId, prior.canisterId);
++  const compressed = await readFile(join(traceDir, 'completed', basename(file.path)));
++  const raw = gunzipSync(compressed);
++  assert.equal(sha(compressed), file.gzipSha256);
++  assert.equal(sha(raw), file.rawSha256);
++  assert.equal(raw.length, file.rawBytes);
++  const trace = JSON.parse(raw);
++  for (const row of trace.executions) {
++    assert.ok(!seen.has(row.sequence_number)); seen.add(row.sequence_number);
++    for (const [start, end] of [...row.accessed_pages, ...row.dirty_pages]) assert.ok(start >= 0 && end <= row.wasm_memory_size);
++    for (const [start, end] of row.dirty_pages) assert.ok(row.accessed_pages.some(([a, b]) => a <= start && end <= b));
++    const count = ranges => ranges.reduce((n, [a, b]) => n + b - a, 0);
++    assert.equal(row.page_access_instructions, 80000 * (count(row.accessed_pages) + count(row.dirty_pages)));
++    assert.ok(row.page_access_instructions <= row.instructions);
++    if (row.dirty_pages_tracked && !row.api_type.includes('query') && !row.api_type.includes('inspect')) {
++      sum(functions[row.function] ??= blank(), summarizeTrace({wasm_page_size: 65536, executions: [row]}).replicated);
++    }
++  }
++  for (const phase of phases) {
++    const selected = phase === 'completed' ? trace : {...trace, executions: trace.executions.filter(row => row.sequence_number <= prior.lastSequence)};
++    const summary = summarizeTrace(selected), expected = indexes[phase].files[i];
++    for (const bucket of ['replicated', 'discarded']) {
++      assert.deepEqual(summary[bucket], expected[bucket]);
++      sum(totals[phase][bucket], summary[bucket]);
++    }
++  }
++}
++for (const phase of phases) for (const bucket of ['replicated', 'discarded']) assert.deepEqual(totals[phase][bucket], indexes[phase][bucket]);
++const tail = Object.fromEntries(fields.map(key => [key, totals.completed.replicated[key] - totals.primary.replicated[key]]));
++assert.deepEqual(tail, run.nativeMemoryTrace.tail);
++assert.equal(totals.completed.replicated.errors, 0);
++const fleetMemory = Object.fromEntries(['wasm_memory_size', 'stable_memory_size'].map(key => [key,
++  run.resourcesAfterDrain.rows.reduce((n, row) => n + Number(row.memory_metrics[key]), 0)]));
++console.log(JSON.stringify({status:'PASS',source_commit:manifest.commit,build_manifest_format:manifest.format,
++ artifact_sha256:manifest.wasmSha256,result_sha256:sha(resultBytes),loader_sha256:recordedLoader.sha256,
++ build_input_files:candidate.files.length,byte_identical_workflow_graphs:Object.keys(graphHashes).length,
++ exact_work:expectedWork,checked_trace_rows:seen.size,primary:totals.primary,complete:totals.completed,tail,functions,
++ primary_rounds:run.rounds,tail_rounds:run.maintenanceTail.rounds,complete_rounds:run.completedWithMaintenance.rounds,
++ complete_millis:run.completedWithMaintenance.simulatedMillis,complete_cycles:run.completedWithMaintenance.cyclesCharged,
++ physical_calls:Number(run.physicalCalls),workflow_latency_millis:run.latencyMillis,memory_after_drain:fleetMemory,
++ caveats:['Finished replicated entries include the normal maintenance tail; aborted DTS attempts and scheduler-only accounting are absent.',
++ 'Grown logical memory is not live payload or resident RAM; throughput is simulated IC time, not mainnet throughput.']},null,2));
+diff --git a/rrt/tools/build.py b/rrt/tools/build.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..a478ef30894bacd714daf2e3eda894909fe26f63
+--- /dev/null
++++ b/rrt/tools/build.py
+@@ -0,0 +1,133 @@
++#!/usr/bin/env python3
++"""Build a production RRT application through the canonical SDK builder.
++
++Use a fresh output outside source/package/cache directories. Artifacts keep the
++reactor_cell stem consumed by the unchanged typed PocketIC workload harness.
++"""
++import argparse
++import importlib.util
++import json
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parents[2]
++SDK = ROOT / "ver1"
++APPS = {
++    "fourcans": ("rrt/bench/fourcans", "rrt-fourcans-canister"),
++    "arena-probe": ("rrt/tests/arena-probe", "rrt-arena-probe-canister"),
++    "callback-probe": ("rrt/tests/callback-probe", "rrt-callback-probe-canister"),
++}
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--app", choices=APPS, default="fourcans")
++    parser.add_argument("--features", default="")
++    parser.add_argument("--jobs", type=int, default=16)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--target-dir", type=Path, default=SDK / "target")
++    parser.add_argument("--pocket-ic", type=Path, required=True)
++    parser.add_argument("--reference-interface", type=Path,
++                        help="explicit current Wire contract to compare in full")
++    args = parser.parse_args()
++    output = args.output.resolve()
++    if output.exists() and any(output.iterdir()):
++        parser.error("use a fresh artifact output directory")
++    if args.jobs < 1:
++        parser.error("--jobs must be positive")
++    server = args.pocket_ic.resolve(strict=True)
++    target = args.target_dir.resolve()
++    relative, package = APPS[args.app]
++    builder_path = SDK / "tools/build-app.py"
++    spec = importlib.util.spec_from_file_location("canonical_builder", builder_path)
++    builder = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(builder)
++    server_before = builder.record(server)
++    reference = args.reference_interface.resolve(strict=True) if args.reference_interface else None
++    reference_before = builder.record(reference) if reference else None
++    env = {**os.environ, "CARGO_TARGET_DIR": str(target), "CARGO_BUILD_JOBS": str(args.jobs),
++           "CARGO_HOME": str(Path(os.environ.get("CARGO_HOME", SDK / ".cargo-home")).resolve()),
++           "TMPDIR": str(Path(os.environ.get("TMPDIR", SDK / "tmp")).resolve())}
++    Path(env["TMPDIR"]).mkdir(parents=True, exist_ok=True)
++    command = [sys.executable, str(builder_path), "--manifest-path", str(ROOT / relative / "Cargo.toml"),
++               "--package", package, "--name", "reactor_cell", "--out-dir", str(output), "--offline", "--locked",
++               "--source-file", str(Path(__file__).resolve())]
++    if args.features:
++        command.extend(["--features", args.features])
++    subprocess.run(command, cwd=ROOT, env=env, check=True)
++    publish(args, builder, env, command, server_before, reference, reference_before)
++
++
++def publish(args, builder, env, command, server_before, reference, reference_before):
++    output, target = args.output.resolve(), args.target_dir.resolve()
++    server = Path(server_before["path"])
++    canonical_path = output / "reactor_cell.manifest.json"
++    manifest = json.loads(canonical_path.read_text())
++    assert manifest["format"] == "cdk-rsx-typed-root-artifacts-v1"
++    assert manifest["package"] == APPS[args.app][1]
++    assert manifest["sourceUnchangedDuringBuild"] is True
++    assert manifest["canonicalBuild"]["runtime"] == "typed-root"
++    if reference:
++        assert json.loads((output / "reactor_cell.wire.json").read_text()) == json.loads(reference.read_text()), "current Wire contract differs"
++        assert builder.record(reference) == reference_before, "Wire reference changed during build"
++
++    # Copy the exact preparation tool already used, never a mutable target binary.
++    shutil.copy2(output / "reactor_cell.wasm-tool", output / "cdk-rsx-wasm")
++    outputs = list(manifest["outputs"])
++    outputs.extend([builder.record(output / "cdk-rsx-wasm"), builder.record(canonical_path),
++                    builder.record(output / "reactor_cell.SHA256SUMS")])
++    block_verifier = None
++    if args.app == "fourcans":
++        receipt = manifest["canonicalBuild"]
++        rustc = Path(receipt["compiler_path"])
++        native_env = {**env, "RUSTC": str(rustc), "RUSTDOC": str(rustc.with_name("rustdoc")),
++                      "PATH": str(rustc.parent) + os.pathsep + env["PATH"],
++                      "RUSTUP_HOME": str((SDK / ".rustup").resolve()),
++                      "CARGO_BUILD_TARGET": receipt["host"], "RUSTFLAGS": "", "CARGO_ENCODED_RUSTFLAGS": "",
++                      "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true", "CARGO_BUILD_FINGERPRINT": "content",
++                      "CARGO_PROFILE_RELEASE_PANIC": "unwind", "CARGO_PROFILE_RELEASE_LTO": "thin",
++                      "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "1", "CARGO_PROFILE_RELEASE_OPT_LEVEL": "3",
++                      "CARGO_PROFILE_RELEASE_DEBUG": "0", "CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS": "false",
++                      "CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS": "false"}
++        verifier_name = "rrt-fourcans-wire-verify"
++        with builder.locked([builder.library_lock(target, receipt["library"]),
++                builder.lock_path(target, "release", "binary", receipt["host"], verifier_name)]) as gates:
++            messages = builder.cargo_build(rustc.with_name("cargo"), ["--manifest-path", ROOT / "rrt/Cargo.toml",
++                "--package", verifier_name, "--release", "--target", receipt["host"], "--locked", "--offline"],
++                cwd=ROOT / "rrt", env=native_env, pass_fds=gates)
++            executables = [row["executable"] for row in messages if row.get("reason") == "compiler-artifact"
++                           and row["target"]["name"] == verifier_name and row.get("executable")]
++            assert len(executables) == 1, "Cargo must report one typed block verifier"
++            shutil.copy2(executables[0], output / verifier_name)
++        block_verifier = builder.record(output / verifier_name)
++        outputs.append(block_verifier)
++
++    # Include launch tools and preserve all canonical source/byte guards through
++    # the final verifier build and manifest publication.
++    sources = manifest["sources"]
++    for row in sources + outputs:
++        assert builder.record(row["path"]) == row, f"input/output changed during build: {row['path']}"
++    assert builder.record(server) == server_before, "PocketIC server changed during build"
++    tool_rows = [builder.record(Path(__file__))]
++    entrypoint = Path(sys.argv[0]).resolve()
++    if entrypoint != Path(__file__).resolve() and entrypoint.is_file():
++        tool_rows.append(builder.record(entrypoint))
++    manifest.update(tools={"packagers": tool_rows}, format="rrt-typed-root-artifacts-v1", app=args.app, sources=sources, outputs=outputs,
++                    server=server_before, blockVerifier=block_verifier,
++                    publicWireReference=reference_before, publicWireEqual=True if reference else None,
++                    buildCommand=command, lifecycle={
++                        "closedCompiledCatalogRequired": True, "explicitVersionConversionRequired": True,
++                        "fullBusinessAndTransportDrainRequired": True, "registeredTransientRootsRequired": True,
++                        "arbitraryRustPrivateLayoutsRejected": True, "persistentModuleOwnership": "move-only tree"})
++    # This file is the RRT publication marker. A failed stage never writes it.
++    marker = output / ".rrt-manifest.tmp"
++    marker.write_text(json.dumps(manifest, indent=2) + "\n")
++    marker.replace(output / "manifest.json")
++    print(output / "reactor_cell.wasm")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/rrt/tools/callback-safety-logs.mjs b/rrt/tools/callback-safety-logs.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..13dd715fd4ad8459bced94c0a35d304477169377
+--- /dev/null
++++ b/rrt/tools/callback-safety-logs.mjs
+@@ -0,0 +1,49 @@
++// Add read-only IC log evidence to the frozen callback runner/artifact.
++// The original runner remains byte-identical to its canonical source receipt.
++import assert from 'node:assert/strict';
++import {readFile,writeFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {resolve,join} from 'node:path';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++const output=resolve(process.argv[3]);
++const tools=resolve(process.argv[4]??fileURLToPath(new URL('../../',import.meta.url)));
++const load=relative=>import(pathToFileURL(join(tools,relative)));
++const {PocketIc}=await load('rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/index.js');
++const {Principal}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/principal/index.js');
++const {IDL}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/candid/index.js');
++const records=new Map();
++const originalQuery=PocketIc.prototype.queryCall;
++const originalTearDown=PocketIc.prototype.tearDown;
++PocketIc.prototype.queryCall=async function(request) {
++  const response=await originalQuery.call(this,request);
++  if(request.method==='state'||request.method==='workflow') {
++    const reply=await this.client.queryCall({canisterId:Principal.managementCanister(),sender:Principal.anonymous(),
++      effectivePrincipal:{canisterId:request.canisterId},method:'fetch_canister_logs',
++      payload:new Uint8Array(IDL.encode([IDL.Record({canister_id:IDL.Principal})],[{canister_id:request.canisterId}]))});
++    const rows=IDL.decode([IDL.Record({canister_log_records:IDL.Vec(IDL.Record({
++      idx:IDL.Nat64,timestamp_nanos:IDL.Nat64,content:IDL.Vec(IDL.Nat8),
++    }))})],reply.body)[0].canister_log_records;
++    for(const row of rows) {
++      const canister=request.canisterId.toText();
++      records.set(`${canister}/${row.idx}`,{canister,index:String(row.idx),time:String(row.timestamp_nanos),
++        text:new TextDecoder().decode(row.content)});
++    }
++  }
++  return response;
++};
++PocketIc.prototype.tearDown=async function(...args) {
++  try {
++    const logs=[...records.values()];
++    const expected=['intentional real Reactor finalization callback trap','intentional real native mapper callback trap','intentional real handler callback trap'];
++    const counts=Object.fromEntries(expected.map(message=>[message,logs.filter(row=>row.text.includes(message)).length]));
++    await writeFile(join(output,'callback-trap-logs.json'),JSON.stringify({
++      counts,logs,collector_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex'),
++      scope:'Read-only IC management fetch_canister_logs after ordinary query observations; exact artifact identity is bound by adjacent actual-ic.json',
++    },null,2)+'\n');
++    assert.equal(counts[expected[0]],1,'real Reactor callback trap ran once');
++    assert.equal(counts[expected[1]],1,'real native mapper callback trap ran once');
++    assert.equal(counts[expected[2]],2,'both real handler callback traps ran');
++    console.log('IC canister logs prove all four intentional awaited callback trap branches executed');
++  } finally { await originalTearDown.apply(this,args); }
++};
++await import('./callback-safety.mjs');
+diff --git a/rrt/tools/callback-safety.mjs b/rrt/tools/callback-safety.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6cd3b6046a9f7fc82137da0951cda02a5c37b037
+--- /dev/null
++++ b/rrt/tools/callback-safety.mjs
+@@ -0,0 +1,181 @@
++// Real SDK call_on_cleanup gates. No manual ingress callback impersonation.
++import assert from 'node:assert/strict';
++import {readFile, writeFile, mkdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {gzipSync} from 'node:zlib';
++import {resolve, join} from 'node:path';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++const [artifactArg, outputArg, sourceArg=fileURLToPath(new URL('../../',import.meta.url))] = process.argv.slice(2);
++assert.ok(artifactArg && outputArg, 'usage: callback-safety.mjs ARTIFACT_DIR OUTPUT_DIR [TOOLS_ROOT]');
++const artifact=resolve(artifactArg), output=resolve(outputArg), source=resolve(sourceArg);
++assert.ok(output.startsWith(join(source,'rrt/tmp/')));
++const load=relative=>import(pathToFileURL(join(source,relative)));
++const {createSession}=await load('rrt/bench/chat-rsx/bench/session.mjs');
++const {createWireActor,encodeWireInit}=await load('ver1/tools/wire-client.mjs');
++const {verifyBuild}=await load('rrt/bench/chat-rsx/scripts/verify-build.mjs');
++const {manifest,filesChecked}=await verifyBuild(join(artifact,'manifest.json'));
++assert.equal(manifest.app,'callback-probe');
++const iface=JSON.parse(await readFile(join(artifact,'reactor_cell.wire.json'),'utf8'));
++const wasm=await readFile(join(artifact,'reactor_cell.wasm'));
++const init=encodeWireInit(iface,[]);
++const session=await createSession({binary:manifest.server.path,subnets:1});
++const {pic}=session, checks=[], rejections=[], snapshots={};
++const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
++const record=name=>{checks.push(name); console.log(name);};
++await mkdir(output,{recursive:false});
++console.log(JSON.stringify({owned_instance:pic.client.instancePath,server:process.env.RRT_PIC_SERVER_URL}));
++async function until(name,test) {
++  for(let round=0;round<250;round++) {
++    if(await test()) return;
++    await pic.tick();
++  }
++  throw new Error(`callback gate did not settle: ${name}`);
++}
++async function install() {
++  const id=await pic.createCanister({cycles:100_000_000_000_000n});
++  await pic.installCode({canisterId:id,wasm:gzipSync(wasm),arg:init});
++  return {id,actor:createWireActor({pic,canisterId:id,interface:iface})};
++}
++const control=(cell,flags={})=>cell.actor.controls(!!flags.reject,!!flags.hold,!!flags.exchange,!!flags.native);
++const workflow=async(cell,id)=>(await cell.actor.workflow(id))?.some;
++const calls=(state,input)=>state.native_calls.find(([key])=>key===input)?.[1]??0n;
++const keep=cell=>pic.upgradeCanister({canisterId:cell.id,wasm:gzipSync(wasm),arg:init,
++  upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});
++async function rejectedKeep(cell,expected) {
++  await assert.rejects(()=>keep(cell),error=>{
++    const message=String(error); rejections.push(message); return expected.test(message);
++  });
++}
++async function physicallyIdle(cell) {
++  await until('all physical permits return',async()=>{
++    const s=await cell.actor.state(); return s.physical===0 && s.active===0 && s.callback_units===0 && s.permits===0;
++  });
++}
++async function succeeded(cell,id,value) {
++  await until(`workflow${id} succeeds`,async()=>(await workflow(cell,id))?.status===`Succeeded(${value})`);
++}
++async function blocked(cell,id) {
++  await until(`workflow${id} blocked`,async()=>{
++    const w=await workflow(cell,id), s=await cell.actor.state();
++    return w?.phase.startsWith('Blocked(') && w.uncertain && s.logical===0 && s.physical===0;
++  });
++}
++const identity=w=>({key:w.key,attempt:w.attempt,request:w.request,route:w.route,canister:w.canister,caller:w.caller,expires:w.expires});
++let sender,peer;
++try {
++  sender=await install(); peer=await install();
++  await sender.actor.add_peer(peer.id); await peer.actor.add_peer(sender.id);
++  await control(peer,{reject:true});
++  await sender.actor.send(Uint8Array.of(11,12,13));
++  await until('rejected real exchange releases permit',async()=>{
++    const s=await sender.actor.state(); return s.rejected_exchanges===1n && s.active===0 && s.callback_units===0;
++  });
++  const rejected=snapshots.rejectedExchange=await sender.actor.state();
++  assert.equal(rejected.outgoing,1n); assert.equal(rejected.prepared,1n);
++  assert.equal((await peer.actor.state()).deliveries,0n);
++  await control(peer); await pic.advanceTime(1_100);
++  await until('saved rejected exchange retried',async()=>
++    (await sender.actor.state()).outgoing===0n && (await peer.actor.state()).deliveries===1n);
++  const retried=await sender.actor.state();
++  assert.equal(retried.prepared,2n); assert.deepEqual(retried.packet,rejected.packet);
++  record('real rejected exchange retries the exact packet/sequence/origin and dispatches once');
++
++  await control(sender,{exchange:true});
++  await sender.actor.send(Uint8Array.of(21,22));
++  await until('real acknowledgement trap cleanup',async()=>{
++    const s=await sender.actor.state(); return s.exchange_cleanups===1n && s.active===0 && s.callback_units===0;
++  });
++  await until('receiver dispatched trapped-ack frame',async()=>(await peer.actor.state()).deliveries===2n);
++  const cleanup=snapshots.exchangeCleanup=await sender.actor.state();
++  assert.equal(cleanup.sentinel,0n); assert.equal(cleanup.outgoing,1n); assert.equal(cleanup.prepared,1n);
++  assert.equal(cleanup.permits,0);
++  await rejectedKeep(sender,/requires drained addressed transport/);
++  assert.deepEqual(await sender.actor.state(),cleanup);
++  record('real Reactor callback trap rolls back mutation; cleanup opens a fresh frame and returns permits once');
++  await control(sender); await pic.advanceTime(1_100);
++  await until('original trapped-ack packet drains',async()=>(await sender.actor.state()).outgoing===0n);
++  const exchangeDone=await sender.actor.state();
++  assert.equal(exchangeDone.exchange_cleanups,1n); assert.equal(exchangeDone.prepared,2n);
++  assert.deepEqual(exchangeDone.packet,cleanup.packet);
++  assert.equal((await peer.actor.state()).deliveries,2n);
++  assert.deepEqual((await peer.actor.state()).delivered,Uint8Array.of(11,12,13,21,22));
++  record('pending transport KEEP rejects atomically; original retry later drains without duplicate dispatch');
++
++  await control(peer,{hold:true}); await control(sender,{native:true});
++  const native=await sender.actor.launch(1n);
++  await until('real native response held in peer',async()=>{
++    const s=await sender.actor.state(), p=await peer.actor.state(); return s.physical===1 && calls(p,1n)===1n;
++  });
++  const calling=snapshots.nativeCalling=await workflow(sender,native);
++  assert.equal(calling.phase,'Calling'); assert.equal(calling.attempt,1);
++  assert.equal(calling.uncertain,false);
++  assert.deepEqual(calling.request,Uint8Array.of(1,0,0,0,0,0,0,0));
++  await rejectedKeep(sender,/requires drained callbacks and executor tasks/);
++  assert.deepEqual(await workflow(sender,native),calling);
++  record('live native callback KEEP rejects and preserves exact original Calling/request/deadline');
++  await control(peer);
++  await blocked(sender,native); await physicallyIdle(sender);
++  const nativeBlocked=snapshots.nativeBlocked=await workflow(sender,native);
++  assert.deepEqual(identity(nativeBlocked),identity(calling));
++  assert.equal((await sender.actor.state()).sentinel,0n);
++  assert.equal(calls(await peer.actor.state(),1n),1n);
++  for(let n=0;n<8;n++) await pic.tick();
++  assert.deepEqual(await workflow(sender,native),nativeBlocked);
++  await rejectedKeep(sender,/requires full business and transport drain/);
++  assert.deepEqual(await workflow(sender,native),nativeBlocked);
++  record('native mapper callback trap rolls back sentinel; cleanup reports uncertainty and releases logical/physical slots once');
++  await control(sender);
++  const next=await sender.actor.launch(2n); await succeeded(sender,next,102n); await physicallyIdle(sender);
++  assert.deepEqual(await workflow(sender,native),nativeBlocked);
++  assert.equal(calls(await peer.actor.state(),1n),1n); assert.equal(calls(await peer.actor.state(),2n),1n);
++  record('capacity-one native slot is reusable while original uncertain request remains unchanged and unretried');
++  await sender.actor.reconcile(native,101n); await succeeded(sender,native,101n); await physicallyIdle(sender);
++  const beforeNativeKeep=await sender.actor.state(); assert.equal(beforeNativeKeep.pending,0);
++  await keep(sender); assert.deepEqual(await sender.actor.state(),beforeNativeKeep);
++  record('explicit original-operation reconciliation permits drained KEEP and preserved state');
++
++  await control(peer,{hold:true});
++  const handler=await sender.actor.launch(3n);
++  await until('handler holds physical call',async()=>
++    (await sender.actor.state()).physical===1 && calls(await peer.actor.state(),3n)===1n);
++  const handlerCalling=await workflow(sender,handler);
++  await control(peer); await blocked(sender,handler); await physicallyIdle(sender);
++  const handlerBlocked=snapshots.handlerBlocked=await workflow(sender,handler);
++  assert.deepEqual(identity(handlerBlocked),identity(handlerCalling));
++  const handlerClean=await sender.actor.state(); assert.equal(handlerClean.handler_cleanups,1n); assert.equal(handlerClean.sentinel,0n);
++  await sender.actor.reconcile(handler,103n); await succeeded(sender,handler,103n); await physicallyIdle(sender);
++  record('real handler callback trap drops owned future in recovery, opens a fresh frame and finalizes Unknown once');
++
++  await control(peer,{hold:true});
++  const early=await sender.actor.launch(4n);
++  await succeeded(sender,early,104n);
++  await until('early sink keeps handler physical lifetime',async()=>
++    (await sender.actor.state()).physical===1 && calls(await peer.actor.state(),4n)===1n);
++  const earlyState=await sender.actor.state(); assert.equal(earlyState.logical,0); assert.equal(earlyState.pending,0);
++  await rejectedKeep(sender,/requires drained callbacks and executor tasks/);
++  await control(peer); await physicallyIdle(sender);
++  assert.equal((await workflow(sender,early)).status,'Succeeded(104)');
++  assert.equal((await sender.actor.state()).handler_cleanups,2n);
++  assert.equal((await sender.actor.state()).sentinel,0n);
++  record('early handler sink ends logical work; callback trap retains result and releases only physical lifetime');
++
++  const missing=await sender.actor.launch(5n); await blocked(sender,missing); await physicallyIdle(sender);
++  assert.equal((await sender.actor.state()).handler_cleanups,2n);
++  await sender.actor.reconcile(missing,105n); await succeeded(sender,missing,105n); await physicallyIdle(sender);
++  record('normal handler return without sink reports Unknown and releases physical slot without trap cleanup');
++  const finalBefore=await sender.actor.state(); assert.equal(finalBefore.pending,0);
++  await keep(sender); assert.deepEqual(await sender.actor.state(),finalBefore);
++  const post=await sender.actor.launch(2n); await succeeded(sender,post,102n); await physicallyIdle(sender);
++  assert.equal(calls(await peer.actor.state(),2n),2n);
++  record('drained KEEP after callback recovery rebinds services and accepts a fresh real native operation');
++  snapshots.final=await sender.actor.state(); snapshots.peer=await peer.actor.state();
++  await writeFile(join(output,'actual-ic.json'),stringify({checks,rejections,snapshots,
++    source_commit:manifest.commit,wasm_sha256:manifest.wasmSha256,filesChecked,
++    server:manifest.server,serverUrl:process.env.RRT_PIC_SERVER_URL,ownedInstance:pic.client.instancePath,
++    runner_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex')}));
++} catch(error) {
++  await writeFile(join(output,'failure.json'),stringify({error:String(error),stack:error.stack,checks,rejections,snapshots,
++    sender:sender?await sender.actor.state().catch(String):null,
++    peer:peer?await peer.actor.state().catch(String):null}));
++  throw error;
++} finally { await session.shutdown(); }
+diff --git a/rrt/tools/fourcans-lifecycle.mjs b/rrt/tools/fourcans-lifecycle.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..ff62664fb37ed95576ec3757f500ba96cf8ae031
+--- /dev/null
++++ b/rrt/tools/fourcans-lifecycle.mjs
+@@ -0,0 +1,69 @@
++// Complete application lifecycle gate; exact heavy graph behavior, not a throughput comparison.
++import assert from 'node:assert/strict';
++import {readFile, writeFile, mkdir} from 'node:fs/promises';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++import {join, resolve, relative} from 'node:path';
++import {createHash} from 'node:crypto';
++const option = (name, fallback) => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
++const required = name => { const value = option(name); assert.ok(value, `Missing --${name}=...`); return resolve(value) };
++const main = resolve(option('source-root', fileURLToPath(new URL('../../',import.meta.url))));
++const artifact = required('artifact');
++const output = required('output');
++const within = relative(join(main, 'rrt/tmp'), output);
++assert.ok(within && !within.startsWith('..') && !within.startsWith('/'));
++process.env.TAKT_BUILD_DIR = artifact;
++const imported = relative => import(pathToFileURL(join(main, relative)));
++const {verifyBuild} = await imported('rrt/bench/chat-rsx/scripts/verify-build.mjs');
++const {manifest, filesChecked} = await verifyBuild(join(artifact, 'manifest.json'));
++assert.equal(manifest.format, 'rrt-typed-root-artifacts-v1');
++assert.equal(manifest.sourceUnchangedDuringBuild, true);
++const {selectBlockVerifier} = await imported('rrt/bench/fourcans-rsx/support/run-io.mjs');
++await selectBlockVerifier(manifest);
++const {createSession} = await imported('rrt/bench/chat-rsx/bench/session.mjs');
++const {group, heavyKinds, upgrade, drive, drained, variant, some, args, snapshot, json} = await imported('rrt/bench/fourcans-rsx/bench/support.mjs');
++const {load} = await imported('rrt/bench/fourcans-rsx/bench/load.mjs');
++const {getBlocks} = await imported('rrt/bench/fourcans-rsx/support/rechain-client.mjs');
++const checks = {};
++const durable = row => ({admitted: row.admitted, rejected: row.rejected, queuedRequests: row.queuedRequests, reclaimPending: row.reclaimPending, pending: row.pending, eventWaits: row.eventWaits, counts: row.counts, total: row.total, lastCaller: row.lastCaller, fingerprints: row.fingerprints, retryBytesMatch: row.retryBytesMatch, workflow: row.workflow, transport: row.transport, metrics: row.metrics});
++await mkdir(output, {recursive: false});
++const session = await createSession({binary: manifest.server.path, subnets: 1});
++try {
++ const pic = session.pic; console.log(JSON.stringify({owned_instance:pic.client.instancePath}));
++ const cells = await group(pic, {canisters:4,batchItems:1024,budget:500_000_000n,concurrency:4096,callbacks:40});
++ const first = await load(pic,cells,{ingressPerRound:60,arrivalRounds:1,roundMillis:600,maxRounds:200,selectedKinds:heavyKinds});
++ assert.ok(first.rows.every(drained)); assert.equal(first.receipts.length,60);
++ assert.ok(first.receipts.every(receipt => receipt.reply?.tag === 'ok'));
++ const blocks = await Promise.all(cells.map(cell => getBlocks(cell.actor,[{start:0n,length:20n}])));
++ checks.heavy_graphs_and_typed_block_bytes = true;
++ for (const cell of cells) await upgrade(pic,cell);
++ const after = await Promise.all(cells.map(cell=>cell.actor.state()));
++ assert.deepEqual(after.map(durable),first.rows.map(durable));
++ for (let i=0;i<cells.length;i++) assert.deepEqual(await getBlocks(cells[i].actor,[{start:0n,length:20n}]),blocks[i]);
++ checks.drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics = true;
++ const second = await load(pic,cells,{ingressPerRound:60,arrivalRounds:1,roundMillis:600,maxRounds:200,selectedKinds:heavyKinds});
++ assert.ok(second.rows.every(drained)); assert.ok(second.receipts.every(receipt=>receipt.reply?.tag==='ok'));
++ assert.equal(second.rows.reduce((a,b)=>a+b.admitted,0n),120n);
++ assert.equal(second.rows.reduce((a,b)=>a+b.workflow.admitted,0n),128n);
++ checks.fresh_heavy_work_after_keep = true;
++ const admission = await cells[0].actor.start(variant('Scheduled'),args(cells,0,999,{delayMillis:60_000n}));
++ assert.equal(admission.tag,'ok'); const receipt = admission.value;
++ let before;
++ for(let round=0;round<20;round++){ before=await snapshot(cells[0],'Scheduled',receipt); if(before)break; await pic.tick(1); }
++ assert.ok(before);
++ let rejection;
++ try {await upgrade(pic,cells[0]);} catch(error){rejection=String(error);}
++ assert.ok(rejection?.includes('requires full business and transport drain'),rejection);
++ assert.deepEqual(await snapshot(cells[0],'Scheduled',receipt),before);
++ checks.pending_work_keep_rejected_without_refresh_or_state_loss = true;
++ const tail = await drive(pic,cells,rows=>rows.every(drained),{roundMillis:600,maxRounds:200});
++ assert.ok(tail.finished);
++ await upgrade(pic,cells[0]);
++ const final = await cells[0].actor.state();
++ assert.deepEqual(durable(final),durable(tail.rows[0]));
++ checks.original_wait_continues_then_drained_keep_succeeds = true;
++ await writeFile(join(output,'result.json'),JSON.stringify({checks,wasm_sha256:manifest.wasmSha256,filesChecked,first_rounds:first.rounds,second_rounds:second.rounds,wait_tail_rounds:tail.rounds,rejection,final:tail.rows,script_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex')},json,2)+'\n');
++ console.log(JSON.stringify(checks));
++} catch(error) {
++ await writeFile(join(output,'failure.json'), JSON.stringify({checks,error:String(error.stack??error),wasm_sha256:manifest.wasmSha256},null,2)+'\n');
++ throw error;
++} finally {await session.shutdown();}
+diff --git a/rrt/tools/package.py b/rrt/tools/package.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..7016805fd83fd08a8cfb14d05c541a11ca84a0e3
+--- /dev/null
++++ b/rrt/tools/package.py
+@@ -0,0 +1,38 @@
++#!/usr/bin/env python3
++"""Package an existing canonical SDK artifact for the normal RRT runners.
++
++No canister compilation is repeated. The typed block verifier is built from the
++same locked production workspace and all canonical source/output pins rechecked.
++"""
++import argparse
++import importlib.util
++import os
++from pathlib import Path
++from build import ROOT, SDK, APPS, publish
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--app", choices=APPS, default="fourcans")
++    parser.add_argument("--artifact", type=Path, required=True)
++    parser.add_argument("--target-dir", type=Path, default=SDK / "target")
++    parser.add_argument("--pocket-ic", type=Path, required=True)
++    parser.add_argument("--reference-interface", type=Path)
++    parser.add_argument("--jobs", type=int, default=16)
++    args = parser.parse_args()
++    args.output = args.artifact.resolve()
++    assert not (args.output / "manifest.json").exists(), "RRT artifact is already published"
++    spec = importlib.util.spec_from_file_location("canonical_builder", SDK / "tools/build-app.py")
++    builder = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(builder)
++    reference = args.reference_interface.resolve(strict=True) if args.reference_interface else None
++    env = {**os.environ, "CARGO_TARGET_DIR": str(args.target_dir.resolve()), "CARGO_BUILD_JOBS": str(args.jobs),
++           "CARGO_HOME": str(Path(os.environ.get("CARGO_HOME", SDK / ".cargo-home")).resolve()),
++           "TMPDIR": str(Path(os.environ.get("TMPDIR", SDK / "tmp")).resolve())}
++    Path(env["TMPDIR"]).mkdir(parents=True, exist_ok=True)
++    publish(args, builder, env, None, builder.record(args.pocket_ic.resolve(strict=True)),
++            reference, builder.record(reference) if reference else None)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/rrt/tools/run-heavy.py b/rrt/tools/run-heavy.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..993e4d4ed7e586fbef9b3145f200c2ff202da463
+--- /dev/null
++++ b/rrt/tools/run-heavy.py
+@@ -0,0 +1,88 @@
++#!/usr/bin/env python3
++"""Run the fixed ordinary Heavy16 workload with unchanged-source and trace guards."""
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import time
++
++ROOT = Path(__file__).resolve().parents[2]
++
++
++def digest(path):
++    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++def records(value):
++    if isinstance(value, dict):
++        if isinstance(value.get("path"), str) and isinstance(value.get("sha256"), str):
++            yield value
++        for child in value.values():
++            yield from records(child)
++    elif isinstance(value, list):
++        for child in value:
++            yield from records(child)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--artifact", required=True, type=Path)
++    parser.add_argument("--output", required=True, type=Path)
++    parser.add_argument("--source-root", default=ROOT, type=Path)
++    args = parser.parse_args()
++    source, artifact, output = args.source_root.resolve(), args.artifact.resolve(), args.output.resolve()
++    manifest_path = artifact / "manifest.json"
++    manifest = json.loads(manifest_path.read_text())
++    assert manifest["format"] == "rrt-typed-root-artifacts-v1"
++    assert manifest["app"] == "fourcans" and manifest["features"] == []
++    assert manifest["sourceUnchangedDuringBuild"] is True
++    pinned = {row["path"]: row["sha256"] for row in records(manifest)}
++    for path, expected in pinned.items():
++        assert digest(path) == expected, f"changed build input/output: {path}"
++    pinned[str(manifest_path)] = digest(manifest_path)
++    # The benchmark archives these exact source bytes. Keep both compile inputs
++    # and its complete host harness fixed through final maintenance inspection.
++    for directory in ("rrt/bench/fourcans-rsx/bench", "rrt/bench/fourcans-rsx/support",
++                      "rrt/bench/chat-rsx/bench", "rrt/bench/chat-rsx/scripts"):
++        for path in (source / directory).glob("*.mjs"):
++            pinned[str(path)] = digest(path)
++    for relative in ("rrt/bench/wire-support.mjs", "ver1/tools/wire-client.mjs",
++                     "ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
++                     "rrt/bench/fourcans-rsx/package.json", "rrt/bench/chat-rsx/package.json"):
++        pinned[str(source / relative)] = digest(source / relative)
++    pinned[str(Path(__file__).resolve())] = digest(Path(__file__))
++    runner = source / "rrt/bench/fourcans-rsx"
++    server = manifest["server"]
++    command = ["bun", "bench/benchmark.mjs", "--canisters=16", "--workload=heavy", "--rates=1000",
++        "--arrival-rounds=30", "--round-ms=600", "--batches=1024", "--budget=500000000",
++        "--concurrency=4096", "--callbacks=40", "--batch-bytes=1900000", "--max-rounds=1000",
++        "--topology=same", "--memory-tracing=true", "--trace-scope=complete",
++        f"--pocket-ic={server['path']}", f"--build-dir={artifact}",
++        f"--build-manifest={manifest_path}", f"--expected-wasm-sha256={manifest['wasmSha256']}",
++        f"--results-dir={output}"]
++    output.mkdir(parents=True, exist_ok=False)
++    launch = {"command": command, "cwd": str(runner), "manifest_sha256": digest(manifest_path),
++        "wasm_sha256": manifest["wasmSha256"], "server_sha256": server["sha256"], "source_before": pinned,
++        "server_url": os.environ.get("RRT_PIC_SERVER_URL"), "runner_sha256": digest(Path(__file__))}
++    (output / "launch.json").write_text(json.dumps(launch, indent=2) + "\n")
++    started = time.monotonic()
++    with (output / "process.log").open("w") as log:
++        process = subprocess.run(command, cwd=runner,
++            env={**os.environ, "TAKT_BUILD_DIR": str(artifact)}, stdout=log, stderr=subprocess.STDOUT)
++    changed = [path for path, expected in pinned.items() if not Path(path).is_file() or digest(path) != expected]
++    receipt = {"returncode": process.returncode, "source_unchanged": not changed, "changed_inputs": changed,
++               "process_host_seconds": time.monotonic() - started, "runner_sha256": digest(Path(__file__))}
++    (output / "process-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
++    assert process.returncode == 0, f"Heavy16 failed; see {output / 'process.log'}"
++    assert not changed, f"inputs changed during Heavy16: {changed}"
++    audit = source / "rrt/tools/audit-heavy.mjs"
++    with (output / "heavy16-audit.json").open("w") as report:
++        subprocess.run(["node", str(audit), str(output), str(artifact)], cwd=source, check=True, stdout=report)
++    print(output / "heavy16-audit.json")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/rrt/tools/timer-cancellation.mjs b/rrt/tools/timer-cancellation.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8cb91f94cb0b3c3e558f6a9f553e67cfaa096c4
+--- /dev/null
++++ b/rrt/tools/timer-cancellation.mjs
+@@ -0,0 +1,103 @@
++// Physical timer/real callback qualification; no benchmark endpoint changes.
++import assert from 'node:assert/strict';
++import {readFile, writeFile, mkdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {gzipSync} from 'node:zlib';
++import {resolve, join} from 'node:path';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++const [artifactArg, outputArg, sourceArg=fileURLToPath(new URL('../../',import.meta.url))] = process.argv.slice(2);
++assert.ok(artifactArg && outputArg, 'usage: timer-cancellation.mjs ARTIFACT_DIR OUTPUT_DIR [TOOLS_ROOT]');
++const artifact=resolve(artifactArg), output=resolve(outputArg), source=resolve(sourceArg);
++assert.ok(output.startsWith(join(source,'rrt/tmp/')));
++const load=relative=>import(pathToFileURL(join(source,relative)));
++const {createSession}=await load('rrt/bench/chat-rsx/bench/session.mjs');
++const {createWireActor,encodeWireInit}=await load('ver1/tools/wire-client.mjs');
++const {verifyBuild}=await load('rrt/bench/chat-rsx/scripts/verify-build.mjs');
++const {readRawTrace}=await load('rrt/bench/fourcans-rsx/bench/native-memory-trace.mjs');
++const {manifest,filesChecked}=await verifyBuild(join(artifact,'manifest.json'));
++assert.equal(manifest.app,'callback-probe');
++const iface=JSON.parse(await readFile(join(artifact,'reactor_cell.wire.json'),'utf8'));
++const wasm=await readFile(join(artifact,'reactor_cell.wasm'));
++const init=encodeWireInit(iface,[]);
++const session=await createSession({binary:manifest.server.path,subnets:1});
++const {pic}=session, checks=[], rejections=[], snapshots={};
++const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
++const record=name=>{checks.push(name); console.log(name);};
++await mkdir(output,{recursive:false});
++console.log(JSON.stringify({owned_instance:pic.client.instancePath,server:process.env.RRT_PIC_SERVER_URL}));
++async function until(name,test) {
++  for(let round=0;round<160;round++) { if(await test()) return; await pic.tick(); }
++  throw new Error(`timer gate did not settle: ${name}`);
++}
++async function install() {
++  const id=await pic.createCanister({cycles:100_000_000_000_000n});
++  await pic.installCode({canisterId:id,wasm:gzipSync(wasm),arg:init});
++  return {id,actor:createWireActor({pic,canisterId:id,interface:iface})};
++}
++const traceBody=id=>({canister_id:Buffer.from(id.toUint8Array()).toString('base64')});
++const keep=cell=>pic.upgradeCanister({canisterId:cell.id,wasm:gzipSync(wasm),arg:init,
++  upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});
++const control=(cell,hold)=>cell.actor.controls(false,hold,false,false);
++const calls=(state,input)=>state.native_calls.find(([key])=>key===input)?.[1]??0n;
++let sender,peer;
++try {
++  sender=await install(); peer=await install();
++  await pic.client.post('/update/start_memory_access_tracing',traceBody(sender.id));
++  snapshots.cancel=await sender.actor.timer_cancel_probe();
++  assert.equal(snapshots.cancel[2],0n); assert.equal(snapshots.cancel[4],2n);
++  await pic.advanceTime(180_000); for(let i=0;i<8;i++) await pic.tick();
++  const {trace,raw}=await readRawTrace(pic,sender.id);
++  await writeFile(join(output,'cancelled-timer-trace.json.gz'),gzipSync(Buffer.from(raw)));
++  assert.equal(trace.executions.filter(row=>/global.?timer/i.test(row.api_type)).length,0,
++    'cancelling the last registration must not leave an empty global-timer tick');
++  await pic.client.post('/update/stop_memory_access_tracing',traceBody(sender.id));
++  assert.equal((await sender.actor.timer_counts()).started,0n);
++  record('earliest cancellation moves the physical deadline; last/reentrant cancellation disables it with no empty global tick');
++
++  for(const [kind,name] of [[0,'once'],[1,'repeated'],[2,'serial']]) {
++    const tag=101n+BigInt(kind);
++    await control(peer,true);
++    await sender.actor.timer_run(peer.id,kind,tag);
++    await pic.advanceTime(1_000);
++    await until(`${name} native call is live`,async()=>
++      (await sender.actor.timer_counts()).started===1n && calls(await peer.actor.state(),tag)===1n);
++    const cancelled=snapshots[`${name}Cancelled`]=await sender.actor.timer_cancel();
++    assert.deepEqual(cancelled,{started:1n,finished:0n,drops:0n,registered:false});
++    await assert.rejects(()=>keep(sender),error=>{
++      rejections.push(String(error)); return /requires drained callbacks and executor tasks/.test(String(error));
++    });
++    assert.deepEqual(await sender.actor.timer_counts(),cancelled);
++    await pic.advanceTime(2_000); for(let i=0;i<8;i++) await pic.tick();
++    assert.deepEqual(await sender.actor.timer_counts(),cancelled);
++    assert.equal(calls(await peer.actor.state(),tag),1n);
++    await control(peer,false);
++    await until(`${name} physical callback returns`,async()=>{
++      const counts=await sender.actor.timer_counts(); return counts.finished===1n && counts.drops===1n;
++    });
++    for(let i=0;i<4;i++) await pic.tick();
++    await keep(sender);
++    assert.deepEqual(await sender.actor.timer_counts(),{started:0n,finished:0n,drops:0n,registered:false});
++    assert.equal(await sender.actor.timer_deadline(),0n);
++    record(`${name} cancellation stops future dispatch without freeing its live native callback; drained KEEP succeeds`);
++  }
++
++  await sender.actor.timer_trap_probe();
++  await until('one-shot trap terminal cleanup drops/cancels both captures',async()=>
++    (await sender.actor.timer_counts()).drops===2n);
++  for(let i=0;i<8;i++) await pic.tick();
++  snapshots.trap=await sender.actor.timer_counts();
++  assert.deepEqual(snapshots.trap,{started:0n,finished:0n,drops:2n,registered:false});
++  assert.equal(await sender.actor.timer_deadline(),0n);
++  await keep(sender);
++  assert.equal(await sender.actor.timer_deadline(),0n);
++  record('a real one-shot timer trap rolls back execution then terminal cleanup cancels another timer exactly once');
++  await writeFile(join(output,'actual-ic.json'),stringify({checks,rejections,snapshots,
++    source_commit:manifest.commit,wasm_sha256:manifest.wasmSha256,filesChecked,
++    server:manifest.server,serverUrl:process.env.RRT_PIC_SERVER_URL,ownedInstance:pic.client.instancePath,
++    runner_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex')}));
++} catch(error) {
++  await writeFile(join(output,'failure.json'),stringify({error:String(error),stack:error.stack,checks,rejections,snapshots,
++    sender:sender?await sender.actor.timer_counts().catch(String):null,
++    peer:peer?await peer.actor.state().catch(String):null}));
++  throw error;
++} finally { await session.shutdown(); }
+diff --git a/rrt/tools/timer-trap-logs.mjs b/rrt/tools/timer-trap-logs.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1c7537504f86a6936b001ab1f3c13a1c8402f90
+--- /dev/null
++++ b/rrt/tools/timer-trap-logs.mjs
+@@ -0,0 +1,51 @@
++// Read-only IC log evidence around the frozen timer runner and Wasm artifact.
++import assert from 'node:assert/strict';
++import {readFile,writeFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {resolve,join} from 'node:path';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++const output=resolve(process.argv[3]);
++const tools=resolve(process.argv[4]??fileURLToPath(new URL('../../',import.meta.url)));
++const load=relative=>import(pathToFileURL(join(tools,relative)));
++const {PocketIc}=await load('rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/index.js');
++const {Principal}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/principal/index.js');
++const {IDL}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/candid/index.js');
++const records=new Map();
++const originalQuery=PocketIc.prototype.queryCall;
++const originalTearDown=PocketIc.prototype.tearDown;
++PocketIc.prototype.queryCall=async function(request) {
++  const response=await originalQuery.call(this,request);
++  if(request.method==='timer_counts') {
++    const reply=await this.client.queryCall({canisterId:Principal.managementCanister(),sender:Principal.anonymous(),
++      effectivePrincipal:{canisterId:request.canisterId},method:'fetch_canister_logs',
++      payload:new Uint8Array(IDL.encode([IDL.Record({canister_id:IDL.Principal})],[{canister_id:request.canisterId}]))});
++    const rows=IDL.decode([IDL.Record({canister_log_records:IDL.Vec(IDL.Record({
++      idx:IDL.Nat64,timestamp_nanos:IDL.Nat64,content:IDL.Vec(IDL.Nat8),
++    }))})],reply.body)[0].canister_log_records;
++    for(const row of rows) {
++      const canister=request.canisterId.toText();
++      records.set(`${canister}/${row.idx}`,{canister,index:String(row.idx),time:String(row.timestamp_nanos),
++        text:new TextDecoder().decode(row.content)});
++    }
++  }
++  return response;
++};
++PocketIc.prototype.tearDown=async function(...args) {
++  try {
++    const logs=[...records.values()];
++    const expected='intentional one-shot timer trap before reply';
++    const matching=logs.filter(row=>row.text.startsWith('[TRAP]:') && row.text.includes(expected));
++    const rejected=logs.filter(row=>row.text.startsWith('[cdk-rsx-timers] timer failed (code 5):') && row.text.includes(expected));
++    await writeFile(join(output,'timer-trap-logs.json'),JSON.stringify({logs,
++      expected,trap_count:matching.length,terminal_rejection_count:rejected.length,
++      collector_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex'),
++      scope:'Read-only IC management logs after timer-count observations; exact artifact identity is bound by adjacent actual-ic.json.',
++    },null,2)+'\n');
++    assert.equal(matching.length,1,'the intended one-shot timer future trapped exactly once');
++    assert.equal(rejected.length,1,'the SDK received its terminal rejection exactly once');
++    assert.match(matching[0].text,/poll_all/,'trap must come from polling the future');
++    assert.match(matching[0].text,/timer_executor/,'trap must run in the SDK timer executor');
++    console.log('IC canister log proves the intended timer future trapped during timer_executor polling');
++  } finally { await originalTearDown.apply(this,args); }
++};
++await import('./timer-cancellation.mjs');
+diff --git a/ver1/tools/check-rsx.py b/ver1/tools/check-rsx.py
+index 190f2e3a9bd2dc5a15998065e67b5b9e2b64094b..7ca827e322b27cd9fa1c4c62319217962ec04fad 100644
+--- a/ver1/tools/check-rsx.py
++++ b/ver1/tools/check-rsx.py
+@@ -40,10 +40,9 @@ for package in packages.values():
+ config = tomllib.loads((ROOT / '.cargo/config.toml').read_text())
+ assert config['build']['target'] == 'wasm64-unknown-unknown'
+ assert set(config['target']) == {'wasm64-unknown-unknown'}
+-for folder in (ROOT / 'crates').iterdir():
+-    if not folder.is_dir():
+-        continue
+-    cargo = tomllib.loads((folder / 'Cargo.toml').read_text())
++for manifest in (ROOT / 'crates').glob('*/Cargo.toml'):
++    folder = manifest.parent
++    cargo = tomllib.loads(manifest.read_text())
+     assert cargo['package']['name'] == folder.name and folder.name.startswith('cdk-rsx'), folder
+ for base in (ROOT / 'crates', ROOT / 'canisters', ROOT.parent / 'rrt/crates', ROOT.parent / 'rrt/bench/fourcans', ROOT.parent / 'rrt/tests'):
+     for path in base.rglob('*'):

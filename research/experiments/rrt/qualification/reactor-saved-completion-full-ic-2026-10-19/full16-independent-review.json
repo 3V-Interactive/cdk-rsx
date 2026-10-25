@@ -1,0 +1,146 @@
+{
+  "status": "independent full16 audit PASS; observer perturbs candidate placement",
+  "runtime": "1ee070bfa652af6f5b65fc507c943419a478155a",
+  "proof_reuse": "same source/canonical/ordinary/observer hashes as independently audited short/full8",
+  "raw_runs": [
+    {
+      "arm": "control_ordinary",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase7-native-heads-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-e667a344.json",
+      "sha256": "908c334c176974790c0c1cacec35aef1bdef6419d3f42959b70b7f30807e6153",
+      "wasm_sha256": "e667a344428b3f468fdf0e4e2e814365b91d4662a597524e555bed6872cac45e"
+    },
+    {
+      "arm": "control_observer",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/selected87e-control-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ee760e76.json",
+      "sha256": "5e867d4cb65093a79a5a4c66ca141dc692a5e9b762cf9ae3152b7c4b5a5f1270",
+      "wasm_sha256": "ee760e76239c0c937b3b1a7921313b5dfe9a7fa0a2f20a9bf02ea255accbfafb"
+    },
+    {
+      "arm": "candidate_ordinary",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-ed7dd20d.json",
+      "sha256": "ae67f0aef38c19d74e7bb36c3915f5f217db96b8242cc3739dfd258e440f4634",
+      "wasm_sha256": "ed7dd20df87d406c8463fd4640a67989aadeb841e4908b011ff6f1ff1030f7ec"
+    },
+    {
+      "arm": "candidate_observer",
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-completion-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-41164a08.json",
+      "sha256": "372d6db549a3dd5a7b2e2bf5481c145cf6a350b46da43d1070c7f8f7bd113160",
+      "wasm_sha256": "41164a082c164c7d6b7012a8068a3967e0ebb4b0ac75ccbebd8fa2db83be50bb"
+    }
+  ],
+  "exact_work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "202800",
+    "requestItems": "178800",
+    "resultItems": "178800",
+    "scheduleItems": "1200",
+    "eventItems": "1200",
+    "wireFramesOffered": "360000",
+    "reofferedFrames": "0",
+    "verifiedCanonicalBlocks": 1024
+  },
+  "configuration_all_keys_equal_within_mode": true,
+  "all_tails_errors_traps_zero": true,
+  "callback_closure_and_per_canister_counter_sums_pass": true,
+  "whole_observer_instructions": [
+    1085336590338,
+    1060797334266
+  ],
+  "instruction_change_percent": -2.260981182285382,
+  "ordinary_cycles": [
+    2403033040774,
+    2351078388076
+  ],
+  "ordinary_cycle_change_percent": -2.1620448748081222,
+  "ordinary_rounds": [
+    167,
+    167
+  ],
+  "observer_rounds": [
+    167,
+    171
+  ],
+  "ordinary_batches": [
+    4386,
+    4161
+  ],
+  "observer_batches": [
+    4386,
+    4156
+  ],
+  "ordinary_latency_control_ms": [
+    78600,
+    93600,
+    97200
+  ],
+  "ordinary_latency_candidate_ms": [
+    78600,
+    93000,
+    97200
+  ],
+  "observer_latency_candidate_ms": [
+    79800,
+    95400,
+    100200
+  ],
+  "entry_composition_deltas": [
+    {
+      "label": "canister_update reactor_receive",
+      "count_control": 4386,
+      "count_candidate": 4156,
+      "instructions_delta": -1483287301
+    },
+    {
+      "label": "canister_update reactor_turn",
+      "count_control": 1601,
+      "count_candidate": 1560,
+      "instructions_delta": -20968795104
+    },
+    {
+      "label": "canister_update start",
+      "count_control": 18000,
+      "count_candidate": 18000,
+      "instructions_delta": -45881198
+    },
+    {
+      "label": "canister_global_timer",
+      "count_control": 709,
+      "count_candidate": 712,
+      "instructions_delta": 9930530
+    },
+    {
+      "label": "canister_update <cdk-rsx internal> timer_executor",
+      "count_control": 211,
+      "count_candidate": 225,
+      "instructions_delta": -1070327634
+    },
+    {
+      "label": "cdk_reply_or_reject",
+      "count_control": 5987,
+      "count_candidate": 5716,
+      "instructions_delta": -991884680
+    },
+    {
+      "label": "timer_scope_reply_or_reject",
+      "count_control": 211,
+      "count_candidate": 225,
+      "instructions_delta": 10989315
+    }
+  ],
+  "limits": [
+    "Observer adds4candidate rounds and changes latency/batches; do not substitute its placement for ordinary throughput.",
+    "The complete-entry instruction saving is measured on exact-work observer pipelines, includes changed composition and matched probe overhead.",
+    "Cycle debits are not an instruction substitute; ordinary round count unchanged at16canisters.",
+    "Fresh reused87e observer control indexed; no build or benchmark rerun by reviewer.",
+    "No Chat or lifecycle qualification inferred from this result."
+  ]
+}

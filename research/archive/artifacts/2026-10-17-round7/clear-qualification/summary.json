@@ -1,0 +1,401 @@
+{
+  "status": "complete",
+  "qualification_only_not_performance_comparison": true,
+  "pocketic_version": "pocket-ic-server 16.0.0",
+  "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "wasm64_artifacts": 2,
+  "cases_passed": 2,
+  "same_format_keep_not_old_format_migration": true,
+  "clear_trap_retry_checks": 6,
+  "packed_map_trap_retry_checks": 2,
+  "radix_parent_link_trap_retry_checks": 2,
+  "inline_hash_trap_retry_checks": 2,
+  "partial_clear_keep_checks": 2,
+  "compiler_input_closures": 2,
+  "source_inputs": 263,
+  "source_archive_members": 263,
+  "source_archive_sha256": "cd30ca9d9495edfe46644dc35972967b2de7ada04df1a5eb48d50c1bde606fd9",
+  "source_archive_bytes": 621208,
+  "receipts": {
+    "build-execution.json": {
+      "path": "research/artifacts/2026-10-17-round7/clear-qualification/build-execution.json",
+      "sha256": "59d106cebf8ed8749069d3fa358fb284181a026899bdc43f4a431bddc047a0a0"
+    },
+    "sources.json": {
+      "path": "research/artifacts/2026-10-17-round7/clear-qualification/sources.json",
+      "sha256": "2d28c831b2a7d3f802a3908b0242018ae8e4ffffaffa271875451f811c28a995"
+    },
+    "artifacts.json": {
+      "path": "research/artifacts/2026-10-17-round7/clear-qualification/artifacts.json",
+      "sha256": "05bcb1276d988be25241ff603b56ba9afb126d5a39eb27b8ac1948f0ec8ced40"
+    },
+    "compiler-inputs.json": {
+      "path": "research/artifacts/2026-10-17-round7/clear-qualification/compiler-inputs.json",
+      "sha256": "e6c2640e53884bc513f9ff841f20ae42c526cabdf1d9f5de008e278a61402eeb"
+    },
+    "source-archive.json": {
+      "path": "research/artifacts/2026-10-17-round7/clear-qualification/source-archive.json",
+      "sha256": "fd7a8a19cd67eb220ec285f604377a84691734668ff7e499e0c740e022b1d8b6"
+    },
+    "execution.json": {
+      "path": "research/artifacts/2026-10-17-round7/clear-qualification/execution.json",
+      "sha256": "476fe02b006d7512a9129a26de94691cc40cd398417bf1571da44c82386b4c9c"
+    }
+  },
+  "cleanup": {
+    "drivers_reaped": 2,
+    "temporary_directories_removed": 2,
+    "remaining_owned_servers": 0
+  },
+  "cases": [
+    {
+      "label": "pooling-retained",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round7/clear-qualification/pooling-retained.json",
+        "sha256": "d8d580a889e1e467fcb8e4688c14603203d98032ff1fb5edee0201f4c1dc6b94"
+      },
+      "placement": "retained",
+      "encoded_boundary_widths": [
+        1024,
+        1025,
+        256,
+        2048,
+        2049
+      ],
+      "inline_private_slot_deltas": [
+        {
+          "kind": 0,
+          "private_slot_bytes": 272,
+          "private_slots": 3
+        },
+        {
+          "kind": 1,
+          "private_slot_bytes": 272,
+          "private_slots": 3
+        },
+        {
+          "kind": 2,
+          "private_slot_bytes": 464,
+          "private_slots": 6
+        },
+        {
+          "kind": 3,
+          "private_slot_bytes": 464,
+          "private_slots": 6
+        }
+      ],
+      "clear_initial_entries": [
+        48,
+        114,
+        114
+      ],
+      "clear_reference_weights": [
+        2,
+        3,
+        1
+      ],
+      "clear_trap_retry_checks": 3,
+      "clear_partial_keep_vector": [
+        23,
+        8,
+        8,
+        79,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        63,
+        64,
+        79,
+        80,
+        95,
+        96,
+        111,
+        112,
+        63,
+        64,
+        79,
+        80,
+        95,
+        96,
+        111,
+        112
+      ],
+      "source_derived_release_batch_geometry": {
+        "capacity": 64,
+        "hash_map_trap": {
+          "flush_lengths": [
+            64,
+            1
+          ],
+          "ordinary_entries": 47,
+          "pooled_entries": 51,
+          "private_nodes": 14,
+          "queued_slots": 65
+        },
+        "hash_set_trap": {
+          "flush_lengths": [
+            64,
+            48
+          ],
+          "pooled_entries": 98,
+          "private_nodes": 14,
+          "queued_slots": 112
+        },
+        "source_derived": true,
+        "whole_refill_drain": {
+          "hash_map_queued_slots": 87,
+          "hash_set_queued_slots": 144,
+          "private_nodes_each": 30
+        }
+      },
+      "packed_map_entries_after_retry": 31,
+      "radix_keys_after_retry": 66,
+      "hash_inline": {
+        "prepared_entries": 32,
+        "groups_after_mutation": 33,
+        "entries_after_retry": 34,
+        "entries_after_collision_removal_and_zero_reinsert": 33,
+        "late_trap_and_same_input_retry": true,
+        "populated_same_contract_keep": true,
+        "bounded_clear_and_refill": true
+      },
+      "final_stats": [
+        0,
+        0,
+        86016,
+        1328128,
+        88,
+        120064,
+        16,
+        0,
+        1327616,
+        512
+      ],
+      "final_memory": {
+        "stable_capacity_bytes": 65536,
+        "state": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          22,
+          0
+        ],
+        "stats": [
+          0,
+          0,
+          86016,
+          1328128,
+          88,
+          120064,
+          16,
+          0,
+          1327616,
+          512
+        ],
+        "wasm_capacity_bytes": 18153472
+      }
+    },
+    {
+      "label": "pooling-stable",
+      "report": {
+        "path": "research/artifacts/2026-10-17-round7/clear-qualification/pooling-stable.json",
+        "sha256": "1162ec22d588c97f94c980374dfd902d759e09eb22365df0d4ce1c7cbd4f159d"
+      },
+      "placement": "stable",
+      "encoded_boundary_widths": [
+        1024,
+        1025,
+        256,
+        2048,
+        2049
+      ],
+      "inline_private_slot_deltas": [
+        {
+          "kind": 0,
+          "private_slot_bytes": 272,
+          "private_slots": 3
+        },
+        {
+          "kind": 1,
+          "private_slot_bytes": 272,
+          "private_slots": 3
+        },
+        {
+          "kind": 2,
+          "private_slot_bytes": 464,
+          "private_slots": 6
+        },
+        {
+          "kind": 3,
+          "private_slot_bytes": 464,
+          "private_slots": 6
+        }
+      ],
+      "clear_initial_entries": [
+        48,
+        114,
+        114
+      ],
+      "clear_reference_weights": [
+        2,
+        3,
+        1
+      ],
+      "clear_trap_retry_checks": 3,
+      "clear_partial_keep_vector": [
+        23,
+        8,
+        8,
+        79,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        63,
+        64,
+        79,
+        80,
+        95,
+        96,
+        111,
+        112,
+        63,
+        64,
+        79,
+        80,
+        95,
+        96,
+        111,
+        112
+      ],
+      "source_derived_release_batch_geometry": {
+        "capacity": 64,
+        "hash_map_trap": {
+          "flush_lengths": [
+            64,
+            1
+          ],
+          "ordinary_entries": 47,
+          "pooled_entries": 51,
+          "private_nodes": 14,
+          "queued_slots": 65
+        },
+        "hash_set_trap": {
+          "flush_lengths": [
+            64,
+            48
+          ],
+          "pooled_entries": 98,
+          "private_nodes": 14,
+          "queued_slots": 112
+        },
+        "source_derived": true,
+        "whole_refill_drain": {
+          "hash_map_queued_slots": 87,
+          "hash_set_queued_slots": 144,
+          "private_nodes_each": 30
+        }
+      },
+      "packed_map_entries_after_retry": 31,
+      "radix_keys_after_retry": 66,
+      "hash_inline": {
+        "prepared_entries": 32,
+        "groups_after_mutation": 33,
+        "entries_after_retry": 34,
+        "entries_after_collision_removal_and_zero_reinsert": 33,
+        "late_trap_and_same_input_retry": true,
+        "populated_same_contract_keep": true,
+        "bounded_clear_and_refill": true
+      },
+      "final_stats": [
+        0,
+        0,
+        86016,
+        2655232,
+        88,
+        120064,
+        16,
+        0,
+        1327616,
+        1327616
+      ],
+      "final_memory": {
+        "stable_capacity_bytes": 1376256,
+        "state": [
+          3,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          22,
+          1
+        ],
+        "stats": [
+          0,
+          0,
+          86016,
+          2655232,
+          88,
+          120064,
+          16,
+          0,
+          1327616,
+          1327616
+        ],
+        "wasm_capacity_bytes": 18153472
+      }
+    }
+  ],
+  "limits": [
+    "Batch release counts and selected32 split geometry are source-derived, not runtime tracing.",
+    "The budget-one inline Hash clear proves a valid32-key subset, not a prescribed removed key.",
+    "Collision removal/reinsert does not separately prove automatic one-entry external-chain-to-inline conversion.",
+    "Same-contract KEEP is not migration from a historical internal format.",
+    "Retained evidence is logical values, reference counts, counters and capacities, not a complete Wasm image."
+  ]
+}

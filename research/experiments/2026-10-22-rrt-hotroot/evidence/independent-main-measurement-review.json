@@ -1,0 +1,74 @@
+{
+  "status": "PASS_FINAL_MAIN_ARTIFACT",
+  "utc": "2026-10-22T20:22:02.625992+00:00",
+  "mainCommit": "f2de1963d4b926b036d0a26f1ec220b3ba9f6919",
+  "preparedWasmSHA256": "27c8881e9e35acf8c4fc3179573a5558b55e990a0c56c91825de5747d7643b5c",
+  "resultSHA256": "b924ec765157e021d6885e68fd8a0836f338fd582bb011663622860c0b3dc6db",
+  "rawShards": 1648,
+  "rawFinishedExecutions": 44272,
+  "completeReplicated": {
+    "executions": 25091,
+    "instructions": 91322796854,
+    "pageAccessInstructions": 47282480000,
+    "access64": 313893,
+    "dirty64": 277138,
+    "errors": 0
+  },
+  "exactWork": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": 202800,
+    "processedEndpointMessages": 180000,
+    "dispatches": 27600,
+    "wireItems": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024,
+    "traps": 0
+  },
+  "completionRounds": 49,
+  "simulatedMillis": 29400,
+  "latencyMillis": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 4800,
+    "p95": 11400,
+    "maximum": 18600
+  },
+  "physicalCalls": 2434,
+  "fleetCapacityBytes": {
+    "wasm_memory_size": 269484032,
+    "stable_memory_size": 0
+  },
+  "allMeasuredPhaseFunctionWorkLatencyCapacityMetricsEqualBranch": true,
+  "unchangedSourceProcessReceipt": {
+    "returncode": 0,
+    "source_unchanged": true,
+    "changed_inputs": [],
+    "process_host_seconds": 432.5929153630277,
+    "runner_sha256": "daaf13fde7eab0c28b5963ea2ce36df01ccd52d1297290a93f2e3040280654c8"
+  },
+  "lifecycleChecks": {
+    "heavy_graphs_and_typed_block_bytes": true,
+    "drained_composed_root_keep_preserves_history_replay_counters_peers_and_metrics": true,
+    "fresh_heavy_work_after_keep": true,
+    "pending_work_keep_rejected_without_refresh_or_state_loss": true,
+    "original_wait_continues_then_drained_keep_succeeds": true
+  },
+  "freshLocalIngress": {
+    "samples": 32,
+    "meanInstructions": 743666.46875,
+    "meanHeapFees": 725000,
+    "allFortyWorkflowsDrained": true
+  },
+  "limits": [
+    "No reviewer build or new benchmark; recorded raw traces/gates independently audited.",
+    "Qualified finalMain27c and branch9768 binaries are kept distinct although observed totals match.",
+    "Finished entries exclude aborted DTS and scheduler-only billing; observer dirty coverage unavailable, not zero.",
+    "One deterministic Heavy run per binary; latency summaries checked against recorded host results, not an independent statistical study."
+  ]
+}

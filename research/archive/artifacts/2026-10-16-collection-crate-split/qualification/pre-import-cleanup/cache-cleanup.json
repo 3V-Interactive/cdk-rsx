@@ -1,0 +1,9 @@
+{
+  "removed_obsolete_generated_native_outputs": [
+    "ver1/target/x86_64-unknown-linux-gnu/debug/build/icrustmem",
+    "ver1/target/x86_64-unknown-linux-gnu/debug/build/icrustmem-bench",
+    "ver1/target/x86_64-unknown-linux-gnu/debug/build/rsx-wasm",
+    "ver1/target/x86_64-unknown-linux-gnu/debug/build/rsx-candid"
+  ],
+  "preserved": "Current package outputs, release harnesses and all research artifacts"
+}

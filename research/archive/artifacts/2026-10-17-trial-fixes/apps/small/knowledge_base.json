@@ -1,0 +1,423 @@
+{
+  "status": "passed",
+  "verdict": "happy with caveats",
+  "scope": "small native and actual PocketIC author qualification; large final-source rerun pending separate root go",
+  "sdk": {
+    "baseline_git_head": "976a31e317b35953af70900d293b7ef6d938d47f",
+    "source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+    "manifest_sha256": "1d09c0c2d0dc1ba2f3329555bae4049eb8ef88720910e9c1887e3752091eb8e3",
+    "files_verified_before_after_and_after_ic": 404,
+    "store_format": 10,
+    "fresh_format10_v1_and_v2": true,
+    "kernel_format_migration": false
+  },
+  "commands": {
+    "build": "bash playground/knowledge_base/followup/build.sh",
+    "runner_type_fix": "shared build.lock: cargo build --manifest-path followup/runner/Cargo.toml --target x86_64-unknown-linux-gnu --offline --locked --bin kb-followup; private copy before release",
+    "execute": "source followup/env.sh; ./followup/bin/kb-followup > followup/logs/pocketic-run.log 2>&1"
+  },
+  "native": {
+    "v1": {
+      "passed": 5,
+      "failed": 0,
+      "log_sha256": "20c6d719c3fedeb83ddfabce42405f6b4118682695caae691fcdda4a960151e3"
+    },
+    "v2": {
+      "passed": 7,
+      "failed": 0,
+      "log_sha256": "22002405e8a94c3b203edd3e86eb702df94b7206caae61c085b3febd6f54420c"
+    }
+  },
+  "native_total_passed": 12,
+  "pocketic": {
+    "completed_scenarios": 1,
+    "fresh_canister_installs": 1,
+    "successful_keep_upgrades": 1,
+    "fresh_prepared_wasms": 2,
+    "checks": [
+      "all published Blob identities, bytes, metadata, auth and counts unchanged across KEEP",
+      "recursive folder and catalog document aliases preserved",
+      "pre-KEEP pending chunk survives and contributes to exact final 256 KiB content",
+      "separate pending upload can append and cancel after KEEP without changing published Blob or version",
+      "unauthorized uploads reject before and after KEEP; chunk and incomplete publication bounds",
+      "V2 summary visible through aliases; shared docs survive recursive folder deletion",
+      "dedicated cleanup budget0 is status only; budget1 completion uses committed pending"
+    ],
+    "dataset": {
+      "documents": 3,
+      "folders_including_root": 3,
+      "pending_before_keep": [
+        {
+          "after_keep": "finish",
+          "appended": 65536,
+          "document": 7,
+          "expected": 262144
+        },
+        {
+          "after_keep": "append then cancel",
+          "appended": 32768,
+          "document": 8,
+          "expected": 131072
+        }
+      ],
+      "shared_pins": 2,
+      "workspaces": 1
+    },
+    "keep": {
+      "host_seconds": 0.517764677,
+      "ic_budgets": "unchanged application subnet defaults",
+      "message_id": "RawMessageId { effective_principal: SubnetId([217, 202, 175, 149, 11, 20, 212, 149, 168, 64, 196, 10, 120, 254, 52, 116, 174, 203, 0, 70, 35, 28, 188, 224, 31, 193, 31, 51, 2]), message_id: [104, 242, 122, 104, 29, 245, 25, 199, 177, 112, 234, 201, 3, 65, 13, 250, 24, 112, 189, 24, 63, 88, 66, 73, 128, 80, 52, 238, 68, 128, 115, 34] }",
+      "round_limit": 10000,
+      "scheduler_rounds": 1,
+      "terminal": "Ok",
+      "waiting": "public submit/status/tick, same message, final tick checked"
+    },
+    "published_blob_identities_compared": 3,
+    "published_blobs_equal_immediately_after_keep": true,
+    "upload_cleanup": {
+      "budget": 1,
+      "calls": 1,
+      "committed_counters": [
+        [
+          "store_exposed_bytes",
+          2703872
+        ],
+        [
+          "store_logical_high_water_bytes",
+          2655232
+        ],
+        [
+          "allocated_block_bytes",
+          594688
+        ],
+        [
+          "allocated_blocks",
+          83
+        ],
+        [
+          "private_slots",
+          4
+        ],
+        [
+          "private_slot_bytes",
+          296
+        ],
+        [
+          "pool_reserved_bytes",
+          8192
+        ],
+        [
+          "live_resources",
+          22
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "descriptor_pages",
+          1
+        ],
+        [
+          "arenas",
+          2
+        ],
+        [
+          "allocation_groups",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          0
+        ],
+        [
+          "retained_exposed_bytes",
+          1327616
+        ],
+        [
+          "stable_capacity_bytes",
+          1376256
+        ]
+      ],
+      "terminal_pending": false,
+      "work_units": 0,
+      "zero_budget_pending": false,
+      "zero_budget_retired": 0
+    },
+    "subtree_cleanup": {
+      "budget": 1,
+      "calls": 26,
+      "committed_counters": [
+        [
+          "store_exposed_bytes",
+          2703872
+        ],
+        [
+          "store_logical_high_water_bytes",
+          2655232
+        ],
+        [
+          "allocated_block_bytes",
+          583424
+        ],
+        [
+          "allocated_blocks",
+          55
+        ],
+        [
+          "private_slots",
+          3
+        ],
+        [
+          "private_slot_bytes",
+          232
+        ],
+        [
+          "pool_reserved_bytes",
+          8192
+        ],
+        [
+          "live_resources",
+          14
+        ],
+        [
+          "retired_resources",
+          0
+        ],
+        [
+          "descriptor_pages",
+          1
+        ],
+        [
+          "arenas",
+          2
+        ],
+        [
+          "allocation_groups",
+          0
+        ],
+        [
+          "group_reserved_bytes",
+          0
+        ],
+        [
+          "retained_exposed_bytes",
+          1327616
+        ],
+        [
+          "stable_capacity_bytes",
+          1376256
+        ]
+      ],
+      "terminal_pending": false,
+      "work_units": 26,
+      "zero_budget_pending": true,
+      "zero_budget_retired": 1
+    },
+    "rpc_count_not_instrumented": true,
+    "client_version": "16.0.0",
+    "server_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "metrics": {
+    "wasm_bytes": {
+      "v1": 1683581,
+      "v2": 2049558
+    },
+    "storage_before_keep": {
+      "store_exposed_bytes": 2703872,
+      "store_logical_high_water_bytes": 2655232,
+      "allocated_block_bytes": 402688,
+      "allocated_blocks": 89,
+      "private_slots": 4,
+      "private_slot_bytes": 296,
+      "pool_reserved_bytes": 8192,
+      "live_resources": 24,
+      "retired_resources": 0,
+      "descriptor_pages": 1,
+      "arenas": 2,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "retained_exposed_bytes": 1327616,
+      "stable_capacity_bytes": 1376256
+    },
+    "storage_after_keep": {
+      "store_exposed_bytes": 2703872,
+      "store_logical_high_water_bytes": 2655232,
+      "allocated_block_bytes": 403200,
+      "allocated_blocks": 91,
+      "private_slots": 4,
+      "private_slot_bytes": 296,
+      "pool_reserved_bytes": 8192,
+      "live_resources": 24,
+      "retired_resources": 0,
+      "descriptor_pages": 1,
+      "arenas": 2,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "retained_exposed_bytes": 1327616,
+      "stable_capacity_bytes": 1376256
+    },
+    "interpretation": "observed small populated conversion footprint; combined app/SDK costs; not a kernel-overhead isolation",
+    "ic_instruction_samples_collected": false,
+    "management_memory_metrics_collected": false,
+    "large_scale_final_source_measured": false
+  },
+  "artifacts": {
+    "knowledge-base-followup-v1.SHA256SUMS": {
+      "sha256": "e6ac4b6db9119a5367eb0717d6c91f93d231b918a1c812785ead4ece6b0cc149",
+      "bytes": 617
+    },
+    "knowledge-base-followup-v1.build.json": {
+      "sha256": "4127d32caa03c13aacd8da066387632b9960597d618234f3cb6166ab5b7790b4",
+      "bytes": 1302
+    },
+    "knowledge-base-followup-v1.did": {
+      "sha256": "b12296192172df5420045b7aaf5b88db4b5d423650b3ab82a934b537c0cf318a",
+      "bytes": 3184
+    },
+    "knowledge-base-followup-v1.inspect.json": {
+      "sha256": "10bd4df3bf04e48008bcb9f2bbe66c7879d336d71eeaeab0af5be74c76b300af",
+      "bytes": 60
+    },
+    "knowledge-base-followup-v1.memory.json": {
+      "sha256": "7659c258e72f70e3c9bd8126906934161524f15c26c99c0143f3263064229a74",
+      "bytes": 474
+    },
+    "knowledge-base-followup-v1.toolchain.txt": {
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    "knowledge-base-followup-v1.wasm": {
+      "sha256": "580e45ad0c213c75288d31a345cf961acaa3fbc9aad763fb3f20065343c79490",
+      "bytes": 1683581
+    },
+    "knowledge-base-followup-v2.SHA256SUMS": {
+      "sha256": "db95fc0a6459694f487f6d351a429c743acb4ed7f978e2260c72c7bbfc3a25d7",
+      "bytes": 617
+    },
+    "knowledge-base-followup-v2.build.json": {
+      "sha256": "d2750b463d535a6c7505a92f8b2eb7139e5ebfdaa2820c0917c47c6d3b05eaa0",
+      "bytes": 1364
+    },
+    "knowledge-base-followup-v2.did": {
+      "sha256": "0eac0c3e25937addeabe3f41cf858c3d82ccf7777281bf8e04591b6d4b03e759",
+      "bytes": 3232
+    },
+    "knowledge-base-followup-v2.inspect.json": {
+      "sha256": "60d853b5c72ed065f48a6d10bb1a9a0d22eb4b58faf319681b2d976eda349310",
+      "bytes": 60
+    },
+    "knowledge-base-followup-v2.memory.json": {
+      "sha256": "3bf7ac9acbc81276835a8a465cd46b8e46dc7a0e9e0a78a4acc7c5d2a2a752a0",
+      "bytes": 474
+    },
+    "knowledge-base-followup-v2.toolchain.txt": {
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    "knowledge-base-followup-v2.wasm": {
+      "sha256": "0a55e464f36c1d0c3480a829f7f5584ee3b2e1b43555b0523639990e91688f0f",
+      "bytes": 2049558
+    }
+  },
+  "runner": {
+    "sha256": "748985b2d791f0055991949845b3fd5517ff9879340ce1ef0f4ce325b64393a2",
+    "bytes": 30762024
+  },
+  "source_inputs": {
+    "Cargo.toml": "98fa501558d1a2971333f66d1bfebaf2165f47e6bb41532f18824db6c1e4fd86",
+    "Cargo.lock": "eb0685c5b68e906827c6b34fe16d9e57701361f6afeb4b0e512fa03797c6767c",
+    "src/api.rs": "0fb686b7e53b41b8a63be6c26f7a32c75c969fa7175cb272efb201d191d589a6",
+    "src/auth.rs": "42615f2cdd08816c730582c53e53e281d33079fc627e25b35db4cc15368b01e8",
+    "src/document/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/document/memory/v1.rs": "04434e22802600e016f1dff572476493ebf368dd703e03491c12555e49a6f1e4",
+    "src/document/memory/v2.rs": "3e828248d19b14fff551e46b1e182fc01c2720dc2363647d3aacae0624e7420e",
+    "src/document/mod.rs": "e4cbefe24c75326b5229ddda94183d0891aedc5a35e013116d377e49e113f8e0",
+    "src/folder/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/folder/memory/v1.rs": "6d8fca2d4bfe17d68c89cabf5202d75f7187635eba04021ad748cee22a9c96c3",
+    "src/folder/memory/v2.rs": "c1863b48599674aaed42bbb2937be8029031178dae4117940fd49945c286173c",
+    "src/folder/mod.rs": "b09f52b1773609e1410f4a89bd44bf9ebbb6d3b0fea1ba15ff47b2dafe94c526",
+    "src/lib.rs": "644ba75517b70214b5156da7e9906e7c99f95bda76e12b640a48861c844e6c91",
+    "src/library/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/library/memory/v1.rs": "d37bd8cb8a7f2413eedefb12149680ed712e31f79df182634d0bce0397e55d48",
+    "src/library/memory/v2.rs": "6d386d9c8fc9389a990971b7d412d4ed8d2bba4d2d1db7c0990d6560546f213a",
+    "src/library/mod.rs": "1574d481a1e518650ac7850146a17653f6b5eccfdbef79e4846da52968cf5bf7",
+    "src/profile.rs": "5123c2acbf6dec6acffe19a635fcdbf3857d3a91e33832667f558de341b514d3",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "9ea6c71e534fca67714198f6429c83159b033a17d4b497770e3832009fbc4f1d",
+    "src/root/memory/v2.rs": "6872f39a14f3a5460a0deaa836755bc6267f052ef72f989e127409810d4df252",
+    "src/root/mod.rs": "424bd87a9d5fc52431e3817b7f36fee4478c189413ffd81374e036dda70639be",
+    "src/root/tests.rs": "88cdf05ebf9b66d0158f12c8c5f2a7a7b6c0c5f44cdfc9e4140636e99a91d986",
+    "src/tests.rs": "fd7e6a8536c85df45c3af17a0f22393339b464d04546c3609d9f88aac3e01404",
+    "followup/runner/Cargo.toml": "049f7d2484d00f91bfe6405e51a21891c1489a4287124af44d97ad21aad13d88",
+    "followup/runner/Cargo.lock": "148e9599940be7e1ad3fdc85e1e40d5c2fb6ea0a9fb007f0f99990f42e737478",
+    "followup/runner/src/main.rs": "da1ebde38a93ce7d6463e76a28e4afbece21a0e00a00ae7b5c1fc9b3b57ce799",
+    "followup/runner/src/support.rs": "1750617dd31233f0c0b42d80d4e663042772afe04136767a76c31136795193cf",
+    "followup/env.sh": "fbe520537b7b4da76422aacf669f61b774ec0ac57e27d27536736d96e0788e8c",
+    "followup/build.sh": "95cce873809404bb01ead9c97fd2c575e92205b3a4c729523b49ed017e2a9fef",
+    "followup/build-locked.sh": "61671067d9996a2cbc229c6fa721787f3b69e32cff9781906bec2c8a5e7cb8a1",
+    "followup/source-check.py": "4f90d06bb631b423aa4e1a083a29eb3b8b6230108c0a27d152632c198b700f9a"
+  },
+  "frozen_memory_contracts_sha256": {
+    "src/document/memory/v1.rs": "04434e22802600e016f1dff572476493ebf368dd703e03491c12555e49a6f1e4",
+    "src/document/memory/v2.rs": "3e828248d19b14fff551e46b1e182fc01c2720dc2363647d3aacae0624e7420e",
+    "src/folder/memory/v1.rs": "6d8fca2d4bfe17d68c89cabf5202d75f7187635eba04021ad748cee22a9c96c3",
+    "src/folder/memory/v2.rs": "c1863b48599674aaed42bbb2937be8029031178dae4117940fd49945c286173c",
+    "src/library/memory/v1.rs": "d37bd8cb8a7f2413eedefb12149680ed712e31f79df182634d0bce0397e55d48",
+    "src/library/memory/v2.rs": "6d386d9c8fc9389a990971b7d412d4ed8d2bba4d2d1db7c0990d6560546f213a",
+    "src/root/memory/v1.rs": "9ea6c71e534fca67714198f6429c83159b033a17d4b497770e3832009fbc4f1d",
+    "src/root/memory/v2.rs": "6872f39a14f3a5460a0deaa836755bc6267f052ef72f989e127409810d4df252"
+  },
+  "all_eight_frozen_contracts_unchanged": true,
+  "owner_local_audit": {
+    "root": "own library handle delegates opaque Library upgrade",
+    "library": "own workspace map delegates Folder and Document handles",
+    "folder": "own recursive children and document maps delegate owner upgrades",
+    "document": "own frozen fields adopt Blob and pending BlobBuilder; no content copy"
+  },
+  "cleanup": {
+    "exit": "signal: 9 (SIGKILL)",
+    "kill_requested": true,
+    "pid": 3098977,
+    "wait_completed": true,
+    "pid_absent_after_wait": true
+  },
+  "initial_setup_failure": {
+    "cause": "host Vec<i32> inference in nested folder path; fixed to Vec<u64>",
+    "sdk_defect": false,
+    "native_tests_repeated": false,
+    "wasms_rebuilt_after_runner_only_fix": false,
+    "unchanged_wasm_inputs_verified": true,
+    "changed_files_after_wasm_build": [
+      "followup/runner/src/main.rs"
+    ],
+    "preserved_log": "logs/pocketic-run-setup-type-error.log",
+    "reaped": {
+      "exit": "signal: 9 (SIGKILL)",
+      "kill_requested": true,
+      "pid": 3098556,
+      "wait_completed": true
+    }
+  },
+  "preservation": {
+    "original_wasm_hashes_verified": [
+      "ea4487293ba2ae887753ba31f77c8c3da89ee2470c51be32bbc179f5996ddac9",
+      "73f563ffcb95d557a8ea811af2997864e6707be2e4bca307c3bab83dbbb3b23c"
+    ],
+    "original_large_report_sha256": "f16a75796105d2d222564679310895f3a511218806bba3c65695e0f8c86fc564",
+    "original_receipts_logs_wasms_unchanged": true,
+    "large_preparation_only": "large/README.md"
+  },
+  "caveats": [
+    "Generic durable upgrade Engine/Job overhead is not removed or isolated here.",
+    "100k final-source retained/stable/allocated comparison is unmeasured, awaiting serial slot.",
+    "Pending builder identity remains opaque; exact resumed prefix/full content proves durability.",
+    "Observed small conversion adds512 allocated bytes; retained/stable/descriptor/live/retired unchanged."
+  ],
+  "developer_friction": [
+    "Rust generic Candid argument Vec element type required explicit u64 in host runner.",
+    "Public ReclaimProgress needs a small Candid transport DTO; its committed pending contract is clearer.",
+    "ic_principal is now enabled through ordinary cdk-rsx dependency; frozen byte-based auth schema needed no change.",
+    "Named-service and durable-publication compiled recipes resolve the original documentation gaps."
+  ]
+}

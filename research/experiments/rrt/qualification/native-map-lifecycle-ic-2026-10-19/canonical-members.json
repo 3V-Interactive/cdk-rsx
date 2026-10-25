@@ -1,0 +1,98 @@
+{
+  "v1/bindings.mjs": {
+    "bytes": 1451,
+    "sha256": "e03ee2e9b8d1c7b2f431ec8bb2227551f5c74743ed2a09fb4e230515a1452fdc"
+  },
+  "v1/native-map-lifecycle.SHA256SUMS": {
+    "bytes": 581,
+    "sha256": "a95911ea9419be1b5c78658593bcfab7e83759e7a9889e90e7a584d350fc79d6"
+  },
+  "v1/native-map-lifecycle.build.json": {
+    "bytes": 1448,
+    "sha256": "7dfdda9c0ed4f42d3617b4a3b91e052bfd258eaedbf242c96c11fbdcf43cd4ee"
+  },
+  "v1/native-map-lifecycle.did": {
+    "bytes": 776,
+    "sha256": "0358ae35aba5430593c7e7f89af6d6a32977ce53cdaddaf2755bc85533e261bf"
+  },
+  "v1/native-map-lifecycle.inspect.json": {
+    "bytes": 59,
+    "sha256": "549e4eafb35674649a7dfc033e68bffd099635320c4dd3819ebb20f53e968b09"
+  },
+  "v1/native-map-lifecycle.memory.json": {
+    "bytes": 626,
+    "sha256": "72443b3c5e742225f358dce5c2c0eb6bb4415f65b9529a3d9105722d98991ad8"
+  },
+  "v1/native-map-lifecycle.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "v1/native-map-lifecycle.wasm": {
+    "bytes": 1116678,
+    "sha256": "17b1f01db0dc4b7f905ecf9481bc08234b2391217d21e915aa08eb8f9ead5663"
+  },
+  "replacement/bindings.mjs": {
+    "bytes": 1451,
+    "sha256": "e03ee2e9b8d1c7b2f431ec8bb2227551f5c74743ed2a09fb4e230515a1452fdc"
+  },
+  "replacement/native-map-lifecycle.SHA256SUMS": {
+    "bytes": 581,
+    "sha256": "711a585748b679b8cacca4f6fb84ae25d1c3f3475361264e8e61c7979a6f32e5"
+  },
+  "replacement/native-map-lifecycle.build.json": {
+    "bytes": 1522,
+    "sha256": "5f0f23adbc1acabee4ae268a87b45c77849f3d8908b99f4ba845e71c060b01a6"
+  },
+  "replacement/native-map-lifecycle.did": {
+    "bytes": 776,
+    "sha256": "0358ae35aba5430593c7e7f89af6d6a32977ce53cdaddaf2755bc85533e261bf"
+  },
+  "replacement/native-map-lifecycle.inspect.json": {
+    "bytes": 59,
+    "sha256": "549e4eafb35674649a7dfc033e68bffd099635320c4dd3819ebb20f53e968b09"
+  },
+  "replacement/native-map-lifecycle.memory.json": {
+    "bytes": 626,
+    "sha256": "72443b3c5e742225f358dce5c2c0eb6bb4415f65b9529a3d9105722d98991ad8"
+  },
+  "replacement/native-map-lifecycle.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "replacement/native-map-lifecycle.wasm": {
+    "bytes": 1116678,
+    "sha256": "d03fe5883cba1f3d064cfb8c76b38c56e0a36fb2968fbf0736ab16fea136a88c"
+  },
+  "incompatible/bindings.mjs": {
+    "bytes": 1451,
+    "sha256": "e03ee2e9b8d1c7b2f431ec8bb2227551f5c74743ed2a09fb4e230515a1452fdc"
+  },
+  "incompatible/native-map-lifecycle.SHA256SUMS": {
+    "bytes": 581,
+    "sha256": "377f393bb8e3622ac543ed3cf9170de57303674069df7a61a38231826a28d11f"
+  },
+  "incompatible/native-map-lifecycle.build.json": {
+    "bytes": 1510,
+    "sha256": "7bf31c76bb0601dd6a128e174abb71ad11bdadf9ed8fe74a0679d4597627d8f2"
+  },
+  "incompatible/native-map-lifecycle.did": {
+    "bytes": 776,
+    "sha256": "0358ae35aba5430593c7e7f89af6d6a32977ce53cdaddaf2755bc85533e261bf"
+  },
+  "incompatible/native-map-lifecycle.inspect.json": {
+    "bytes": 59,
+    "sha256": "1b7f0c7f01adbda311af24b0e8fcbd1119f20a529369d75d39922da694b6c410"
+  },
+  "incompatible/native-map-lifecycle.memory.json": {
+    "bytes": 626,
+    "sha256": "72443b3c5e742225f358dce5c2c0eb6bb4415f65b9529a3d9105722d98991ad8"
+  },
+  "incompatible/native-map-lifecycle.toolchain.txt": {
+    "bytes": 214,
+    "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+  },
+  "incompatible/native-map-lifecycle.wasm": {
+    "bytes": 1116671,
+    "sha256": "d94597887fcb553bb5e0452275763abd7832a52fda8e2ab6ac5c844ebc1b68ec"
+  }
+}

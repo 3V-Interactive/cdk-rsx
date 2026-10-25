@@ -1,0 +1,82 @@
+{
+  "created_utc": "2026-10-18T23:42:32.143725+00:00",
+  "scope": "Host native cost screen only; no IC instruction, cycle or Motoko throughput claim",
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "target": "x86_64-unknown-linux-gnu",
+  "profile": "release,thin LTO,one codegen unit",
+  "control_source_commit": "08596b1fadcf8d475098b5d860dad280a6f7d7c6",
+  "inline_source_commit": "c4315e47f689b14032b62a644f84dcc4240ebf63",
+  "sdk_value_slot_original": "7c484f574ca3591d168b566d3bdaaa76359965f4",
+  "sdk_value_slot_static": "28d459997b3060795d83a31ec3ab020139d1e82a",
+  "baseline_scope": "Both variants have Takt source 89e40564 and SDK same-owning-reference proofs; later public-error/mailbox, Reactor phase3 and Rechain changes are absent from both",
+  "command_arguments": [
+    256,
+    32,
+    7
+  ],
+  "medium_dynamic_bytes": 96,
+  "all_variants_checked_immutable_inputs_and_exact_outputs": true,
+  "all_variants_drained_and_reclaimed_to_initial_resource_count": true,
+  "native_takt_tests": {
+    "passed": 54,
+    "failed": 0,
+    "warnings": 0
+  },
+  "native_sdk_tests_reported_by_owner": {
+    "passed": 869,
+    "groups": 122,
+    "source": "28d45999"
+  },
+  "sequence": "embedded process then control process; mode order alternates within each process",
+  "harness_sha256": {
+    "Cargo.toml": "efe8deb9c8830621a8e47bd6ca62bfef3c0b9f7809dd80ccba67ad26719a48f6",
+    "Cargo.lock": "ee6fdc3304d1497f8afdaaa215fdf995c2dd12a44ec8d3bb0381ae47b1218ef8",
+    "src/main.rs": "bf3e06f9bb653a2735239fcf3f68df7aca035c794f0ca1157fca802eb8f6faea"
+  },
+  "binary_sha256": {
+    "control": "5eeb74afdb40f42e435e42b5a62baa2c18602a358a95c05c07a39431f96a770a",
+    "inline": "5053e2fd0d8e8656cdf5cc3cc2055b0d1761985ecc75dc2ec4bca13511d0588f"
+  },
+  "evidence_sha256": {
+    "control.csv": "3cf29869d6f69b292d7b85388bb80b64e92396be1230b9b602c46bec698be4b3",
+    "inline.csv": "3a7101f4dfdda3b400b28da2cf6816ccb3e895f32547fb1dc814dda2a5807889",
+    "summary.json": "7f986c719799e6acf5eb83fda473916916efc29f876ed0c626544e835736d71d",
+    "head-layout.csv": "6bf0c41265f2989da6ac5b128b36c9077177bc36df1efec562355367b6462b19",
+    "head-layout.measured.rs": "04ec9a65cd18d308d45f41ee59b414626421069cf135a55f942f905f9cef0536",
+    "head-layout.measured.toml": "3a88b78ec6747ae91715b0731175d6d1631230d605dec60ac37ecb66382830da",
+    "native.txt": "1d5ae9d90ade93aa3f39781cccb05bd416ba46c0802407640c35d27d3d2a5226"
+  },
+  "caveats": [
+    "Elapsed time is host wall time on a shared build machine; use IC metering to select final performance.",
+    "Stats are committed counts/capacity, not cumulative allocation events.",
+    "Allocated and pool/private-slot bytes overlap; do not add them.",
+    "Explicit post-expiry reclaim work excludes the unchanged eight-unit prepass run by every Actor update.",
+    "Backing bytes remain reserved after all workflow resources return to their initial count.",
+    "Workflow screen is synchronous; it does not measure remote transport, fair turns, callback or child-delivery costs."
+  ],
+  "head_layout_probe": {
+    "scope": "Native size_of of exact current memory module; no copied layout declarations",
+    "source_memory_sha256": "d81457de1c63ead5c879ca18f6b2f7c3e505d4a506e4fc24c8441e8761772f50",
+    "recorded_source_path": "rrt/tmp/takt-head-layout/src/main.rs",
+    "measured_source_sha256": "04ec9a65cd18d308d45f41ee59b414626421069cf135a55f942f905f9cef0536",
+    "measured_manifest_sha256": "3a88b78ec6747ae91715b0731175d6d1631230d605dec60ac37ecb66382830da",
+    "output_sha256": "6bf0c41265f2989da6ac5b128b36c9077177bc36df1efec562355367b6462b19",
+    "portable_probe": "rrt/research/experiments/embedded-payload-layout",
+    "portable_probe_change": "Relative include/dependency paths and formatting only; portable packaging has not been independently rebuilt in this receipt"
+  },
+  "exclusive_target_provenance": {
+    "control_cost": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt-embedded-control/rrt/tmp/target-payload-screen",
+    "inline_cost": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt/rrt/tmp/target-payload-screen",
+    "inline_takt_native": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/takt/rrt/tmp/target-native",
+    "local_package_targets_shared_between_worktrees": false,
+    "shared_cargo_home": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "note": "Targets were built only from their named checkout. Shared package-cache waits are not local-package target reuse."
+  },
+  "combined_source_review": {
+    "source_commit": "6f6faa9a94818b3ff5d53538b101edee7dffc541",
+    "review_kind": "read-only source comparison; no combined native or Wasm claim",
+    "engine_sha256": "57d0f3deec51e3f2e407894b7801c45a4f0cf380f508adaf6f33b6c1e5e38375",
+    "correctness_reference": "0eb31080",
+    "findings": "No blocker. Only intended payload representation changes relative to final correctness Engine; signal and receive_address validation, deadline ordering, late-negative cleanup and resolution address ownership preserved."
+  }
+}

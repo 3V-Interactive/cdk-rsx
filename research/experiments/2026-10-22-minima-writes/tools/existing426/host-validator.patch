@@ -1,0 +1,22 @@
+diff --git a/bench/minima-papers/run.mjs b/bench/minima-papers/run.mjs
+index 6ccd096c..66647915 100644
+--- a/bench/minima-papers/run.mjs
++++ b/bench/minima-papers/run.mjs
+@@ -27,7 +27,7 @@ export function checkInterface(iface) {
+     assert.ok(method.requestNodes<=32);assert.ok(method.responseNodes<=1024);
+   }
+ }
+-export async function loadArtifact(path,label) {
++export async function loadArtifact(path,label,validateInterface=checkInterface) {
+   path=resolve(path);let manifest;
+   if((await stat(path)).isDirectory()) {const names=(await readdir(path)).filter(x=>x.endsWith('.manifest.json'));assert.equal(names.length,1);manifest=join(path,names[0]);}
+   else {assert.ok(path.endsWith('.wasm'));manifest=path.slice(0,-5)+'.manifest.json';}
+@@ -37,7 +37,7 @@ export async function loadArtifact(path,label) {
+   const {verifyBuild}=await import('../../rrt/bench/chat-rsx/scripts/verify-build.mjs');
+   const checked=await verifyBuild(manifest),wasm=await readFile(wasmPath),wireBytes=await readFile(ifacePath),iface=JSON.parse(wireBytes);
+   assert.equal(sha(wasm),parsed.wasmSha256);assert.ok(parsed.outputs.some(x=>resolve(x.path)===ifacePath&&x.sha256===sha(wireBytes)));
+-  checkInterface(iface);
++  validateInterface(iface);
+   const {encodeWireInit}=await import('../../ver1/tools/wire-client.mjs');
+   return {wasm,iface,init:encodeWireInit(iface,[]),receipt:{label,manifestPath:manifest,manifestSha256:sha(await readFile(manifest)),wasmPath,wasmSha256:sha(wasm),interfacePath:ifacePath,interfaceSha256:sha(wireBytes),filesChecked:checked.filesChecked,commit:parsed.commit,features:parsed.features}};
+ }

@@ -1,0 +1,62 @@
+{
+  "status": "complete",
+  "started_unix_ms": 1792196533924,
+  "before": {
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/runner.bin": "6c87b38c798f33728a4c49c411010392db8b488def11e7965603b45d233e4166",
+    "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/source-manifest.json": "2ba7d4de0bfff4b26d37f3ef13268191060ed6609548d86a0a81d26d3cebba08",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/deque-stable-control.wasm": "8f712b2a2b855a6436877327d4f4efbcc006cbc70970666b222388fbd47c3054",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/deque-stable-profile.wasm": "e8a609c4477a7dc9432e41525726794a953eb26c27603cfd9495438f8c422ff4",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/node-store-retained-control.wasm": "f67549db107448678ed1f3438e32a632f3cea7fa55c35d11e070a06a97f0ce86",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/node-store-retained-profile.wasm": "3c1d6b80ef97916d383fee95ece5b84ef796414dcb3a3e6a36c94223714a4d77",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/node-store-stable-control.wasm": "274907b21568cf2901c15cb6244dd1a331610edf84085074f4c243694d986237",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/node-store-stable-profile.wasm": "0f3966a84f54e41dfcdfd94ebb9a324d35e8fcedb32930709710f5c743e8511e"
+  },
+  "temporary": "/srv/shared/code/icrustmem/bench/tmp/p_w2x8c1z",
+  "command": [
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/runner.bin",
+    "--artifacts",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm",
+    "--out",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/results.json",
+    "--server",
+    "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "--trials",
+    "3"
+  ],
+  "pid": 1894669,
+  "exit_code": 0,
+  "after": {
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/runner.bin": "6c87b38c798f33728a4c49c411010392db8b488def11e7965603b45d233e4166",
+    "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/source-manifest.json": "2ba7d4de0bfff4b26d37f3ef13268191060ed6609548d86a0a81d26d3cebba08",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/deque-stable-control.wasm": "8f712b2a2b855a6436877327d4f4efbcc006cbc70970666b222388fbd47c3054",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/deque-stable-profile.wasm": "e8a609c4477a7dc9432e41525726794a953eb26c27603cfd9495438f8c422ff4",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/node-store-retained-control.wasm": "f67549db107448678ed1f3438e32a632f3cea7fa55c35d11e070a06a97f0ce86",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/node-store-retained-profile.wasm": "3c1d6b80ef97916d383fee95ece5b84ef796414dcb3a3e6a36c94223714a4d77",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/node-store-stable-control.wasm": "274907b21568cf2901c15cb6244dd1a331610edf84085074f4c243694d986237",
+    "/srv/shared/code/icrustmem/research/artifacts/2026-10-17-current-profile-v2/wasm/node-store-stable-profile.wasm": "0f3966a84f54e41dfcdfd94ebb9a324d35e8fcedb32930709710f5c743e8511e"
+  },
+  "samples": 144,
+  "raw_sha256": "959b07ca177f2170773e63f3791db1bb951f41e14ac23bf579c44a25c867a5e2",
+  "driver_cleanup": {
+    "pid": 1894669,
+    "signals": [],
+    "reaped": true,
+    "exit_code": 0
+  },
+  "server_cleanup": [
+    {
+      "pid": 1894744,
+      "start": "29644384",
+      "signals": [
+        "SIGTERM"
+      ],
+      "final_state": "zombie",
+      "stopped": true
+    }
+  ],
+  "remaining_owned_servers": 0,
+  "temporary_removed": true,
+  "finished_unix_ms": 1792196544229
+}

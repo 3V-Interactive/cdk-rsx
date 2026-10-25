@@ -1,0 +1,5978 @@
+{
+  "constructor": {
+    "request": {
+      "items": [
+        {
+          "k": "principal"
+        },
+        {
+          "k": "nat"
+        },
+        {
+          "bits": 64,
+          "k": "u"
+        },
+        {
+          "k": "nat"
+        },
+        {
+          "k": "nat"
+        },
+        {
+          "k": "nat"
+        }
+      ],
+      "k": "tuple"
+    },
+    "requestAllocation": 67108864,
+    "requestBytes": 2097152,
+    "requestDepth": 64,
+    "requestNodes": 9437184
+  },
+  "encoding": "postcard",
+  "format": "cdk-rsx-wire-v1",
+  "methods": [
+    {
+      "mode": "update",
+      "name": "addPeer",
+      "request": {
+        "items": [
+          {
+            "k": "principal"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "get_blocks",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "k": "ref",
+              "name": "Type0"
+            },
+            "k": "list"
+          },
+          {
+            "item": {
+              "bits": 8,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type6"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type1"
+        }
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "get_chain_info",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type7"
+          },
+          {
+            "item": {
+              "bits": 8,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type6"
+        },
+        "k": "result",
+        "ok": {
+          "k": "ref",
+          "name": "Type8"
+        }
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "get_format",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "ref",
+        "name": "Type11"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "get_tip_certificate",
+      "request": {
+        "items": [
+          {
+            "item": {
+              "bits": 8,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type6"
+        },
+        "k": "result",
+        "ok": {
+          "item": {
+            "k": "ref",
+            "name": "Type13"
+          },
+          "k": "option"
+        }
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "instruction_profile",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "ref",
+        "name": "Type16"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "rechain_maintenance_error",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "item": {
+          "k": "text"
+        },
+        "k": "option"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "rechain_reconcile_no_archive_created",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "err": {
+          "k": "ref",
+          "name": "Type21"
+        },
+        "k": "result",
+        "ok": {
+          "k": "unit"
+        }
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "rechain_retry_maintenance",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "unit"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "request_status",
+      "request": {
+        "items": [
+          {
+            "k": "nat"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "item": {
+          "k": "ref",
+          "name": "Type22"
+        },
+        "k": "option"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "setEndpointTelemetry",
+      "request": {
+        "items": [
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "setWorkflowTracing",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type23"
+          },
+          {
+            "k": "bool"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "start",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type23"
+          },
+          {
+            "k": "ref",
+            "name": "Type25"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "ref",
+        "name": "Type26"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "state",
+      "request": {
+        "k": "unit"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "ref",
+        "name": "Type27"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "query",
+      "name": "takt_inspect",
+      "request": {
+        "items": [
+          {
+            "k": "ref",
+            "name": "Type33"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "ref",
+        "name": "Type41"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    },
+    {
+      "mode": "update",
+      "name": "test_reject_next",
+      "request": {
+        "items": [
+          {
+            "k": "nat"
+          }
+        ],
+        "k": "tuple"
+      },
+      "requestAllocation": 67108864,
+      "requestBytes": 2097152,
+      "requestDepth": 64,
+      "requestNodes": 9437184,
+      "response": {
+        "k": "bool"
+      },
+      "responseAllocation": 67108864,
+      "responseBytes": 2097152,
+      "responseDepth": 64,
+      "responseNodes": 9437184
+    }
+  ],
+  "types": {
+    "Type0": {
+      "fields": [
+        {
+          "name": "start",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "length",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type1": {
+      "fields": [
+        {
+          "name": "chain",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "log_length",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "blocks",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type2"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "archived_blocks",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type4"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type10": {
+      "fields": [
+        {
+          "name": "recordTransactions",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "maxTransactionBytes",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "maxLocalRecords",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "maxLocalPayloadBytes",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "archiveEnabled",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "maxActiveRecords",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "settleToRecords",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "maxRecordsToArchive",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "maxActiveBytes",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "settleToBytes",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "archiveDelaySeconds",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "archiveAfterSeconds",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "archiveDelayNanos",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "archiveAfterNanos",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type100": {
+      "fields": [
+        {
+          "name": "epoch",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "id",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "kind",
+          "value": {
+            "k": "ref",
+            "name": "Type101"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type101": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Update",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Run",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Remote",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Reply",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Recovery",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Upgrade",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type102": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Done",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type103"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Failed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Changed",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type103": {
+      "fields": [
+        {
+          "name": "blocks",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "caller",
+          "value": {
+            "k": "principal"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type104": {
+      "fields": [
+        {
+          "name": "versions",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "truncated",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "activeVersion",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type105": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Definition",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type44"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Executions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type59"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Archives",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type62"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Snapshot",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type106"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "History",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type88"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Status",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type107"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Revisions",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type104"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type106": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "k": "ref",
+            "name": "Type66"
+          }
+        },
+        {
+          "name": "history",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type88"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type107"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "boundary",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type64"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type107": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Done",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type108"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Failed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Changed",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type108": {
+      "fields": [
+        {
+          "name": "blocks",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "caller",
+          "value": {
+            "k": "principal"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type109": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Definition",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type44"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Executions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type59"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Archives",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type62"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Snapshot",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type110"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "History",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type88"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Status",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type111"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Revisions",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type104"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type11": {
+      "fields": [
+        {
+          "name": "version",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "payload_encoding",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "payload_profile",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "block_hash",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type110": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "k": "ref",
+            "name": "Type66"
+          }
+        },
+        {
+          "name": "history",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type88"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type111"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "boundary",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type64"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type111": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Done",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type112"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Failed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Changed",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type112": {
+      "fields": [
+        {
+          "name": "blocks",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "caller",
+          "value": {
+            "k": "principal"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type113": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Definition",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type44"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Executions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type59"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Archives",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type62"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Snapshot",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type114"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "History",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type88"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Status",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type115"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Revisions",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type104"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type114": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "k": "ref",
+            "name": "Type66"
+          }
+        },
+        {
+          "name": "history",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type88"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type115"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "boundary",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type64"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type115": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Done",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type116"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Failed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Changed",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type116": {
+      "fields": [
+        {
+          "name": "blocks",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "caller",
+          "value": {
+            "k": "principal"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type117": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Definition",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type44"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Executions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type59"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Archives",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type62"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Snapshot",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type118"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "History",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type88"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Status",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type119"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Revisions",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type104"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type118": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "k": "ref",
+            "name": "Type66"
+          }
+        },
+        {
+          "name": "history",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type88"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type119"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "boundary",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type64"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type119": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Done",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type120"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Failed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Changed",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type12": {
+      "fields": [
+        {
+          "name": "canister_id",
+          "value": {
+            "k": "principal"
+          }
+        },
+        {
+          "name": "start",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "end",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type120": {
+      "fields": [
+        {
+          "name": "blocks",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "caller",
+          "value": {
+            "k": "principal"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type121": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Definition",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type44"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Executions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type59"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Archives",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type62"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Snapshot",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type122"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "History",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type88"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Status",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type123"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Revisions",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type104"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type122": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "k": "ref",
+            "name": "Type66"
+          }
+        },
+        {
+          "name": "history",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type88"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type123"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "boundary",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type64"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type123": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Done",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type124"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Failed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Changed",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type124": {
+      "fields": [
+        {
+          "name": "blocks",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "caller",
+          "value": {
+            "k": "principal"
+          }
+        },
+        {
+          "name": "observations",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "observedTotal",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type125": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Definition",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type44"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Executions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type59"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Archives",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type62"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Snapshot",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type126"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "History",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type88"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Status",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type127"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Revisions",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type104"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type126": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "k": "ref",
+            "name": "Type66"
+          }
+        },
+        {
+          "name": "history",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type88"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type127"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "boundary",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type64"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type127": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Done",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type128"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Failed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Changed",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type128": {
+      "fields": [
+        {
+          "name": "blocks",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "caller",
+          "value": {
+            "k": "principal"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type13": {
+      "fields": [
+        {
+          "name": "certificate",
+          "value": {
+            "item": {
+              "bits": 8,
+              "k": "u"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "hash_tree",
+          "value": {
+            "item": {
+              "bits": 8,
+              "k": "u"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "tips",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type14"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type14": {
+      "fields": [
+        {
+          "name": "chain",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "tip",
+          "value": {
+            "k": "ref",
+            "name": "Type15"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type15": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Empty",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Unrecorded",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Tip",
+          "value": {
+            "fields": [
+              {
+                "name": "index",
+                "value": {
+                  "k": "nat"
+                }
+              },
+              {
+                "name": "hash",
+                "value": {
+                  "item": {
+                    "bits": 8,
+                    "k": "u"
+                  },
+                  "k": "list"
+                }
+              }
+            ],
+            "k": "record"
+          }
+        }
+      ]
+    },
+    "Type16": {
+      "fields": [
+        {
+          "name": "enabled",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "operations",
+          "value": {
+            "item": {
+              "items": [
+                {
+                  "k": "ref",
+                  "name": "Type17"
+                },
+                {
+                  "k": "ref",
+                  "name": "Type18"
+                }
+              ],
+              "k": "tuple"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "phases",
+          "value": {
+            "item": {
+              "items": [
+                {
+                  "k": "ref",
+                  "name": "Type20"
+                },
+                {
+                  "k": "ref",
+                  "name": "Type19"
+                }
+              ],
+              "k": "tuple"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type17": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Receive",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Process",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Fanout",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Prepare",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Finish",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "WorkflowStep",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 6,
+          "name": "WorkflowCompletion",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 7,
+          "name": "WorkflowNativeReply",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 8,
+          "name": "WorkflowReadiness",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type18": {
+      "fields": [
+        {
+          "name": "entry",
+          "value": {
+            "k": "ref",
+            "name": "Type19"
+          }
+        },
+        {
+          "name": "body",
+          "value": {
+            "k": "ref",
+            "name": "Type19"
+          }
+        },
+        {
+          "name": "exit",
+          "value": {
+            "k": "ref",
+            "name": "Type19"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type19": {
+      "fields": [
+        {
+          "name": "count",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "instructions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "maximum",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type2": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "block",
+          "value": {
+            "k": "ref",
+            "name": "Type3"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type20": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Router",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "PrefixStorage",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "FrameRead",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "AcknowledgementRemoval",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "WorkflowCommand",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "SchedulerReconcile",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 6,
+          "name": "ControllerTurn",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 7,
+          "name": "WireEncode",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 8,
+          "name": "WireDecode",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type21": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "NotRunning",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "InFlight",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "NotPending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "KnownCanister",
+          "value": {
+            "item": {
+              "k": "principal"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type22": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Started",
+          "value": {
+            "fields": [
+              {
+                "name": "workflow",
+                "value": {
+                  "k": "ref",
+                  "name": "Type23"
+                }
+              },
+              {
+                "name": "execution",
+                "value": {
+                  "k": "nat"
+                }
+              },
+              {
+                "name": "receivedAt",
+                "value": {
+                  "bits": 64,
+                  "k": "u"
+                }
+              }
+            ],
+            "k": "record"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Rejected",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type24"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type23": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Local",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Parallel",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Sequence",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Scheduled",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Child",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Fanout",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Relay",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type24": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Busy",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "PayloadTooLarge",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Missing",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "StaleKey",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "NotBlocked",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 6,
+          "name": "UnsafeRetry",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 7,
+          "name": "InvalidEvent",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 8,
+          "name": "DefinitionChanged",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 9,
+          "name": "PendingCalls",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 10,
+          "name": "PendingAddress",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type25": {
+      "fields": [
+        {
+          "name": "run",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "job",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "left",
+          "value": {
+            "k": "principal"
+          }
+        },
+        {
+          "name": "right",
+          "value": {
+            "k": "principal"
+          }
+        },
+        {
+          "name": "child",
+          "value": {
+            "k": "principal"
+          }
+        },
+        {
+          "name": "units",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "delayMillis",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type26": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "ok",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "err",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type24"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type27": {
+      "fields": [
+        {
+          "name": "admitted",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "rejected",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "queuedRequests",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "reclaimPending",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "pending",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "eventWaits",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "counts",
+          "value": {
+            "k": "ref",
+            "name": "Type28"
+          }
+        },
+        {
+          "name": "total",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "lastCaller",
+          "value": {
+            "item": {
+              "k": "principal"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "fingerprints",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "retryBytesMatch",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "workflow",
+          "value": {
+            "k": "ref",
+            "name": "Type29"
+          }
+        },
+        {
+          "name": "transport",
+          "value": {
+            "k": "ref",
+            "name": "Type30"
+          }
+        },
+        {
+          "name": "metrics",
+          "value": {
+            "k": "ref",
+            "name": "Type31"
+          }
+        },
+        {
+          "name": "scheduler",
+          "value": {
+            "k": "ref",
+            "name": "Type32"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type28": {
+      "fields": [
+        {
+          "name": "open",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "reserve",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "deliver",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "close",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "audit",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type29": {
+      "fields": [
+        {
+          "name": "entered",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "completed",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "failed",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "attempts",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "admitted",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "succeeded",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "failedExecutions",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type3": {
+      "fields": [
+        {
+          "name": "payload",
+          "value": {
+            "k": "bytes"
+          }
+        },
+        {
+          "name": "phash",
+          "value": {
+            "item": {
+              "item": {
+                "bits": 8,
+                "k": "u"
+              },
+              "k": "array",
+              "max": 32
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type30": {
+      "fields": [
+        {
+          "name": "outgoing",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "incoming",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "completions",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "activeCalls",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "peakActiveCalls",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type31": {
+      "fields": [
+        {
+          "name": "sentBatches",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "receivedBatches",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "acknowledgements",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "callFailures",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "sentRequests",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "sentResults",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "sentNotifications",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "sentEvents",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "acceptedFrames",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "duplicateFrames",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "processedRequests",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "processedNotifications",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type32": {
+      "fields": [
+        {
+          "name": "drivers",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "ready",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "callbackUnits",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "permits",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "immediateArmed",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "turns",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "steps",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "instructionYields",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type33": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Catalog",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Local",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type34"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Parallel",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type34"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Sequence",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type34"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Scheduled",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type34"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Child",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type34"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Fanout",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type34"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 7,
+          "name": "Relay",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type34"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type34": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Definition",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Executions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type35"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Archives",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type36"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Snapshot",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type38"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "History",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type40"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Status",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Revisions",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type35": {
+      "fields": [
+        {
+          "name": "from",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "limit",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type36": {
+      "fields": [
+        {
+          "name": "from",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type37"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "limit",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type37": {
+      "fields": [
+        {
+          "name": "execution",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "version",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type38": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "version",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "history",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type39"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type39": {
+      "fields": [
+        {
+          "name": "from",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "limit",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type4": {
+      "fields": [
+        {
+          "name": "chain",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "args",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type0"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "callback",
+          "value": {
+            "k": "ref",
+            "name": "Type5"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type40": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "version",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "page",
+          "value": {
+            "k": "ref",
+            "name": "Type39"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type41": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Catalog",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type42"
+              },
+              "k": "list"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Local",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type43"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Parallel",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type105"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Sequence",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type109"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Scheduled",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type113"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Child",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type117"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Fanout",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type121"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 7,
+          "name": "Relay",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type125"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type42": {
+      "fields": [
+        {
+          "name": "tag",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "workflowId",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "version",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type43": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Definition",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type44"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Executions",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type59"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Archives",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type62"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Snapshot",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type65"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "History",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type88"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Status",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type102"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Revisions",
+          "value": {
+            "item": {
+              "item": {
+                "k": "ref",
+                "name": "Type104"
+              },
+              "k": "option"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type44": {
+      "fields": [
+        {
+          "name": "workflowId",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "version",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "start",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "states",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type45"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "edges",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type57"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type45": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "stableId",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "label_",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "internal",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "kind",
+          "value": {
+            "k": "ref",
+            "name": "Type46"
+          }
+        },
+        {
+          "name": "execution",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type56"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "callTimeoutMillis",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type46": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Task",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type47"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Pass",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type52"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Wait",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type52"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Parallel",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type53"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Select",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type54"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Choice",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Succeed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 7,
+          "name": "Fail",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type47": {
+      "fields": [
+        {
+          "name": "next",
+          "value": {
+            "k": "ref",
+            "name": "Type48"
+          }
+        },
+        {
+          "name": "catch_",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "retry",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type49"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "safety",
+          "value": {
+            "k": "ref",
+            "name": "Type50"
+          }
+        },
+        {
+          "name": "timeoutMillis",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "onExhausted",
+          "value": {
+            "k": "ref",
+            "name": "Type51"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type48": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Next",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 1,
+          "name": "End",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type49": {
+      "fields": [
+        {
+          "name": "intervalMillis",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "backoff",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "maxDelayMillis",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "maxRetries",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type5": {
+      "fields": [
+        {
+          "name": "principal",
+          "value": {
+            "k": "principal"
+          }
+        },
+        {
+          "name": "method",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type50": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "ReadOnly",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Idempotent",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Reconcile",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type51": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Fail",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Pause",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type52": {
+      "fields": [
+        {
+          "name": "next",
+          "value": {
+            "k": "ref",
+            "name": "Type48"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type53": {
+      "fields": [
+        {
+          "name": "branches",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next",
+          "value": {
+            "k": "ref",
+            "name": "Type48"
+          }
+        },
+        {
+          "name": "catch_",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type54": {
+      "fields": [
+        {
+          "name": "routes",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type55"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type55": {
+      "fields": [
+        {
+          "name": "next",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "label_",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type56": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Local",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Remote",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type57": {
+      "fields": [
+        {
+          "name": "from",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "to",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "kind",
+          "value": {
+            "k": "ref",
+            "name": "Type58"
+          }
+        },
+        {
+          "name": "label_",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "order",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type58": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Success",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Catch",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Recovery",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Choice",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Branch",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Join",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type59": {
+      "fields": [
+        {
+          "name": "items",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type60"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "nextFrom",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "limit",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type6": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "UnknownChain",
+          "value": {
+            "item": {
+              "bits": 8,
+              "k": "u"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type60": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "workflowId",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "version",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "k": "ref",
+            "name": "Type61"
+          }
+        },
+        {
+          "name": "createdAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "updatedAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "finishedAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type61": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Running",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Blocked",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "DefinitionChanged",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Succeeded",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Failed",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type62": {
+      "fields": [
+        {
+          "name": "items",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type63"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "nextFrom",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type37"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "limit",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type63": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "workflowId",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "version",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "k": "ref",
+            "name": "Type61"
+          }
+        },
+        {
+          "name": "createdAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "updatedAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "finishedAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "boundary",
+          "value": {
+            "k": "ref",
+            "name": "Type64"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type64": {
+      "fields": [
+        {
+          "name": "migratedAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "toVersion",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type65": {
+      "fields": [
+        {
+          "name": "snapshot",
+          "value": {
+            "k": "ref",
+            "name": "Type66"
+          }
+        },
+        {
+          "name": "history",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type88"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type102"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "boundary",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type64"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type66": {
+      "fields": [
+        {
+          "name": "graph",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type44"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "execution",
+          "value": {
+            "k": "ref",
+            "name": "Type67"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type67": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "workflowId",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "version",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "k": "ref",
+            "name": "Type61"
+          }
+        },
+        {
+          "name": "createdAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "updatedAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "finishedAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "current",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type68"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "tracing",
+          "value": {
+            "k": "ref",
+            "name": "Type78"
+          }
+        },
+        {
+          "name": "visits",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type80"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "activeVisitIds",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "progress",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type86"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "visitsTruncated",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "details",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type77"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "error",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type73"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "history",
+          "value": {
+            "k": "ref",
+            "name": "Type87"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type68": {
+      "fields": [
+        {
+          "name": "key",
+          "value": {
+            "k": "ref",
+            "name": "Type69"
+          }
+        },
+        {
+          "name": "nodeId",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "parent",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type70"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "k": "ref",
+            "name": "Type71"
+          }
+        },
+        {
+          "name": "operationKey",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type69"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "attemptCount",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "retryAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "wakeAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "error",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type73"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "certainty",
+          "value": {
+            "k": "ref",
+            "name": "Type75"
+          }
+        },
+        {
+          "name": "branchProgress",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type76"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "details",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type77"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type69": {
+      "fields": [
+        {
+          "name": "namespace",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "execution",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "node",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "visit",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "version",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type7": {
+      "fields": [
+        {
+          "name": "from",
+          "value": {
+            "item": {
+              "k": "principal"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type70": {
+      "fields": [
+        {
+          "name": "node",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "branch",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type71": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Ready",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Queued",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Running",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Received",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "Retrying",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "Waiting",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 6,
+          "name": "Joining",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 7,
+          "name": "Blocked",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type72"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 8,
+          "name": "Completed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 9,
+          "name": "Failed",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type72": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Unknown",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Timeout",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "RetryExhausted",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "StorageLimit",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type73": {
+      "fields": [
+        {
+          "name": "category",
+          "value": {
+            "k": "ref",
+            "name": "Type74"
+          }
+        },
+        {
+          "name": "text",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type74": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "App",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Unknown",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Timeout",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Capacity",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type75": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "NotStarted",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Pending",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Unknown",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "ConfirmedSuccess",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 4,
+          "name": "ConfirmedRejection",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 5,
+          "name": "ReportedFailure",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type76": {
+      "fields": [
+        {
+          "name": "total",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "completed",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "children",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type77": {
+      "fields": [
+        {
+          "name": "name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "text",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type78": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Off",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "On",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type79"
+            },
+            "k": "newtype"
+          }
+        }
+      ]
+    },
+    "Type79": {
+      "fields": [
+        {
+          "name": "session",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "since",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "partial",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type8": {
+      "fields": [
+        {
+          "name": "chain",
+          "value": {
+            "k": "ref",
+            "name": "Type9"
+          }
+        },
+        {
+          "name": "chains",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type9"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "format",
+          "value": {
+            "k": "ref",
+            "name": "Type11"
+          }
+        },
+        {
+          "name": "first_index",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "log_length",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "local_records",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "local_bytes",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "archives",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type12"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "next_archive",
+          "value": {
+            "item": {
+              "k": "principal"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type80": {
+      "fields": [
+        {
+          "name": "instructions",
+          "value": {
+            "item": {
+              "bits": 64,
+              "k": "u"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "id",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "key",
+          "value": {
+            "k": "ref",
+            "name": "Type69"
+          }
+        },
+        {
+          "name": "operationKey",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type69"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "nodeId",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "parent",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type81"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "status",
+          "value": {
+            "k": "ref",
+            "name": "Type71"
+          }
+        },
+        {
+          "name": "enteredAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "updatedAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "finishedAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "attemptCount",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "attempts",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type82"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "attemptsTruncated",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "retryAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "wakeAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "error",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type73"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "certainty",
+          "value": {
+            "k": "ref",
+            "name": "Type75"
+          }
+        },
+        {
+          "name": "branchProgress",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type76"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "details",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type77"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type81": {
+      "fields": [
+        {
+          "name": "visit",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "branch",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type82": {
+      "fields": [
+        {
+          "name": "metrics",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type83"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "attempt",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "startedAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "finishedAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "certainty",
+          "value": {
+            "k": "ref",
+            "name": "Type75"
+          }
+        },
+        {
+          "name": "error",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type73"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type83": {
+      "fields": [
+        {
+          "name": "remote",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type84"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "scope",
+          "value": {
+            "k": "ref",
+            "name": "Type85"
+          }
+        },
+        {
+          "name": "instructions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "startedAt",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "finishedAt",
+          "value": {
+            "item": {
+              "k": "int"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type84": {
+      "fields": [
+        {
+          "name": "instructions",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        },
+        {
+          "name": "elapsedNanos",
+          "value": {
+            "bits": 64,
+            "k": "u"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type85": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Handler",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Message",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type86": {
+      "fields": [
+        {
+          "name": "nodeId",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "entered",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "completed",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "failed",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "lastVisit",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type87": {
+      "fields": [
+        {
+          "name": "firstSequence",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "nextSequence",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "truncated",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "retained",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "limit",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type88": {
+      "fields": [
+        {
+          "name": "session",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "events",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type89"
+            },
+            "k": "list"
+          }
+        },
+        {
+          "name": "firstSequence",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "nextSequence",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "nextFrom",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "truncated",
+          "value": {
+            "k": "bool"
+          }
+        },
+        {
+          "name": "limit",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type89": {
+      "fields": [
+        {
+          "name": "sequence",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "at",
+          "value": {
+            "k": "int"
+          }
+        },
+        {
+          "name": "visit",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "key",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type69"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "operationKey",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type69"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "nodeId",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "kind",
+          "value": {
+            "k": "ref",
+            "name": "Type90"
+          }
+        },
+        {
+          "name": "error",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type73"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "context",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type100"
+            },
+            "k": "option"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type9": {
+      "fields": [
+        {
+          "name": "id",
+          "value": {
+            "bits": 8,
+            "k": "u"
+          }
+        },
+        {
+          "name": "name",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "description",
+          "value": {
+            "k": "text"
+          }
+        },
+        {
+          "name": "settings",
+          "value": {
+            "k": "ref",
+            "name": "Type10"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type90": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Entered",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Observed",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "AttemptStarted",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type91"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 3,
+          "name": "AttemptFinished",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type92"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 4,
+          "name": "HandlerStarted",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type91"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 5,
+          "name": "HandlerFinished",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type91"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 6,
+          "name": "RetryScheduled",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type93"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 7,
+          "name": "Waiting",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type94"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 8,
+          "name": "Blocked",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type72"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 9,
+          "name": "Resumed",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type95"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 10,
+          "name": "Restored",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 11,
+          "name": "Completed",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type96"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 12,
+          "name": "Transition",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type97"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 13,
+          "name": "Fork",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type98"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 14,
+          "name": "Join",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type99"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 15,
+          "name": "ExecutionFinished",
+          "value": {
+            "item": {
+              "k": "ref",
+              "name": "Type96"
+            },
+            "k": "newtype"
+          }
+        },
+        {
+          "id": 16,
+          "name": "DefinitionChanged",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type91": {
+      "fields": [
+        {
+          "name": "attempt",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type92": {
+      "fields": [
+        {
+          "name": "attempt",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "certainty",
+          "value": {
+            "k": "ref",
+            "name": "Type75"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type93": {
+      "fields": [
+        {
+          "name": "attempt",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "at",
+          "value": {
+            "k": "int"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type94": {
+      "fields": [
+        {
+          "name": "until",
+          "value": {
+            "k": "int"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type95": {
+      "k": "enum",
+      "variants": [
+        {
+          "id": 0,
+          "name": "Manual",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 1,
+          "name": "Resolved",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 2,
+          "name": "Reply",
+          "value": {
+            "k": "unit"
+          }
+        },
+        {
+          "id": 3,
+          "name": "Upgrade",
+          "value": {
+            "k": "unit"
+          }
+        }
+      ]
+    },
+    "Type96": {
+      "fields": [
+        {
+          "name": "ok",
+          "value": {
+            "k": "bool"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type97": {
+      "fields": [
+        {
+          "name": "from",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "to",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "option"
+          }
+        },
+        {
+          "name": "kind",
+          "value": {
+            "k": "ref",
+            "name": "Type58"
+          }
+        },
+        {
+          "name": "order",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "label_",
+          "value": {
+            "k": "text"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type98": {
+      "fields": [
+        {
+          "name": "children",
+          "value": {
+            "item": {
+              "k": "nat"
+            },
+            "k": "list"
+          }
+        }
+      ],
+      "k": "record"
+    },
+    "Type99": {
+      "fields": [
+        {
+          "name": "completed",
+          "value": {
+            "k": "nat"
+          }
+        },
+        {
+          "name": "total",
+          "value": {
+            "k": "nat"
+          }
+        }
+      ],
+      "k": "record"
+    }
+  }
+}

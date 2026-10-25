@@ -1,0 +1,10 @@
+{
+  "original_record": {
+    "path": "research/experiments/2026-10-17-trial-fixes/performance/compare.py",
+    "sha256": "7e72a50db21e7d5465a49a578580f79c02a0c4121f505cc032b0e91bf3d878d8",
+    "bytes": 11928
+  },
+  "preserved_path": "research/artifacts/2026-10-17-trial-fixes/performance/comparator-history/first-candidate-compare.py",
+  "verified_exact_original_sha256": "7e72a50db21e7d5465a49a578580f79c02a0c4121f505cc032b0e91bf3d878d8",
+  "method": "Exact reconstruction of pre-screen wrapper by reversing only the documented screen-selection extension; original frozen SHA-256 matches. Summary and tables unchanged."
+}

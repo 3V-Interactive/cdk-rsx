@@ -1,0 +1,20 @@
+{
+  "changed_fingerprinted_source_inputs": [
+    {
+      "path": "../ver1/crates/cdk-rsx-store/src/storage.rs",
+      "first_sha256": "81f0a3427c434ebc94fc04f256825f8151f01c2a37a83d3cca0127bbfce8f8ab",
+      "final_sha256": "ca140c6479e77de6cc3a9800b6b38880c7337fd76bf4920c073e3882f7227e55"
+    },
+    {
+      "path": "../ver1/crates/cdk-rsx-store/src/storage/free_head_tests.rs",
+      "first_sha256": null,
+      "final_sha256": "874f7851d150906785235f18f494438f6efa616dfa148371b3965388959d6b73"
+    }
+  ],
+  "memory_tables_identical": {
+    "operation-memory.csv": true,
+    "memory-changes.csv": true,
+    "step-memory-changes.csv": true,
+    "population-memory.csv": true
+  }
+}

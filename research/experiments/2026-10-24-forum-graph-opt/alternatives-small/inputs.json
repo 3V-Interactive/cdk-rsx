@@ -1,0 +1,637 @@
+{
+  "draft": true,
+  "date": "2026-10-24",
+  "scope": "Three completed Small SDK alternatives with baseline app source unchanged. No current app/cache benefits or Large qualification are attributed to them. No new comparators, guest/server calls, builds or tests were run for this bundle.",
+  "baseline": {
+    "commit": "5ada1dee2a2e24bf3bbb328d86d663f0fb23a4ca",
+    "wasmSha256": "f0c3ba4f03c65065179cb4e5323d78d16e899c9380ee9680eb67fcd5030d5824",
+    "installationPayloadSha256": "2d9880116e24c4a1c64d82959e7ea3200f1b712cb84be5d77fbcf66c9a6b844d",
+    "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+    "manifestSha256": "2ba8172065a1ebc8fe69360a24e11fdbea354f2ae1721b10b2c02925fe4923cc"
+  },
+  "initialConfig": {
+    "users": "100",
+    "categories": "16",
+    "topics": "200",
+    "posts": "2000",
+    "likes": "6000"
+  },
+  "samples": 16,
+  "pin": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "hostInputsByteEqualAcrossFourArms": true,
+  "inputs": [
+    {
+      "role": "shared_baseline_result",
+      "local_path": "playground/forum-graph-opt-20261024/results/baseline-small-profile-01/results.json",
+      "bytes": 7547813,
+      "sha256": "50a7fb5175310357d1a1ef6dcc0ae8b7b439a478dbfe46c25f4ef26719d6bb13"
+    },
+    {
+      "role": "shared_baseline_manifest",
+      "local_path": "playground/forum-community-20261023/results/artifacts-community-combined-01/forum-analytics-bench.manifest.json",
+      "bytes": 2336178,
+      "sha256": "2ba8172065a1ebc8fe69360a24e11fdbea354f2ae1721b10b2c02925fe4923cc"
+    },
+    {
+      "role": "pinned_ic_geometry_review",
+      "local_path": "playground/forum-graph-opt-20261024/ic-review.md",
+      "bytes": 4826,
+      "sha256": "00b82877051a11e6aa05cdc1fa981e78058ab32adc444daaeb409297d83d4531"
+    },
+    {
+      "role": "geometry_guide_snapshot",
+      "local_path": "docs/profiling.md",
+      "bytes": 12325,
+      "sha256": "459aebec31c2cf8e46361b0912525906b70b56ef3b58fae9842e44282a2cbb18"
+    },
+    {
+      "role": "native-lazy_run_result",
+      "local_path": "playground/forum-graph-opt-20261024/results/nyxus-lazy-small-01/results.json",
+      "bytes": 7546479,
+      "sha256": "5ca3844e217509ad9bcf9d18fdc602b560d5e32eba23d466b9df0afa78db9f17"
+    },
+    {
+      "role": "native-lazy_recorded_direct_exact_comparison",
+      "local_path": "playground/forum-graph-opt-20261024/results/nyxus-lazy-small-01/comparison.json",
+      "bytes": 88474,
+      "sha256": "d93982a88ff26067e98f045856271bb31d682901364569bc762de020301ba36f"
+    },
+    {
+      "role": "native-lazy_immutable_manifest",
+      "local_path": "playground/forum-graph-opt-20261024/results/artifacts-nyxus-lazy-01/forum-analytics-bench.manifest.json",
+      "bytes": 2339332,
+      "sha256": "13e6933d6e7054b058b1f4704b199880ba09b8f9776316242938c3281321039e"
+    },
+    {
+      "role": "native-lazy_policy_proof_with_its_recorded_scope",
+      "local_path": "playground/forum-graph-opt-20261024/results/nyxus-lazy-expected-policy-02.json",
+      "bytes": 19805,
+      "sha256": "c277c4923788056cfe563e5b839e04dc388b3c0f442f9a4e21c089aff1fb42a6"
+    },
+    {
+      "role": "native-lazy_frozen_mechanism_notes",
+      "local_path": "playground/forum-graph-opt-20261024/nyxus-lazy-notes.md",
+      "bytes": 8038,
+      "sha256": "24914200b4dbc1b285c309e5fb4a3b8b562daf57a4e3e2b8409eb19f80fd84b0"
+    },
+    {
+      "role": "native-lazy_existing_forum_native_gate",
+      "local_path": "playground/forum-graph-opt-20261024/results/nyxus-lazy-forum-native-01.log",
+      "bytes": 105134,
+      "sha256": "3f197885a3ab10e36f47182d362ec19bf5804d27666e0fc0897e3c551f67d74a"
+    },
+    {
+      "role": "native-lazy_existing_package_native_gate",
+      "local_path": "playground/forum-graph-opt-20261024/results/nyxus-lazy-native-01.log",
+      "bytes": 4270,
+      "sha256": "8eae2453fbc3dfe75dad4539cf932eeab0eb9147a214235c02a75f454f866494"
+    },
+    {
+      "role": "minima-h1_run_result",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h1-small-01/results.json",
+      "bytes": 7546140,
+      "sha256": "a7d5ce35852070094f0a7f771cf6885b6aa8f47142e70190b45e2dcd041b0d5e"
+    },
+    {
+      "role": "minima-h1_recorded_direct_exact_comparison",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h1-small-01/comparison.json",
+      "bytes": 87364,
+      "sha256": "7a49ac5ee24b4b3556f6224cd5b07d37c86ba44e57fc7809a92d9904ea8ec13a"
+    },
+    {
+      "role": "minima-h1_immutable_manifest",
+      "local_path": "playground/forum-graph-opt-20261024/results/artifacts-minima-h1-02/forum-analytics-bench.manifest.json",
+      "bytes": 2338531,
+      "sha256": "31ee76083e8814c2bd52f7b97b20a7fc00af11419ecee091c33247e249ed9b53"
+    },
+    {
+      "role": "minima-h1_policy_proof_with_its_recorded_scope",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h1-artifact-proof.json",
+      "bytes": 3663,
+      "sha256": "cf8bfd2024a85317bbd804d81c18fd52ad8530ba4b810bacf1fd6e968bcef83c"
+    },
+    {
+      "role": "minima-h1_frozen_mechanism_notes",
+      "local_path": "playground/forum-graph-opt-20261024/minima-notes.md",
+      "bytes": 13891,
+      "sha256": "5e5016f6a2e84b85745362f6b35700c71c115970dc84b5d0b572e38d88375909"
+    },
+    {
+      "role": "minima-h1_existing_forum_native_gate",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h1-forum-native-01.log",
+      "bytes": 22417,
+      "sha256": "5b4a9cab738ee80a554b7778ef129a76e663e6e1a38b8e49759ec6e29d075be4"
+    },
+    {
+      "role": "minima-h1_existing_package_native_gate",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h1-native-01.log",
+      "bytes": 48525,
+      "sha256": "3e779e84ee17c5c785112487b516b2e2da0f68d78acecd5f7712bb6d5b6024ee"
+    },
+    {
+      "role": "minima-h3_run_result",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h3-small-01/results.json",
+      "bytes": 7546214,
+      "sha256": "ebc2518f535a6a3c44959ccd0aebd0fa54097fd15fb35727a987460375e5e7a6"
+    },
+    {
+      "role": "minima-h3_recorded_direct_exact_comparison",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h3-small-01/comparison.json",
+      "bytes": 88128,
+      "sha256": "4badb62d9ffd8a6ce5ad2b9e3d1fd6d53c54310417c72f65a0c65133d2658371"
+    },
+    {
+      "role": "minima-h3_immutable_manifest",
+      "local_path": "playground/forum-graph-opt-20261024/results/artifacts-minima-h3-01/forum-analytics-bench.manifest.json",
+      "bytes": 2338527,
+      "sha256": "649a2e7bb53b0f0e3b582915bfdb64748c0e9afa7a1eeebdf92c48e8be7cddbc"
+    },
+    {
+      "role": "minima-h3_policy_proof_with_its_recorded_scope",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h3-expected-policy.json",
+      "bytes": 18431,
+      "sha256": "a63e2fddf5bd0530ef6aa0f9e80f44edd7ac678243d4edabee174cff64c89706"
+    },
+    {
+      "role": "minima-h3_frozen_mechanism_notes",
+      "local_path": "playground/forum-graph-opt-20261024/minima-granule-notes.md",
+      "bytes": 6833,
+      "sha256": "cc23f43c0175203c54b9e62ebb971d1dda67bfdff3882b767b2b7de6d4572b54"
+    },
+    {
+      "role": "minima-h3_existing_forum_native_gate",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h3-forum-native-01.log",
+      "bytes": 105134,
+      "sha256": "e4b92895188c7d0470063f9667a10124ef5e4ecebe7de2446bb48e18f62e661f"
+    },
+    {
+      "role": "minima-h3_existing_package_native_gate",
+      "local_path": "playground/forum-graph-opt-20261024/results/minima-h3-native-01.log",
+      "bytes": 48516,
+      "sha256": "9c4a24d177de27f7895b2467c12183ad079b8515115ccf8fb6ab0169cf3de092"
+    }
+  ],
+  "variants": {
+    "native-lazy": {
+      "selectionStatus": "REJECTED_FOR_CURRENT_SELECTION",
+      "frozenMechanismCommit": "a660df724d04181f2214fbcd8d862de5f6abe3b2",
+      "mechanismScope": "Includes certified degree-adaptive42fd3cfb; not a lazy-only flat-graph experiment.",
+      "artifact": {
+        "commit": "5f6e61988f7623d73d827957f6ff82f8e177a08f",
+        "wasmSha256": "79e75992c957d753370c0061b30333fbf0e6ea4d74188f0f7526fc05fa4af211",
+        "installationPayloadSha256": "5eb38e5318093a29321f37b57953e49b8135ae0f5c53d9a0a8e256d9127cbd64",
+        "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+        "manifestSha256": "13e6933d6e7054b058b1f4704b199880ba09b8f9776316242938c3281321039e"
+      },
+      "comparison": {
+        "status": "PASS_EXACT_BUSINESS_AND_PROTOCOL_COMPARISON",
+        "mode": "exact",
+        "primaryRows": 107,
+        "primarySamples": 1667,
+        "primaryPhysicalCalls": 2147,
+        "lifecycleRows": 21,
+        "cheaper": 19,
+        "tied": 52,
+        "costlier": 36
+      },
+      "completeCsv": {
+        "role": "complete_107_primary_rows",
+        "local_path": "playground/forum-graph-opt-20261024/rejected-variants-publication/native-lazy.csv",
+        "bytes": 18035,
+        "sha256": "54ed173d6c6b242e093a67dd6e89e060e2ea29a9c59236fc4a52e8c3f22958f7"
+      },
+      "appSourceByteEqualToBaseline": true,
+      "firstFollowGrowth": {
+        "label": "transition-first-follow-growth",
+        "samples": 1,
+        "physical_calls": 1,
+        "baseline_instructions_total": "1302983",
+        "candidate_instructions_total": "1859218",
+        "baseline_instructions_mean": "1302983",
+        "candidate_instructions_mean": "1859218",
+        "instructions_delta_total": "556235",
+        "instructions_delta_mean": "556235",
+        "instructions_delta_percent_recorded": 42.6893,
+        "baseline_heap_fees_total": "1280000",
+        "candidate_heap_fees_total": "1600000",
+        "baseline_heap_fees_mean": "1280000",
+        "candidate_heap_fees_mean": "1600000",
+        "heap_fees_delta_mean": "320000",
+        "stable_page_fees": "UNAVAILABLE_ORDINARY_TRACE",
+        "disposition": "costlier",
+        "business_replies_exact": true,
+        "raw_replies_exact": true
+      },
+      "population": {
+        "population": {
+          "calls": 19,
+          "beforeInstructions": "373479447",
+          "afterInstructions": "372678969",
+          "deltaInstructions": "-800478"
+        },
+        "graphPopulation": {
+          "calls": 12,
+          "beforeInstructions": "37335832",
+          "afterInstructions": "37778477",
+          "deltaInstructions": "442645"
+        },
+        "communityPopulation": {
+          "calls": 1,
+          "beforeInstructions": "7486594",
+          "afterInstructions": "7486401",
+          "deltaInstructions": "-193"
+        }
+      },
+      "capacity": {
+        "installed": {
+          "heapBytes": "16842752",
+          "stableBytes": "131072",
+          "icAccountedTotalBytes": "17598897",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 0
+        },
+        "communityPopulated": {
+          "heapBytes": "16842752",
+          "stableBytes": "5570560",
+          "icAccountedTotalBytes": "23038577",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 0
+        },
+        "beforeLifecycle": {
+          "heapBytes": "16842752",
+          "stableBytes": "9502720",
+          "icAccountedTotalBytes": "26970737",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 0
+        },
+        "afterLifecycle": {
+          "heapBytes": "16842752",
+          "stableBytes": "9568256",
+          "icAccountedTotalBytes": "27036465",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 0
+        }
+      },
+      "sameArtifactKeepRollbackAndFreshWork": "PASS",
+      "fullSmallStableBytes": "PASS",
+      "crossArtifactKeep": "NOT_ATTEMPTED_CHANGED_PRIVATE_CONTRACTS_FRESH_POPULATION",
+      "large": "NOT_RUN",
+      "depthSpecificBenefit": "NOT_CLAIMED",
+      "proofStatus": "PASS_IMMUTABLE_ARTIFACT_AND_CURRENT_POLICY_SOURCE_INPUTS",
+      "proofScope": "Every immutable output/archive record verified by the existing forum verifier; policy framing independently follows the archived macro inputs. Current inputs match archived bytes. This is expected source evidence, not yet a compiled metadata assertion.",
+      "primaryProfileStatus": "NOT_RUN_POST_PRIMARY_ORIGIN_DIAGNOSTICS"
+    },
+    "minima-h1": {
+      "selectionStatus": "UNSELECTED_NOT_PROVEN_USELESS",
+      "frozenMechanismCommit": "d45ac7e9df3577b02dd15d2eb57f366ecfc213e4",
+      "mechanismScope": "Conservative directory bounds, tree-depth tag and bounded prefix reads; shared slab geometry retained.",
+      "artifact": {
+        "commit": "91e90bb5e073c4961571d610b93339355607d2a2",
+        "wasmSha256": "ef46ab6f3b30d178292e73772469593be92d932d4919b26ead793ac45bbaa62e",
+        "installationPayloadSha256": "aceed00545803cd23312a84a0db572586389b22714e2575b37cf10597fd31ab6",
+        "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+        "manifestSha256": "31ee76083e8814c2bd52f7b97b20a7fc00af11419ecee091c33247e249ed9b53"
+      },
+      "comparison": {
+        "status": "PASS_EXACT_BUSINESS_AND_PROTOCOL_COMPARISON",
+        "mode": "exact",
+        "primaryRows": 107,
+        "primarySamples": 1667,
+        "primaryPhysicalCalls": 2147,
+        "lifecycleRows": 21,
+        "cheaper": 10,
+        "tied": 86,
+        "costlier": 11
+      },
+      "completeCsv": {
+        "role": "complete_107_primary_rows",
+        "local_path": "playground/forum-graph-opt-20261024/rejected-variants-publication/minima-h1.csv",
+        "bytes": 17044,
+        "sha256": "316e7bd89f1da07b841a473132ca3ea11b6accd0c0a082425e988fa8d2aa8623"
+      },
+      "appSourceByteEqualToBaseline": true,
+      "firstFollowGrowth": {
+        "label": "transition-first-follow-growth",
+        "samples": 1,
+        "physical_calls": 1,
+        "baseline_instructions_total": "1302983",
+        "candidate_instructions_total": "1302983",
+        "baseline_instructions_mean": "1302983",
+        "candidate_instructions_mean": "1302983",
+        "instructions_delta_total": "0",
+        "instructions_delta_mean": "0",
+        "instructions_delta_percent_recorded": 0,
+        "baseline_heap_fees_total": "1280000",
+        "candidate_heap_fees_total": "1280000",
+        "baseline_heap_fees_mean": "1280000",
+        "candidate_heap_fees_mean": "1280000",
+        "heap_fees_delta_mean": "0",
+        "stable_page_fees": "UNAVAILABLE_ORDINARY_TRACE",
+        "disposition": "tied",
+        "business_replies_exact": true,
+        "raw_replies_exact": true
+      },
+      "population": {
+        "population": {
+          "calls": 19,
+          "beforeInstructions": "373479447",
+          "afterInstructions": "372999447",
+          "deltaInstructions": "-480000"
+        },
+        "graphPopulation": {
+          "calls": 12,
+          "beforeInstructions": "37335832",
+          "afterInstructions": "37443452",
+          "deltaInstructions": "107620"
+        },
+        "communityPopulation": {
+          "calls": 1,
+          "beforeInstructions": "7486594",
+          "afterInstructions": "7486594",
+          "deltaInstructions": "0"
+        }
+      },
+      "capacity": {
+        "installed": {
+          "heapBytes": "16842752",
+          "stableBytes": "131072",
+          "icAccountedTotalBytes": "17595560",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 0
+        },
+        "communityPopulated": {
+          "heapBytes": "16842752",
+          "stableBytes": "5570560",
+          "icAccountedTotalBytes": "23035240",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 0
+        },
+        "beforeLifecycle": {
+          "heapBytes": "16842752",
+          "stableBytes": "9502720",
+          "icAccountedTotalBytes": "26967400",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 0
+        },
+        "afterLifecycle": {
+          "heapBytes": "16842752",
+          "stableBytes": "9568256",
+          "icAccountedTotalBytes": "27033128",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 0
+        }
+      },
+      "sameArtifactKeepRollbackAndFreshWork": "PASS",
+      "fullSmallStableBytes": "PASS",
+      "crossArtifactKeep": "NOT_ATTEMPTED_CHANGED_PRIVATE_CONTRACTS_FRESH_POPULATION",
+      "large": "NOT_RUN",
+      "depthSpecificBenefit": "NOT_MEASURED",
+      "proofStatus": "PASS_ARTIFACT_AND_EXACT_METADATA_POLICY_READY_FRESH_SCREEN",
+      "proofScope": "All8457 immutable records and65 exact policy inputs verified; actual captured Wasm metadata constants asserted with negative control. Private format changed: fresh population only, no opening baseline image. Actual IC behavior/performance remains NOT_RUN.",
+      "primaryProfileStatus": "NOT_RUN_POST_PRIMARY_ORIGIN_DIAGNOSTICS"
+    },
+    "minima-h3": {
+      "selectionStatus": "REJECTED_FOR_CURRENT_SELECTION",
+      "frozenMechanismCommit": "0631f23ae179711581f086db57328802cbc85301",
+      "mechanismScope": "Includes H1; each logical slab reserves its own4KiB granule without changing logical capacity thresholds.",
+      "artifact": {
+        "commit": "d28f30a0d14571b7e1f5360e3bf07be5e2dc104d",
+        "wasmSha256": "632e1dc5134bf2daf57cf05c40c18a4b862819728a46bdece63fa8122383571f",
+        "installationPayloadSha256": "b808351287498e1b385e7cea6a9a81ddd37c37294a8ada1ff54a22233b32b7f0",
+        "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+        "manifestSha256": "649a2e7bb53b0f0e3b582915bfdb64748c0e9afa7a1eeebdf92c48e8be7cddbc"
+      },
+      "comparison": {
+        "status": "PASS_EXACT_BUSINESS_AND_PROTOCOL_COMPARISON",
+        "mode": "exact",
+        "primaryRows": 107,
+        "primarySamples": 1667,
+        "primaryPhysicalCalls": 2147,
+        "lifecycleRows": 21,
+        "cheaper": 17,
+        "tied": 61,
+        "costlier": 29
+      },
+      "completeCsv": {
+        "role": "complete_107_primary_rows",
+        "local_path": "playground/forum-graph-opt-20261024/rejected-variants-publication/minima-h3.csv",
+        "bytes": 17760,
+        "sha256": "6dc9d5234b6df6bf6eea1a3c54b280e95e745b93f6489514272ffc01cb300f65"
+      },
+      "appSourceByteEqualToBaseline": true,
+      "firstFollowGrowth": {
+        "label": "transition-first-follow-growth",
+        "samples": 1,
+        "physical_calls": 1,
+        "baseline_instructions_total": "1302983",
+        "candidate_instructions_total": "1302983",
+        "baseline_instructions_mean": "1302983",
+        "candidate_instructions_mean": "1302983",
+        "instructions_delta_total": "0",
+        "instructions_delta_mean": "0",
+        "instructions_delta_percent_recorded": 0,
+        "baseline_heap_fees_total": "1280000",
+        "candidate_heap_fees_total": "1280000",
+        "baseline_heap_fees_mean": "1280000",
+        "candidate_heap_fees_mean": "1280000",
+        "heap_fees_delta_mean": "0",
+        "stable_page_fees": "UNAVAILABLE_ORDINARY_TRACE",
+        "disposition": "tied",
+        "business_replies_exact": true,
+        "raw_replies_exact": true
+      },
+      "population": {
+        "population": {
+          "calls": 19,
+          "beforeInstructions": "373479447",
+          "afterInstructions": "372999447",
+          "deltaInstructions": "-480000"
+        },
+        "graphPopulation": {
+          "calls": 12,
+          "beforeInstructions": "37335832",
+          "afterInstructions": "58325763",
+          "deltaInstructions": "20989931"
+        },
+        "communityPopulation": {
+          "calls": 1,
+          "beforeInstructions": "7486594",
+          "afterInstructions": "7488299",
+          "deltaInstructions": "1705"
+        }
+      },
+      "capacity": {
+        "installed": {
+          "heapBytes": "16842752",
+          "stableBytes": "131072",
+          "icAccountedTotalBytes": "17595577",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 0
+        },
+        "communityPopulated": {
+          "heapBytes": "16842752",
+          "stableBytes": "10616832",
+          "icAccountedTotalBytes": "28081529",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 5046272
+        },
+        "beforeLifecycle": {
+          "heapBytes": "16842752",
+          "stableBytes": "15335424",
+          "icAccountedTotalBytes": "32800121",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 5832704
+        },
+        "afterLifecycle": {
+          "heapBytes": "16842752",
+          "stableBytes": "15400960",
+          "icAccountedTotalBytes": "32865849",
+          "deltaHeapBytes": 0,
+          "deltaStableBytes": 5832704
+        }
+      },
+      "sameArtifactKeepRollbackAndFreshWork": "PASS",
+      "fullSmallStableBytes": "PASS",
+      "crossArtifactKeep": "NOT_ATTEMPTED_CHANGED_PRIVATE_CONTRACTS_FRESH_POPULATION",
+      "large": "NOT_RUN",
+      "depthSpecificBenefit": "NOT_CLAIMED",
+      "proofStatus": "PASS_IMMUTABLE_ARTIFACT_AND_CURRENT_POLICY_SOURCE_INPUTS",
+      "proofScope": "Every immutable output/archive record verified by the existing forum verifier; policy framing independently follows the archived macro inputs. Current inputs match archived bytes. This is expected source evidence, not yet a compiled metadata assertion.",
+      "primaryProfileStatus": "NOT_RUN_POST_PRIMARY_ORIGIN_DIAGNOSTICS"
+    }
+  },
+  "baselineCapacity": {
+    "installed": {
+      "heapBytes": "16842752",
+      "stableBytes": "131072",
+      "icAccountedTotalBytes": "17594653"
+    },
+    "communityPopulated": {
+      "heapBytes": "16842752",
+      "stableBytes": "5570560",
+      "icAccountedTotalBytes": "23034333"
+    },
+    "beforeLifecycle": {
+      "heapBytes": "16842752",
+      "stableBytes": "9502720",
+      "icAccountedTotalBytes": "26966493"
+    },
+    "afterLifecycle": {
+      "heapBytes": "16842752",
+      "stableBytes": "9568256",
+      "icAccountedTotalBytes": "27032221"
+    }
+  },
+  "lifecycle": [
+    {
+      "name": "stable-body-replacement",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "stable-bio-replacement",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "existing-private-thread-text-nonce-notice",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "new-private-thread-text-nonce-notice",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "private-notification-watermark",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "private-thread-watermark",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "reply-complete-hooks",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "like-private-notification",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "valid-normal-work-after-eight-traps",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "actual-trap-probe_session_then_trap",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "actual-trap-probe_report_then_trap",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "actual-trap-probe_resolve_then_trap",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "actual-graph-trap-follow-addition",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "actual-graph-trap-follow-removal",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "actual-graph-trap-topic-tags",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "actual-graph-trap-citations",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "actual-graph-trap-reply-parent",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "populated-same-artifact-keep-community-state",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "stable-text-private-fresh-work-after-keep",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "fresh-reading-report-and-resolution-after-keep",
+      "statusAcrossAllSmallArms": "PASS"
+    },
+    {
+      "name": "fresh-network-taxonomy-conversation-work-after-keep",
+      "statusAcrossAllSmallArms": "PASS"
+    }
+  ],
+  "counterAndCostPolicy": {
+    "comparisonMode": "exact; no work-counter exception",
+    "businessRepliesAndRawReplies": "Exact for all107 rows in each recorded comparator",
+    "ordinaryStableFees": "Unavailable separately, not zero; complete instructions include them",
+    "tinyDeltas": "Exact totals and dispositions retained even if recorded percent truncates to zero",
+    "throughput": "No sum of unrelated row means",
+    "attribution": "Whole-call/fee differences alone do not identify source paths; observed unrelated gains/regressions are preserved."
+  },
+  "geometry": {
+    "growthAndOwnership": "Wasm/stable growth and Minima exclusive allocation blocks are64KiB on this target.",
+    "logicalDirectEligibility": "Stable first-read helper tests every overlapping4KiB source granule in the physical execution. Any prior touch in the requested span selects native handling for the whole span.",
+    "nativeFeeRegions": "Aligned64KiB native heap or mapped-stable region; current pinned default is80000 for first access and separately80000 for first dirtying where dirty tracking applies. Not per provider call or per4KiB page.",
+    "copyAndHeap": "Direct stable reads still pay API/copy and heap-destination costs. Separate4KiB H3 slabs can share one64KiB fee region and do not guarantee lower complete cost.",
+    "queryAndCalls": "Queries report access without update-style dirty charges. A later call starts fresh tracking; a prior message does not warm its region fees."
+  },
+  "limits": [
+    "No Large run for any of these three artifacts.",
+    "No targeted depth-stratified IC measurement for H1; do not call it proven useless.",
+    "Small100-user follow results do not qualify the degree-adaptive promoted large-hub path included in Lazy.",
+    "IC allocated/accounting memory is not live graph bytes or host RSS; equal rounded capacity does not mean equal ownership.",
+    "Cross-artifact KEEP was not attempted; fresh Small population plus own-artifact lifecycle qualifies only that exact layout.",
+    "Policy receipts retain their original proof scope; source-only expected-policy evidence is not promoted into a fresh compiled metadata assertion.",
+    "No SDK archives, raw fixture replies or source contents are copied into this bundle.",
+    "No Main/tracked docs or source edits; conditional variants remain unapplied."
+  ],
+  "proofReceiptTiming": "Policy proof scopes are retained as recorded and may predate the completed Small screen. Recorded run/comparator results supply the later actual IC qualification."
+}

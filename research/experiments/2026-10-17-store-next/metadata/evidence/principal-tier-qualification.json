@@ -1,0 +1,178 @@
+{
+  "decision": "reject narrow branch tier",
+  "fixture_cases": 98,
+  "operations_per_case": 13,
+  "repetitions_per_case": 3,
+  "matched_samples": 3822,
+  "own_pocket_ic_servers_remaining": 0,
+  "further_shared_target_builds": "none; parent owns final combined qualification",
+  "sdk_experiments_restored": true,
+  "client_sha256": "2892f4490ebd7ef2c12cd6095f2cda44c765730a6e8e27fde7e2760bc204c0f3",
+  "files": [
+    {
+      "path": "evidence/artifacts-principal-tier/metadata.SHA256SUMS",
+      "sha256": "283c573489eb76b9938bddadae41bacb7b6ef4329b408fc510f8b891dd4bc003",
+      "bytes": 509
+    },
+    {
+      "path": "evidence/artifacts-principal-tier/metadata.build.json",
+      "sha256": "50698cac24528b549368d577435e3ca630a536c339bd00fa240a1ae1e4e734c7",
+      "bytes": 1412
+    },
+    {
+      "path": "evidence/artifacts-principal-tier/metadata.did",
+      "sha256": "045778021c32ab2b14e2104f328ae92d0d46152a1a98ecefe6e47d90f71c7aef",
+      "bytes": 542
+    },
+    {
+      "path": "evidence/artifacts-principal-tier/metadata.inspect.json",
+      "sha256": "014f181658f8651e759f758decf3642524cd18d4fc59742860b2c6009aeda850",
+      "bytes": 61
+    },
+    {
+      "path": "evidence/artifacts-principal-tier/metadata.memory.json",
+      "sha256": "f283733f35254c12aa0dc788ba5ecb78b31210ede80a4f8fefaaf7b0c4f17879",
+      "bytes": 474
+    },
+    {
+      "path": "evidence/artifacts-principal-tier/metadata.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    {
+      "path": "evidence/artifacts-tier-baseline/metadata.SHA256SUMS",
+      "sha256": "33f3ae83986bb6618e459bba6c1a9cb2e8799d30a5a65522182a097cc8921a63",
+      "bytes": 509
+    },
+    {
+      "path": "evidence/artifacts-tier-baseline/metadata.build.json",
+      "sha256": "c911e3f2adf697d584a8ba5ba588019b32be0fa2df8291054f543ee75c63c91d",
+      "bytes": 1412
+    },
+    {
+      "path": "evidence/artifacts-tier-baseline/metadata.did",
+      "sha256": "045778021c32ab2b14e2104f328ae92d0d46152a1a98ecefe6e47d90f71c7aef",
+      "bytes": 542
+    },
+    {
+      "path": "evidence/artifacts-tier-baseline/metadata.inspect.json",
+      "sha256": "0009bfc484d82b21c51f18d70b2dc2e0c22482597c593881cdcf62ab05b87852",
+      "bytes": 61
+    },
+    {
+      "path": "evidence/artifacts-tier-baseline/metadata.memory.json",
+      "sha256": "f283733f35254c12aa0dc788ba5ecb78b31210ede80a4f8fefaaf7b0c4f17879",
+      "bytes": 474
+    },
+    {
+      "path": "evidence/artifacts-tier-baseline/metadata.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    {
+      "path": "evidence/build-driver-tier.txt",
+      "sha256": "597ce13e698b0e01196ae8f470319a8708cd71b4f830d43eecfcf0d58af46857",
+      "bytes": 5433
+    },
+    {
+      "path": "evidence/build-principal-tier.txt",
+      "sha256": "2a3c85af5f4c87158c58df58cb7783c2fb8378ec51bcd1a2143ecf6d4042cd92",
+      "bytes": 6762
+    },
+    {
+      "path": "evidence/build-tier-baseline.txt",
+      "sha256": "a11b5aaa8765e1b7b01a5910ff80ffe696ffab20749677484d81d3124df492d8",
+      "bytes": 6750
+    },
+    {
+      "path": "evidence/comparison-principal-tier/constructors.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "evidence/comparison-principal-tier/memory-deltas.json",
+      "sha256": "fad07d1ed330c4b15f050e2c941c481b686f60df0860c90cc687cdd97176aa7d",
+      "bytes": 37047
+    },
+    {
+      "path": "evidence/comparison-principal-tier/metadata.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "evidence/comparison-principal-tier/operations.csv",
+      "sha256": "1a3b97a8a845b998abebe1c73dfad987b0f8e32986d92bea2fe06865cf3dd9f5",
+      "bytes": 233385
+    },
+    {
+      "path": "evidence/comparison-principal-tier/summary.json",
+      "sha256": "da87cc46d3d5c25ed03211838b485470021750f909cef8425a4b94895c2b7a55",
+      "bytes": 8330
+    },
+    {
+      "path": "evidence/ic-principal-tier/results.json.gz",
+      "sha256": "d92a2dda7ede327ed5a4289f17008b524c7d8aa18c4138100587a34f146018d8",
+      "bytes": 28312
+    },
+    {
+      "path": "evidence/ic-principal-tier-driver.txt",
+      "sha256": "7316ef1347f163defade31b490fa80d270696c21164cbf883ed8e26d14b4c7c7",
+      "bytes": 4769
+    },
+    {
+      "path": "evidence/ic-tier-baseline/results.json.gz",
+      "sha256": "0314f6e243ced7cccbc9016de6e716a56a1ffb8e825d45e91f24b64639fe507b",
+      "bytes": 28104
+    },
+    {
+      "path": "evidence/ic-tier-baseline-driver.txt",
+      "sha256": "c34e09a51c58db601e33a1dd8acdfbdcb0e2b624a08567eec5fc260832ead63a",
+      "bytes": 4768
+    },
+    {
+      "path": "evidence/native-principal-tier.txt",
+      "sha256": "a3a348c2164bf00951b7be49c1d37c5872974d464332fc54994964eeb3c0ffb9",
+      "bytes": 9575
+    },
+    {
+      "path": "evidence/principal-tier.patch",
+      "sha256": "a89ed3dbb2aa4e5f0129b4723b65a76fbd3401972be5a48fa74d39a9efbfe01d",
+      "bytes": 1750
+    },
+    {
+      "path": "evidence/source-principal-tier.json",
+      "sha256": "668e1d6b4cc9e613c8797a1e6d722872a46de278fa942d6d4f13151f0272a3a3",
+      "bytes": 37911
+    },
+    {
+      "path": "evidence/source-tier-baseline.json",
+      "sha256": "76a34f671c59a20609c32ca27d9021b291ce58d59ce44010b98930a913c5ae77",
+      "bytes": 37911
+    },
+    {
+      "path": "evidence/tier-fixture-source.json",
+      "sha256": "07a5a7c35ef58abceea305bcf5fb8cc31690e74bb2a3806c164197345dcc41b7",
+      "bytes": 1302
+    },
+    {
+      "path": "principal-tier-report.md",
+      "sha256": "a0f92a11eba693185bb12c9f04fdbfcbbe2045542b9ea5540074ba5cc7706181",
+      "bytes": 6101
+    },
+    {
+      "path": "probe/examples/pocket.rs",
+      "sha256": "bf18de2fd6590f932eff62d5cd4a759207336eeb42574471bfdf2db6ef761bc5",
+      "bytes": 8128
+    },
+    {
+      "path": "probe/src/kernel.rs",
+      "sha256": "1f08e4a43482ae382b618e052fbd08e5f09d68c889b400146bbda9754f775cbe",
+      "bytes": 5716
+    },
+    {
+      "path": "probe/tests/qualification.rs",
+      "sha256": "e6d737ef0e61789764cd61224894bd3fd964a7e2eea9ad5e6e56b45013abfa0a",
+      "bytes": 5095
+    }
+  ]
+}

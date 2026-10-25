@@ -1,0 +1,16 @@
+[package]
+name = "store-next-stack-migration-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[workspace]
+resolver = "3"
+[lib]
+crate-type = ["cdylib", "rlib"]
+[features]
+revision-two = []
+stable = []
+[dependencies]
+cdk-rsx = { path = "../../../../../ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../../../../../ver1/crates/cdk-rsx-store" }
+cdk-rsx-example-collections = { path = "../../../../../ver1/examples/custom-collections" }

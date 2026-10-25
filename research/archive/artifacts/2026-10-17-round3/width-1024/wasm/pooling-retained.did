@@ -1,0 +1,14 @@
+service : () -> {
+  clear : () -> (nat64);
+  hash_geometry : () -> (vec nat64);
+  prepare : () -> ();
+  reclaim : () -> (nat64);
+  replace : (nat64, nat8) -> ();
+  stats : () -> (vec nat64) query;
+  timing_prepare : (nat64) -> ();
+  timing_replace : (nat64, nat8, nat64) -> (vec nat64);
+  timing_verify : (nat64, nat8, nat64) -> (vec nat64) query;
+  transition : () -> ();
+  transition_trap : () -> ();
+  verify : () -> (vec nat64) query;
+}

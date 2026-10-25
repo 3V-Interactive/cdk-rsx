@@ -1,0 +1,2 @@
+2026-10-17T04:21:31.656997Z  INFO pocket_ic_server: The PocketIC server is listening on port 40863
+PASS hash-map-retained: actual IC lifecycle, query discard, trap rollback, retry, and boundaries

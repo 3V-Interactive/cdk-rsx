@@ -1,0 +1,23 @@
+   Compiling candid_derive v0.10.38 (/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/artifacts-header-cache-work/check/candid_derive)
+   Compiling candid-header-cache-contract v0.0.0 (/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/native-probes/header-cache-check)
+   Compiling candid v0.10.38 (/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/research/experiments/2026-10-17-candid-wasm-size/artifacts-header-cache-work/check/candid)
+    Finished `test` profile [unoptimized] target(s) in 2.34s
+     Running unittests src/lib.rs (research/experiments/2026-10-17-candid-wasm-size/artifacts-header-cache-work/target/x86_64-unknown-linux-gnu/debug/build/candid-header-cache-contract/c1260543aabae3d5/out/candid_header_cache_contract-c1260543aabae3d5)
+
+running 8 tests
+test tests::cache_statistics_count_headers_and_keep_values_out ... ok
+test tests::callbacks_can_reenter_on_misses_and_hits ... ok
+test tests::custom_argument_count_is_never_cached ... ok
+test tests::cached_recursive_borrowed_arguments_match_fresh_order_and_values ... ok
+test tests::dynamic_value_args_do_not_enter_the_typed_header_cache ... ok
+test tests::failures_do_not_publish_or_poison_a_header ... ok
+test tests::invalid_schema_does_not_publish_a_header ... ok
+test tests::explicitly_uncached_encoders_keep_runtime_dependent_schemas ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests candid_header_cache_contract
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

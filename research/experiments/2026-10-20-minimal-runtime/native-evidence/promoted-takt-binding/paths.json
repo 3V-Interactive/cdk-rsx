@@ -1,0 +1,46 @@
+[
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/binding-evidence/guard-escape.log.gz",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/src/memory/binding-evidence/guard-escape.log.gz"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/binding-evidence/query-write.log.gz",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/src/memory/binding-evidence/query-write.log.gz"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/binding-evidence/receipt.json",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/src/memory/binding-evidence/receipt.json"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/binding-evidence/source-pins.json.gz",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/src/memory/binding-evidence/source-pins.json.gz"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/binding-evidence/state.log.gz",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/src/memory/binding-evidence/state.log.gz"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/memory/binding-evidence/takt-native.log.gz",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/src/memory/binding-evidence/takt-native.log.gz"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/evidence/guard-escape.log.gz",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/tests/state-contract/evidence/guard-escape.log.gz"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/evidence/native-receipt.json",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/tests/state-contract/evidence/native-receipt.json"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/evidence/native.log.gz",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/tests/state-contract/evidence/native.log.gz"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/evidence/query-write.log.gz",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/tests/state-contract/evidence/query-write.log.gz"
+  },
+  {
+    "original_path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/tests/state-contract/evidence/source-pins.json.gz",
+    "archived_path": "research/experiments/2026-10-20-minimal-runtime/native-evidence/promoted-takt-binding/tests/state-contract/evidence/source-pins.json.gz"
+  }
+]

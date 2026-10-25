@@ -1,0 +1,23 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: missing workload graph: rrt/bench/fourcans/src/workflows/child/child.takt.json
+    at file:///srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrt/tools/audit-heavy.mjs:72:62 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.11.1
+Traceback (most recent call last):
+  File "/srv/shared/code/icrustmem/rrt/tools/run-heavy.py", line 111, in <module>
+    main()
+  File "/srv/shared/code/icrustmem/rrt/tools/run-heavy.py", line 106, in main
+    subprocess.run(["node", str(audit), str(output), str(artifact)], cwd=source, check=True, stdout=report)
+  File "/nix/store/jd20rkmqmkfkcvk2wl2lmzz7acq4svlr-python3-3.12.12/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '/srv/shared/code/icrustmem/rrt/tmp/stable-round1/worktrees/rrts/rrt/tools/audit-heavy.mjs', '/srv/shared/code/icrustmem/rrt/tmp/stable-round1/rrts-final-heavy16', '/srv/shared/code/icrustmem/rrt/tmp/stable-round1/rrts-build-final-2']' returned non-zero exit status 1.

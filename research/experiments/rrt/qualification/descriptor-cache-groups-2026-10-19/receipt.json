@@ -1,0 +1,411 @@
+{
+  "decision": "HOLD: cold population improves, populated heap regresses materially; broad API and RRT not run",
+  "runtimeSource": "d701f20216352c8bab76030c3c1063556f92c598",
+  "runtimeBase": "a44f211af3b978aa42a3fb71ced5c142a8ceba1b",
+  "sourcePath": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-cache-cold",
+  "storageSha256": "69351a43188238e7d5772ad9c931507fe0378ebc11e3ecafb9305d0eca1caa8c",
+  "hostOnlyPrerequisite": "410c0310296f4588f3733aca3aecc267f2522857",
+  "sourceDerivedAllocatorExtents": {
+    "directory": 80,
+    "group": 2560,
+    "oneGroup": 2640,
+    "eightGroups": 20560,
+    "original64": 20480
+  },
+  "native": {
+    "sourceBefore": "69351a43188238e7d5772ad9c931507fe0378ebc11e3ecafb9305d0eca1caa8c",
+    "commands": [
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--release",
+          "--manifest-path",
+          "ver1/Cargo.toml",
+          "-p",
+          "cdk-rsx-store",
+          "--lib",
+          "descriptor_cache"
+        ],
+        "returncode": 0,
+        "wallSeconds": 38.573849132983014
+      },
+      {
+        "command": [
+          "cargo",
+          "test",
+          "--locked",
+          "--release",
+          "--manifest-path",
+          "ver1/Cargo.toml",
+          "-p",
+          "cdk-rsx-store",
+          "--test",
+          "write_descriptor_cache"
+        ],
+        "returncode": 0,
+        "wallSeconds": 7.32135482999729
+      }
+    ],
+    "sourceAfter": "69351a43188238e7d5772ad9c931507fe0378ebc11e3ecafb9305d0eca1caa8c"
+  },
+  "api": {
+    "cases": 62,
+    "cohorts": 4,
+    "trials": 1,
+    "size": 100,
+    "wholeControl": 63810118,
+    "wholeCandidate": 63649373,
+    "wholePercent": -0.251911460185672,
+    "cycleControl": 605352236,
+    "cycleCandidate": 605030746,
+    "cyclePercent": -0.053107923103468124,
+    "positiveCases": {
+      "0": 19,
+      "1": 0,
+      "2": 0,
+      "5": 0,
+      "10": 0
+    },
+    "allOutputsMemoryDidsAndObserversExact": true,
+    "all124StepMemoryBoundariesExact": true,
+    "guardsAndCleanupVerified": true,
+    "contentMetadata": 33,
+    "contentFingerprintFiles": 165,
+    "driverWallSeconds": 48.47409698704723
+  },
+  "app": {
+    "rows": 96,
+    "calls": 2568,
+    "intervals": 288,
+    "sizes": [
+      100,
+      100000
+    ],
+    "trials": 3,
+    "allOutputsAndMemoryExact": true,
+    "observerCountersConsistent": true,
+    "sourceInputs": 352,
+    "sourceManifestBeforeAfterIdentical": true,
+    "observerAndRunnerReusedByteEqual": true,
+    "upstreamArtifactsAndInstructionsExact": true,
+    "contentMetadata": 5,
+    "collectionsStoreLinks": 2,
+    "summary": {
+      "rsx-heap": {
+        "sum_control_instructions": 294784414,
+        "sum_candidate_instructions": 294895844,
+        "sum_change_percent": 0.03780050596569051,
+        "case_min_percent": -3.771158278572029,
+        "case_max_percent": 12.165941075641529
+      },
+      "rsx-retained": {
+        "sum_control_instructions": 329327856,
+        "sum_candidate_instructions": 327593469,
+        "sum_change_percent": -0.5266444876743104,
+        "case_min_percent": -1.5810712921956238,
+        "case_max_percent": -0.022671347376923556
+      },
+      "rsx-stable": {
+        "sum_control_instructions": 323152144,
+        "sum_candidate_instructions": 320984323,
+        "sum_change_percent": -0.6708360257699497,
+        "case_min_percent": -1.5495748726125802,
+        "case_max_percent": -0.025144444492819495
+      },
+      "upstream-stable": {
+        "sum_control_instructions": 426188970,
+        "sum_candidate_instructions": 426188970,
+        "sum_change_percent": 0.0,
+        "case_min_percent": 0.0,
+        "case_max_percent": 0.0
+      }
+    },
+    "commands": [
+      {
+        "command": [
+          "python3",
+          "ver1/tools/build-app.py",
+          "--manifest-path",
+          "bench/app-scenarios/Cargo.toml",
+          "--package",
+          "app-scenarios-rsx-canister",
+          "--features",
+          "retained",
+          "--no-default-features",
+          "--out-dir",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/canonical/rsx-retained",
+          "--name",
+          "rsx-retained",
+          "--locked",
+          "--offline"
+        ],
+        "log": "rsx-retained-build.log",
+        "returncode": 0,
+        "wall_seconds": 22.467266265011858
+      },
+      {
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/observer",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-retained.original.wasm",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-retained.wasm"
+        ],
+        "log": "rsx-retained-observe.log",
+        "returncode": 0,
+        "wall_seconds": 0.014213802991434932
+      },
+      {
+        "command": [
+          "python3",
+          "ver1/tools/build-app.py",
+          "--manifest-path",
+          "bench/app-scenarios/Cargo.toml",
+          "--package",
+          "app-scenarios-rsx-canister",
+          "--features",
+          "stable",
+          "--no-default-features",
+          "--out-dir",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/canonical/rsx-stable",
+          "--name",
+          "rsx-stable",
+          "--locked",
+          "--offline"
+        ],
+        "log": "rsx-stable-build.log",
+        "returncode": 0,
+        "wall_seconds": 11.031895628024358
+      },
+      {
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/observer",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-stable.original.wasm",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-stable.wasm"
+        ],
+        "log": "rsx-stable-observe.log",
+        "returncode": 0,
+        "wall_seconds": 0.0151816540164873
+      },
+      {
+        "command": [
+          "python3",
+          "ver1/tools/build-app.py",
+          "--manifest-path",
+          "bench/app-scenarios/Cargo.toml",
+          "--package",
+          "app-scenarios-rsx-canister",
+          "--features",
+          "heap",
+          "--no-default-features",
+          "--out-dir",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/canonical/rsx-heap",
+          "--name",
+          "rsx-heap",
+          "--locked",
+          "--offline"
+        ],
+        "log": "rsx-heap-build.log",
+        "returncode": 0,
+        "wall_seconds": 6.456177907006349
+      },
+      {
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/observer",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-heap.original.wasm",
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-heap.wasm"
+        ],
+        "log": "rsx-heap-observe.log",
+        "returncode": 0,
+        "wall_seconds": 0.013908111024647951
+      },
+      {
+        "command": [
+          "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-cache-groups-app/runner"
+        ],
+        "log": "run.log",
+        "returncode": 0,
+        "wall_seconds": 19.06165789201623
+      }
+    ]
+  },
+  "ignoredArtifacts": {
+    "rrt/tmp/perf-round3/sdk-cache-groups/comparison-audit.json": {
+      "sha256": "611d82341dd3f14073440444976a336b0c64fe707efad8fa33af8c06653901cd",
+      "bytes": 2106
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/cargo-content-provenance.json": {
+      "sha256": "75e6314a611fa9e96f63cc1c8e8085665892362112f66f2726578f80918a30c1",
+      "bytes": 104258
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/native-receipt.json": {
+      "sha256": "a8a49c9f012cf47c11f4d03e050573ac46dce86ceebfeb67590239684635acde",
+      "bytes": 829
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/receipt.json": {
+      "sha256": "9adb79ed6fb7edc4c319029f15c2303124674a385a90a5542f79b4ea6f4cd878",
+      "bytes": 1272
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/launch.json": {
+      "sha256": "658131943a21e7f429cb8742829d501f2e27f4ad0003f9547097781ce861d71d",
+      "bytes": 4390
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/artifacts.json": {
+      "sha256": "3523c186dae69f35891b067168cec40732aa1f3872498bef1183af9de3e50b36",
+      "bytes": 1742
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/cargo-content-provenance.json": {
+      "sha256": "f8226d1674cfb08385508832df2c5d4a51f78079c63979bc91e86a02e960b11f",
+      "bytes": 13977
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/source-before.json": {
+      "sha256": "7efb2d5c5e6649530fcd54546c56e2d86149c90d5303b29c87d490d6c4b735f5",
+      "bytes": 42577
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/source-after-build.json": {
+      "sha256": "7efb2d5c5e6649530fcd54546c56e2d86149c90d5303b29c87d490d6c4b735f5",
+      "bytes": 42577
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/source-after-run.json": {
+      "sha256": "7efb2d5c5e6649530fcd54546c56e2d86149c90d5303b29c87d490d6c4b735f5",
+      "bytes": 42577
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/blob-retained.did": {
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc",
+      "bytes": 1132
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/blob-retained.inspect.json": {
+      "sha256": "a223a08e08a530f9464b53aa23fecada045b08bc3077ea052491aea52f8e3cfb",
+      "bytes": 58
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/blob-retained.memory.json": {
+      "sha256": "b7bfc6d85d17f27cecd0f77a7c8119c9e154d71f55cde50197721c8efefb38c2",
+      "bytes": 626
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/blob-retained.raw.wasm": {
+      "sha256": "e2b3013165ff292e1e628c6f3115f086370166e4a176d8e5f1c88a7d19b08766",
+      "bytes": 995020
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/blob-stable.did": {
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc",
+      "bytes": 1132
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/blob-stable.inspect.json": {
+      "sha256": "504f2c115eff34d79978205812611fa3c96a3ed29c69b56a76416839c785c9c7",
+      "bytes": 58
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/blob-stable.memory.json": {
+      "sha256": "b7bfc6d85d17f27cecd0f77a7c8119c9e154d71f55cde50197721c8efefb38c2",
+      "bytes": 626
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/blob-stable.raw.wasm": {
+      "sha256": "60e827ee3e9d39c5689e5076fa48ea6958bdcdba2875f07c793410f6fe3a1673",
+      "bytes": 995044
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/cell-retained.did": {
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc",
+      "bytes": 1132
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/cell-retained.inspect.json": {
+      "sha256": "7bb8074dc7ed375a592098ca8c34614132c8f91400bf222a0736f19e7c7f76fa",
+      "bytes": 58
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/cell-retained.memory.json": {
+      "sha256": "9b43de1d8ac33711fccba96a1b188c52c0da3f1147cc6755d897f5ee72dbdf73",
+      "bytes": 626
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/cell-retained.raw.wasm": {
+      "sha256": "2eee80be59cc26efcd1a61462a361c5ca242011ff253ce8027760b1c10aee1bb",
+      "bytes": 994121
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/cell-stable.did": {
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc",
+      "bytes": 1132
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/cell-stable.inspect.json": {
+      "sha256": "78bab98c7bb9ebcfbb13e4649f4362ee35ed6b532eaa73d50938df84ca990213",
+      "bytes": 58
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/cell-stable.memory.json": {
+      "sha256": "9b43de1d8ac33711fccba96a1b188c52c0da3f1147cc6755d897f5ee72dbdf73",
+      "bytes": 626
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups/candidate/raw-api/cell-stable.raw.wasm": {
+      "sha256": "74d8c7f2066837e3af7d6b395d0ff274b9c7bf0853426467e23957fee5578500",
+      "bytes": 994166
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-heap.did": {
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6",
+      "bytes": 910
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-heap.instructions.json": {
+      "sha256": "8c396634100aa04a745e574f7fae1888e098d5d57f59d32ea0b5283bf22131d5",
+      "bytes": 1529
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-heap.original.memory.json": {
+      "sha256": "8a6f0601d7d12abead7a0a8e1543a2f6c12266dd2bf63c13f66f5460c06a4a37",
+      "bytes": 626
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-heap.original.wasm": {
+      "sha256": "91cef3efbaf9e0f142e4834da95cf9d8a80b35e8b70f01c6cc25048cf48e6889",
+      "bytes": 817634
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-heap.wasm": {
+      "sha256": "7fc9ddcc435a811cac3cee08ada31624b5e66229ed5431fb59a925106ceb751a",
+      "bytes": 818078
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-retained.did": {
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6",
+      "bytes": 910
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-retained.instructions.json": {
+      "sha256": "6b539daea5d34fe2487a78a8d307b479c48a9f3a1e5055c95ce25a95f3ee1268",
+      "bytes": 1529
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-retained.original.memory.json": {
+      "sha256": "24c0852d800170c5fae7b11c33c86ae3c2eccd3702728372db3dd45501c238d4",
+      "bytes": 626
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-retained.original.wasm": {
+      "sha256": "c4f9c794b937a5b51c96c285024b8fc2d22e14621220727c5147e8caa68229b6",
+      "bytes": 893306
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-retained.wasm": {
+      "sha256": "de4d46ee3e841a84d3bcaf9c596d5a31b3d81977b4d7678fe550835be4b59cfc",
+      "bytes": 893750
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-stable.did": {
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6",
+      "bytes": 910
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-stable.instructions.json": {
+      "sha256": "de2a9172dafbdc20555175cc551e5ed6a5989090d2f718662ee0b7f128f85e83",
+      "bytes": 1529
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-stable.original.memory.json": {
+      "sha256": "d49c9def309157657b0c57da88df2e0adaf93424e6cef0789309c3c86a9b824d",
+      "bytes": 626
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-stable.original.wasm": {
+      "sha256": "a7568da7c041a9f515225b77533f2019c15c0ce8d7d5a78c51a72cd1f1a142ac",
+      "bytes": 923596
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/rsx-stable.wasm": {
+      "sha256": "125192262752495d9cff5364b183aa14a6391cb1731b704f9cd5d2a7d463d4e7",
+      "bytes": 924040
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/upstream-stable.instructions.json": {
+      "sha256": "77c76039c75dc7cf88311fa1061b543cf70d42b9137fe918b79d566c47090891",
+      "bytes": 1527
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/upstream-stable.original.wasm": {
+      "sha256": "4ed10801016496180c1a1976692683558768f111c963f4497ab928a682623a61",
+      "bytes": 636584
+    },
+    "rrt/tmp/perf-round3/sdk-cache-groups-app/inputs/upstream-stable.wasm": {
+      "sha256": "87d0fa9ab9442a8ab69f08937180a148b5eb008411fff807c735fe47dd16af82",
+      "bytes": 637028
+    }
+  },
+  "scope": "No noop subtraction, moved warmup, capacity reduction, graph/persistence/ownership change or heavy workload claim. Existing full f1a API and selected NativeMap app controls reused."
+}

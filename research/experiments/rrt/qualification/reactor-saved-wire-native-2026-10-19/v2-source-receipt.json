@@ -1,0 +1,37 @@
+{
+  "base": "08a86a7b535403473a891b48bdef03e920ac1a80",
+  "source_sha256": {
+    "ver1/crates/cdk-rsx-store/src/retained/dynamic.rs": "de1fdadb5d24b04e70e608e2a9422da3c6e5ae421bf9b70e3ec679ab232e0f73",
+    "rrt/crates/cdk-rsx-reactor/src/transport.rs": "c45e473b600966580e9c5248b9499db3aa71cd626ff29f1d5a889a1fe074dadf",
+    "rrt/crates/cdk-rsx-reactor/src/wire.rs": "f33c54c113c2c34484a02d8be8a51cf67cf74d549c1d79887ca364246cf2432a",
+    "rrt/crates/cdk-rsx-reactor/src/ic.rs": "c44ad8ae93066edfe7877d8b943cfb11de75aa9a443c5ceb3436c4ad741f0908",
+    "rrt/crates/cdk-rsx-reactor/src/tests.rs": "9b7a25b348c263c412cbfbd85a65518329150a9c2a8ab1bad38bbb8e2b2b4ca3",
+    "rrt/crates/cdk-rsx-takt/src/coordination.rs": "ce64244d29ee122d76b3511c4d55cb9c8fe4e6853a8577ce722e8dbaa02b1713",
+    "rrt/crates/cdk-rsx-takt/tests/reactor_addresses.rs": "57abc47d104847a153452fe75e1f38fe13ae2aebd25d536120fe159d6536340d",
+    "rrt/examples/reactor-probe/src/lib.rs": "338721d152f190ef06d8a5267eb2fa7a97a7b8183780f0fcfd4bd0a1f00b823a",
+    "rrt/research/experiments/saved-completion/src/bin/outgoing.rs": "af69adb261bc40870d1010081f6ea1e623bf8c57136f4be518329e6b2e5b8d36",
+    "rrt/research/experiments/saved-completion/src/bin/reference_wire.rs": "9f5dc4d4f32f21c3dd83f526523e6b0356ac9430dddf4be394b96f466f5592e2",
+    "rrt/research/experiments/saved-completion/Cargo.toml": "80ec658d86275f130dee0268738733f0037d84916dfa71cf6c00e156fa345096",
+    "rrt/research/experiments/saved-completion/Cargo.lock": "6c83ea5441fb56b2f076ca59cc92996ed03eabe6503a1ca4290b069b645f6785"
+  },
+  "binary_sha256": "602193d8503d93bce2d2759903e91ed989e34b824c87d8877a36e161e2b000e7",
+  "control_binary_sha256": "84f36c1540fb5b538a532e6bf11a1fb731e50eec494fdd810900396a471379a2",
+  "jobs": 16,
+  "content_freshness": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/target-sdk",
+  "native_test_gate": {
+    "reactor_lib": {
+      "passed": 36,
+      "failed": 0,
+      "compile_seconds": 12.08,
+      "test_seconds": 0.26,
+      "artifact": "x86_64-unknown-linux-gnu/debug/build/cdk-rsx-reactor/45054ff6bd6673a7/out/cdk_rsx_reactor-45054ff6bd6673a7"
+    },
+    "caveat": "Test tool output recorded in session; this compact receipt is not a second test run."
+  },
+  "release_build_seconds": 26.41,
+  "scope": "Native Notify outgoing mechanism. Whole includes queue,prepare,encode extra read,ACK/drop and boundedcleanup. Exact byte reference conversion/check runs outside measurement. Ratio candidate/control;49 warm populations per shape, seven alternating fresh processes,8 repeats each excluding first. Host timing with tracking allocator is not IC instructions; no heavy artifact or adoption."
+}

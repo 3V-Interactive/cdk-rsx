@@ -1,0 +1,42 @@
+{
+  "format": "hrrt-chat-format-fix-api-qualification-v1",
+  "sourceCommit": "b40d5953",
+  "buildManifest": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate2/manifest.json",
+    "bytes": 57893,
+    "sha256": "62281bbbf1e5de613d776f1ffab9e58bc506466e40da9f033fc4ee093cb360b8"
+  },
+  "wasm": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate2/chat.wasm",
+    "bytes": 2272044,
+    "sha256": "058f085b0350dc2b2655ca86d0428771d5b4863f19a504c59734463456929e07"
+  },
+  "nativeExactFailureTextTest": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-failure-native-test.log",
+    "bytes": 1464,
+    "sha256": "3ed28f9251a80fcd83b3be756d2934fc29845b7877fc8b175bf6731969f30c8d"
+  },
+  "actualIcFailureText": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate2-failure-text/exact-failure-text.json",
+    "bytes": 2137,
+    "sha256": "d732ba78d55dbb36b59480730269a44040da3595155064652f68f55cf2474885"
+  },
+  "original15ApiChecks": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate2-correctness/correctness-2026-10-19T08-26-23-907Z.json",
+    "bytes": 2662,
+    "sha256": "fac3971c19d5c505d0f843352515f209a6fc097395a34d7c20eb1815442605e6"
+  },
+  "sourcesAndOriginalHarnessUnchanged": true,
+  "freshNativeDidStrictEqualSelected623": true,
+  "full64PerformanceQualifiedForThisBinary": false,
+  "priorFullPerformanceArtifact": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate1/chat.wasm",
+    "bytes": 2271076,
+    "sha256": "84d265b0ea545cbe0f8dfe71591817830cc2532515e81b9d2611b1d8d2c8d821"
+  },
+  "priorFullPerformanceComparison": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/hrrt/chat-candidate1-comparison.json",
+    "bytes": 1005933,
+    "sha256": "2ec95cb244223f2b1f34170da3ff39daf28fea67e2dc923b3ad85eb4720aadc0"
+  }
+}

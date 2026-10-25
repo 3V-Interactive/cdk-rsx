@@ -1,0 +1,78 @@
+{
+  "reviewed_at": "2026-10-18",
+  "release_commit": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+  "measured_binary_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "configuration": "IcpConfig.canister_execution_rate_limiting=Disabled",
+  "actual_effect": [
+    "rate_limiting_of_instructions=Disabled",
+    "rate_limiting_of_heap_delta=Disabled"
+  ],
+  "interpretation": "scheduling/admissionrateexception includes instruction/install-code debit and modified-memory heap-delta rate; not a per-execution instruction/page/memory-limit override",
+  "receipt_correction": "rawmetadata labels mentioning installationonly are immutable shorthand; thisreviewcorrects theirinterpretation",
+  "files": [
+    {
+      "path": "rs/pocket_ic_server/src/pocket_ic.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/pocket_ic_server/src/pocket_ic.rs",
+      "sha256": "b917ce6d3773c08e3a0a0757265805a696fd3d73acc8bed1ec9e67429fc6d06f",
+      "line_numbers": {
+        "match canister_execution_rate_limiting": [
+          686
+        ],
+        "rate_limiting_of_heap_delta = FlagStatus::Disabled": [
+          693
+        ],
+        "rate_limiting_of_instructions = FlagStatus::Disabled": [
+          694
+        ],
+        "SubnetInstructionConfig::Benchmarking": [
+          697
+        ]
+      }
+    },
+    {
+      "path": "rs/config/src/execution_environment.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/config/src/execution_environment.rs",
+      "sha256": "8b9ff05bb03d4eafae10476b66911f613866446b783fee7ce149ddbd870d43e5",
+      "line_numbers": {
+        "pub rate_limiting_of_heap_delta": [
+          279
+        ],
+        "pub rate_limiting_of_instructions": [
+          283
+        ]
+      }
+    },
+    {
+      "path": "rs/execution_environment/src/scheduler/round_schedule.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/execution_environment/src/scheduler/round_schedule.rs",
+      "sha256": "47dd8f0194901beba4eb04058616d7c36ac4eec7a1b21e533028a4999e209026",
+      "line_numbers": {
+        "heap_delta_rate_limit: if": [
+          235
+        ],
+        "install_code_rate_limit: if": [
+          241
+        ],
+        "saturating_sub(&self.config.heap_delta_rate_limit)": [
+          738
+        ],
+        "saturating_sub(&self.config.install_code_rate_limit)": [
+          745
+        ]
+      }
+    },
+    {
+      "path": "rs/execution_environment/src/execution/install_code.rs",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/execution_environment/src/execution/install_code.rs",
+      "sha256": "3b2d025dafa1b229973f70df3c6f18de54cb904ec00c97ddae470637c814b550",
+      "line_numbers": {
+        "scheduler_state.install_code_debit.get() > 0": [
+          572
+        ],
+        "fn finish_err": [
+          887
+        ]
+      }
+    }
+  ]
+}

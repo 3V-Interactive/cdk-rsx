@@ -1,0 +1,1 @@
+{"target":"native64","purpose":"layout only; no IC instruction attribution","backend_vec":24,"store_vec":184,"store_hybrid_vec":208,"read_frame":424,"write_frame":704}

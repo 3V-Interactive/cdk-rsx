@@ -1,0 +1,12 @@
+{
+  "owned_servers": [
+    {
+      "pid": 87344,
+      "start": "43679651",
+      "port_file": "/srv/shared/code/icrustmem/tmp/pf32/pocket_ic_87324.port",
+      "signal": "SIGTERM",
+      "stopped": true
+    }
+  ],
+  "status": "passed"
+}

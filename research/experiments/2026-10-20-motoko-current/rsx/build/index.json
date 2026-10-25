@@ -1,0 +1,217 @@
+{
+  "format": 1,
+  "created_at": "2026-10-20T02:11:57.599526+00:00",
+  "source_files_verified": 694,
+  "rows": [
+    {
+      "path": "build.py",
+      "bytes": 11351,
+      "sha256": "e84651819bad53683ad53e0572104ad068c01d64a2596e4fdc4932afa9cc2476",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/build.py",
+      "original_sha256": "e84651819bad53683ad53e0572104ad068c01d64a2596e4fdc4932afa9cc2476",
+      "encoding": "identity"
+    },
+    {
+      "path": "launch.json",
+      "bytes": 1904,
+      "sha256": "24f49c3774c3efe804807465162e05e93091a0e26d178750d99fafc0e4a6b940",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/launch.json",
+      "original_sha256": "24f49c3774c3efe804807465162e05e93091a0e26d178750d99fafc0e4a6b940",
+      "encoding": "identity"
+    },
+    {
+      "path": "source.json",
+      "bytes": 39333,
+      "sha256": "1a3de74f9bee7d7451389c6b51cf0fdb95d3eee85e801b369a296f3b0c943ada",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/source.json",
+      "original_sha256": "1a3de74f9bee7d7451389c6b51cf0fdb95d3eee85e801b369a296f3b0c943ada",
+      "encoding": "identity"
+    },
+    {
+      "path": "source-build-receipt.json",
+      "bytes": 507,
+      "sha256": "f5003d320057de6ce45a0c52b1df2625523f68e70a85097bcb0cce45a1bd3c7c",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/source-build-receipt.json",
+      "original_sha256": "f5003d320057de6ce45a0c52b1df2625523f68e70a85097bcb0cce45a1bd3c7c",
+      "encoding": "identity"
+    },
+    {
+      "path": "source-delta.json",
+      "bytes": 1170,
+      "sha256": "da2ecc0039f466648003d1c5a805734dd0dbc4e734c054f99b90b1747355b6bb",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/source-delta.json",
+      "original_sha256": "da2ecc0039f466648003d1c5a805734dd0dbc4e734c054f99b90b1747355b6bb",
+      "encoding": "identity"
+    },
+    {
+      "path": "timer-surface.json",
+      "bytes": 1035,
+      "sha256": "bdedd49ff61ca33963b2de0b78d0b7375a31fed6a9981dbccd6d197a2e47cdb5",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/timer-surface.json",
+      "original_sha256": "bdedd49ff61ca33963b2de0b78d0b7375a31fed6a9981dbccd6d197a2e47cdb5",
+      "encoding": "identity"
+    },
+    {
+      "path": "target-preflight.json",
+      "bytes": 1126,
+      "sha256": "807538dd79883d4a182b83975379a398306417c1e105ab278affc9a4ed82fd52",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/target-preflight.json",
+      "original_sha256": "807538dd79883d4a182b83975379a398306417c1e105ab278affc9a4ed82fd52",
+      "encoding": "identity"
+    },
+    {
+      "path": "verifier-reuse.json",
+      "bytes": 56967,
+      "sha256": "fe7b59705da2022c9f386780f2be8b7cdbf8e300a5bedc103b7a98f88fc6f8fd",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/verifier-reuse.json",
+      "original_sha256": "fe7b59705da2022c9f386780f2be8b7cdbf8e300a5bedc103b7a98f88fc6f8fd",
+      "encoding": "identity"
+    },
+    {
+      "path": "source-before.json.gz",
+      "bytes": 2332433,
+      "sha256": "8d5706dc77195fcc92e7e098ef842b6a5ad99d73b1119cff4d4c6aea2b7b3709",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/source-before.json.gz",
+      "original_sha256": "8d5706dc77195fcc92e7e098ef842b6a5ad99d73b1119cff4d4c6aea2b7b3709",
+      "encoding": "identity"
+    },
+    {
+      "path": "fourcans/manifest.json",
+      "bytes": 9460,
+      "sha256": "bea40d606b35a10a35276f9c278de5420a69fab85ce7e5f3e1fda5a0179fac20",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/fourcans/manifest.json",
+      "original_sha256": "bea40d606b35a10a35276f9c278de5420a69fab85ce7e5f3e1fda5a0179fac20",
+      "encoding": "identity"
+    },
+    {
+      "path": "stages/events.jsonl",
+      "bytes": 2172,
+      "sha256": "c6e6db275846fd4ee5cc71d012e36487ca360c40c8949040c4956ac3880263a7",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/stages/events.jsonl",
+      "original_sha256": "c6e6db275846fd4ee5cc71d012e36487ca360c40c8949040c4956ac3880263a7",
+      "encoding": "identity"
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.SHA256SUMS",
+      "bytes": 898,
+      "sha256": "1adb46f93452112550495819de0dffbf0c99470f967e38c20700586a69190e0d",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/canonical/rrt-fourcans-canister.SHA256SUMS",
+      "original_sha256": "1adb46f93452112550495819de0dffbf0c99470f967e38c20700586a69190e0d",
+      "encoding": "identity"
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.build.json",
+      "bytes": 2497,
+      "sha256": "22b47feb3c82554ba574818c65e3e400b701014435008b72ce7362500f45eb78",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/canonical/rrt-fourcans-canister.build.json",
+      "original_sha256": "22b47feb3c82554ba574818c65e3e400b701014435008b72ce7362500f45eb78",
+      "encoding": "identity"
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.inspect.json",
+      "bytes": 199,
+      "sha256": "4267987e68a6c68711c7e4ae04ffdc847a0f65b69cab585174bb3458c5c9c80a",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/canonical/rrt-fourcans-canister.inspect.json",
+      "original_sha256": "4267987e68a6c68711c7e4ae04ffdc847a0f65b69cab585174bb3458c5c9c80a",
+      "encoding": "identity"
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.memory.json",
+      "bytes": 751,
+      "sha256": "de114f4ba0a56255803ece94e7f739ecd8f5a3ad2119e076c2d0657465644a57",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/canonical/rrt-fourcans-canister.memory.json",
+      "original_sha256": "de114f4ba0a56255803ece94e7f739ecd8f5a3ad2119e076c2d0657465644a57",
+      "encoding": "identity"
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/canonical/rrt-fourcans-canister.toolchain.txt",
+      "original_sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "encoding": "identity"
+    },
+    {
+      "path": "build.log.gz",
+      "bytes": 1826,
+      "sha256": "1609cad2614a7aee0ab88726b00ad30d517499f4cbe714dcc62646b796346431",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/build.log",
+      "original_sha256": "1bc596cb20fcc34718ab097ef3af0c27d2ef0d45a514794f5c15265e465ef30a",
+      "encoding": "gzip"
+    },
+    {
+      "path": "coordinator.log.gz",
+      "bytes": 400,
+      "sha256": "f9bfd357bf901d4b06b50170b50392154ebf688b74b18fc88b18c582cc3589f3",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/coordinator.log",
+      "original_sha256": "7b6df69b7d551f4dfd3e1fe0b9896224eb1ce17117e2696e14f670c4777f0ed9",
+      "encoding": "gzip"
+    },
+    {
+      "path": "package.log.gz",
+      "bytes": 118,
+      "sha256": "fac99cf8b7c1629100d5cad4ffd7bc3cb5af3711d6f97a0937bc89dcd4d4d0da",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/package.log",
+      "original_sha256": "42655bc77952b484e33ebf200c72c68b35edadd13a601b466e498fe213efe792",
+      "encoding": "gzip"
+    },
+    {
+      "path": "frozen-inputs.json.gz",
+      "bytes": 31683,
+      "sha256": "2c791fa4495ea81aef99e058245f1079c1835a55eb09458f9a00c4b4fa7dabe8",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/frozen-inputs.json",
+      "original_sha256": "a96aa4957655a687fe73787537a7cbab21d99340480423fbbe46f62e1b29016c",
+      "encoding": "gzip"
+    },
+    {
+      "path": "source-after.json.gz",
+      "bytes": 31541,
+      "sha256": "01875481623db5f486aa886748268a3df50843cc0d390481c56049aedaaaec66",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/source-after.json",
+      "original_sha256": "3e5bb37f09ef620956c6c664895af9381f86303e931a8f609ee5f1730b7bf208",
+      "encoding": "gzip"
+    },
+    {
+      "path": "stages/native-cargo.json.gz",
+      "bytes": 46710,
+      "sha256": "a7070627093f649ee7817ac76bb5d365fc7417813ba00eadcd509302c0530b35",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/stages/native-cargo.json",
+      "original_sha256": "46f89b6a450f4bcbe6f878eaf41b61d887e2353eaae01931077d52937f8b4cee",
+      "encoding": "gzip"
+    },
+    {
+      "path": "stages/wasm-cargo.json.gz",
+      "bytes": 53513,
+      "sha256": "34ab40398e9e24c9df41777130b6e0487936af2b93af3a0b78b5f88441cb233f",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/stages/wasm-cargo.json",
+      "original_sha256": "c4d4bb0429fe4f61ba19400e3383d17156462df264c56029059a7e4a5f962b76",
+      "encoding": "gzip"
+    },
+    {
+      "path": "canonical/rrt-fourcans-canister.wire.json.gz",
+      "bytes": 5158,
+      "sha256": "a0354019b6e5d9455d5fb2423936c853dbd837a8296fc78d0eddd9ede45984cc",
+      "original_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round11/rsx-admission/canonical/rrt-fourcans-canister.wire.json",
+      "original_sha256": "40ea1f509e861a5014a1f9a26d89da83c39a99233253f14fd77a64657bf50f31",
+      "encoding": "gzip"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1702,
+      "sha256": "27de8f3566111c0b13c3b24eece1a6309ad0577bed83ac900e114bdcf2fccda5",
+      "encoding": "identity"
+    },
+    {
+      "path": "artifact-pins.json",
+      "bytes": 1562,
+      "sha256": "c19c4a8d13670c077fae89d57c5fb329305e3c0aa354d12b31081b6c338c1ee3",
+      "encoding": "identity"
+    },
+    {
+      "path": "check-wire.json",
+      "bytes": 1091,
+      "sha256": "f0314c7ad4e0be10f84d00ea2ebb19eb2691e551bedc04007d96802364e6e586",
+      "encoding": "identity"
+    }
+  ]
+}

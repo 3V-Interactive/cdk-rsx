@@ -1,0 +1,24 @@
+{
+  "utc": "2026-10-22T14:52:54.106Z",
+  "status": "PASS",
+  "artifacts": [
+    {
+      "manifest": "playground/sdk-entry-20261022/results/allocator-affinity/candidate/artifacts/fixture/affinity.manifest.json",
+      "filesChecked": 8316,
+      "wasmSha256": "b6eb31b21f312c05da9658c69750ce0df3780dc10cbf53b6988c3ee2ce12b5b2",
+      "sourceUnchangedDuringBuild": true
+    },
+    {
+      "manifest": "playground/sdk-entry-20261022/results/allocator-affinity/candidate/artifacts/nyxus/manifest.json",
+      "filesChecked": 12267,
+      "wasmSha256": "a49c275aaf6dc161f30a1306ab4ec8b801db0509ab06c1de7a5e8cbdc7f8b951",
+      "sourceUnchangedDuringBuild": true
+    },
+    {
+      "manifest": "playground/sdk-entry-20261022/results/allocator-affinity/candidate/artifacts/hylix/manifest.json",
+      "filesChecked": 12199,
+      "wasmSha256": "89349d6e3752bce701f495b784685701c03cd4d7031d87526d9a2f213de652e3",
+      "sourceUnchangedDuringBuild": true
+    }
+  ]
+}

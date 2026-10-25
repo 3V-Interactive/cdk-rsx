@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "createdAt": "2026-10-18T17:55:04.358127+00:00",
+  "source": "fresh current source and regenerated JSON workflows",
+  "heads": {
+    "takt": "b7d4291088472309775676a0e7ffaa1da9ce421d",
+    "reactor": "be86e32e6638a2eee7439dfd4a889b654ac651ee",
+    "rechain": "e3e0f24e2f01f6b0239591fc093d134037c5d9ff"
+  },
+  "compiler": "Motoko compiler (source 2.0.0-16-g9f6ebeedc)",
+  "sourceInputsSha256": "4499221b56606d8b0a2152d7591a95983d082436fcfe48f5b373ea19059bc1db",
+  "inputsChangedByRegeneration": [],
+  "wasmSha256": "0d0c398b486645575f8488725fe9db16cf1cf1943bdb66f49a4827e4e6a6a8de",
+  "wasmBytes": 4205827
+}

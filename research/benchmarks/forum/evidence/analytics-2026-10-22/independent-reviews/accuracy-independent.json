@@ -1,0 +1,66 @@
+{
+  "status": "PASS",
+  "method": "Independent Python reconstruction from closed-form seed identities and the frozen deterministic workload, without importing JS model/analytics or sketch algorithms. Validates all published exact accepted-event/checksum/kind/revision/audience/dimension/popularity/activity oracle facts.",
+  "fixtures": [
+    {
+      "fixture": "small-06",
+      "status": "PASS",
+      "acceptedEvents": 9262,
+      "checksum": 15254603500699293875,
+      "observedKinds": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        12,
+        17,
+        18
+      ],
+      "revisionCount": 2051,
+      "revisionBytes": 1076659,
+      "readers": 100,
+      "interactors": 100,
+      "cohorts": [
+        67,
+        75,
+        98,
+        44
+      ],
+      "accuracySha256": "264f31f7f3eaf72129a4360afd8998434cd1c5c41b71e720a5b13fdd3fa1ef71"
+    },
+    {
+      "fixture": "large-02",
+      "status": "PASS",
+      "acceptedEvents": 421010,
+      "checksum": 14868729194399812317,
+      "observedKinds": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        11,
+        12,
+        17,
+        18
+      ],
+      "revisionCount": 100051,
+      "revisionBytes": 52322661,
+      "readers": 128,
+      "interactors": 10000,
+      "cohorts": [
+        66,
+        67,
+        98,
+        35
+      ],
+      "accuracySha256": "6d5c5db207797afe9f7b8c9036573a7840626dea687d5b5642c66e7748595ec1"
+    }
+  ]
+}

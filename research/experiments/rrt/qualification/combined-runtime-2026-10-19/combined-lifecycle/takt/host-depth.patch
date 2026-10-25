@@ -1,0 +1,22 @@
+commit 4545c53cd226bbceb42a3e96fdfef8fe7c91bb80
+Author:     Anvil <vtsukev@gmail.com>
+AuthorDate: Mon Oct 19 14:26:57 2026 +0000
+Commit:     Anvil <vtsukev@gmail.com>
+CommitDate: Mon Oct 19 14:26:57 2026 +0000
+
+    Correct host Wire scalar budget in Takt lifecycle fixture
+
+diff --git a/rrt/tests/takt-ic/src/main.rs b/rrt/tests/takt-ic/src/main.rs
+index c5abc2a3..f807ea69 100644
+--- a/rrt/tests/takt-ic/src/main.rs
++++ b/rrt/tests/takt-ic/src/main.rs
+@@ -250,7 +250,8 @@ fn main() {
+                     bytes: 16,
+                     allocation: 256,
+                     nodes: 8,
+-                    depth: 2
++                    // Native Wire's root serializer wrapper requires depth three.
++                    depth: 3
+                 }
+             )
+             .unwrap()

@@ -1,0 +1,9 @@
+{
+  "pocketic_version": "16.0.0",
+  "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "runner_sha256": "8f0c5a8f31a231f5767d297e5c3a2e2134e8beb211373d8b2bb7bf5ca09f994c",
+  "main_source_sha256": "5c049dc6212a65bfffa2fd9fd9dabcac19b2f64c5c95edefc22d4f620597142e",
+  "async_source_sha256": "d8910ce49c033ecb7bf5f20ebe354169beb4746967bb3c8af3cdf71ad3b268fb",
+  "command": "CARGO_TARGET_DIR=bench/target TMPDIR=tmp/p64-only bash ver1/tools/wasm-retain/build-apps.sh; pinned cargo build --locked --release --manifest-path ver1/tests/apps/Cargo.toml --bin cdk-rsx-app-tests --target x86_64-unknown-linux-gnu; bench/target/x86_64-unknown-linux-gnu/release/cdk-rsx-app-tests",
+  "exit_code": 0
+}

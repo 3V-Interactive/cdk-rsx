@@ -1,0 +1,249 @@
+{
+  "selected": "cache-only",
+  "sdk_baseline_commit": "28a1d8dcd7bceddf49a771ad3f322eb59994a35c",
+  "pocket_ic_version": "pocket-ic-server 16.0.0",
+  "pocket_ic_binary_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "clients": {
+    "pocket": "95b6f9d1c1325ff53a787370d52e1350cb9bb92d83ea96f9487563e6c36cda9b",
+    "pocket-final": "24472ee56ee8ebc167c2d17be4de548fb5b70689ccfc754ace96f1b33fd9965d"
+  },
+  "note": "The current driver adds a large-population mode after the ordinary screen; its ordinary call sequence and DTOs are unchanged. Wasm fixture source is identical for both measured artifacts. Superseded harness failures are retained and excluded from passing case counts.",
+  "files": [
+    {
+      "path": "cache-report.md",
+      "sha256": "cfcca3a1714546451afc8850a843b648c2081b36d6c29cdaa906ce6a7fc2ff55",
+      "bytes": 8486
+    },
+    {
+      "path": "compare.py",
+      "sha256": "0814c46c498b5d0453f76e893d2bfa77a9992771923c8dbd2eedaed12b3eaf31",
+      "bytes": 3900
+    },
+    {
+      "path": "evidence/artifacts-baseline-actor/metadata.SHA256SUMS",
+      "sha256": "4dadda8387d441e42d3fb93679d1b262a38f6ca9dc79c11fc383d0972a0331ae",
+      "bytes": 509
+    },
+    {
+      "path": "evidence/artifacts-baseline-actor/metadata.build.json",
+      "sha256": "21f01282101b979a63bbf16d3271c62dfd2c6b061c009a3b02db5f416f2852c4",
+      "bytes": 1412
+    },
+    {
+      "path": "evidence/artifacts-baseline-actor/metadata.did",
+      "sha256": "045778021c32ab2b14e2104f328ae92d0d46152a1a98ecefe6e47d90f71c7aef",
+      "bytes": 542
+    },
+    {
+      "path": "evidence/artifacts-baseline-actor/metadata.inspect.json",
+      "sha256": "a4c50172c7fc8d962dd3f22e6ed5c8a09c53d228acda2fe0d459bbf40724ac1f",
+      "bytes": 60
+    },
+    {
+      "path": "evidence/artifacts-baseline-actor/metadata.memory.json",
+      "sha256": "27c4ddb00dce92de7bf0bc73d5eb173a9acfb73835e8f64f0faf39c5df4eeecc",
+      "bytes": 474
+    },
+    {
+      "path": "evidence/artifacts-baseline-actor/metadata.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    {
+      "path": "evidence/artifacts-cache-actor/metadata.SHA256SUMS",
+      "sha256": "a93eca5b67f8ee4ab1aca0b7b5fe994f76b3b2a1c6bce9b5958220c34eb7a6dc",
+      "bytes": 509
+    },
+    {
+      "path": "evidence/artifacts-cache-actor/metadata.build.json",
+      "sha256": "3d8ee30e609e7197174ab4022d79fd4cda03772886eeb69a6741b8354ba40010",
+      "bytes": 1412
+    },
+    {
+      "path": "evidence/artifacts-cache-actor/metadata.did",
+      "sha256": "045778021c32ab2b14e2104f328ae92d0d46152a1a98ecefe6e47d90f71c7aef",
+      "bytes": 542
+    },
+    {
+      "path": "evidence/artifacts-cache-actor/metadata.inspect.json",
+      "sha256": "8903766114ad55df5f80b99a22f750580925c855d4e2630fbf5e443a6108721e",
+      "bytes": 60
+    },
+    {
+      "path": "evidence/artifacts-cache-actor/metadata.memory.json",
+      "sha256": "27c4ddb00dce92de7bf0bc73d5eb173a9acfb73835e8f64f0faf39c5df4eeecc",
+      "bytes": 474
+    },
+    {
+      "path": "evidence/artifacts-cache-actor/metadata.toolchain.txt",
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+      "bytes": 214
+    },
+    {
+      "path": "evidence/build-baseline-actor.txt",
+      "sha256": "7eec03540d3112a082769f44a8a136322f7e1f61338e8e4b76ab4b72e013c446",
+      "bytes": 6870
+    },
+    {
+      "path": "evidence/build-cache-actor.txt",
+      "sha256": "58710396515551d42ac08ae897ee4ea537a777a42f0eb7dd5663cb486182811d",
+      "bytes": 7043
+    },
+    {
+      "path": "evidence/build-driver-final.txt",
+      "sha256": "3c3b7eb6ec3cfdd0b22f26955c5cdb563f1330c0a3eb3473c5a47f3815def78d",
+      "bytes": 4169
+    },
+    {
+      "path": "evidence/cache.patch",
+      "sha256": "247d1bfb2d0cb774adf4e4c41e84a0fd2cdfba17d2efc1a087383f5485cb8e94",
+      "bytes": 2458
+    },
+    {
+      "path": "evidence/comparison-cache/constructors.json",
+      "sha256": "0487ad0cb3d9cc61267c222b3ff6a0488813ca70b34916015afe717857d2e488",
+      "bytes": 999
+    },
+    {
+      "path": "evidence/comparison-cache/memory-deltas.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "evidence/comparison-cache/metadata.json",
+      "sha256": "c9ec929b8f8c4fa7a2882ae9a85ecdf5c3e8de2031a63f93bd077b40edcb8bb7",
+      "bytes": 6768
+    },
+    {
+      "path": "evidence/comparison-cache/operations.csv",
+      "sha256": "3ebc60e88dfb0e826e97b670ae8c7833a08775dfe1a6bd2e2507db833d390faa",
+      "bytes": 317329
+    },
+    {
+      "path": "evidence/comparison-cache/summary.json",
+      "sha256": "3fc7a27a6a103b1ef31edc393d30d8d3447529bddfc1743a6fcfe38bc2b5970c",
+      "bytes": 7661
+    },
+    {
+      "path": "evidence/descriptor-images.json",
+      "sha256": "50394a05669409ae4bb51cce7430513d3b3266010b42c0c56c827f4c8232e0e3",
+      "bytes": 1047
+    },
+    {
+      "path": "evidence/ic-baseline-actor-driver.txt",
+      "sha256": "e02186d0d7ea6f4f0d71d90bca9b79b02e11c5c303ad2f01fd43ccb93ceb0c06",
+      "bytes": 751
+    },
+    {
+      "path": "evidence/ic-baseline-driver.txt",
+      "sha256": "23cf9b685eaa745a80cb7c11ff81aace5950dd3e86e9567861c384d0f453d793",
+      "bytes": 5549
+    },
+    {
+      "path": "evidence/ic-baseline-maps/results.json.gz",
+      "sha256": "2c5ec5f137efa5e5489ba9e9dc39ce4975fd88ecacf8d57aee952febc529d185",
+      "bytes": 46251
+    },
+    {
+      "path": "evidence/ic-baseline-maps-driver.txt",
+      "sha256": "d975af57a91e84450b862ad6ae6047d02e878009a91a2b9570c84703080a294f",
+      "bytes": 7264
+    },
+    {
+      "path": "evidence/ic-baseline-metadata/results.json.gz",
+      "sha256": "7baea642d7dccb05099c0e06fba023ab9226764456cd26ce7f8ff17693b00250",
+      "bytes": 799
+    },
+    {
+      "path": "evidence/ic-baseline-metadata-driver.txt",
+      "sha256": "83b89eec227e050fff8a1419e1a09107bb74e5516e3e952e85a62ba7e3b39c34",
+      "bytes": 173
+    },
+    {
+      "path": "evidence/ic-cache-actor/results.json.gz",
+      "sha256": "16344fa922c4e088f87827d8f7a0a65bba5d45601981c4224692030d64f1bc46",
+      "bytes": 46697
+    },
+    {
+      "path": "evidence/ic-cache-actor-driver.txt",
+      "sha256": "ea688e06d80f113daec086df9d053effbdadba7d318cb769515536f736cf3374",
+      "bytes": 7262
+    },
+    {
+      "path": "evidence/native-baseline.txt",
+      "sha256": "712db87d9d573d4ae15f3a91396a4fb189b5656c35ab1cd865091176060f41c0",
+      "bytes": 8956
+    },
+    {
+      "path": "evidence/native-cache.txt",
+      "sha256": "5d19fca9f70241afb4eb190c2bc6645172a2375675cba8c11f53d152463fa05c",
+      "bytes": 11920
+    },
+    {
+      "path": "evidence/sdk-cache-regression.txt",
+      "sha256": "b73ffe2ac462e02dd2b24685b3949ad01ccbd0484c18a2c1f9fe5416056e71ba",
+      "bytes": 1284
+    },
+    {
+      "path": "evidence/sdk-cache-unit-suite.txt",
+      "sha256": "95b0cca610d5699da39b033666375d981df7b72e7fc6b297bacd02bd49be5d4a",
+      "bytes": 6057
+    },
+    {
+      "path": "evidence/source-baseline.json",
+      "sha256": "1f42c4a3a78df513cbfc09dd5bc48cf3ffb43f3dae88f2c5c61f203c861f040f",
+      "bytes": 37911
+    },
+    {
+      "path": "evidence/source-cache.json",
+      "sha256": "921115e5404f84f6f436e6457c7e8576a8ca67e0be8a9a6ec53edeaa7f05b2e6",
+      "bytes": 37911
+    },
+    {
+      "path": "probe/Cargo.lock",
+      "sha256": "5b88c6fc7fe6327c12e23b715bc6f28b19ecfe51955a72619ffd9f26a8b88c67",
+      "bytes": 66430
+    },
+    {
+      "path": "probe/Cargo.toml",
+      "sha256": "85b31d0f7a2da3b62fea7ec0f0ea3bc29ff919d80bb87329380284a60f74daa5",
+      "bytes": 631
+    },
+    {
+      "path": "probe/examples/pocket.rs",
+      "sha256": "93cdafc1cab2d756a939eef9ccb84f089b701fa58d50336bbca17817fecebc2c",
+      "bytes": 7978
+    },
+    {
+      "path": "probe/src/kernel.rs",
+      "sha256": "33da729d3b904bad37def58d913741170234528d588575b8d35292408b0fc5fd",
+      "bytes": 5577
+    },
+    {
+      "path": "probe/src/lib.rs",
+      "sha256": "55aedba149c0e01e85c7ba82f2c1d97ec4a96e0d743e57b2948570744c61e497",
+      "bytes": 3182
+    },
+    {
+      "path": "probe/src/root/memory/mod.rs",
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+      "bytes": 35
+    },
+    {
+      "path": "probe/src/root/memory/v1.rs",
+      "sha256": "71ad0387eb665190f496a75939922e7e13e9b76b4a4206b7d69af6478af4803c",
+      "bytes": 376
+    },
+    {
+      "path": "probe/src/root/mod.rs",
+      "sha256": "af29a91818f8c2067d01456284b558e7e43f194a921622578c77015243c090e2",
+      "bytes": 111
+    },
+    {
+      "path": "probe/tests/qualification.rs",
+      "sha256": "febacf9baaaabaed5c280da5e235085bccb766d9de689e179a32b286b1602263",
+      "bytes": 5080
+    }
+  ],
+  "evidence_encoding": "Raw result JSON is preserved byte-for-byte with deterministic gzip. Native text logs have only trailing blank lines normalized."
+}

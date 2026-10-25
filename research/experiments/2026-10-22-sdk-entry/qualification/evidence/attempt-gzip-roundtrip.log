@@ -1,0 +1,22 @@
+{"phase": "pin-and-exact-roundtrip", "files": 60, "total": 21469, "uniqueObjects": 10577, "uniqueBytes": 232247525, "seconds": 20.1, "current": "playground/allocator-papers-20261021/results/main-integration/hylix-artifact/reactor_cell.source-archive.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 85, "total": 21469, "uniqueObjects": 10762, "uniqueBytes": 306692813, "seconds": 39.5, "current": "playground/allocator-papers-20261021/results/main-integration/nyxus-artifact/reactor_cell.source-archive.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 365, "total": 21469, "uniqueObjects": 11191, "uniqueBytes": 439401957, "seconds": 55.5, "current": "playground/minima-access-r3-20261022/results/selected-main/core-reject/minima-bench-canister.source-archive.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 1167, "total": 21469, "uniqueObjects": 12162, "uniqueBytes": 494548473, "seconds": 76.3, "current": "playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.debug-sources.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 1403, "total": 21469, "uniqueObjects": 12430, "uniqueBytes": 559801744, "seconds": 94.3, "current": "playground/minima-access-r3-20261022/results/selected-main/papers-io/minima-papers-canister.source-archive.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 1817, "total": 21469, "uniqueObjects": 12866, "uniqueBytes": 654726056, "seconds": 115.7, "current": "playground/minima-access-r3-20261022/results/selected-main/papers/minima-papers-canister.debug-sources.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 2577, "total": 21469, "uniqueObjects": 13792, "uniqueBytes": 723012415, "seconds": 130.9, "current": "playground/minima-access-r3-20261022/results/selected-main/writes-reject/minima-writes-canister.debug-sources.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 3240, "total": 21469, "uniqueObjects": 14597, "uniqueBytes": 795961946, "seconds": 145.9, "current": "playground/minima-access-r3-20261022/results/selected-main/writes/minima-writes-canister.debug-sources.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 3280, "total": 21469, "uniqueObjects": 14672, "uniqueBytes": 865146105, "seconds": 165.5, "current": "playground/sdk-entry-20261022/results/census-main-gate/artifacts/callback/reactor_cell.source-archive.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 3313, "total": 21469, "uniqueObjects": 14693, "uniqueBytes": 906577215, "seconds": 185.3, "current": "playground/sdk-entry-20261022/results/census-main-gate/artifacts/core/minima-bench-canister.debug-sources.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 3342, "total": 21469, "uniqueObjects": 14711, "uniqueBytes": 1003007646, "seconds": 204.3, "current": "playground/sdk-entry-20261022/results/census-main-gate/artifacts/hylix/reactor_cell.source-archive.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 3379, "total": 21469, "uniqueObjects": 14732, "uniqueBytes": 1084046309, "seconds": 219.8, "current": "playground/sdk-entry-20261022/results/census-main-gate/artifacts/papers-io/minima-papers-canister.debug-sources.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 3419, "total": 21469, "uniqueObjects": 14754, "uniqueBytes": 1135431248, "seconds": 237.9, "current": "playground/sdk-entry-20261022/results/census-main-gate/artifacts/papers/minima-papers-canister.debug-sources.json.gz"}
+{"phase": "pin-and-exact-roundtrip", "files": 3459, "total": 21469, "uniqueObjects": 14777, "uniqueBytes": 1188227301, "seconds": 256.0, "current": "playground/sdk-entry-20261022/results/census-main-gate/artifacts/writes/minima-writes-canister.debug-sources.json.gz"}
+Traceback (most recent call last):
+  File "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/c865-qualification-packet/packet.py", line 271, in <module>
+    build()
+  File "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/c865-qualification-packet/packet.py", line 78, in build
+    builder.add(source, expected['logicalPath'])
+  File "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/c865-qualification-packet/codec.py", line 178, in add
+    raise ValueError(f"gzip exact roundtrip failed: {source}")
+ValueError: gzip exact roundtrip failed: /srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/census-main-gate/hylix-heavy/memory-trace/1000load-1024batch/shards/00000-0.json.gz

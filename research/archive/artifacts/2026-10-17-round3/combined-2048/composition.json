@@ -1,0 +1,35 @@
+{
+  "base_commit": "1f0076f4e40a2863da31446490a54646f12af445",
+  "status": "combined native discovery; Radix2048 cutoff still awaiting variable-width performance gate",
+  "patch_order": [
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/lean-release.patch",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/object-source.patch",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/object-tests.patch",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/hash-reads.patch",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/radix-pooled.patch",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/paired-counters.patch"
+  ],
+  "patch_sha256": {
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/lean-release.patch": "6188e93484e07caf1c765cd3f8840cc63932eb3d35fd400ccaa0b16d603fae18",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/object-source.patch": "03acbaa0b6c5b94843dcd58c69e915876c716f2783c5aee3a638fa9f74b065e0",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/object-tests.patch": "2c23927c5dc60f77ba2fc04a399c5d01955941fbc5106eaf9f2a90fbb8ca48e3",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/hash-reads.patch": "6d4d76e42be0cf2b3d53649fb827069937d0eb9c45020382f4dfa8e58abe97bb",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/radix-pooled.patch": "0d57fefcd30d05394233cc412c774289347662434fc4043d9445d59c860e8cb3",
+    "research/artifacts/2026-10-17-round3/combined-2048/patches/paired-counters.patch": "d8d11b90b5e08f3983faf23198849fb821dbb32d2c481d9ca9070e4032b67952"
+  },
+  "manual_merge_changes": false,
+  "source_files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "79e2bbbc33c5a6a13bf84b630e50ed3cd1038e2c5e444ba142c7761301632233",
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": "b120c7b73ab4939596b87327f7d11f978dfde4d128dfd277a7a413e513d047c1",
+    "ver1/crates/cdk-rsx-store/tests/storage_invariants.rs": "cc8dfe4ea47d25f549abd195d5a8a19df93fb037d85db44f2cafe05c2994ef6f",
+    "ver1/crates/cdk-rsx-store/tests/object_preflight.rs": "5fe89efdf431f4725aecf0c1cc6752810ad6c7409f783da7ac90b1c3b655589e",
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "cfce9bf2ad2edc40992e884bf308675921e9af0cecb444b24c0668fb79024ea3",
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "5f0289632b4085b055fe0b13326320e88a9d9d1d72c91e07f9e456625edffbad",
+    "ver1/crates/cdk-rsx-collections/tests/radix_pooled_values.rs": "455b86f00d4dc8150b80171de6bac0f3d4e2c54eaa798f832dc179b02ec3731d"
+  },
+  "rejected_candidates_absent": [
+    "hash-layout16",
+    "hash-geometry64"
+  ],
+  "ordinary_benchmark_contract_unchanged": true
+}

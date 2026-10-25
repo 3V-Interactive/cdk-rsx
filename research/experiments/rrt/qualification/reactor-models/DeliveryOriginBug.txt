@@ -1,0 +1,67 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 0 and seed 1 with 1 worker on 64 cores with 491MB heap and 64MB offheap memory [pid: 322992] (Linux 6.12.63 amd64, N/A 21.0.9 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /srv/shared/code/icrustmem/rrt/crates/cdk-rsx-reactor/spec/Delivery.tla
+Parsing file /tmp/Naturals.tla
+Parsing file /tmp/FiniteSets.tla
+Parsing file /tmp/Sequences.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module Delivery
+Starting... (2026-10-18 18:02:23)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-10-18 18:02:24.
+Error: Invariant ImmutableOrigin is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ processed = (clientA :> {})
+/\ effects = (clientA :> <<0, 0>>)
+/\ first = (clientA :> 0)
+/\ last = (clientA :> 0)
+/\ stored = (clientA :> 0)
+/\ produced = (clientA :> 0)
+/\ phase = (clientA :> "idle")
+/\ response = (clientA :> 0)
+/\ origins = (clientA :> <<<<clientA, 0>>, <<clientA, 0>>>>)
+/\ acked = (clientA :> 0)
+
+State 2: <Admit line 37, col 3 to line 40, col 48 of module Delivery>
+/\ processed = (clientA :> {})
+/\ effects = (clientA :> <<0, 0>>)
+/\ first = (clientA :> 0)
+/\ last = (clientA :> 0)
+/\ stored = (clientA :> 0)
+/\ produced = (clientA :> 1)
+/\ phase = (clientA :> "idle")
+/\ response = (clientA :> 0)
+/\ origins = (clientA :> <<<<clientA, 0>>, <<clientA, 0>>>>)
+/\ acked = (clientA :> 0)
+
+State 3: <Send line 43, col 3 to line 50, col 74 of module Delivery>
+/\ processed = (clientA :> {})
+/\ effects = (clientA :> <<0, 0>>)
+/\ first = (clientA :> 1)
+/\ last = (clientA :> 1)
+/\ stored = (clientA :> 0)
+/\ produced = (clientA :> 1)
+/\ phase = (clientA :> "sent")
+/\ response = (clientA :> 0)
+/\ origins = (clientA :> <<<<clientA, 0>>, <<clientA, 0>>>>)
+/\ acked = (clientA :> 0)
+
+State 4: <Receive line 55, col 3 to line 66, col 67 of module Delivery>
+/\ processed = (clientA :> {})
+/\ effects = (clientA :> <<0, 0>>)
+/\ first = (clientA :> 1)
+/\ last = (clientA :> 1)
+/\ stored = (clientA :> 1)
+/\ produced = (clientA :> 1)
+/\ phase = (clientA :> "reply")
+/\ response = (clientA :> 1)
+/\ origins = (clientA :> <<<<clientA, 3>>, <<clientA, 0>>>>)
+/\ acked = (clientA :> 0)
+
+12 states generated, 9 distinct states found, 4 states left on queue.
+The depth of the complete state graph search is 4.
+The average outdegree of the complete state graph is 1 (minimum is 1, the maximum 2 and the 95th percentile is 2).
+Finished in 00s at (2026-10-18 18:02:24)

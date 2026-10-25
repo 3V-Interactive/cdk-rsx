@@ -1,0 +1,14 @@
+{
+  "method": "Two completed validated fresh Map artifacts staged before remaining collection builds; exact input hashes rechecked after complete build. Same pinned compiler/toolchain.",
+  "primary_source_sha256": "edf328eb101397e8d695c07e9429c3ca34d3c54e1fb1f0821bc0e649f8f6d0b4",
+  "files": {
+    "inputs/rsx-retained.did": "7da01991e5f59c122b3d37b83c6b6eee2b75e9636b1b86efdd52943e61560bbb",
+    "inputs/rsx-retained.inspect.json": "20a4ee925b8a4a090c4b9d9d6090f2cd99bd2284dc032d4e9ee068d059bca1bd",
+    "inputs/rsx-retained.memory.json": "ddcc717343068646ec868fcdcd462eba9b32b42e0fae7ff42d63b6c1bf91cf8a",
+    "inputs/rsx-retained.wasm": "983f0bdb6869d21caec2a9b0d66c5ef64fa82cff48eb26eaa96e56f3c12d452c",
+    "inputs/rsx-stable.did": "7da01991e5f59c122b3d37b83c6b6eee2b75e9636b1b86efdd52943e61560bbb",
+    "inputs/rsx-stable.inspect.json": "d1dab759a942bb9da398f5a884653d426032cad7c29550450be553e9ac7a6214",
+    "inputs/rsx-stable.memory.json": "ddcc717343068646ec868fcdcd462eba9b32b42e0fae7ff42d63b6c1bf91cf8a",
+    "inputs/rsx-stable.wasm": "edeb55296432c1880200d25deb453b5f7680a8ed5733c7172a880cd643bec6c3"
+  }
+}

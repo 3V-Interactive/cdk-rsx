@@ -1,0 +1,891 @@
+{
+  "scope": "Exact original caller operations in the bounded PHOBIC physical profile. Page stack charges have unavailable stacks; these captured allocator caller paths are not fabricated page-stack attribution. No code prototype or canister calls.",
+  "installed_sha256": "018fdcccc926b7a42617b90b7a041c82039a22572ad86b4597d25b39339d74a2",
+  "trace_sha256": "0e2998c2429d52e34541882c540705af359294cacb9f774ff9328cfdf0bea02e",
+  "allocator_function_index": 702,
+  "allocator_page_region": "34",
+  "stacks": [
+    {
+      "stack_id": 68,
+      "truncated": false,
+      "frames": [
+        {
+          "instrumented_function_index": 709,
+          "module_offset": "732026",
+          "function_index": 702,
+          "origin_id": 145339,
+          "body_offset": "2251",
+          "operator_ordinal": 1039,
+          "synthetic_kind": "static_meter",
+          "raw_dwarf_pc": 348873,
+          "inline_frames": [
+            {
+              "function": "allocate<cdk_rsx_platform::wasm::RuntimePages>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/transient.rs",
+              "line": 179,
+              "column": 6,
+              "discriminator": 0,
+              "source_sha256": "ecf1f024843d16824e772863dc77cd453e75bddb34bd27af440c538e1a1242a5",
+              "source": "    }"
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 733,
+          "module_offset": "749311",
+          "function_index": 726,
+          "origin_id": 148306,
+          "body_offset": "82",
+          "operator_ordinal": 29,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 355729,
+          "inline_frames": [
+            {
+              "function": "alloc",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/wasm.rs",
+              "line": 517,
+              "column": 49,
+              "discriminator": 0,
+              "source_sha256": "f9d0ba8c88f78c1feeeed66d82f1fed0c400233128f63218f1e9dd16cce1dce4",
+              "source": "                (&mut *RUNTIME_HEAP.heap.get()).allocate("
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 413,
+          "module_offset": "331543",
+          "function_index": 406,
+          "origin_id": 63119,
+          "body_offset": "68",
+          "operator_ordinal": 29,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 161768,
+          "inline_frames": [
+            {
+              "function": "alloc",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/transient.rs",
+              "line": 31,
+              "column": 40,
+              "discriminator": 0,
+              "source_sha256": "6a1de7784fb124dc2aafe482193ebb6f6c19bd315be2dfcd1bcd87d30de4c9be",
+              "source": "        let pointer = unsafe { Backend.alloc(layout) };"
+            },
+            {
+              "function": "__rust_alloc",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/wasm.rs",
+              "line": 2,
+              "column": 27,
+              "discriminator": 0,
+              "source_sha256": "a3316d4e6e6f935fbdd1bda7ee4384dbf7aba8aef749cfbb0528f984a1c82663",
+              "source": "static DEFAULT_ALLOCATOR: crate::transient::TransientAllocator ="
+            },
+            {
+              "function": "alloc",
+              "file": "/rust-src/library/alloc/src/alloc.rs",
+              "line": 158,
+              "column": 9,
+              "discriminator": 0,
+              "source_sha256": "23aed03dcac1e233f4139f5f41cfd40c312e3a45a635aa40547dc81139102066",
+              "source": "        __rust_alloc(layout.size(), layout.alignment())"
+            },
+            {
+              "function": "alloc_impl_runtime",
+              "file": "/rust-src/library/alloc/src/alloc.rs",
+              "line": 335,
+              "column": 73,
+              "discriminator": 0,
+              "source_sha256": "23aed03dcac1e233f4139f5f41cfd40c312e3a45a635aa40547dc81139102066",
+              "source": "                let raw_ptr = if zeroed { alloc_zeroed(layout) } else { alloc(layout) };"
+            },
+            {
+              "function": "alloc_impl",
+              "file": "/rust-src/library/alloc/src/alloc.rs",
+              "line": 457,
+              "column": 9,
+              "discriminator": 0,
+              "source_sha256": "23aed03dcac1e233f4139f5f41cfd40c312e3a45a635aa40547dc81139102066",
+              "source": "        core::intrinsics::const_eval_select("
+            },
+            {
+              "function": "allocate",
+              "file": "/rust-src/library/alloc/src/alloc.rs",
+              "line": 575,
+              "column": 14,
+              "discriminator": 0,
+              "source_sha256": "23aed03dcac1e233f4139f5f41cfd40c312e3a45a635aa40547dc81139102066",
+              "source": "        self.alloc_impl(layout, false)"
+            },
+            {
+              "function": "try_allocate_in<alloc::alloc::Global>",
+              "file": "/rust-src/library/alloc/src/raw_vec/mod.rs",
+              "line": 485,
+              "column": 47,
+              "discriminator": 0,
+              "source_sha256": "b8f2f10976bdcaa9c455c47303d67d2804db323a650ff90ccc26e56cd9b841b1",
+              "source": "            AllocInit::Uninitialized => alloc.allocate(layout),"
+            },
+            {
+              "function": "with_capacity_in<alloc::alloc::Global>",
+              "file": "/rust-src/library/alloc/src/raw_vec/mod.rs",
+              "line": 453,
+              "column": 15,
+              "discriminator": 0,
+              "source_sha256": "b8f2f10976bdcaa9c455c47303d67d2804db323a650ff90ccc26e56cd9b841b1",
+              "source": "        match Self::try_allocate_in(capacity, AllocInit::Uninitialized, alloc, elem_layout) {"
+            },
+            {
+              "function": "with_capacity_in<u8, alloc::alloc::Global>",
+              "file": "/rust-src/library/alloc/src/raw_vec/mod.rs",
+              "line": 187,
+              "column": 20,
+              "discriminator": 0,
+              "source_sha256": "b8f2f10976bdcaa9c455c47303d67d2804db323a650ff90ccc26e56cd9b841b1",
+              "source": "            inner: RawVecInner::with_capacity_in(capacity, alloc, T::LAYOUT),"
+            },
+            {
+              "function": "with_capacity_in<u8, alloc::alloc::Global>",
+              "file": "/rust-src/library/alloc/src/vec/mod.rs",
+              "line": 933,
+              "column": 20,
+              "discriminator": 0,
+              "source_sha256": "1ce9dead93c7b4672df84f03fc010a7336211f2f46463602bb555986a48c023e",
+              "source": "        Vec { buf: RawVec::with_capacity_in(capacity, alloc), len: 0 }"
+            },
+            {
+              "function": "with_capacity<u8>",
+              "file": "/rust-src/library/alloc/src/vec/mod.rs",
+              "line": 529,
+              "column": 9,
+              "discriminator": 0,
+              "source_sha256": "1ce9dead93c7b4672df84f03fc010a7336211f2f46463602bb555986a48c023e",
+              "source": "        Self::with_capacity_in(capacity, Global)"
+            },
+            {
+              "function": "copied_bytes<cdk_rsx::api::msg_arg_data::{closure_env#0}>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/api.rs",
+              "line": 30,
+              "column": 21,
+              "discriminator": 0,
+              "source_sha256": "3ae3bd641bd64e98203d753f66055e9b86e853dd7a84299b87fa802209ffbf77",
+              "source": "    let mut bytes = Vec::with_capacity(len);"
+            },
+            {
+              "function": "msg_arg_data",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/api.rs",
+              "line": 41,
+              "column": 14,
+              "discriminator": 0,
+              "source_sha256": "3ae3bd641bd64e98203d753f66055e9b86e853dd7a84299b87fa802209ffbf77",
+              "source": "    unsafe { copied_bytes(len, |out| cdk_rsx_sys::msg_arg_data_copy_uninit(out, 0)) }"
+            },
+            {
+              "function": "call_once<fn() -> alloc::vec::Vec<u8, alloc::alloc::Global>, ()>",
+              "file": "/rust-src/library/core/src/ops/function.rs",
+              "line": 250,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "1e3d6f598c2d0177e5969d1bb4154f737c68300bb985382380eea70ae987a848",
+              "source": "    extern \"rust-call\" fn call_once(self, args: Args) -> Self::Output;"
+            },
+            {
+              "function": "codec_allocations<alloc::vec::Vec<u8, alloc::alloc::Global>, fn() -> alloc::vec::Vec<u8, alloc::alloc::Global>>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/memory.rs",
+              "line": 38,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "fd72a687c15bf96e9054ce5d6e8e14cb46703515bccfb8d65470fd92fa81d5ac",
+              "source": "    f()"
+            },
+            {
+              "function": "argument_bytes",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/wasm.rs",
+              "line": 6,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "a3316d4e6e6f935fbdd1bda7ee4384dbf7aba8aef749cfbb0528f984a1c82663",
+              "source": "    crate::codec_allocations(crate::api::msg_arg_data)"
+            },
+            {
+              "function": "argument_bytes_with_limit",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/wasm.rs",
+              "line": 12,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "a3316d4e6e6f935fbdd1bda7ee4384dbf7aba8aef749cfbb0528f984a1c82663",
+              "source": "    argument_bytes()"
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 398,
+          "module_offset": "305969",
+          "function_index": 391,
+          "origin_id": 58608,
+          "body_offset": "182",
+          "operator_ordinal": 48,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 147978,
+          "inline_frames": [
+            {
+              "function": "argument_with_limits<(u8, u8, u64, u16)>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/wasm.rs",
+              "line": 18,
+              "column": 42,
+              "discriminator": 0,
+              "source_sha256": "a3316d4e6e6f935fbdd1bda7ee4384dbf7aba8aef749cfbb0528f984a1c82663",
+              "source": "    crate::decode_arguments_with_limits(&argument_bytes_with_limit(limits.bytes), limits)"
+            },
+            {
+              "function": "{closure#0}",
+              "file": "/icrustmem/bench/minima-papers/src/lib.rs",
+              "line": 28,
+              "column": 1,
+              "discriminator": 0,
+              "source_sha256": "1d7ef53572892e1760a79130ac8a935dbae1918cfc81ff0c6395101021da64a6",
+              "source": "#[cdk_rsx::update(request_limits = INPUT, response_limits = OUTPUT)]"
+            },
+            {
+              "function": "enter_lazy_method<(), minima_papers_canister::__canister_method_measure::{closure_env#0}>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+              "line": 94,
+              "column": 18,
+              "discriminator": 0,
+              "source_sha256": "07eda4f3399b8d61affae6f77de9b6964053ed22bc03633c8f7a867bade44ef1",
+              "source": "    let result = f();"
+            },
+            {
+              "function": "in_tracking_executor_context<(), minima_papers_canister::__canister_method_measure::{closure_env#0}>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+              "line": 152,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "07eda4f3399b8d61affae6f77de9b6964053ed22bc03633c8f7a867bade44ef1",
+              "source": "    enter_lazy_method(ContextKind::Update, f)"
+            },
+            {
+              "function": "in_executor_context<(), minima_papers_canister::__canister_method_measure::{closure_env#0}>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/futures/internals.rs",
+              "line": 12,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1",
+              "source": "    cdk_rsx_executor::in_tracking_executor_context(f)"
+            },
+            {
+              "function": "__canister_method_measure",
+              "file": "/icrustmem/bench/minima-papers/src/lib.rs",
+              "line": 28,
+              "column": 1,
+              "discriminator": 0,
+              "source_sha256": "1d7ef53572892e1760a79130ac8a935dbae1918cfc81ff0c6395101021da64a6",
+              "source": "#[cdk_rsx::update(request_limits = INPUT, response_limits = OUTPUT)]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stack_id": 354,
+      "truncated": false,
+      "frames": [
+        {
+          "instrumented_function_index": 709,
+          "module_offset": "732026",
+          "function_index": 702,
+          "origin_id": 145339,
+          "body_offset": "2251",
+          "operator_ordinal": 1039,
+          "synthetic_kind": "static_meter",
+          "raw_dwarf_pc": 348873,
+          "inline_frames": [
+            {
+              "function": "allocate<cdk_rsx_platform::wasm::RuntimePages>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/transient.rs",
+              "line": 179,
+              "column": 6,
+              "discriminator": 0,
+              "source_sha256": "ecf1f024843d16824e772863dc77cd453e75bddb34bd27af440c538e1a1242a5",
+              "source": "    }"
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 733,
+          "module_offset": "749311",
+          "function_index": 726,
+          "origin_id": 148306,
+          "body_offset": "82",
+          "operator_ordinal": 29,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 355729,
+          "inline_frames": [
+            {
+              "function": "alloc",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-platform/src/wasm.rs",
+              "line": 517,
+              "column": 49,
+              "discriminator": 0,
+              "source_sha256": "f9d0ba8c88f78c1feeeed66d82f1fed0c400233128f63218f1e9dd16cce1dce4",
+              "source": "                (&mut *RUNTIME_HEAP.heap.get()).allocate("
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 409,
+          "module_offset": "330774",
+          "function_index": 402,
+          "origin_id": 63020,
+          "body_offset": "9",
+          "operator_ordinal": 4,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 161468,
+          "inline_frames": [
+            {
+              "function": "alloc",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/transient.rs",
+              "line": 31,
+              "column": 40,
+              "discriminator": 0,
+              "source_sha256": "6a1de7784fb124dc2aafe482193ebb6f6c19bd315be2dfcd1bcd87d30de4c9be",
+              "source": "        let pointer = unsafe { Backend.alloc(layout) };"
+            },
+            {
+              "function": "__rust_alloc",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/wasm.rs",
+              "line": 2,
+              "column": 27,
+              "discriminator": 0,
+              "source_sha256": "a3316d4e6e6f935fbdd1bda7ee4384dbf7aba8aef749cfbb0528f984a1c82663",
+              "source": "static DEFAULT_ALLOCATOR: crate::transient::TransientAllocator ="
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 452,
+          "module_offset": "380997",
+          "function_index": 445,
+          "origin_id": 72288,
+          "body_offset": "84",
+          "operator_ordinal": 41,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 187650,
+          "inline_frames": [
+            {
+              "function": "alloc",
+              "file": "/rust-src/library/alloc/src/alloc.rs",
+              "line": 158,
+              "column": 9,
+              "discriminator": 0,
+              "source_sha256": "23aed03dcac1e233f4139f5f41cfd40c312e3a45a635aa40547dc81139102066",
+              "source": "        __rust_alloc(layout.size(), layout.alignment())"
+            },
+            {
+              "function": "alloc_impl_runtime",
+              "file": "/rust-src/library/alloc/src/alloc.rs",
+              "line": 335,
+              "column": 73,
+              "discriminator": 0,
+              "source_sha256": "23aed03dcac1e233f4139f5f41cfd40c312e3a45a635aa40547dc81139102066",
+              "source": "                let raw_ptr = if zeroed { alloc_zeroed(layout) } else { alloc(layout) };"
+            },
+            {
+              "function": "alloc_impl",
+              "file": "/rust-src/library/alloc/src/alloc.rs",
+              "line": 457,
+              "column": 9,
+              "discriminator": 0,
+              "source_sha256": "23aed03dcac1e233f4139f5f41cfd40c312e3a45a635aa40547dc81139102066",
+              "source": "        core::intrinsics::const_eval_select("
+            },
+            {
+              "function": "allocate",
+              "file": "/rust-src/library/alloc/src/alloc.rs",
+              "line": 575,
+              "column": 14,
+              "discriminator": 0,
+              "source_sha256": "23aed03dcac1e233f4139f5f41cfd40c312e3a45a635aa40547dc81139102066",
+              "source": "        self.alloc_impl(layout, false)"
+            },
+            {
+              "function": "finish_grow<alloc::alloc::Global>",
+              "file": "/rust-src/library/alloc/src/raw_vec/mod.rs",
+              "line": 583,
+              "column": 24,
+              "discriminator": 0,
+              "source_sha256": "b8f2f10976bdcaa9c455c47303d67d2804db323a650ff90ccc26e56cd9b841b1",
+              "source": "            self.alloc.allocate(new_layout)"
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 457,
+          "module_offset": "382240",
+          "function_index": 450,
+          "origin_id": 72510,
+          "body_offset": "177",
+          "operator_ordinal": 86,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 188176,
+          "inline_frames": [
+            {
+              "function": "grow_exact<alloc::alloc::Global>",
+              "file": "/rust-src/library/alloc/src/raw_vec/mod.rs",
+              "line": 829,
+              "column": 33,
+              "discriminator": 0,
+              "source_sha256": "b8f2f10976bdcaa9c455c47303d67d2804db323a650ff90ccc26e56cd9b841b1",
+              "source": "        let ptr = unsafe { self.finish_grow(cap, elem_layout)? };"
+            },
+            {
+              "function": "try_reserve_exact<alloc::alloc::Global>",
+              "file": "/rust-src/library/alloc/src/raw_vec/mod.rs",
+              "line": 753,
+              "column": 22,
+              "discriminator": 0,
+              "source_sha256": "b8f2f10976bdcaa9c455c47303d67d2804db323a650ff90ccc26e56cd9b841b1",
+              "source": "                self.grow_exact(len, additional, elem_layout)?;"
+            },
+            {
+              "function": "try_reserve_exact<u8, alloc::alloc::Global>",
+              "file": "/rust-src/library/alloc/src/raw_vec/mod.rs",
+              "line": 401,
+              "column": 29,
+              "discriminator": 0,
+              "source_sha256": "b8f2f10976bdcaa9c455c47303d67d2804db323a650ff90ccc26e56cd9b841b1",
+              "source": "        unsafe { self.inner.try_reserve_exact(len, additional, T::LAYOUT) }"
+            },
+            {
+              "function": "try_reserve_exact<u8, alloc::alloc::Global>",
+              "file": "/rust-src/library/alloc/src/vec/mod.rs",
+              "line": 1488,
+              "column": 18,
+              "discriminator": 0,
+              "source_sha256": "1ce9dead93c7b4672df84f03fc010a7336211f2f46463602bb555986a48c023e",
+              "source": "        self.buf.try_reserve_exact(self.len, additional)"
+            },
+            {
+              "function": "reserve",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+              "line": 136,
+              "column": 18,
+              "discriminator": 0,
+              "source_sha256": "cd83e962a2c8ad85f4d77cc18a14da36e4ea6ddfc0988b4d466f3441d88f2a6d",
+              "source": "                .try_reserve_exact(target - self.bytes.len())"
+            },
+            {
+              "function": "try_extend",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+              "line": 154,
+              "column": 14,
+              "discriminator": 0,
+              "source_sha256": "cd83e962a2c8ad85f4d77cc18a14da36e4ea6ddfc0988b4d466f3441d88f2a6d",
+              "source": "        self.reserve(bytes.len())?;"
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 125,
+          "module_offset": "37865",
+          "function_index": 118,
+          "origin_id": 6230,
+          "body_offset": "438",
+          "operator_ordinal": 203,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 15216,
+          "inline_frames": [
+            {
+              "function": "try_push_varint_u64<ic_wire::native::GrowingOutput>",
+              "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/postcard-1.1.3/src/ser/serializer.rs",
+              "line": 46,
+              "column": 21,
+              "discriminator": 0,
+              "source_sha256": "e8ac1136c617d622e8897a0469295605239d1000f772cafa0d64f18e1a52e5bc",
+              "source": "        self.output.try_extend(used_buf)"
+            },
+            {
+              "function": "serialize_u64<ic_wire::native::GrowingOutput>",
+              "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/postcard-1.1.3/src/ser/serializer.rs",
+              "line": 150,
+              "column": 14,
+              "discriminator": 0,
+              "source_sha256": "e8ac1136c617d622e8897a0469295605239d1000f772cafa0d64f18e1a52e5bc",
+              "source": "        self.try_push_varint_u64(v)"
+            },
+            {
+              "function": "serialize_u64<&mut postcard::ser::serializer::Serializer<ic_wire::native::GrowingOutput>>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/encode/mod.rs",
+              "line": 47,
+              "column": 24,
+              "discriminator": 0,
+              "source_sha256": "cea5c51b99dd586a6726841a24a1d4ce9977517290d4a14c4cee770515a12598",
+              "source": "            self.inner.$method(value)"
+            },
+            {
+              "function": "serialize<ic_wire::native::encode::Checked<&mut postcard::ser::serializer::Serializer<ic_wire::native::GrowingOutput>>>",
+              "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/impls.rs",
+              "line": 15,
+              "column": 28,
+              "discriminator": 0,
+              "source_sha256": "5ee7efc439345e8665da0bd79bc06c02a0506e5fd0f3a4cf11af0c7197eaa643",
+              "source": "                serializer.$method(*self $($cast)*)"
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 126,
+          "module_offset": "38441",
+          "function_index": 119,
+          "origin_id": 6370,
+          "body_offset": "287",
+          "operator_ordinal": 125,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 15540,
+          "inline_frames": [
+            {
+              "function": "serialize<u64, &mut postcard::ser::serializer::Serializer<ic_wire::native::GrowingOutput>>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/encode/mod.rs",
+              "line": 24,
+              "column": 20,
+              "discriminator": 0,
+              "source_sha256": "cea5c51b99dd586a6726841a24a1d4ce9977517290d4a14c4cee770515a12598",
+              "source": "        self.value.serialize(Checked {"
+            },
+            {
+              "function": "serialize_field<ic_wire::native::GrowingOutput, ic_wire::native::encode::Bounded<u64>>",
+              "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/postcard-1.1.3/src/ser/serializer.rs",
+              "line": 520,
+              "column": 15,
+              "discriminator": 0,
+              "source_sha256": "e8ac1136c617d622e8897a0469295605239d1000f772cafa0d64f18e1a52e5bc",
+              "source": "        value.serialize(&mut **self)"
+            },
+            {
+              "function": "serialize_field<&mut postcard::ser::serializer::Serializer<ic_wire::native::GrowingOutput>, u64>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/encode/mod.rs",
+              "line": 281,
+              "column": 20,
+              "discriminator": 0,
+              "source_sha256": "cea5c51b99dd586a6726841a24a1d4ce9977517290d4a14c4cee770515a12598",
+              "source": "        self.inner.serialize_field("
+            },
+            {
+              "function": "serialize<ic_wire::native::encode::Checked<&mut postcard::ser::serializer::Serializer<ic_wire::native::GrowingOutput>>>",
+              "file": "/icrustmem/bench/minima-papers/src/api.rs",
+              "line": 2,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "8db362410d5b6765d5b527014cec7bb5c84e732e43252d8cdcb1060bc98712eb",
+              "source": "    cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug, PartialEq,"
+            },
+            {
+              "function": "serialize<minima_papers_canister::api::Measurement, &mut postcard::ser::serializer::Serializer<ic_wire::native::GrowingOutput>>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/encode/mod.rs",
+              "line": 24,
+              "column": 20,
+              "discriminator": 0,
+              "source_sha256": "cea5c51b99dd586a6726841a24a1d4ce9977517290d4a14c4cee770515a12598",
+              "source": "        self.value.serialize(Checked {"
+            },
+            {
+              "function": "serialize_with_flavor<ic_wire::native::encode::Bounded<minima_papers_canister::api::Measurement>, ic_wire::native::GrowingOutput, ()>",
+              "file": "/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/postcard-1.1.3/src/ser/mod.rs",
+              "line": 482,
+              "column": 11,
+              "discriminator": 0,
+              "source_sha256": "2ef1490316948536890dfbb6d19f5051b464a0c4e28efb50a72dbb8306653cdc",
+              "source": "    value.serialize(&mut serializer)?;"
+            },
+            {
+              "function": "{closure#0}<minima_papers_canister::api::Measurement>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+              "line": 183,
+              "column": 9,
+              "discriminator": 0,
+              "source_sha256": "cd83e962a2c8ad85f4d77cc18a14da36e4ea6ddfc0988b4d466f3441d88f2a6d",
+              "source": "        postcard::serialize_with_flavor("
+            },
+            {
+              "function": "encode_prefixed_into<minima_papers_canister::api::Measurement>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+              "line": 176,
+              "column": 18,
+              "discriminator": 0,
+              "source_sha256": "cd83e962a2c8ad85f4d77cc18a14da36e4ea6ddfc0988b4d466f3441d88f2a6d",
+              "source": "    let result = (|| {"
+            },
+            {
+              "function": "encode_prefixed<minima_papers_canister::api::Measurement>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+              "line": 97,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "cd83e962a2c8ad85f4d77cc18a14da36e4ea6ddfc0988b4d466f3441d88f2a6d",
+              "source": "    encode_prefixed_into(value, limits, prefix, &mut bytes)?;"
+            }
+          ]
+        },
+        {
+          "instrumented_function_index": 398,
+          "module_offset": "310423",
+          "function_index": 391,
+          "origin_id": 59375,
+          "body_offset": "2139",
+          "operator_ordinal": 815,
+          "synthetic_kind": null,
+          "raw_dwarf_pc": 149935,
+          "inline_frames": [
+            {
+              "function": "encode<minima_papers_canister::api::Measurement>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-ic-wire/src/native/mod.rs",
+              "line": 89,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "cd83e962a2c8ad85f4d77cc18a14da36e4ea6ddfc0988b4d466f3441d88f2a6d",
+              "source": "    encode_prefixed(value, limits, &[])"
+            },
+            {
+              "function": "{closure#0}<minima_papers_canister::api::Measurement>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/wire.rs",
+              "line": 12,
+              "column": 37,
+              "discriminator": 0,
+              "source_sha256": "39f35686d8bee736f82900074e6f732af34a5c1b6c9fb5de433d2a2e3bfe3af4",
+              "source": "        crate::codec_allocations(|| cdk_rsx_wire::encode(value, limits))"
+            },
+            {
+              "function": "codec_allocations<core::result::Result<alloc::vec::Vec<u8, alloc::alloc::Global>, ic_wire::Error>, cdk_rsx::wire::encode::{closure_env#0}<minima_papers_canister::api::Measurement>>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/memory.rs",
+              "line": 38,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "fd72a687c15bf96e9054ce5d6e8e14cb46703515bccfb8d65470fd92fa81d5ac",
+              "source": "    f()"
+            },
+            {
+              "function": "encode<minima_papers_canister::api::Measurement>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/wire.rs",
+              "line": 12,
+              "column": 9,
+              "discriminator": 0,
+              "source_sha256": "39f35686d8bee736f82900074e6f732af34a5c1b6c9fb5de433d2a2e3bfe3af4",
+              "source": "        crate::codec_allocations(|| cdk_rsx_wire::encode(value, limits))"
+            },
+            {
+              "function": "encode_reply_with_limits<minima_papers_canister::api::Measurement>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/memory.rs",
+              "line": 26,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "fd72a687c15bf96e9054ce5d6e8e14cb46703515bccfb8d65470fd92fa81d5ac",
+              "source": "    crate::wire::encode(&value, limits)"
+            },
+            {
+              "function": "{closure#0}",
+              "file": "/icrustmem/bench/minima-papers/src/lib.rs",
+              "line": 28,
+              "column": 1,
+              "discriminator": 0,
+              "source_sha256": "1d7ef53572892e1760a79130ac8a935dbae1918cfc81ff0c6395101021da64a6",
+              "source": "#[cdk_rsx::update(request_limits = INPUT, response_limits = OUTPUT)]"
+            },
+            {
+              "function": "enter_lazy_method<(), minima_papers_canister::__canister_method_measure::{closure_env#0}>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+              "line": 94,
+              "column": 18,
+              "discriminator": 0,
+              "source_sha256": "07eda4f3399b8d61affae6f77de9b6964053ed22bc03633c8f7a867bade44ef1",
+              "source": "    let result = f();"
+            },
+            {
+              "function": "in_tracking_executor_context<(), minima_papers_canister::__canister_method_measure::{closure_env#0}>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx-executor/src/machinery.rs",
+              "line": 152,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "07eda4f3399b8d61affae6f77de9b6964053ed22bc03633c8f7a867bade44ef1",
+              "source": "    enter_lazy_method(ContextKind::Update, f)"
+            },
+            {
+              "function": "in_executor_context<(), minima_papers_canister::__canister_method_measure::{closure_env#0}>",
+              "file": "/icrustmem/ver1/crates/cdk-rsx/src/futures/internals.rs",
+              "line": 12,
+              "column": 5,
+              "discriminator": 0,
+              "source_sha256": "0bd03f7a462728d2282f153f67ecd869ae21e7ee1f619b1555883c2df34a93b1",
+              "source": "    cdk_rsx_executor::in_tracking_executor_context(f)"
+            },
+            {
+              "function": "__canister_method_measure",
+              "file": "/icrustmem/bench/minima-papers/src/lib.rs",
+              "line": 28,
+              "column": 1,
+              "discriminator": 0,
+              "source_sha256": "1d7ef53572892e1760a79130ac8a935dbae1918cfc81ff0c6395101021da64a6",
+              "source": "#[cdk_rsx::update(request_limits = INPUT, response_limits = OUTPUT)]"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "allocator_entry_blocks": [
+    {
+      "block_id": "11596",
+      "function_index": 702,
+      "body_offset": "15",
+      "end_body_offset": "49",
+      "operator_ordinal": "0",
+      "weight": "13",
+      "entry_weight": "1",
+      "hits": "2",
+      "instructions": "26"
+    }
+  ],
+  "allocator_entry_meter_paths": [
+    {
+      "charge": {
+        "stack_id": 16,
+        "origin_id": 144300,
+        "category": "static_prepaid",
+        "api": null,
+        "events": "1",
+        "instructions": "13",
+        "origin_evidence": "block"
+      },
+      "stack": {
+        "stack_id": 16,
+        "frames": [
+          {
+            "instrumented_function_index": 709,
+            "module_offset": "726722",
+            "function_index": 702,
+            "origin_id": 144300,
+            "body_offset": "15",
+            "operator_ordinal": 0,
+            "synthetic_kind": "static_meter"
+          },
+          {
+            "instrumented_function_index": 733,
+            "module_offset": "749311",
+            "function_index": 726,
+            "origin_id": 148306,
+            "body_offset": "82",
+            "operator_ordinal": 29,
+            "synthetic_kind": null
+          },
+          {
+            "instrumented_function_index": 413,
+            "module_offset": "331543",
+            "function_index": 406,
+            "origin_id": 63119,
+            "body_offset": "68",
+            "operator_ordinal": 29,
+            "synthetic_kind": null
+          },
+          {
+            "instrumented_function_index": 398,
+            "module_offset": "305969",
+            "function_index": 391,
+            "origin_id": 58608,
+            "body_offset": "182",
+            "operator_ordinal": 48,
+            "synthetic_kind": null
+          }
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "charge": {
+        "stack_id": 302,
+        "origin_id": 144300,
+        "category": "static_prepaid",
+        "api": null,
+        "events": "1",
+        "instructions": "13",
+        "origin_evidence": "block"
+      },
+      "stack": {
+        "stack_id": 302,
+        "frames": [
+          {
+            "instrumented_function_index": 709,
+            "module_offset": "726722",
+            "function_index": 702,
+            "origin_id": 144300,
+            "body_offset": "15",
+            "operator_ordinal": 0,
+            "synthetic_kind": "static_meter"
+          },
+          {
+            "instrumented_function_index": 733,
+            "module_offset": "749311",
+            "function_index": 726,
+            "origin_id": 148306,
+            "body_offset": "82",
+            "operator_ordinal": 29,
+            "synthetic_kind": null
+          },
+          {
+            "instrumented_function_index": 409,
+            "module_offset": "330774",
+            "function_index": 402,
+            "origin_id": 63020,
+            "body_offset": "9",
+            "operator_ordinal": 4,
+            "synthetic_kind": null
+          },
+          {
+            "instrumented_function_index": 452,
+            "module_offset": "380997",
+            "function_index": 445,
+            "origin_id": 72288,
+            "body_offset": "84",
+            "operator_ordinal": 41,
+            "synthetic_kind": null
+          },
+          {
+            "instrumented_function_index": 457,
+            "module_offset": "382240",
+            "function_index": 450,
+            "origin_id": 72510,
+            "body_offset": "177",
+            "operator_ordinal": 86,
+            "synthetic_kind": null
+          },
+          {
+            "instrumented_function_index": 125,
+            "module_offset": "37865",
+            "function_index": 118,
+            "origin_id": 6230,
+            "body_offset": "438",
+            "operator_ordinal": 203,
+            "synthetic_kind": null
+          },
+          {
+            "instrumented_function_index": 126,
+            "module_offset": "38441",
+            "function_index": 119,
+            "origin_id": 6370,
+            "body_offset": "287",
+            "operator_ordinal": 125,
+            "synthetic_kind": null
+          },
+          {
+            "instrumented_function_index": 398,
+            "module_offset": "310423",
+            "function_index": 391,
+            "origin_id": 59375,
+            "body_offset": "2139",
+            "operator_ordinal": 815,
+            "synthetic_kind": null
+          }
+        ],
+        "truncated": false
+      }
+    }
+  ],
+  "entry_calls_observed": 2,
+  "exhaustiveness": "Complete static ledger/profile, no stack truncation; every allocator entry meter has one of these two original caller paths. Native page-stack charges remain unavailable."
+}

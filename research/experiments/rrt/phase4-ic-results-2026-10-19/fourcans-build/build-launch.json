@@ -1,0 +1,29 @@
+{
+  "command": [
+    "python3",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/build-app-guard.py",
+    "--root",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated",
+    "--app",
+    "fourcans",
+    "--out",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans",
+    "--target",
+    "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target",
+    "--jobs",
+    "16"
+  ],
+  "sourceHead": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "environment": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_TERM_VERBOSE": "true"
+  },
+  "jobs": 16,
+  "guardScriptSha256": "14fc015b70392482cad06c36d4060cfdd6c151aed10307004729ccac60e7d93d",
+  "startedAt": "2026-10-18T23:54:48.443169+00:00",
+  "purpose": "Combined experimental candidate canonical Fourcans; provisional pending complete SDK gate; reused content-warm Chat target serially",
+  "hostBuildSeconds": 618.3149263319792,
+  "returncode": 0,
+  "finishedAt": "2026-10-19T00:05:06.758325+00:00"
+}

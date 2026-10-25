@@ -1,0 +1,22 @@
+{
+  "problem": "Unconditional offline generate-lockfile updatedlibc0.2.190to0.2.191 and fixed an outdated optionalic_principal dependency; all10runtimecasespassed but final mutationguardfailed.",
+  "retained_failure": "../collections.json",
+  "archive": [
+    {
+      "original": "research/experiments/2026-10-17-new-collections/qualification/runner/Cargo.lock",
+      "archive": "research/artifacts/2026-10-17-store-next/final-qualification/lock-regeneration/runner-Cargo.lock",
+      "sha256": "752c58eb3ab3c39b9568fb8a1c193ce30be37052033109fd06ea5a3ca6ea4da4"
+    },
+    {
+      "original": "research/experiments/2026-10-17-new-collections/qualification/conversion-canister/Cargo.lock",
+      "archive": "research/artifacts/2026-10-17-store-next/final-qualification/lock-regeneration/conversion-canister-Cargo.lock",
+      "sha256": "8ad27041b13140004a0bc7cb7b909d93106bbfbe8429e745f4727845f96422c2"
+    },
+    {
+      "original": "research/experiments/2026-10-17-new-collections/qualification/build.sh",
+      "archive": "research/artifacts/2026-10-17-store-next/final-qualification/lock-regeneration/build.sh",
+      "sha256": "6e355ae4a3323ab19de26732d07c01f2a7666e95af3782d1ebfe94af9dec1598"
+    }
+  ],
+  "fix": "Remove unconditional lock regeneration; reconcile conversion fixture optionalPrincipal dependency while retaining libc0.2.190. Commit intended fixturepins, then rerun unchanged SDK/scenarios with lockeddependencies."
+}

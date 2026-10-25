@@ -1,0 +1,11 @@
+{
+  "baseline": "1eadee26811bbee62521ae24abee52154adda695",
+  "candidate": "2de2dea16735e58bab11b83f5da28dfdb8bbb27f",
+  "patch": "allocator-source.patch",
+  "patch_sha256": "fca3d2d48933d6deb53947fece6ac6208d6fda4e41f89574e6c03816ff850d5d",
+  "reconstructed_ver1_tree": "669aa1e50f00a91e2f967e0f51dd841bb133d7d1",
+  "candidate_ver1_tree": "669aa1e50f00a91e2f967e0f51dd841bb133d7d1",
+  "exact": true,
+  "sdk_inventory_sha256": "51241a0db5d58e43f9e7e6685b9dffe530ab376c99e07c872322784664213696",
+  "scope": "temporary index only; no source worktree changes"
+}

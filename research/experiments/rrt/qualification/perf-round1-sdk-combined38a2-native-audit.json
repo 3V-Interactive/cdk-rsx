@@ -1,0 +1,261 @@
+{
+  "source_head": "38a2a499c6578acd79050c6714b8d139e0d292da",
+  "source_tree": "111742666a527aa4f8fde414100f298c81b3b25a",
+  "full_command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "ver1/Cargo.toml",
+    "--workspace",
+    "--locked",
+    "--verbose"
+  ],
+  "native_tests": {
+    "passed": 1017,
+    "failed": 0,
+    "ignored": 3,
+    "result_groups": 170
+  },
+  "ignored_documentation_examples": [
+    "test crates/cdk-rsx/src/../README.md - (line 10) ... ignored",
+    "test crates/cdk-rsx/src/../README.md - (line 40) ... ignored",
+    "test crates/cdk-rsx-store-derive/src/lib.rs - upgrade_plan (line 72) ... ignored"
+  ],
+  "elapsed_seconds": 225.38353295100387,
+  "jobs": 4,
+  "environment": {
+    "CARGO_BUILD_JOBS": "4",
+    "CARGO_BUILD_TARGET": "x86_64-unknown-linux-gnu",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "RUSTUP_HOME": "/srv/shared/code/icrustmem/ver1/.rustup",
+    "RUSTC": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "RUSTDOC": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustdoc",
+    "RUSTFLAGS": null
+  },
+  "compiler": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "cargo": "cargo 1.101.0-nightly (3960fa69b 2026-10-12)\n",
+  "start_utc": "2026-10-18T23:49:56.963311+00:00",
+  "finish_utc": "2026-10-18T23:53:42.347200+00:00",
+  "source_guard": {
+    "tracked_ver1_files": 679,
+    "before_sha256": "6520b9dbecf7736d6aab5f657bc0ea47b352eea82910c2149d291648105f822c",
+    "after_sha256": "6520b9dbecf7736d6aab5f657bc0ea47b352eea82910c2149d291648105f822c",
+    "equal": true,
+    "source_frozen_during_gate": true
+  },
+  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read",
+  "derive_artifacts_actually_used": [
+    {
+      "used_by_rustc_extern": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/debug/build/cdk-rsx-store-derive/b4a422020b83707e/out/libcdk_rsx_store_derive-b4a422020b83707e.so",
+      "sha256": "f5dcda1bdf3c4222cb93185642b149eb89a1564fc3ff5e7ce4729993595e53d1",
+      "bytes": 21495536,
+      "immutable_copy": "rrt/tmp/combined-sdk-38a2/artifacts/libcdk_rsx_store_derive-b4a422020b83707e.so",
+      "fingerprint": {
+        "rustc": 13209883457156001140,
+        "features": "[]",
+        "declared_features": "[]",
+        "target": 15892814997098998084,
+        "profile": 7333259681545804295,
+        "path": 12634496971340632211,
+        "deps": [
+          [
+            8949245912927223590,
+            "quote",
+            false,
+            3403577859055737686
+          ],
+          [
+            9857275760291862238,
+            "sha2",
+            false,
+            10058254219647987560
+          ],
+          [
+            10190449710562616856,
+            "syn",
+            false,
+            13488499787021545072
+          ],
+          [
+            16346726298725429545,
+            "proc_macro2",
+            false,
+            5828240073197148981
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "debug/build/cdk-rsx-store-derive/b4a422020b83707e/fingerprint/dep-lib-cdk_rsx_store_derive",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 0
+      },
+      "fingerprint_sha256": "29591c1bc0a2535809c763a6337ebdc4a3eb353870cf6dc6b91574cec24151bd",
+      "dep_info_sha256": "e2730b38a8ae6c0ab51239df74df5c2176dee00cf44e3688b32f96bc03eb716a",
+      "dwarf_compilation_directories": [
+        "/cargo/registry/25cdd57fae9f0462/hashbrown-0.17.1",
+        "/cargo/registry/25cdd57fae9f0462/memchr-2.8.3",
+        "/rustc/7df81381d027710708209f36b98d11b1c88f8d2e",
+        "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/reactor-read/ver1",
+        "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.107",
+        "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47",
+        "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/sha2-0.10.9",
+        "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/syn-2.0.119",
+        "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/typenum-1.20.1",
+        "/srv/shared/code/icrustmem/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/unicode-ident-1.0.27"
+      ],
+      "source_files_equal_frozen_guard": [
+        {
+          "path": "ver1/crates/cdk-rsx-store-derive/src/lib.rs",
+          "sha256": "f83c1efce3a4f113d793112f463cd5aeb9ad23e582003a6652b3dfec5d4d8668"
+        },
+        {
+          "path": "ver1/crates/cdk-rsx-store-derive/src/bindings.rs",
+          "sha256": "7cd2161510517ed38f2bed8334390388faff6fe2a91c402a1739b1e4822328e8"
+        },
+        {
+          "path": "ver1/crates/cdk-rsx-store-derive/src/graph.rs",
+          "sha256": "01f45169e896a2ad92d7553372dd96b26f451c7241e6a5efb966c0407ecd5f08"
+        },
+        {
+          "path": "ver1/crates/cdk-rsx-store-derive/src/memory_contract.rs",
+          "sha256": "dc51e724324c0871017f8be10693320608000e73d5ba6e1eb2789d265973237b"
+        },
+        {
+          "path": "ver1/crates/cdk-rsx-store-derive/src/native.rs",
+          "sha256": "e0d6316d700e27f4e47b6c8e17fd6ef410264e052cd5e10a041f94ca3aa23475"
+        },
+        {
+          "path": "ver1/crates/cdk-rsx-store-derive/src/object.rs",
+          "sha256": "7763406285e190bd4c29d964b3f509d1320d98d273c31add2d94cc659f0e3d23"
+        },
+        {
+          "path": "ver1/crates/cdk-rsx-store-derive/src/retained.rs",
+          "sha256": "829833da0c0dd60112959ba798356bbfef17560bb1463d7b6355164d49d501f1"
+        },
+        {
+          "path": "ver1/crates/cdk-rsx-store-derive/src/upgrade_plan.rs",
+          "sha256": "fabc669329ad12eef163798bf3f9f264268f89179cd88f999913e550cb3dbe70"
+        }
+      ]
+    }
+  ],
+  "store_collections_content_fingerprints": {
+    "cdk_rsx_store": [
+      {
+        "artifact": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/83c6328c89c9127a/out/libcdk_rsx_store-83c6328c89c9127a.rmeta",
+        "sha256": "ce41bd78448bf6e132767be06de31631626b41c68584565f7c21243e1a7d41c2",
+        "fingerprint": {
+          "rustc": 13209883457156001140,
+          "features": "[\"default\", \"derive\", \"principal\"]",
+          "declared_features": "[\"default\", \"derive\", \"principal\"]",
+          "target": 17188170342722622441,
+          "profile": 7333259681545804295,
+          "path": 13064398562093275525,
+          "deps": [
+            [
+              571927134708985645,
+              "sha2_const_stable",
+              false,
+              14294434222709153563
+            ],
+            [
+              2019915310734276251,
+              "cdk_rsx_store_derive",
+              false,
+              3707091410959274268
+            ],
+            [
+              15324085774656137953,
+              "ic_principal",
+              false,
+              14579201134829970624
+            ],
+            [
+              17989731678791879549,
+              "getrandom",
+              false,
+              413240210960886084
+            ]
+          ],
+          "local": [
+            {
+              "CheckDepInfo": {
+                "dep_info": "x86_64-unknown-linux-gnu/debug/build/cdk-rsx-store/83c6328c89c9127a/fingerprint/dep-lib-cdk_rsx_store",
+                "fingerprint": "content"
+              }
+            }
+          ],
+          "rustflags": [],
+          "config": 8362119626465528914,
+          "compile_kind": 13270707523875659407
+        }
+      }
+    ],
+    "cdk_rsx_collections": [
+      {
+        "artifact": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/fffe9a04d1291867/out/libcdk_rsx_collections-fffe9a04d1291867.rmeta",
+        "sha256": "abb6f11162a71be6ca06a7899e5a863fc4d51d299febb032888e90a5471951db",
+        "fingerprint": {
+          "rustc": 13209883457156001140,
+          "features": "[\"default\", \"derive\"]",
+          "declared_features": "[\"default\", \"derive\", \"principal\"]",
+          "target": 5103974373831018494,
+          "profile": 7333259681545804295,
+          "path": 321217554445641547,
+          "deps": [
+            [
+              4984584214016795770,
+              "cdk_rsx_store",
+              false,
+              864287084601114221
+            ]
+          ],
+          "local": [
+            {
+              "CheckDepInfo": {
+                "dep_info": "x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/fffe9a04d1291867/fingerprint/dep-lib-cdk_rsx_collections",
+                "fingerprint": "content"
+              }
+            }
+          ],
+          "rustflags": [],
+          "config": 8362119626465528914,
+          "compile_kind": 13270707523875659407
+        }
+      }
+    ]
+  },
+  "archives": {
+    "perf-round1-sdk-combined38a2-native-native-tests.log.gz": {
+      "source_sha256": "abc429326ac78c48a97fc523c93ecda2a24274aab70d3b0d53dca2a566e9c372",
+      "archive_sha256": "8b27c7e19b53bee3266f6b69cc610f5a38bc7b1b8d321f9a5253478dfc533ef3",
+      "source_bytes": 1663560
+    },
+    "perf-round1-sdk-combined38a2-native-source-before.json.gz": {
+      "source_sha256": "6520b9dbecf7736d6aab5f657bc0ea47b352eea82910c2149d291648105f822c",
+      "archive_sha256": "05fa510461928efb2dea065e6ab1991a8b565e28aa24a9566a33831557061d53",
+      "source_bytes": 82313
+    },
+    "perf-round1-sdk-combined38a2-native-source-after.json.gz": {
+      "source_sha256": "6520b9dbecf7736d6aab5f657bc0ea47b352eea82910c2149d291648105f822c",
+      "archive_sha256": "05fa510461928efb2dea065e6ab1991a8b565e28aa24a9566a33831557061d53",
+      "source_bytes": 82313
+    },
+    "perf-round1-sdk-combined38a2-native-run.json.gz": {
+      "source_sha256": "96e1966839c7b235f6e2650454938c9b0bb8263795bfe5a863541ddc1aa5944b",
+      "archive_sha256": "9f132a99825815bde95b2aee8409b1203676c7468079c2ac5b8a29c210ec114b",
+      "source_bytes": 1437
+    }
+  },
+  "qualification_scope": "one full native SDK workspace gate; no Wasm, actual IC, RRT integration or performance claim",
+  "no_build_restart_or_job_change": true,
+  "documentation_only_after_success": true
+}

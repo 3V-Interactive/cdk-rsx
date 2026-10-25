@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checkerSha256": "af98f8332c725b21ff4e91d10f9f4db0ec7f79864f7fcbbea20057daccc478d5",
+  "reportSha256": "10ecdbf60dd5c9e79232927bff210f15f3ed5dcb8859eb1f32fd46e9b0df3668",
+  "csvSha256": "a8e5b9974321e19b5d81fa900ddb795e853458bc9c0892fa144dea0998ebd62b",
+  "coverageSha256": "a3e2bca48801809f9d2de268f16332bf29fc1facc71e13bd52ce0377c38dc548",
+  "rowsIndependentlyRecomputed": 309,
+  "metricPairsIndependentlyRecomputed": 1544,
+  "businessRepliesCompared": 9856,
+  "all26FamilyCountsRecomputed": true,
+  "everyPinnedInputRehashed": true,
+  "replyExclusionsChecked": "Only declared body/diagnostic fields may vary; found and an unknown business field remain visible.",
+  "checksUseOriginalSavedInputs": true
+}

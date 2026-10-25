@@ -1,0 +1,14 @@
+{
+  "baseline_commit": "c2ae4faafac5f7b7628dd02a4d23709540953718",
+  "patch_sha256": "a6e80822541bfe735c0c19e72549449ba344557694cebabca24a1da9c2a562a8",
+  "files": {
+    "ver1/crates/cdk-rsx-store/src/storage/pool.rs": {
+      "baseline_sha256": "b120c7b73ab4939596b87327f7d11f978dfde4d128dfd277a7a413e513d047c1",
+      "candidate_sha256": "5d9a5de7eb1917d9e725d19ce82352665d5efbbcc1395df6b85e6262968194e4"
+    },
+    "ver1/crates/cdk-rsx-store/tests/group_allocation.rs": {
+      "baseline_sha256": "f34462f6cad59312b8ad92b3c16ebceb563c9467cac8d9b4e32bc802060b17ae",
+      "candidate_sha256": "4f1164448a64a45da637e9ded69750209d86953c3bac6c7e4d2badc629a76739"
+    }
+  }
+}

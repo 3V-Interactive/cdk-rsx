@@ -1,0 +1,16 @@
+{
+  "base": "80b18c3033a065ad1305d2163fa5f6d3c4932197",
+  "status": "optional composition, not selected or tested",
+  "components": [
+    "../packed/v4/candidate.patch",
+    "../hint/candidate.patch"
+  ],
+  "depends_on": "research/experiments/2026-10-17-round8/growth/candidate.patch",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/binding/hash.rs": "73a74bba31085965bb9c25946ce5df6259855a46d9ef4ea427fac0346f66bd1e",
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "be340f5c0bc11dd96851c36ca01ea8a5705f3b85100a2234fa443dfac122d9c4",
+    "ver1/crates/cdk-rsx-collections/tests/hash_growth.rs": "badb8d228465f4f4ac01d58ce2633f3aa4bbd7c0439a742921d1d4990a16c6f6",
+    "ver1/crates/cdk-rsx-collections/tests/hash_packed.rs": "85d876328a70a0d0820ed4e9273f7bab3294b030e68b428f08e3cc2ff137b6d5"
+  },
+  "patch_sha256": "3206748a2e8e78791c2218e0842093df0dfc004ca45a6efd210016e51901f9d9"
+}

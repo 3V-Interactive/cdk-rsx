@@ -1,0 +1,34 @@
+[
+  {
+    "name": "rsx-retained",
+    "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/rsx-retained.wasm",
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/rsx-retained.original.wasm",
+    "memory64": true,
+    "persistent": true,
+    "receipt": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/rsx-retained.instructions.json"
+  },
+  {
+    "name": "rsx-stable",
+    "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/rsx-stable.wasm",
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/rsx-stable.original.wasm",
+    "memory64": true,
+    "persistent": true,
+    "receipt": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/rsx-stable.instructions.json"
+  },
+  {
+    "name": "rsx-heap",
+    "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/rsx-heap.wasm",
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/rsx-heap.original.wasm",
+    "memory64": true,
+    "persistent": false,
+    "receipt": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/rsx-heap.instructions.json"
+  },
+  {
+    "name": "upstream-stable",
+    "wasm": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/upstream-stable.wasm",
+    "original": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/upstream-stable.original.wasm",
+    "memory64": false,
+    "persistent": true,
+    "receipt": "/srv/shared/code/icrustmem/tmp/2026-10-18-app-scenarios/worktrees/apps/research/experiments/2026-10-18-app-scenarios/final-2026-10-18-141700/inputs/upstream-stable.instructions.json"
+  }
+]

@@ -1,0 +1,195 @@
+diff --git a/bench/minima-papers/src/lab/mod.rs b/bench/minima-papers/src/lab/mod.rs
+index 90bf4989..05ef9fc0 100644
+--- a/bench/minima-papers/src/lab/mod.rs
++++ b/bench/minima-papers/src/lab/mod.rs
+@@ -15,6 +15,8 @@ use cdk_rsx_collections_minima::{
+     exaloglog::ExaLogLogBatchEntry,
+     memento::MementoInsert,
+     omni_sketch::OmniPredicate,
++    qsketch::QSketchBatchEntry,
++    set_sketch::SetSketchBatchEntry,
+     zor::{FrozenZor, ZorBuildConfig},
+ };
+ use cdk_rsx_store::{Access, Error, ModuleRef, Result, Scope};
+@@ -185,6 +187,36 @@ impl Storage for MeasuredStorage<'_> {
+         }
+         self.inner.write(block, at, bytes)
+     }
++    fn read_collection(
++        &self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        out: &mut [u8],
++    ) -> cdk_rsx_engine_minima::Result<()> {
++        #[cfg(feature = "io-counts")]
++        {
++            let mut t = self.traffic.get();
++            t.reads += 1;
++            t.read_bytes += out.len() as u64;
++            self.traffic.set(t);
++        }
++        self.inner.read_collection(block, at, out)
++    }
++    fn write_collection(
++        &mut self,
++        block: cdk_rsx_engine_minima::CollectionBlockRef<'_>,
++        at: u64,
++        bytes: &[u8],
++    ) -> cdk_rsx_engine_minima::Result<()> {
++        #[cfg(feature = "io-counts")]
++        {
++            let mut t = self.traffic.get();
++            t.writes += 1;
++            t.write_bytes += bytes.len() as u64;
++            self.traffic.set(t);
++        }
++        self.inner.write_collection(block, at, bytes)
++    }
+ }
+ fn report(
+     began: u64,
+@@ -497,14 +529,33 @@ impl View<'_, Scope<'_>> {
+             }
+             3 => {
+                 if mode == 1 {
+-                    for i in 0..count {
++                    if count == 1 {
+                         checksum += u64::from(
+                             d.set
+-                                .observe(&mut s, &key(index(start, i)), &mut w)
++                                .observe(&mut s, &key(index(start, 0)), &mut w)
+                                 .expect("SetSketch duplicate")
+                                 .registers_increased,
+                         );
+-                        found += 1;
++                        found = 1;
++                    } else {
++                        let mut keys = [0u64; 32];
++                        for (i, item) in keys[..count as usize].iter_mut().enumerate() {
++                            *item = key(index(start, i as u16));
++                        }
++                        let mut entries: [SetSketchBatchEntry; 32] =
++                            core::array::from_fn(|_| Default::default());
++                        checksum += u64::from(
++                            d.set
++                                .observe_many(
++                                    &mut s,
++                                    &keys[..count as usize],
++                                    &mut entries[..count as usize],
++                                    &mut w,
++                                )
++                                .expect("SetSketch duplicate batch")
++                                .registers_increased,
++                        );
++                        found = u32::from(count);
+                     }
+                 } else if mode == 2 {
+                     let mut other_w = other_buffer.workspace();
+@@ -544,14 +595,33 @@ impl View<'_, Scope<'_>> {
+             }
+             5 => {
+                 if mode == 1 {
+-                    for i in 0..count {
++                    if count == 1 {
+                         checksum += u64::from(
+                             d.qsketch
+-                                .observe(&mut s, &key(index(start, i)), &mut w)
++                                .observe(&mut s, &key(index(start, 0)), &mut w)
+                                 .expect("QSketch duplicate")
+                                 .registers_increased,
+                         );
+-                        found += 1;
++                        found = 1;
++                    } else {
++                        let mut keys = [0u64; 32];
++                        for (i, item) in keys[..count as usize].iter_mut().enumerate() {
++                            *item = key(index(start, i as u16));
++                        }
++                        let mut entries: [QSketchBatchEntry; 32] =
++                            core::array::from_fn(|_| Default::default());
++                        checksum += u64::from(
++                            d.qsketch
++                                .observe_many(
++                                    &mut s,
++                                    &keys[..count as usize],
++                                    &mut entries[..count as usize],
++                                    &mut w,
++                                )
++                                .expect("QSketch duplicate batch")
++                                .registers_increased,
++                        );
++                        found = u32::from(count);
+                     }
+                 } else {
+                     let e = d.qsketch.estimate(&s, &mut w).expect("QSketch estimate");
+@@ -668,8 +738,8 @@ impl View<'_, Scope<'_>> {
+             11 => {
+                 let mut scratch = CutScratch::new();
+                 let vertices: [u32; 64] = core::array::from_fn(|i| i as u32);
+-                for i in 0..count {
+-                    let end = start.wrapping_add(u64::from(i) * 17) % 63 + 1;
++                if count == 1 {
++                    let end = start % 63 + 1;
+                     let e = d
+                         .graph
+                         .sample_cut(&s, &vertices[..end as usize], &mut scratch, &mut w)
+@@ -678,6 +748,39 @@ impl View<'_, Scope<'_>> {
+                         checksum = checksum.wrapping_add((u64::from(u) << 32) | u64::from(v));
+                         found += 1;
+                     }
++                } else {
++                    // Prepare the same prefix requests inside the measured
++                    // endpoint, then restore their original order for folding.
++                    let mut requests = [(0u32, 0usize); 32];
++                    for (i, request) in requests[..count as usize].iter_mut().enumerate() {
++                        *request = ((start.wrapping_add(i as u64 * 17) % 63 + 1) as u32, i);
++                    }
++                    requests[..count as usize].sort_unstable_by_key(|request| request.0);
++                    let mut prefixes = [0u32; 32];
++                    for (prefix, request) in prefixes.iter_mut().zip(&requests[..count as usize]) {
++                        *prefix = request.0;
++                    }
++                    let mut samples = [CutSample::NoSample; 32];
++                    d.graph
++                        .sample_prefixes(
++                            &s,
++                            &vertices,
++                            &prefixes[..count as usize],
++                            &mut samples[..count as usize],
++                            &mut scratch,
++                            &mut w,
++                        )
++                        .expect("graph prefix cut samples");
++                    let mut ordered = [CutSample::NoSample; 32];
++                    for (sample, request) in samples.iter().zip(&requests[..count as usize]) {
++                        ordered[request.1] = *sample;
++                    }
++                    for sample in &ordered[..count as usize] {
++                        if let CutSample::Edge { u, v } = *sample {
++                            checksum = checksum.wrapping_add((u64::from(u) << 32) | u64::from(v));
++                            found += 1;
++                        }
++                    }
+                 }
+             }
+             12 => {
+diff --git a/bench/minima/src/tables/operations.rs b/bench/minima/src/tables/operations.rs
+index 4d8c16f5..daecbe3b 100644
+--- a/bench/minima/src/tables/operations.rs
++++ b/bench/minima/src/tables/operations.rs
+@@ -181,8 +181,13 @@ impl View<'_, Scope<'_>> {
+                         SortedBuildConfig::default(),
+                         &mut ws,
+                     ))?;
+-                    for key in &input {
+-                        let actual = checked(map.get(&*arena, key, &mut ws))?.unwrap();
++                    // The bulk API sorts a transient permutation inside this
++                    // measured call and restores every original result position.
++                    // Still decode and verify every original stored key/value.
++                    let mut actual = vec![None; input.len()];
++                    checked(map.get_many(&*arena, &input, &mut actual, &mut ws))?;
++                    for (key, actual) in input.iter().zip(actual) {
++                        let actual = actual.unwrap();
+                         assert_eq!(actual, value(*key));
+                         report.checksum = report.checksum.wrapping_add(actual);
+                     }

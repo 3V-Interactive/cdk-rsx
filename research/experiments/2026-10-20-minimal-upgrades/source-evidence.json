@@ -1,0 +1,191 @@
+{
+  "status": "read-only design inspection; no compilation",
+  "base": "9082d60ac3fb746697561fd3fbdb4d6368a7a4a3",
+  "frozen_candidate_compile_source": "23b38be1",
+  "source": [
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/lib.rs",
+      "bytes": 7254,
+      "sha256": "7a0abc59ce12cf4326c3a24d688ad29b1f59366e4b5f5b26d1b23d3fb97ea977"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-store/src/retained.rs",
+      "bytes": 7288,
+      "sha256": "92cadec335afb54137323c66d3f380548242544f223017268827a35f49d21f5b"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-cdk/src/lib.rs",
+      "bytes": 3803,
+      "sha256": "145a19558e69367e8c9c7128bf1e38727d31737cf458865e220e4992e14049e0"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-reactor/src/scheduler.rs",
+      "bytes": 24310,
+      "sha256": "20725f852fbfa4a663395334bdb2ab6e4f28e11c3c16a2f748fe910ce244fdab"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-reactor/src/ic.rs",
+      "bytes": 11578,
+      "sha256": "2133b18bd5bf9fd258c33d63b6df6dde3a08480680f0b26a28f497f8eef01102"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-reactor/src/transport.rs",
+      "bytes": 63211,
+      "sha256": "a1ff7ac1d1ca071c06dd3656097eecddbe177a651032a58050f00eeffec4fb25"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/runtime.rs",
+      "bytes": 8165,
+      "sha256": "827f61995f79de0d1359b7ba2368789d2c8f8510ed35a5dbb1aae6813baed2e4"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/driver.rs",
+      "bytes": 17360,
+      "sha256": "8d0cb8ec0f070be26d57bc35ff2974b8a405ea59003eb03307e7f89e9ca1c5da"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-takt/src/state.rs",
+      "bytes": 3495,
+      "sha256": "81da5df2be415553150e60935b0bb9a5ae3ce74a95327e2ccfceb41d36cd7380"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-rechain/src/cleanup.rs",
+      "bytes": 10180,
+      "sha256": "2f71c9ed263962c64cb20b11bcf0f4e51b669bfbd538bb7ed8d06bd8f9d4a436"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-rechain/src/ic.rs",
+      "bytes": 4248,
+      "sha256": "608f5a76ee5d43c264321e00e040e5f97b205cfaae652439acd756de98be1429"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/fourcans/src/root/mod.rs",
+      "bytes": 5946,
+      "sha256": "1198d4142ef0a1dbd4acc3ae7371661b80b7b1e66e417325edef66a6732ea9e5"
+    },
+    {
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/fourcans/src/lib.rs",
+      "bytes": 12823,
+      "sha256": "3a8f61c9cdfd6db258b153bc8f126aa5b5e92033802fa8dd1148c7c104abf832"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 20510,
+      "sha256": "81552b04b41824332e83915d36fabf2e059b5a3e0a8ea77df46126af6afa9894"
+    },
+    {
+      "path": "convention.md",
+      "bytes": 30420,
+      "sha256": "fb1aa6070675ca77587c2a567f93e711f903d518e8c12a591d027affc0af0029"
+    },
+    {
+      "path": "ver1/rust-toolchain.toml",
+      "bytes": 110,
+      "sha256": "174d050dc34c07387b555791bf85d95f3d0dd3e042ce1e732d17201505e5761c"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/wasm.rs",
+      "bytes": 22091,
+      "sha256": "1eb841cd301fdf8bb6f63760bcb3cede8da3a1ce9226b372b4a1dee6276fd3a3"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/transient.rs",
+      "bytes": 28761,
+      "sha256": "d0cc27ea1abcbe8b3ebe560a69b7cd83b6666b1c0da5ef09e14bfb35ad488cf2"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/state.rs",
+      "bytes": 4005,
+      "sha256": "c712f35b2871344dda14250d0bfa5c356c7f1c91435f87fd96455d06a880d0de"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-timers/src/lib.rs",
+      "bytes": 7144,
+      "sha256": "06bcbc7904ea4bc26ddf698c6326f516e24a5a3663caed21c1730e518e3cced3"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/lib.rs",
+      "bytes": 4359,
+      "sha256": "7c56b8617a3d94828f3a9c23ba8f7fac33e77c5d369524ee4e3a89088145bce8"
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-executor/src/machinery.rs",
+      "bytes": 17856,
+      "sha256": "19c98b065235bbf1d7464b96a629e1dea663086d9d0edde3a951731e491a9bad"
+    }
+  ],
+  "pinned_rust_source": [
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/alloc/mod.rs",
+      "bytes": 36248,
+      "sha256": "a61c68968926eb3d0fc562b62d95233b6c2dbf29048f6afc8107b3be4d6b95d4"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/alloc.rs",
+      "bytes": 31064,
+      "sha256": "23aed03dcac1e233f4139f5f41cfd40c312e3a45a635aa40547dc81139102066"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/vec/mod.rs",
+      "bytes": 172221,
+      "sha256": "1ce9dead93c7b4672df84f03fc010a7336211f2f46463602bb555986a48c023e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/raw_vec/mod.rs",
+      "bytes": 37980,
+      "sha256": "b8f2f10976bdcaa9c455c47303d67d2804db323a650ff90ccc26e56cd9b841b1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/rcs/rc.rs",
+      "bytes": 167600,
+      "sha256": "3467651f62d44a5daf67dbe8786aa923c3c91f9bd32e29750b29e10207ef6d0d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/map.rs",
+      "bytes": 130592,
+      "sha256": "005b82b60070cd46e3a3c5639fd3e907bdc533d53ba1a62f5d48716d78f42ff5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/node.rs",
+      "bytes": 83782,
+      "sha256": "7e21ad0d497a06c3186064214916e504c82a34836ed231781f71fa6d8e6f3077"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/btree/set.rs",
+      "bytes": 83903,
+      "sha256": "bb6bb84c5518144f75b8e24585cf707ec04a435c459c5a17b714423c16568cd9"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/collections/vec_deque/mod.rs",
+      "bytes": 146012,
+      "sha256": "e74ffa78ca5a65e7ee86573b4c6d887da4bc67433c449b10c865fee7e4d7f946"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/string.rs",
+      "bytes": 118772,
+      "sha256": "7a753f1440b51dff32dbb9ca850739d38c47be83b362368612c6eda39ece32ed"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/collections/hash/map.rs",
+      "bytes": 95562,
+      "sha256": "d42be00266bf2c20da78fa048aa6be76cc43f6cbac6a3e4226c801addbf4eb79"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/hash/random.rs",
+      "bytes": 5103,
+      "sha256": "7e4715f54722ae0a1c79d18acfed402ca1aef88e0e911614a1093bf1d33eff23"
+    }
+  ],
+  "external_primary_sources": [
+    "https://doc.rust-lang.org/reference/type-layout.html",
+    "https://doc.rust-lang.org/alloc/vec/struct.Vec.html",
+    "https://doc.rust-lang.org/std/alloc/trait.Allocator.html",
+    "https://doc.rust-lang.org/std/rc/struct.Rc.html",
+    "https://doc.rust-lang.org/unstable-book/compiler-flags/print-type-sizes.html",
+    "https://doc.rust-lang.org/unstable-book/compiler-flags/randomize-layout.html"
+  ],
+  "notes": [
+    "Pinned rust-src includes allocator_ext and the fourth std HashMap allocator parameter; current online stable documentation differs.",
+    "These hashes identify inspected evidence, not a completed persistence ABI contract or build qualification."
+  ]
+}

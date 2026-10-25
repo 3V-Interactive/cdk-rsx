@@ -1,0 +1,153 @@
+{
+  "status": "complete",
+  "started_unix_ms": 1792213374479,
+  "ordinary_phase_built_sha256": "c1d9e8239be5811ba402ec38496919238cc0700fe07ed523e881814eca02b447",
+  "steps": [
+    {
+      "label": "native-all",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--workspace",
+        "--all-features"
+      ],
+      "started_unix_ms": 1792213374479,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213507527,
+      "log_sha256": "0c60106c7d67940b1befa2693fccec863339b951d488d95efcde257a878d018f"
+    },
+    {
+      "label": "shop-v1",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "shop-canister",
+        "--no-default-features"
+      ],
+      "started_unix_ms": 1792213507528,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213518283,
+      "log_sha256": "84f4689aef5d47e04fd1a929a7b1782291f35b424de486c2f95868a04c215fb9"
+    },
+    {
+      "label": "store-no-derive",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "cdk-rsx-store",
+        "--no-default-features"
+      ],
+      "started_unix_ms": 1792213518283,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213531036,
+      "log_sha256": "f197036568a9fba2b0479fe82680afa23e1dac188106ef3e371c2559cecbc5fe"
+    },
+    {
+      "label": "collections-no-derive",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "cdk-rsx-collections",
+        "--no-default-features"
+      ],
+      "started_unix_ms": 1792213531036,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213598941,
+      "log_sha256": "c8b514d24e68f39af1eebbdc1e127019b470e7f69fcf84a20e1d889ad583d9dd"
+    },
+    {
+      "label": "static-contracts",
+      "command": [
+        "python3",
+        "tools/check-codec-contracts.py"
+      ],
+      "started_unix_ms": 1792213598942,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213635728,
+      "log_sha256": "acf523ca60bfa126f62fb3c6cb0f50b67e175cc5f08c564a41ca215cd4539866"
+    },
+    {
+      "label": "source-policy",
+      "command": [
+        "python3",
+        "tools/check-rsx.py"
+      ],
+      "started_unix_ms": 1792213635728,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213635941,
+      "log_sha256": "6991b5f106b965ffc3838d23ffe0def5e2f933d06b9b2b31ee4b9aaebbd16432"
+    },
+    {
+      "label": "wasm-contracts",
+      "command": [
+        "python3",
+        "tools/check-wasm-contracts.py"
+      ],
+      "started_unix_ms": 1792213635941,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213638275,
+      "log_sha256": "9eefe9b8508ebcc554db2ae43a0c8d318d89c1744c4fc60e5a0b929c34fa1df5"
+    },
+    {
+      "label": "apps-build",
+      "command": [
+        "bash",
+        "tools/wasm-retain/build-apps.sh"
+      ],
+      "started_unix_ms": 1792213638278,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213756542,
+      "log_sha256": "38509dffa618e5ccff327fd14bbc2eb51da91968cebbfee3609b336b15e18322"
+    },
+    {
+      "label": "ic-build",
+      "command": [
+        "bash",
+        "tools/wasm-retain/build.sh"
+      ],
+      "started_unix_ms": 1792213756542,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213848229,
+      "log_sha256": "6951a9acf44398764a227296994a6a5657e8b3b87d75c15cadb63c690088a23b"
+    },
+    {
+      "label": "apps-runner-build",
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--manifest-path",
+        "tests/apps/Cargo.toml",
+        "--release"
+      ],
+      "started_unix_ms": 1792213848229,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213860954,
+      "log_sha256": "c19bdf7660c4bd73f577241bf7ba483525af0828c3632f0d91673b69d5e4e7f9"
+    },
+    {
+      "label": "ic-runner-build",
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--manifest-path",
+        "tests/ic/Cargo.toml",
+        "--release"
+      ],
+      "started_unix_ms": 1792213860955,
+      "exit_code": 0,
+      "finished_unix_ms": 1792213861186,
+      "log_sha256": "6b1c8cbe0bd9cb3b12baa322a9182419af04da4050d3affc7c9798b1b46e30b5"
+    }
+  ],
+  "finished_unix_ms": 1792213899272,
+  "publication_correction_sha256": "046fe65732ff385d493a3d329fb9d4386c2c97123cfae75115f6b88b48d83cab"
+}

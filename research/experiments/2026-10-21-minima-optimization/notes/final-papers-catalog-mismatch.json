@@ -1,0 +1,205 @@
+{
+  "status": "REJECTED_GATE_SETUP_COMPILER_CLASS_MISMATCH",
+  "scope": "Read-only artifact/build-recipe/generated-constant/binary correspondence; no builds/calls/waivers. The full-paper primary rows and profiles are historical evidence only, not a completed qualification.",
+  "artifacts": {
+    "papers": {
+      "manifest_path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/final/papers/minima-papers-canister.manifest.json",
+      "manifest_sha256": "f4278cade5fd2d9d70c60116758c8a6f22e0fd88f4de579f040fb2d045a0522c",
+      "installed_sha256": "1b56d559bdbd5fb2d17fdc245c63a46efb119f48d696fd6590f6f61909fb1bc5",
+      "raw_sha256": "abcac1c34c34031df2211659055322302a96539cdc952b0242334d37e6278592",
+      "build_sha256": "918a20f9293a1a55071078ce99bd517f60ff076a1656a03bbbb2126463665fe2",
+      "features": [],
+      "debug_artifacts": true,
+      "cargo_profile": {
+        "opt_level": "3",
+        "debuginfo": 2,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "rustflags": [
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end",
+        "-Cdebuginfo=2",
+        "-Cstrip=none",
+        "--remap-path-prefix=/srv/shared/code/icrustmem=/icrustmem",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/ver1/.cargo-home=/cargo",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target=/build",
+        "--remap-path-prefix=/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust=/rust-src"
+      ],
+      "class_matches": [
+        {
+          "generated_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/19ec56a52db57ca8/out/compiler_class.rs",
+          "generated_sha256": "53ca97c56c8e5e54e9c9cce04d276d860faea129111b6813e84fb55bdf4b61b4",
+          "fingerprint_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/19ec56a52db57ca8/fingerprint/run-build-script-build-script-build.json",
+          "fingerprint_sha256": "a5515390b20f8de70cee0b3aed4fc8d56ab7420372c428c772191a3ed6fe69da",
+          "class": "8e85e16fec4724d1e0dd9e3bb48e3409af79b7f2c2ba530bd55a8bf8c41a6b69",
+          "raw_byte_offset": 461274,
+          "installed_byte_offset": 461744
+        }
+      ]
+    },
+    "papers-io": {
+      "manifest_path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/final/papers-io/minima-papers-canister.manifest.json",
+      "manifest_sha256": "930010502b159602d7d7b18537173a548637a8f5163a6dcd8a4d27dc8fdf14f9",
+      "installed_sha256": "c3d522f66b471f49546e59e15478c575c79b6468e2e6f7282035a9b1bd43900c",
+      "raw_sha256": "7f479ed8c0ecebc2cc6ff71bcb5aea1b8ee70bfd176a2df1ed65cf014ea7d386",
+      "build_sha256": "804c08d0e6bfe057bd680265239e0c2fa757c948912ac38108eaf8439075c1e2",
+      "features": [
+        "io-counts"
+      ],
+      "debug_artifacts": false,
+      "cargo_profile": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "rustflags": [
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end"
+      ],
+      "class_matches": [
+        {
+          "generated_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/69d78953bedb38af/out/compiler_class.rs",
+          "generated_sha256": "8643d28b3d983086c928f1563f3b1c8c653f842ce5015ae93c9c0d6fd8a4d380",
+          "fingerprint_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/69d78953bedb38af/fingerprint/run-build-script-build-script-build.json",
+          "fingerprint_sha256": "958eeb149029fbe585296d568b892fac8acd11143cd70d96559c0e105d4f339b",
+          "class": "852fdf0c01aa111053cdabc1e66ac9d8540e62f69c4ed789dda6b4b067a3ef05",
+          "raw_byte_offset": 464038,
+          "installed_byte_offset": 464508
+        },
+        {
+          "generated_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/eb51f548322b93e7/out/compiler_class.rs",
+          "generated_sha256": "8643d28b3d983086c928f1563f3b1c8c653f842ce5015ae93c9c0d6fd8a4d380",
+          "fingerprint_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/eb51f548322b93e7/fingerprint/run-build-script-build-script-build.json",
+          "fingerprint_sha256": "88e1ca4c555781901d127652dc0765c55c586df075cebb9c4573b4ee6877bb63",
+          "class": "852fdf0c01aa111053cdabc1e66ac9d8540e62f69c4ed789dda6b4b067a3ef05",
+          "raw_byte_offset": 464038,
+          "installed_byte_offset": 464508
+        },
+        {
+          "generated_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/2b2c339a4a41144c/out/compiler_class.rs",
+          "generated_sha256": "8643d28b3d983086c928f1563f3b1c8c653f842ce5015ae93c9c0d6fd8a4d380",
+          "fingerprint_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/2b2c339a4a41144c/fingerprint/run-build-script-build-script-build.json",
+          "fingerprint_sha256": "b03b07fc595bfbe5b211367b3c70caa226e306f3747c0eccd7241945f0549135",
+          "class": "852fdf0c01aa111053cdabc1e66ac9d8540e62f69c4ed789dda6b4b067a3ef05",
+          "raw_byte_offset": 464038,
+          "installed_byte_offset": 464508
+        }
+      ]
+    },
+    "papers-reject": {
+      "manifest_path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/final/papers-reject/minima-papers-canister.manifest.json",
+      "manifest_sha256": "f16436cccf613f3df0c2c893a7839a65fe550712354abdfbc0c89ac2da9f73ea",
+      "installed_sha256": "f017c8e0b63ff3bd12c3bbc147cc0069d4e75d716d804bf56ca1675af398bd18",
+      "raw_sha256": "4a6b75019fbe7a4c93856e1b24d0b7dcc810b9e10ca2c2841c306bb064a7f967",
+      "build_sha256": "e98933dc56720d981d63f68ea74771c8e834580fbf0114d479c68a441a012919",
+      "features": [
+        "reject-contract"
+      ],
+      "debug_artifacts": false,
+      "cargo_profile": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "rustflags": [
+        "-Zcrate-attr=feature(must_not_suspend)",
+        "-Dmust-not-suspend",
+        "-Cpanic=abort",
+        "-Ctarget-feature=+simd128",
+        "-Clink-arg=--stack-first",
+        "-Clink-arg=-zstack-size=1048576",
+        "-Clink-arg=--initial-memory=16842752",
+        "-Clink-arg=--max-memory=6442450944",
+        "-Clink-arg=--export=__stack_pointer",
+        "-Clink-arg=--export=__heap_base",
+        "-Clink-arg=--export=__data_end"
+      ],
+      "class_matches": [
+        {
+          "generated_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/69d78953bedb38af/out/compiler_class.rs",
+          "generated_sha256": "8643d28b3d983086c928f1563f3b1c8c653f842ce5015ae93c9c0d6fd8a4d380",
+          "fingerprint_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/69d78953bedb38af/fingerprint/run-build-script-build-script-build.json",
+          "fingerprint_sha256": "958eeb149029fbe585296d568b892fac8acd11143cd70d96559c0e105d4f339b",
+          "class": "852fdf0c01aa111053cdabc1e66ac9d8540e62f69c4ed789dda6b4b067a3ef05",
+          "raw_byte_offset": 463815,
+          "installed_byte_offset": 464285
+        },
+        {
+          "generated_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/eb51f548322b93e7/out/compiler_class.rs",
+          "generated_sha256": "8643d28b3d983086c928f1563f3b1c8c653f842ce5015ae93c9c0d6fd8a4d380",
+          "fingerprint_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/eb51f548322b93e7/fingerprint/run-build-script-build-script-build.json",
+          "fingerprint_sha256": "88e1ca4c555781901d127652dc0765c55c586df075cebb9c4573b4ee6877bb63",
+          "class": "852fdf0c01aa111053cdabc1e66ac9d8540e62f69c4ed789dda6b4b067a3ef05",
+          "raw_byte_offset": 463815,
+          "installed_byte_offset": 464285
+        },
+        {
+          "generated_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/2b2c339a4a41144c/out/compiler_class.rs",
+          "generated_sha256": "8643d28b3d983086c928f1563f3b1c8c653f842ce5015ae93c9c0d6fd8a4d380",
+          "fingerprint_path": "/srv/shared/code/icrustmem/playground/transient-allocator-20261021/results/compact/target/wasm64-unknown-unknown/release/build/cdk-rsx-memory-abi/2b2c339a4a41144c/fingerprint/run-build-script-build-script-build.json",
+          "fingerprint_sha256": "b03b07fc595bfbe5b211367b3c70caa226e306f3747c0eccd7241945f0549135",
+          "class": "852fdf0c01aa111053cdabc1e66ac9d8540e62f69c4ed789dda6b4b067a3ef05",
+          "raw_byte_offset": 463815,
+          "installed_byte_offset": 464285
+        }
+      ]
+    }
+  },
+  "cause": {
+    "class_input": "CARGO_ENCODED_RUSTFLAGS",
+    "recipe": "ver1/crates/cdk-rsx-memory-abi/build.rs",
+    "incorporation": "ver1/crates/cdk-rsx-memory-abi/src/catalog.rs::catalog_digest",
+    "normal_debug": true,
+    "io_debug": false,
+    "requirement": "Normal, IO and reject controls must share exact flags, build-root/target remappings, compiler and source policies. reject-contract remains the sole intended rejection difference."
+  },
+  "source_comparison_scope": "Authority independently verified all430 common project sources identical and IO adds no forwarded dependency feature or semantic policy. This receipt verifies critical recipe sources from each immutable archive.",
+  "archived_recipe_pins": {
+    "ver1/crates/cdk-rsx-memory-abi/build.rs": {
+      "papers": "4d9e5d22b625d2cc3e84f0eb9dcd47351f44cb0be0ce9efc2511c05318a5c2af",
+      "papers-io": "4d9e5d22b625d2cc3e84f0eb9dcd47351f44cb0be0ce9efc2511c05318a5c2af",
+      "papers-reject": "4d9e5d22b625d2cc3e84f0eb9dcd47351f44cb0be0ce9efc2511c05318a5c2af"
+    },
+    "ver1/crates/cdk-rsx-memory-abi/src/catalog.rs": {
+      "papers": "f676f191e86563a58bc7c6e20e45283e2878869299bf9a3ca3072d6e9c55c12b",
+      "papers-io": "f676f191e86563a58bc7c6e20e45283e2878869299bf9a3ca3072d6e9c55c12b",
+      "papers-reject": "f676f191e86563a58bc7c6e20e45283e2878869299bf9a3ca3072d6e9c55c12b"
+    },
+    "ver1/tools/build-app.py": {
+      "papers": "a20eaefdb0c9348a474478e53d315d53711d621a3dd8464a93d8af59f2972bac",
+      "papers-io": "a20eaefdb0c9348a474478e53d315d53711d621a3dd8464a93d8af59f2972bac",
+      "papers-reject": "a20eaefdb0c9348a474478e53d315d53711d621a3dd8464a93d8af59f2972bac"
+    }
+  },
+  "failure": {
+    "log_path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/run-final-papers.log",
+    "log_sha256": "3092a505dbcc90727795c90326cd1ff6d31d5e86d87b29e3cc2160c377ded8a5",
+    "message": "root catalog rejected",
+    "artifacts_receipt_path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/final/papers-run/artifacts.json",
+    "artifacts_receipt_sha256": "c209fdfd1199da7974fdbf97221e522bee531ae0f293a373c9733949d11c5038"
+  }
+}

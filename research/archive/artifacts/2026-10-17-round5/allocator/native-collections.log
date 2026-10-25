@@ -1,0 +1,87 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.22s
+     Running tests/map_bulk.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/e143932f295b94f4/out/map_bulk-e143932f295b94f4)
+
+running 12 tests
+test build_extend_and_transform_stream_without_clone_bound ... ok
+test copied_map_is_independent_and_retains_shared_handle_payloads ... ok
+test retained_pages_advance_even_when_no_entry_is_removed ... ok
+test retain_predicate_rejection_leaves_map_and_revision_unchanged ... ok
+test bounded_clear_reads_only_keys_and_keeps_identity_reusable ... ok
+test bounded_transform_resumes_by_source_key_without_clone_or_page_snapshot ... ok
+test predicates_and_folds_short_circuit_and_preserve_order ... ok
+test bounded_retain_resumes_after_removed_keys_across_reopen ... ok
+test bounded_set_algebra_resumes_and_rejects_target_aliases ... ok
+test bounded_copy_retain_clear_account_for_nested_references_in_both_placements ... ok
+test set_builders_and_algebra_match_independent_ordered_model ... ok
+test prefix_clear_releases_key_and_value_references_without_value_decode ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/map_mutation.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/44833567ab13d8f1/out/map_mutation-44833567ab13d8f1)
+
+running 5 tests
+test set_insert_and_endpoint_operations_have_rust_result_semantics ... ok
+test pure_edit_and_upsert_rejection_leave_revision_and_bytes_unchanged ... ok
+test equal_keys_and_value_aliases_keep_exact_reference_multiplicity ... ok
+test edits_grow_and_shrink_bounded_values_across_leaf_slabs ... ok
+test rich_mutations_match_ordered_model_across_splits_and_reopen ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/nodes.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/cfc56167d22890cf/out/nodes-cfc56167d22890cf)
+
+running 11 tests
+test recursive_types_have_finite_structural_schemas ... ok
+test node_id_is_nonowning_and_has_exact_validated_encoding ... ok
+test deletion_never_reuses_an_id_and_dangling_links_are_explicit ... ok
+test bounded_scan_resumes_after_a_removed_node ... ok
+test retiring_store_reclaims_nodes_and_releases_real_resource_pins ... ok
+test nested_nodes_reopen_edit_and_keep_logical_cycles ... ok
+test failed_insert_restores_values_and_identity_counter ... ok
+test failed_edit_and_outer_rollback_restore_nodes ... ok
+test typed_upgrade_preserves_namespace_and_all_logical_links ... ok
+test every_id_operation_rejects_another_store ... ok
+test recursive_map_links_upgrade_without_rebuilding_and_keep_stable_placement ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/nodes_cursor.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/d36a0f6a45756be0/out/nodes_cursor-d36a0f6a45756be0)
+
+running 4 tests
+test cursor_snapshots_do_not_add_reference_pins ... ok
+test cursor_checks_namespace_revision_and_owner ... ok
+test id_only_cursor_never_decodes_values ... ok
+test cursor_streams_sorted_nodes_and_resumes_after_a_removed_id ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/scoped_ordered.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/79f878b299df1f51/out/scoped_ordered-79f878b299df1f51)
+
+running 3 tests
+test ordered_iterators_work_with_rust_adapters_and_release_borrows ... ok
+test node_iterators_are_fallible_key_only_and_fused ... ok
+test scoped_mutation_builders_preserve_source_placement_and_owned_attachments ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/upgrade.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/00140d278e14c267/out/upgrade-00140d278e14c267)
+
+running 13 tests
+test scalar_conversion_without_rebuilds_adopts_the_entire_child_memory ... ok
+test atomic_named_root_publishes_once_and_reopens_cleanup_without_affecting_other_root ... ok
+test abort_after_first_map_completes_preserves_source_graph_and_adopted_cells ... ok
+test repeated_map_conversion_reuses_the_first_replacement ... ok
+test rebuilding_a_map_while_retaining_its_source_alias_is_rejected ... ok
+test unused_rebuild_output_is_rejected_without_leaking_a_target_map ... ok
+test converter_identity_and_replayed_declaration_order_are_checked ... ok
+test mapper_failure_rolls_back_written_entries_and_progress_then_retries ... ok
+test insufficient_budget_commits_no_progress_and_can_resume_with_more_budget ... ok
+test atomic_conversion_failures_leave_source_writable_without_a_pending_job ... ok
+test nested_conversion_reopens_each_batch_and_preserves_adopted_children ... ok
+test wrong_store_rejects_begin_and_existing_job_before_mutation ... ok
+test empty_maps_exact_batches_and_variable_length_keys_finish_without_leaks ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

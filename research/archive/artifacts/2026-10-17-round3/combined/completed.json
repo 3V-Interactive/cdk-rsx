@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "run": "bench/results/2026-10-17-032600",
+  "raw_sha256": "6c3724528a6262fc1c2b573757bb3890197f02170b8ddafe08c229568fdcf55c",
+  "execution_sha256": "c9e6ccaa79dd03241cb151eaed186bb6f71c70fea695f54ff94f3849980d6cf7",
+  "source_sha256": "2707913de3ff46a9f18f510928b75305679ac21a9d4d421a8c6f63bc1af84980",
+  "samples": 8820,
+  "cases": 2940,
+  "cohorts": 78,
+  "trials": 3,
+  "jobs": 24,
+  "ordinary_wasms": 26,
+  "candidate_metadata_sha256": "69d73c1d024bf6c1f7426565910463d2879f35554288f422467739ab6ef5eee7",
+  "composition_sha256": "6efef0438e08c93c30053150099dba11da8b5482a4f1ebd5d31bc5dfc29925b7",
+  "full_suite_driver_exit_code": 0,
+  "qualification_scope": "Existing13, reused new12 and dedicated2 correctness Wasms have separate exact receipts; native lineage1116+42 overlapping executions.",
+  "source_inputs": 413,
+  "source_guard_verified_after_execution": true
+}

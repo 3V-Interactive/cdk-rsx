@@ -1,0 +1,54 @@
+    Finished `release` profile [optimized] target(s) in 0.04s
+     Running tests/retained_composition.rs (bench/retained-native/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/c04b991b93f17214/out/retained_composition-c04b991b93f17214)
+
+running 5 tests
+test explicit_backend_and_native_layout_participate_in_root_contracts ... ok
+test root_upgrade_adopts_native_children_without_changing_their_identity ... ok
+test mixed_native_and_stable_fields_compose_through_generated_scoped_views ... ok
+test opaque_recursive_children_keep_identity_until_the_last_attachment_is_removed ... ok
+test callback_failure_restores_native_and_stable_descendants_together ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/retained_contracts.rs (bench/retained-native/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/81d2d6cfadda05a8/out/retained_contracts-81d2d6cfadda05a8)
+
+running 1 test
+test nested_native_abi_change_rejects_root_before_typed_read ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retained_map.rs (bench/retained-native/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/df97f6668f45f242/out/retained_map-df97f6668f45f242)
+
+running 7 tests
+test map_reservation_is_about_net_growth_and_replacements_work_at_capacity ... ok
+test native_map_forces_retained_placement_and_survives_reopen ... ok
+test native_writer_splits_borrows_merges_reuses_and_clears ... ok
+test ascending_and_descending_removals_cover_tree_height_changes ... ok
+test random_native_edits_and_ranges_match_std_across_reopen ... ok
+test hundred_thousand_entries_span_segments_without_node_relocation ... ok
+test repeated_full_collapse_reuses_both_pools_with_changing_insert_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/retained_sequences.rs (bench/retained-native/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/f8be78151e158cbf/out/retained_sequences-f8be78151e158cbf)
+
+running 10 tests
+test collisions_backward_shift_and_wraparound ... ok
+test native_records_need_no_codec_and_unaligned_arena_is_supported ... ok
+test zero_sized_native_values_are_valid ... ok
+test vector_bidirectional_iteration_crosses_segments_without_rechecking_slots ... ok
+test corrupt_private_segment_pointer_traps_before_native_access ... ok
+test replacing_at_capacity_does_not_rehash ... ok
+test vector_growth_reopen_and_reuse ... ok
+test hashmap_growth_reopen_and_differential_edits ... ok
+test tiled_hash_mixed_width_growth_clear_and_reuse ... ok
+test large_collections_cross_allocator_arena_size ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/retained_upgrade.rs (bench/retained-native/target/x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/ddd75cee55b93738/out/retained_upgrade-ddd75cee55b93738)
+
+running 1 test
+test native_value_conversion_reopens_bounded_steps_and_preserves_aliases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

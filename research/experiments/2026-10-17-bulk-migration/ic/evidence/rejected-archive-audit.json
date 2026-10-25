@@ -1,0 +1,61 @@
+{
+  "scope": "archive receipt byte audit, not additional runtime qualification",
+  "fixture_and_sdk_manifest_checks": [
+    {
+      "manifest": "consuming-baseline-build.json",
+      "fixture_files_checked": 8,
+      "sdk_inventory_digest_matches": true,
+      "manifest_dependency_paths_rewritten_as_build_script": true
+    },
+    {
+      "manifest": "consuming-candidate-adopt-build.json",
+      "fixture_files_checked": 8,
+      "sdk_inventory_digest_matches": true,
+      "manifest_dependency_paths_rewritten_as_build_script": true
+    },
+    {
+      "manifest": "consuming-candidate-build.json",
+      "fixture_files_checked": 8,
+      "sdk_inventory_digest_matches": true,
+      "manifest_dependency_paths_rewritten_as_build_script": true
+    },
+    {
+      "manifest": "consuming-candidate-first-build.json",
+      "fixture_files_checked": 8,
+      "sdk_inventory_digest_matches": true,
+      "manifest_dependency_paths_rewritten_as_build_script": true
+    },
+    {
+      "manifest": "consuming-candidate-last-build.json",
+      "fixture_files_checked": 8,
+      "sdk_inventory_digest_matches": true,
+      "manifest_dependency_paths_rewritten_as_build_script": true
+    },
+    {
+      "manifest": "consuming-candidate-middle-build.json",
+      "fixture_files_checked": 8,
+      "sdk_inventory_digest_matches": true,
+      "manifest_dependency_paths_rewritten_as_build_script": true
+    },
+    {
+      "manifest": "consuming-p1-worst-build.json",
+      "fixture_files_checked": 8,
+      "sdk_inventory_digest_matches": true,
+      "manifest_dependency_paths_rewritten_as_build_script": true
+    },
+    {
+      "manifest": "peaks-baseline-build.json",
+      "fixture_files_checked": 8,
+      "sdk_inventory_digest_matches": true,
+      "manifest_dependency_paths_rewritten_as_build_script": true
+    },
+    {
+      "manifest": "peaks-candidate-build.json",
+      "fixture_files_checked": 8,
+      "sdk_inventory_digest_matches": true,
+      "manifest_dependency_paths_rewritten_as_build_script": true
+    }
+  ],
+  "all_nonartifact_json_parses": true,
+  "raw_source_Cargo_toml_difference": "build.py intentionally rewrites only dependency paths to recorded absoluteSDK; audit reconstructs thoseexactbytes"
+}

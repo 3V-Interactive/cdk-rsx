@@ -1,0 +1,346 @@
+{
+  "source": "b59109b68bef08c685638f78da3e7cfb5a64b41b",
+  "decision": "unselected; retain selected Store runtime",
+  "scope": "Complete returning-entry observer including normal publication/eligible-maintenance tail. Management memory inspection is later and outside both measured intervals. Idle subthreshold debt is not forced to zero; reserved slot capacity and live payload exclude other overhead.",
+  "comparison": {
+    "btree_vs_selected_ratio": 1.5158011076506581,
+    "btree_vs_slabs655_ratio": 0.7925062745328861,
+    "btree_vs_selected_percent": 51.58011076506581,
+    "btree_vs_slabs655_percent": -20.749372546711385,
+    "attribution": "Combined packed B-tree/Prefix tracing/one-loan local mutation/descriptor-hit batching only. No isolated component IC claim.",
+    "scope": "Complete returning-entry observer including normal publication/eligible-maintenance tail. Management memory inspection is later and outside both measured intervals. Idle subthreshold debt is not forced to zero; reserved slot capacity and live payload exclude other overhead."
+  },
+  "work": {
+    "canisters": 16,
+    "roots": 18000,
+    "children": 1200,
+    "workflows": 19200,
+    "visits": 594000,
+    "attempts": 202800,
+    "deliveries": 180000,
+    "blocks": 27600,
+    "frames": 360000,
+    "canonical_samples": 1024,
+    "traps": 0,
+    "certified_through": 1724
+  },
+  "canonical": {
+    "guarded_inputs": 583,
+    "fresh_native_did": true,
+    "seconds": 348.42726256296737,
+    "build_receipt": {
+      "path": "rrt/tmp/perf-round8/typed-region-btree-fourcans-canonical/process-receipt.json",
+      "sha256": "b737bfa96e0c145a22b9f8edf041c457a6181a3153631390132d770f5c1348be"
+    },
+    "source_snapshot": {
+      "path": "rrt/tmp/perf-round8/typed-region-btree-fourcans-canonical/source-before.json.gz",
+      "sha256": "aa9efba7f5b0e1a47ec35c3a25d725674fb79660e010ac758c03a88effe832c6"
+    },
+    "ordinary": {
+      "path": "rrt/tmp/perf-round8/typed-region-btree-fourcans/reactor_cell.wasm",
+      "sha256": "cd920dbe484e87bcb809bc262cc11506d295e76be7d77b62c9ae0f3017cfb017"
+    },
+    "observer": {
+      "path": "rrt/tmp/perf-round8/typed-region-btree-fourcans-outer/reactor_cell.wasm",
+      "sha256": "43005be9ec0e5eb319df7996844f3306858c5d5c96c22d54880c5098aecf9bc0"
+    }
+  },
+  "candidate": {
+    "ordinary": {
+      "raw": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-btree-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-cd920dbe.json",
+      "sha256": "19ed4fba557c98ea07a100c492668001a00c47d18265bb5bffb89b2bb7e74cec",
+      "primary_rounds": 139,
+      "tail_rounds": 0,
+      "completed_rounds": 139,
+      "completed_millis": 83400,
+      "deliveries_per_completed_simulated_second": 2158.2733812949637,
+      "physical_calls": "2994",
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 37200,
+        "p95": 60000,
+        "maximum": 61800
+      },
+      "logical_wasm_growth_bytes": 1041235968,
+      "region_totals": {
+        "live_objects": 147116,
+        "allocated_objects": 2162868,
+        "live_bytes": 21568176,
+        "cycles": 128,
+        "allocation_bytes": 136704,
+        "allocation_objects": 576
+      },
+      "region_pending": 48,
+      "region_needs_collection": 0,
+      "region_phases": {
+        "Idle": 112,
+        "Mark": 0,
+        "Sweep": 0,
+        "Release": 0
+      }
+    },
+    "observer": {
+      "raw": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-btree-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-43005be9.json",
+      "sha256": "2b016ad5e581a40c41356826a7f35803353bd6436c0e1d5b6e218de2cb42fbc2",
+      "primary_rounds": 143,
+      "tail_rounds": 0,
+      "completed_rounds": 143,
+      "completed_millis": 85800,
+      "deliveries_per_completed_simulated_second": 2097.902097902098,
+      "physical_calls": "2997",
+      "latency_millis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 37800,
+        "p95": 60000,
+        "maximum": 62400
+      },
+      "logical_wasm_growth_bytes": 1039138816,
+      "region_totals": {
+        "live_objects": 147104,
+        "allocated_objects": 2162846,
+        "live_bytes": 21561168,
+        "cycles": 128,
+        "allocation_bytes": 136704,
+        "allocation_objects": 576
+      },
+      "region_pending": 48,
+      "region_needs_collection": 0,
+      "region_phases": {
+        "Idle": 112,
+        "Mark": 0,
+        "Sweep": 0,
+        "Release": 0
+      },
+      "primary_instructions": 810664935358,
+      "tail_instructions": 0,
+      "completed_instructions": 810664935358,
+      "entries": {
+        "canister_update reactor_receive": {
+          "instructions": 28039548768,
+          "count": 2997
+        },
+        "canister_update reactor_turn": {
+          "instructions": 681873219575,
+          "count": 1366
+        },
+        "canister_update start": {
+          "instructions": 78659135889,
+          "count": 18000
+        },
+        "canister_global_timer": {
+          "instructions": 529802648,
+          "count": 600
+        },
+        "canister_update <cdk-rsx internal> timer_executor": {
+          "instructions": 8231931985,
+          "count": 197
+        },
+        "cdk_reply_or_reject": {
+          "instructions": 13132488437,
+          "count": 4363
+        },
+        "timer_scope_reply_or_reject": {
+          "instructions": 198808056,
+          "count": 197
+        }
+      }
+    }
+  },
+  "reused_control": {
+    "source": "0c34661c",
+    "data": {
+      "ordinary": {
+        "raw": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-wake-tail-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-87285fc4.json",
+        "sha256": "38639b3d2118079c25e3061a7318c083e851af5037ba8b16eb0e10c84226d1f9",
+        "primary_rounds": 85,
+        "tail_rounds": 1,
+        "completed_rounds": 86,
+        "completed_millis": 51600,
+        "deliveries_per_completed_simulated_second": 3488.3720930232557,
+        "physical_calls": "2558",
+        "latency_millis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 32400,
+          "p95": 44400,
+          "maximum": 47400
+        },
+        "logical_wasm_growth_bytes": 594542592,
+        "region_totals": {
+          "live_objects": 0,
+          "allocated_objects": 0,
+          "live_bytes": 0,
+          "cycles": 0,
+          "allocation_bytes": 0,
+          "allocation_objects": 0
+        },
+        "region_pending": 0,
+        "region_needs_collection": 0,
+        "region_phases": {
+          "Idle": 0,
+          "Mark": 0,
+          "Sweep": 0,
+          "Release": 0
+        }
+      },
+      "observer": {
+        "raw": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-wake-tail-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5830672f.json",
+        "sha256": "0ef9455b426f19b67527a00431486db963aa88115903dcb8bd1611f2a765c2f8",
+        "primary_rounds": 85,
+        "tail_rounds": 1,
+        "completed_rounds": 86,
+        "completed_millis": 51600,
+        "deliveries_per_completed_simulated_second": 3488.3720930232557,
+        "physical_calls": "2558",
+        "latency_millis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 32400,
+          "p95": 44400,
+          "maximum": 47400
+        },
+        "logical_wasm_growth_bytes": 594542592,
+        "region_totals": {
+          "live_objects": 0,
+          "allocated_objects": 0,
+          "live_bytes": 0,
+          "cycles": 0,
+          "allocation_bytes": 0,
+          "allocation_objects": 0
+        },
+        "region_pending": 0,
+        "region_needs_collection": 0,
+        "region_phases": {
+          "Idle": 0,
+          "Mark": 0,
+          "Sweep": 0,
+          "Release": 0
+        },
+        "primary_instructions": 534798757204,
+        "tail_instructions": 10810665,
+        "completed_instructions": 534809567869
+      }
+    }
+  },
+  "reused_predecessor": {
+    "source": "655e538f809c114e25204ad23ef6bad2c3ec4aad",
+    "data": {
+      "ordinary": {
+        "raw": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-slabs-full-ordinary-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5b1918aa.json",
+        "sha256": "3a12c5cf8d17c82a7f1be475091d76ee426516bc4f6ea329d3e8ef3ef77ca16f",
+        "primary_rounds": 153,
+        "tail_rounds": 0,
+        "completed_rounds": 153,
+        "completed_millis": 91800,
+        "deliveries_per_completed_simulated_second": 1960.7843137254902,
+        "physical_calls": "3508",
+        "latency_millis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 39000,
+          "p95": 72000,
+          "maximum": 76800
+        },
+        "logical_wasm_growth_bytes": 1137704960,
+        "region_totals": {
+          "live_objects": 196784,
+          "allocated_objects": 2703804,
+          "live_bytes": 19655296,
+          "cycles": 128,
+          "allocation_bytes": 126336,
+          "allocation_objects": 576
+        },
+        "region_pending": 48,
+        "region_needs_collection": 0,
+        "region_phases": {
+          "Idle": 112,
+          "Mark": 0,
+          "Sweep": 0,
+          "Release": 0
+        }
+      },
+      "observer": {
+        "raw": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/typed-region-slabs-full-observer-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-3651edea.json",
+        "sha256": "6d4c9f24684fae202f2bb9091224eb973c22790cfada0f8bb27d145611477920",
+        "primary_rounds": 153,
+        "tail_rounds": 0,
+        "completed_rounds": 153,
+        "completed_millis": 91800,
+        "deliveries_per_completed_simulated_second": 1960.7843137254902,
+        "physical_calls": "3497",
+        "latency_millis": {
+          "scope": "admission-to-completion",
+          "retainedExecutions": 19200,
+          "totalExecutions": 19200,
+          "p50": 39000,
+          "p95": 72000,
+          "maximum": 76800
+        },
+        "logical_wasm_growth_bytes": 1138753536,
+        "region_totals": {
+          "live_objects": 196784,
+          "allocated_objects": 2703804,
+          "live_bytes": 19655296,
+          "cycles": 128,
+          "allocation_bytes": 126336,
+          "allocation_objects": 576
+        },
+        "region_pending": 48,
+        "region_needs_collection": 0,
+        "region_phases": {
+          "Idle": 112,
+          "Mark": 0,
+          "Sweep": 0,
+          "Release": 0
+        },
+        "primary_instructions": 1022912955277,
+        "tail_instructions": 0,
+        "completed_instructions": 1022912955277
+      }
+    }
+  },
+  "focused_native": {
+    "path": "rrt/tmp/perf-round8/region-btree-native/focused-02/receipt.json",
+    "sha256": "85e991d35a2c8cba1a52af162615b757611532f42a2c13c4387d8f6e253a2b8e"
+  },
+  "independent_artifact_review": {
+    "path": "rrt/tmp/perf-round8/typed-region-btree-fourcans-canonical/independent-artifact-review.json",
+    "sha256": "d439b256f02a62f2ee0626fa9d100c8cd6a27821acdc3bfc9628df40ce7e63f0"
+  },
+  "independent_actual16_review": {
+    "path": "rrt/tmp/perf-round8/typed-region-btree-heavy16-independent-review.json",
+    "sha256": "5be6d64029eceab042449a14ca145d1e701b85be83239d78de4c7e2b9ec24690"
+  },
+  "drivers": {
+    "build-canonical.py": {
+      "path": "rrt/tmp/perf-round8/typed-region-btree-driver/build-canonical.py",
+      "sha256": "4117f7598bf57ec0adb936cec451d6592a81ce03e44ce895f9fd93b42fd9f9d8"
+    },
+    "package-fourcans.py": {
+      "path": "rrt/tmp/perf-round8/typed-region-btree-driver/package-fourcans.py",
+      "sha256": "d703d9a990d1f8442eebf81c9551743cfa180ac86d3a9ee788b84b12922ee441"
+    },
+    "run-full16.py": {
+      "path": "rrt/tmp/perf-round8/typed-region-btree-driver/run-full16.py",
+      "sha256": "7dcfc8a507e9f8b4c3265585223b0609dfa4d89dd3e010e255e429abfa792f9f"
+    },
+    "compare.py": {
+      "path": "rrt/tmp/perf-round8/typed-region-btree-driver/compare.py",
+      "sha256": "ec090e8e8c450a4549146d37a0f581790c771d78b4f9c37e5889bc9e6d1cdfe8"
+    }
+  },
+  "limits": [
+    "ordinary and observer scheduling/packing/layout differ",
+    "normal pressure-policy collection, not forced full Store GC",
+    "live payload excludes metadata/slab slack; allocated_objects is reserved slot capacity",
+    "no FORMAT2 plus Prefix actual KEEP/rollback qualification",
+    "no isolated one-loan/B-tree/GC tracking-region attribution"
+  ]
+}

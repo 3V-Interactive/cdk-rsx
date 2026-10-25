@@ -1,0 +1,31 @@
+{
+  "status": "NATIVE_PASS_SOURCE_REVIEW_PASS_IC_PENDING",
+  "commit": "d47b0ed6ec77aaeb04417a779d9860a6d5cd290a",
+  "base": "481735d39b9186dca9b94f319c40d140202912a3",
+  "source_files": [
+    {
+      "path": "ver1/crates/cdk-rsx/src/wasm.rs",
+      "sha256": "425640b3db33f9fd099d8fdbe2e6504c7925451c1c6511eeaf4d6d35dfc184ab"
+    }
+  ],
+  "patch_sha256": "71ca9c013c99827c524f86c866854fc732fad4919123ab801101b1c84bcbb85b",
+  "tests": {
+    "unit": 7,
+    "doctests": 10
+  },
+  "logs": [
+    {
+      "path": "argument-inline-native.log",
+      "sha256": "f491ff988d0c4807c1b5bb2e3c2abe7b9d31ab772ac066d1d8ddf95a53b91e93"
+    }
+  ],
+  "no_wasm_build": true,
+  "source_tree_frozen": true,
+  "review": {
+    "only_change": "inline(always) on argument_with_limits",
+    "semantics": "wire/limits/ownership/error handling unchanged; no empty/unit bypass",
+    "evidence": "Noop first region16 access at function117/body39/ordinal11, wasm.rs19 limits.bytes test; retain exact origin report",
+    "native_scope": "cfg(wasm) annotation not exercised by native execution; actual folding remains artifact gate",
+    "reply_annotation": "not added; no source/profile need established"
+  }
+}

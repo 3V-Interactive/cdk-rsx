@@ -1,0 +1,10 @@
+{
+  "source_snapshot_sha256": "eaaa635ab16afd76b62518cff24c25b8c0a71fc1f0114c1f89f1f82f1ee635b0",
+  "source_files": 331,
+  "source_unchanged_during_build": true,
+  "wasm_sha256": "95666af5e343d949785c272526243700025d4bee25266e256ecb3c4c952d882c",
+  "wasm_bytes": 6015633,
+  "gitHead": "1453216f9e49be6cec78848e3ca0194188c5e941",
+  "gitDiff": "",
+  "features": []
+}

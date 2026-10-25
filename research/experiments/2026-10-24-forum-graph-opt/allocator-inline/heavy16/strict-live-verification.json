@@ -1,0 +1,34 @@
+{
+  "status": "PASS_BOTH_FRESH_GUESTS_STRICT_LIVE_VERIFIER_AFTER_WORKLOAD",
+  "time": "2026-10-24T09:51:08.227Z",
+  "verifier": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-graphs-20261023/integration/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+    "bytes": 1834,
+    "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+  },
+  "rows": [
+    {
+      "engine": "nyxus",
+      "status": "PASS_ORIGINAL_STRICT_CURRENT_LIVE_SOURCE_AND_OUTPUT_VERIFIER",
+      "filesChecked": 822,
+      "manifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-static-config-rrt-01/manifest.json",
+        "bytes": 213200,
+        "sha256": "ce442441bbe0f36a2bdf00facf2d9bf6a10627979c0ebb66650e7ee56ea02a77"
+      },
+      "wasmSha256": "487870211b2d0e920d5983d10a270029a2a096ee8b53260bdd5d6e26352a7551"
+    },
+    {
+      "engine": "hylix",
+      "status": "PASS_ORIGINAL_STRICT_CURRENT_LIVE_SOURCE_AND_OUTPUT_VERIFIER",
+      "filesChecked": 754,
+      "manifest": {
+        "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-static-config-rrts-01/manifest.json",
+        "bytes": 197901,
+        "sha256": "5316d6161be9b236148366cf842859ad407e7d7b83e242ce01eb5af12315f785"
+      },
+      "wasmSha256": "bb23bd0c104f690415cbee9915c5e0a29ddf763817f9d71950a39c5920345c35"
+    }
+  ],
+  "scope": "Actual original verifyBuild executed after both completed Heavy16 audits, covering every current source/output/tool record; no adapter, omissions, archive-only replacement or new compilation."
+}

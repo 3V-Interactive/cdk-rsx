@@ -1,0 +1,39 @@
+{
+  "selected_runtime": "87e836c4",
+  "integration_base": "f776794d",
+  "sources": {
+    "ver1/crates/cdk-rsx-collections/src/retained/map.rs": "7a60859fb9dea859bd2d0db6beb95d417bdc48606a05316e858a2795548fdc71",
+    "ver1/crates/cdk-rsx-collections/src/retained/map/indirect.rs": "51663a1569d77b3e5b96db6fdd75ef36fd362b1b794af2c12dab325870d1dd1b",
+    "ver1/crates/cdk-rsx-collections/src/retained/mod.rs": "d8c292d8d407dadea3d3da488acde3ab400b705f719476262cf651d23062b556",
+    "ver1/crates/cdk-rsx-collections/src/retained/native_map.rs": "29f31e953b99dd038e65d645c9e9214c24a537fe919370bdd20897c72fbf82f4",
+    "ver1/crates/cdk-rsx-collections/tests/native_map.rs": "d62d612caff0bab8ff78092aaa7d6a3e7b45942c47de2eeae13d0395315ddadc",
+    "ver1/crates/cdk-rsx-collections/tests/retained_indirect.rs": "148ba0583acb0ba2ef008dc7de3bab6a88721a956d5981624e3b69c61b4d94ed",
+    "rrt/crates/cdk-rsx-takt/src/engine.rs": "5cfff346f00de7a32d25a232bbb789a0da53401f707597226fbfb1bcb4d63c66",
+    "rrt/crates/cdk-rsx-takt/src/memory/v1.rs": "a72485435e2763045ca0f7dd92c9b344e7b43c68c54275b43179c55a4d56abce",
+    "rrt/crates/cdk-rsx-takt/src/migration.rs": "c69db380fa7038cf16eefc1a7c2ea97fd5d41803890016a7687ed2b947a3c87c",
+    "rrt/crates/cdk-rsx-takt/tests/engine.rs": "0ec48df9b89bd2cebc73cb310da7e86d1fd8bb05e788b058d38ed4060acd9319"
+  },
+  "difference": "Only indirect.rs documentation changes candidate to collection; main unsafe Memory authority and result retention fix are preserved.",
+  "tests": {
+    "collections": {
+      "passed": 10,
+      "groups": 2,
+      "log": "collections.log.gz",
+      "sha256": "ba04f58be6da36a90de61b22b6920f7ebe83a649a0365b2b1311872f8b724ec2"
+    },
+    "takt": {
+      "passed": 60,
+      "groups": 8,
+      "log": "takt.log.gz",
+      "sha256": "38762e5177d61df2b50d718a5c47a9754179b569147b5423c6917f141bd8acce"
+    }
+  },
+  "compiler": "nightly-2026-10-15",
+  "cargo_checksum_freshness": true,
+  "cargo_build_fingerprint": "content",
+  "compile_seconds": {
+    "collections": 14.62,
+    "takt": 98
+  },
+  "scope": "Focused native integration on main; actual IC and performance artifacts retain their own frozen source receipts. No newly linked main Wasm claimed."
+}

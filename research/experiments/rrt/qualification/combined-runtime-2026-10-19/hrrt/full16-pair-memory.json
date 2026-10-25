@@ -1,0 +1,109 @@
+{
+  "candidateOrdinaryObserverEqualFields": [
+    "roundsSeries",
+    "perCanister",
+    "latencyMillis",
+    "packingFactor",
+    "physicalCalls",
+    "rounds",
+    "certifiedThrough",
+    "offeredFrames",
+    "wireFramesOffered",
+    "reofferedFrames",
+    "schedulerTurns",
+    "instructionYields",
+    "duringArrivals"
+  ],
+  "candidateOrdinaryObserverUnequalFields": [],
+  "resourcesScope": "Management sample outside measured intervals; logical allocation, not live payload/RSS. Binary metric distinct from actual Wasm file.",
+  "metrics": {
+    "combined": {
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 13800,
+        "maximum": 23400
+      },
+      "schedulerTurns": "512",
+      "packingFactor": 151.32408575031525,
+      "wireFramesOffered": "360000",
+      "reofferedFrames": "0",
+      "instructionYields": "0",
+      "resourcesBefore": {
+        "logicalWasmBytes": 23068672,
+        "stableBytes": 0,
+        "managementBinaryBytesPerCanister": [
+          639096
+        ]
+      },
+      "resourcesAfterDrain": {
+        "logicalWasmBytes": 239861760,
+        "stableBytes": 0,
+        "managementBinaryBytesPerCanister": [
+          639096
+        ]
+      }
+    },
+    "mergedCandid": {
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 14400,
+        "maximum": 22800
+      },
+      "schedulerTurns": "526",
+      "packingFactor": 147.29950900163666,
+      "wireFramesOffered": "360000",
+      "reofferedFrames": "0",
+      "instructionYields": "0",
+      "resourcesBefore": {
+        "logicalWasmBytes": 23068672,
+        "stableBytes": 0,
+        "managementBinaryBytesPerCanister": [
+          629264
+        ]
+      },
+      "resourcesAfterDrain": {
+        "logicalWasmBytes": 239468544,
+        "stableBytes": 0,
+        "managementBinaryBytesPerCanister": [
+          629264
+        ]
+      }
+    },
+    "upstreamBorrowed": {
+      "latencyMillis": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 14400,
+        "maximum": 22200
+      },
+      "schedulerTurns": "526",
+      "packingFactor": 148.27018121911038,
+      "wireFramesOffered": "360000",
+      "reofferedFrames": "0",
+      "instructionYields": "0",
+      "resourcesBefore": {
+        "logicalWasmBytes": 23068672,
+        "stableBytes": 0,
+        "managementBinaryBytesPerCanister": [
+          652645
+        ]
+      },
+      "resourcesAfterDrain": {
+        "logicalWasmBytes": 241106944,
+        "stableBytes": 0,
+        "managementBinaryBytesPerCanister": [
+          652645
+        ]
+      }
+    }
+  },
+  "note": "Combined optimizedCandid+directWire+borrowedownership+coordinatedadmission. Not sum of standalone effects; operation Vec origin and metadata geometry/placement/lifetime remain part of effect."
+}

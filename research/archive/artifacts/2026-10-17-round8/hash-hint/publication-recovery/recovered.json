@@ -1,0 +1,20 @@
+{
+  "status": "published",
+  "scope": "Only exact132653 completed ordinary2940-case screen. Original measurement source,shards,runner,artifacts and failedpublicationreceipt remain immutable. Two policy APIs have native evidence only; companion timings pending.",
+  "policy": {
+    "path": "research/artifacts/2026-10-17-round8/hash-hint/publication-recovery/recovery-pin.json",
+    "sha256": "2e08e040440553233c92dab568d4a784f423df7b0286accfa9e9a0ff35f84341",
+    "scope": "132653 only; two native-covered policy methods outside ordinary timing; dedicated timings pending"
+  },
+  "publication_gate": {
+    "path": "research/experiments/2026-10-17-round8/publication-policy/recover.py",
+    "sha256": "6beff5d3f561f434b24bfaeec599284b8556069618b34502b143db3211790df9",
+    "mode": "--check-only"
+  },
+  "raw_sha256": "73f6fd6d2e5cea299d44f5606f555ae2befba093145b5219b15c403d83a192b0",
+  "ordinary_report_sha256": "0ac7f0ce443ddc9d28336084de80191bc5ca9de4950f0865287b22a8463fc145",
+  "samples": 2940,
+  "cohorts": 78,
+  "discarded": [],
+  "journals": "preserved pending validated success-only cleanup"
+}

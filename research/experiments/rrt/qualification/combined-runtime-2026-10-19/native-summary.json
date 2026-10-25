@@ -1,0 +1,87 @@
+{
+  "frozen_production": "5c5ca0b725e6d7a733cecfcb914f40a1fdd11a3f",
+  "test_only_followup": "1f79ac3c6e2655dd730d9e2254d8faa2ff829ebe",
+  "total_passed": 218,
+  "checks": [
+    {
+      "log": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/native-focused-01/common-wire.log",
+      "sha256": "f0c0de5e834fb212caec1ca1331db328bf34d98c745af14b8bb8748abdb1f28f",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "log": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/native-focused-03/hrrt-reactor-takt.log",
+      "sha256": "dde482db9cffae910a8a28ee0a8162f04a9869af85f36a9968f5f34cbf8a6280",
+      "passed": 82,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "log": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/native-focused-03/hrrt-borrow-docs.log",
+      "sha256": "0a1a876b341b97e8621849b8bd7f110ebc7b8e199754986c92da06820e766584",
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "log": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/native-focused-03/rrt-reactor-takt.log",
+      "sha256": "9a62d83c4295ce18c193731ee39b7efe8fc4de9d8adb73610fe4bac75f88314c",
+      "passed": 110,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "log": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/allocator-test-followup-02/codec-unit-tests.log",
+      "sha256": "a6837d155a29a2058c32b52717425684430377d7217395b96385fe0def5c30ec",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "receipts": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/source-freeze.json",
+      "sha256": "91523f9e32476a1fe6e20ce365760cfd64063bd48cb4979b9c5e721561391f26"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/metadata-03/receipt.json",
+      "sha256": "4f87660fa5d07bfd5ac95d9b370b7b031987852b975bf848edf4fc13614c9d06"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/native-focused-01/receipt.json",
+      "sha256": "b058a8b012a1396a8c1fe74423cfed92d829a64a375786b2ef09af913c2f9cbf"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/native-focused-02/receipt.json",
+      "sha256": "063ef6d089032b72ebc430f43dfcd79631a6dc8036c4acd955b5e719b39ac677"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/native-focused-03/receipt.json",
+      "sha256": "b42c795b9d4f8ce963b43f05f9a5e750d00596ac433494a8e08244ac204ebb42"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/allocator-test-followup-02/receipt.json",
+      "sha256": "3f3f45280c5e42c3a6fdb935c53b546738a52dd6abbaafd04c2adec43a70f4dd"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/allocator-test-followup-02/isolated-and-disassembly.json",
+      "sha256": "712118025ea065049b0bc31609278081362756e98efdb21b9f2b4d31f029bb1e"
+    }
+  ],
+  "preserved_failures": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/native-focused-01/hrrt-reactor-takt.log",
+      "scope": "CLI feature namespace error before HRRT compilation, corrected dependency alias in native-focused-03."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/native-focused-02/hrrt-reactor-takt.log",
+      "scope": "Unchanged native allocation-exhaustion assumption failed; isolated binary fails too, release fallback allocation elided. Separate test-only followup keeps allocation and null branch observable and all14tests pass."
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/combined-candid-wire-admission/allocator-test-followup/receipt.json",
+      "scope": "Separate sparse test checkout initially omitted RRT workspace manifest, discovered as local Candid package collision before compilation; materialized complete workspace and locked metadata passed."
+    }
+  ],
+  "scope": "Focused source/native gate only. Actual heavy16 and SDK/lifecycle receipts remain separately owned. No additive performance claim."
+}

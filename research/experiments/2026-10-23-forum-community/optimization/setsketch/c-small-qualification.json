@@ -1,0 +1,510 @@
+{
+  "packetStatus": "EXTRACTED_LOCAL_PROPOSAL",
+  "candidate": "C",
+  "coordinatorAcceptance": "SELECTED_C_AFTER_ACCEPTED_MATCHED_SMALL_AND_BROAD_MINIMA_CONTROLS",
+  "exactComparisonStatus": "PASS_EXACT_BUSINESS_AND_PROTOCOL_COMPARISON",
+  "comparisonMode": "exact",
+  "fixture": "small",
+  "config": {
+    "users": "100",
+    "categories": "16",
+    "topics": "200",
+    "posts": "2000",
+    "likes": "6000"
+  },
+  "primaryRows": 107,
+  "primarySamples": 1667,
+  "primaryPhysicalCalls": 2147,
+  "cheaper": 2,
+  "tied": 105,
+  "costlier": 0,
+  "lifecycleChecksPerRun": 21,
+  "population": {
+    "population": {
+      "calls": 19,
+      "beforeInstructions": "373479447",
+      "afterInstructions": "373479447",
+      "deltaInstructions": "0"
+    },
+    "graphPopulation": {
+      "calls": 12,
+      "beforeInstructions": "37335832",
+      "afterInstructions": "37335832",
+      "deltaInstructions": "0"
+    },
+    "communityPopulation": {
+      "calls": 1,
+      "beforeInstructions": "7486594",
+      "afterInstructions": "7486594",
+      "deltaInstructions": "0"
+    }
+  },
+  "compiledPolicyStatus": "PASS_EXACT_COMPILED_WASM_METADATA_CONSTANTS",
+  "hostQualification": {
+    "status": "COORDINATOR_QUALIFIED_EXACT_HOST_ADAPTER",
+    "beforeHashMapSha256": "f4afd62e09602a984f69e378ad9cad4613b6b4860c04a9485196d9a0c8071fa2",
+    "afterHashMapSha256": "4923dcb3e11b320f518a77913cd39f579d6603e41ebc27b9e065f98c1063cd54",
+    "changedInputs": {
+      "../minima-graph/measurement.mjs": {
+        "beforeSha256": "848b46d962f05ddd8cc377d3e4a428875fabb63d621e8b501fcccde73812782f",
+        "afterSha256": "2ec973ce2de74373505c4b9d7f34d39ccfa6f9f32ab28bf236796cf16d56a266",
+        "diffReceipt": {
+          "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/host-adapter-source-diffs/..__minima-graph__measurement.mjs.diff",
+          "bytes": 1780,
+          "sha256": "e20fcf2d2349dde782baa8a3215e0d157eb19f90327ddcb7091191869c86ed23",
+          "kind": "host_only_adapter_diff",
+          "payloadIncluded": false
+        }
+      },
+      "graph-oracles.mjs": {
+        "beforeSha256": "2f0174ddeb835dd879166092580a78b7ca3d1b3f941dcb236100a546266f1e25",
+        "afterSha256": "75e968cdb1410b21165a6501223c92e27c220db80dfa6c00e1c212a47f2e0109",
+        "diffReceipt": {
+          "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/host-adapter-source-diffs/graph-oracles.mjs.diff",
+          "bytes": 3018,
+          "sha256": "6017c1200919b6946ef74d1d97a0d8c5f7594654248b54da1dc8e3dfae61cd20",
+          "kind": "host_only_adapter_diff",
+          "payloadIncluded": false
+        }
+      },
+      "graphs.mjs": {
+        "beforeSha256": "abdb6514bbdece90eaa249f6dc0a9f80cad5f37f90ff57e0ea58e11b425a3608",
+        "afterSha256": "958b68abf7827c107f2e3a7784003253721a2aa0608271068529369b673ff66e",
+        "diffReceipt": {
+          "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/host-adapter-source-diffs/graphs.mjs.diff",
+          "bytes": 1550,
+          "sha256": "42cada31e76a28d1dddac686bf471b2500c08dbc9f3f1c1058085a04dbd3c94b",
+          "kind": "host_only_adapter_diff",
+          "payloadIncluded": false
+        }
+      },
+      "run.mjs": {
+        "beforeSha256": "1431d37c47c7efe20eecfa324636ebed36bbf3bd0d9410af3b8dfa12ad4cdef7",
+        "afterSha256": "07d0e4f9302516134408b1133453c307557dd8875cc05ff22e83ca1a0b118757",
+        "diffReceipt": {
+          "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/host-adapter-source-diffs/run.mjs.diff",
+          "bytes": 8361,
+          "sha256": "50a28f49c1ad8b6d18f46f9598857ed3e830d6b4d2baa6f767182619989de6c8",
+          "kind": "host_only_adapter_diff",
+          "payloadIncluded": false
+        }
+      }
+    },
+    "receipt": {
+      "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/host-adapter-qualification.json",
+      "bytes": 83111,
+      "sha256": "dcc0fde1193249f7df39ea5af3315b6cf99405a710ab7d1855a1468c1fc3145a",
+      "kind": "coordinator_qualified_host_adapter",
+      "payloadIncluded": false
+    },
+    "scope": "Approval is limited to this exact measured host-adapter pair and comparison. Engine-family qualification and candidate acceptance remain separate; post-primary origin diagnostics/companions/cache no-ops are NOT_RUN.",
+    "candidate": "C",
+    "comparisonMode": "exact",
+    "approvedProof": {
+      "primaryRows": 107,
+      "primarySamples": 1667,
+      "primaryPhysicalCalls": 2147,
+      "recoveryRecords": 21,
+      "primaryBusinessProtocolComparison": "PASS",
+      "allRecoveryStatus": "PASS",
+      "rawPrimaryReplyDigestsAllEqual": true,
+      "allowedTaxonomyWorkDelta": false
+    },
+    "omittedPostPrimaryWork": {
+      "profileQueries": 11,
+      "readOnlyCompanionQueries": 5,
+      "cacheInvalidatingNoopUpdates": 13,
+      "instructionOriginDiagnostics": "NOT_RUN",
+      "stateChangingBusinessCallsOmitted": 0,
+      "primaryCallsOmitted": 0,
+      "recoveryCallsOmitted": 0,
+      "capacityFixturePreserved": true,
+      "scope": "These post-primary diagnostics occur after every measured primary and all business recovery work; separate capacity fixture remains. No primary measurement or real rollback/KEEP is replaced. This is not a raw diagnostic suite PASS."
+    },
+    "omittedDiagnosticLabels": [
+      "profile-post-read",
+      "profile-content-audit-32",
+      "profile-public-profile",
+      "profile-related-categories-10",
+      "profile-report-signals-16",
+      "profile-moderation-health",
+      "diagnostic-graph-following-feed",
+      "profile-graph-following-feed",
+      "diagnostic-graph-people-suggestions",
+      "profile-graph-people-suggestions",
+      "diagnostic-graph-tagged-topics",
+      "profile-graph-tagged-topics",
+      "diagnostic-graph-related-topics",
+      "profile-graph-related-topics",
+      "diagnostic-graph-conversation-context",
+      "profile-graph-conversation-context"
+    ],
+    "sourceChanges": {
+      "run.mjs": "Adds explicit taxonomy oracle policy and named primary/recovery switch; three exports support diagnostic reuse. The switch is entered only after the complete primary, fixture, lifecycle, expiry, long-resolution and final accuracy prefix.",
+      "graphs.mjs": "Passes the explicit host read-policy selector into the independent taxonomy oracle; guest requests remain unchanged.",
+      "graph-oracles.mjs": "Exact optional consumed-edge oracle; window policy remains identical for C. Only the four declared TaggedTopics work fields may differ for A/combined; all business fields are exact.",
+      "../minima-graph/measurement.mjs": "Adds explicit short temporary-root environment option and requested/resolved receipt fields, retaining107Bguard; samePINd34,client,settings,limits,tracing/accounting."
+    },
+    "qualificationBasis": "Source diff/hash pairs are exact, with independent policy/model review and genuine512to50counter comparison tests. Completed actual107-row/2147-call/21-recovery pairs independently passed strict artifact/PIN/fixture/public-contract/function-denominator/business checks. Only exact listed source SHA pairs are approved, not arbitrary same-filename changes.",
+    "reviewReference": "../candidate-harness-review.md; C actual joint-bit coverage remains separate in comparison-setsketch-c-joint-bits-01.json. Minima family qualification remains separate/pending."
+  },
+  "runs": {
+    "before": {
+      "directory": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/community-full-small-01",
+      "status": "PASS",
+      "businessStatus": "PASS",
+      "wholeCallLedgerStatus": "COMPLETE_WHOLE_CALL_AND_PAGE_LEDGERS",
+      "allRows": 150,
+      "primaryRows": 107,
+      "lifecycleChecks": 21,
+      "artifact": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/artifacts-community-baseline-01/forum-analytics-bench.manifest.json",
+        "manifestSha256": "c77956859c497087cc8de024cbd36e35c2371f56c9a4e64616020ab7dc9d652f",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/artifacts-community-baseline-01/forum-analytics-bench.wasm",
+        "wasmSha256": "d2ce4f22b88869fda446776d806afa9a3266c841cb93c9fa3916d29f673737ff",
+        "installationPayloadSha256": "ccfb3823439dc9b34ef467a08e920267fcc0e126e1601aa0dde0c62b2b7f5b8b",
+        "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+        "features": [
+          "rollback-probe"
+        ],
+        "filesChecked": 8447,
+        "sourceFiles": 8430,
+        "archivedCollectionPolicy": "28cd5170d0656eb14e21a9df6087ee6765b6b7c2aaebbb5173e0da8d9758ab1f",
+        "applicationRoot": "/srv/shared/code/icrustmem/playground/forum-community-20261023/integration",
+        "commit": "b5303c66f432c46d5663c012fe69e229f6054085",
+        "sourceVerification": "Every immutable canonical output and archived source matches its original receipt; active host inputs have a separate unchanged run receipt."
+      },
+      "sourceUnchangedDuringBuild": true,
+      "serverSha256": "d34f1f5621047f368e048f2c153cc19e2260361b73b1ca1e89269ec2a609fb1f",
+      "serverVersion": "pocket-ic-server 16.1.0",
+      "profileLimits": {
+        "originRanges": 2097152,
+        "retainedTraceMiB": 512
+      },
+      "profileDiagnostics": {
+        "status": "PARTIAL",
+        "measuredRows": [
+          "profile-post-read",
+          "profile-content-audit-32",
+          "profile-public-profile",
+          "profile-related-categories-10",
+          "profile-report-signals-16",
+          "profile-moderation-health",
+          "profile-graph-following-feed",
+          "profile-graph-people-suggestions",
+          "profile-graph-tagged-topics",
+          "profile-graph-related-topics",
+          "profile-graph-conversation-context"
+        ],
+        "partialRows": [
+          "profile-content-audit-32",
+          "profile-related-categories-10",
+          "profile-graph-people-suggestions",
+          "profile-graph-related-topics"
+        ],
+        "sourceCompleteRows": [
+          "profile-post-read",
+          "profile-content-audit-32",
+          "profile-public-profile",
+          "profile-related-categories-10",
+          "profile-report-signals-16",
+          "profile-moderation-health",
+          "profile-graph-following-feed",
+          "profile-graph-people-suggestions",
+          "profile-graph-tagged-topics",
+          "profile-graph-related-topics",
+          "profile-graph-conversation-context"
+        ],
+        "physicalCompleteRows": [
+          "profile-post-read",
+          "profile-public-profile",
+          "profile-report-signals-16",
+          "profile-moderation-health",
+          "profile-graph-following-feed",
+          "profile-graph-tagged-topics",
+          "profile-graph-conversation-context"
+        ],
+        "scope": "Diagnostic attribution status only. Partial stack/source details do not invalidate complete business instruction/page ledgers and do not qualify as complete diagnostic attribution."
+      },
+      "hostInputs": {
+        "run.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/run.mjs",
+          "bytes": 45742,
+          "sha256": "1431d37c47c7efe20eecfa324636ebed36bbf3bd0d9410af3b8dfa12ad4cdef7"
+        },
+        "model.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/model.mjs",
+          "bytes": 14517,
+          "sha256": "04ca5d5c8e7f5507609c5d5107de8b39918db23e3ebf718a5b1ed209d532c480"
+        },
+        "analytics.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/analytics.mjs",
+          "bytes": 9466,
+          "sha256": "66829e89e31f71377ead16602642b8f10cede23292ab42bc6cca29019545cddd"
+        },
+        "useful.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/useful.mjs",
+          "bytes": 26072,
+          "sha256": "00e6b6480b1b460090238be5a8c9789751d778dd12bf27cd5841288be73bce46"
+        },
+        "growth.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/growth.mjs",
+          "bytes": 35723,
+          "sha256": "87143797773aa89f32ec8d5646ccd82799f9c1671c6246ae3a597704a5c89af2"
+        },
+        "graphs.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/graphs.mjs",
+          "bytes": 28518,
+          "sha256": "abdb6514bbdece90eaa249f6dc0a9f80cad5f37f90ff57e0ea58e11b425a3608"
+        },
+        "graph-oracles.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/graph-oracles.mjs",
+          "bytes": 18492,
+          "sha256": "2f0174ddeb835dd879166092580a78b7ca3d1b3f941dcb236100a546266f1e25"
+        },
+        "community-model.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/community-model.mjs",
+          "bytes": 13529,
+          "sha256": "8fef2e3bc73e0a76ef635900e75397cad617892a031e15fe60a245e3dc036f70"
+        },
+        "community.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/community.mjs",
+          "bytes": 29880,
+          "sha256": "2ccbfdbcaa176c2444807a34f76eaf6dd08dceba5709e3e20d3dc8cbaafd9d87"
+        },
+        "profile-scenarios.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/profile-scenarios.mjs",
+          "bytes": 12758,
+          "sha256": "14acdbcff66b8ca96da78ef5863e6db47be4efbecf5cbedca32fa09f9b65dd8c"
+        },
+        "measurement.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/forum-analytics/measurement.mjs",
+          "bytes": 9151,
+          "sha256": "4a3d5ef0f23f59c3baea3a88c51287ca581465b54482bd162e0e1e186d2e17a2"
+        },
+        "../minima-graph/artifacts.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/minima-graph/artifacts.mjs",
+          "bytes": 7268,
+          "sha256": "a2b27a8cedcf2dd75f2bb6d248f8bf92ebfb6016c29de74fc853af65eab55307"
+        },
+        "../minima-graph/measurement.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/minima-graph/measurement.mjs",
+          "bytes": 7692,
+          "sha256": "848b46d962f05ddd8cc377d3e4a428875fabb63d621e8b501fcccde73812782f"
+        },
+        "../minima/measurement.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/minima/measurement.mjs",
+          "bytes": 17461,
+          "sha256": "492b200af329592a20d6b9661fa8af6f50885f25ef51c7acdf37cd162027a4fc"
+        },
+        "../minima/pic-http.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/bench/minima/pic-http.mjs",
+          "bytes": 2642,
+          "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+        },
+        "../../ver1/tools/wire-client.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/ver1/tools/wire-client.mjs",
+          "bytes": 5414,
+          "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+        },
+        "../../ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+          "bytes": 16657,
+          "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+        },
+        "../../rrt/bench/chat-rsx/scripts/verify-build.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+          "bytes": 1834,
+          "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+        },
+        "../../rrt/bench/chat-rsx/package-lock.json": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/harness/rrt/bench/chat-rsx/package-lock.json",
+          "bytes": 25396,
+          "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+        }
+      },
+      "buildProfile": {
+        "lto": "thin",
+        "codegen_units": 1,
+        "opt_level": 3,
+        "panic": "abort"
+      }
+    },
+    "after": {
+      "directory": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/community-setsketch-c-small-01",
+      "status": "PASS",
+      "businessStatus": "PASS",
+      "wholeCallLedgerStatus": "COMPLETE_WHOLE_CALL_AND_PAGE_LEDGERS",
+      "allRows": 134,
+      "primaryRows": 107,
+      "lifecycleChecks": 21,
+      "artifact": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/artifacts-community-setsketch-c-01/forum-analytics-bench.manifest.json",
+        "manifestSha256": "f431bc502552efaf1be41ce0660c2a4c7b0db255252f83c452decb41c11879be",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/artifacts-community-setsketch-c-01/forum-analytics-bench.wasm",
+        "wasmSha256": "44dbae8576d56dccb23d04321da4d069fba3f5a5dfce0d854b56730f5b84851b",
+        "installationPayloadSha256": "af2b7b9fb2a7c440ebac61bbc0b1f4b1302b870c05f40d6e6b0f661b2719dfbb",
+        "interfaceSha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+        "features": [
+          "rollback-probe"
+        ],
+        "filesChecked": 8447,
+        "sourceFiles": 8430,
+        "archivedCollectionPolicy": "356e3ef3895d3d2800c4ff057bde161abcf42334dc6e1c1c22930efe4b6b66b1",
+        "applicationRoot": "/srv/shared/code/icrustmem/playground/forum-community-20261023/integration",
+        "commit": "96aa8a8507760e1f9ee93b4de1d14cab8593d795",
+        "sourceVerification": "Every immutable canonical output and archived source matches its original receipt; active host inputs have a separate unchanged run receipt."
+      },
+      "sourceUnchangedDuringBuild": true,
+      "serverSha256": "d34f1f5621047f368e048f2c153cc19e2260361b73b1ca1e89269ec2a609fb1f",
+      "serverVersion": "pocket-ic-server 16.1.0",
+      "profileLimits": {
+        "originRanges": 2097152,
+        "retainedTraceMiB": 512
+      },
+      "profileDiagnostics": {
+        "status": "NOT_RUN_POST_PRIMARY_ORIGIN_DIAGNOSTICS",
+        "measuredRows": [],
+        "partialRows": [],
+        "sourceCompleteRows": [],
+        "physicalCompleteRows": [],
+        "scope": "Explicit primary/recovery screen. Only the11 post-primary profile queries,5 read-only companion queries and their cache-invalidating no-ops are omitted. Full primary request order, accepted fixtures, exact models, all real rollback/KEEP gates and the separate capacity fixture remain."
+      },
+      "hostInputs": {
+        "run.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/run.mjs",
+          "bytes": 46917,
+          "sha256": "07d0e4f9302516134408b1133453c307557dd8875cc05ff22e83ca1a0b118757"
+        },
+        "model.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/model.mjs",
+          "bytes": 14517,
+          "sha256": "04ca5d5c8e7f5507609c5d5107de8b39918db23e3ebf718a5b1ed209d532c480"
+        },
+        "analytics.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/analytics.mjs",
+          "bytes": 9466,
+          "sha256": "66829e89e31f71377ead16602642b8f10cede23292ab42bc6cca29019545cddd"
+        },
+        "useful.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/useful.mjs",
+          "bytes": 26072,
+          "sha256": "00e6b6480b1b460090238be5a8c9789751d778dd12bf27cd5841288be73bce46"
+        },
+        "growth.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/growth.mjs",
+          "bytes": 35723,
+          "sha256": "87143797773aa89f32ec8d5646ccd82799f9c1671c6246ae3a597704a5c89af2"
+        },
+        "graphs.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/graphs.mjs",
+          "bytes": 28558,
+          "sha256": "958b68abf7827c107f2e3a7784003253721a2aa0608271068529369b673ff66e"
+        },
+        "graph-oracles.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/graph-oracles.mjs",
+          "bytes": 19698,
+          "sha256": "75e968cdb1410b21165a6501223c92e27c220db80dfa6c00e1c212a47f2e0109"
+        },
+        "community-model.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/community-model.mjs",
+          "bytes": 13529,
+          "sha256": "8fef2e3bc73e0a76ef635900e75397cad617892a031e15fe60a245e3dc036f70"
+        },
+        "community.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/community.mjs",
+          "bytes": 29880,
+          "sha256": "2ccbfdbcaa176c2444807a34f76eaf6dd08dceba5709e3e20d3dc8cbaafd9d87"
+        },
+        "profile-scenarios.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/profile-scenarios.mjs",
+          "bytes": 12758,
+          "sha256": "14acdbcff66b8ca96da78ef5863e6db47be4efbecf5cbedca32fa09f9b65dd8c"
+        },
+        "measurement.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/forum-analytics/measurement.mjs",
+          "bytes": 9151,
+          "sha256": "4a3d5ef0f23f59c3baea3a88c51287ca581465b54482bd162e0e1e186d2e17a2"
+        },
+        "../minima-graph/artifacts.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/minima-graph/artifacts.mjs",
+          "bytes": 7268,
+          "sha256": "a2b27a8cedcf2dd75f2bb6d248f8bf92ebfb6016c29de74fc853af65eab55307"
+        },
+        "../minima-graph/measurement.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/minima-graph/measurement.mjs",
+          "bytes": 7882,
+          "sha256": "2ec973ce2de74373505c4b9d7f34d39ccfa6f9f32ab28bf236796cf16d56a266"
+        },
+        "../minima/measurement.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/minima/measurement.mjs",
+          "bytes": 17461,
+          "sha256": "492b200af329592a20d6b9661fa8af6f50885f25ef51c7acdf37cd162027a4fc"
+        },
+        "../minima/pic-http.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/bench/minima/pic-http.mjs",
+          "bytes": 2642,
+          "sha256": "34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f"
+        },
+        "../../ver1/tools/wire-client.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/ver1/tools/wire-client.mjs",
+          "bytes": 5414,
+          "sha256": "87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979"
+        },
+        "../../ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+          "bytes": 16657,
+          "sha256": "97d686453c4a732a0b1d19c5c01f391efce87c04604ba1436818303b5bebc712"
+        },
+        "../../rrt/bench/chat-rsx/scripts/verify-build.mjs": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/rrt/bench/chat-rsx/scripts/verify-build.mjs",
+          "bytes": 1834,
+          "sha256": "dc1633e1dc6b46975e4e4e6dadeb0341b70656b819326b646fab70f72a248e2f"
+        },
+        "../../rrt/bench/chat-rsx/package-lock.json": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/candidate-harness/rrt/bench/chat-rsx/package-lock.json",
+          "bytes": 25396,
+          "sha256": "eed629c84548f30e6ebdab70235a8eb6576189e61dd67e1d1338d7abf00361b9"
+        }
+      },
+      "buildProfile": {
+        "lto": "thin",
+        "codegen_units": 1,
+        "opt_level": 3,
+        "panic": "abort"
+      }
+    }
+  },
+  "scope": "Same fresh fixture, requests, physical-call denominators, PIN, build class and public contract. Whole-call instructions include all fees; the separate ordinary trace fee column is heap only and stable remains unavailable. No sum of unrelated row means is presented as throughput. Selection is limited to the recorded C Small pair and separately accepted broad Minima controls. Final populated-scale optimization comparison is still running; no Large gain is claimed. Same-artifact KEEP does not establish baseline-to-C upgrade compatibility.",
+  "measurementLimits": [
+    "Whole-call instructions already include fees; do not add the heap fee column again.",
+    "Stable page fees are not separately exported and remain null, never zero.",
+    "Query dirty tracking is unavailable; null dirty fields remain null.",
+    "Diagnostic profile rows are excluded from primary CSVs; per-run PARTIAL/NOT_RUN status is preserved.",
+    "Host latency is not IC execution cost or throughput and is omitted from these instruction tables.",
+    "No sum of unrelated scenario means is presented as workload throughput.",
+    "Allocated/accounting memory is neither live payload size nor host RSS.",
+    "This packet copies no SDK source, source archive, source patch, Wasm or raw trace payload."
+  ],
+  "selectionMainCommit": "7b8132a1",
+  "compiledPolicyReceipt": {
+    "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/setsketch-c-compiled-policy/receipt.json",
+    "bytes": 77951,
+    "sha256": "fff34ec66925f2134f9ade705af99b923127e16d4b350a01880d3e86d852a935"
+  },
+  "familyAcceptanceReceipt": {
+    "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/minima-setsketch-c/acceptance-audit.json",
+    "bytes": 13779,
+    "sha256": "2bed32f98203241fe2da495553354ebfcff77e7c01237263a3672b604d5fee7d"
+  },
+  "preparedSmallComparisonReceipt": {
+    "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/comparison-community-setsketch-c-small-01.json",
+    "bytes": 87094,
+    "sha256": "a13b4a58c6cecea97e247de201b99d0c16f1c6a0d66b1a182ccf323cb41b8c73"
+  },
+  "exporterInputPacket": {
+    "localPath": "/srv/shared/code/icrustmem/playground/forum-community-20261023/exporter-proposal/C-small-adapter-01/qualification-summary.json",
+    "bytes": 26051,
+    "sha256": "e04c994016a373831f59ad099014bae780b1a5cb6ef80cc787926fbb2d2d102c"
+  }
+}

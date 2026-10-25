@@ -1,0 +1,963 @@
+{
+  "scope": "SDK-only populated and complete-endpoint actualIC qualification; RRT whole-workload qualification separate/pending at capture.",
+  "runtime": {
+    "control": "f1a1804f",
+    "alignmentOnly": "0b60b8e141ce012f84e7f91e74ed106c4653641e",
+    "groupedAligned": "d2ff07d28e04b4c818e40958822e19f7dd19133d",
+    "broadSource": "bcee8491e95561707e32494a69f0133ca5fb3338",
+    "mainComposition": "30620aa9ddfb555a5e67c35aa5bb5ecdffc04b30",
+    "mainBase": "142dab0e",
+    "mainSdkBytesEqualD2ff": true,
+    "sdkSourceSha256": {
+      "ver1/crates/cdk-rsx-platform/src/wasm.rs": "ec62e7997bd1c21afba61166cb55bd7b4cdfcc64dd99e95c3d8720f6d4d79fe1",
+      "ver1/crates/cdk-rsx-store/src/storage.rs": "69351a43188238e7d5772ad9c931507fe0378ebc11e3ecafb9305d0eca1caa8c",
+      "ver1/crates/cdk-rsx-store/src/module/actor.rs": "1d81c1646ec5dcc2d29ff7b4805adaf438ec7610ab8e8be79e653d143318061f",
+      "ver1/crates/cdk-rsx-store/tests/write_descriptor_cache.rs": "d50780c30e4282a28a142ccbaa81a2c8879eb15ea5c6798fc33c9ff0c9dd1485"
+    }
+  },
+  "platform": {
+    "tests": 20,
+    "failures": 0,
+    "runtimeLayout": "4096-byte size and alignment const assertions compiled in canonical wasm; 3680 mutable field bytes in one OS page/one tracking region"
+  },
+  "populated": {
+    "sizes": [
+      100,
+      100000
+    ],
+    "trials": 3,
+    "rowsPerArm": 96,
+    "intervalsPerArm": 288,
+    "measuredCallsPerArm": 2568,
+    "allBehaviorAndMemoryExact": true,
+    "alignmentOnlyAllInstructionsNoopCyclesExact": true,
+    "mainCompositionAll288SamplesEqualD2ff": true,
+    "wholeInstructionSumsPercent": {
+      "retained": -0.5266444876743104,
+      "stable": -0.6708360257699497,
+      "heap": -1.8618928747026642,
+      "upstream": 0
+    },
+    "positiveCaseRows": [
+      {
+        "control": "rsx-heap",
+        "size": 100,
+        "case": "mixed-sequence",
+        "control_instructions": 1995341,
+        "candidate_instructions": 1995790,
+        "delta_instructions": 449,
+        "change_percent": 0.022502419385950212,
+        "control_cycles": 23660682,
+        "candidate_cycles": 23661580
+      },
+      {
+        "control": "rsx-heap",
+        "size": 100,
+        "case": "preview-available",
+        "control_instructions": 665091,
+        "candidate_instructions": 665540,
+        "delta_instructions": 449,
+        "change_percent": 0.0675095588423158,
+        "control_cycles": 7892182,
+        "candidate_cycles": 7893080
+      },
+      {
+        "control": "rsx-heap",
+        "size": 100,
+        "case": "preview-distributed32",
+        "control_instructions": 21160451,
+        "candidate_instructions": 21174819,
+        "delta_instructions": 14368,
+        "change_percent": 0.0679002541108309,
+        "control_cycles": 252304902,
+        "candidate_cycles": 252333638
+      },
+      {
+        "control": "rsx-heap",
+        "size": 100,
+        "case": "preview-missing",
+        "control_instructions": 664649,
+        "candidate_instructions": 665098,
+        "delta_instructions": 449,
+        "change_percent": 0.0675544535536865,
+        "control_cycles": 7891298,
+        "candidate_cycles": 7892196
+      },
+      {
+        "control": "rsx-heap",
+        "size": 100000,
+        "case": "transfer-distributed32",
+        "control_instructions": 54521548,
+        "candidate_instructions": 54601548,
+        "delta_instructions": 80000,
+        "change_percent": 0.14673097689743564,
+        "control_cycles": 318451096,
+        "candidate_cycles": 318611096
+      }
+    ]
+  },
+  "broad": {
+    "baseline_sha256": "545ba7f7f90c698956b4c1d9042309f3059c2586a1f924195800ce55714aab42",
+    "candidate_sha256": "24612fb915cd13cb3f61af51caf4d3b820cb316d39bee8ba50949333bcfd64d7",
+    "cases": 1024,
+    "cohorts": 26,
+    "messages": 1026,
+    "all_outcomes_match": true,
+    "all_original_observed_identity": true,
+    "all_step_memory_equal": true,
+    "whole_baseline": 1258495626,
+    "whole_candidate": 1251516227,
+    "whole_pct": -0.5545826982476965,
+    "cycles_baseline": 9642763252,
+    "cycles_candidate": 9628804454,
+    "cycles_pct": -0.14475931468197478,
+    "regression_thresholds": {
+      "0": 96,
+      "1": 6,
+      "2": 6,
+      "5": 0,
+      "10": 0
+    }
+  },
+  "lifecycle": {
+    "researchCommit": "8b737921",
+    "path": "ver1/research/experiments/allocator-cache-alignment-ic",
+    "tests": 17,
+    "failures": 0,
+    "seconds": 6.104,
+    "source": "SDK/tool/config exactly d2ff; independent actualIC fixture packet"
+  },
+  "archive": {
+    "path": "evidence.tar.gz",
+    "sha256": "a6e1c4e90bf58a2a576e434388e849f541a11c47c7ee250e1b215b63dbc9a3a1",
+    "bytes": 971361,
+    "members": 165
+  },
+  "files": {
+    "api/candidate/api.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-cache-align/bench/results/2026-10-19-042034/merged/api.json.gz",
+      "bytes": 172692,
+      "sha256": "24612fb915cd13cb3f61af51caf4d3b820cb316d39bee8ba50949333bcfd64d7"
+    },
+    "api/candidate/cargo-content-fingerprints.tar.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/cargo-content-fingerprints.tar.gz",
+      "bytes": 38552,
+      "sha256": "f18711d63cb157031cfa58931ab57e0e01303074326bb04e664630f197a1b6b4"
+    },
+    "api/candidate/cargo-content-provenance.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/cargo-content-provenance.json",
+      "bytes": 220708,
+      "sha256": "1c53ca79a8faa1d75ad4b79d35b6dc4f68dc7fa2db082c9ce5458c7351f6238f"
+    },
+    "api/candidate/did/append-log-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/append-log-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/append-log-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/append-log-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/blob-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/blob-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/blob-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/blob-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/bloom-filter-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/bloom-filter-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/bloom-filter-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/bloom-filter-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/cell-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/cell-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/cell-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/cell-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/deque-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/deque-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/deque-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/deque-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/hash-map-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/hash-map-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/hash-map-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/hash-map-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/hash-set-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/hash-set-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/hash-set-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/hash-set-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/history-ring-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/history-ring-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/history-ring-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/history-ring-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/map-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/map-retained.did",
+      "bytes": 1460,
+      "sha256": "bfcf773d37ee6ff20f3c4246cf9895def4d6744a03244415af2bd83ecaa4c5ef"
+    },
+    "api/candidate/did/map-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/map-stable.did",
+      "bytes": 1460,
+      "sha256": "bfcf773d37ee6ff20f3c4246cf9895def4d6744a03244415af2bd83ecaa4c5ef"
+    },
+    "api/candidate/did/node-store-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/node-store-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/node-store-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/node-store-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/radix-map-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/radix-map-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/radix-map-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/radix-map-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/rtree-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/rtree-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/rtree-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/rtree-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/set-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/set-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/did/set-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/raw-api/set-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/candidate/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/launch.json",
+      "bytes": 1354,
+      "sha256": "9639ec8798a5aba502e4730944fe8cec391fb1ad86817665bea87f0076d849d6"
+    },
+    "api/candidate/launch.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/launch.log",
+      "bytes": 17763,
+      "sha256": "b2c207f70e5068a55f70b345218c987ee741a61bd4d371c427f9e5506c19e79f"
+    },
+    "api/candidate/receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/candidate/receipt.json",
+      "bytes": 4702,
+      "sha256": "f255ece331ec04c921494aa01aecc22fbcfe82d543b33ea41922ead2eba79c11"
+    },
+    "api/capture-provenance.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/capture-provenance.py",
+      "bytes": 5860,
+      "sha256": "e5069fb214c57211c4dd1f913613da34d362883c158539b0b9593bf86c432c13"
+    },
+    "api/compare-before-reviewed-host-pins.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/compare-before-reviewed-host-pins.log",
+      "bytes": 5155,
+      "sha256": "dc6ca986f03526d55b8c07983e24f409e15e26f4efb76b039851399d8717f757"
+    },
+    "api/compare.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/compare.py",
+      "bytes": 6010,
+      "sha256": "57b899747c8a9521cb37be25144dba6aaf6d4e94fe333468cd8b6f258f831bb2"
+    },
+    "api/comparison/audit.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/comparison/audit.json",
+      "bytes": 8217,
+      "sha256": "3e7e16b01d433ed92fcdae2446c2e1aa29c6f81fcdaa278ba62ea4a6f7e4a073"
+    },
+    "api/comparison/cases.csv": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/comparison/cases.csv",
+      "bytes": 245064,
+      "sha256": "05d08a40080a939c5273d18f4dee0d7cdc6f01762eb1566b38b9b0e2b976cbd2"
+    },
+    "api/comparison/summary.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/comparison/summary.json",
+      "bytes": 189317,
+      "sha256": "4b7a213ec51bc4757692eb4920651e182960d0d77d214e2e18fc5f41ca9f1fb2"
+    },
+    "api/control/active-compiler-content-mode.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/active-compiler-content-mode.json",
+      "bytes": 21277,
+      "sha256": "dcc61dbbc37349b0bfbfe6e51466dff336906cd99ded527ac5618a3bc71c254f"
+    },
+    "api/control/api.json.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/sdk-api-control/bench/results/2026-10-19-023838/merged/api.json.gz",
+      "bytes": 172529,
+      "sha256": "545ba7f7f90c698956b4c1d9042309f3059c2586a1f924195800ce55714aab42"
+    },
+    "api/control/cargo-content-fingerprints.tar.gz": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/cargo-content-fingerprints.tar.gz",
+      "bytes": 41711,
+      "sha256": "714b2800a2eef6c44bd30eab29e41d9dd1e474553ed7de539178401486c716d5"
+    },
+    "api/control/cargo-content-provenance.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/cargo-content-provenance.json",
+      "bytes": 230061,
+      "sha256": "e7799067798b6d765c63a9278a86ba56355dc5a2c676d7e122248ce37acd1d09"
+    },
+    "api/control/did/append-log-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/append-log-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/append-log-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/append-log-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/blob-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/blob-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/blob-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/blob-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/bloom-filter-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/bloom-filter-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/bloom-filter-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/bloom-filter-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/cell-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/cell-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/cell-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/cell-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/deque-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/deque-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/deque-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/deque-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/hash-map-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/hash-map-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/hash-map-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/hash-map-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/hash-set-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/hash-set-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/hash-set-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/hash-set-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/history-ring-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/history-ring-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/history-ring-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/history-ring-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/map-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/map-retained.did",
+      "bytes": 1460,
+      "sha256": "bfcf773d37ee6ff20f3c4246cf9895def4d6744a03244415af2bd83ecaa4c5ef"
+    },
+    "api/control/did/map-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/map-stable.did",
+      "bytes": 1460,
+      "sha256": "bfcf773d37ee6ff20f3c4246cf9895def4d6744a03244415af2bd83ecaa4c5ef"
+    },
+    "api/control/did/node-store-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/node-store-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/node-store-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/node-store-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/radix-map-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/radix-map-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/radix-map-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/radix-map-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/rtree-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/rtree-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/rtree-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/rtree-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/set-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/set-retained.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/did/set-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/raw-api/set-stable.did",
+      "bytes": 1132,
+      "sha256": "1283d60833b8fb40ff16303e9d5d687aaf3e15d12d886d5fc01691163e6333fc"
+    },
+    "api/control/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/launch.json",
+      "bytes": 1159,
+      "sha256": "b898b69ed9e8c6aed787b359dbb2a9fef650acc2ae302367f8c8162cb175f311"
+    },
+    "api/control/launch.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/launch.log",
+      "bytes": 39146,
+      "sha256": "8ce5a30817f7a1e45eca81b917be3744b47532e87b89b7c1cae21f05b36db73f"
+    },
+    "api/control/pre-publication-recovery-receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/pre-publication-recovery-receipt.json",
+      "bytes": 4492,
+      "sha256": "47a231c2be9d7523bece8cc74d5ec8a8df2b00abe709a8fc5f09f38563a59baa"
+    },
+    "api/control/publication-recovery.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/publication-recovery.log",
+      "bytes": 681,
+      "sha256": "cde3dc5fbb598f742ed8eb2831c6578765afb692f5799981cbdae201d5c2da22"
+    },
+    "api/control/receipt.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/control/receipt.json",
+      "bytes": 4926,
+      "sha256": "935ff57d300fe9a70568849a4cdb3b8a9f0eb969c13c1faece9d56e162250771"
+    },
+    "api/driver.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/driver.log",
+      "bytes": 4702,
+      "sha256": "f255ece331ec04c921494aa01aecc22fbcfe82d543b33ea41922ead2eba79c11"
+    },
+    "api/provenance.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/provenance.log",
+      "bytes": 682,
+      "sha256": "461b3b556002d8160246e558a289adfd3b3661a7ec214c56f237cdb4c09eb319"
+    },
+    "api/run.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/run.py",
+      "bytes": 3185,
+      "sha256": "f1f9c3f082a048ef57b94cafb3ab2448d8a60384ceef66e75c662e1ae3583921"
+    },
+    "api/setup.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/sdk-api-cache-aligned/setup.json",
+      "bytes": 679,
+      "sha256": "945bf222ea796fd67a4664b2aac83f2d8df78cf5f65c14910f79a067b58b1502"
+    },
+    "independent/allocator-api-independent-review.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/allocator-api-independent-review.json",
+      "bytes": 2903,
+      "sha256": "a584b29dde7386f52b860069bea85db9e5da77ae5939dbb1df533d4580752f3d"
+    },
+    "independent/allocator-sdk-independent-review.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/allocator-sdk-independent-review.json",
+      "bytes": 3447,
+      "sha256": "fe45692dac495d1c30c9d260ba448c588e22b6870587d92bbfd65bc86601966c"
+    },
+    "independent/final-allocator-sdk-independent-review.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/counted-ownership/rrt/tmp/final-allocator-sdk-independent-review.json",
+      "bytes": 1217,
+      "sha256": "280b5505dcc07d66ee9125a78dc36dbcba7ced3a5874ff7e7f545015dddf7c51"
+    },
+    "preflight/alignment-only-preflight-missing-config/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only-preflight-missing-config/launch.json",
+      "bytes": 2108,
+      "sha256": "6ceec0773d6620e0f154bf1f1520b42be75c8b4c08476a0dd68cc6907e562152"
+    },
+    "preflight/alignment-only-preflight-missing-config/rsx-retained-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only-preflight-missing-config/rsx-retained-build.log",
+      "bytes": 617,
+      "sha256": "d02c3501a37347effaf75cccf308b834820be209980d572836e540c8c0840734"
+    },
+    "preflight/alignment-only-preflight-missing-config/rsx-retained-inputs.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only-preflight-missing-config/rsx-retained-inputs.json",
+      "bytes": 43281,
+      "sha256": "ecf643c2e2bdfdf80bf4bb42927294fc3d178ac6937bf098aec7a523fa83871f"
+    },
+    "preflight/alignment-only-preflight-missing-config/source-before.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only-preflight-missing-config/source-before.json",
+      "bytes": 42372,
+      "sha256": "5d69389df06b109f0d542f6e86cb6c3f9afd9e41aee6137ba4660b35a54ef729"
+    },
+    "preflight/main-composition-preflight-missing-config/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition-preflight-missing-config/launch.json",
+      "bytes": 2113,
+      "sha256": "070b1bf6691e05e4cbc73ec73f260a62b3b9ec5f2c67f87f47968b401f75d680"
+    },
+    "preflight/main-composition-preflight-missing-config/rsx-retained-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition-preflight-missing-config/rsx-retained-build.log",
+      "bytes": 611,
+      "sha256": "5741ce19fcc1ea342ca06b313be5e4e114729883d8259d2307439206833cc055"
+    },
+    "preflight/main-composition-preflight-missing-config/rsx-retained-inputs.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition-preflight-missing-config/rsx-retained-inputs.json",
+      "bytes": 43776,
+      "sha256": "29bf6603ebd756e531a0dacc5b12dc9a9513c4ab06726bc3aa6eb6ad4016fde8"
+    },
+    "preflight/main-composition-preflight-missing-config/source-before.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition-preflight-missing-config/source-before.json",
+      "bytes": 42859,
+      "sha256": "fdba870fecfc973122a71e96093dcfa95bda122a9adc935ecf0c87ab6842e7d7"
+    },
+    "sdk/alignment-only/canonical/rsx-heap/rsx-heap.build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-heap/rsx-heap.build.json",
+      "bytes": 2663,
+      "sha256": "2bba0548f49507c9503013f9acb83e109798f2e9d35aebb6b07f4857a32a8f33"
+    },
+    "sdk/alignment-only/canonical/rsx-heap/rsx-heap.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-heap/rsx-heap.did",
+      "bytes": 910,
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+    },
+    "sdk/alignment-only/canonical/rsx-heap/rsx-heap.inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-heap/rsx-heap.inspect.json",
+      "bytes": 58,
+      "sha256": "ebd7e54742cab238d0878fd49c05a851c73fd0c1ab76086efb909465c4aa6e89"
+    },
+    "sdk/alignment-only/canonical/rsx-heap/rsx-heap.memory.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-heap/rsx-heap.memory.json",
+      "bytes": 626,
+      "sha256": "b49dea272cacfb0f4d885ed8061eb613d02ee211ea9d65cf0ddffeb982553e08"
+    },
+    "sdk/alignment-only/canonical/rsx-retained/rsx-retained.build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-retained/rsx-retained.build.json",
+      "bytes": 2683,
+      "sha256": "c63b0cf0cf00bbe10ca31d70ade14d452bd10f4889b74a801b2251c5a7319dfb"
+    },
+    "sdk/alignment-only/canonical/rsx-retained/rsx-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-retained/rsx-retained.did",
+      "bytes": 910,
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+    },
+    "sdk/alignment-only/canonical/rsx-retained/rsx-retained.inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-retained/rsx-retained.inspect.json",
+      "bytes": 58,
+      "sha256": "577bf5eba04a6542d6647ef0b84066c9364c5a383e9a137eb9de061900a475a7"
+    },
+    "sdk/alignment-only/canonical/rsx-retained/rsx-retained.memory.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-retained/rsx-retained.memory.json",
+      "bytes": 626,
+      "sha256": "f83248a0fa4be7097f0bf9f73f883c52139bc24fc987b234d4f31eafba63b818"
+    },
+    "sdk/alignment-only/canonical/rsx-stable/rsx-stable.build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-stable/rsx-stable.build.json",
+      "bytes": 2672,
+      "sha256": "593ee6c6ace6402f725563cfd6e3413ee39b94c556db64f9488aa1b6beac4584"
+    },
+    "sdk/alignment-only/canonical/rsx-stable/rsx-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-stable/rsx-stable.did",
+      "bytes": 910,
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+    },
+    "sdk/alignment-only/canonical/rsx-stable/rsx-stable.inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-stable/rsx-stable.inspect.json",
+      "bytes": 58,
+      "sha256": "5fd5319ba8525fecb67fa8101aeb8ed0e20067ca584281657f71b47dd7c19434"
+    },
+    "sdk/alignment-only/canonical/rsx-stable/rsx-stable.memory.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/canonical/rsx-stable/rsx-stable.memory.json",
+      "bytes": 626,
+      "sha256": "f83248a0fa4be7097f0bf9f73f883c52139bc24fc987b234d4f31eafba63b818"
+    },
+    "sdk/alignment-only/comparison-native-heads.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/comparison-native-heads.json",
+      "bytes": 37986,
+      "sha256": "95bb4ca1302340b143e04dc38c274ee5166bbca1a244ed8ed023e412f997935c"
+    },
+    "sdk/alignment-only/controls.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/controls.json",
+      "bytes": 2109,
+      "sha256": "2675a78626ffbecb92210654f04d5c34d1e21c6e47df7e31ed2f9d3568103a3d"
+    },
+    "sdk/alignment-only/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/launch.json",
+      "bytes": 9448,
+      "sha256": "0c9ab2aaac82ed48013925be88dcbf93c220a3f6b13a0f5dd0dd258ccd46385b"
+    },
+    "sdk/alignment-only/results.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/results.json",
+      "bytes": 703842,
+      "sha256": "8fb5f337b7c810cd3dac8bc23e271dae7989ecd13106d6ff370319a61fa41340"
+    },
+    "sdk/alignment-only/rsx-heap-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/rsx-heap-build.log",
+      "bytes": 6300,
+      "sha256": "b0d5554d482deaef8fefdbe16999356da5fb8767423917ce16e65ce551d1a3a9"
+    },
+    "sdk/alignment-only/rsx-retained-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/rsx-retained-build.log",
+      "bytes": 7118,
+      "sha256": "a807d5373407d7e58f3c6c4fab6a1852e02f6cd22a0e6e28732d639ad2214bea"
+    },
+    "sdk/alignment-only/rsx-stable-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/rsx-stable-build.log",
+      "bytes": 4883,
+      "sha256": "a47ea1c36633afaafae140cf142f7a2dc8d140c4a759561bfba65238ddf28e7b"
+    },
+    "sdk/alignment-only/run.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/run.log",
+      "bytes": 297,
+      "sha256": "392cf981af40cf9b75729a52661b149dbac3d010131bec9b682758eae8eaf963"
+    },
+    "sdk/alignment-only/runtime-alloc.wat": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/runtime-alloc.wat",
+      "bytes": 4767,
+      "sha256": "661e3a52a12e72f9003f52d70874b407d2e75ea1986f2fe91287a40b96e928cc"
+    },
+    "sdk/alignment-only/source-after-build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/source-after-build.json",
+      "bytes": 42469,
+      "sha256": "c6a275e8685637d862584de9fd20fbf9acbc4dec016f31484699ec9ceb67fa55"
+    },
+    "sdk/alignment-only/source-after-run.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/source-after-run.json",
+      "bytes": 42469,
+      "sha256": "c6a275e8685637d862584de9fd20fbf9acbc4dec016f31484699ec9ceb67fa55"
+    },
+    "sdk/alignment-only/source-before.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/alignment-only/source-before.json",
+      "bytes": 42469,
+      "sha256": "c6a275e8685637d862584de9fd20fbf9acbc4dec016f31484699ec9ceb67fa55"
+    },
+    "sdk/compare.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/compare.py",
+      "bytes": 3729,
+      "sha256": "b09e292fb66922eeb4d50f89f84c9a113edb61764b9e4c44c036e9d6e040e6ff"
+    },
+    "sdk/emitted-control-placement.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/emitted-control-placement.json",
+      "bytes": 1046,
+      "sha256": "52576e320d33430cd6a6b149da9377f8a5a4730740d190099dd597e55776cc01"
+    },
+    "sdk/grouped-alignment/canonical/rsx-heap/rsx-heap.build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-heap/rsx-heap.build.json",
+      "bytes": 2663,
+      "sha256": "b922256eedf10574c1a556f1fc72b90a1efdf45c9deacea7f4852337cc285135"
+    },
+    "sdk/grouped-alignment/canonical/rsx-heap/rsx-heap.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-heap/rsx-heap.did",
+      "bytes": 910,
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+    },
+    "sdk/grouped-alignment/canonical/rsx-heap/rsx-heap.inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-heap/rsx-heap.inspect.json",
+      "bytes": 58,
+      "sha256": "803769de3127e9e3a4d395006b9d8b2b6b2775c336803efd03c14290c437ab8f"
+    },
+    "sdk/grouped-alignment/canonical/rsx-heap/rsx-heap.memory.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-heap/rsx-heap.memory.json",
+      "bytes": 626,
+      "sha256": "b49dea272cacfb0f4d885ed8061eb613d02ee211ea9d65cf0ddffeb982553e08"
+    },
+    "sdk/grouped-alignment/canonical/rsx-retained/rsx-retained.build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-retained/rsx-retained.build.json",
+      "bytes": 2684,
+      "sha256": "0150f16c151ee2598a82bb6d225c2ef1a01b411e439d13d3b2bc21177735b78a"
+    },
+    "sdk/grouped-alignment/canonical/rsx-retained/rsx-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-retained/rsx-retained.did",
+      "bytes": 910,
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+    },
+    "sdk/grouped-alignment/canonical/rsx-retained/rsx-retained.inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-retained/rsx-retained.inspect.json",
+      "bytes": 58,
+      "sha256": "5366b53b546d8e9d065cf5763f1957d65ea3aa3d93f11b979a95c99224c1fb96"
+    },
+    "sdk/grouped-alignment/canonical/rsx-retained/rsx-retained.memory.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-retained/rsx-retained.memory.json",
+      "bytes": 626,
+      "sha256": "f83248a0fa4be7097f0bf9f73f883c52139bc24fc987b234d4f31eafba63b818"
+    },
+    "sdk/grouped-alignment/canonical/rsx-stable/rsx-stable.build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-stable/rsx-stable.build.json",
+      "bytes": 2671,
+      "sha256": "ff533c9d8b7bc14fb27e030e46939543d5c8288ce6406e5fe4fd972d4e32916a"
+    },
+    "sdk/grouped-alignment/canonical/rsx-stable/rsx-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-stable/rsx-stable.did",
+      "bytes": 910,
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+    },
+    "sdk/grouped-alignment/canonical/rsx-stable/rsx-stable.inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-stable/rsx-stable.inspect.json",
+      "bytes": 58,
+      "sha256": "d523bbc68812f7a68bc7d6b8e0e3a7475cb2885eaa7e0a80dee08cf78c515b28"
+    },
+    "sdk/grouped-alignment/canonical/rsx-stable/rsx-stable.memory.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/canonical/rsx-stable/rsx-stable.memory.json",
+      "bytes": 626,
+      "sha256": "f83248a0fa4be7097f0bf9f73f883c52139bc24fc987b234d4f31eafba63b818"
+    },
+    "sdk/grouped-alignment/comparison-native-heads.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/comparison-native-heads.json",
+      "bytes": 41165,
+      "sha256": "79d5fae3dfeeac2bcb48c61c3bb16b95b972594a7813eb2de999ae9dd1589791"
+    },
+    "sdk/grouped-alignment/controls.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/controls.json",
+      "bytes": 2145,
+      "sha256": "c1363544ebeba7467ea531f1b413ad61f3b114875f1b22d1de944d9a5a142944"
+    },
+    "sdk/grouped-alignment/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/launch.json",
+      "bytes": 9503,
+      "sha256": "7599b74b4410f6203b541430f7fd01f8ff2c01b9b7b5573c68241c3f432e9d8b"
+    },
+    "sdk/grouped-alignment/results.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/results.json",
+      "bytes": 703858,
+      "sha256": "64ef49218b0e9b4511d94f68b4d911615651e8fcbbdd5ce1704a539dfb471432"
+    },
+    "sdk/grouped-alignment/rsx-heap-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/rsx-heap-build.log",
+      "bytes": 6322,
+      "sha256": "7ae12e29fbcc95085f783ffa8792dbdb1c49a897c0227139f5f307e4b7a556ec"
+    },
+    "sdk/grouped-alignment/rsx-retained-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/rsx-retained-build.log",
+      "bytes": 7110,
+      "sha256": "2a54910dc4affd0df46d9b77d89c4dea0b02aa056531cbc877a917e323694c90"
+    },
+    "sdk/grouped-alignment/rsx-stable-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/rsx-stable-build.log",
+      "bytes": 4905,
+      "sha256": "02045291204af812346cc5447483406c3a4edebb4c38cf544f62047562b2145e"
+    },
+    "sdk/grouped-alignment/run.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/run.log",
+      "bytes": 297,
+      "sha256": "31aed7cf0b2bbc3cbf457e7e2d736648616ccc19b117249c60698e3fd56644bf"
+    },
+    "sdk/grouped-alignment/runtime-alloc.wat": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/runtime-alloc.wat",
+      "bytes": 4767,
+      "sha256": "8aa7105e8114dfbe94c4508d70d020404640580a86dc84452ea01dd5ccd81d25"
+    },
+    "sdk/grouped-alignment/source-after-build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/source-after-build.json",
+      "bytes": 42600,
+      "sha256": "b93c74437709407b08cf8888941e5d5b09d223acd4b011a68b02922211c22b24"
+    },
+    "sdk/grouped-alignment/source-after-run.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/source-after-run.json",
+      "bytes": 42600,
+      "sha256": "b93c74437709407b08cf8888941e5d5b09d223acd4b011a68b02922211c22b24"
+    },
+    "sdk/grouped-alignment/source-before.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/grouped-alignment/source-before.json",
+      "bytes": 42600,
+      "sha256": "b93c74437709407b08cf8888941e5d5b09d223acd4b011a68b02922211c22b24"
+    },
+    "sdk/main-composition/canonical/rsx-heap/rsx-heap.build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-heap/rsx-heap.build.json",
+      "bytes": 2661,
+      "sha256": "623a4df9e4fd5db7fcf99ddee02a1d2330c935f2ad3ec8be7d8d7b2955247ca4"
+    },
+    "sdk/main-composition/canonical/rsx-heap/rsx-heap.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-heap/rsx-heap.did",
+      "bytes": 910,
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+    },
+    "sdk/main-composition/canonical/rsx-heap/rsx-heap.inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-heap/rsx-heap.inspect.json",
+      "bytes": 58,
+      "sha256": "803769de3127e9e3a4d395006b9d8b2b6b2775c336803efd03c14290c437ab8f"
+    },
+    "sdk/main-composition/canonical/rsx-heap/rsx-heap.memory.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-heap/rsx-heap.memory.json",
+      "bytes": 626,
+      "sha256": "b49dea272cacfb0f4d885ed8061eb613d02ee211ea9d65cf0ddffeb982553e08"
+    },
+    "sdk/main-composition/canonical/rsx-retained/rsx-retained.build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-retained/rsx-retained.build.json",
+      "bytes": 2680,
+      "sha256": "c48140ba6b4af6972746ab6d9f2e08c9df726a781fbaa23fa7070c88bebec6b4"
+    },
+    "sdk/main-composition/canonical/rsx-retained/rsx-retained.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-retained/rsx-retained.did",
+      "bytes": 910,
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+    },
+    "sdk/main-composition/canonical/rsx-retained/rsx-retained.inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-retained/rsx-retained.inspect.json",
+      "bytes": 58,
+      "sha256": "4cbeba0cb376320f29b6dcb69b13898cbd14366dc8d8477bc48dd52a54011b52"
+    },
+    "sdk/main-composition/canonical/rsx-retained/rsx-retained.memory.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-retained/rsx-retained.memory.json",
+      "bytes": 626,
+      "sha256": "f83248a0fa4be7097f0bf9f73f883c52139bc24fc987b234d4f31eafba63b818"
+    },
+    "sdk/main-composition/canonical/rsx-stable/rsx-stable.build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-stable/rsx-stable.build.json",
+      "bytes": 2672,
+      "sha256": "411bf56d3124d8de0fed0b295e3dc2e31bacf9c19ae66e3e212320267474bbde"
+    },
+    "sdk/main-composition/canonical/rsx-stable/rsx-stable.did": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-stable/rsx-stable.did",
+      "bytes": 910,
+      "sha256": "ddb7987f63085337735960a00f80625ef2e26d51f4f6ae71a7d59b477acd9fc6"
+    },
+    "sdk/main-composition/canonical/rsx-stable/rsx-stable.inspect.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-stable/rsx-stable.inspect.json",
+      "bytes": 58,
+      "sha256": "306c28dddf0636df48a277e106b78c2622a745a653a1337a047be35f90327ce1"
+    },
+    "sdk/main-composition/canonical/rsx-stable/rsx-stable.memory.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/canonical/rsx-stable/rsx-stable.memory.json",
+      "bytes": 626,
+      "sha256": "f83248a0fa4be7097f0bf9f73f883c52139bc24fc987b234d4f31eafba63b818"
+    },
+    "sdk/main-composition/comparison-native-heads.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/comparison-native-heads.json",
+      "bytes": 41165,
+      "sha256": "af108809b4082bb0242285b11de13a53747e9df9b96155c1c72215b8863d926b"
+    },
+    "sdk/main-composition/controls.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/controls.json",
+      "bytes": 2133,
+      "sha256": "dd488965abb700a74c002c15ef97c477a98ae9066102cf54b224e895610675b3"
+    },
+    "sdk/main-composition/launch.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/launch.json",
+      "bytes": 9480,
+      "sha256": "1411eb9ec4ec21ca61af187783fe45e1e00aad8390b30f907c265453135b9ac3"
+    },
+    "sdk/main-composition/results.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/results.json",
+      "bytes": 703850,
+      "sha256": "1e90c3178c1b08bd179ab2b0b7fe657cd375dcfea03f1c8eddaddf46101b49de"
+    },
+    "sdk/main-composition/rsx-heap-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/rsx-heap-build.log",
+      "bytes": 6303,
+      "sha256": "191eed4125a7f8d2856adc396b8dabafddaf1bc13317f5d20f08e9d1e400f036"
+    },
+    "sdk/main-composition/rsx-retained-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/rsx-retained-build.log",
+      "bytes": 7383,
+      "sha256": "cd1f7e6af001dfdcd2722ae6b448dec174c349f5b652a0785d3e35cd78b79816"
+    },
+    "sdk/main-composition/rsx-stable-build.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/rsx-stable-build.log",
+      "bytes": 4886,
+      "sha256": "eabed535f1791cc91bdd4c6a4e1a62e3ae0cf5291a877d8482c29c969d8442ab"
+    },
+    "sdk/main-composition/run.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/run.log",
+      "bytes": 297,
+      "sha256": "f4cf218bac4e1ff4c782eb9932440474a43508287200f9a022bcd583af31122c"
+    },
+    "sdk/main-composition/source-after-build.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/source-after-build.json",
+      "bytes": 42956,
+      "sha256": "762488cd4aec15840e9e5280ff8972865efa64a66f144754d9fa83e4e20bff31"
+    },
+    "sdk/main-composition/source-after-run.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/source-after-run.json",
+      "bytes": 42956,
+      "sha256": "762488cd4aec15840e9e5280ff8972865efa64a66f144754d9fa83e4e20bff31"
+    },
+    "sdk/main-composition/source-before.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/source-before.json",
+      "bytes": 42956,
+      "sha256": "762488cd4aec15840e9e5280ff8972865efa64a66f144754d9fa83e4e20bff31"
+    },
+    "sdk/main-composition/versus-d2ff.json": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/main-composition/versus-d2ff.json",
+      "bytes": 97,
+      "sha256": "cc1ff5399dd0053355e26794377706e688137e16a4f7a19399076cd20ef1a22a"
+    },
+    "sdk/platform-test.log": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/platform-test.log",
+      "bytes": 2274,
+      "sha256": "bc39a17217080bd453840434af18a56bee9315eb0aa3b3d24c7332a96032c55a"
+    },
+    "sdk/run-sdk-app.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/run-sdk-app.py",
+      "bytes": 6072,
+      "sha256": "36389f8f9acc64aeb706db833101319e0a54bd953bebbe9e16f811980121a939"
+    },
+    "sdk/run-sdk-main.py": {
+      "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/allocator-control-align/run-sdk-main.py",
+      "bytes": 6157,
+      "sha256": "21b631894bb029726df88ab8feea853a2b2426329e105781245702fcbff420ae"
+    }
+  }
+}

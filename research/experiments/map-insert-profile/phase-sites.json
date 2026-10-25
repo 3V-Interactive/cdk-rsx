@@ -1,0 +1,370 @@
+{
+  "semantics": "Nested inclusive spans are not additive; exclusive totals remove immediate child intervals once. Source locations are diagnostic copied code, not production.",
+  "sites": [
+    {
+      "file": "crates/cdk-rsx-store/src/binding.rs",
+      "line": 281,
+      "phase": "BindingField"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/binding.rs",
+      "line": 296,
+      "phase": "BindingField"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/binding.rs",
+      "line": 431,
+      "phase": "BindingAccess"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/binding.rs",
+      "line": 452,
+      "phase": "BindingAccess"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/module.rs",
+      "line": 328,
+      "phase": "ActorAdmission"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 858,
+      "phase": "StoreDescriptor"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 873,
+      "phase": "StoreBlockAdmission"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 894,
+      "phase": "StoreObjectAdmission"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1145,
+      "phase": "StoreWriteScope"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1208,
+      "phase": "StoreHeaderRead"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1247,
+      "phase": "StoreDescriptorLoad"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1325,
+      "phase": "StoreBlockDecode"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1443,
+      "phase": "StoreCheckedRead"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1502,
+      "phase": "StorePrivateRead"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1538,
+      "phase": "StorePrivateRead"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1578,
+      "phase": "StoreCheckedRead"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1642,
+      "phase": "StorePrivateRead"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1682,
+      "phase": "StoreCheckedRead"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1723,
+      "phase": "StoreObjectAdmission"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1779,
+      "phase": "StoreDescriptor"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1814,
+      "phase": "StoreBlockAdmission"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1866,
+      "phase": "StoreDescriptorWrite"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1880,
+      "phase": "StoreDescriptorWrite"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 1990,
+      "phase": "StoreBuddyAllocate"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2045,
+      "phase": "StoreInitialize"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2108,
+      "phase": "StoreAllocate"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2183,
+      "phase": "StoreAllocate"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2200,
+      "phase": "StoreFree"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2394,
+      "phase": "StorePublish"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2463,
+      "phase": "StoreWriteBlocks"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2471,
+      "phase": "StoreDescriptorWrite"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2510,
+      "phase": "StoreFinalize"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2532,
+      "phase": "StoreRetirement"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2560,
+      "phase": "StoreRetirement"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2628,
+      "phase": "StoreRetirement"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage.rs",
+      "line": 2746,
+      "phase": "StoreObjectWrite"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/graph.rs",
+      "line": 184,
+      "phase": "StoreReferences"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/graph.rs",
+      "line": 308,
+      "phase": "StoreReferences"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/pool.rs",
+      "line": 84,
+      "phase": "StorePoolLookup"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/pool.rs",
+      "line": 135,
+      "phase": "StorePoolSlab"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/pool.rs",
+      "line": 179,
+      "phase": "StorePrivateAllocate"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/pool.rs",
+      "line": 249,
+      "phase": "StoreFree"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/placement.rs",
+      "line": 59,
+      "phase": "StoreGroupAdmission"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/placement.rs",
+      "line": 75,
+      "phase": "StoreGroupAdmission"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/placement.rs",
+      "line": 136,
+      "phase": "StoreGroupAllocate"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/placement.rs",
+      "line": 190,
+      "phase": "StoreFree"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/directory.rs",
+      "line": 104,
+      "phase": "StoreDirectory"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/directory.rs",
+      "line": 138,
+      "phase": "StoreDirectory"
+    },
+    {
+      "file": "crates/cdk-rsx-store/src/storage/directory.rs",
+      "line": 224,
+      "phase": "StoreDirectory"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 468,
+      "phase": "MapPut"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 950,
+      "phase": "MapEntryCodec"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 988,
+      "phase": "MapDescend"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 995,
+      "phase": "MapCompare"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1023,
+      "phase": "MapLeafSplit"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1051,
+      "phase": "MapCompare"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1065,
+      "phase": "MapBranchSplit"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1275,
+      "phase": "MapNodeAllocate"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1304,
+      "phase": "MapSave"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1315,
+      "phase": "MapPayloadRead"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1345,
+      "phase": "MapReferences"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1383,
+      "phase": "MapRepack"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1561,
+      "phase": "MapLoad"
+    },
+    {
+      "file": "crates/cdk-rsx-collections/src/map.rs",
+      "line": 1614,
+      "phase": "MapNodeDecode"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 106,
+      "phase": "MemoryGrow"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 139,
+      "phase": "MemoryRead"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 161,
+      "phase": "MemoryLend"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 178,
+      "phase": "MemoryWrite"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 259,
+      "phase": "MemoryGrow"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 276,
+      "phase": "MemoryRead"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 287,
+      "phase": "MemoryWrite"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 309,
+      "phase": "RuntimeAllocate"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 323,
+      "phase": "RuntimeFree"
+    },
+    {
+      "file": "crates/cdk-rsx-platform/src/wasm.rs",
+      "line": 328,
+      "phase": "RuntimeResize"
+    }
+  ]
+}

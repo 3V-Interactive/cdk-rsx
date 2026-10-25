@@ -1,0 +1,20 @@
+{
+  "purpose": "Resolve a reused archived control directory while keeping the complete canister fixture, timing runner and build script unchanged.",
+  "previous_source_release": "qualification-releases/timing-canonical-2048/source-ready.json",
+  "previous_source_ready_sha256": "1419f5d4a4a247057613dbc0c95ac7cf756f38ef816a911891c02c3ad5ba784b",
+  "source_ready_sha256": "993d305fa97b9f75fb618bed903a50eebd9e3b5f4e113ca743e927bbc9deda06",
+  "patch_sha256": "492ef9bf64c1d1356851be3241b4967bec0db7408ff48ef9cbea7b5843e92af6",
+  "changes": [
+    {
+      "path": "research/experiments/2026-10-17-round3/qualification/prepare-control.py",
+      "before": "611abe067eb1e7265bbacae3f8b48176a4bef719f2d4867be6b648cb0843a60d",
+      "after": "dd122d4d5ee8b370e681f4bc1c81a165e693a54a1ce9d949be950d6d33172840"
+    },
+    {
+      "path": "research/experiments/2026-10-17-round3/qualification/source-ready.json",
+      "before": "1419f5d4a4a247057613dbc0c95ac7cf756f38ef816a911891c02c3ad5ba784b",
+      "after": "993d305fa97b9f75fb618bed903a50eebd9e3b5f4e113ca743e927bbc9deda06"
+    }
+  ],
+  "validation": "Source-only one-line path normalization; actual builds and timing pending."
+}

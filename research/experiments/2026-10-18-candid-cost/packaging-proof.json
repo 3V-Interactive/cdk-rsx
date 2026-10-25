@@ -1,0 +1,25 @@
+{
+  "source_before_after_current_entries": 44,
+  "source_inventory_equal": true,
+  "published_source_snapshots": {
+    "instrument/Cargo.lock": "bba0d2779c588935192f1d765fbc7cf1ea66d002d7398a319f65d6305844c600",
+    "instrument/Cargo.toml": "1adb38d8fc7e2179a9d57d745eb441a9e8a3b1490d230b05d9c995faf1358657",
+    "instrument/README.md": "44e56a3f416063ba4f8bfe4f89122bcf97c7ee668cb33cb45139d2b2a4350235",
+    "instrument/src/lib.rs": "fbec96b243e124df1fc880911e171eb76cd5fc42c446fd707cd1a38ed7217ac3",
+    "instrument/src/main.rs": "d3b70ea4f28e8b74135db04e37cbe4416ce9798f1927d20247da5ada543d3eb2",
+    "runner/Cargo.lock": "c7a2aa0cbe3ff63c5765b47948508dc212790fb4842a88a8e7259e4181c00d63",
+    "runner/Cargo.toml": "59e4f59bde8296090755ccd3a316103680a020a1d1acbb9ba96864522f3f9115",
+    "runner/frozen-helper-origin.json": "c62a412558ce89a7346e3d492de8c0ae5d3877ec9c388fb0c62f378b70145b21",
+    "runner/protocol/Cargo.toml": "5bd776f5a8923006b289dd042cadb8ba8dfb80dff0a156a09c517f9822053adf",
+    "runner/protocol/src/lib.rs": "06482fa0fa5fa9b589d20c416206bda158110120a6651d02153fd7f03f2c27c4",
+    "runner/src/frozen_helpers.rs": "5b84638af5fd0772abdbf9e9a82168fa06df7792f76b29cefd3932197a021ea2",
+    "runner/src/main.rs": "1dea12273a377b43c8f83c9dd7215fb0577a4d5b9e02b180b6d6864fdd32828c"
+  },
+  "combined_raw_sha256": "a8416ee90a0c2e98d992aec8f8693cb754d3e2636622a2b72cb0700e56f285e1",
+  "raw_gzip_sha256": "ea0fe6bdb12a655307caa8ef5f3a31bbbcd6937b751b4b67810230ffa35d555c",
+  "gzip_only_report_regeneration_passed": true,
+  "all_twelve_baselines_equal_all_three_historical_trials": true,
+  "duplicate_outputs_preserved_in_ignored_path": "tmp/2026-10-18-candid-cost/measurement-full",
+  "frozen_reporter_preserved_at": "tmp/2026-10-18-candid-cost/report.py",
+  "reporting_change_disclosure": "reporting-adjustment.json"
+}

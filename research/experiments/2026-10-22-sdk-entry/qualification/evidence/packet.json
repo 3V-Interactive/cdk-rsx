@@ -1,0 +1,47 @@
+{
+  "status": "SEALED_VERIFIED",
+  "archiveFormat": "Standard tar.xz; ordered parts concatenate to one stream.",
+  "archiveSha256": "8b171214c00ce8bff28e3efa814d207bf830d6998e521e9e2d09030ccaecdfad",
+  "archiveBytes": 258366716,
+  "parts": [
+    {
+      "path": "sdk-entry-c865-qualification-2026-10-22.tar.xz.part001",
+      "bytes": 95000000,
+      "sha256": "6f6a1868a28521f54a7c2548d4e5af53fd1753cce3c46e2098c392c5651e1fc9"
+    },
+    {
+      "path": "sdk-entry-c865-qualification-2026-10-22.tar.xz.part002",
+      "bytes": 95000000,
+      "sha256": "eda234e4cd0e294e64ebb24b1aaf9b8933c55c14b05d10e7192f81cd768f1892"
+    },
+    {
+      "path": "sdk-entry-c865-qualification-2026-10-22.tar.xz.part003",
+      "bytes": 68366716,
+      "sha256": "289de5ce6270d2c59d0b7f129ca457dbcde24b45bc6fce872e03c5aa8d9476f9"
+    }
+  ],
+  "indexSha256": "219e053094d9e41823ead30df9a7371b1434ac2f784d57a11fd6ac756f9bb054",
+  "closedInputSha256": "57ed792c7db30d996de3c52a23a48223cde113795fa6d94b9ab42d5d7f6e72cb",
+  "originalLogicalFiles": 21469,
+  "originalLogicalBytes": 3777895491,
+  "totalLogicalFiles": 21474,
+  "objects": 32229,
+  "uniqueBytesBeforeXz": 2132518741,
+  "candidateSource": "c865965a5a028c2f96784f5da9d60b70188fcf50",
+  "sourceSnapshotDependency": {
+    "packet": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-sdk-entry/diagnostic/sdk-entry-root-census-diagnostic-2026-10-22.tar.xz",
+      "bytes": 47087616,
+      "sha256": "abce03e58ee02dcd7585eb05ec0a5d869a06392add06a8061e8634d5d9864fb4"
+    },
+    "receipt": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-22-sdk-entry/diagnostic/packet.json",
+      "bytes": 1085,
+      "sha256": "1f31978b8494c2b5fd61048f8b9b4b4d40ef8fdb8907b4388995806ac2f96e10"
+    },
+    "scope": "Durable47MB diagnostic packet independently preserves exact7516/5c/c865 package source snapshots,1737 files each, RootHot native/source review and canonical core capsules. Its48c snapshots are not substituted for old2e qualification."
+  },
+  "seconds": 423.2,
+  "verificationSha256": "1f78c891380f51cdf4be290c9dd5d63354112e455fc884f261006039affd96b2",
+  "qualificationBindingsSha256": "76ad880d152d5009845446edf906efcb97ad8c2350a9dc38a95ff3d5269b2b4e"
+}

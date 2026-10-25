@@ -1,0 +1,41 @@
+{
+  "name": "dcid",
+  "version": "0.1.0",
+  "description": "Compact, reversible IC canister and canister-scoped object identifiers",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./candid": {
+      "types": "./dist/candid.d.ts",
+      "import": "./dist/candid.js",
+      "default": "./dist/candid.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/codec.test.mjs",
+    "test:canister": "npm run build && python3 ../scripts/vectors.py && python3 ../scripts/build_integration.py && node --test test/canister.test.mjs",
+    "prepack": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@icp-sdk/core": "6.1.0"
+  },
+  "devDependencies": {
+    "@dfinity/pic": "0.25.0",
+    "fast-check": "4.10.2",
+    "typescript": "7.0.2"
+  }
+}

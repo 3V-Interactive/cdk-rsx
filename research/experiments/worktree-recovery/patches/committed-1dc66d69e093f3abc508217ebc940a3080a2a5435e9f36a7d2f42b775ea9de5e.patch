@@ -1,0 +1,378 @@
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/build.rs b/ver1/crates/cdk-rsx-engine-hylix/build.rs
+index 82d93362a5aeb204c986b255c04fc1eecf79444d..a9931834616efa6f8a11f1dccb14a536fd9ddf80 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/build.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/build.rs
+@@ -11,6 +11,7 @@ fn main() {
+         "src/lib.rs",
+         "src/arena.rs",
+         "src/working_set.rs",
++        "src/workspace.rs",
+         "src/plain.rs",
+         "src/codec.rs",
+         "src/context.rs",
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs b/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs
+index 2cc0fe6b0780a0f5ba126fe12025018242224ca5..7395185652ae1e9eb2d7c4f02ffd1d8675861be1 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/src/lib.rs
+@@ -5,11 +5,13 @@
+ //! context. Neither decoded values nor arena handles reclaim storage on Drop.
+ #![deny(unsafe_op_in_unsafe_fn)]
+ #![feature(array_try_from_fn)]
++#![cfg_attr(target_arch = "wasm64", feature(simd_wasm64))]
+ 
+ mod arena;
+ mod codec;
+ mod context;
+ mod working_set;
++mod workspace;
+ pub mod plain;
+ 
+ /// Hylix allocator anchor layout, separate from application record contracts.
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs b/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs
+index cff27717921760c89a6cfbf8bb737c82d1313921..0585911ca3b7c5111d76b0b09e64d35f464662bb 100644
+--- a/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs
++++ b/ver1/crates/cdk-rsx-engine-hylix/src/working_set.rs
+@@ -1,7 +1,7 @@
+ //! Bounded Hylix segments. Stable-memory offsets remain authoritative; dirty data is
+ //! published each frame, and optional clean buffers can outlive a frame only as
+ //! a disposable cache. Native pointers never enter stable bytes.
+-use crate::{Error, Result};
++use crate::{Error, Result, workspace};
+ use cdk_rsx_platform::memory::Memory;
+ use core::{cell::{Cell, RefCell, UnsafeCell}, hash::{BuildHasherDefault, Hasher}, mem::MaybeUninit};
+ use std::{collections::{HashMap, VecDeque}, rc::Rc};
+@@ -103,7 +103,7 @@ impl Pool {
+             // SAFETY: the newly reserved slot is disjoint from all live
+             // Buffers. Initialize only this complete slot before any slice
+             // reaches Memory::read, including a read that later fails.
+-            unsafe { self.pointer(slot).write_bytes(0, self.segment_bytes); }
++            unsafe { workspace::initialize(self.pointer(slot), self.segment_bytes); }
+             self.initialized.set(self.initialized.get() | bit);
+         }
+         Some(Buffer::Pooled { pool: Rc::clone(self), slot })
+@@ -349,7 +349,7 @@ impl<M: Memory> WorkingSet<M> {
+         }
+         let mut segment = recycled.unwrap_or_else(|| {
+             let buffer = if cacheable { state.buffer(self.config.segment_bytes) }
+-                else { Buffer::Scoped(vec![0; self.config.segment_bytes / 8]) };
++                else { Buffer::Scoped(workspace::zeroed_words(self.config.segment_bytes / 8)) };
+             Rc::new(Segment { buffer,
+                 dirty_start: Cell::new(usize::MAX), dirty_end: Cell::new(0), dirty_position: Cell::new(0) })
+         });
+@@ -384,7 +384,7 @@ impl<M: Memory> WorkingSet<M> {
+             let start = (at - base) as usize;
+             let count = (out.len() - done).min(self.config.segment_bytes - start);
+             let segment = self.load(base)?;
+-            out[done..done + count].copy_from_slice(&segment.bytes()[start..start + count]);
++            workspace::copy(&mut out[done..done + count], &segment.bytes()[start..start + count]);
+             done += count;
+             at += count as u64;
+         }
+@@ -404,7 +404,7 @@ impl<M: Memory> WorkingSet<M> {
+             return f(&segment.bytes()[start..start + len]);
+         }
+         if self.active.get() { traffic!(self.state.borrow_mut(), stats, { stats.crossing_reads += 1; }); }
+-        let mut bytes = vec![0; len];
++        let mut bytes = workspace::zeroed_bytes(len);
+         self.read(offset, &mut bytes)?;
+         f(&bytes)
+     }
+@@ -416,13 +416,13 @@ impl<M: Memory> WorkingSet<M> {
+             self.discard();
+             return self.memory.get_mut().write(offset, bytes);
+         }
+-        self.edit(offset, bytes.len(), |target| { target.copy_from_slice(bytes); Ok(()) })
++        self.edit(offset, bytes.len(), |target| { workspace::copy(target, bytes); Ok(()) })
+     }
+     pub fn edit<R>(&mut self, offset: u64, len: usize, f: impl FnOnce(&mut [u8]) -> Result<R>) -> Result<R> {
+         self.bounds(offset, len)?;
+         if !self.active.get() {
+             self.discard();
+-            let mut bytes = vec![0; len];
++            let mut bytes = workspace::zeroed_bytes(len);
+             self.memory.get_mut().read(offset, &mut bytes)?;
+             let result = f(&mut bytes);
+             if let Err(error) = self.memory.get_mut().write(offset, &bytes) { self.abort(error); }
+@@ -442,7 +442,7 @@ impl<M: Memory> WorkingSet<M> {
+         }
+         // Multi-segment writes use one transient initialized value. Such a view
+         // never exposes a native typed reference across segment boundaries.
+-        let mut bytes = vec![0; len];
++        let mut bytes = workspace::zeroed_bytes(len);
+         self.read(offset, &mut bytes)?;
+         let result = f(&mut bytes);
+         let mut at = offset;
+@@ -454,7 +454,7 @@ impl<M: Memory> WorkingSet<M> {
+             drop(self.load(base)?);
+             traffic!(self.state.get_mut(), stats, { stats.dirty_bytes += count as u64; });
+             let segment = self.state.get_mut().mark_dirty(base, start, start + count);
+-            segment.bytes_mut()[start..start + count].copy_from_slice(&bytes[done..done + count]);
++            workspace::copy(&mut segment.bytes_mut()[start..start + count], &bytes[done..done + count]);
+             at += count as u64;
+             done += count;
+         }
+diff --git a/ver1/crates/cdk-rsx-engine-hylix/src/workspace.rs b/ver1/crates/cdk-rsx-engine-hylix/src/workspace.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..136a28580a7f4b39a2f57b06010e6fce006d06b7
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-engine-hylix/src/workspace.rs
+@@ -0,0 +1,259 @@
++//! Exact byte operations for Hylix's transient initialized workspaces.
++//!
++//! The IC meters guest bulk operations by their byte length. Fixed SIMD blocks
++//! keep unavoidable workspace copies and initialization out of that path. The
++//! out-of-line blocks also prevent LLVM from recognizing a memset/memcpy loop;
++//! their emitted Wasm must be checked when changing them or the compiler.
++
++/// Copy between disjoint initialized slices. Rust's slice borrows establish the
++/// nonoverlap contract; this is deliberately not an overlapping move operation.
++#[inline]
++pub(crate) fn copy(target: &mut [u8], source: &[u8]) {
++    assert_eq!(target.len(), source.len(), "Hylix workspace copy length");
++    #[cfg(target_arch = "wasm64")]
++    // SAFETY: both exact-length slices are valid, and the mutable slice is
++    // disjoint from the shared source for this complete synchronous operation.
++    unsafe { vector::copy(target.as_mut_ptr(), source.as_ptr(), target.len()); }
++    #[cfg(not(target_arch = "wasm64"))]
++    target.copy_from_slice(source);
++}
++
++/// Initialize exactly `len` writable bytes without forming an uninitialized
++/// slice. The caller must own that complete range exclusively.
++#[inline]
++pub(crate) unsafe fn initialize(pointer: *mut u8, len: usize) {
++    #[cfg(target_arch = "wasm64")]
++    // SAFETY: the caller proves the entire writable range, including all tails.
++    unsafe { vector::zero(pointer, len); }
++    #[cfg(not(target_arch = "wasm64"))]
++    // SAFETY: the same exact raw range, with no initialized reference required.
++    unsafe { pointer.write_bytes(0, len); }
++}
++
++pub(crate) fn zeroed_bytes(len: usize) -> Vec<u8> {
++    #[cfg(target_arch = "wasm64")]
++    {
++        let mut bytes = Vec::<u8>::with_capacity(len);
++        // SAFETY: capacity covers len unique writable bytes. Set the length
++        // only after every byte is initialized, including for an empty vector.
++        unsafe { initialize(bytes.as_mut_ptr(), len); bytes.set_len(len); }
++        bytes
++    }
++    #[cfg(not(target_arch = "wasm64"))]
++    { vec![0; len] }
++}
++
++pub(crate) fn zeroed_words(len: usize) -> Vec<u64> {
++    #[cfg(target_arch = "wasm64")]
++    {
++        let byte_len = len.checked_mul(size_of::<u64>()).expect("Hylix workspace length");
++        let mut words = Vec::<u64>::with_capacity(len);
++        // SAFETY: the allocation has byte_len writable bytes. The all-zero
++        // representation is a valid u64; publish no elements until initialized.
++        unsafe { initialize(words.as_mut_ptr().cast(), byte_len); words.set_len(len); }
++        words
++    }
++    #[cfg(not(target_arch = "wasm64"))]
++    { vec![0; len] }
++}
++
++// Native unit tests use the same block/loop/tail algorithm with unaligned
++// 16-byte array operations. Production native tools keep the ordinary fallback.
++#[cfg(any(target_arch = "wasm64", test))]
++mod vector {
++    #[cfg(target_arch = "wasm64")]
++    use core::arch::wasm64::{u8x16_splat, v128, v128_load, v128_store};
++
++    #[cfg(target_arch = "wasm64")]
++    type Vector = v128;
++    #[cfg(not(target_arch = "wasm64"))]
++    type Vector = [u8; 16];
++
++    #[inline]
++    unsafe fn load(pointer: *const u8) -> Vector {
++        #[cfg(target_arch = "wasm64")]
++        // SAFETY: the block caller proves 16 readable bytes; the intrinsic
++        // performs a one-aligned load and requires no v128-aligned reference.
++        unsafe { v128_load(pointer.cast()) }
++        #[cfg(not(target_arch = "wasm64"))]
++        // SAFETY: the same complete 16-byte range, with no alignment assumption.
++        unsafe { pointer.cast::<Vector>().read_unaligned() }
++    }
++    #[inline]
++    unsafe fn store(pointer: *mut u8, value: Vector) {
++        #[cfg(target_arch = "wasm64")]
++        // SAFETY: the block caller proves 16 writable bytes; the intrinsic's
++        // one-aligned store creates no aligned v128 reference.
++        unsafe { v128_store(pointer.cast(), value); }
++        #[cfg(not(target_arch = "wasm64"))]
++        // SAFETY: the same complete 16-byte range, with no alignment assumption.
++        unsafe { pointer.cast::<Vector>().write_unaligned(value); }
++    }
++    #[inline]
++    fn zeros() -> Vector {
++        #[cfg(target_arch = "wasm64")]
++        { u8x16_splat(0) }
++        #[cfg(not(target_arch = "wasm64"))]
++        { [0; 16] }
++    }
++
++    macro_rules! copy_block {
++        ($name:ident, $($offset:literal),+) => {
++            #[inline(never)]
++            unsafe fn $name(target: *mut u8, source: *const u8) {
++                // SAFETY: callers prove the complete fixed-size disjoint block.
++                // Constant offsets remain Wasm memarg offsets outside a loop.
++                unsafe { $(store(target.add($offset), load(source.add($offset)));)+ }
++            }
++        };
++    }
++    copy_block!(copy256, 0, 16, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240);
++    copy_block!(copy128, 0, 16, 32, 48, 64, 80, 96, 112);
++    copy_block!(copy64, 0, 16, 32, 48);
++
++    // Larger zero blocks are folded to memory.fill by the pinned LLVM. Keep
++    // this block at 64 bytes and out of line; no opaque scratch or volatile
++    // access is needed to preserve its four v128 stores.
++    #[inline(never)]
++    unsafe fn zero64(target: *mut u8) {
++        let zero = zeros();
++        // SAFETY: the caller proves a complete exclusive 64-byte block.
++        unsafe {
++            store(target, zero);
++            store(target.add(16), zero);
++            store(target.add(32), zero);
++            store(target.add(48), zero);
++        }
++    }
++
++    #[inline]
++    pub(super) unsafe fn copy(mut target: *mut u8, mut source: *const u8, mut len: usize) {
++        // SAFETY: the caller proves complete disjoint source/destination ranges.
++        // Every branch consumes only bytes remaining in those ranges. Pointers
++        // advance by at most len and may reach, but never access, one-past-end.
++        unsafe {
++            while len >= 256 {
++                copy256(target, source);
++                target = target.add(256); source = source.add(256); len -= 256;
++            }
++            if len >= 128 {
++                copy128(target, source);
++                target = target.add(128); source = source.add(128); len -= 128;
++            }
++            if len >= 64 {
++                copy64(target, source);
++                target = target.add(64); source = source.add(64); len -= 64;
++            }
++            if len >= 32 {
++                store(target, load(source)); store(target.add(16), load(source.add(16)));
++                target = target.add(32); source = source.add(32); len -= 32;
++            }
++            if len >= 16 {
++                store(target, load(source));
++                target = target.add(16); source = source.add(16); len -= 16;
++            }
++            if len >= 8 {
++                target.cast::<u64>().write_unaligned(source.cast::<u64>().read_unaligned());
++                target = target.add(8); source = source.add(8); len -= 8;
++            }
++            if len >= 4 {
++                target.cast::<u32>().write_unaligned(source.cast::<u32>().read_unaligned());
++                target = target.add(4); source = source.add(4); len -= 4;
++            }
++            if len >= 2 {
++                target.cast::<u16>().write_unaligned(source.cast::<u16>().read_unaligned());
++                target = target.add(2); source = source.add(2); len -= 2;
++            }
++            if len == 1 { target.write(source.read()); }
++        }
++    }
++
++    #[inline]
++    pub(super) unsafe fn zero(mut target: *mut u8, mut len: usize) {
++        // SAFETY: the complete exclusive writable range is established by the
++        // caller. Each fixed block and exact tail stays within the remainder.
++        unsafe {
++            while len >= 64 { zero64(target); target = target.add(64); len -= 64; }
++            let zero = zeros();
++            if len >= 32 {
++                store(target, zero); store(target.add(16), zero);
++                target = target.add(32); len -= 32;
++            }
++            if len >= 16 { store(target, zero); target = target.add(16); len -= 16; }
++            if len >= 8 { target.cast::<u64>().write_unaligned(0); target = target.add(8); len -= 8; }
++            if len >= 4 { target.cast::<u32>().write_unaligned(0); target = target.add(4); len -= 4; }
++            if len >= 2 { target.cast::<u16>().write_unaligned(0); target = target.add(2); len -= 2; }
++            if len == 1 { target.write(0); }
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn exact_unaligned_copies_preserve_source_and_neighboring_bytes() {
++        let source: Vec<u8> = (0..1_088).map(|at| (at % 251) as u8).collect();
++        let mut target = vec![0xa5; 1_088];
++        for len in 0..=1_025 {
++            for start in 1..=31 {
++                target.fill(0xa5);
++                let source_start = 32 - start;
++                // SAFETY: exact source/destination spans are disjoint complete
++                // allocations. Exercise the SIMD loop/tail algorithm on native.
++                unsafe { vector::copy(target.as_mut_ptr().add(start), source.as_ptr().add(source_start), len); }
++                assert_eq!(&target[..start], vec![0xa5; start]);
++                assert_eq!(&target[start..start + len], &source[source_start..source_start + len]);
++                assert!(target[start + len..].iter().all(|byte| *byte == 0xa5));
++            }
++        }
++        assert!(source.iter().enumerate().all(|(at, byte)| *byte == (at % 251) as u8));
++    }
++
++    #[test]
++    fn exact_unaligned_initialization_preserves_neighboring_bytes() {
++        let mut bytes = vec![0xa5; 1_088];
++        for len in 0..=1_025 {
++            for start in 1..=31 {
++                bytes.fill(0xa5);
++                // SAFETY: every requested byte is in this exclusive allocation.
++                unsafe { vector::zero(bytes.as_mut_ptr().add(start), len); }
++                assert!(bytes[..start].iter().all(|byte| *byte == 0xa5));
++                assert!(bytes[start..start + len].iter().all(|byte| *byte == 0));
++                assert!(bytes[start + len..].iter().all(|byte| *byte == 0xa5));
++            }
++        }
++    }
++
++    #[test]
++    fn raw_initialization_precedes_publishing_a_valid_slice() {
++        for len in [0, 1, 15, 16, 17, 63, 64, 65, 255, 256, 257, 4_095, 4_096, 4_097, 65_536] {
++            let mut workspace = Vec::<core::mem::MaybeUninit<u8>>::with_capacity(len);
++            // SAFETY: MaybeUninit elements may be uninitialized; their allocation
++            // has exactly the requested writable prefix. Form an initialized
++            // byte slice only after the raw initialization has completed.
++            unsafe {
++                workspace.set_len(len);
++                vector::zero(workspace.as_mut_ptr().cast(), len);
++                let initialized = core::slice::from_raw_parts(workspace.as_ptr().cast::<u8>(), len);
++                assert!(initialized.iter().all(|byte| *byte == 0));
++            }
++            assert_eq!(zeroed_bytes(len), vec![0; len]);
++            assert_eq!(zeroed_words(len / 8), vec![0; len / 8]);
++        }
++    }
++
++    #[test]
++    fn checked_copy_rejects_unequal_lengths_before_mutation() {
++        let mut target = [0xa5; 31];
++        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| copy(&mut target, &[7; 32])));
++        assert!(result.is_err());
++        assert_eq!(target, [0xa5; 31]);
++        // Safe disjoint sub-slices from one allocation remain a valid copy.
++        let mut bytes = [1, 3, 5, 7, 0, 0, 0, 0];
++        let (source, target) = bytes.split_at_mut(4);
++        copy(target, source);
++        assert_eq!(bytes, [1, 3, 5, 7, 1, 3, 5, 7]);
++    }
++}

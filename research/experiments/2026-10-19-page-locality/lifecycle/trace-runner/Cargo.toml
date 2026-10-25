@@ -1,0 +1,17 @@
+[package]
+name = "sdk-locality-trace"
+version = "0.1.0"
+edition = "2024"
+[workspace]
+[dependencies]
+app-scenarios-protocol = { path = "../../../../../bench/app-scenarios/protocol" }
+pocket-ic = "=16.0.0"
+candid = { package = "cdk-rsx-candid", path = "../../../../../ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
+ic-management-canister-types = "=0.8.0"
+upstream-candid = { package = "candid", version = "=0.10.38" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "=1.0.154"
+sha2 = "=0.10.9"
+[profile.release]
+lto = "thin"
+codegen-units = 1

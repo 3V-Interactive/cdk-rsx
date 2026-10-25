@@ -1,0 +1,108 @@
+{
+  "status": "source review complete; no blocker found in frozen allocator slice; actual target lifecycle pending",
+  "checked_utc": "2026-10-20T03:51:40.914230+00:00",
+  "initial_checkpoint": "d84ea6cf25c1e4fb572e709d0e931c9402376c7d",
+  "source_commit": "1b5bafbf87afa04fe196ccef4de8308906aa1151",
+  "receipt": {
+    "path": "minimal2-arena-native/receipt.json",
+    "sha256": "1828547bd7ff99bd437dbb4eae701862b96ec10bf180662560319f79e4448d0e"
+  },
+  "source_pin_scope": "16 peer-listed touched/relevant source files, not the complete transitive compiler/build inventory",
+  "source_pins_match_frozen_commit": {
+    "kernel.md": "b83875133240bf408c3977855769c6a001b1006414e0b64bcb6e0d7ede25e165",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock": "7a97afb1990646d87fa9c313e91718f0d8bcd9bb3323fa208e216a62f00e25f9",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena-derive/Cargo.toml": "5c866c18cb5d5705cc36d688e0a5ca6e45d76a65dc5357eadabfd0e70aa1ce34",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena-derive/src/lib.rs": "d68d5a849908fcd56e9cb197b262a8f5316502954e6b938802da5025c9f4cc8c",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/Cargo.toml": "abce8adb0f4122cdd1f964400aab8e845537b322ae269db65caa5df191250bc0",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/README.md": "e003a9f5ae161f3c3e9a7daf6ddfddaed640553dde1ba262317c61d2d09e9c4e",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/allocator.rs": "024278af6ad63bf73a6df2095cce215d0fd1baccf4d9768be8918ca1abf82b59",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/collections.rs": "1c8f39baf56e190599791c8f40d2298a68d2aa47c29598c5a0ed8b1a5ffe6a1a",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/data.rs": "a8b6cfaa78deb6e02ed0fc43f561024517a16101d772ac92003709cd27e870a1",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/lib.rs": "6fe1f172276a7a00aeb856b45d00ac1d709c297c617f7405991b7d115729357c",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/string.rs": "ffb57ec5edfeee849958081e7121b8866c3a94d8335cdd644d27e549dbe3b9d8",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/tests/allocator.rs": "f3210c59c9fc1f1437257899a88cc318a0b30776e3676dbc08312acb7623a6bf",
+    "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/tests/collections.rs": "50ad76e14f1db08a8294fc2485e843bc77d24ebe494c128ec7514baccd123646",
+    "ver1/crates/cdk-rsx-platform/src/transient.rs": "cb9b58f85a165c326f2210e04648eebfaf32ecfd37aa47c37dd29761b353d202",
+    "ver1/design/automatic-locality.md": "fdb2f315cee9acf0d957d76e0f9371eb37888e046f34224c22e9f6ddda269ce7",
+    "ver1/design/kernel.md": "8a19594e98a5827227a8cf95d18b089f45d28e3672f8a657a0db99cf2fa55dec"
+  },
+  "native_distinct_passes": 28,
+  "native_passes_by_binary": [
+    10,
+    3,
+    4,
+    11
+  ],
+  "focused_principal_bytes_rerun_passes": 1,
+  "three_existing_test_binary_hashes_verified": {
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/const-sha/x86_64-unknown-linux-gnu/debug/build/srrt-arena/7b9586477e2040e3/out/srrt_arena-7b9586477e2040e3": {
+      "sha256": "29138d30bc7e8113b28dee51a3a060ad47670286d85f6b15b0191af6c39a5de9",
+      "bytes": 1288536
+    },
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/const-sha/x86_64-unknown-linux-gnu/debug/build/srrt-arena/0fddb06bae73315d/out/allocator-0fddb06bae73315d": {
+      "sha256": "b70c2c41e9cd0007ef83f9d1276af5b597b8634b243b30f55cb7e8e42744926e",
+      "bytes": 1330272
+    },
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/targets/const-sha/x86_64-unknown-linux-gnu/debug/build/srrt-arena/345fa111a901e200/out/collections-345fa111a901e200": {
+      "sha256": "b2eedf6997d678597655cc47ad21cad20886ac072eb572e7459a666a6fd518ed",
+      "bytes": 2135368
+    }
+  },
+  "compiler_hash_verified": "e0f499c302dd85756cd712f6da9d122937559c320a3d73af073c4433589204c2",
+  "principal_source_hashes_verified": {
+    "version": "0.1.5",
+    "manifest_sha256": "b728f9e3def6a3396f344793637f98e2e1bc66292168bea8fd4270ea47500481",
+    "lib_sha256": "fd5197d11c98263b83e73f2ff94b58bda611159de59b692b2142246af2fbfe3b",
+    "fields": "inline len:u8 + bytes:[u8;29], Copy; no owned heap/interior cell/code/static pointer"
+  },
+  "archived_logs_and_metadata": [
+    {
+      "path": "minimal2-arena-native/minimal-arena-check.log.gz",
+      "raw_sha256": "465c7742129733230216be68357ee494bb64f9714a57e7b7ffafcfceab2cf951",
+      "compressed_sha256": "1a69f317c1b1d1d59d9dba0a184e3523be36d7647438ddb1823547cd367b018f",
+      "raw_bytes": 289
+    },
+    {
+      "path": "minimal2-arena-native/minimal-arena-tests.log.gz",
+      "raw_sha256": "3cc9964db8a6c1c33e3aa43bfd1e0d063f303cdbf6d922be9bffe5a3230b2958",
+      "compressed_sha256": "c27cfdd1675c51b7216ad9453919c6fc977f717142f50079ad985601b0e122ff",
+      "raw_bytes": 3697
+    },
+    {
+      "path": "minimal2-arena-native/minimal-arena-tests-principal.log.gz",
+      "raw_sha256": "de7bd8d50381238b9de9f98c1f380dd2d520d06b946d96afbb2b6a4f1a00ec7f",
+      "compressed_sha256": "2d279b8378d8023f373e2611895470384eb7b3ea26125efd0c5319f22084c993",
+      "raw_bytes": 3878
+    },
+    {
+      "path": "minimal2-arena-native/minimal-arena-principal-bytes.log.gz",
+      "raw_sha256": "d481f63c62edf7b11620f1ebce8ba4ef188924a922dea101e929ec7ebffe1a90",
+      "compressed_sha256": "40ebe43a74d1b02be3499d3886def60baa17644b728b8e76e3895d49c8c9e279",
+      "raw_bytes": 682
+    },
+    {
+      "path": "minimal2-arena-native/minimal-arena-metadata.json.gz",
+      "raw_sha256": "b8b9ac1a2880b6edaabebdc3f227e13b6fc39fe6d96ec3b6bd7daf7dc9fa8910",
+      "compressed_sha256": "f2ae3a76d554fea55fcfe369d91ced1df83da1d1a09f2624b028f58aa8621318",
+      "raw_bytes": 629259
+    }
+  ],
+  "reviewer_rebuilt_or_reran_tests": false,
+  "pending": [
+    "actual target retained allocator allocate/grow/drop and rollback",
+    "fresh clean-handoff/full ABI guard before retained Heap access",
+    "repeated KEEP and explicit root conversion",
+    "matched Heavy16 on integrated runtime"
+  ],
+  "report": "minimal2-allocator-review.md",
+  "wasm_source_check_followup": {
+    "source_commit": "6d6c6be1ed9a53c254b7bddc49ac15376b85814f",
+    "source_delta": "wasm64-only simd_wasm64 feature gate; native code unchanged",
+    "receipt": "minimal2-arena-native/wasm-check-receipt.json",
+    "receipt_sha256": "27445ea68b4afffcfcca3cf86f0d1d5721168cd78081aaa7a0ed586059cb922b",
+    "log": "minimal2-arena-native/minimal-arena-wasm-check.log.gz",
+    "raw_log_sha256": "05bbc7fe45c7106c2d958bd5c6a7b165fc3ab95e0f7a5cc431c1e4d0253efe3e",
+    "compressed_log_sha256": "bcaecb592d7124fe8370e8c16b19d07fac5782a8c133d351cb9ec70b8721810e",
+    "scope": "Pinned wasm64 source/type check only; actual IC growth/trap/KEEP remains composed lifecycle fixture gate."
+  }
+}

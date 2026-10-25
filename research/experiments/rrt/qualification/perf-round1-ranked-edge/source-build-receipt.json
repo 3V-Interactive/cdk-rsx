@@ -1,0 +1,20 @@
+{
+  "scope": "SDK/tool and existing native-safety V1 fixture captured before canonical build and checked unchanged afterwards; dependency versions pinned by locks. No production changes.",
+  "source_snapshot_sha256": "751dfcda25fcdf670bca5ba74721d5e0a16265dc8e9fe1e6314cd119810949e2",
+  "source_files": 203,
+  "source_unchanged_during_build": true,
+  "gitHead": "4f2556828d6ef4364c6cda2a193dfb9002510a46",
+  "wasm_sha256": "26cf7a3ca7d4f7e945e1aeb0fc4fc26ce2d0d1de29df27a880de545ba0b2041a",
+  "wasm_bytes": 1065910,
+  "command": [
+    "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+    "ver1/tools/build-app.py",
+    "--manifest-path",
+    "rrt/bench/native-safety/canister/Cargo.toml",
+    "--package",
+    "rrt-native-safety-canister",
+    "--locked",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/ranked-edge-safety"
+  ]
+}

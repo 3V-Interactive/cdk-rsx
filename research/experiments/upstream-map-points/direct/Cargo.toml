@@ -1,0 +1,13 @@
+[package]
+name = "upstream-points-direct"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[lib]
+crate-type = ["cdylib", "rlib"]
+[dependencies]
+ic-cdk = "=0.20.3"
+ic-stable-structures = "=0.7.2"
+candid = "=0.10.38"
+serde = { version = "1", features = ["derive"] }
+map-bench-protocol = { path = "../../../../bench/protocol" }

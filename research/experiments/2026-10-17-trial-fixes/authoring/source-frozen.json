@@ -1,0 +1,46 @@
+{
+  "status": "source-and-targeted-docs-frozen",
+  "baseline_head": "976a31e317b35953af70900d293b7ef6d938d47f",
+  "files": {
+    "ver1/crates/cdk-rsx/Cargo.toml": "67517f449f455277c49f512121bfd7f9b4998fe93ce9cb707f5815982ea6e3b7",
+    "ver1/crates/cdk-rsx/tests/principal_default.rs": "f461558f19b3cf1e39485dadd244acabd7aacc6021da2f7b4349a640fa4fbf76",
+    "ver1/crates/cdk-rsx-collections/tests/authoring_recipes.rs": "a31c91819280ea8d4ebd7855b1cfb13b5991b0dc2cea40b69a734dbfdfb85b18",
+    "ver1/tools/check-authoring.py": "51f19a12fe2f07c1522c7071971c2c24acc4737f9e6cd9636d9769628a327469",
+    "ver1/tools/check.sh": "7b7fb847f9f031fb01fe4b67a998629b3e9930b89f44384dc02dd59e728aa0b6",
+    "ver1/docs/examples.md": "8591e7fe926e63fccf6150d4ccc02b4eadfd05000f40e70ba983da7b99babda8",
+    "ver1/docs/schema.md": "a14714deb5b4c85a0d9b7975d612e98cc0c29d975958b28ff433cb55aeaccf34",
+    "ver1/docs/blobs.md": "01b35f91116a52aea3d98664ad573700b8b30ce58ac065442dc5a70ee532b3c1",
+    "ver1/tests/recipes/counter/memory/mod.rs": "6ca0bad6c8a89e7b198ac38341aa0fe1a67076b61954f7607ae5300523393908",
+    "ver1/tests/recipes/counter/memory/v1.rs": "dd585f0bdcf33b0091e64607c7df351451f030d092e0a65465cc4b407766d561",
+    "ver1/tests/recipes/counter/memory/v2.rs": "377dfe5cd6b0bb4a48b6a35089588e282843d844ff1b9f0cff05ded29fb6e7d3",
+    "ver1/tests/recipes/counter/mod.rs": "47b6e521ea9f1bab24a1df6a3100d429e355f04ebf5e253394477e5a623997d5",
+    "ver1/tests/recipes/directory/memory/mod.rs": "6ca0bad6c8a89e7b198ac38341aa0fe1a67076b61954f7607ae5300523393908",
+    "ver1/tests/recipes/directory/memory/v1.rs": "39a09e6d7551613a6fd25358bdc004f17c1b3b16aa1d119771f931ad2a2b175a",
+    "ver1/tests/recipes/directory/memory/v2.rs": "836a569ed1a38e2882b529c602eab9bb3c2d43b6ef4ddb7115e3a575d4557829",
+    "ver1/tests/recipes/directory/mod.rs": "86e36cd4bb884b6d7fff24179423b9d7a01ff2bfdf57b676912aad9bed02b215",
+    "ver1/tests/recipes/root/memory/mod.rs": "6ca0bad6c8a89e7b198ac38341aa0fe1a67076b61954f7607ae5300523393908",
+    "ver1/tests/recipes/root/memory/v1.rs": "975ee78cc8e8d08643c658af2fab1341fa13b4f3b527d8bd943d6c47b5b67a63",
+    "ver1/tests/recipes/root/memory/v2.rs": "ae671ea3f93d7ff74d927167c73eab86a9178ecc240d2d799a65f5aaac42b723",
+    "ver1/tests/recipes/root/mod.rs": "f3f6e051c2d28e188113737828dd64f7cc45605c63cb0478300b52e7563afac8",
+    "ver1/tests/recipes/root/tests.rs": "6e79daff0d69439a8d6af038c2612178bc0e3fd4efe0f523efb5451d135dc9a8",
+    "ver1/tests/recipes/upload/memory/mod.rs": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8",
+    "ver1/tests/recipes/upload/memory/v1.rs": "def64f588d0b4c25bc48f130f5aeee3349095f9b3bfa8e32b826cee26f0cbe7c",
+    "ver1/tests/recipes/upload/mod.rs": "99d4f6408dbc86d1eeb09ec1e9e381cca366dd3471b3d4cdd1fc320bd5dee808",
+    "ver1/tests/recipes/upload/tests.rs": "8057f922c06854ea9163c3298dcedb208eaae7b40a89f73bd100d04de319aabf"
+  },
+  "focused_validation": {
+    "isolated_feature_configurations": 3,
+    "sdk_default_native_tests": 1,
+    "recipe_native_tests": 3,
+    "changed_composition_case_repeated": 1
+  },
+  "logs": [
+    "features.log",
+    "features-final.log",
+    "sdk-default.log",
+    "recipes-first.log",
+    "recipes.log",
+    "composition-final.log"
+  ],
+  "remaining": "Combined SDK qualification and KB incomplete-upload KEEP after root freeze; no Wasm/PocketIC run by this lane."
+}

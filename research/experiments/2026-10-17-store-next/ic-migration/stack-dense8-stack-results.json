@@ -1,0 +1,297 @@
+{
+  "artifacts": [
+    {
+      "bytes": 751804,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-dense8/retained-v1.wasm",
+      "sha256": "c165eb799639e81f1a1047b472df3235e156d6931d47ecf47e7e31465f62adb6"
+    },
+    {
+      "bytes": 1006763,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-dense8/retained-v2.wasm",
+      "sha256": "a6f576e53e8f8cacb65c11a008658065ad22ac823ed1923fd6ac24471385cc96"
+    },
+    {
+      "bytes": 751813,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-dense8/stable-v1.wasm",
+      "sha256": "6c4deef8bb63072fb61af51b81f21c3c920d5a8259166eed92f5f8f8309211b3"
+    },
+    {
+      "bytes": 1006772,
+      "path": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/artifacts/stack-dense8/stable-v2.wasm",
+      "sha256": "02e6ff9728aec5b3a587e048484cec26048a5d4805a4f8a534202518f6aac478"
+    }
+  ],
+  "canister_execution_rate_limiting": "Disabled; instruction/page limits unchanged",
+  "client": "pocket-ic=16.0.0 typed candid helpers",
+  "production_instruction_config": true,
+  "rows": [
+    {
+      "actual_string_length": 1,
+      "all_values_verified": true,
+      "charged_cycles": "4784732620",
+      "expected_failure": false,
+      "info_after": [
+        2,
+        3,
+        1,
+        77,
+        60662678
+      ],
+      "info_before": [
+        1,
+        3,
+        1,
+        0,
+        59262701
+      ],
+      "item_count": 3,
+      "mode": "stack-dense8",
+      "placement": "retained",
+      "rejection": null,
+      "static_item_charge": 80052,
+      "status_after": {
+        "cycles": "199_991_647_419_686",
+        "memory_size": "19_239_441",
+        "module_hash": "a6f576e53e8f8cacb65c11a008658065ad22ac823ed1923fd6ac24471385cc96",
+        "reserved_cycles": "0",
+        "stable_memory_size": "65_536",
+        "version": 3,
+        "wasm_binary_size": "1_006_763",
+        "wasm_memory_size": "18_153_472"
+      },
+      "status_before": {
+        "cycles": "199_996_433_660_306",
+        "memory_size": "18_984_290",
+        "module_hash": "c165eb799639e81f1a1047b472df3235e156d6931d47ecf47e7e31465f62adb6",
+        "reserved_cycles": "0",
+        "stable_memory_size": "65_536",
+        "version": 2,
+        "wasm_binary_size": "751_804",
+        "wasm_memory_size": "18_153_472"
+      },
+      "store_stats_after": [
+        4,
+        0,
+        21,
+        21504,
+        1327616,
+        1327616,
+        65536,
+        512
+      ],
+      "store_stats_before": [
+        4,
+        0,
+        17,
+        20480,
+        1327616,
+        1327616,
+        65536,
+        512
+      ],
+      "wall_ms": 288
+    },
+    {
+      "actual_string_length": 40000,
+      "all_values_verified": true,
+      "charged_cycles": "2129611390",
+      "expected_failure": false,
+      "info_after": [
+        2,
+        3,
+        40000,
+        77,
+        62467808
+      ],
+      "info_before": [
+        1,
+        3,
+        40000,
+        0,
+        59262701
+      ],
+      "item_count": 3,
+      "mode": "stack-dense8",
+      "placement": "retained",
+      "rejection": null,
+      "static_item_charge": 80052,
+      "status_after": {
+        "cycles": "199_996_247_739_554",
+        "memory_size": "19_239_441",
+        "module_hash": "a6f576e53e8f8cacb65c11a008658065ad22ac823ed1923fd6ac24471385cc96",
+        "reserved_cycles": "0",
+        "stable_memory_size": "65_536",
+        "version": 3,
+        "wasm_binary_size": "1_006_763",
+        "wasm_memory_size": "18_153_472"
+      },
+      "status_before": {
+        "cycles": "199_998_378_858_944",
+        "memory_size": "18_984_290",
+        "module_hash": "c165eb799639e81f1a1047b472df3235e156d6931d47ecf47e7e31465f62adb6",
+        "reserved_cycles": "0",
+        "stable_memory_size": "65_536",
+        "version": 2,
+        "wasm_binary_size": "751_804",
+        "wasm_memory_size": "18_153_472"
+      },
+      "store_stats_after": [
+        4,
+        0,
+        21,
+        217344,
+        1327616,
+        1327616,
+        65536,
+        512
+      ],
+      "store_stats_before": [
+        4,
+        0,
+        17,
+        216320,
+        1327616,
+        1327616,
+        65536,
+        512
+      ],
+      "wall_ms": 78
+    },
+    {
+      "actual_string_length": 1,
+      "all_values_verified": true,
+      "charged_cycles": "4784904041",
+      "expected_failure": false,
+      "info_after": [
+        2,
+        3,
+        1,
+        77,
+        60816099
+      ],
+      "info_before": [
+        1,
+        3,
+        1,
+        0,
+        59918190
+      ],
+      "item_count": 3,
+      "mode": "stack-dense8",
+      "placement": "stable",
+      "rejection": null,
+      "static_item_charge": 80052,
+      "status_after": {
+        "cycles": "199_991_646_251_520",
+        "memory_size": "20_550_170",
+        "module_hash": "02e6ff9728aec5b3a587e048484cec26048a5d4805a4f8a534202518f6aac478",
+        "reserved_cycles": "0",
+        "stable_memory_size": "1_376_256",
+        "version": 3,
+        "wasm_binary_size": "1_006_772",
+        "wasm_memory_size": "18_153_472"
+      },
+      "status_before": {
+        "cycles": "199_996_432_663_561",
+        "memory_size": "20_295_019",
+        "module_hash": "6c4deef8bb63072fb61af51b81f21c3c920d5a8259166eed92f5f8f8309211b3",
+        "reserved_cycles": "0",
+        "stable_memory_size": "1_376_256",
+        "version": 2,
+        "wasm_binary_size": "751_813",
+        "wasm_memory_size": "18_153_472"
+      },
+      "store_stats_after": [
+        4,
+        0,
+        21,
+        21504,
+        1327616,
+        1327616,
+        1376256,
+        1327616
+      ],
+      "store_stats_before": [
+        4,
+        0,
+        17,
+        20480,
+        1327616,
+        1327616,
+        1376256,
+        1327616
+      ],
+      "wall_ms": 281
+    },
+    {
+      "actual_string_length": 40000,
+      "all_values_verified": true,
+      "charged_cycles": "2130020868",
+      "expected_failure": false,
+      "info_after": [
+        2,
+        3,
+        40000,
+        77,
+        62859286
+      ],
+      "info_before": [
+        1,
+        3,
+        40000,
+        0,
+        59918190
+      ],
+      "item_count": 3,
+      "mode": "stack-dense8",
+      "placement": "stable",
+      "rejection": null,
+      "static_item_charge": 80052,
+      "status_after": {
+        "cycles": "199_996_246_339_379",
+        "memory_size": "20_550_170",
+        "module_hash": "02e6ff9728aec5b3a587e048484cec26048a5d4805a4f8a534202518f6aac478",
+        "reserved_cycles": "0",
+        "stable_memory_size": "1_376_256",
+        "version": 3,
+        "wasm_binary_size": "1_006_772",
+        "wasm_memory_size": "18_153_472"
+      },
+      "status_before": {
+        "cycles": "199_998_377_868_247",
+        "memory_size": "20_295_019",
+        "module_hash": "6c4deef8bb63072fb61af51b81f21c3c920d5a8259166eed92f5f8f8309211b3",
+        "reserved_cycles": "0",
+        "stable_memory_size": "1_376_256",
+        "version": 2,
+        "wasm_binary_size": "751_813",
+        "wasm_memory_size": "18_153_472"
+      },
+      "store_stats_after": [
+        4,
+        0,
+        21,
+        217344,
+        1327616,
+        1327616,
+        1376256,
+        1327616
+      ],
+      "store_stats_before": [
+        4,
+        0,
+        17,
+        216320,
+        1327616,
+        1327616,
+        1376256,
+        1327616
+      ],
+      "wall_ms": 77
+    }
+  ],
+  "runner_binary_sha256": "8fb90fa1dd5bb63a77c7c3e536feb7a8e755f1d1fd874656c8b865dad5c5129a",
+  "runner_source_sha256": "e5e7604f07a896fb2de07c298a2a0253a395999a4fe9cf4eaf3e43a00c4feddf",
+  "server_binary_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "server_pid": 3309747
+}

@@ -1,0 +1,83 @@
+diff --git a/docs/initpath.md b/docs/initpath.md
+index aaf65e39..a825d557 100644
+--- a/docs/initpath.md
++++ b/docs/initpath.md
+@@ -112,6 +112,13 @@ Payloads keep their separate Runtime/Nyxus ownership and normal allocators.
+ [Runtime memory](runtime-memory.md) describes the optional Nyxus placement bands;
+ the packed SDK headers do not reserve payload capacity.
+ 
++RRT Fourcans also stores its one `Rc<Root>` header in the existing SDK `HotRoot`
++interval. The manual root owns the unique init/admission exports and fixes that
++header's type for the executable lifetime. Shutdown detaches it before draining
++and dropping the service graph; native tests retain the ordinary TLS backing
++selected by `RootKey`. The fixture costs above are their recorded observations,
++not measurements of this RRT root placement change.
++
+ The historical [compact raw tree reference](../research/experiments/2026-10-21-stable-first-read/README.md)
+ uses core-only `no_std`, direct `ic0`
+ calls, no allocator and one aligned static workspace. The complete SDK fixture
+diff --git a/rrt/bench/fourcans/src/root/mod.rs b/rrt/bench/fourcans/src/root/mod.rs
+index dfd90615..f1aa0c21 100644
+--- a/rrt/bench/fourcans/src/root/mod.rs
++++ b/rrt/bench/fourcans/src/root/mod.rs
+@@ -3,7 +3,9 @@
+ mod admission;
+ #[cdk_rsx::root(init=initialize,restore=restore,check=check_upgrade,shutdown=shutdown,arguments=(cdk_rsx::Principal,cdk_rsx::wire::Nat,u64,cdk_rsx::wire::Nat,cdk_rsx::wire::Nat,cdk_rsx::wire::Nat))]
+ pub mod memory;
+-use cdk_rsx::transient::{Reclaimable, ReclaimableKey, TransientRoot};
++#[cfg(not(target_family = "wasm"))]
++use cdk_rsx::transient::Reclaimable;
++use cdk_rsx::transient::{RootKey, TransientRoot};
+ use cdk_rsx::{Principal, wire::Nat};
+ use cdk_rsx_common::{Error, Result};
+ use cdk_rsx_reactor::{
+@@ -269,9 +271,17 @@ fn configuration(
+         settings,
+     })
+ }
++#[cfg(target_family = "wasm")]
++static APP: cdk_rsx::transient::HotRoot<Rc<Root>> = {
++    // SAFETY: this root owns the unique init/admission exports, fixes Rc<Root>
++    // for the executable lifetime and clears this slot before KEEP. Canonical
++    // startup resets the SDK's disjoint root interval before constructing it.
++    unsafe { cdk_rsx::transient::HotRoot::new() }
++};
++#[cfg(not(target_family = "wasm"))]
+ thread_local! {static APP:Reclaimable<Option<Rc<Root>>>=const{Reclaimable::new()};}
+ pub fn current() -> Rc<Root> {
+-    APP.with_borrow(|app| app.as_ref().expect("Fourcans not initialized").clone())
++    RootKey::with(&APP, Rc::clone)
+ }
+ pub fn checked<T>(result: Result<T>) -> T {
+     result.unwrap_or_else(|error| cdk_rsx::trap(format!("RRT Fourcans: {error:?}")))
+@@ -283,10 +293,7 @@ pub fn with<T>(f: impl for<'a, 's> FnOnce(RootView<'a, Scope<'s>>) -> Result<T>)
+     checked(current().with(f))
+ }
+ fn install_app(app: Rc<Root>) -> Result<()> {
+-    APP.with_borrow_mut(|slot| {
+-        assert!(slot.is_none(), "Fourcans already initialized");
+-        *slot = Some(app.clone());
+-    });
++    RootKey::install(&APP, app.clone());
+     #[cfg(target_family = "wasm")]
+     crate::start_runtime(app)?;
+     #[cfg(target_family = "wasm")]
+@@ -339,7 +346,8 @@ pub fn check_upgrade() -> Result<()> {
+     })
+ }
+ fn clear_app() {
+-    let app = APP.take().flatten();
++    let app = (!RootKey::is_empty(&APP)).then(current);
++    RootKey::clear(&APP);
+     if let Some(app) = app {
+         checked(cdk_rsx_reactor::ic::shutdown());
+         cdk_rsx_rechain::ic::shutdown();
+@@ -353,7 +361,7 @@ fn clear_app() {
+     }
+ }
+ fn app_clear() -> bool {
+-    APP.inspect(|saved| saved.is_none_or(Option::is_none))
++    RootKey::is_empty(&APP)
+ }
+ static TRANSIENT_ROOTS: &[TransientRoot] = &[
+     TransientRoot {

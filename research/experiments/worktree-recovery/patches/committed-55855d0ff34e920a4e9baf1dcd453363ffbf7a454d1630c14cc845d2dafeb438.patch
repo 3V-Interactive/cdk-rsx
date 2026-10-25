@@ -1,0 +1,1190 @@
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/chat-rsx/bench/session.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/chat-rsx/bench/session.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..991eb762b3f5cfaaccba445d9b48f77aeff6372b
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/chat-rsx/bench/session.mjs
+@@ -0,0 +1,86 @@
++import {spawn} from 'node:child_process';
++import {once} from 'node:events';
++import {mkdtemp, readFile, rm, mkdir} from 'node:fs/promises';
++import {fileURLToPath} from 'node:url';
++import assert from 'node:assert/strict';
++import {join, resolve} from 'node:path';
++import {setTimeout as delay} from 'node:timers/promises';
++import {PocketIc} from '@dfinity/pic';
++import {installSingleSubmissionTick} from './strict-tick.mjs';
++
++export function instanceOptions(subnets = 8, processingTimeoutMs = 120_000) {
++  return {application: Array.from({length: subnets}, () => ({state: {type: 'new'},
++    enableDeterministicTimeSlicing: true, enableBenchmarkingInstructionLimits: false})), processingTimeoutMs};
++}
++
++export async function createSession({binary, subnets = 8, processingTimeoutMs = 120_000, observeTick} = {}) {
++  if (!binary) throw new Error('A PocketIC binary is required; pass --pocket-ic or POCKET_IC_BIN');
++  const serverUrl = process.env.RRT_PIC_SERVER_URL;
++  if (serverUrl) {
++    const pic = await PocketIc.create(serverUrl, instanceOptions(subnets, processingTimeoutMs));
++    // The caller owns this server (and its viewer). Delete only our instance;
++    // the server retains its bounded trace for inspection after the run.
++    return configureSession(pic, () => pic.tearDown(), () => '', observeTick);
++  }
++  const stateRoot = process.env.RRT_PIC_STATE_DIR
++    ? resolve(process.env.RRT_PIC_STATE_DIR)
++    : fileURLToPath(new URL('../../../tmp/chat-rsx-state/', import.meta.url));
++  await mkdir(stateRoot, {recursive: true});
++  const directory = await mkdtemp(join(stateRoot, 'pic-'));
++  const portFile = join(directory, 'port');
++  const child = spawn(binary, ['--ip-addr', '127.0.0.1', '--port-file', portFile,
++    '--log-levels', 'pocket_ic_server=error,tower_http=error,axum::rejection=error'], {
++    stdio: ['ignore', 'ignore', 'pipe'], env: {...process.env, TMPDIR: directory, TMP: directory, TEMP: directory},
++  });
++  let failure, diagnostics = '', closed = false;
++  child.on('error', error => {failure = error});
++  child.stderr.on('data', bytes => {diagnostics = (diagnostics + bytes.toString()).slice(-65_536)});
++  async function shutdown() {
++    if (closed) return;
++    closed = true;
++    if (child.exitCode === null && child.signalCode === null && child.pid) {
++      const exited = once(child, 'exit');
++      child.kill('SIGTERM');
++      const force = setTimeout(() => child.kill('SIGKILL'), 2_000);
++      try {await exited} finally {clearTimeout(force)}
++    }
++    await rm(directory, {recursive: true, force: true});
++  }
++  try {
++    let port;
++    const deadline = Date.now() + 90_000;
++    while (!port) {
++      if (failure || child.exitCode !== null || child.signalCode !== null) {
++        throw new Error(`PocketIC failed to start: ${failure ?? diagnostics}`);
++      }
++      try {port = Number(await readFile(portFile, 'utf8'))} catch (error) {
++        if (error.code !== 'ENOENT') throw error;
++      }
++      if (port) break;
++      if (Date.now() >= deadline) throw new Error(`PocketIC startup timed out: ${diagnostics}`);
++      await delay(100);
++    }
++    const pic = await PocketIc.create(`http://127.0.0.1:${port}`, instanceOptions(subnets, processingTimeoutMs));
++    return configureSession(pic, shutdown, () => diagnostics, observeTick);
++  } catch (error) {await shutdown(); throw error}
++}
++
++function configureSession(pic, shutdown, diagnostics, observeTick) {
++  installSingleSubmissionTick(pic, observeTick);
++  const getTime = pic.getTime.bind(pic);
++  pic.getTime = async () => {
++    const raw = await getTime(), millis = Math.round(raw);
++    assert.ok(Math.abs(raw - millis) < 0.001, 'Unexpected nonintegral benchmark clock');
++    return millis;
++  };
++  // Unsupported scheduler profiling stays absent; heap tracing is independent.
++  let profileSupported = true;
++  const profile = async () => {
++    if (!profileSupported) return null;
++    const response = await pic.client.serverClient.request({method: 'GET', path: `${pic.client.instancePath}/read/reactor_profile`});
++    if (response.status === 404) {profileSupported = false; return null}
++    if (!response.ok) throw new Error(`PocketIC profiling returned HTTP ${response.status}`);
++    return response.json();
++  };
++  return {pic, shutdown, profile, diagnostics};
++}
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/chat-rsx/bench/strict-tick.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/chat-rsx/bench/strict-tick.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7edc70a78bec116573d9b363e3f10ddd80f5bd07
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/chat-rsx/bench/strict-tick.mjs
+@@ -0,0 +1,45 @@
++import assert from 'node:assert/strict';
++import {setTimeout as delay} from 'node:timers/promises';
++
++// Pic 0.16.1 retries jsonPost after an ambiguous result-poll failure. A tick
++// must have one accepted submission: replaying it silently adds replica rounds.
++export function installSingleSubmissionTick(pic, observe = () => {}, wait = delay) {
++  const client = pic.client;
++  const server = client.serverClient;
++  assert.equal(typeof server.request, 'function');
++  assert.match(client.instancePath, /^\/instances\/\d+$/);
++  client.tick = async () => {
++    client.assertInstanceNotDeleted();
++    const path = `${client.instancePath}/update/tick`;
++    observe({kind: 'tick-post', path});
++    const response = await server.request({method: 'POST', path,
++      headers: {'Content-Type': 'application/json'}, body: new TextEncoder().encode('{}')});
++    const body = await response.json();
++    observe({kind: 'tick-accepted', status: response.status});
++    if (response.status === 200) {
++      assert.ok(body === null || (!('message' in body) && !('state_label' in body)));
++      return body;
++    }
++    assert.equal(response.status, 202, 'Unexpected tick response; refusing to resubmit');
++    assert.equal(typeof body.state_label, 'string');
++    assert.equal(typeof body.op_id, 'string');
++    const resultPath = `/read_graph/${body.state_label}/${body.op_id}`;
++    const deadline = Date.now() + server.processingTimeoutMs;
++    while (Date.now() < deadline) {
++      try {
++        const result = await server.request({method: 'GET', path: resultPath});
++        const value = await result.json();
++        if (result.status === 200 && (value === null || (!('message' in value) && !('state_label' in value)))) {
++          observe({kind: 'tick-result', status: result.status});
++          return value;
++        }
++        observe({kind: 'tick-pending', status: result.status});
++      } catch (error) {
++        // Retrying the read of an accepted operation is safe; reposting is not.
++        observe({kind: 'tick-result-read-error', error: String(error)});
++      }
++      await wait(10);
++    }
++    throw new Error('Accepted tick result timed out; operation was not resubmitted');
++  };
++}
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/chat-rsx/scripts/verify-build.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/chat-rsx/scripts/verify-build.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f408d7b44d48e76230c28d22a8ceddf6f59ec431
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/chat-rsx/scripts/verify-build.mjs
+@@ -0,0 +1,36 @@
++import {readFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {resolve} from 'node:path';
++import {fileURLToPath, pathToFileURL} from 'node:url';
++
++const defaultManifest = fileURLToPath(new URL('../build/manifest.json', import.meta.url));
++
++/** Refuse stale Wasm, generated bindings, libraries or compiler/plugin inputs. */
++export async function verifyBuild(manifestPath = defaultManifest) {
++  const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
++  const records = new Map();
++  function collect(value) {
++    if (!value || typeof value !== 'object') return;
++    if (typeof value.path === 'string' && typeof value.sha256 === 'string') {
++      const previous = records.get(value.path);
++      if (previous && previous.sha256 !== value.sha256) throw new Error(`Conflicting provenance for ${value.path}`);
++      records.set(value.path, value);
++    }
++    for (const item of Object.values(value)) if (item && typeof item === 'object') collect(item);
++  }
++  collect(manifest);
++  const mismatches = [];
++  const checked = await Promise.allSettled([...records.values()].map(async expected => {
++    const bytes = await readFile(expected.path);
++    const hash = createHash('sha256').update(bytes).digest('hex');
++    if (hash !== expected.sha256 || bytes.length !== expected.bytes) mismatches.push(expected.path);
++  }));
++  for (const result of checked) if (result.status === 'rejected') throw result.reason;
++  if (mismatches.length) throw new Error(`Build inputs or outputs changed; run npm run build:\n${mismatches.join('\n')}`);
++  return {manifest, filesChecked: records.size};
++}
++
++if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
++  const {filesChecked} = await verifyBuild(process.argv[2]);
++  console.log(`Verified ${filesChecked} build input and output hashes.`);
++}
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/fourcans-rsx/bench/native-memory-trace.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/fourcans-rsx/bench/native-memory-trace.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b283860ab1a7c044b572a0d59ac8f739935503f
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/bench/fourcans-rsx/bench/native-memory-trace.mjs
+@@ -0,0 +1,115 @@
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import {mkdir, writeFile} from 'node:fs/promises';
++import {gzipSync} from 'node:zlib';
++import {fileURLToPath} from 'node:url';
++
++const body = canisterId => ({canister_id: Buffer.from(canisterId.toUint8Array()).toString('base64')});
++const sha = bytes => createHash('sha256').update(bytes).digest('hex');
++const fields = ['executions', 'instructions', 'pageAccessInstructions', 'access64', 'dirty64', 'errors'];
++const empty = () => Object.fromEntries(fields.map(name => [name, 0]));
++
++export function rangeCount(ranges) {
++  let count = 0, previous = -1;
++  for (const [start, end] of ranges) {
++    assert.ok(Number.isSafeInteger(start) && Number.isSafeInteger(end) && start >= 0 && end > start);
++    assert.ok(start >= previous, 'Trace ranges must be sorted and disjoint');
++    count += end - start;
++    previous = end;
++  }
++  return count;
++}
++
++export function summarizeTrace(trace) {
++  assert.equal(trace.wasm_page_size, 65536);
++  const replicated = empty(), discarded = empty(), byApi = {};
++  let previous = -1;
++  for (const row of trace.executions) {
++    assert.ok(Number.isSafeInteger(row.sequence_number) && row.sequence_number > previous);
++    previous = row.sequence_number;
++    const api = row.api_type.toLowerCase();
++    const measured = row.dirty_pages_tracked && !api.includes('query') && !api.includes('inspect')
++      && !api.startsWith('composite ');
++    const values = {executions: 1, instructions: row.instructions,
++      pageAccessInstructions: row.page_access_instructions,
++      access64: rangeCount(row.accessed_pages), dirty64: rangeCount(row.dirty_pages),
++      errors: row.outcome === 'error' ? 1 : 0};
++    for (const value of Object.values(values)) assert.ok(Number.isSafeInteger(value) && value >= 0);
++    const target = measured ? replicated : discarded;
++    const group = byApi[row.api_type] ??= {...empty(), measured};
++    assert.equal(group.measured, measured);
++    for (const name of fields) {target[name] += values[name]; group[name] += values[name]}
++  }
++  return {replicated, discarded, byApi, firstSequence: trace.executions[0]?.sequence_number ?? null,
++    lastSequence: trace.executions.at(-1)?.sequence_number ?? null};
++}
++
++// Keep the SDK's existing 202/busy polling, but archive the exact HTTP payload.
++// JSON.parse rounds u64 time_nanos; archival must happen before that conversion.
++// The caller serializes exports, so no other request can overlap this hook.
++export async function readRawTrace(pic, canisterId) {
++  const server = pic.client.serverClient, original = server.request;
++  let raw;
++  server.request = async function(init) {
++    const response = await original.call(this, init);
++    if (response.ok) {
++      const text = await response.clone().text();
++      if (/"wasm_page_size"\s*:/.test(text) && /"executions"\s*:/.test(text)) raw = text;
++    }
++    return response;
++  };
++  try {
++    const trace = await pic.client.post('/read/get_memory_access_trace', body(canisterId));
++    assert.equal(typeof raw, 'string', 'Exact trace HTTP payload was not captured');
++    return {trace, raw};
++  } finally {server.request = original}
++}
++
++export async function startNativeMemoryTrace(pic, cells, directory, prefix) {
++  for (const cell of cells) await pic.client.post('/update/start_memory_access_tracing', body(cell.canisterId));
++  const root = new URL(`memory-trace/${prefix}/`, directory);
++  let stopped = false;
++  const saved = new Map();
++  return {
++    async capture(phase, {archive = true} = {}) {
++      assert.ok(!saved.has(phase), 'Trace phase already exported');
++      const destination = new URL(`${phase}/`, root);
++      await mkdir(destination, {recursive: true});
++      const files = [], replicated = empty(), discarded = empty(), byApi = {};
++      for (const [index, cell] of cells.entries()) {
++        const {trace, raw} = await readRawTrace(pic, cell.canisterId);
++        const compressed = archive ? gzipSync(Buffer.from(raw)) : null;
++        const path = new URL(`${cell.canisterId.toText()}.json.gz`, destination);
++        if (archive) await writeFile(path, compressed, {flag: 'wx'});
++        let summary;
++        try {summary = summarizeTrace(trace)} catch (error) {
++          // Totals-only snapshots still retain malformed evidence before failing.
++          if (!archive) await writeFile(path, gzipSync(Buffer.from(raw)), {flag: 'wx'});
++          throw error;
++        }
++        files.push({cell: index, canisterId: cell.canisterId.toText(), path: archive ? fileURLToPath(path) : null,
++          rawBytes: Buffer.byteLength(raw), rawSha256: sha(raw), gzipSha256: compressed ? sha(compressed) : null, ...summary});
++        for (const name of fields) {
++          replicated[name] += summary.replicated[name];
++          discarded[name] += summary.discarded[name];
++        }
++        for (const [api, values] of Object.entries(summary.byApi)) {
++          const combined = byApi[api] ??= {...empty(), measured: values.measured};
++          assert.equal(combined.measured, values.measured);
++          for (const name of fields) combined[name] += values[name];
++        }
++      }
++      const result = {phase, rawArchived: archive, replicated, discarded, byApi, files,
++        scope: 'Native host heap tracking of complete finished entries; aborted DTS attempts are not emitted. Replicated totals exclude all query/inspect APIs; query/error rows remain in exact raw JSON. Page access is a component of complete instructions, not an additional fee.'};
++      await writeFile(new URL('index.json', destination), JSON.stringify(result, null, 2) + '\n', {flag: 'wx'});
++      saved.set(phase, result);
++      return result;
++    },
++    async stop() {
++      if (stopped) return;
++      for (const cell of cells) await pic.client.post('/update/stop_memory_access_tracing', body(cell.canisterId));
++      stopped = true;
++    },
++    has(phase) {return saved.has(phase)},
++  };
++}
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/arena-lifecycle.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/arena-lifecycle.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..25a71ff1eb6ca3684aba4872142b5c31f7b2ee0c
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/arena-lifecycle.mjs
+@@ -0,0 +1,156 @@
++// Actual IC tests for the composable native runtime. Use independently built
++// source variants; never patch a Wasm to simulate a schema or business change.
++import assert from 'node:assert/strict';
++import {readFile, writeFile, mkdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {gzipSync} from 'node:zlib';
++import {resolve, join, relative} from 'node:path';
++import {pathToFileURL, fileURLToPath} from 'node:url';
++
++const option = (name, fallback) => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
++const required = name => {const value = option(name); assert.ok(value, `Missing --${name}=...`); return resolve(value)};
++const source = resolve(option('source-root', fileURLToPath(new URL('../../',import.meta.url))));
++const output = required('output');
++const relativeOutput = relative(join(source, 'rrt/tmp'), output);
++assert.ok(relativeOutput && !relativeOutput.startsWith('..') && !relativeOutput.startsWith('/'), 'Output must be a new directory under the source checkout rrt/tmp directory');
++const binary = required('pocket-ic');
++const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
++const stringify = value => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? v.toString() : v, 2) + '\n';
++const {createSession} = await import(pathToFileURL(join(source, 'rrt/bench/chat-rsx/bench/session.mjs')));
++const {createWireActor, encodeWireInit} = await import(pathToFileURL(join(source, 'ver1/tools/wire-client.mjs')));
++const {verifyBuild} = await import(pathToFileURL(join(source, 'rrt/bench/chat-rsx/scripts/verify-build.mjs')));
++await mkdir(output, {recursive: false});
++const report = {status: 'running', started_at: new Date().toISOString(), checks: {}, snapshots: {}, rejections: {}, artifacts: {},
++  scope: 'Nested native root conversion and allocator/teardown lifecycle fixture; no pending async work or Heavy16 performance claim',
++  runner: {path: fileURLToPath(import.meta.url), sha256: sha256(await readFile(fileURLToPath(import.meta.url)))},
++  server: {path: binary, sha256: sha256(await readFile(binary)), url: process.env.RRT_PIC_SERVER_URL ?? null}};
++const save = () => writeFile(join(output, 'result.json'), stringify(report));
++const passed = async name => {report.checks[name] = true; await save(); console.log(`PASS ${name}`)};
++let session;
++try {
++  const artifacts = {};
++  for (const name of ['v1', 'business', 'v2', 'incompatible']) {
++    const directory = required(name), manifestPath = join(directory, 'manifest.json');
++    const {manifest, filesChecked} = await verifyBuild(manifestPath);
++    assert.equal(manifest.format, 'rrt-typed-root-artifacts-v1');
++    assert.equal(manifest.sourceUnchangedDuringBuild, true);
++    const features = {v1: [], business: ['business-two'], v2: ['revision-two'], incompatible: ['incompatible-layout']};
++    assert.deepEqual(manifest.features, features[name], `${name} source features`);
++    const wasm = await readFile(join(directory, 'reactor_cell.wasm'));
++    const raw = await readFile(join(directory, 'reactor_cell.raw.wasm'));
++    const iface = JSON.parse(await readFile(join(directory, 'reactor_cell.wire.json'), 'utf8'));
++    artifacts[name] = {wasm, iface};
++    report.artifacts[name] = {directory, manifest_sha256: sha256(await readFile(manifestPath)), files_checked: filesChecked,
++      wasm_sha256: sha256(wasm), raw_sha256: sha256(raw), wasm_bytes: wasm.length, commit: manifest.commit, features: manifest.features};
++  }
++  assert.notEqual(report.artifacts.v1.raw_sha256, report.artifacts.business.raw_sha256, 'Business change must be a different compiler output');
++  assert.notEqual(report.artifacts.v1.wasm_sha256, report.artifacts.business.wasm_sha256);
++  await passed('four_source_built_variants_verified');
++  session = await createSession({binary, subnets: 1});
++  const pic = session.pic;
++  const canisterId = await pic.createCanister({cycles: 100_000_000_000_000n});
++  report.canister_id = canisterId.toText();
++  const init = encodeWireInit(artifacts.v1.iface, [7n]);
++  await pic.installCode({canisterId, wasm: gzipSync(artifacts.v1.wasm), arg: init});
++  const actor = name => createWireActor({pic, canisterId, interface: artifacts[name].iface});
++  let api = actor('v1');
++  const keep = (name, skip = false) => pic.upgradeCanister({canisterId, wasm: gzipSync(artifacts[name].wasm), arg: init,
++    upgradeModeOptions: {skip_pre_upgrade: skip ? [true] : [], wasm_memory_persistence: [{keep: null}]}});
++  const checksum = values => values.reduce((a, b) => BigInt.asUintN(64, a * 31n + b), 0n);
++  const values = [7n, 8n];
++  let increments = 0n;
++  function assertPayload(snapshot) {
++    assert.equal(snapshot.value, 7n + increments);
++    assert.equal(snapshot.len, BigInt(values.length));
++    assert.equal(snapshot.checksum, checksum(values));
++    assert.equal(snapshot.leaf.value, 17n + increments);
++    assert.equal(snapshot.leaf.len, 2048n);
++    assert.equal(snapshot.leaf.checksum, checksum(Array.from({length: 2048}, (_, n) => BigInt((17 + n) % 251))));
++    assert.equal(snapshot.leaf.strong, 2n, 'Exactly one retained owner and one inventoried transient alias');
++    assert.equal(snapshot.branch, 55n); // Branch seed 27 plus its own leaf seed 28.
++    assert.ok(snapshot.buffer > 0n && snapshot.leaf.buffer > 0n);
++  }
++  async function append(count, seed) {
++    const snapshot = await api.append(count, seed);
++    increments += BigInt(count);
++    for (let n = 0; n < count; n++) values.push(seed + BigInt(n));
++    assertPayload(snapshot);
++    return snapshot;
++  }
++  async function reject(name, operation, pattern) {
++    let failure;
++    try {await operation()} catch (error) {failure = String(error)}
++    assert.ok(failure, `${name} must reject`);
++    if (pattern) assert.match(failure, pattern);
++    report.rejections[name] = failure;
++  }
++  const installed = await api.state();
++  assertPayload(installed);
++  assert.equal(installed.schema, 1); assert.equal(installed.business, 1);
++  assert.equal(installed.added, 0n); assert.equal(installed.leaf.added, 0n);
++  assert.equal(installed.fail_upgrade, false);
++  report.snapshots.installed = installed;
++  await passed('v1_install_has_one_nested_root_and_inventoried_alias');
++  let before = await append(128, 100n);
++  assert.deepEqual(await api.tree_probe(), {moved: true, cycle_rejected: true, forgotten_retired: true, stale_rejected: true});
++  assert.deepEqual(await api.state(), before);
++  await passed('child_move_cycle_rejection_forgotten_ticket_retirement_and_stale_binding');
++  await reject('ordinary_late_trap', () => api.trap_after_append(4096, 900n), /intentional retained allocator rollback/);
++  assert.deepEqual(await api.state(), before);
++  before = await append(17, 500n);
++  await passed('ordinary_ic_trap_rolls_back_native_allocations_and_payloads');
++  await keep('business'); api = actor('business');
++  before = {...before, business: 2};
++  assert.deepEqual(await api.state(), before);
++  await passed('changed_business_wasm_preserves_native_addresses_and_payloads');
++  for (let n = 0; n < 3; n++) {
++    await keep('business');
++    assert.deepEqual(await api.state(), before);
++  }
++  await passed('repeated_keep_drops_transient_cycle_and_retained_alias_before_static_reset');
++  await reject('skip_old_shutdown', () => keep('business', true));
++  assert.deepEqual(await api.state(), before);
++  await passed('clean_marker_cannot_be_reused_by_skip_pre_upgrade');
++  await reject('incompatible_physical_layout', () => keep('incompatible'));
++  assert.deepEqual(await api.state(), before);
++  await passed('changed_physical_layout_rejected_without_reinterpreting_saved_state');
++  await api.set_upgrade_failure(true);
++  before = await api.state(); assertPayload(before); assert.equal(before.fail_upgrade, true);
++  await reject('nested_conversion_late_trap', () => keep('v2'), /intentional nested root conversion rollback/);
++  assert.deepEqual(await api.state(), before);
++  await append(9, 700n);
++  await api.set_upgrade_failure(false);
++  before = await api.state(); assertPayload(before);
++  await passed('nested_conversion_trap_restores_old_code_memory_allocator_and_services');
++  report.snapshots.before_conversion = before;
++  await keep('v2'); api = actor('v2');
++  const converted = await api.state();
++  assert.deepEqual(converted, {...before, schema: 2, business: 1, added: 900n, leaf: {...before.leaf, added: 700n}});
++  assertPayload(converted);
++  report.snapshots.converted = converted;
++  await passed('root_and_children_convert_without_copying_unchanged_payload_buffers');
++  for (let n = 0; n < 2; n++) {
++    await keep('v2');
++    assert.deepEqual(await api.state(), converted);
++  }
++  await passed('already_converted_root_reopens_without_reapplying_v1_conversion');
++  const final = await append(256, 1000n);
++  assert.deepEqual(await api.tree_probe(), {moved: true, cycle_rejected: true, forgotten_retired: true, stale_rejected: true});
++  assert.deepEqual(await api.state(), final);
++  report.snapshots.final = final;
++  await passed('converted_modules_continue_to_mutate_and_manage_nested_owners');
++  const freshId = await pic.createCanister({cycles: 100_000_000_000_000n});
++  await pic.installCode({canisterId: freshId, wasm: gzipSync(artifacts.v2.wasm), arg: encodeWireInit(artifacts.v2.iface, [7n])});
++  const fresh = await createWireActor({pic, canisterId: freshId, interface: artifacts.v2.iface}).state();
++  assert.deepEqual(fresh, {...installed, schema: 2, added: 900n, buffer: fresh.buffer, leaf: {...installed.leaf, added: 700n, buffer: fresh.leaf.buffer}});
++  assert.ok(fresh.buffer > 0n && fresh.leaf.buffer > 0n);
++  report.snapshots.fresh_v2 = fresh;
++  await passed('fresh_v2_install_needs_no_historical_root');
++  report.status = 'passed';
++} catch (error) {
++  report.status = 'failed'; report.error = String(error.stack ?? error); throw error;
++} finally {
++  report.finished_at = new Date().toISOString();
++  await save();
++  if (session) await session.shutdown();
++}
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/callback-safety-logs.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/callback-safety-logs.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..13dd715fd4ad8459bced94c0a35d304477169377
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/callback-safety-logs.mjs
+@@ -0,0 +1,49 @@
++// Add read-only IC log evidence to the frozen callback runner/artifact.
++// The original runner remains byte-identical to its canonical source receipt.
++import assert from 'node:assert/strict';
++import {readFile,writeFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {resolve,join} from 'node:path';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++const output=resolve(process.argv[3]);
++const tools=resolve(process.argv[4]??fileURLToPath(new URL('../../',import.meta.url)));
++const load=relative=>import(pathToFileURL(join(tools,relative)));
++const {PocketIc}=await load('rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/index.js');
++const {Principal}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/principal/index.js');
++const {IDL}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/candid/index.js');
++const records=new Map();
++const originalQuery=PocketIc.prototype.queryCall;
++const originalTearDown=PocketIc.prototype.tearDown;
++PocketIc.prototype.queryCall=async function(request) {
++  const response=await originalQuery.call(this,request);
++  if(request.method==='state'||request.method==='workflow') {
++    const reply=await this.client.queryCall({canisterId:Principal.managementCanister(),sender:Principal.anonymous(),
++      effectivePrincipal:{canisterId:request.canisterId},method:'fetch_canister_logs',
++      payload:new Uint8Array(IDL.encode([IDL.Record({canister_id:IDL.Principal})],[{canister_id:request.canisterId}]))});
++    const rows=IDL.decode([IDL.Record({canister_log_records:IDL.Vec(IDL.Record({
++      idx:IDL.Nat64,timestamp_nanos:IDL.Nat64,content:IDL.Vec(IDL.Nat8),
++    }))})],reply.body)[0].canister_log_records;
++    for(const row of rows) {
++      const canister=request.canisterId.toText();
++      records.set(`${canister}/${row.idx}`,{canister,index:String(row.idx),time:String(row.timestamp_nanos),
++        text:new TextDecoder().decode(row.content)});
++    }
++  }
++  return response;
++};
++PocketIc.prototype.tearDown=async function(...args) {
++  try {
++    const logs=[...records.values()];
++    const expected=['intentional real Reactor finalization callback trap','intentional real native mapper callback trap','intentional real handler callback trap'];
++    const counts=Object.fromEntries(expected.map(message=>[message,logs.filter(row=>row.text.includes(message)).length]));
++    await writeFile(join(output,'callback-trap-logs.json'),JSON.stringify({
++      counts,logs,collector_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex'),
++      scope:'Read-only IC management fetch_canister_logs after ordinary query observations; exact artifact identity is bound by adjacent actual-ic.json',
++    },null,2)+'\n');
++    assert.equal(counts[expected[0]],1,'real Reactor callback trap ran once');
++    assert.equal(counts[expected[1]],1,'real native mapper callback trap ran once');
++    assert.equal(counts[expected[2]],2,'both real handler callback traps ran');
++    console.log('IC canister logs prove all four intentional awaited callback trap branches executed');
++  } finally { await originalTearDown.apply(this,args); }
++};
++await import('./callback-safety.mjs');
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/callback-safety.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/callback-safety.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6cd3b6046a9f7fc82137da0951cda02a5c37b037
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/callback-safety.mjs
+@@ -0,0 +1,181 @@
++// Real SDK call_on_cleanup gates. No manual ingress callback impersonation.
++import assert from 'node:assert/strict';
++import {readFile, writeFile, mkdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {gzipSync} from 'node:zlib';
++import {resolve, join} from 'node:path';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++const [artifactArg, outputArg, sourceArg=fileURLToPath(new URL('../../',import.meta.url))] = process.argv.slice(2);
++assert.ok(artifactArg && outputArg, 'usage: callback-safety.mjs ARTIFACT_DIR OUTPUT_DIR [TOOLS_ROOT]');
++const artifact=resolve(artifactArg), output=resolve(outputArg), source=resolve(sourceArg);
++assert.ok(output.startsWith(join(source,'rrt/tmp/')));
++const load=relative=>import(pathToFileURL(join(source,relative)));
++const {createSession}=await load('rrt/bench/chat-rsx/bench/session.mjs');
++const {createWireActor,encodeWireInit}=await load('ver1/tools/wire-client.mjs');
++const {verifyBuild}=await load('rrt/bench/chat-rsx/scripts/verify-build.mjs');
++const {manifest,filesChecked}=await verifyBuild(join(artifact,'manifest.json'));
++assert.equal(manifest.app,'callback-probe');
++const iface=JSON.parse(await readFile(join(artifact,'reactor_cell.wire.json'),'utf8'));
++const wasm=await readFile(join(artifact,'reactor_cell.wasm'));
++const init=encodeWireInit(iface,[]);
++const session=await createSession({binary:manifest.server.path,subnets:1});
++const {pic}=session, checks=[], rejections=[], snapshots={};
++const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
++const record=name=>{checks.push(name); console.log(name);};
++await mkdir(output,{recursive:false});
++console.log(JSON.stringify({owned_instance:pic.client.instancePath,server:process.env.RRT_PIC_SERVER_URL}));
++async function until(name,test) {
++  for(let round=0;round<250;round++) {
++    if(await test()) return;
++    await pic.tick();
++  }
++  throw new Error(`callback gate did not settle: ${name}`);
++}
++async function install() {
++  const id=await pic.createCanister({cycles:100_000_000_000_000n});
++  await pic.installCode({canisterId:id,wasm:gzipSync(wasm),arg:init});
++  return {id,actor:createWireActor({pic,canisterId:id,interface:iface})};
++}
++const control=(cell,flags={})=>cell.actor.controls(!!flags.reject,!!flags.hold,!!flags.exchange,!!flags.native);
++const workflow=async(cell,id)=>(await cell.actor.workflow(id))?.some;
++const calls=(state,input)=>state.native_calls.find(([key])=>key===input)?.[1]??0n;
++const keep=cell=>pic.upgradeCanister({canisterId:cell.id,wasm:gzipSync(wasm),arg:init,
++  upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});
++async function rejectedKeep(cell,expected) {
++  await assert.rejects(()=>keep(cell),error=>{
++    const message=String(error); rejections.push(message); return expected.test(message);
++  });
++}
++async function physicallyIdle(cell) {
++  await until('all physical permits return',async()=>{
++    const s=await cell.actor.state(); return s.physical===0 && s.active===0 && s.callback_units===0 && s.permits===0;
++  });
++}
++async function succeeded(cell,id,value) {
++  await until(`workflow${id} succeeds`,async()=>(await workflow(cell,id))?.status===`Succeeded(${value})`);
++}
++async function blocked(cell,id) {
++  await until(`workflow${id} blocked`,async()=>{
++    const w=await workflow(cell,id), s=await cell.actor.state();
++    return w?.phase.startsWith('Blocked(') && w.uncertain && s.logical===0 && s.physical===0;
++  });
++}
++const identity=w=>({key:w.key,attempt:w.attempt,request:w.request,route:w.route,canister:w.canister,caller:w.caller,expires:w.expires});
++let sender,peer;
++try {
++  sender=await install(); peer=await install();
++  await sender.actor.add_peer(peer.id); await peer.actor.add_peer(sender.id);
++  await control(peer,{reject:true});
++  await sender.actor.send(Uint8Array.of(11,12,13));
++  await until('rejected real exchange releases permit',async()=>{
++    const s=await sender.actor.state(); return s.rejected_exchanges===1n && s.active===0 && s.callback_units===0;
++  });
++  const rejected=snapshots.rejectedExchange=await sender.actor.state();
++  assert.equal(rejected.outgoing,1n); assert.equal(rejected.prepared,1n);
++  assert.equal((await peer.actor.state()).deliveries,0n);
++  await control(peer); await pic.advanceTime(1_100);
++  await until('saved rejected exchange retried',async()=>
++    (await sender.actor.state()).outgoing===0n && (await peer.actor.state()).deliveries===1n);
++  const retried=await sender.actor.state();
++  assert.equal(retried.prepared,2n); assert.deepEqual(retried.packet,rejected.packet);
++  record('real rejected exchange retries the exact packet/sequence/origin and dispatches once');
++
++  await control(sender,{exchange:true});
++  await sender.actor.send(Uint8Array.of(21,22));
++  await until('real acknowledgement trap cleanup',async()=>{
++    const s=await sender.actor.state(); return s.exchange_cleanups===1n && s.active===0 && s.callback_units===0;
++  });
++  await until('receiver dispatched trapped-ack frame',async()=>(await peer.actor.state()).deliveries===2n);
++  const cleanup=snapshots.exchangeCleanup=await sender.actor.state();
++  assert.equal(cleanup.sentinel,0n); assert.equal(cleanup.outgoing,1n); assert.equal(cleanup.prepared,1n);
++  assert.equal(cleanup.permits,0);
++  await rejectedKeep(sender,/requires drained addressed transport/);
++  assert.deepEqual(await sender.actor.state(),cleanup);
++  record('real Reactor callback trap rolls back mutation; cleanup opens a fresh frame and returns permits once');
++  await control(sender); await pic.advanceTime(1_100);
++  await until('original trapped-ack packet drains',async()=>(await sender.actor.state()).outgoing===0n);
++  const exchangeDone=await sender.actor.state();
++  assert.equal(exchangeDone.exchange_cleanups,1n); assert.equal(exchangeDone.prepared,2n);
++  assert.deepEqual(exchangeDone.packet,cleanup.packet);
++  assert.equal((await peer.actor.state()).deliveries,2n);
++  assert.deepEqual((await peer.actor.state()).delivered,Uint8Array.of(11,12,13,21,22));
++  record('pending transport KEEP rejects atomically; original retry later drains without duplicate dispatch');
++
++  await control(peer,{hold:true}); await control(sender,{native:true});
++  const native=await sender.actor.launch(1n);
++  await until('real native response held in peer',async()=>{
++    const s=await sender.actor.state(), p=await peer.actor.state(); return s.physical===1 && calls(p,1n)===1n;
++  });
++  const calling=snapshots.nativeCalling=await workflow(sender,native);
++  assert.equal(calling.phase,'Calling'); assert.equal(calling.attempt,1);
++  assert.equal(calling.uncertain,false);
++  assert.deepEqual(calling.request,Uint8Array.of(1,0,0,0,0,0,0,0));
++  await rejectedKeep(sender,/requires drained callbacks and executor tasks/);
++  assert.deepEqual(await workflow(sender,native),calling);
++  record('live native callback KEEP rejects and preserves exact original Calling/request/deadline');
++  await control(peer);
++  await blocked(sender,native); await physicallyIdle(sender);
++  const nativeBlocked=snapshots.nativeBlocked=await workflow(sender,native);
++  assert.deepEqual(identity(nativeBlocked),identity(calling));
++  assert.equal((await sender.actor.state()).sentinel,0n);
++  assert.equal(calls(await peer.actor.state(),1n),1n);
++  for(let n=0;n<8;n++) await pic.tick();
++  assert.deepEqual(await workflow(sender,native),nativeBlocked);
++  await rejectedKeep(sender,/requires full business and transport drain/);
++  assert.deepEqual(await workflow(sender,native),nativeBlocked);
++  record('native mapper callback trap rolls back sentinel; cleanup reports uncertainty and releases logical/physical slots once');
++  await control(sender);
++  const next=await sender.actor.launch(2n); await succeeded(sender,next,102n); await physicallyIdle(sender);
++  assert.deepEqual(await workflow(sender,native),nativeBlocked);
++  assert.equal(calls(await peer.actor.state(),1n),1n); assert.equal(calls(await peer.actor.state(),2n),1n);
++  record('capacity-one native slot is reusable while original uncertain request remains unchanged and unretried');
++  await sender.actor.reconcile(native,101n); await succeeded(sender,native,101n); await physicallyIdle(sender);
++  const beforeNativeKeep=await sender.actor.state(); assert.equal(beforeNativeKeep.pending,0);
++  await keep(sender); assert.deepEqual(await sender.actor.state(),beforeNativeKeep);
++  record('explicit original-operation reconciliation permits drained KEEP and preserved state');
++
++  await control(peer,{hold:true});
++  const handler=await sender.actor.launch(3n);
++  await until('handler holds physical call',async()=>
++    (await sender.actor.state()).physical===1 && calls(await peer.actor.state(),3n)===1n);
++  const handlerCalling=await workflow(sender,handler);
++  await control(peer); await blocked(sender,handler); await physicallyIdle(sender);
++  const handlerBlocked=snapshots.handlerBlocked=await workflow(sender,handler);
++  assert.deepEqual(identity(handlerBlocked),identity(handlerCalling));
++  const handlerClean=await sender.actor.state(); assert.equal(handlerClean.handler_cleanups,1n); assert.equal(handlerClean.sentinel,0n);
++  await sender.actor.reconcile(handler,103n); await succeeded(sender,handler,103n); await physicallyIdle(sender);
++  record('real handler callback trap drops owned future in recovery, opens a fresh frame and finalizes Unknown once');
++
++  await control(peer,{hold:true});
++  const early=await sender.actor.launch(4n);
++  await succeeded(sender,early,104n);
++  await until('early sink keeps handler physical lifetime',async()=>
++    (await sender.actor.state()).physical===1 && calls(await peer.actor.state(),4n)===1n);
++  const earlyState=await sender.actor.state(); assert.equal(earlyState.logical,0); assert.equal(earlyState.pending,0);
++  await rejectedKeep(sender,/requires drained callbacks and executor tasks/);
++  await control(peer); await physicallyIdle(sender);
++  assert.equal((await workflow(sender,early)).status,'Succeeded(104)');
++  assert.equal((await sender.actor.state()).handler_cleanups,2n);
++  assert.equal((await sender.actor.state()).sentinel,0n);
++  record('early handler sink ends logical work; callback trap retains result and releases only physical lifetime');
++
++  const missing=await sender.actor.launch(5n); await blocked(sender,missing); await physicallyIdle(sender);
++  assert.equal((await sender.actor.state()).handler_cleanups,2n);
++  await sender.actor.reconcile(missing,105n); await succeeded(sender,missing,105n); await physicallyIdle(sender);
++  record('normal handler return without sink reports Unknown and releases physical slot without trap cleanup');
++  const finalBefore=await sender.actor.state(); assert.equal(finalBefore.pending,0);
++  await keep(sender); assert.deepEqual(await sender.actor.state(),finalBefore);
++  const post=await sender.actor.launch(2n); await succeeded(sender,post,102n); await physicallyIdle(sender);
++  assert.equal(calls(await peer.actor.state(),2n),2n);
++  record('drained KEEP after callback recovery rebinds services and accepts a fresh real native operation');
++  snapshots.final=await sender.actor.state(); snapshots.peer=await peer.actor.state();
++  await writeFile(join(output,'actual-ic.json'),stringify({checks,rejections,snapshots,
++    source_commit:manifest.commit,wasm_sha256:manifest.wasmSha256,filesChecked,
++    server:manifest.server,serverUrl:process.env.RRT_PIC_SERVER_URL,ownedInstance:pic.client.instancePath,
++    runner_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex')}));
++} catch(error) {
++  await writeFile(join(output,'failure.json'),stringify({error:String(error),stack:error.stack,checks,rejections,snapshots,
++    sender:sender?await sender.actor.state().catch(String):null,
++    peer:peer?await peer.actor.state().catch(String):null}));
++  throw error;
++} finally { await session.shutdown(); }
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/sdk-lifecycle.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/sdk-lifecycle.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..bc88b0e35ba3cad4c41c8a2d09bf53e5501297bb
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/sdk-lifecycle.mjs
+@@ -0,0 +1,90 @@
++// Three ordinary SDK applications through the canonical builder and Wire client.
++import assert from 'node:assert/strict';
++import {readFile,writeFile,mkdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {gzipSync} from 'node:zlib';
++import {resolve,join,relative} from 'node:path';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++const option=(name,fallback)=>process.argv.find(value=>value.startsWith(`--${name}=`))?.slice(name.length+3)??fallback;
++const required=name=>{const value=option(name);assert.ok(value,`Missing --${name}=...`);return resolve(value)};
++const source=resolve(option('source-root',fileURLToPath(new URL('../../',import.meta.url))));
++const output=required('output'), binary=required('pocket-ic');
++const within=relative(join(source,'rrt/tmp'),output);
++assert.ok(within&&!within.startsWith('..')&&!within.startsWith('/'));
++const load=path=>import(pathToFileURL(join(source,path)));
++const {verifyBuild}=await load('rrt/bench/chat-rsx/scripts/verify-build.mjs');
++const {createSession}=await load('rrt/bench/chat-rsx/bench/session.mjs');
++const {createWireActor,encodeWireInit}=await load('ver1/tools/wire-client.mjs');
++const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
++const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
++const checks=[],artifacts={};
++await mkdir(output,{recursive:false});
++for(const name of ['quickstart','shop','async']) {
++  const stem=required(name), manifestPath=stem+'.manifest.json';
++  const {manifest,filesChecked}=await verifyBuild(manifestPath);
++  assert.equal(manifest.format,'cdk-rsx-typed-root-artifacts-v1');
++  assert.equal(manifest.sourceUnchangedDuringBuild,true);
++  artifacts[name]={manifest,filesChecked,wasm:await readFile(stem+'.wasm'),
++    iface:JSON.parse(await readFile(stem+'.wire.json','utf8'))};
++}
++const session=await createSession({binary,subnets:1}), {pic}=session;
++async function install(name) {
++  const artifact=artifacts[name], id=await pic.createCanister({cycles:100_000_000_000_000n});
++  const arg=encodeWireInit(artifact.iface,[]);
++  await pic.installCode({canisterId:id,wasm:gzipSync(artifact.wasm),arg});
++  return {id,actor:createWireActor({pic,canisterId:id,interface:artifact.iface}),artifact,arg};
++}
++async function keep(cell) {
++  await pic.upgradeCanister({canisterId:cell.id,wasm:gzipSync(cell.artifact.wasm),arg:cell.arg,
++    upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});
++}
++const pass=name=>{checks.push(name);console.log(name)};
++try {
++  const quick=await install('quickstart');
++  assert.equal(await quick.actor.count(),0n);
++  await quick.actor.put(7n,99);
++  assert.deepEqual(await quick.actor.get(7n),{some:99});
++  assert.equal(await quick.actor.remove(8n),false);
++  await keep(quick);
++  assert.equal(await quick.actor.count(),1n);
++  assert.deepEqual(await quick.actor.get(7n),{some:99});
++  assert.equal(await quick.actor.remove(7n),true);
++  assert.equal(await quick.actor.get(7n),null);
++  pass('quickstart map operations and exact-artifact KEEP preserve typed values');
++
++  const shop=await install('shop');
++  assert.equal(await shop.actor.open_branch(10n),true);
++  assert.equal(await shop.actor.put(10n,20n,125n,7),true);
++  assert.deepEqual(await shop.actor.checkout(10n,20n,2),{some:250n});
++  assert.deepEqual(await shop.actor.item(10n,20n),{some:{price:125n,stock:5}});
++  assert.equal(await shop.actor.checkout(10n,20n,99),null);
++  assert.equal(await shop.actor.set_tax(750),true);
++  await keep(shop);
++  assert.deepEqual(await shop.actor.branches(),[10n]);
++  assert.equal(await shop.actor.tax(),750);
++  assert.deepEqual(await shop.actor.item(10n,20n),{some:{price:125n,stock:5}});
++  assert.equal(await shop.actor.close_branch(10n),true);
++  assert.deepEqual(await shop.actor.branches(),[]);
++  pass('shop nested modules preserve stock and tax through KEEP and release a removed child');
++
++  const async=await install('async'), peer=await install('async');
++  assert.equal(await async.actor.echo(7n),7n);
++  assert.deepEqual(await async.actor.roundtrip(peer.id,11n),{ok:11n});
++  const before=await async.actor.stats();
++  assert.deepEqual(before,{started:1n,completed:1n,rejected:0n,value:11n});
++  await assert.rejects(()=>async.actor.trap_after_increment(),/intentional/);
++  assert.deepEqual(await async.actor.stats(),before);
++  await keep(async);
++  assert.deepEqual(await async.actor.stats(),before);
++  assert.deepEqual(await async.actor.roundtrip(peer.id,12n),{ok:12n});
++  assert.deepEqual(await async.actor.stats(),{started:2n,completed:2n,rejected:0n,value:12n});
++  pass('async native callback, update-trap rollback and drained KEEP retain counters and permit fresh calls');
++  await writeFile(join(output,'result.json'),stringify({status:'PASS',checks,
++    server:{path:binary,sha256:sha(await readFile(binary))},ownedInstance:pic.client.instancePath,
++    artifacts:Object.fromEntries(Object.entries(artifacts).map(([name,a])=>[name,{
++      commit:a.manifest.commit,wasm_sha256:a.manifest.wasmSha256,files_checked:a.filesChecked}])),
++    runner_sha256:sha(await readFile(fileURLToPath(import.meta.url)))}));
++} catch(error) {
++  await writeFile(join(output,'failure.json'),stringify({checks,error:String(error.stack??error)}));
++  throw error;
++} finally {await session.shutdown()}
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/timer-cancellation.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/timer-cancellation.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8cb91f94cb0b3c3e558f6a9f553e67cfaa096c4
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/timer-cancellation.mjs
+@@ -0,0 +1,103 @@
++// Physical timer/real callback qualification; no benchmark endpoint changes.
++import assert from 'node:assert/strict';
++import {readFile, writeFile, mkdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {gzipSync} from 'node:zlib';
++import {resolve, join} from 'node:path';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++const [artifactArg, outputArg, sourceArg=fileURLToPath(new URL('../../',import.meta.url))] = process.argv.slice(2);
++assert.ok(artifactArg && outputArg, 'usage: timer-cancellation.mjs ARTIFACT_DIR OUTPUT_DIR [TOOLS_ROOT]');
++const artifact=resolve(artifactArg), output=resolve(outputArg), source=resolve(sourceArg);
++assert.ok(output.startsWith(join(source,'rrt/tmp/')));
++const load=relative=>import(pathToFileURL(join(source,relative)));
++const {createSession}=await load('rrt/bench/chat-rsx/bench/session.mjs');
++const {createWireActor,encodeWireInit}=await load('ver1/tools/wire-client.mjs');
++const {verifyBuild}=await load('rrt/bench/chat-rsx/scripts/verify-build.mjs');
++const {readRawTrace}=await load('rrt/bench/fourcans-rsx/bench/native-memory-trace.mjs');
++const {manifest,filesChecked}=await verifyBuild(join(artifact,'manifest.json'));
++assert.equal(manifest.app,'callback-probe');
++const iface=JSON.parse(await readFile(join(artifact,'reactor_cell.wire.json'),'utf8'));
++const wasm=await readFile(join(artifact,'reactor_cell.wasm'));
++const init=encodeWireInit(iface,[]);
++const session=await createSession({binary:manifest.server.path,subnets:1});
++const {pic}=session, checks=[], rejections=[], snapshots={};
++const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
++const record=name=>{checks.push(name); console.log(name);};
++await mkdir(output,{recursive:false});
++console.log(JSON.stringify({owned_instance:pic.client.instancePath,server:process.env.RRT_PIC_SERVER_URL}));
++async function until(name,test) {
++  for(let round=0;round<160;round++) { if(await test()) return; await pic.tick(); }
++  throw new Error(`timer gate did not settle: ${name}`);
++}
++async function install() {
++  const id=await pic.createCanister({cycles:100_000_000_000_000n});
++  await pic.installCode({canisterId:id,wasm:gzipSync(wasm),arg:init});
++  return {id,actor:createWireActor({pic,canisterId:id,interface:iface})};
++}
++const traceBody=id=>({canister_id:Buffer.from(id.toUint8Array()).toString('base64')});
++const keep=cell=>pic.upgradeCanister({canisterId:cell.id,wasm:gzipSync(wasm),arg:init,
++  upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});
++const control=(cell,hold)=>cell.actor.controls(false,hold,false,false);
++const calls=(state,input)=>state.native_calls.find(([key])=>key===input)?.[1]??0n;
++let sender,peer;
++try {
++  sender=await install(); peer=await install();
++  await pic.client.post('/update/start_memory_access_tracing',traceBody(sender.id));
++  snapshots.cancel=await sender.actor.timer_cancel_probe();
++  assert.equal(snapshots.cancel[2],0n); assert.equal(snapshots.cancel[4],2n);
++  await pic.advanceTime(180_000); for(let i=0;i<8;i++) await pic.tick();
++  const {trace,raw}=await readRawTrace(pic,sender.id);
++  await writeFile(join(output,'cancelled-timer-trace.json.gz'),gzipSync(Buffer.from(raw)));
++  assert.equal(trace.executions.filter(row=>/global.?timer/i.test(row.api_type)).length,0,
++    'cancelling the last registration must not leave an empty global-timer tick');
++  await pic.client.post('/update/stop_memory_access_tracing',traceBody(sender.id));
++  assert.equal((await sender.actor.timer_counts()).started,0n);
++  record('earliest cancellation moves the physical deadline; last/reentrant cancellation disables it with no empty global tick');
++
++  for(const [kind,name] of [[0,'once'],[1,'repeated'],[2,'serial']]) {
++    const tag=101n+BigInt(kind);
++    await control(peer,true);
++    await sender.actor.timer_run(peer.id,kind,tag);
++    await pic.advanceTime(1_000);
++    await until(`${name} native call is live`,async()=>
++      (await sender.actor.timer_counts()).started===1n && calls(await peer.actor.state(),tag)===1n);
++    const cancelled=snapshots[`${name}Cancelled`]=await sender.actor.timer_cancel();
++    assert.deepEqual(cancelled,{started:1n,finished:0n,drops:0n,registered:false});
++    await assert.rejects(()=>keep(sender),error=>{
++      rejections.push(String(error)); return /requires drained callbacks and executor tasks/.test(String(error));
++    });
++    assert.deepEqual(await sender.actor.timer_counts(),cancelled);
++    await pic.advanceTime(2_000); for(let i=0;i<8;i++) await pic.tick();
++    assert.deepEqual(await sender.actor.timer_counts(),cancelled);
++    assert.equal(calls(await peer.actor.state(),tag),1n);
++    await control(peer,false);
++    await until(`${name} physical callback returns`,async()=>{
++      const counts=await sender.actor.timer_counts(); return counts.finished===1n && counts.drops===1n;
++    });
++    for(let i=0;i<4;i++) await pic.tick();
++    await keep(sender);
++    assert.deepEqual(await sender.actor.timer_counts(),{started:0n,finished:0n,drops:0n,registered:false});
++    assert.equal(await sender.actor.timer_deadline(),0n);
++    record(`${name} cancellation stops future dispatch without freeing its live native callback; drained KEEP succeeds`);
++  }
++
++  await sender.actor.timer_trap_probe();
++  await until('one-shot trap terminal cleanup drops/cancels both captures',async()=>
++    (await sender.actor.timer_counts()).drops===2n);
++  for(let i=0;i<8;i++) await pic.tick();
++  snapshots.trap=await sender.actor.timer_counts();
++  assert.deepEqual(snapshots.trap,{started:0n,finished:0n,drops:2n,registered:false});
++  assert.equal(await sender.actor.timer_deadline(),0n);
++  await keep(sender);
++  assert.equal(await sender.actor.timer_deadline(),0n);
++  record('a real one-shot timer trap rolls back execution then terminal cleanup cancels another timer exactly once');
++  await writeFile(join(output,'actual-ic.json'),stringify({checks,rejections,snapshots,
++    source_commit:manifest.commit,wasm_sha256:manifest.wasmSha256,filesChecked,
++    server:manifest.server,serverUrl:process.env.RRT_PIC_SERVER_URL,ownedInstance:pic.client.instancePath,
++    runner_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex')}));
++} catch(error) {
++  await writeFile(join(output,'failure.json'),stringify({error:String(error),stack:error.stack,checks,rejections,snapshots,
++    sender:sender?await sender.actor.timer_counts().catch(String):null,
++    peer:peer?await peer.actor.state().catch(String):null}));
++  throw error;
++} finally { await session.shutdown(); }
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/timer-trap-logs.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/timer-trap-logs.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b1c7537504f86a6936b001ab1f3c13a1c8402f90
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/rrt/tools/timer-trap-logs.mjs
+@@ -0,0 +1,51 @@
++// Read-only IC log evidence around the frozen timer runner and Wasm artifact.
++import assert from 'node:assert/strict';
++import {readFile,writeFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {resolve,join} from 'node:path';
++import {pathToFileURL,fileURLToPath} from 'node:url';
++const output=resolve(process.argv[3]);
++const tools=resolve(process.argv[4]??fileURLToPath(new URL('../../',import.meta.url)));
++const load=relative=>import(pathToFileURL(join(tools,relative)));
++const {PocketIc}=await load('rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/index.js');
++const {Principal}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/principal/index.js');
++const {IDL}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/candid/index.js');
++const records=new Map();
++const originalQuery=PocketIc.prototype.queryCall;
++const originalTearDown=PocketIc.prototype.tearDown;
++PocketIc.prototype.queryCall=async function(request) {
++  const response=await originalQuery.call(this,request);
++  if(request.method==='timer_counts') {
++    const reply=await this.client.queryCall({canisterId:Principal.managementCanister(),sender:Principal.anonymous(),
++      effectivePrincipal:{canisterId:request.canisterId},method:'fetch_canister_logs',
++      payload:new Uint8Array(IDL.encode([IDL.Record({canister_id:IDL.Principal})],[{canister_id:request.canisterId}]))});
++    const rows=IDL.decode([IDL.Record({canister_log_records:IDL.Vec(IDL.Record({
++      idx:IDL.Nat64,timestamp_nanos:IDL.Nat64,content:IDL.Vec(IDL.Nat8),
++    }))})],reply.body)[0].canister_log_records;
++    for(const row of rows) {
++      const canister=request.canisterId.toText();
++      records.set(`${canister}/${row.idx}`,{canister,index:String(row.idx),time:String(row.timestamp_nanos),
++        text:new TextDecoder().decode(row.content)});
++    }
++  }
++  return response;
++};
++PocketIc.prototype.tearDown=async function(...args) {
++  try {
++    const logs=[...records.values()];
++    const expected='intentional one-shot timer trap before reply';
++    const matching=logs.filter(row=>row.text.startsWith('[TRAP]:') && row.text.includes(expected));
++    const rejected=logs.filter(row=>row.text.startsWith('[cdk-rsx-timers] timer failed (code 5):') && row.text.includes(expected));
++    await writeFile(join(output,'timer-trap-logs.json'),JSON.stringify({logs,
++      expected,trap_count:matching.length,terminal_rejection_count:rejected.length,
++      collector_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex'),
++      scope:'Read-only IC management logs after timer-count observations; exact artifact identity is bound by adjacent actual-ic.json.',
++    },null,2)+'\n');
++    assert.equal(matching.length,1,'the intended one-shot timer future trapped exactly once');
++    assert.equal(rejected.length,1,'the SDK received its terminal rejection exactly once');
++    assert.match(matching[0].text,/poll_all/,'trap must come from polling the future');
++    assert.match(matching[0].text,/timer_executor/,'trap must run in the SDK timer executor');
++    console.log('IC canister log proves the intended timer future trapped during timer_executor polling');
++  } finally { await originalTearDown.apply(this,args); }
++};
++await import('./timer-cancellation.mjs');
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/ver1/tools/wire-client.mjs b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/ver1/tools/wire-client.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7c66d442690c7b4fd4719a490e6d56661f84d35
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/harness/ver1/tools/wire-client.mjs
+@@ -0,0 +1,119 @@
++// PocketIC transport for the SDK's generated Wire interface; codec stays shared.
++import {createPayloadCodec} from '../crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs';
++
++const interfaces = new WeakMap();
++
++function contracts(iface) {
++  let cached = interfaces.get(iface);
++  if (cached) return cached;
++  if (iface?.format !== 'cdk-rsx-wire-v1' || iface.encoding !== 'postcard') {
++    throw new TypeError('Unsupported Wire interface');
++  }
++  const types = iface.types, methods = new Map();
++  for (const method of iface.methods) {
++    if (methods.has(method.name)) throw new TypeError(`Duplicate Wire method: ${method.name}`);
++    methods.set(method.name, {method, codec: createPayloadCodec(method, types)});
++  }
++  cached = {types, methods};
++  interfaces.set(iface, cached);
++  return cached;
++}
++
++function shape(schema, types) {
++  let left = Object.keys(types).length + 1;
++  while (schema.k === 'ref') {
++    if (--left < 0 || !Object.hasOwn(types, schema.name)) throw new TypeError('Invalid Wire type reference');
++    schema = types[schema.name];
++  }
++  return schema;
++}
++
++// These conversions only adapt JS host values: Principal inputs, byte arrays,
++// and ordinary own-property records. Options/results/enums keep Wire's direct
++// representation. Serialization and all wire validation stay in runtime.mjs.
++function hostValue(schema, value, types, output, depth, maximum) {
++  if (depth > maximum) throw new RangeError('Wire value exceeds depth limit');
++  const s = shape(schema, types);
++  const child = (item, v) => hostValue(item, v, types, output, depth + 1, maximum);
++  switch (s.k) {
++    case 'newtype': return child(s.item, value);
++    case 'principal': return !output && value?.toUint8Array ? value.toUint8Array() : value;
++    case 'list':
++    case 'array': {
++      const byte = shape(s.item, types);
++      if (byte.k === 'u' && byte.bits === 8) {
++        return output ? Uint8Array.from(value) : value instanceof Uint8Array ? Array.from(value) : value;
++      }
++      return Array.isArray(value) ? value.map(v => child(s.item, v)) : value;
++    }
++    case 'tuple': return Array.isArray(value) ? value.map((v, i) => s.items[i] ? child(s.items[i], v) : v) : value;
++    case 'record': {
++      if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
++      const fields = new Map(s.fields.map(field => [field.name, field.value]));
++      return Object.fromEntries(Reflect.ownKeys(value).map(key => [key,
++        fields.has(key) ? child(fields.get(key), value[key]) : value[key]]));
++    }
++    case 'option': return value === null ? null : mapPayload(value, 'some', s.item, child);
++    case 'result': return value && Object.hasOwn(value, 'ok')
++      ? mapPayload(value, 'ok', s.ok, child) : mapPayload(value, 'err', s.err, child);
++    case 'enum': {
++      const variant = s.variants.find(v => v.name === value?.tag);
++      return variant ? mapPayload(value, 'value', variant.value, child) : value;
++    }
++    default: return value;
++  }
++}
++
++function mapPayload(value, key, schema, child) {
++  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
++  return Object.fromEntries(Reflect.ownKeys(value).map(name => [name,
++    name === key ? child(schema, value[name]) : value[name]]));
++}
++
++function contract(iface, name) {
++  const all = contracts(iface), selected = all.methods.get(name);
++  if (!selected) throw new TypeError(`Unknown Wire method: ${name}`);
++  return {...selected, types: all.types};
++}
++
++export function encodeWireArgs(iface, name, args) {
++  const {method, codec, types} = contract(iface, name);
++  return codec.encodeRequest(hostValue(method.request, args.length ? args : null,
++    types, false, 1, method.requestDepth));
++}
++
++export function decodeWireResponse(iface, name, bytes) {
++  const {method, codec, types} = contract(iface, name);
++  return hostValue(method.response, codec.decodeResponse(bytes), types, true, 1, method.responseDepth);
++}
++
++export function encodeWireInit(iface, args) {
++  const {types} = contracts(iface), init = iface.constructor;
++  if (init === null) {
++    if (args.length) throw new TypeError('Canister has no constructor arguments');
++    return new Uint8Array();
++  }
++  // Constructors have no response; the shared codec's unused response contract
++  // is unit. This does not add a frame or any bytes to the request.
++  const codec = createPayloadCodec({...init, response: {k: 'unit'},
++    responseBytes: 1, responseNodes: 1, responseDepth: 1}, types);
++  return codec.encodeRequest(hostValue(init.request, args.length ? args : null,
++    types, false, 1, init.requestDepth));
++}
++
++export function createWireActor({pic, canisterId, interface: iface, sender}) {
++  const {methods} = contracts(iface), actor = Object.create(null);
++  if (methods.has('setPrincipal')) throw new TypeError('Wire method conflicts with actor sender setter');
++  actor.setPrincipal = principal => {sender = principal;};
++  for (const {method} of methods.values()) {
++    if (!['query', 'composite_query', 'update'].includes(method.mode)) {
++      throw new TypeError(`Unsupported Wire method mode: ${method.mode}`);
++    }
++    actor[method.name] = async (...args) => {
++      const request = {canisterId, sender, method: method.name, arg: encodeWireArgs(iface, method.name, args)};
++      const bytes = method.mode === 'update' ? await pic.updateCall(request) : await pic.queryCall(request);
++      return decodeWireResponse(iface, method.name, bytes);
++    };
++  }
++  return actor;
++}
+diff --git a/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/verify.py b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/verify.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..72e679892efeb4019ccf63d58d77a71c6c81b215
+--- /dev/null
++++ b/rrt/research/qualification/native-promotion-2026-10-20/sdk-and-lifecycle/verify.py
+@@ -0,0 +1,87 @@
++#!/usr/bin/env python3
++"""Check this sealed evidence packet; never execute omitted artifacts."""
++from pathlib import Path
++import base64
++import gzip
++import hashlib
++import json
++
++ROOT = Path(__file__).resolve().parent
++sha = lambda data: hashlib.sha256(data).hexdigest()
++
++def read(name):
++    path = (ROOT / name).resolve()
++    assert path.is_relative_to(ROOT)
++    return path.read_bytes()
++
++def json_read(name):
++    data = read(name)
++    return json.loads(gzip.decompress(data) if name.endswith('.gz') else data)
++
++def records(value):
++    if isinstance(value, dict):
++        if {'path', 'sha256', 'bytes'} <= value.keys():
++            data = read(value['path'])
++            assert sha(data) == value['sha256'], value['path']
++            assert len(data) == value['bytes'], value['path']
++        for child in value.values():
++            records(child)
++    elif isinstance(value, list):
++        for child in value:
++            records(child)
++
++for line in read('SHA256SUMS').decode().splitlines():
++    digest, name = line.split('  ', 1)
++    assert sha(read(name)) == digest, name
++
++index = json_read('index.json')
++records(index)
++archives = {}
++for name, artifact in index['artifacts'].items():
++    manifest = json_read(artifact['manifest']['path'])
++    assert manifest['sourceUnchangedDuringBuild'] is True
++    assert manifest['canonicalBuild']['runtime'] == 'typed-root'
++    assert manifest['commit'] == artifact['source_commit']
++    assert manifest['wasmSha256'] == artifact['wasm_sha256']
++    assert manifest['features'] == artifact['features']
++    source_path = artifact['source_archive']['path']
++    source = archives.setdefault(source_path, json_read(source_path))
++    pins = {}
++    for row in source['files']:
++        data = base64.b64decode(row['contents_base64'], validate=True)
++        assert len(data) == row['bytes'] and sha(data) == row['sha256']
++        pins[str(Path(source['recorded_build_root']) / row['path'])] = row
++    assert len(pins) == artifact['source_pins'] == len(manifest['sources'])
++    for expected in manifest['sources']:
++        row = pins[expected['path']]
++        assert (row['bytes'], row['sha256']) == (expected['bytes'], expected['sha256'])
++assert len(archives) == 2
++assert len(index['artifacts']) == 8
++
++native = json_read(index['native']['receipt']['path'])
++sdk_archive = json_read(index['artifacts']['quickstart']['source_archive']['path'])
++sdk_rows = {row['path']: row for row in sdk_archive['files']}
++for name, digest in native['source_pins_after_native'].items():
++    assert name.startswith('ver1/') and sdk_rows[name[5:]]['sha256'] == digest
++assert len(native['source_pins_after_native']) == 56
++assert (native['unit_tests'], native['doc_tests']) == (21, 10)
++
++sdk = json_read('results/sdk/result.json')
++arena = json_read('results/arena/result.json')
++callback = json_read('results/callback/actual-ic.json')
++timer = json_read('results/timer/actual-ic.json')
++assert sdk['status'] == 'PASS' and arena['status'] == 'passed'
++assert all(arena['checks'].values())
++assert [len(run['checks']) for run in [sdk, arena, callback, timer]] == [3, 13, 11, 5]
++assert sum(len(run['checks']) for run in [sdk, arena, callback, timer]) == 32
++traps = json_read('results/callback/callback-trap-logs.json')
++assert sorted(traps['counts'].values()) == [1, 1, 2]
++timer_traps = json_read('results/timer/timer-trap-logs.json')
++assert timer_traps['trap_count'] == timer_traps['terminal_rejection_count'] == 1
++assert sha(read('harness/rrt/tools/sdk-lifecycle.mjs')) == sdk['runner_sha256']
++assert sha(read('harness/rrt/tools/arena-lifecycle.mjs')) == arena['runner']['sha256']
++assert sha(read('harness/rrt/tools/callback-safety.mjs')) == callback['runner_sha256']
++assert sha(read('harness/rrt/tools/timer-cancellation.mjs')) == timer['runner_sha256']
++assert sha(read('harness/rrt/tools/callback-safety-logs.mjs')) == traps['collector_sha256']
++assert sha(read('harness/rrt/tools/timer-trap-logs.mjs')) == timer_traps['collector_sha256']
++print('PASS: 8 artifacts, 2 source archives, native21+docs10, IC3+13+11+5 and trap evidence.')

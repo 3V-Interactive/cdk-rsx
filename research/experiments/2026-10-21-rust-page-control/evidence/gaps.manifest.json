@@ -1,0 +1,2163 @@
+{
+  "area": "gaps",
+  "format": "rust-page-control-area-v1",
+  "files": [
+    {
+      "name": "gaps/freeze.py",
+      "sha256": "df18eb03f0544dc8b07744c8a4700bd1e1fd1751406b719977c34ac0b7571036",
+      "bytes": 3475,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/freeze.py",
+      "encoding": "exact",
+      "sourceSha256": "df18eb03f0544dc8b07744c8a4700bd1e1fd1751406b719977c34ac0b7571036",
+      "sourceBytes": 3475,
+      "chunks": [
+        "df18eb03f0544dc8b07744c8a4700bd1e1fd1751406b719977c34ac0b7571036"
+      ]
+    },
+    {
+      "name": "gaps/receipt.json",
+      "sha256": "003a0e3b2365cf6aedddc7ccc236def40e0aeeb9a240bc977cc717d119bf6905",
+      "bytes": 15826,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "003a0e3b2365cf6aedddc7ccc236def40e0aeeb9a240bc977cc717d119bf6905",
+      "sourceBytes": 15826,
+      "chunks": [
+        "003a0e3b2365cf6aedddc7ccc236def40e0aeeb9a240bc977cc717d119bf6905"
+      ]
+    },
+    {
+      "name": "gaps/review-audit.py",
+      "sha256": "8962ebdf05fbe1ed06ecafa27d2851b1780c0e1c07806df32af366f30c28d6a8",
+      "bytes": 8406,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/review-audit.py",
+      "encoding": "exact",
+      "sourceSha256": "8962ebdf05fbe1ed06ecafa27d2851b1780c0e1c07806df32af366f30c28d6a8",
+      "sourceBytes": 8406,
+      "chunks": [
+        "8962ebdf05fbe1ed06ecafa27d2851b1780c0e1c07806df32af366f30c28d6a8"
+      ]
+    },
+    {
+      "name": "gaps/review.md",
+      "sha256": "58f5cbe8093e4ff064c8c3d277152720b8d993b6f26f6ae3677a247ffbbf0d42",
+      "bytes": 10796,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/review.md",
+      "encoding": "exact",
+      "sourceSha256": "58f5cbe8093e4ff064c8c3d277152720b8d993b6f26f6ae3677a247ffbbf0d42",
+      "sourceBytes": 10796,
+      "chunks": [
+        "58f5cbe8093e4ff064c8c3d277152720b8d993b6f26f6ae3677a247ffbbf0d42"
+      ]
+    },
+    {
+      "name": "gaps/rollback/artifact/build.json",
+      "sha256": "ef47a9829c4ff91446ce7bc681ebd381119c3afa2ba29184a0d4cadf9006a116",
+      "bytes": 2722,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/artifact/build.json",
+      "encoding": "exact",
+      "sourceSha256": "ef47a9829c4ff91446ce7bc681ebd381119c3afa2ba29184a0d4cadf9006a116",
+      "sourceBytes": 2722,
+      "chunks": [
+        "ef47a9829c4ff91446ce7bc681ebd381119c3afa2ba29184a0d4cadf9006a116"
+      ]
+    },
+    {
+      "name": "gaps/rollback/artifact/build.log",
+      "sha256": "f1cd11a5c8ca68650386d59a452a0a5e37e6467590c0440180fdcc4b97be2140",
+      "bytes": 578,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/artifact/build.log",
+      "encoding": "exact",
+      "sourceSha256": "f1cd11a5c8ca68650386d59a452a0a5e37e6467590c0440180fdcc4b97be2140",
+      "sourceBytes": 578,
+      "chunks": [
+        "f1cd11a5c8ca68650386d59a452a0a5e37e6467590c0440180fdcc4b97be2140"
+      ]
+    },
+    {
+      "name": "gaps/rollback/artifact/metadata.json",
+      "sha256": "183c92956cd052cb59e2565f17fe42ab3f4e3bf3642ce6ca66a9813d47b07ae5",
+      "bytes": 2012,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/artifact/metadata.json",
+      "encoding": "exact",
+      "sourceSha256": "183c92956cd052cb59e2565f17fe42ab3f4e3bf3642ce6ca66a9813d47b07ae5",
+      "sourceBytes": 2012,
+      "chunks": [
+        "183c92956cd052cb59e2565f17fe42ab3f4e3bf3642ce6ca66a9813d47b07ae5"
+      ]
+    },
+    {
+      "name": "gaps/rollback/artifact/probe.wasm",
+      "sha256": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+      "bytes": 25711,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/artifact/probe.wasm",
+      "encoding": "exact",
+      "sourceSha256": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+      "sourceBytes": 25711,
+      "chunks": [
+        "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+      ]
+    },
+    {
+      "name": "gaps/rollback/artifact/probe.wat",
+      "sha256": "4fba061145109a66703ac4ab342884f5882d89cb83b46bc066e295033a73b726",
+      "bytes": 4004,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/artifact/probe.wat",
+      "encoding": "exact",
+      "sourceSha256": "4fba061145109a66703ac4ab342884f5882d89cb83b46bc066e295033a73b726",
+      "sourceBytes": 4004,
+      "chunks": [
+        "4fba061145109a66703ac4ab342884f5882d89cb83b46bc066e295033a73b726"
+      ]
+    },
+    {
+      "name": "gaps/rollback/artifact/source/Cargo.lock",
+      "sha256": "adfc82960915ad2efb0fe8371ab998055d4cf3655454bcd337718d57bb6b4989",
+      "bytes": 171,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/artifact/source/Cargo.lock",
+      "encoding": "exact",
+      "sourceSha256": "adfc82960915ad2efb0fe8371ab998055d4cf3655454bcd337718d57bb6b4989",
+      "sourceBytes": 171,
+      "chunks": [
+        "adfc82960915ad2efb0fe8371ab998055d4cf3655454bcd337718d57bb6b4989"
+      ]
+    },
+    {
+      "name": "gaps/rollback/artifact/source/Cargo.toml",
+      "sha256": "94872d892ec2ad0a98631a3343bc8a476f01b7aa1e63e56609b9e91a5af986e4",
+      "bytes": 244,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/artifact/source/Cargo.toml",
+      "encoding": "exact",
+      "sourceSha256": "94872d892ec2ad0a98631a3343bc8a476f01b7aa1e63e56609b9e91a5af986e4",
+      "sourceBytes": 244,
+      "chunks": [
+        "94872d892ec2ad0a98631a3343bc8a476f01b7aa1e63e56609b9e91a5af986e4"
+      ]
+    },
+    {
+      "name": "gaps/rollback/artifact/source/build.py",
+      "sha256": "5c09f3125a48260e03330150b701556f76eb2521f3e53f66dbb080b3921357cf",
+      "bytes": 3709,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/artifact/source/build.py",
+      "encoding": "exact",
+      "sourceSha256": "5c09f3125a48260e03330150b701556f76eb2521f3e53f66dbb080b3921357cf",
+      "sourceBytes": 3709,
+      "chunks": [
+        "5c09f3125a48260e03330150b701556f76eb2521f3e53f66dbb080b3921357cf"
+      ]
+    },
+    {
+      "name": "gaps/rollback/artifact/source/src/lib.rs",
+      "sha256": "5b5b2cb0b8ee3301b0037b40098fc8f161d299918484667262e861d02a5a60b7",
+      "bytes": 2404,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/artifact/source/src/lib.rs",
+      "encoding": "exact",
+      "sourceSha256": "5b5b2cb0b8ee3301b0037b40098fc8f161d299918484667262e861d02a5a60b7",
+      "sourceBytes": 2404,
+      "chunks": [
+        "5b5b2cb0b8ee3301b0037b40098fc8f161d299918484667262e861d02a5a60b7"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run.mjs",
+      "sha256": "714df63b0a078310a68a15ccc658f64a7232becd6376951e911a84d7e3b12063",
+      "bytes": 8245,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run.mjs",
+      "encoding": "exact",
+      "sourceSha256": "714df63b0a078310a68a15ccc658f64a7232becd6376951e911a84d7e3b12063",
+      "sourceBytes": 8245,
+      "chunks": [
+        "714df63b0a078310a68a15ccc658f64a7232becd6376951e911a84d7e3b12063"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/harness.mjs",
+      "sha256": "26e7d1267566871d1f91f3141115a2c7a534860880d3df9042b81d46cd61a71e",
+      "bytes": 8017,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/harness.mjs",
+      "encoding": "exact",
+      "sourceSha256": "26e7d1267566871d1f91f3141115a2c7a534860880d3df9042b81d46cd61a71e",
+      "sourceBytes": 8017,
+      "chunks": [
+        "26e7d1267566871d1f91f3141115a2c7a534860880d3df9042b81d46cd61a71e"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/results.json",
+      "sha256": "341455557a30922e80dd32846fb1563a08260117a77d534fdbf629de6c202206",
+      "bytes": 203416,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/results.json",
+      "encoding": "exact",
+      "sourceSha256": "341455557a30922e80dd32846fb1563a08260117a77d534fdbf629de6c202206",
+      "sourceBytes": 203416,
+      "chunks": [
+        "341455557a30922e80dd32846fb1563a08260117a77d534fdbf629de6c202206"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/session/computation-catalog.json",
+      "sha256": "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b",
+      "bytes": 684043,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/session/computation-catalog.json",
+      "encoding": "exact",
+      "sourceSha256": "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b",
+      "sourceBytes": 684043,
+      "chunks": [
+        "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/session/receipt.json",
+      "sha256": "511076d70ca9c9ff4284eb028ea11d22397caf5957259dba5ae7129b5a2ce814",
+      "bytes": 1651,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/session/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "511076d70ca9c9ff4284eb028ea11d22397caf5957259dba5ae7129b5a2ce814",
+      "sourceBytes": 1651,
+      "chunks": [
+        "511076d70ca9c9ff4284eb028ea11d22397caf5957259dba5ae7129b5a2ce814"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/session/server.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/session/server.log",
+      "encoding": "exact",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceBytes": 0,
+      "chunks": [
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/session/shutdown.json",
+      "sha256": "77327cd16d1f6806c2ca47cd12060dea642451e984d761df4acd86f9e36b157e",
+      "bytes": 214,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/session/shutdown.json",
+      "encoding": "exact",
+      "sourceSha256": "77327cd16d1f6806c2ca47cd12060dea642451e984d761df4acd86f9e36b157e",
+      "sourceBytes": 214,
+      "chunks": [
+        "77327cd16d1f6806c2ca47cd12060dea642451e984d761df4acd86f9e36b157e"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-first/cycles-after.json",
+      "sha256": "054671310fe6b80e76ebc412ef14e26c68eefa8d044ca75505b23cc624ce725f",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/traces/write-trap-then-read-first/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "054671310fe6b80e76ebc412ef14e26c68eefa8d044ca75505b23cc624ce725f",
+      "sourceBytes": 25,
+      "chunks": [
+        "054671310fe6b80e76ebc412ef14e26c68eefa8d044ca75505b23cc624ce725f"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-first/cycles-before.json",
+      "sha256": "af106ef35a1ce99911f847589f429a847a66b682f0bae5d1819a136a5cf0f70e",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/traces/write-trap-then-read-first/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "af106ef35a1ce99911f847589f429a847a66b682f0bae5d1819a136a5cf0f70e",
+      "sourceBytes": 25,
+      "chunks": [
+        "af106ef35a1ce99911f847589f429a847a66b682f0bae5d1819a136a5cf0f70e"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-first/receipt.json",
+      "sha256": "7c2adb666d421a4dfbbc8554cf8e3e358e0c775dba1948d77f5fee4d9e5ad264",
+      "bytes": 5182,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/traces/write-trap-then-read-first/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "7c2adb666d421a4dfbbc8554cf8e3e358e0c775dba1948d77f5fee4d9e5ad264",
+      "sourceBytes": 5182,
+      "chunks": [
+        "7c2adb666d421a4dfbbc8554cf8e3e358e0c775dba1948d77f5fee4d9e5ad264"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-first/trace.json",
+      "sha256": "310d202ec1dc608f0c3227f16e21c0383c2fbdf9a82cff5d7f0c006d4ae3101f",
+      "bytes": 537105,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/traces/write-trap-then-read-first/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "2ea48e4adae0da41e8e02d9f43c68289a1f536f3fb476bacb42adc08ee6bca43",
+      "sourceBytes": 60842,
+      "chunks": [
+        "d4a1040cf4a0bebdd1eddcff92b0061d07d7f18a5ac42fb10141442fa455acfe",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "a52b70db97f75f509f7d657e2432387469c14407b390dc972f1826ae2528e231",
+        "4a4d0de6a376fa8b5830a84ab47706b4f08636ec802a1837829d1f45114d2c4e",
+        "56c65ab7a281fb92ace5d4e7743806e8e5ab981841812ced77471fe0f52ba8ac",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "166cb7622a97cfea67df5af1e2dec8457e8315b7c847ed7ef91a98f77fcfecef",
+        "69ea61afb43494a6f25eeb03f9d8c7e1333c7032936f000126a15a0979615358",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-warm32/cycles-after.json",
+      "sha256": "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/traces/write-trap-then-read-warm32/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e",
+      "sourceBytes": 25,
+      "chunks": [
+        "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-warm32/cycles-before.json",
+      "sha256": "5ce7b55152eacd92dcc133c4755583192b40272ca4e4308e4dc656207a2bbead",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/traces/write-trap-then-read-warm32/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "5ce7b55152eacd92dcc133c4755583192b40272ca4e4308e4dc656207a2bbead",
+      "sourceBytes": 25,
+      "chunks": [
+        "5ce7b55152eacd92dcc133c4755583192b40272ca4e4308e4dc656207a2bbead"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-warm32/receipt.json",
+      "sha256": "20c241ad91f17ed84a2262f38df4318d868313e82839837801411d6fac13630d",
+      "bytes": 85876,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/traces/write-trap-then-read-warm32/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "20c241ad91f17ed84a2262f38df4318d868313e82839837801411d6fac13630d",
+      "sourceBytes": 85876,
+      "chunks": [
+        "20c241ad91f17ed84a2262f38df4318d868313e82839837801411d6fac13630d"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-warm32/trace.json",
+      "sha256": "13d1bc6ae5f5d7b108eca41eaf5346649a27414257b85c1b7fb271467ffcef29",
+      "bytes": 853583,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run1/traces/write-trap-then-read-warm32/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "c23232d5794a70fa79aa1d32a0142ece94289bfea0be39c69b87a79d5cc07a7f",
+      "sourceBytes": 73922,
+      "chunks": [
+        "196bea524e9035bb500caf243b66abc4d223f6fa3dbaf5c8d0564f5027561f5e",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "b0501720887f5871169a759d1f36f3f2677df440d2ddd9644e763b9a28060933",
+        "70eb4319b2d114efaddb29a4dcb691a72710076a672dcdec7b154a1422d09cbe",
+        "5eb12087a63635881547974978bc6588da00baa8c4a96ba047a08940651c242b",
+        "8cc145064735e666461846014150a0340e1684d6f6f2e25bf1734476ac1d51a2",
+        "e4311daec145af54d699a0329519bccd8d2e19d55704d52bb77dc0054f03f3a6",
+        "2d600c08f98f0fec4e5cbaa82a65ea8dbae68b43474760459234d308eb665577",
+        "230a479f8bd8212f2755900e8a50e8ff6632f19d71c275ff0f5ef1579fdd797b",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "ebf11bb6a0473baa959300e7d3c7c70cd9d9e35ca81328d4ea76afa1031f1202",
+        "6766b1e2a542d57c1fc6d984e65b27a1007d190bcedf1441a5f66fe936130698",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/harness.mjs",
+      "sha256": "714df63b0a078310a68a15ccc658f64a7232becd6376951e911a84d7e3b12063",
+      "bytes": 8245,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/harness.mjs",
+      "encoding": "exact",
+      "sourceSha256": "714df63b0a078310a68a15ccc658f64a7232becd6376951e911a84d7e3b12063",
+      "sourceBytes": 8245,
+      "chunks": [
+        "714df63b0a078310a68a15ccc658f64a7232becd6376951e911a84d7e3b12063"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/inspection/after-trapped-growth.cycles.json",
+      "sha256": "2937d55c718540b47a794d9edd833130223f2f6bc6aa8f4b6e3376197cd78af3",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/inspection/after-trapped-growth.cycles.json",
+      "encoding": "exact",
+      "sourceSha256": "2937d55c718540b47a794d9edd833130223f2f6bc6aa8f4b6e3376197cd78af3",
+      "sourceBytes": 25,
+      "chunks": [
+        "2937d55c718540b47a794d9edd833130223f2f6bc6aa8f4b6e3376197cd78af3"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/inspection/after-trapped-growth.json",
+      "sha256": "39a9e981f9c4bb11b6ec00b637d93b855ce34412f8b82475b4d65bf71a1a15e7",
+      "bytes": 2372,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/inspection/after-trapped-growth.json",
+      "encoding": "exact",
+      "sourceSha256": "39a9e981f9c4bb11b6ec00b637d93b855ce34412f8b82475b4d65bf71a1a15e7",
+      "sourceBytes": 2372,
+      "chunks": [
+        "39a9e981f9c4bb11b6ec00b637d93b855ce34412f8b82475b4d65bf71a1a15e7"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/inspection/before-trapped-growth.cycles.json",
+      "sha256": "96838f3fca3692d81557b40b81da08cc15610402df9a3e6039cec874fcc2c81e",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/inspection/before-trapped-growth.cycles.json",
+      "encoding": "exact",
+      "sourceSha256": "96838f3fca3692d81557b40b81da08cc15610402df9a3e6039cec874fcc2c81e",
+      "sourceBytes": 25,
+      "chunks": [
+        "96838f3fca3692d81557b40b81da08cc15610402df9a3e6039cec874fcc2c81e"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/inspection/before-trapped-growth.json",
+      "sha256": "5b9f5c07e18f9cbc95ddc9fef16e900e78f5a1302394c359e0ecd73fc0159639",
+      "bytes": 2372,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/inspection/before-trapped-growth.json",
+      "encoding": "exact",
+      "sourceSha256": "5b9f5c07e18f9cbc95ddc9fef16e900e78f5a1302394c359e0ecd73fc0159639",
+      "sourceBytes": 2372,
+      "chunks": [
+        "5b9f5c07e18f9cbc95ddc9fef16e900e78f5a1302394c359e0ecd73fc0159639"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/results.json",
+      "sha256": "6c09cb8f4c6026cc802865ea3e626bf0d02b7c162564b5cd5fa5fbc20b3d20b6",
+      "bytes": 522491,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/results.json",
+      "encoding": "exact",
+      "sourceSha256": "6c09cb8f4c6026cc802865ea3e626bf0d02b7c162564b5cd5fa5fbc20b3d20b6",
+      "sourceBytes": 522491,
+      "chunks": [
+        "6c09cb8f4c6026cc802865ea3e626bf0d02b7c162564b5cd5fa5fbc20b3d20b6"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/session/computation-catalog.json",
+      "sha256": "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b",
+      "bytes": 684043,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/session/computation-catalog.json",
+      "encoding": "exact",
+      "sourceSha256": "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b",
+      "sourceBytes": 684043,
+      "chunks": [
+        "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/session/receipt.json",
+      "sha256": "1972da9da0a5312aaef55238272a58b79f045d9e9427705d753754c008832b09",
+      "bytes": 1651,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/session/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "1972da9da0a5312aaef55238272a58b79f045d9e9427705d753754c008832b09",
+      "sourceBytes": 1651,
+      "chunks": [
+        "1972da9da0a5312aaef55238272a58b79f045d9e9427705d753754c008832b09"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/session/server.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/session/server.log",
+      "encoding": "exact",
+      "sourceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceBytes": 0,
+      "chunks": [
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/session/shutdown.json",
+      "sha256": "204c2c5c2cb1de4a50cf8e9458eec492ed788462ad55ce3a534fa58856e1be44",
+      "bytes": 214,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/session/shutdown.json",
+      "encoding": "exact",
+      "sourceSha256": "204c2c5c2cb1de4a50cf8e9458eec492ed788462ad55ce3a534fa58856e1be44",
+      "sourceBytes": 214,
+      "chunks": [
+        "204c2c5c2cb1de4a50cf8e9458eec492ed788462ad55ce3a534fa58856e1be44"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-first/cycles-after.json",
+      "sha256": "df6a14effe0a7742d2fe6c7dfbf70fa8936afb2854d88a4938914204baa113f0",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/committed-same-value-write-first/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "df6a14effe0a7742d2fe6c7dfbf70fa8936afb2854d88a4938914204baa113f0",
+      "sourceBytes": 25,
+      "chunks": [
+        "df6a14effe0a7742d2fe6c7dfbf70fa8936afb2854d88a4938914204baa113f0"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-first/cycles-before.json",
+      "sha256": "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/committed-same-value-write-first/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e",
+      "sourceBytes": 25,
+      "chunks": [
+        "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-first/receipt.json",
+      "sha256": "af887309d91dbda4a1a9a94defc094cf170717d40b5fc142a54146bde4a61866",
+      "bytes": 3899,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/committed-same-value-write-first/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "af887309d91dbda4a1a9a94defc094cf170717d40b5fc142a54146bde4a61866",
+      "sourceBytes": 3899,
+      "chunks": [
+        "af887309d91dbda4a1a9a94defc094cf170717d40b5fc142a54146bde4a61866"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-first/trace.json",
+      "sha256": "78524e99252a4e5a5c59dfdf48bca9bd25d1f3e4f3f56855bc7287ceaa65c93f",
+      "bytes": 532000,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/committed-same-value-write-first/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "b0475198122ec3d739cb28dc3051bbc1d9e7ad2c7ec2cf8c544150acea93e14d",
+      "sourceBytes": 60499,
+      "chunks": [
+        "4fe81b5a0d02b6926be3ed566f8d5e802fdc6dc84ec7aa96528aa9fc643ce8e2",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "d3162cf30d8ab1b0a8deab75bb4e9d427d6e504665e82be2645e154c60a8a4c2",
+        "3ac69d67e00340b85d85a5f558d134abf68286c0616c425ce493133b3fcf05f1",
+        "ab78504c6cb341a938bc4817b705d8c07bf5754d43ba25d3432e541d53be400f",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "a7e03ed25251f41ab41d131b4c5592022760bbd7c1f93498445a8463b0edcd00"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-warm32/cycles-after.json",
+      "sha256": "25d546c0ebcf0b08346625c4539783d00038ed9ab162ddad6461be8ad315fea6",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/committed-same-value-write-warm32/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "25d546c0ebcf0b08346625c4539783d00038ed9ab162ddad6461be8ad315fea6",
+      "sourceBytes": 25,
+      "chunks": [
+        "25d546c0ebcf0b08346625c4539783d00038ed9ab162ddad6461be8ad315fea6"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-warm32/cycles-before.json",
+      "sha256": "2ce987beb44ac8ce5ab9cc59baf59e13aaff134d37c21c011795bd1165d70ea3",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/committed-same-value-write-warm32/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "2ce987beb44ac8ce5ab9cc59baf59e13aaff134d37c21c011795bd1165d70ea3",
+      "sourceBytes": 25,
+      "chunks": [
+        "2ce987beb44ac8ce5ab9cc59baf59e13aaff134d37c21c011795bd1165d70ea3"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-warm32/receipt.json",
+      "sha256": "97da08e732852a6731f70c705c185b582a2cba0f0ae54bbd3e9b9b1edeb2d3c2",
+      "bytes": 44461,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/committed-same-value-write-warm32/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "97da08e732852a6731f70c705c185b582a2cba0f0ae54bbd3e9b9b1edeb2d3c2",
+      "sourceBytes": 44461,
+      "chunks": [
+        "97da08e732852a6731f70c705c185b582a2cba0f0ae54bbd3e9b9b1edeb2d3c2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-warm32/trace.json",
+      "sha256": "628a2bfde2006df70c9e8d1f444974b64d408cf1b6c7481e19fe84f61c7f9f65",
+      "bytes": 689331,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/committed-same-value-write-warm32/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "48c69067af6e0ab641398a0db40520637dc4a5c1e453047880d21b9b8ed3a361",
+      "sourceBytes": 66971,
+      "chunks": [
+        "8286d0faab56899bd810a7129fbb9da4bb83384d49ff71048bca396dec4b92ce",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "b0501720887f5871169a759d1f36f3f2677df440d2ddd9644e763b9a28060933",
+        "c4055296a13550e3147a6795d745e7f296ae991b064529b15850ebcbb64582ad",
+        "5eb12087a63635881547974978bc6588da00baa8c4a96ba047a08940651c242b",
+        "df69a43e8d29824dcde7cf53dd1b0374648d2934b1798478b793084253a411f8",
+        "e4311daec145af54d699a0329519bccd8d2e19d55704d52bb77dc0054f03f3a6",
+        "63fad257a4a279fbc4e5c585085c767e302c4f8afc5feda2faa92fa0830affce",
+        "2e962c22987e0ec4ab3e658599f12d22465c02cf36d51025ede29d20b25d8a4a",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "464555570dcccb5d6745517c11040f6b72472fbae98594ca7041c21140e8b55c",
+        "194a2c1f95e427968c345cf680edcbf54936289a9c18fc2cd4153699055ae809",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-first/cycles-after.json",
+      "sha256": "4dea99717548e4c424d6c04b38d131d4981eb119fa3398258a61c95ee8b6fe79",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-trap-untouched-first/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "4dea99717548e4c424d6c04b38d131d4981eb119fa3398258a61c95ee8b6fe79",
+      "sourceBytes": 25,
+      "chunks": [
+        "4dea99717548e4c424d6c04b38d131d4981eb119fa3398258a61c95ee8b6fe79"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-first/cycles-before.json",
+      "sha256": "4acbdb40a46119b301b79ac812c9a3327fd240346564eeea9a49540bdcaebaa4",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-trap-untouched-first/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "4acbdb40a46119b301b79ac812c9a3327fd240346564eeea9a49540bdcaebaa4",
+      "sourceBytes": 25,
+      "chunks": [
+        "4acbdb40a46119b301b79ac812c9a3327fd240346564eeea9a49540bdcaebaa4"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-first/receipt.json",
+      "sha256": "70847c18821e4711b0c2a01e6a48b057bff84e21aa1bbb2e57902bbbc3a9c185",
+      "bytes": 3860,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-trap-untouched-first/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "70847c18821e4711b0c2a01e6a48b057bff84e21aa1bbb2e57902bbbc3a9c185",
+      "sourceBytes": 3860,
+      "chunks": [
+        "70847c18821e4711b0c2a01e6a48b057bff84e21aa1bbb2e57902bbbc3a9c185"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-first/trace.json",
+      "sha256": "dc0543f48798a158d0ddbb36b3ab8cecabb5d52299d0c3e480a943f10d45bde9",
+      "bytes": 532054,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-trap-untouched-first/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "fc572953703e70f31affcefe55899497f365b2d938ac66bc15f95e37b4ea5b86",
+      "sourceBytes": 60523,
+      "chunks": [
+        "ec11da9cacd68d8bbbec044904763f2886136636f7e313e4855e57eb67b9c286",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "cc6228a2df3782019a618494e063abcbf1d9b1d363e4e4460842d6fccbb3582b",
+        "47cf6a0d2da235c77859e71ab54ae826784b5195c85888345ffe0e04306701d7",
+        "021a901c4a734b829ee85c0ec28a64f61296078d9cec75665effd8630b9b3580",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "884ffde6689cbc524a6f8f0eae8eadeeadce16696ca2f4a3add9bcda2caf781d",
+        "c6bb999da2cb9ee9c960ba2bcf91c46172c87b2575e888990fe17f21ed0ecb93",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-warm32/cycles-after.json",
+      "sha256": "2771185cf51a01f5609d9dc379d415ced409e8bba60a46435ee8a6bddbb29e92",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-trap-untouched-warm32/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "2771185cf51a01f5609d9dc379d415ced409e8bba60a46435ee8a6bddbb29e92",
+      "sourceBytes": 25,
+      "chunks": [
+        "2771185cf51a01f5609d9dc379d415ced409e8bba60a46435ee8a6bddbb29e92"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-warm32/cycles-before.json",
+      "sha256": "61d7a639f18e53e243ae5a9aa6226c412bc52a74ffc26a3e0900ab8b58a0c814",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-trap-untouched-warm32/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "61d7a639f18e53e243ae5a9aa6226c412bc52a74ffc26a3e0900ab8b58a0c814",
+      "sourceBytes": 25,
+      "chunks": [
+        "61d7a639f18e53e243ae5a9aa6226c412bc52a74ffc26a3e0900ab8b58a0c814"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-warm32/receipt.json",
+      "sha256": "a073fc3813ea6b0fe29098e8ab77cc1f54c743ac87a9be8219e7312a7d651afc",
+      "bytes": 43803,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-trap-untouched-warm32/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "a073fc3813ea6b0fe29098e8ab77cc1f54c743ac87a9be8219e7312a7d651afc",
+      "sourceBytes": 43803,
+      "chunks": [
+        "a073fc3813ea6b0fe29098e8ab77cc1f54c743ac87a9be8219e7312a7d651afc"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-warm32/trace.json",
+      "sha256": "04806047d6ebe532ab240e38d685691e6e56d88d7723029945e69c6581dd353a",
+      "bytes": 691013,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-trap-untouched-warm32/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "6c2cd18936e31509e9435f028e34ea0735600c2d9932455095112f8e48e11a1d",
+      "sourceBytes": 67073,
+      "chunks": [
+        "a39a0da5133ba80353b6964a183460a72ac486d4dbc7d906fbbf275283ebdce2",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "b0501720887f5871169a759d1f36f3f2677df440d2ddd9644e763b9a28060933",
+        "d0340dd89e4322c35f843271a69c20a42d3e56682829dcfe9e9023dc9fe44aa3",
+        "5eb12087a63635881547974978bc6588da00baa8c4a96ba047a08940651c242b",
+        "d456db7568324f1d6e0b0a66a9849adb6bed0ddc68d612457d144f928366b0a3",
+        "e4311daec145af54d699a0329519bccd8d2e19d55704d52bb77dc0054f03f3a6",
+        "e8655bb8822494d0191530e9e598631267ae2fa903587a2d920d67ec9192e009",
+        "3ca71c473cba222f5d9c2b596021f108065cd919368b1c71b92743077cc4a325",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "56946de76e9040e6ded7cb7f1074d03976283212b7e8626e744e939c3bfd0463",
+        "a756771ae040a2debc264c9ab095037de58902d751ac29c915842bf0223546b4",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-first/cycles-after.json",
+      "sha256": "5111b35b3de61a6729ba95cc876d5ece7233bc9351738b2f40deed5cb7c64905",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-write-trap-first/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "5111b35b3de61a6729ba95cc876d5ece7233bc9351738b2f40deed5cb7c64905",
+      "sourceBytes": 25,
+      "chunks": [
+        "5111b35b3de61a6729ba95cc876d5ece7233bc9351738b2f40deed5cb7c64905"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-first/cycles-before.json",
+      "sha256": "2771185cf51a01f5609d9dc379d415ced409e8bba60a46435ee8a6bddbb29e92",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-write-trap-first/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "2771185cf51a01f5609d9dc379d415ced409e8bba60a46435ee8a6bddbb29e92",
+      "sourceBytes": 25,
+      "chunks": [
+        "2771185cf51a01f5609d9dc379d415ced409e8bba60a46435ee8a6bddbb29e92"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-first/receipt.json",
+      "sha256": "897325179a14ac3134ab0e5fa737ad5e030d1e8364c70a05198b52e01f8e316b",
+      "bytes": 3888,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-write-trap-first/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "897325179a14ac3134ab0e5fa737ad5e030d1e8364c70a05198b52e01f8e316b",
+      "sourceBytes": 3888,
+      "chunks": [
+        "897325179a14ac3134ab0e5fa737ad5e030d1e8364c70a05198b52e01f8e316b"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-first/trace.json",
+      "sha256": "bf380d7de9ff2a85838a8152db4d03cb94c509c3b3fcc3e2103a465ebb283240",
+      "bytes": 532105,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-write-trap-first/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "13e0403701bd0805aed1a1ba6301083d493a5c031714f07220e4f24bcc559bc3",
+      "sourceBytes": 60548,
+      "chunks": [
+        "5f14fa71e24c8751b0144f332fe07851115e2064b7203c0da074187228721446",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "b19b0aa864fa18e0bd8ca3ab1017560396f9c05709efcb6113b875544c4f9d5a",
+        "b08c2243941e93a159763fa8e7f65e59ccafe04fb554571853b1e40c914298bc",
+        "99fcb2e2fa2acdbb811bb7abb563b1134ec72d9dbc1ce4fc8657cda3762fd572",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "e4944703e9aad3db7c92de04e5309a0f8bc6601e53942f54f3b8dee7d77a2bfb",
+        "78bf6bf4d2ca92e4731378d74207a105331bac0f7561c52243c7ce81c430f9b7",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-warm32/cycles-after.json",
+      "sha256": "2937d55c718540b47a794d9edd833130223f2f6bc6aa8f4b6e3376197cd78af3",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-write-trap-warm32/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "2937d55c718540b47a794d9edd833130223f2f6bc6aa8f4b6e3376197cd78af3",
+      "sourceBytes": 25,
+      "chunks": [
+        "2937d55c718540b47a794d9edd833130223f2f6bc6aa8f4b6e3376197cd78af3"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-warm32/cycles-before.json",
+      "sha256": "346bbdb01685ad66ec3ce63188b691c9a22f788237dd67e8a20d78045867e576",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-write-trap-warm32/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "346bbdb01685ad66ec3ce63188b691c9a22f788237dd67e8a20d78045867e576",
+      "sourceBytes": 25,
+      "chunks": [
+        "346bbdb01685ad66ec3ce63188b691c9a22f788237dd67e8a20d78045867e576"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-warm32/receipt.json",
+      "sha256": "b4b40fc5103f30de0e788e97804797a01ea6f45f6414a2f0235373344c4b7fb1",
+      "bytes": 44451,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-write-trap-warm32/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "b4b40fc5103f30de0e788e97804797a01ea6f45f6414a2f0235373344c4b7fb1",
+      "sourceBytes": 44451,
+      "chunks": [
+        "b4b40fc5103f30de0e788e97804797a01ea6f45f6414a2f0235373344c4b7fb1"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-warm32/trace.json",
+      "sha256": "ad2c051b966c824a65039f251bb74afa54a5138dfed832e500a891e6799f959e",
+      "bytes": 692613,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/grow-write-trap-warm32/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "d9bf0c70fd55f3fa14e0dd55663c62adad5462d49b1d497511608d79d67fd4e7",
+      "sourceBytes": 67118,
+      "chunks": [
+        "afcaf204c86bb095772b46da9bd0ddc0311a2d1bc9610b7ebbb3d7a2b2217c68",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "b0501720887f5871169a759d1f36f3f2677df440d2ddd9644e763b9a28060933",
+        "a1c75aebbabaaaccfe61d8f86403b8723fcae0e66919b5bb9952040c597a0d3e",
+        "5eb12087a63635881547974978bc6588da00baa8c4a96ba047a08940651c242b",
+        "3cbf804d22606b11382b37c2aa406116ee89a1a15067bddff34c6bd9d7827173",
+        "e4311daec145af54d699a0329519bccd8d2e19d55704d52bb77dc0054f03f3a6",
+        "4ff501d1f5ce980fe06dc5180d377b4e205a65ad6126605c0f5c5326182abcdd",
+        "4886a1c49b12f8f2873062c6c6749e1d9609d43c2ac3fd3fceb03118f320a19e",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "0a40645813cd09a5d3346c55b96e6072f60cb1fdaea60b6159f030f7f0d1e41c",
+        "a36699369a9845acebf12ead32ad3b62d2f9094bb26f781eb7371805815d79fa",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/profile-write-trap/cycles-after.json",
+      "sha256": "acdb1bc879749f4ed0fa1d77c7c197644c97983d5ccd18ba92c5968a8c2dfa4d",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/profile-write-trap/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "acdb1bc879749f4ed0fa1d77c7c197644c97983d5ccd18ba92c5968a8c2dfa4d",
+      "sourceBytes": 25,
+      "chunks": [
+        "acdb1bc879749f4ed0fa1d77c7c197644c97983d5ccd18ba92c5968a8c2dfa4d"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/profile-write-trap/cycles-before.json",
+      "sha256": "8821c69965d3838f32fd78fed721beb039aef8e692ccdab4c5e509be670f7a48",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/profile-write-trap/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "8821c69965d3838f32fd78fed721beb039aef8e692ccdab4c5e509be670f7a48",
+      "sourceBytes": 25,
+      "chunks": [
+        "8821c69965d3838f32fd78fed721beb039aef8e692ccdab4c5e509be670f7a48"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/profile-write-trap/receipt.json",
+      "sha256": "e5c64c1ed75ae7daaccd604b48b7041d717ce590d07ea93946760ecd308ba1b4",
+      "bytes": 3879,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/profile-write-trap/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "e5c64c1ed75ae7daaccd604b48b7041d717ce590d07ea93946760ecd308ba1b4",
+      "sourceBytes": 3879,
+      "chunks": [
+        "e5c64c1ed75ae7daaccd604b48b7041d717ce590d07ea93946760ecd308ba1b4"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/profile-write-trap/trace.json",
+      "sha256": "615d804f8789f349f068b841e241597c7cb0ae0df9bfdad500d287f73de57b0b",
+      "bytes": 562574,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/profile-write-trap/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "d4b6f932eaee342c1e82f2ec8fd16083f391055ce431c77a3b558a09ec60afa9",
+      "sourceBytes": 64840,
+      "chunks": [
+        "49eeae0701f7757427bc122a4fc6a1e0adc0bb019621ff23cfdeb5be42593139",
+        "3758211ef1bf8f0400a462bb2567821b582cdca7740ea31a56fc9d4cf81751f8",
+        "0bac7a0424582ed4f70cf9f6e8f54292b53f81269669fc8322c2b90894dc4566",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "ab000392b37f1ea4c9a07bd36107c7fd9347909ab398eb4008aa0f4cb0a781ad",
+        "112a2b0ed5f596f59e42a312eeaf8c3af29bf5d2f5f291b5503c84c93385308b",
+        "5535a27754b723def8bad97f7c0ee1cacbcd2b95198d8e294140b8fa0390e0a4",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "1e7e6f4664aae19f60996470cace6439b1859f62bcecb873f681cc34b12d21c5",
+        "6e7531943e8f63dbf6ef2f6300995b41c8d04e1357cde6423380460b1158bcf3",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-first/cycles-after.json",
+      "sha256": "054671310fe6b80e76ebc412ef14e26c68eefa8d044ca75505b23cc624ce725f",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/write-trap-then-read-first/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "054671310fe6b80e76ebc412ef14e26c68eefa8d044ca75505b23cc624ce725f",
+      "sourceBytes": 25,
+      "chunks": [
+        "054671310fe6b80e76ebc412ef14e26c68eefa8d044ca75505b23cc624ce725f"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-first/cycles-before.json",
+      "sha256": "af106ef35a1ce99911f847589f429a847a66b682f0bae5d1819a136a5cf0f70e",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/write-trap-then-read-first/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "af106ef35a1ce99911f847589f429a847a66b682f0bae5d1819a136a5cf0f70e",
+      "sourceBytes": 25,
+      "chunks": [
+        "af106ef35a1ce99911f847589f429a847a66b682f0bae5d1819a136a5cf0f70e"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-first/receipt.json",
+      "sha256": "0c21b0edaa1a6634d3dedc34d6c7e36d5bf1a61698cb8fb544c0be19b281a8a7",
+      "bytes": 5182,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/write-trap-then-read-first/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "0c21b0edaa1a6634d3dedc34d6c7e36d5bf1a61698cb8fb544c0be19b281a8a7",
+      "sourceBytes": 5182,
+      "chunks": [
+        "0c21b0edaa1a6634d3dedc34d6c7e36d5bf1a61698cb8fb544c0be19b281a8a7"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-first/trace.json",
+      "sha256": "1fea0de841e5a9497eafacb4f8d8e457b944c51f786ab0e6944a9215ca5ddcf8",
+      "bytes": 537105,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/write-trap-then-read-first/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "f0d00bb2273ed878ca52908340c5a0d37975f9257455add01b1b7577e57d28bc",
+      "sourceBytes": 60841,
+      "chunks": [
+        "8a119953213a95ab69d5fc778d8a4f1ac568af3f0853aea6b605430dc9885f64",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "a52b70db97f75f509f7d657e2432387469c14407b390dc972f1826ae2528e231",
+        "4a4d0de6a376fa8b5830a84ab47706b4f08636ec802a1837829d1f45114d2c4e",
+        "56c65ab7a281fb92ace5d4e7743806e8e5ab981841812ced77471fe0f52ba8ac",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "166cb7622a97cfea67df5af1e2dec8457e8315b7c847ed7ef91a98f77fcfecef",
+        "69ea61afb43494a6f25eeb03f9d8c7e1333c7032936f000126a15a0979615358",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-warm32/cycles-after.json",
+      "sha256": "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/write-trap-then-read-warm32/cycles-after.json",
+      "encoding": "exact",
+      "sourceSha256": "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e",
+      "sourceBytes": 25,
+      "chunks": [
+        "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-warm32/cycles-before.json",
+      "sha256": "5ce7b55152eacd92dcc133c4755583192b40272ca4e4308e4dc656207a2bbead",
+      "bytes": 25,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/write-trap-then-read-warm32/cycles-before.json",
+      "encoding": "exact",
+      "sourceSha256": "5ce7b55152eacd92dcc133c4755583192b40272ca4e4308e4dc656207a2bbead",
+      "sourceBytes": 25,
+      "chunks": [
+        "5ce7b55152eacd92dcc133c4755583192b40272ca4e4308e4dc656207a2bbead"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-warm32/receipt.json",
+      "sha256": "3de5b5b7b5143dcb54cee14f25c798e8bfaf162b65ecb1fa86d7416f5fe26bef",
+      "bytes": 85876,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/write-trap-then-read-warm32/receipt.json",
+      "encoding": "exact",
+      "sourceSha256": "3de5b5b7b5143dcb54cee14f25c798e8bfaf162b65ecb1fa86d7416f5fe26bef",
+      "sourceBytes": 85876,
+      "chunks": [
+        "3de5b5b7b5143dcb54cee14f25c798e8bfaf162b65ecb1fa86d7416f5fe26bef"
+      ]
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-warm32/trace.json",
+      "sha256": "4346241407ee2ba46f493e4e97a7b9b85ded55ca6f6b43fdf9e2344254fbf563",
+      "bytes": 853583,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/rollback/run2/traces/write-trap-then-read-warm32/trace.json.gz",
+      "encoding": "gunzip-exact-decoded-bytes",
+      "sourceSha256": "529fe144004bb1f27be26eb001e42860b7b7078e20656f1f0c8642dcf8aeaeb3",
+      "sourceBytes": 73920,
+      "chunks": [
+        "3c2cdc3f61092ec66e4494c05042d11f6133d68470874504aa46a4dbeb300312",
+        "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b",
+        "b0501720887f5871169a759d1f36f3f2677df440d2ddd9644e763b9a28060933",
+        "70eb4319b2d114efaddb29a4dcb691a72710076a672dcdec7b154a1422d09cbe",
+        "5eb12087a63635881547974978bc6588da00baa8c4a96ba047a08940651c242b",
+        "8cc145064735e666461846014150a0340e1684d6f6f2e25bf1734476ac1d51a2",
+        "e4311daec145af54d699a0329519bccd8d2e19d55704d52bb77dc0054f03f3a6",
+        "2d600c08f98f0fec4e5cbaa82a65ea8dbae68b43474760459234d308eb665577",
+        "230a479f8bd8212f2755900e8a50e8ff6632f19d71c275ff0f5ef1579fdd797b",
+        "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5",
+        "ebf11bb6a0473baa959300e7d3c7c70cd9d9e35ca81328d4ea76afa1031f1202",
+        "6766b1e2a542d57c1fc6d984e65b27a1007d190bcedf1441a5f66fe936130698",
+        "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2"
+      ]
+    },
+    {
+      "name": "gaps/toolchain-library-inputs.json",
+      "sha256": "9e5dc4c08fa8002a74605f415c1ce80a300253adaca365165b06a92eeeeb7db6",
+      "bytes": 411151,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/toolchain-library-inputs.json",
+      "encoding": "exact",
+      "sourceSha256": "9e5dc4c08fa8002a74605f415c1ce80a300253adaca365165b06a92eeeeb7db6",
+      "sourceBytes": 411151,
+      "chunks": [
+        "9e5dc4c08fa8002a74605f415c1ce80a300253adaca365165b06a92eeeeb7db6"
+      ]
+    },
+    {
+      "name": "gaps/trace-audit.json",
+      "sha256": "2caa78c0eceb75556b8a1b4a6a1898c40ca3b6d5a6f47400b4fb231c1fb9782d",
+      "bytes": 508950,
+      "source": "/srv/shared/code/icrustmem/playground/rust-page-control-20261021/results/gaps/trace-audit.json",
+      "encoding": "exact",
+      "sourceSha256": "2caa78c0eceb75556b8a1b4a6a1898c40ca3b6d5a6f47400b4fb231c1fb9782d",
+      "sourceBytes": 508950,
+      "chunks": [
+        "2caa78c0eceb75556b8a1b4a6a1898c40ca3b6d5a6f47400b4fb231c1fb9782d"
+      ]
+    }
+  ],
+  "hashOnly": [],
+  "traces": [
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-first/trace.json",
+      "receipt": "gaps/rollback/run1/traces/write-trap-then-read-first/receipt.json",
+      "status": "superseded-support",
+      "claims": [],
+      "audit": {
+        "executions": 2,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update read_byte",
+            "outcome": "reply",
+            "disposition": "committed",
+            "samples": 1,
+            "instructions": {
+              "sum": 81571,
+              "min": 81571,
+              "max": 81571,
+              "mean": 81571.0
+            },
+            "pageInstructions": {
+              "sum": 80000,
+              "min": 80000,
+              "max": 80000,
+              "mean": 80000.0
+            },
+            "accessedPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[]"
+            ]
+          },
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update write_then_trap",
+            "outcome": "error",
+            "disposition": "discarded",
+            "samples": 1,
+            "instructions": {
+              "sum": 160522,
+              "min": 160522,
+              "max": 160522,
+              "mean": 160522.0
+            },
+            "pageInstructions": {
+              "sum": 160000,
+              "min": 160000,
+              "max": 160000,
+              "mean": 160000.0
+            },
+            "accessedPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[[\"1\",\"2\"]]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    },
+    {
+      "name": "gaps/rollback/run1/traces/write-trap-then-read-warm32/trace.json",
+      "receipt": "gaps/rollback/run1/traces/write-trap-then-read-warm32/receipt.json",
+      "status": "superseded-support",
+      "claims": [],
+      "audit": {
+        "executions": 64,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update read_byte",
+            "outcome": "reply",
+            "disposition": "committed",
+            "samples": 32,
+            "instructions": {
+              "sum": 2610272,
+              "min": 81571,
+              "max": 81571,
+              "mean": 81571.0
+            },
+            "pageInstructions": {
+              "sum": 2560000,
+              "min": 80000,
+              "max": 80000,
+              "mean": 80000.0
+            },
+            "accessedPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[]"
+            ]
+          },
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update write_then_trap",
+            "outcome": "error",
+            "disposition": "discarded",
+            "samples": 32,
+            "instructions": {
+              "sum": 5136704,
+              "min": 160522,
+              "max": 160522,
+              "mean": 160522.0
+            },
+            "pageInstructions": {
+              "sum": 5120000,
+              "min": 160000,
+              "max": 160000,
+              "mean": 160000.0
+            },
+            "accessedPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[[\"1\",\"2\"]]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-first/trace.json",
+      "receipt": "gaps/rollback/run2/traces/committed-same-value-write-first/receipt.json",
+      "status": "rollback-proof",
+      "claims": [
+        {
+          "status": "rollback-proof",
+          "reference": {
+            "file": "gaps/rollback/run2/results.json",
+            "pointer": "/sequences/1/first/summary",
+            "style": "summary"
+          },
+          "expectedExecutions": 1,
+          "modules": [
+            "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+          ],
+          "apis": [
+            "update"
+          ],
+          "functions": [
+            "canister_update write_same"
+          ]
+        }
+      ],
+      "audit": {
+        "executions": 1,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update write_same",
+            "outcome": "reply",
+            "disposition": "committed",
+            "samples": 1,
+            "instructions": {
+              "sum": 161018,
+              "min": 161018,
+              "max": 161018,
+              "mean": 161018.0
+            },
+            "pageInstructions": {
+              "sum": 160000,
+              "min": 160000,
+              "max": 160000,
+              "mean": 160000.0
+            },
+            "accessedPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[[\"1\",\"2\"]]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    },
+    {
+      "name": "gaps/rollback/run2/traces/committed-same-value-write-warm32/trace.json",
+      "receipt": "gaps/rollback/run2/traces/committed-same-value-write-warm32/receipt.json",
+      "status": "rollback-proof",
+      "claims": [
+        {
+          "status": "rollback-proof",
+          "reference": {
+            "file": "gaps/rollback/run2/results.json",
+            "pointer": "/sequences/1/repeated/summary",
+            "style": "summary"
+          },
+          "expectedExecutions": 32,
+          "modules": [
+            "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+          ],
+          "apis": [
+            "update"
+          ],
+          "functions": [
+            "canister_update write_same"
+          ]
+        }
+      ],
+      "audit": {
+        "executions": 32,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update write_same",
+            "outcome": "reply",
+            "disposition": "committed",
+            "samples": 32,
+            "instructions": {
+              "sum": 5152576,
+              "min": 161018,
+              "max": 161018,
+              "mean": 161018.0
+            },
+            "pageInstructions": {
+              "sum": 5120000,
+              "min": 160000,
+              "max": 160000,
+              "mean": 160000.0
+            },
+            "accessedPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[[\"1\",\"2\"]]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-first/trace.json",
+      "receipt": "gaps/rollback/run2/traces/grow-trap-untouched-first/receipt.json",
+      "status": "rollback-proof",
+      "claims": [
+        {
+          "status": "rollback-proof",
+          "reference": {
+            "file": "gaps/rollback/run2/results.json",
+            "pointer": "/sequences/2/first/summary",
+            "style": "summary"
+          },
+          "expectedExecutions": 1,
+          "modules": [
+            "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+          ],
+          "apis": [
+            "update"
+          ],
+          "functions": [
+            "canister_update grow_then_trap"
+          ]
+        }
+      ],
+      "audit": {
+        "executions": 1,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update grow_then_trap",
+            "outcome": "error",
+            "disposition": "discarded",
+            "samples": 1,
+            "instructions": {
+              "sum": 820,
+              "min": 820,
+              "max": 820,
+              "mean": 820.0
+            },
+            "pageInstructions": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "accessedPages": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "dirtyPages": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "accessedRanges": [
+              "[]"
+            ],
+            "dirtyRanges": [
+              "[]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-trap-untouched-warm32/trace.json",
+      "receipt": "gaps/rollback/run2/traces/grow-trap-untouched-warm32/receipt.json",
+      "status": "rollback-proof",
+      "claims": [
+        {
+          "status": "rollback-proof",
+          "reference": {
+            "file": "gaps/rollback/run2/results.json",
+            "pointer": "/sequences/2/repeated/summary",
+            "style": "summary"
+          },
+          "expectedExecutions": 32,
+          "modules": [
+            "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+          ],
+          "apis": [
+            "update"
+          ],
+          "functions": [
+            "canister_update grow_then_trap"
+          ]
+        }
+      ],
+      "audit": {
+        "executions": 32,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update grow_then_trap",
+            "outcome": "error",
+            "disposition": "discarded",
+            "samples": 32,
+            "instructions": {
+              "sum": 26240,
+              "min": 820,
+              "max": 820,
+              "mean": 820.0
+            },
+            "pageInstructions": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "accessedPages": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "dirtyPages": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "accessedRanges": [
+              "[]"
+            ],
+            "dirtyRanges": [
+              "[]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-first/trace.json",
+      "receipt": "gaps/rollback/run2/traces/grow-write-trap-first/receipt.json",
+      "status": "rollback-proof",
+      "claims": [
+        {
+          "status": "rollback-proof",
+          "reference": {
+            "file": "gaps/rollback/run2/results.json",
+            "pointer": "/sequences/3/first/summary",
+            "style": "summary"
+          },
+          "expectedExecutions": 1,
+          "modules": [
+            "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+          ],
+          "apis": [
+            "update"
+          ],
+          "functions": [
+            "canister_update grow_write_then_trap"
+          ]
+        }
+      ],
+      "audit": {
+        "executions": 1,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update grow_write_then_trap",
+            "outcome": "error",
+            "disposition": "discarded",
+            "samples": 1,
+            "instructions": {
+              "sum": 160828,
+              "min": 160828,
+              "max": 160828,
+              "mean": 160828.0
+            },
+            "pageInstructions": {
+              "sum": 160000,
+              "min": 160000,
+              "max": 160000,
+              "mean": 160000.0
+            },
+            "accessedPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "accessedRanges": [
+              "[[\"2\",\"3\"]]"
+            ],
+            "dirtyRanges": [
+              "[[\"2\",\"3\"]]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    },
+    {
+      "name": "gaps/rollback/run2/traces/grow-write-trap-warm32/trace.json",
+      "receipt": "gaps/rollback/run2/traces/grow-write-trap-warm32/receipt.json",
+      "status": "rollback-proof",
+      "claims": [
+        {
+          "status": "rollback-proof",
+          "reference": {
+            "file": "gaps/rollback/run2/results.json",
+            "pointer": "/sequences/3/repeated/summary",
+            "style": "summary"
+          },
+          "expectedExecutions": 32,
+          "modules": [
+            "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+          ],
+          "apis": [
+            "update"
+          ],
+          "functions": [
+            "canister_update grow_write_then_trap"
+          ]
+        }
+      ],
+      "audit": {
+        "executions": 32,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update grow_write_then_trap",
+            "outcome": "error",
+            "disposition": "discarded",
+            "samples": 32,
+            "instructions": {
+              "sum": 5146496,
+              "min": 160828,
+              "max": 160828,
+              "mean": 160828.0
+            },
+            "pageInstructions": {
+              "sum": 5120000,
+              "min": 160000,
+              "max": 160000,
+              "mean": 160000.0
+            },
+            "accessedPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "accessedRanges": [
+              "[[\"2\",\"3\"]]"
+            ],
+            "dirtyRanges": [
+              "[[\"2\",\"3\"]]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    },
+    {
+      "name": "gaps/rollback/run2/traces/profile-write-trap/trace.json",
+      "receipt": "gaps/rollback/run2/traces/profile-write-trap/receipt.json",
+      "status": "diagnostic-profile",
+      "claims": [
+        {
+          "status": "diagnostic-profile",
+          "reference": {
+            "file": "gaps/rollback/run2/results.json",
+            "pointer": "/profile/summary",
+            "style": "summary"
+          },
+          "expectedExecutions": 1,
+          "modules": [
+            "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+          ],
+          "apis": [
+            "update"
+          ],
+          "functions": [
+            "canister_update write_then_trap"
+          ]
+        }
+      ],
+      "audit": {
+        "executions": 1,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update write_then_trap",
+            "outcome": "error",
+            "disposition": "discarded",
+            "samples": 1,
+            "instructions": {
+              "sum": 160522,
+              "min": 160522,
+              "max": 160522,
+              "mean": 160522.0
+            },
+            "pageInstructions": {
+              "sum": 160000,
+              "min": 160000,
+              "max": 160000,
+              "mean": 160000.0
+            },
+            "accessedPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[[\"1\",\"2\"]]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": [
+          {
+            "sequence": 165,
+            "truncated": false,
+            "page_details_truncated": false,
+            "stack_details_truncated": false,
+            "truncatedStacks": 0,
+            "unexplainedInstructions": 0,
+            "adjustment": 0,
+            "reconciled": true,
+            "blocks": 3,
+            "stacks": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-first/trace.json",
+      "receipt": "gaps/rollback/run2/traces/write-trap-then-read-first/receipt.json",
+      "status": "rollback-proof",
+      "claims": [
+        {
+          "status": "rollback-proof",
+          "reference": {
+            "file": "gaps/rollback/run2/results.json",
+            "pointer": "/sequences/0/first/summary",
+            "style": "summary"
+          },
+          "expectedExecutions": 2,
+          "modules": [
+            "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+          ],
+          "apis": [
+            "update"
+          ],
+          "functions": [
+            "canister_update read_byte",
+            "canister_update write_then_trap"
+          ]
+        }
+      ],
+      "audit": {
+        "executions": 2,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update read_byte",
+            "outcome": "reply",
+            "disposition": "committed",
+            "samples": 1,
+            "instructions": {
+              "sum": 81571,
+              "min": 81571,
+              "max": 81571,
+              "mean": 81571.0
+            },
+            "pageInstructions": {
+              "sum": 80000,
+              "min": 80000,
+              "max": 80000,
+              "mean": 80000.0
+            },
+            "accessedPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[]"
+            ]
+          },
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update write_then_trap",
+            "outcome": "error",
+            "disposition": "discarded",
+            "samples": 1,
+            "instructions": {
+              "sum": 160522,
+              "min": 160522,
+              "max": 160522,
+              "mean": 160522.0
+            },
+            "pageInstructions": {
+              "sum": 160000,
+              "min": 160000,
+              "max": 160000,
+              "mean": 160000.0
+            },
+            "accessedPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 1,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[[\"1\",\"2\"]]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    },
+    {
+      "name": "gaps/rollback/run2/traces/write-trap-then-read-warm32/trace.json",
+      "receipt": "gaps/rollback/run2/traces/write-trap-then-read-warm32/receipt.json",
+      "status": "rollback-proof",
+      "claims": [
+        {
+          "status": "rollback-proof",
+          "reference": {
+            "file": "gaps/rollback/run2/results.json",
+            "pointer": "/sequences/0/repeated/summary",
+            "style": "summary"
+          },
+          "expectedExecutions": 64,
+          "modules": [
+            "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e"
+          ],
+          "apis": [
+            "update"
+          ],
+          "functions": [
+            "canister_update read_byte",
+            "canister_update write_then_trap"
+          ]
+        }
+      ],
+      "audit": {
+        "executions": 64,
+        "groups": [
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update read_byte",
+            "outcome": "reply",
+            "disposition": "committed",
+            "samples": 32,
+            "instructions": {
+              "sum": 2610272,
+              "min": 81571,
+              "max": 81571,
+              "mean": 81571.0
+            },
+            "pageInstructions": {
+              "sum": 2560000,
+              "min": 80000,
+              "max": 80000,
+              "mean": 80000.0
+            },
+            "accessedPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 0,
+              "min": 0,
+              "max": 0,
+              "mean": 0.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[]"
+            ]
+          },
+          {
+            "module": "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e",
+            "api": "update",
+            "function": "canister_update write_then_trap",
+            "outcome": "error",
+            "disposition": "discarded",
+            "samples": 32,
+            "instructions": {
+              "sum": 5136704,
+              "min": 160522,
+              "max": 160522,
+              "mean": 160522.0
+            },
+            "pageInstructions": {
+              "sum": 5120000,
+              "min": 160000,
+              "max": 160000,
+              "mean": 160000.0
+            },
+            "accessedPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "dirtyPages": {
+              "sum": 32,
+              "min": 1,
+              "max": 1,
+              "mean": 1.0
+            },
+            "accessedRanges": [
+              "[[\"1\",\"2\"]]"
+            ],
+            "dirtyRanges": [
+              "[[\"1\",\"2\"]]"
+            ]
+          }
+        ],
+        "limits": {
+          "truncated": false,
+          "dropped_instructions_incomplete": false,
+          "runtime_costs_truncated": false,
+          "subnet_runtime_costs_truncated": false,
+          "runtime_cost_totals_incomplete": false,
+          "subnet_runtime_cost_totals_incomplete": false,
+          "dropped_executions": 0,
+          "dropped_instructions": 0
+        },
+        "profiles": []
+      }
+    }
+  ],
+  "limitations": [
+    "Only retained packet members are portable evidence; hash-only objects are not retained bytes.",
+    "Trace JSON is retained as exact decoded bytes. Original trace gzip wrappers are hash-only; their hashes/sizes were checked against receipts at publication.",
+    "Compiler/server binaries, target directories, caches, full SDK trees and full debug/stdlib archives are excluded. Exact identities remain in receipts/manifests.",
+    "Successful selected endpoint series, diagnostic profiles, expected invalid-input rejections, superseded support runs and rejected cache/trap exposures have distinct statuses.",
+    "Offline checks establish internal integrity and recorded provenance, not an independent rebuild or a rerun, nor complete source equivalence of the PocketIC binary."
+  ],
+  "counts": {
+    "superseded-support": 2,
+    "rollback-proof": 8,
+    "diagnostic-profile": 1
+  },
+  "chunks": {
+    "000df2d83b509dc160fab41493ea45a4b8c64579db39f64d218d8895e0a0dd3e": 25711,
+    "003a0e3b2365cf6aedddc7ccc236def40e0aeeb9a240bc977cc717d119bf6905": 15826,
+    "021a901c4a734b829ee85c0ec28a64f61296078d9cec75665effd8630b9b3580": 1400,
+    "054671310fe6b80e76ebc412ef14e26c68eefa8d044ca75505b23cc624ce725f": 25,
+    "0a40645813cd09a5d3346c55b96e6072f60cb1fdaea60b6159f030f7f0d1e41c": 212,
+    "0bac7a0424582ed4f70cf9f6e8f54292b53f81269669fc8322c2b90894dc4566": 16,
+    "0c21b0edaa1a6634d3dedc34d6c7e36d5bf1a61698cb8fb544c0be19b281a8a7": 5182,
+    "112a2b0ed5f596f59e42a312eeaf8c3af29bf5d2f5f291b5503c84c93385308b": 3308,
+    "166cb7622a97cfea67df5af1e2dec8457e8315b7c847ed7ef91a98f77fcfecef": 211,
+    "183c92956cd052cb59e2565f17fe42ab3f4e3bf3642ce6ca66a9813d47b07ae5": 2012,
+    "194a2c1f95e427968c345cf680edcbf54936289a9c18fc2cd4153699055ae809": 31816,
+    "196bea524e9035bb500caf243b66abc4d223f6fa3dbaf5c8d0564f5027561f5e": 380,
+    "1972da9da0a5312aaef55238272a58b79f045d9e9427705d753754c008832b09": 1651,
+    "1e7e6f4664aae19f60996470cace6439b1859f62bcecb873f681cc34b12d21c5": 212,
+    "204c2c5c2cb1de4a50cf8e9458eec492ed788462ad55ce3a534fa58856e1be44": 214,
+    "20c241ad91f17ed84a2262f38df4318d868313e82839837801411d6fac13630d": 85876,
+    "230a479f8bd8212f2755900e8a50e8ff6632f19d71c275ff0f5ef1579fdd797b": 907,
+    "25d546c0ebcf0b08346625c4539783d00038ed9ab162ddad6461be8ad315fea6": 25,
+    "26e7d1267566871d1f91f3141115a2c7a534860880d3df9042b81d46cd61a71e": 8017,
+    "2771185cf51a01f5609d9dc379d415ced409e8bba60a46435ee8a6bddbb29e92": 25,
+    "2937d55c718540b47a794d9edd833130223f2f6bc6aa8f4b6e3376197cd78af3": 25,
+    "2caa78c0eceb75556b8a1b4a6a1898c40ca3b6d5a6f47400b4fb231c1fb9782d": 508950,
+    "2ce987beb44ac8ce5ab9cc59baf59e13aaff134d37c21c011795bd1165d70ea3": 25,
+    "2d600c08f98f0fec4e5cbaa82a65ea8dbae68b43474760459234d308eb665577": 31219,
+    "2e962c22987e0ec4ab3e658599f12d22465c02cf36d51025ede29d20b25d8a4a": 906,
+    "341455557a30922e80dd32846fb1563a08260117a77d534fdbf629de6c202206": 203416,
+    "346bbdb01685ad66ec3ce63188b691c9a22f788237dd67e8a20d78045867e576": 25,
+    "3758211ef1bf8f0400a462bb2567821b582cdca7740ea31a56fc9d4cf81751f8": 26061,
+    "39a9e981f9c4bb11b6ec00b637d93b855ce34412f8b82475b4d65bf71a1a15e7": 2372,
+    "3ac69d67e00340b85d85a5f558d134abf68286c0616c425ce493133b3fcf05f1": 3300,
+    "3c2cdc3f61092ec66e4494c05042d11f6133d68470874504aa46a4dbeb300312": 380,
+    "3ca71c473cba222f5d9c2b596021f108065cd919368b1c71b92743077cc4a325": 906,
+    "3cbf804d22606b11382b37c2aa406116ee89a1a15067bddff34c6bd9d7827173": 105985,
+    "3de5b5b7b5143dcb54cee14f25c798e8bfaf162b65ecb1fa86d7416f5fe26bef": 85876,
+    "464555570dcccb5d6745517c11040f6b72472fbae98594ca7041c21140e8b55c": 212,
+    "47cf6a0d2da235c77859e71ab54ae826784b5195c85888345ffe0e04306701d7": 3307,
+    "4886a1c49b12f8f2873062c6c6749e1d9609d43c2ac3fd3fceb03118f320a19e": 906,
+    "49eeae0701f7757427bc122a4fc6a1e0adc0bb019621ff23cfdeb5be42593139": 361,
+    "4a4d0de6a376fa8b5830a84ab47706b4f08636ec802a1837829d1f45114d2c4e": 6580,
+    "4acbdb40a46119b301b79ac812c9a3327fd240346564eeea9a49540bdcaebaa4": 25,
+    "4dea99717548e4c424d6c04b38d131d4981eb119fa3398258a61c95ee8b6fe79": 25,
+    "4fba061145109a66703ac4ab342884f5882d89cb83b46bc066e295033a73b726": 4004,
+    "4fe81b5a0d02b6926be3ed566f8d5e802fdc6dc84ec7aa96528aa9fc643ce8e2": 378,
+    "4ff501d1f5ce980fe06dc5180d377b4e205a65ad6126605c0f5c5326182abcdd": 15649,
+    "511076d70ca9c9ff4284eb028ea11d22397caf5957259dba5ae7129b5a2ce814": 1651,
+    "5111b35b3de61a6729ba95cc876d5ece7233bc9351738b2f40deed5cb7c64905": 25,
+    "5535a27754b723def8bad97f7c0ee1cacbcd2b95198d8e294140b8fa0390e0a4": 1400,
+    "56946de76e9040e6ded7cb7f1074d03976283212b7e8626e744e939c3bfd0463": 212,
+    "56c65ab7a281fb92ace5d4e7743806e8e5ab981841812ced77471fe0f52ba8ac": 1888,
+    "58f5cbe8093e4ff064c8c3d277152720b8d993b6f26f6ae3677a247ffbbf0d42": 10796,
+    "5b5b2cb0b8ee3301b0037b40098fc8f161d299918484667262e861d02a5a60b7": 2404,
+    "5b9f5c07e18f9cbc95ddc9fef16e900e78f5a1302394c359e0ecd73fc0159639": 2372,
+    "5c09f3125a48260e03330150b701556f76eb2521f3e53f66dbb080b3921357cf": 3709,
+    "5ce7b55152eacd92dcc133c4755583192b40272ca4e4308e4dc656207a2bbead": 25,
+    "5eb12087a63635881547974978bc6588da00baa8c4a96ba047a08940651c242b": 49,
+    "5f14fa71e24c8751b0144f332fe07851115e2064b7203c0da074187228721446": 379,
+    "61d7a639f18e53e243ae5a9aa6226c412bc52a74ffc26a3e0900ab8b58a0c814": 25,
+    "63fad257a4a279fbc4e5c585085c767e302c4f8afc5feda2faa92fa0830affce": 15628,
+    "6766b1e2a542d57c1fc6d984e65b27a1007d190bcedf1441a5f66fe936130698": 65546,
+    "69ea61afb43494a6f25eeb03f9d8c7e1333c7032936f000126a15a0979615358": 2042,
+    "6c09cb8f4c6026cc802865ea3e626bf0d02b7c162564b5cd5fa5fbc20b3d20b6": 522491,
+    "6e7531943e8f63dbf6ef2f6300995b41c8d04e1357cde6423380460b1158bcf3": 5499,
+    "6f1dc789e79bab455cac0412e8d81242cd5116f87cb38dc7cd777c8f54baeb6e": 25,
+    "70847c18821e4711b0c2a01e6a48b057bff84e21aa1bbb2e57902bbbc3a9c185": 3860,
+    "70eb4319b2d114efaddb29a4dcb691a72710076a672dcdec7b154a1422d09cbe": 18682,
+    "714df63b0a078310a68a15ccc658f64a7232becd6376951e911a84d7e3b12063": 8245,
+    "77327cd16d1f6806c2ca47cd12060dea642451e984d761df4acd86f9e36b157e": 214,
+    "78bf6bf4d2ca92e4731378d74207a105331bac0f7561c52243c7ce81c430f9b7": 1084,
+    "7c2adb666d421a4dfbbc8554cf8e3e358e0c775dba1948d77f5fee4d9e5ad264": 5182,
+    "8286d0faab56899bd810a7129fbb9da4bb83384d49ff71048bca396dec4b92ce": 379,
+    "8821c69965d3838f32fd78fed721beb039aef8e692ccdab4c5e509be670f7a48": 25,
+    "884ffde6689cbc524a6f8f0eae8eadeeadce16696ca2f4a3add9bcda2caf781d": 212,
+    "8962ebdf05fbe1ed06ecafa27d2851b1780c0e1c07806df32af366f30c28d6a8": 8406,
+    "897325179a14ac3134ab0e5fa737ad5e030d1e8364c70a05198b52e01f8e316b": 3888,
+    "8a119953213a95ab69d5fc778d8a4f1ac568af3f0853aea6b605430dc9885f64": 378,
+    "8cc145064735e666461846014150a0340e1684d6f6f2e25bf1734476ac1d51a2": 211190,
+    "94872d892ec2ad0a98631a3343bc8a476f01b7aa1e63e56609b9e91a5af986e4": 244,
+    "95e283fb5704578ab3643d90c6757210538b9a082a2ce1271353b0adcffce82b": 518820,
+    "96838f3fca3692d81557b40b81da08cc15610402df9a3e6039cec874fcc2c81e": 25,
+    "97da08e732852a6731f70c705c185b582a2cba0f0ae54bbd3e9b9b1edeb2d3c2": 44461,
+    "99fcb2e2fa2acdbb811bb7abb563b1134ec72d9dbc1ce4fc8657cda3762fd572": 1400,
+    "9e5dc4c08fa8002a74605f415c1ce80a300253adaca365165b06a92eeeeb7db6": 411151,
+    "a073fc3813ea6b0fe29098e8ab77cc1f54c743ac87a9be8219e7312a7d651afc": 43803,
+    "a1c75aebbabaaaccfe61d8f86403b8723fcae0e66919b5bb9952040c597a0d3e": 9377,
+    "a36699369a9845acebf12ead32ad3b62d2f9094bb26f781eb7371805815d79fa": 34657,
+    "a39a0da5133ba80353b6964a183460a72ac486d4dbc7d906fbbf275283ebdce2": 380,
+    "a52b70db97f75f509f7d657e2432387469c14407b390dc972f1826ae2528e231": 654,
+    "a756771ae040a2debc264c9ab095037de58902d751ac29c915842bf0223546b4": 33249,
+    "a7e03ed25251f41ab41d131b4c5592022760bbd7c1f93498445a8463b0edcd00": 1208,
+    "ab000392b37f1ea4c9a07bd36107c7fd9347909ab398eb4008aa0f4cb0a781ad": 365,
+    "ab78504c6cb341a938bc4817b705d8c07bf5754d43ba25d3432e541d53be400f": 1399,
+    "acdb1bc879749f4ed0fa1d77c7c197644c97983d5ccd18ba92c5968a8c2dfa4d": 25,
+    "adfc82960915ad2efb0fe8371ab998055d4cf3655454bcd337718d57bb6b4989": 171,
+    "af106ef35a1ce99911f847589f429a847a66b682f0bae5d1819a136a5cf0f70e": 25,
+    "af887309d91dbda4a1a9a94defc094cf170717d40b5fc142a54146bde4a61866": 3899,
+    "afcaf204c86bb095772b46da9bd0ddc0311a2d1bc9610b7ebbb3d7a2b2217c68": 380,
+    "b0501720887f5871169a759d1f36f3f2677df440d2ddd9644e763b9a28060933": 22,
+    "b08c2243941e93a159763fa8e7f65e59ccafe04fb554571853b1e40c914298bc": 3313,
+    "b19b0aa864fa18e0bd8ca3ab1017560396f9c05709efcb6113b875544c4f9d5a": 365,
+    "b4b40fc5103f30de0e788e97804797a01ea6f45f6414a2f0235373344c4b7fb1": 44451,
+    "c4055296a13550e3147a6795d745e7f296ae991b064529b15850ebcbb64582ad": 9345,
+    "c6bb999da2cb9ee9c960ba2bcf91c46172c87b2575e888990fe17f21ed0ecb93": 1039,
+    "cc6228a2df3782019a618494e063abcbf1d9b1d363e4e4460842d6fccbb3582b": 365,
+    "d0340dd89e4322c35f843271a69c20a42d3e56682829dcfe9e9023dc9fe44aa3": 9377,
+    "d10b36aa74a59bcf4a88185837f658afaf3646eff2bb16c3928d0e9335e945d2": 1,
+    "d3162cf30d8ab1b0a8deab75bb4e9d427d6e504665e82be2645e154c60a8a4c2": 364,
+    "d456db7568324f1d6e0b0a66a9849adb6bed0ddc68d612457d144f928366b0a3": 105793,
+    "d4a1040cf4a0bebdd1eddcff92b0061d07d7f18a5ac42fb10141442fa455acfe": 378,
+    "df18eb03f0544dc8b07744c8a4700bd1e1fd1751406b719977c34ac0b7571036": 3475,
+    "df69a43e8d29824dcde7cf53dd1b0374648d2934b1798478b793084253a411f8": 105598,
+    "df6a14effe0a7742d2fe6c7dfbf70fa8936afb2854d88a4938914204baa113f0": 25,
+    "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b": 684043,
+    "e3aa0aaa1c3b58537dfd5fd50603ab129d2d14c1248306a70141376b9af922b5": 6531,
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": 0,
+    "e4311daec145af54d699a0329519bccd8d2e19d55704d52bb77dc0054f03f3a6": 24,
+    "e4944703e9aad3db7c92de04e5309a0f8bc6601e53942f54f3b8dee7d77a2bfb": 212,
+    "e5c64c1ed75ae7daaccd604b48b7041d717ce590d07ea93946760ecd308ba1b4": 3879,
+    "e8655bb8822494d0191530e9e598631267ae2fa903587a2d920d67ec9192e009": 15649,
+    "ebf11bb6a0473baa959300e7d3c7c70cd9d9e35ca81328d4ea76afa1031f1202": 212,
+    "ec11da9cacd68d8bbbec044904763f2886136636f7e313e4855e57eb67b9c286": 379,
+    "ef47a9829c4ff91446ce7bc681ebd381119c3afa2ba29184a0d4cadf9006a116": 2722,
+    "f1cd11a5c8ca68650386d59a452a0a5e37e6467590c0440180fdcc4b97be2140": 578
+  }
+}

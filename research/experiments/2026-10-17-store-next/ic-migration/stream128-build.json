@@ -1,0 +1,30 @@
+{
+  "sdk": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/upgrade/ver1",
+  "sdk_git_head": "788e7bab6f7e5c21552ec64c6074b75e7ddd00e6",
+  "fixture_source": "/srv/shared/code/icrustmem/tmp/2026-10-17-store-next/worktrees/ic-migration/research/experiments/2026-10-17-store-next/ic-migration/evidence/semantic-fixture-source",
+  "sdk_source_inventory_sha256": "0cf910effbe4b5424274f7db8d59e3d1eea50133633824d0a6ef34ad0ac4e90b",
+  "fixture_inputs": {
+    "Cargo.lock": "75c967aecebd05ea2776666c65dc23e2a8561b856c0779eedcf4c54ba8955ed6",
+    "Cargo.toml": "5f6b223a6f714b9659aba08c736d521fb1292a06092fb1ed1a483fc59888ada7",
+    "src/catalog/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/catalog/memory/v1.rs": "104ae437d590e00788f207ac8d2545b0fbb5b75d6d1a62024034d922ad44eb01",
+    "src/catalog/memory/v2.rs": "ee8ccb9f42e273a4dee222652742db156c93586d960cef005272ecb4d78777d0",
+    "src/catalog/mod.rs": "2710c25542ecd21a231378d670703f95f77d9c2721c99544483e878e671cfdc0",
+    "src/lib.rs": "f53cb30a103a3d7ef90021a2d7187f9bc7d36f23c30d32aec4f301ebee2e2bab",
+    "src/root/memory/mod.rs": "7867c5113db786ae46ceb7311681032015d80361225f9442100b843107a5e3e3",
+    "src/root/memory/v1.rs": "00f1c1409111c23421a8901c8ad2cb95c51e2f8b19b6a063268074711affd5a1",
+    "src/root/memory/v2.rs": "d0a4c08af8d8d781ff565098aa7badb3ad2406d94c1a9b280350e3a160ec666a",
+    "src/root/mod.rs": "63a2c029e91ae765a7b2d76c4c646843da24d31320b7d8d49630bc33b9491847"
+  },
+  "built_versions": [
+    "v2"
+  ],
+  "artifacts": {
+    "retained-v1.wasm": "ded88d0f9a0da4394c6c0fa6c4319cde1c185bf2ddea09dd4e2bc329a055b978",
+    "retained-v2.wasm": "78f75654fe8bbaee7590c454bc32d1c493f7234a84bb294a2ae78e53dea39e71",
+    "stable-v1.wasm": "cc0e75929beb5cd950f449a620653f4480e89cbc998e6982549f1e4ff6a0ecc2",
+    "stable-v2.wasm": "65bd6f1a6c4e7d20c0507b31113cebd4d6d09a3213c0ebc379ed5f296855bb00"
+  },
+  "v1_source_mode": "dense8",
+  "v1_sdk_source_inventory_sha256": "48bd9e3b9772bd16e4d4a8cd9e78b9ee1c3547a419644f6b352d9e7a224a9979"
+}

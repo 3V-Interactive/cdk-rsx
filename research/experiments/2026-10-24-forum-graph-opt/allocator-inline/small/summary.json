@@ -1,0 +1,205 @@
+{
+  "status": "PUBLISHED_EXISTING_SMALL_EVIDENCE",
+  "created_utc": "2026-10-24T09:32:27.940334+00:00",
+  "pin": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "before_guest_sha256": "5b292e689b9cddcf2ba6e0ac06a7178259576f7e2d421a126b54504ff7b486f6",
+  "after_guest_sha256": "616f368650e8645851347124236494ad8c8da2eb90448b1a7c5c95e0303fd04f",
+  "artifacts": {
+    "before": {
+      "guest_sha256": "5b292e689b9cddcf2ba6e0ac06a7178259576f7e2d421a126b54504ff7b486f6",
+      "commit": "625308c132f1c7a6e28dcdccee7ea737073ccc29",
+      "outputs": {
+        "forum-analytics-bench.wasm": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-combined-preview-01/forum-analytics-bench.wasm",
+          "bytes": 2198074,
+          "sha256": "5b292e689b9cddcf2ba6e0ac06a7178259576f7e2d421a126b54504ff7b486f6",
+          "role": "before_qualified_artifact_output"
+        },
+        "forum-analytics-bench.raw.wasm": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-combined-preview-01/forum-analytics-bench.raw.wasm",
+          "bytes": 39621572,
+          "sha256": "bb7564aba5ba9e0ad79d7d8121bddfc314a7c23d8083442bca93acf8bfb522b8",
+          "role": "before_qualified_artifact_output"
+        },
+        "forum-analytics-bench.wire.json": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-combined-preview-01/forum-analytics-bench.wire.json",
+          "bytes": 170855,
+          "sha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+          "role": "before_qualified_artifact_output"
+        },
+        "forum-analytics-bench.memory.json": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-combined-preview-01/forum-analytics-bench.memory.json",
+          "bytes": 1269,
+          "sha256": "00a34c75fa7a9addcbec4988726a556a2adf541522a0da0c45e0f8e60dc37d17",
+          "role": "before_qualified_artifact_output"
+        },
+        "forum-analytics-bench.inspect.json": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-combined-preview-01/forum-analytics-bench.inspect.json",
+          "bytes": 120,
+          "sha256": "c9896ed89a3bf2076afb450991efb42da16a2e73c9b6b89e374bfd7fb1cec86f",
+          "role": "before_qualified_artifact_output"
+        },
+        "forum-analytics-bench.stripped.raw.wasm": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-combined-preview-01/forum-analytics-bench.stripped.raw.wasm",
+          "bytes": 2025538,
+          "sha256": "561bf537f6ca000448f9dc1e111cfa6a5ce8d107c0e17f9a7692baa918673d4f",
+          "role": "before_qualified_artifact_output"
+        }
+      },
+      "manifest": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-combined-preview-01/forum-analytics-bench.manifest.json",
+      "full_result": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/combined-preview-small-root-01/results.json"
+    },
+    "after": {
+      "guest_sha256": "616f368650e8645851347124236494ad8c8da2eb90448b1a7c5c95e0303fd04f",
+      "commit": "ef6bc370cd667cf30b9072503267ddd2fee065c1",
+      "outputs": {
+        "forum-analytics-bench.wasm": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-static-config-01/forum-analytics-bench.wasm",
+          "bytes": 2198272,
+          "sha256": "616f368650e8645851347124236494ad8c8da2eb90448b1a7c5c95e0303fd04f",
+          "role": "after_qualified_artifact_output"
+        },
+        "forum-analytics-bench.raw.wasm": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-static-config-01/forum-analytics-bench.raw.wasm",
+          "bytes": 39623683,
+          "sha256": "d631bc8b606b968fc754d9f077ba725c2c574bdddd2e61ab18cd18fe46221b34",
+          "role": "after_qualified_artifact_output"
+        },
+        "forum-analytics-bench.wire.json": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-static-config-01/forum-analytics-bench.wire.json",
+          "bytes": 170855,
+          "sha256": "f540651f2b0b3f9f3485bcc3e46ece55e09bcca97ec3b84b79dd6700f7721a88",
+          "role": "after_qualified_artifact_output"
+        },
+        "forum-analytics-bench.memory.json": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-static-config-01/forum-analytics-bench.memory.json",
+          "bytes": 1269,
+          "sha256": "00a34c75fa7a9addcbec4988726a556a2adf541522a0da0c45e0f8e60dc37d17",
+          "role": "after_qualified_artifact_output"
+        },
+        "forum-analytics-bench.inspect.json": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-static-config-01/forum-analytics-bench.inspect.json",
+          "bytes": 120,
+          "sha256": "92155c9066d3be0c26f56b5bd7abe7bc94652663b1e60e2a8417979902613603",
+          "role": "after_qualified_artifact_output"
+        },
+        "forum-analytics-bench.stripped.raw.wasm": {
+          "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-static-config-01/forum-analytics-bench.stripped.raw.wasm",
+          "bytes": 2025736,
+          "sha256": "777d1be45339da72e249765aa9a16e096732b02eda56504f819ff97e0e1a2090",
+          "role": "after_qualified_artifact_output"
+        }
+      },
+      "manifest": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/artifacts-static-config-01/forum-analytics-bench.manifest.json",
+      "full_result": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/results/static-config-small-root-01/results.json"
+    }
+  },
+  "primary_rows": 107,
+  "primary_samples": 1667,
+  "primary_physical_calls": 2147,
+  "cheaper": 86,
+  "tied": 20,
+  "costlier": 1,
+  "costlier_row": {
+    "label": "moderator-pending-page-50",
+    "samples": 16,
+    "physical_calls": 16,
+    "business_replies_equal": true,
+    "raw_replies_equal": true,
+    "disposition": "costlier",
+    "before_instructions_total": "16880800",
+    "after_instructions_total": "16880832",
+    "delta_instructions_total": "32",
+    "before_instructions_mean": "1055050",
+    "after_instructions_mean": "1055052",
+    "delta_instructions_mean": "2",
+    "delta_percent_as_recorded": 0.0001,
+    "before_heap_fees_total": "10320000",
+    "after_heap_fees_total": "10320000",
+    "delta_heap_fees_total": "0",
+    "before_heap_fees_mean": "645000",
+    "after_heap_fees_mean": "645000",
+    "stable_page_fees": "UNAVAILABLE_ORDINARY_TRACE"
+  },
+  "all_business_and_raw_replies_equal": true,
+  "all_107_heap_fee_totals_identical": true,
+  "stable_fee_column": "UNAVAILABLE_ORDINARY_TRACE",
+  "installed_wasm_byte_delta": 198,
+  "stripped_raw_wasm_byte_delta": 198,
+  "raw_debug_wasm_byte_delta": 2111,
+  "operator_count_before": 570683,
+  "operator_count_after": 570820,
+  "private_profile_samples": [
+    {
+      "sample": 0,
+      "before_sequence": "3595",
+      "after_sequence": "3575",
+      "before_instructions": "6652933",
+      "after_instructions": "6651856",
+      "delta_instructions": -1077,
+      "before_heap_fees": "1440000",
+      "after_heap_fees": "1440000",
+      "static_delta": -1077,
+      "other_ledger_component_deltas": 0,
+      "page21_access_fee_before": 80000,
+      "page21_access_fee_after": 80000,
+      "source_dictionary_before": "COMPLETE",
+      "source_dictionary_after": "COMPLETE",
+      "physical_stacks_before": "PARTIAL",
+      "physical_stacks_after": "PARTIAL",
+      "whole_observer_delta_before": "0",
+      "whole_observer_delta_after": "0"
+    },
+    {
+      "sample": 1,
+      "before_sequence": "3596",
+      "after_sequence": "3576",
+      "before_instructions": "6653227",
+      "after_instructions": "6652150",
+      "delta_instructions": -1077,
+      "before_heap_fees": "1440000",
+      "after_heap_fees": "1440000",
+      "static_delta": -1077,
+      "other_ledger_component_deltas": 0,
+      "page21_access_fee_before": 80000,
+      "page21_access_fee_after": 80000,
+      "source_dictionary_before": "COMPLETE",
+      "source_dictionary_after": "COMPLETE",
+      "physical_stacks_before": "PARTIAL",
+      "physical_stacks_after": "PARTIAL",
+      "whole_observer_delta_before": "0",
+      "whole_observer_delta_after": "0"
+    }
+  ],
+  "private_profile_replies_exact": true,
+  "page21_fee_eliminated": false,
+  "native_gates_existing": {
+    "sdk": {
+      "passed": 184,
+      "failed": 0,
+      "reviewer_reran_tests": false
+    },
+    "forum": {
+      "passed": 136,
+      "failed": 0,
+      "reviewer_reran_tests": false
+    }
+  },
+  "compiled_metadata_proof": {
+    "status": "PASS_EXACT_COMPILED_WASM_METADATA_CONSTANTS",
+    "engine_policy": "0ead84a79c545fddb698aa49774bc51e23709b78a249af6465586b93b5ee30a7",
+    "collections_policy": "356e3ef3895d3d2800c4ff057bde161abcf42334dc6e1c1c22930efe4b6b66b1",
+    "graph_policy": "72b25ea17898738bd31d65662244e0f31ee796b4c6350b61f20ca101ae2a2a04",
+    "positive_returncode": 0,
+    "negative_returncode": 1,
+    "negative_control": "deliberate Graph expected digest drift; E0080",
+    "reviewer_reran_probe": false
+  },
+  "qualification_boundary": {
+    "full_large_after": "NOT_COMPLETE_AT_PUBLICATION",
+    "fresh_full_RRT_after": "NOT_COMPLETE_AT_PUBLICATION",
+    "fresh_full_RRts_after": "NOT_COMPLETE_AT_PUBLICATION"
+  },
+  "no_new_measurement_or_DWARF": true,
+  "cleanup_reclaimed_bytes": 0
+}

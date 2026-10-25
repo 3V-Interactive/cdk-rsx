@@ -1,0 +1,62 @@
+{
+  "started_utc": "2026-10-17T18:53:25.275844+00:00",
+  "common_batch_lock": "/srv/shared/code/icrustmem/ver1/tmp/trial-fixes-build.lock",
+  "driver_sha256": "c28a5b6b86e542f7af850b098802c3b4019fcf43a41bc9756c6e9683e7f6d1b5",
+  "manifest": "/srv/shared/code/icrustmem/ver1/tests/fixtures/recursive-folders/Cargo.toml",
+  "library": "recursive_folders_canister",
+  "target_directory": "/srv/shared/code/icrustmem/ver1/target",
+  "cargo_home": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+  "jobs": 3,
+  "simultaneous_pipelines": true,
+  "fakes_or_source_edits": false,
+  "batch_lock_acquired_utc": "2026-10-17T18:53:25.275957+00:00",
+  "pipelines": [
+    {
+      "revision": 1,
+      "name": "concurrent-recursive-v1",
+      "argv": [
+        "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+        "/srv/shared/code/icrustmem/ver1/tools/build-app.py",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/ver1/tests/fixtures/recursive-folders/Cargo.toml",
+        "--out-dir",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/builder/real-concurrent/artifacts",
+        "--name",
+        "concurrent-recursive-v1",
+        "--offline",
+        "--locked"
+      ],
+      "pid": 2999698,
+      "started_utc": "2026-10-17T18:53:25.310666+00:00",
+      "started_ns": 363115006697104,
+      "finished_ns": 363115882253563,
+      "finished_utc": "2026-10-17T18:53:26.185712+00:00",
+      "exit_code": 0
+    },
+    {
+      "revision": 2,
+      "name": "concurrent-recursive-v2",
+      "argv": [
+        "/nix/store/dgrlr5j57r9swff59jvvndsfprpy2m7l-python3-3.12.12-env/bin/python3.12",
+        "/srv/shared/code/icrustmem/ver1/tools/build-app.py",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/ver1/tests/fixtures/recursive-folders/Cargo.toml",
+        "--out-dir",
+        "/srv/shared/code/icrustmem/research/experiments/2026-10-17-trial-fixes/builder/real-concurrent/artifacts",
+        "--name",
+        "concurrent-recursive-v2",
+        "--offline",
+        "--locked",
+        "--features",
+        "revision-two"
+      ],
+      "pid": 2999699,
+      "started_utc": "2026-10-17T18:53:25.311172+00:00",
+      "started_ns": 363115007320493,
+      "exit_code": 130
+    }
+  ],
+  "owned_processes_reaped": true,
+  "finished_utc": "2026-10-17T18:53:26.559736+00:00",
+  "elapsed_seconds": 1.283913167
+}

@@ -1,0 +1,5 @@
+case,lookups,total,full_per_lookup,measured_heap_fee,AMORTIZED_complete_minus_heap_per_lookup,static_instructions,dynamic_instructions,api_instructions,stable_api_instructions,heap_page_instructions,stable_page_instructions,other_known_instructions
+ten-distant,10,321710,32171,160000,16171,9006,0,29224,123480,160000,0,0
+ten-same-rank,10,321710,32171,160000,16171,9006,0,29224,123480,160000,0,0
+hundred-distant-rounds,100,2492590,24925.9,160000,23325.9,88566,0,209224,1234800,160000,800000,0
+hundred-same-rank-rounds,100,4092590,40925.9,160000,39325.9,88566,0,209224,1234800,160000,2400000,0

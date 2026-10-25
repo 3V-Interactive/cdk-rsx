@@ -1,0 +1,6026 @@
+{
+  "arm": "motoko",
+  "mode": "scale",
+  "fixture": "scale10",
+  "config": {
+    "users": "100000",
+    "categories": "640",
+    "topics": "100000",
+    "posts": "1000000",
+    "likes": "3000000"
+  },
+  "ordinarySamples": 64,
+  "heavySamples": 16,
+  "wasmPath": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/motoko/canister.wasm",
+  "wasmSha256": "74b5022ba83f834b2f7330f8cd2f432be2c778ddcd3b83ea2ddb9b3f5b5cc29c",
+  "wasmBytes": 753936,
+  "gzipBytes": 179854,
+  "started": "2026-10-21T15:30:07.355Z",
+  "sourceFlags": {
+    "singlePopulation": true,
+    "baselineRestore": "IC management canister snapshot",
+    "ordinaryAndHeavyStartFromSameSeed": true,
+    "seedBatchMaximum": 500,
+    "populationTraced": false,
+    "normalApplicationInstructionLimits": true,
+    "wasmMemoryLimit": "6442450944",
+    "wasmMemoryLimitOverride": true,
+    "instructionProfiling": false,
+    "snapshotCallsOutsideCaptures": true
+  },
+  "population": {
+    "batches": 8402,
+    "lastSuccessfulRequest": {
+      "config": {
+        "users": "100000",
+        "categories": "640",
+        "topics": "100000",
+        "posts": "1000000",
+        "likes": "3000000"
+      },
+      "phase": {
+        "Likes": null
+      },
+      "start": "2999500",
+      "count": 500
+    },
+    "lastSuccessfulStats": {
+      "categories": "640",
+      "next_post": "1000001",
+      "next_user": "100001",
+      "watches": "0",
+      "next_category": "641",
+      "likes": "3000000",
+      "next_topic": "100001",
+      "topics": "100000",
+      "read_positions": "0",
+      "users": "100000",
+      "posts": "1000000",
+      "sequence": "0"
+    },
+    "inspections": [
+      {
+        "reason": "Users-complete",
+        "batches": 200,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Users": null
+          },
+          "start": "99500",
+          "count": 500
+        },
+        "hostMillis": 29574.239692,
+        "inspection": "population-0001",
+        "wasmBytes": "402653184",
+        "stableBytes": "0",
+        "memorySize": "402855500",
+        "snapshotBytes": "0",
+        "cycles": "99999940319187915",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 101900288,
+          "heapTotal": 35082240,
+          "heapUsed": 15182400,
+          "external": 4807546,
+          "arrayBuffers": 1103358
+        }
+      },
+      {
+        "reason": "Categories-complete",
+        "batches": 202,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Categories": null
+          },
+          "start": "500",
+          "count": 140
+        },
+        "hostMillis": 29676.38228,
+        "inspection": "population-0002",
+        "wasmBytes": "402653184",
+        "stableBytes": "0",
+        "memorySize": "402855500",
+        "snapshotBytes": "0",
+        "cycles": "99999940263668495",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 101900288,
+          "heapTotal": 35082240,
+          "heapUsed": 17050848,
+          "external": 4892681,
+          "arrayBuffers": 1188453
+        }
+      },
+      {
+        "reason": "Topics-complete",
+        "batches": 402,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Topics": null
+          },
+          "start": "99500",
+          "count": 500
+        },
+        "hostMillis": 51766.386106000005,
+        "inspection": "population-0003",
+        "wasmBytes": "469762048",
+        "stableBytes": "0",
+        "memorySize": "469964364",
+        "snapshotBytes": "0",
+        "cycles": "99999906027577195",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 121823232,
+          "heapTotal": 56053760,
+          "heapUsed": 29506480,
+          "external": 5032653,
+          "arrayBuffers": 1328425
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 500,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "48500",
+          "count": 500
+        },
+        "hostMillis": 66335.90565100001,
+        "inspection": "population-0004",
+        "wasmBytes": "536870912",
+        "stableBytes": "0",
+        "memorySize": "537073228",
+        "snapshotBytes": "0",
+        "cycles": "99999878321630207",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 136503296,
+          "heapTotal": 83841024,
+          "heapUsed": 22076480,
+          "external": 4933553,
+          "arrayBuffers": 1230914
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 658,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "127500",
+          "count": 500
+        },
+        "hostMillis": 96606.260348,
+        "inspection": "population-0005",
+        "wasmBytes": "805306368",
+        "stableBytes": "0",
+        "memorySize": "805508684",
+        "snapshotBytes": "0",
+        "cycles": "99999815121906195",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 150134784,
+          "heapTotal": 89608192,
+          "heapUsed": 32105960,
+          "external": 5215512,
+          "arrayBuffers": 1512873
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 852,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "224500",
+          "count": 500
+        },
+        "hostMillis": 126678.27571100001,
+        "inspection": "population-0006",
+        "wasmBytes": "939524096",
+        "stableBytes": "0",
+        "memorySize": "939726412",
+        "snapshotBytes": "0",
+        "cycles": "99999758848469161",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 150134784,
+          "heapTotal": 90656768,
+          "heapUsed": 40474024,
+          "external": 5440785,
+          "arrayBuffers": 1738146
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 1000,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "298500",
+          "count": 500
+        },
+        "hostMillis": 153623.19397999998,
+        "inspection": "population-0007",
+        "wasmBytes": "1006632960",
+        "stableBytes": "0",
+        "memorySize": "1006835276",
+        "snapshotBytes": "0",
+        "cycles": "99999709054013899",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 182116352,
+          "heapTotal": 151998464,
+          "heapUsed": 40056936,
+          "external": 5312934,
+          "arrayBuffers": 1610295
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 1142,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "369500",
+          "count": 500
+        },
+        "hostMillis": 183695.066295,
+        "inspection": "population-0008",
+        "wasmBytes": "1342177280",
+        "stableBytes": "0",
+        "memorySize": "1342379596",
+        "snapshotBytes": "0",
+        "cycles": "99999648386583353",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 207282176,
+          "heapTotal": 158552064,
+          "heapUsed": 57566624,
+          "external": 5880147,
+          "arrayBuffers": 2177508
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 1239,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "418000",
+          "count": 500
+        },
+        "hostMillis": 213790.95004599998,
+        "inspection": "population-0009",
+        "wasmBytes": "1610612736",
+        "stableBytes": "0",
+        "memorySize": "1610815052",
+        "snapshotBytes": "0",
+        "cycles": "99999588218086799",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 207806464,
+          "heapTotal": 158552064,
+          "heapUsed": 60700536,
+          "external": 5803122,
+          "arrayBuffers": 2100483
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 1431,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "514000",
+          "count": 500
+        },
+        "hostMillis": 244824.183363,
+        "inspection": "population-0010",
+        "wasmBytes": "1610612736",
+        "stableBytes": "0",
+        "memorySize": "1610815052",
+        "snapshotBytes": "0",
+        "cycles": "99999542793014791",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 208388096,
+          "heapTotal": 158552064,
+          "heapUsed": 52815536,
+          "external": 5639534,
+          "arrayBuffers": 1936895
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 1500,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "548500",
+          "count": 500
+        },
+        "hostMillis": 273518.024331,
+        "inspection": "population-0011",
+        "wasmBytes": "1879048192",
+        "stableBytes": "0",
+        "memorySize": "1879250508",
+        "snapshotBytes": "0",
+        "cycles": "99999485351974993",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 208388096,
+          "heapTotal": 159338496,
+          "heapUsed": 34016432,
+          "external": 5277257,
+          "arrayBuffers": 1574618
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 1699,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "648000",
+          "count": 500
+        },
+        "hostMillis": 305599.899722,
+        "inspection": "population-0012",
+        "wasmBytes": "1946157056",
+        "stableBytes": "0",
+        "memorySize": "1946359372",
+        "snapshotBytes": "0",
+        "cycles": "99999429322404715",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 209960960,
+          "heapTotal": 159600640,
+          "heapUsed": 29296752,
+          "external": 5130412,
+          "arrayBuffers": 1427773
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 1736,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "666500",
+          "count": 500
+        },
+        "hostMillis": 335696.094414,
+        "inspection": "population-0013",
+        "wasmBytes": "2281701376",
+        "stableBytes": "0",
+        "memorySize": "2281903692",
+        "snapshotBytes": "0",
+        "cycles": "99999372413702091",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 210485248,
+          "heapTotal": 159600640,
+          "heapUsed": 51847816,
+          "external": 5706138,
+          "arrayBuffers": 2003499
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 1936,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "766500",
+          "count": 500
+        },
+        "hostMillis": 365784.382822,
+        "inspection": "population-0014",
+        "wasmBytes": "2281701376",
+        "stableBytes": "0",
+        "memorySize": "2281903692",
+        "snapshotBytes": "0",
+        "cycles": "99999333873683555",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 210485248,
+          "heapTotal": 160124928,
+          "heapUsed": 47361712,
+          "external": 5636977,
+          "arrayBuffers": 1934338
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 2000,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "798500",
+          "count": 500
+        },
+        "hostMillis": 374249.183029,
+        "inspection": "population-0015",
+        "wasmBytes": "2281701376",
+        "stableBytes": "0",
+        "memorySize": "2281903692",
+        "snapshotBytes": "0",
+        "cycles": "99999320723862071",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 210485248,
+          "heapTotal": 160124928,
+          "heapUsed": 31936696,
+          "external": 5095656,
+          "arrayBuffers": 1393017
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 2011,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "804000",
+          "count": 500
+        },
+        "hostMillis": 405758.111551,
+        "inspection": "population-0016",
+        "wasmBytes": "2423128064",
+        "stableBytes": "0",
+        "memorySize": "2423330380",
+        "snapshotBytes": "0",
+        "cycles": "99999251349971149",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 210485248,
+          "heapTotal": 160124928,
+          "heapUsed": 41781200,
+          "external": 5323908,
+          "arrayBuffers": 1621269
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 2172,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "884500",
+          "count": 500
+        },
+        "hostMillis": 435893.289842,
+        "inspection": "population-0017",
+        "wasmBytes": "2483027968",
+        "stableBytes": "0",
+        "memorySize": "2483230284",
+        "snapshotBytes": "0",
+        "cycles": "99999203479294737",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 210485248,
+          "heapTotal": 79908864,
+          "heapUsed": 29777232,
+          "external": 5045857,
+          "arrayBuffers": 1343218
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 2285,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "941000",
+          "count": 500
+        },
+        "hostMillis": 468865.24448,
+        "inspection": "population-0018",
+        "wasmBytes": "2483027968",
+        "stableBytes": "0",
+        "memorySize": "2483230284",
+        "snapshotBytes": "0",
+        "cycles": "99999137311931375",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 210485248,
+          "heapTotal": 80433152,
+          "heapUsed": 21746232,
+          "external": 4873278,
+          "arrayBuffers": 1170639
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 2321,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "959000",
+          "count": 500
+        },
+        "hostMillis": 499010.977706,
+        "inspection": "population-0019",
+        "wasmBytes": "2550136832",
+        "stableBytes": "0",
+        "memorySize": "2550339148",
+        "snapshotBytes": "0",
+        "cycles": "99999090768095869",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 210485248,
+          "heapTotal": 49238016,
+          "heapUsed": 17432456,
+          "external": 4847471,
+          "arrayBuffers": 1144832
+        }
+      },
+      {
+        "reason": "Posts-complete",
+        "batches": 2402,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Posts": null
+          },
+          "start": "999500",
+          "count": 500
+        },
+        "hostMillis": 509766.517701,
+        "inspection": "population-0020",
+        "wasmBytes": "2550136832",
+        "stableBytes": "0",
+        "memorySize": "2550339148",
+        "snapshotBytes": "0",
+        "cycles": "99999075135273165",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 210485248,
+          "heapTotal": 49238016,
+          "heapUsed": 25051424,
+          "external": 4981968,
+          "arrayBuffers": 1279329
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 2500,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "48500",
+          "count": 500
+        },
+        "hostMillis": 516568.655517,
+        "inspection": "population-0021",
+        "wasmBytes": "2550136832",
+        "stableBytes": "0",
+        "memorySize": "2550339148",
+        "snapshotBytes": "0",
+        "cycles": "99999070252763221",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 210485248,
+          "heapTotal": 74403840,
+          "heapUsed": 31306288,
+          "external": 5191947,
+          "arrayBuffers": 1489308
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 2867,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "232000",
+          "count": 500
+        },
+        "hostMillis": 546657.946122,
+        "inspection": "population-0022",
+        "wasmBytes": "2550136832",
+        "stableBytes": "0",
+        "memorySize": "2550339148",
+        "snapshotBytes": "0",
+        "cycles": "99999046801546973",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 217300992,
+          "heapTotal": 123949056,
+          "heapUsed": 26405920,
+          "external": 4888108,
+          "arrayBuffers": 1185469
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 3000,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "298500",
+          "count": 500
+        },
+        "hostMillis": 558740.153415,
+        "inspection": "population-0023",
+        "wasmBytes": "2550136832",
+        "stableBytes": "0",
+        "memorySize": "2550339148",
+        "snapshotBytes": "0",
+        "cycles": "99999036399547823",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 218873856,
+          "heapTotal": 123424768,
+          "heapUsed": 48607888,
+          "external": 5726654,
+          "arrayBuffers": 2024015
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 3300,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "448500",
+          "count": 500
+        },
+        "hostMillis": 588920.431951,
+        "inspection": "population-0024",
+        "wasmBytes": "2550136832",
+        "stableBytes": "0",
+        "memorySize": "2550339148",
+        "snapshotBytes": "0",
+        "cycles": "99999010758055569",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 218873856,
+          "heapTotal": 124473344,
+          "heapUsed": 44240184,
+          "external": 5464739,
+          "arrayBuffers": 1762100
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 3500,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "548500",
+          "count": 500
+        },
+        "hostMillis": 609678.261636,
+        "inspection": "population-0025",
+        "wasmBytes": "2550136832",
+        "stableBytes": "0",
+        "memorySize": "2550339148",
+        "snapshotBytes": "0",
+        "cycles": "99998992225958249",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 218873856,
+          "heapTotal": 153309184,
+          "heapUsed": 25905512,
+          "external": 5100750,
+          "arrayBuffers": 1398111
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 3580,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "588500",
+          "count": 500
+        },
+        "hostMillis": 641135.230317,
+        "inspection": "population-0026",
+        "wasmBytes": "2550136832",
+        "stableBytes": "0",
+        "memorySize": "2550339148",
+        "snapshotBytes": "0",
+        "cycles": "99998937191406277",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 224116736,
+          "heapTotal": 153309184,
+          "heapUsed": 64838336,
+          "external": 6229624,
+          "arrayBuffers": 2526985
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 3629,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "613000",
+          "count": 500
+        },
+        "hostMillis": 671265.546193,
+        "inspection": "population-0027",
+        "wasmBytes": "2640248832",
+        "stableBytes": "0",
+        "memorySize": "2640451148",
+        "snapshotBytes": "0",
+        "cycles": "99998889538396723",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 227262464,
+          "heapTotal": 153571328,
+          "heapUsed": 44647344,
+          "external": 5439231,
+          "arrayBuffers": 1736592
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 3923,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "760000",
+          "count": 500
+        },
+        "hostMillis": 701357.6122709999,
+        "inspection": "population-0028",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998868553485991",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 228311040,
+          "heapTotal": 159862784,
+          "heapUsed": 23160800,
+          "external": 4992202,
+          "arrayBuffers": 1289563
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 4000,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "798500",
+          "count": 500
+        },
+        "hostMillis": 709195.1304949999,
+        "inspection": "population-0029",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998862734018247",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 228311040,
+          "heapTotal": 159862784,
+          "heapUsed": 59323528,
+          "external": 6110412,
+          "arrayBuffers": 2407773
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 4282,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "939500",
+          "count": 500
+        },
+        "hostMillis": 739316.2782909999,
+        "inspection": "population-0030",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998840405872319",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 228835328,
+          "heapTotal": 159862784,
+          "heapUsed": 39961576,
+          "external": 5328217,
+          "arrayBuffers": 1625578
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 4500,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1048500",
+          "count": 500
+        },
+        "hostMillis": 764256.45549,
+        "inspection": "population-0031",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998821169112567",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 228835328,
+          "heapTotal": 160124928,
+          "heapUsed": 38504256,
+          "external": 5293195,
+          "arrayBuffers": 1590556
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 4752,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1174500",
+          "count": 500
+        },
+        "hostMillis": 794353.483334,
+        "inspection": "population-0032",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998796329258683",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229359616,
+          "heapTotal": 160911360,
+          "heapUsed": 52014184,
+          "external": 5700566,
+          "arrayBuffers": 1997927
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 4986,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1291500",
+          "count": 500
+        },
+        "hostMillis": 824530.10202,
+        "inspection": "population-0033",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998771734034871",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229359616,
+          "heapTotal": 160649216,
+          "heapUsed": 57308008,
+          "external": 5812154,
+          "arrayBuffers": 2109515
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 5000,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1298500",
+          "count": 500
+        },
+        "hostMillis": 826464.111898,
+        "inspection": "population-0034",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998770268566893",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229359616,
+          "heapTotal": 160649216,
+          "heapUsed": 64564888,
+          "external": 6112676,
+          "arrayBuffers": 2410037
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 5229,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1413000",
+          "count": 500
+        },
+        "hostMillis": 856596.042258,
+        "inspection": "population-0035",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998746122212571",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229359616,
+          "heapTotal": 160387072,
+          "heapUsed": 67824368,
+          "external": 6142723,
+          "arrayBuffers": 2440084
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 5443,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1520000",
+          "count": 500
+        },
+        "hostMillis": 886813.962383,
+        "inspection": "population-0036",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998722568816607",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229359616,
+          "heapTotal": 160387072,
+          "heapUsed": 64064776,
+          "external": 5998047,
+          "arrayBuffers": 2295408
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 5500,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1548500",
+          "count": 500
+        },
+        "hostMillis": 894982.284738,
+        "inspection": "population-0037",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998715829156963",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229359616,
+          "heapTotal": 160387072,
+          "heapUsed": 35499544,
+          "external": 5368415,
+          "arrayBuffers": 1665776
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 5570,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1583500",
+          "count": 500
+        },
+        "hostMillis": 926602.244084,
+        "inspection": "population-0038",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998665404733361",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229359616,
+          "heapTotal": 160387072,
+          "heapUsed": 68642792,
+          "external": 6393763,
+          "arrayBuffers": 2691124
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 5583,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1590000",
+          "count": 500
+        },
+        "hostMillis": 957316.778771,
+        "inspection": "population-0039",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998617170919993",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229359616,
+          "heapTotal": 54480896,
+          "heapUsed": 18377560,
+          "external": 4860442,
+          "arrayBuffers": 1157803
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 5789,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1693000",
+          "count": 500
+        },
+        "hostMillis": 987434.767157,
+        "inspection": "population-0040",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998594770282309",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 83578880,
+          "heapUsed": 29432472,
+          "external": 5114817,
+          "arrayBuffers": 1412178
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 6000,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1798500",
+          "count": 500
+        },
+        "hostMillis": 1013778.852314,
+        "inspection": "population-0041",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998577193625721",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 84365312,
+          "heapUsed": 24025504,
+          "external": 4935277,
+          "arrayBuffers": 1232638
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 6228,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "1912500",
+          "count": 500
+        },
+        "hostMillis": 1044192.499075,
+        "inspection": "population-0042",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998556661697075",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 139677696,
+          "heapUsed": 61479368,
+          "external": 6013397,
+          "arrayBuffers": 2310758
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 6456,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2026500",
+          "count": 500
+        },
+        "hostMillis": 1074293.5187020001,
+        "inspection": "population-0043",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998534747843101",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 140201984,
+          "heapUsed": 31397120,
+          "external": 5262512,
+          "arrayBuffers": 1559873
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 6500,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2048500",
+          "count": 500
+        },
+        "hostMillis": 1080623.6603040001,
+        "inspection": "population-0044",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998530475635461",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 140201984,
+          "heapUsed": 52421592,
+          "external": 5971732,
+          "arrayBuffers": 2269093
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 6718,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2157500",
+          "count": 500
+        },
+        "hostMillis": 1110806.555257,
+        "inspection": "population-0045",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998509424331109",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 159600640,
+          "heapUsed": 25024720,
+          "external": 4907055,
+          "arrayBuffers": 1204416
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 6927,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2262000",
+          "count": 500
+        },
+        "hostMillis": 1141024.658639,
+        "inspection": "population-0046",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998488881819515",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 159600640,
+          "heapUsed": 66376504,
+          "external": 6268858,
+          "arrayBuffers": 2566219
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 7000,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2298500",
+          "count": 500
+        },
+        "hostMillis": 1151575.098687,
+        "inspection": "population-0047",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998481624615659",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 159600640,
+          "heapUsed": 53925104,
+          "external": 5766145,
+          "arrayBuffers": 2063506
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 7204,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2400500",
+          "count": 500
+        },
+        "hostMillis": 1181723.969649,
+        "inspection": "population-0048",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998460926585555",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 160911360,
+          "heapUsed": 45982616,
+          "external": 5512709,
+          "arrayBuffers": 1810070
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 7393,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2495000",
+          "count": 500
+        },
+        "hostMillis": 1212031.9050810002,
+        "inspection": "population-0049",
+        "wasmBytes": "2684354560",
+        "stableBytes": "0",
+        "memorySize": "2684556876",
+        "snapshotBytes": "0",
+        "cycles": "99998438848655357",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 160911360,
+          "heapUsed": 31285120,
+          "external": 5050049,
+          "arrayBuffers": 1347410
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 7409,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2503000",
+          "count": 500
+        },
+        "hostMillis": 1243318.5145830002,
+        "inspection": "population-0050",
+        "wasmBytes": "2694316032",
+        "stableBytes": "0",
+        "memorySize": "2694518348",
+        "snapshotBytes": "0",
+        "cycles": "99998380882704807",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 160911360,
+          "heapUsed": 41996776,
+          "external": 5424665,
+          "arrayBuffers": 1722026
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 7424,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2510500",
+          "count": 500
+        },
+        "hostMillis": 1273480.458516,
+        "inspection": "population-0051",
+        "wasmBytes": "2722430976",
+        "stableBytes": "0",
+        "memorySize": "2722633292",
+        "snapshotBytes": "0",
+        "cycles": "99998331974591603",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 160911360,
+          "heapUsed": 51073216,
+          "external": 5731684,
+          "arrayBuffers": 2029045
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 7500,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2548500",
+          "count": 500
+        },
+        "hostMillis": 1284621.680389,
+        "inspection": "population-0052",
+        "wasmBytes": "2751463424",
+        "stableBytes": "0",
+        "memorySize": "2751665740",
+        "snapshotBytes": "0",
+        "cycles": "99998325669458769",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 160911360,
+          "heapUsed": 31264736,
+          "external": 5259830,
+          "arrayBuffers": 1557191
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 7697,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2647000",
+          "count": 500
+        },
+        "hostMillis": 1314870.498971,
+        "inspection": "population-0053",
+        "wasmBytes": "2751463424",
+        "stableBytes": "0",
+        "memorySize": "2751665740",
+        "snapshotBytes": "0",
+        "cycles": "99998307923241099",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 161173504,
+          "heapUsed": 19661352,
+          "external": 4883026,
+          "arrayBuffers": 1180387
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 7903,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2750000",
+          "count": 500
+        },
+        "hostMillis": 1345110.99686,
+        "inspection": "population-0054",
+        "wasmBytes": "2751463424",
+        "stableBytes": "0",
+        "memorySize": "2751665740",
+        "snapshotBytes": "0",
+        "cycles": "99998288230891369",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 161173504,
+          "heapUsed": 68520736,
+          "external": 6191657,
+          "arrayBuffers": 2489018
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 8000,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2798500",
+          "count": 500
+        },
+        "hostMillis": 1359668.50169,
+        "inspection": "population-0055",
+        "wasmBytes": "2751463424",
+        "stableBytes": "0",
+        "memorySize": "2751665740",
+        "snapshotBytes": "0",
+        "cycles": "99998278951197623",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 160387072,
+          "heapUsed": 58311048,
+          "external": 6061508,
+          "arrayBuffers": 2358869
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 8195,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2896000",
+          "count": 500
+        },
+        "hostMillis": 1389852.8016670002,
+        "inspection": "population-0056",
+        "wasmBytes": "2751463424",
+        "stableBytes": "0",
+        "memorySize": "2751665740",
+        "snapshotBytes": "0",
+        "cycles": "99998260076310145",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 160649216,
+          "heapUsed": 45800904,
+          "external": 5667720,
+          "arrayBuffers": 1965081
+        }
+      },
+      {
+        "reason": "periodic",
+        "batches": 8401,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2999000",
+          "count": 500
+        },
+        "hostMillis": 1420096.2658260001,
+        "inspection": "population-0057",
+        "wasmBytes": "2751463424",
+        "stableBytes": "0",
+        "memorySize": "2751665740",
+        "snapshotBytes": "0",
+        "cycles": "99998239886614453",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 160649216,
+          "heapUsed": 38795968,
+          "external": 5477591,
+          "arrayBuffers": 1774952
+        }
+      },
+      {
+        "reason": "Likes-complete",
+        "batches": 8402,
+        "lastSuccessfulRequest": {
+          "config": {
+            "users": "100000",
+            "categories": "640",
+            "topics": "100000",
+            "posts": "1000000",
+            "likes": "3000000"
+          },
+          "phase": {
+            "Likes": null
+          },
+          "start": "2999500",
+          "count": 500
+        },
+        "hostMillis": 1420353.8491830002,
+        "inspection": "population-0058",
+        "wasmBytes": "2751463424",
+        "stableBytes": "0",
+        "memorySize": "2751665740",
+        "snapshotBytes": "0",
+        "cycles": "99998239786007251",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "hostProcessMemory": {
+          "rss": 229883904,
+          "heapTotal": 160649216,
+          "heapUsed": 40094480,
+          "external": 5606629,
+          "arrayBuffers": 1903990
+        }
+      }
+    ],
+    "inFlightRequest": null,
+    "lastCapacity": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998239786007251",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "0",
+          "snapshots_size": "0",
+          "wasm_memory_size": "2751463424",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "2751665740",
+        "cycles": "99998239784491251",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngMAAICAgKAKwAjgQwEFXSlNAwECgJqeAQEBAPOxk8To+9CxAcysjKAKANQgAAAAAAAA87GTxOj70LEBAQVdKU0DAYCangEAAAEBBV0pTQMBAICg5bnCkQEAgCAAgICAgBgAAAAAAAAAqdK9jYkCASBrS+9ur+lgwQz6t2m4sNw5dcQPL4cFLZow2csbfbJCyAA=",
+      "rawStatusSha256": "56d458979242b385087a5ef670543f3894ab83499f3ba65d64b6f6485370c18b",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "hostMillis": 1420365.4875720001,
+    "status": "PASS"
+  },
+  "snapshots": {
+    "calls": [
+      {
+        "method": "stop_canister",
+        "started": "2026-10-21T15:54:01.124Z",
+        "requestSha256": "fa13194ecbbf4dca34eeef41172bf32991d4bd38c292993ea438a4bd5d0f4198",
+        "responseBase64": "RElETAAA",
+        "responseSha256": "0fee102bd16b053022b69f2c65fd5e2f41d150ce9c214ac8731cfaf496ebda4e",
+        "status": "PASS",
+        "hostMillis": 118.9582090000622
+      },
+      {
+        "method": "take_canister_snapshot",
+        "started": "2026-10-21T15:54:01.243Z",
+        "requestSha256": "5468fce2fb9690c7a99cf0882728af59d25d93964f385bd7fa8a2bb92bd42e0a",
+        "responseBase64": "RElETAJsA9u3AQHchOGWB3iCv/OlDXhtewEAEgAAAAAAAAAAf//////gAAABAc7CAqQAAAAAEb6L2k2QfBY=",
+        "responseSha256": "dd295297f4c61cca8f6107c9e4ba4a1d576161272c76ae10258eb58d14f815d1",
+        "status": "PASS",
+        "hostMillis": 109.73840999999084
+      },
+      {
+        "method": "list_canister_snapshots",
+        "started": "2026-10-21T15:54:01.353Z",
+        "requestSha256": "fa13194ecbbf4dca34eeef41172bf32991d4bd38c292993ea438a4bd5d0f4198",
+        "responseBase64": "RElETANtAWwD27cBAtyE4ZYHeIK/86UNeG17AQABEgAAAAAAAAAAf//////gAAABAc7CAqQAAAAAEb6L2k2QfBY=",
+        "responseSha256": "4d92e730c0a2bc542ecf69e59f22bc69856e168501c4e537c3a87593635c8961",
+        "status": "PASS",
+        "hostMillis": 105.60573000018485
+      },
+      {
+        "method": "start_canister",
+        "started": "2026-10-21T15:54:01.459Z",
+        "requestSha256": "fa13194ecbbf4dca34eeef41172bf32991d4bd38c292993ea438a4bd5d0f4198",
+        "responseBase64": "RElETAAA",
+        "responseSha256": "0fee102bd16b053022b69f2c65fd5e2f41d150ce9c214ac8731cfaf496ebda4e",
+        "status": "PASS",
+        "hostMillis": 107.01298999995925
+      },
+      {
+        "method": "stop_canister",
+        "started": "2026-10-21T15:58:09.602Z",
+        "requestSha256": "fa13194ecbbf4dca34eeef41172bf32991d4bd38c292993ea438a4bd5d0f4198",
+        "responseBase64": "RElETAAA",
+        "responseSha256": "0fee102bd16b053022b69f2c65fd5e2f41d150ce9c214ac8731cfaf496ebda4e",
+        "status": "PASS",
+        "hostMillis": 142.78576999995857
+      },
+      {
+        "method": "load_canister_snapshot",
+        "started": "2026-10-21T15:58:09.745Z",
+        "requestSha256": "265fc0b9622783f7c60b685d9e25a46da483ab1334d5ed310c9315375bf3836e",
+        "responseBase64": "RElETAAA",
+        "responseSha256": "0fee102bd16b053022b69f2c65fd5e2f41d150ce9c214ac8731cfaf496ebda4e",
+        "status": "PASS",
+        "hostMillis": 1017.5172619998921
+      },
+      {
+        "method": "start_canister",
+        "started": "2026-10-21T15:58:10.763Z",
+        "requestSha256": "fa13194ecbbf4dca34eeef41172bf32991d4bd38c292993ea438a4bd5d0f4198",
+        "responseBase64": "RElETAAA",
+        "responseSha256": "0fee102bd16b053022b69f2c65fd5e2f41d150ce9c214ac8731cfaf496ebda4e",
+        "status": "PASS",
+        "hostMillis": 120.28903499990702
+      },
+      {
+        "method": "delete_canister_snapshot",
+        "started": "2026-10-21T15:58:21.153Z",
+        "requestSha256": "ef2687193a6f5a4cd0588206aa528ec30a0735a5a07b0e5368e5d94e6647cbab",
+        "responseBase64": "RElETAAA",
+        "responseSha256": "0fee102bd16b053022b69f2c65fd5e2f41d150ce9c214ac8731cfaf496ebda4e",
+        "status": "PASS",
+        "hostMillis": 121.1770550000947
+      },
+      {
+        "method": "list_canister_snapshots",
+        "started": "2026-10-21T15:58:21.275Z",
+        "requestSha256": "fa13194ecbbf4dca34eeef41172bf32991d4bd38c292993ea438a4bd5d0f4198",
+        "responseBase64": "RElETANtAWwD27cBAtyE4ZYHeIK/86UNeG17AQAA",
+        "responseSha256": "eabf193522314626d444f37edc401dfcb9844d03e3094b261f790adcbc840c61",
+        "status": "PASS",
+        "hostMillis": 122.94474399997853
+      }
+    ],
+    "baseline": {
+      "idHex": "00000000000000007fffffffffe000000101",
+      "takenAtTimestamp": "1620328630000008721",
+      "totalSize": "2751644366",
+      "statsDigest": "40172c6a2b8e077a78ab95e02b893dac3fa8a053656373fd1c84868805ccca39",
+      "lastPostDigest": "103983018b16ab04788243d7749e65ffc95d9d56c5ae87753b95136ea17ff7df"
+    },
+    "afterTake": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998235025182885",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "0",
+          "snapshots_size": "2751644366",
+          "wasm_memory_size": "2751463424",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "5503310106",
+        "cycles": "99998235023666885",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngMAzoWLoAqAgICgCsAI4EMBBV0pTQMBAoCangEBAQDF3YHm1vvQsQGaspfAFADXIAAAAAAAAMXdgebW+9CxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAYAAAAAAAAAMPK2/6OBAEga0vvbq/pYMEM+rdpuLDcOXXEDy+HBS2aMNnLG32yQsgA",
+      "rawStatusSha256": "afe8b4c38390adcaae0480fd1ea8b1024ba26f9f0eed305e5f813d3fe48e4a61",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "restoredPopulationVerification": {
+      "usersChecked": 32,
+      "topicsChecked": 32,
+      "postsChecked": 320,
+      "identityHash": "7baa0ed6c538dfcb586dd77627ee8348b3bd9a8250e52b749ee69da9db7bb512"
+    },
+    "beforeDelete": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998194893990869",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "798",
+          "stable_memory_size": "0",
+          "snapshots_size": "2751644366",
+          "wasm_memory_size": "2751463424",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "5503310490",
+        "cycles": "99998194892474869",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "1862835",
+          "num_instructions_total": "5590713180",
+          "num_calls_total": "650",
+          "request_payload_bytes_total": "14664"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngYAzoWLoAqAgICgCsAI4EMBBV0pTQMBAoCangEBAQD1k/ylwfrQsQGatZfAFAAWKAAAAAAAAPWT/KXB+tCxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAYAAAAs9lx3Ibu6RSKBchylZfc/o4EASBrS+9ur+lgwQz6t2m4sNw5dcQPL4cFLZow2csbfbJCyAA=",
+      "rawStatusSha256": "e390d4f18a45236b3efa2a84e30dd5f2a841bcff8b0b198ade0896a93d1bc9ff",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "afterDelete": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998194889352869",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "798",
+          "stable_memory_size": "0",
+          "snapshots_size": "0",
+          "wasm_memory_size": "2751463424",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "2751666124",
+        "cycles": "99998194887836869",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "1862835",
+          "num_instructions_total": "5590713180",
+          "num_calls_total": "650",
+          "request_payload_bytes_total": "14664"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngYAAICAgKAKwAjgQwEFXSlNAwECgJqeAQEBAMWJ4aPB+tCxAcyvjKAKABYoAAAAAAAAxYnho8H60LEBAQVdKU0DAYCangEAAAEBBV0pTQMBAICg5bnCkQEAgCAAgICAgBgAAACz2XHchu7pFIoFyHL7nr6NiQIBIGtL726v6WDBDPq3abiw3Dl1xA8vhwUtmjDZyxt9skLIAA==",
+      "rawStatusSha256": "a3beac9fc69e3c414ba914fdfbc483859960aebc1a7c25a82a95420572404ae6",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "restoreVerified": true,
+    "deleted": true
+  },
+  "session": {
+    "started": "2026-10-21T15:30:11.807Z",
+    "serverUrl": "http://127.0.0.1:36027",
+    "instanceId": 0,
+    "serverPid": 3131978,
+    "binaryPath": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/session/pocket-ic",
+    "originalBinaryPath": "/home/devbox/.local/bin/pocket-ic",
+    "binarySha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+    "binaryVersion": "pocket-ic-server 16.1.0",
+    "catalogSha256": "e09dd4cc3c8f6899db1e6ab43f250280f20e6904f1fe745b79fa5e8d344f046b",
+    "temporaryDirectory": "/srv/shared/code/icrustmem/playground/.pic-vCrPpR",
+    "settings": {
+      "application": [
+        {
+          "state": {
+            "type": "new"
+          },
+          "enableDeterministicTimeSlicing": true,
+          "enableBenchmarkingInstructionLimits": false
+        }
+      ],
+      "processingTimeoutMs": 900000
+    },
+    "node": "v24.11.1",
+    "picPackage": {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/node_modules/@dfinity/pic/package.json",
+      "version": "0.16.1",
+      "sha256": "70fe041b17675a04d51517332e7ce8bd15541ea7445225bc0be4c170b2cfc3e0"
+    },
+    "topology": [
+      {
+        "id": {
+          "__principal__": "33efl-jozzk-xzkcy-u2sk2-qqgeb-j4p4n-duv3f-qarrd-ds6oa-h6bd4-zqe"
+        },
+        "type": "Application",
+        "canisterRanges": [
+          {
+            "start": {
+              "__principal__": "xp3jw-ot777-77777-aaaaa-cai"
+            },
+            "end": {
+              "__principal__": "le5t5-53777-77777-p777q-cai"
+            }
+          }
+        ]
+      }
+    ],
+    "scope": "Owned server and instance. No viewer. Private pic-js HTTP methods replaced by single-submission polling."
+  },
+  "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+  "memoryLimitConfiguration": {
+    "requested": "6442450944",
+    "hostMillis": 20.528384999999616,
+    "requestSha256": "04ffc56eb9c215310a3281bcb65b3cd4aab7dcfd00c5b5acb020520ca667def6",
+    "responseSha256": "0fee102bd16b053022b69f2c65fd5e2f41d150ce9c214ac8731cfaf496ebda4e",
+    "responseBase64": "RElETAAA",
+    "readback": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99999999998654000",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "0",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "222",
+          "stable_memory_size": "0",
+          "snapshots_size": "0",
+          "wasm_memory_size": "0",
+          "global_memory_size": "0",
+          "custom_sections_size": "0"
+        },
+        "memory_size": "12510",
+        "cycles": "99999999997138000",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAAIBgAN4BAAAAAAABBV0pTQMBAoCangEBAQDQqPnqha/RsQHeYQABAAAAAAAAANCo+eqFr9GxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAYAAAAAAAAAPXwkZwDAAA=",
+      "rawStatusSha256": "53ca550716db47db2949e4a37fb71b48595276e7c2261bbf87156e4720b18898",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    }
+  },
+  "installed": {
+    "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+    "cyclesBeforeStatus": "99999997474473643",
+    "status": {
+      "memory_metrics": {
+        "wasm_binary_size": "179854",
+        "log_memory_store_size": "12288",
+        "wasm_chunk_store_size": "0",
+        "canister_history_size": "414",
+        "stable_memory_size": "0",
+        "snapshots_size": "0",
+        "wasm_memory_size": "5373952",
+        "global_memory_size": "1088",
+        "custom_sections_size": "8672"
+      },
+      "memory_size": "5576268",
+      "cycles": "99999997472957643",
+      "settings": {
+        "freezing_threshold": "2592000",
+        "wasm_memory_limit": "6442450944",
+        "memory_allocation": "0",
+        "compute_allocation": "0"
+      },
+      "query_stats": {
+        "response_payload_bytes_total": "0",
+        "num_instructions_total": "0",
+        "num_calls_total": "0",
+        "request_payload_bytes_total": "0"
+      },
+      "module_hash": [
+        {
+          "0": 107,
+          "1": 75,
+          "2": 239,
+          "3": 110,
+          "4": 175,
+          "5": 233,
+          "6": 96,
+          "7": 193,
+          "8": 12,
+          "9": 250,
+          "10": 183,
+          "11": 105,
+          "12": 184,
+          "13": 176,
+          "14": 220,
+          "15": 57,
+          "16": 117,
+          "17": 196,
+          "18": 15,
+          "19": 47,
+          "20": 135,
+          "21": 5,
+          "22": 45,
+          "23": 154,
+          "24": 48,
+          "25": 217,
+          "26": 203,
+          "27": 27,
+          "28": 125,
+          "29": 178,
+          "30": 66,
+          "31": 200
+        }
+      ],
+      "reserved_cycles": "0"
+    },
+    "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngMAAICAyALACOBDAQVdKU0DAQKAmp4BAQEAy8mpt/yu0bEBzKzUAgACAAAAAAAAAMvJqbf8rtGxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAYAAAAAAAAAILO9d8DASBrS+9ur+lgwQz6t2m4sNw5dcQPL4cFLZow2csbfbJCyAA=",
+    "rawStatusSha256": "ab83288e05673c9b7d4661e2091c72625776914c32b9180ba30126e78f3ed67d",
+    "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+  },
+  "populated": {
+    "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+    "cyclesBeforeStatus": "99998239784491251",
+    "status": {
+      "memory_metrics": {
+        "wasm_binary_size": "179854",
+        "log_memory_store_size": "12288",
+        "wasm_chunk_store_size": "0",
+        "canister_history_size": "414",
+        "stable_memory_size": "0",
+        "snapshots_size": "0",
+        "wasm_memory_size": "2751463424",
+        "global_memory_size": "1088",
+        "custom_sections_size": "8672"
+      },
+      "memory_size": "2751665740",
+      "cycles": "99998239782975251",
+      "settings": {
+        "freezing_threshold": "2592000",
+        "wasm_memory_limit": "6442450944",
+        "memory_allocation": "0",
+        "compute_allocation": "0"
+      },
+      "query_stats": {
+        "response_payload_bytes_total": "0",
+        "num_instructions_total": "0",
+        "num_calls_total": "0",
+        "request_payload_bytes_total": "0"
+      },
+      "module_hash": [
+        {
+          "0": 107,
+          "1": 75,
+          "2": 239,
+          "3": 110,
+          "4": 175,
+          "5": 233,
+          "6": 96,
+          "7": 193,
+          "8": 12,
+          "9": 250,
+          "10": 183,
+          "11": 105,
+          "12": 184,
+          "13": 176,
+          "14": 220,
+          "15": 57,
+          "16": 117,
+          "17": 196,
+          "18": 15,
+          "19": 47,
+          "20": 135,
+          "21": 5,
+          "22": 45,
+          "23": 154,
+          "24": 48,
+          "25": 217,
+          "26": 203,
+          "27": 27,
+          "28": 125,
+          "29": 178,
+          "30": 66,
+          "31": 200
+        }
+      ],
+      "reserved_cycles": "0"
+    },
+    "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngMAAICAgKAKwAjgQwEFXSlNAwECgJqeAQEBAJPutsPo+9CxAcysjKAKANQgAAAAAAAAk+62w+j70LEBAQVdKU0DAYCangEAAAEBBV0pTQMBAICg5bnCkQEAgCAAgICAgBgAAAAAAAAAqdK9jYkCASBrS+9ur+lgwQz6t2m4sNw5dcQPL4cFLZow2csbfbJCyAA=",
+    "rawStatusSha256": "e16b77ee46ddf1e13683e69a86fead9540bc85fc3724db871cd10bacc6185e42",
+    "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+  },
+  "populationVerification": {
+    "usersChecked": 32,
+    "topicsChecked": 32,
+    "postsChecked": 320,
+    "identityHash": "7baa0ed6c538dfcb586dd77627ee8348b3bd9a8250e52b749ee69da9db7bb512"
+  },
+  "ordinary": {
+    "arm": "motoko",
+    "mode": "benchmark",
+    "fixture": "scale10",
+    "config": {
+      "users": "100000",
+      "categories": "640",
+      "topics": "100000",
+      "posts": "1000000",
+      "likes": "3000000"
+    },
+    "samples": 64,
+    "wasmPath": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/motoko/canister.wasm",
+    "wasmSha256": "74b5022ba83f834b2f7330f8cd2f432be2c778ddcd3b83ea2ddb9b3f5b5cc29c",
+    "baselineStatsDigest": "40172c6a2b8e077a78ab95e02b893dac3fa8a053656373fd1c84868805ccca39",
+    "ready": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998235023666885",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "0",
+          "snapshots_size": "2751644366",
+          "wasm_memory_size": "2751463424",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "5503310106",
+        "cycles": "99998235022150885",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "0",
+          "num_instructions_total": "0",
+          "num_calls_total": "0",
+          "request_payload_bytes_total": "0"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngMAzoWLoAqAgICgCsAI4EMBBV0pTQMBAoCangEBAQDlmaXl1vvQsQGaspfAFADXIAAAAAAAAOWZpeXW+9CxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAYAAAAAAAAAMPK2/6OBAEga0vvbq/pYMEM+rdpuLDcOXXEDy+HBS2aMNnLG32yQsgA",
+      "rawStatusSha256": "a61b446578041321992a779988d7664aeeee92728eb11c31e5fbe3fee57c1e30",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "benchmark": {
+      "phases": [
+        {
+          "name": "noop",
+          "method": "noop",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "56642560",
+          "meanInstructions": 885040,
+          "pageAccessInstructions": "56320000",
+          "meanHeapPageInstructions": 880000,
+          "accessedHeapPages": "384",
+          "dirtyHeapPages": "320",
+          "responseDigest": "d3e7f08e164134dd320af9177d201f6ed0ec68eee0b684e443f49f51ad1e48a3",
+          "wallMillis": [
+            109.21392000000924,
+            109.33209899999201,
+            107.47262999997474,
+            111.76579999993555,
+            110.38468000013381,
+            109.21354899997823,
+            109.29355000006035,
+            107.42279999982566,
+            109.26418000017293,
+            109.47890999983065,
+            109.60961899999529,
+            109.93371999985538,
+            109.57680999999866,
+            107.33950999984518,
+            110.25188899994828,
+            109.73190000001341,
+            107.69162999978289,
+            109.3300890000537,
+            109.00350000010803,
+            109.39275000011548,
+            111.26932900003158,
+            108.74317000014707,
+            107.93635999993421,
+            110.23846899997443,
+            109.65710000018589,
+            109.3039390000049,
+            107.70539999986067,
+            109.24569000001065,
+            109.04809900000691,
+            109.29018000001088,
+            109.23424999997951,
+            109.21633900003508,
+            109.17613000003621,
+            109.14384900010191,
+            109.26196999987587,
+            108.99600000004284,
+            109.43716900004074,
+            109.43644000007771,
+            106.98132899985649,
+            109.12914000009187,
+            109.16955999983475,
+            109.85760899982415,
+            108.25540999998339,
+            107.71028900006786,
+            109.16491999989375,
+            109.79970900015905,
+            109.07230999995954,
+            112.38079899991862,
+            108.72833999991417,
+            108.91622899984941,
+            110.3321490001399,
+            108.40690000005998,
+            107.22395999985747,
+            110.32236899994314,
+            109.25759900012054,
+            108.89721999992616,
+            110.11824900005013,
+            109.63315899996087,
+            107.94721999997273,
+            109.38080899999477,
+            108.24239999987185,
+            111.48680899990723,
+            109.8633090001531,
+            109.50897000008263
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/noop/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "527365120"
+        },
+        {
+          "name": "stats-read",
+          "method": "stats",
+          "kind": "query",
+          "samples": 64,
+          "instructions": "37000960",
+          "meanInstructions": 578140,
+          "pageAccessInstructions": "35840000",
+          "meanHeapPageInstructions": 560000,
+          "accessedHeapPages": "448",
+          "dirtyHeapPages": "0",
+          "responseDigest": "a2fe300d44cfa648eafc607ce994ba3743be6cede50c10b1de3eac61bb05a7d9",
+          "wallMillis": [
+            16.055918999947608,
+            14.982587999897078,
+            14.980048999888822,
+            15.121918000048026,
+            14.88152899988927,
+            15.448858000105247,
+            14.995249000145122,
+            14.926407999824733,
+            15.143359000096098,
+            15.010217999806628,
+            14.968509000027552,
+            14.930788999889046,
+            14.878688000142574,
+            15.056618999922648,
+            15.06541799986735,
+            14.822888999944553,
+            15.185897999908775,
+            15.17179900011979,
+            15.309248000150546,
+            15.052998999832198,
+            15.460408000042662,
+            15.427188999950886,
+            15.138817999977618,
+            15.275019000051543,
+            15.324708000058308,
+            15.395088999997824,
+            15.031148000154644,
+            15.541159000014886,
+            15.138527999864891,
+            15.625208999961615,
+            14.94187799980864,
+            14.961318999994546,
+            15.148948000045493,
+            15.123098999960348,
+            15.404788000043482,
+            15.310189000098035,
+            15.112917999969795,
+            15.035438999999315,
+            15.30294799990952,
+            15.048888999968767,
+            15.215047999983653,
+            15.234208999900147,
+            15.198378999950364,
+            15.314667999977246,
+            15.049979000119492,
+            14.979997999966145,
+            14.936229000100866,
+            14.948347999947146,
+            15.013669000007212,
+            15.002677999902517,
+            14.978549000108615,
+            14.982747999951243,
+            15.128068999852985,
+            14.868107999907807,
+            15.048659000080079,
+            14.903267999878153,
+            14.86380900000222,
+            14.992589000146836,
+            15.299507999792695,
+            15.176238999934867,
+            14.88426800002344,
+            15.07573900022544,
+            15.014417999889702,
+            15.27003899984993
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/stats-read/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "0"
+        },
+        {
+          "name": "register",
+          "method": "register",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "282466590",
+          "meanInstructions": 4413540.46875,
+          "pageAccessInstructions": "276240000",
+          "meanHeapPageInstructions": 4316250,
+          "accessedHeapPages": "3013",
+          "dirtyHeapPages": "440",
+          "responseDigest": "d3269b4bd53a3e4c4fab27e2e34c5c27298376e87cb749fcdea94d7b410dc6bd",
+          "wallMillis": [
+            113.7414890001528,
+            114.19650899991393,
+            114.16608800017275,
+            112.25330900005065,
+            113.57903899997473,
+            111.1795989999082,
+            113.33342900010757,
+            115.82945899991319,
+            113.66268800012767,
+            117.39910899987444,
+            116.3517779998947,
+            114.39996900013648,
+            114.57635900005698,
+            113.95736799994484,
+            111.3833389999345,
+            108.9437799998559,
+            111.01424899999984,
+            112.08758899988607,
+            111.58502899995074,
+            111.42324799997732,
+            113.28303900011815,
+            113.87109899986535,
+            112.9597289999947,
+            114.2197279999964,
+            113.61247899988666,
+            111.55080899992026,
+            112.90852899989113,
+            115.15411800006405,
+            113.27233899990097,
+            114.00256900000386,
+            112.03504800004885,
+            117.55322899995372,
+            116.12573800003156,
+            114.50871800002642,
+            123.1780879998114,
+            112.31929900008254,
+            114.12980799982324,
+            114.07469899998978,
+            114.21278900001198,
+            112.78255799994804,
+            112.7122190000955,
+            111.84236800018698,
+            110.62979899998754,
+            112.68018899997696,
+            113.30840900004841,
+            113.20251800003462,
+            111.08043900015764,
+            113.0523089999333,
+            113.49396800016984,
+            113.21619899990037,
+            112.81661800015718,
+            113.47936900006607,
+            112.75685800006613,
+            113.04495900007896,
+            114.07379799988121,
+            114.15313900006004,
+            114.03441799990833,
+            110.78673899988644,
+            112.704888000153,
+            113.92985900002532,
+            113.13841800019145,
+            111.86456899996847,
+            112.30142799997702,
+            115.13669900014065
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/register/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1011121180"
+        },
+        {
+          "name": "profile-update",
+          "method": "update_profile",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "229799507",
+          "meanInstructions": 3590617.296875,
+          "pageAccessInstructions": "226080000",
+          "meanHeapPageInstructions": 3532500,
+          "accessedHeapPages": "2440",
+          "dirtyHeapPages": "386",
+          "responseDigest": "95f161e48b1467e08ade3ed0610a0460ca00121ba862f8288ffeff0fe22e1020",
+          "wallMillis": [
+            113.46354799997061,
+            115.86536799999885,
+            115.75540899997577,
+            114.3353880001232,
+            112.50770800001919,
+            113.81540900003165,
+            115.58641800004989,
+            113.24399800016545,
+            114.09124800004065,
+            114.45108899986371,
+            112.0695780001115,
+            115.11085799988359,
+            117.07588800019585,
+            114.59931800002232,
+            116.05270799994469,
+            115.47683899989352,
+            114.56149799982086,
+            115.84912799997255,
+            116.41173799987882,
+            114.16897800005972,
+            115.96763800014742,
+            111.7293780001346,
+            113.60220899991691,
+            114.23308799997903,
+            114.33217799989507,
+            113.34225799981505,
+            113.35159799992107,
+            113.65488899988122,
+            115.88503700005822,
+            115.32482900004834,
+            114.87704799999483,
+            111.61730800010264,
+            114.23687799996696,
+            113.80530799995176,
+            112.58609800017439,
+            113.27982900012285,
+            113.01167799998075,
+            112.10354799986817,
+            112.3444980001077,
+            115.37786799995229,
+            115.18382799997926,
+            112.97945800004527,
+            112.85627899994142,
+            113.06618799990974,
+            115.16838799999095,
+            114.92614800017327,
+            113.96280800015666,
+            113.79123799991794,
+            114.02588799991645,
+            113.4195479999762,
+            114.89175800001249,
+            113.62788799987175,
+            113.92099800007418,
+            111.28667799988762,
+            112.97137799998745,
+            113.04507800005376,
+            113.5389880000148,
+            111.41227800003253,
+            113.86450799996965,
+            113.95624800003134,
+            117.48276800010353,
+            115.4003570000641,
+            116.17216800013557,
+            115.65486799995415
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/profile-update/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "906549014"
+        },
+        {
+          "name": "category-create",
+          "method": "create_category",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "218987498",
+          "meanInstructions": 3421679.65625,
+          "pageAccessInstructions": "216000000",
+          "meanHeapPageInstructions": 3375000,
+          "accessedHeapPages": "2371",
+          "dirtyHeapPages": "329",
+          "responseDigest": "aed9bd216e9c513f781bf99ab57ebf2ede8a783c27981120fefb8f0b6e0f8b71",
+          "wallMillis": [
+            111.47075800015591,
+            114.9965179997962,
+            111.86838799994439,
+            113.57082800008357,
+            113.63976699998602,
+            111.37992899981327,
+            112.11125799990259,
+            108.97620799997821,
+            108.95065800007433,
+            111.11278799991123,
+            111.6713189999573,
+            111.06576799997129,
+            109.70959800016135,
+            111.65868799993768,
+            110.53226799983531,
+            111.05826799990609,
+            111.26895800000057,
+            110.85727799986489,
+            111.21500800014473,
+            112.21354799997061,
+            112.80241799983196,
+            113.97204800019972,
+            112.35248799994588,
+            111.05571800004691,
+            113.66613799985498,
+            113.81791700003669,
+            114.27849799999967,
+            116.81855700002052,
+            119.43760799989104,
+            119.40381699986756,
+            121.19988700002432,
+            122.4286260001827,
+            117.96149799996056,
+            113.73519699997269,
+            115.18660800019279,
+            113.95448699989356,
+            113.50983799993992,
+            112.4899480000604,
+            111.80320800002664,
+            113.20268699992448,
+            114.0267580000218,
+            113.8780980000738,
+            111.28186700004153,
+            113.91463799984194,
+            113.8574479999952,
+            114.15523699996993,
+            114.06879799999297,
+            112.00034799985588,
+            111.92239700001664,
+            113.87390800006688,
+            114.8378270000685,
+            114.23680799989961,
+            113.26679700007662,
+            113.68207800015807,
+            112.21922799991444,
+            113.83792700013146,
+            114.45975799998268,
+            113.83393700001761,
+            114.38000799994916,
+            113.54499700013548,
+            112.8464480000548,
+            112.0449569998309,
+            111.89844799996354,
+            111.54474799986929
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/category-create/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "872898996"
+        },
+        {
+          "name": "topic-create",
+          "method": "create_topic",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "691039612",
+          "meanInstructions": 10797493.9375,
+          "pageAccessInstructions": "679120000",
+          "meanHeapPageInstructions": 10611250,
+          "accessedHeapPages": "7844",
+          "dirtyHeapPages": "645",
+          "responseDigest": "43ae1bcfba9148772852777fd714a1456e2a4d5f5366369d2fc7d4fdb54ce2e8",
+          "wallMillis": [
+            120.74829700007103,
+            120.91925699985586,
+            118.47318700002506,
+            117.94114699983038,
+            118.71471600001678,
+            118.26834700000472,
+            116.12936799996532,
+            117.88387699984014,
+            118.89188599982299,
+            119.27867699996568,
+            120.95890699978918,
+            241.4668529999908,
+            136.32562500005588,
+            157.81101200007834,
+            128.72820600005798,
+            128.67480599996634,
+            128.2165850000456,
+            125.149875999894,
+            125.8556559998542,
+            126.04292599996552,
+            126.98870599991642,
+            129.7064159999136,
+            127.30073500005528,
+            126.37892600009218,
+            124.20777600002475,
+            122.63407599995844,
+            124.61622600001283,
+            125.79738599993289,
+            127.15028599998914,
+            125.6954259998165,
+            127.14660599990748,
+            125.71797599992715,
+            125.9784750000108,
+            126.04020599997602,
+            125.25344600016251,
+            124.4158860000316,
+            126.0458159998525,
+            125.69632599991746,
+            124.89003599993885,
+            125.59336500009522,
+            123.8481159999501,
+            125.60234600002877,
+            139.20432400004938,
+            148.5231840000488,
+            232.8450029999949,
+            133.88612499996088,
+            129.49766500014812,
+            125.65956600010395,
+            128.29563500010408,
+            127.2086760001257,
+            143.89371400000528,
+            123.23165600001812,
+            119.24197600013576,
+            122.06824599998072,
+            119.78371600015089,
+            121.85924699995667,
+            119.92873599985614,
+            121.98304600012489,
+            122.3172959999647,
+            122.90653600008227,
+            122.28857599990442,
+            122.03291600011289,
+            122.60898600006476,
+            122.0985960001126
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/topic-create/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1878187224"
+        },
+        {
+          "name": "reply",
+          "method": "reply",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "609939212",
+          "meanInstructions": 9530300.1875,
+          "pageAccessInstructions": "600640000",
+          "meanHeapPageInstructions": 9385000,
+          "accessedHeapPages": "6825",
+          "dirtyHeapPages": "683",
+          "responseDigest": "2c114e85884676e3e44557bd85976909097833aeced1267903a81dd8a25bf5a5",
+          "wallMillis": [
+            122.1183960000053,
+            119.47827700013295,
+            122.31058599986136,
+            119.00764600001276,
+            122.13368600001559,
+            121.18736600014381,
+            121.40950600011274,
+            122.12139599979855,
+            120.6325459999498,
+            124.95526499999687,
+            121.21829600003548,
+            119.49331700010225,
+            118.86324600013904,
+            120.55873599997722,
+            120.14364599995315,
+            120.30449600005522,
+            118.43835599999875,
+            118.92313700006343,
+            123.38591499999166,
+            121.09642599988729,
+            121.52531599998474,
+            121.47900599986315,
+            118.70609599980526,
+            122.07985600014217,
+            119.60344600002281,
+            120.86088599986397,
+            120.75891599990427,
+            120.84859599987976,
+            121.02910599997267,
+            121.26294600008987,
+            118.11460600001737,
+            120.75133599992841,
+            121.26755500002764,
+            121.47963600000367,
+            122.21556600020267,
+            121.89816599991173,
+            122.12250500009395,
+            121.33322599995881,
+            120.24950599996373,
+            121.58936600014567,
+            121.64684600010514,
+            122.26672499999404,
+            121.96398600004613,
+            122.31728600012138,
+            121.58736500004306,
+            120.61543600005098,
+            122.46357599995099,
+            121.92299500014633,
+            122.24382599978708,
+            121.05824499996379,
+            122.55925599997863,
+            122.80978599982336,
+            119.45736499992199,
+            121.10154599999078,
+            122.4068560001906,
+            122.14313500002027,
+            121.70010600006208,
+            121.69170499988832,
+            122.08085600007325,
+            121.51691500004381,
+            123.02839599992149,
+            121.18104599998333,
+            121.97970499983057,
+            120.46896600001492
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/reply/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1703058424"
+        },
+        {
+          "name": "post-edit-grow",
+          "method": "edit_post",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "325148359",
+          "meanInstructions": 5080443.109375,
+          "pageAccessInstructions": "318800000",
+          "meanHeapPageInstructions": 4981250,
+          "accessedHeapPages": "3598",
+          "dirtyHeapPages": "387",
+          "responseDigest": "01914058ad18bbbb4d608306ddb0d554e0a43f3f86fcf6f3bb18cd1a166f462c",
+          "wallMillis": [
+            117.87152599985711,
+            116.58896600012667,
+            117.79915600013919,
+            116.6548560000956,
+            115.19282600004226,
+            118.22500599990599,
+            118.85220599989407,
+            118.09126599994488,
+            117.34529600013047,
+            119.1326649999246,
+            119.14374600001611,
+            118.51242599985562,
+            118.4648159998469,
+            117.22471600002609,
+            116.56009600008838,
+            117.07419600011781,
+            114.58533599996008,
+            117.27073599980213,
+            118.78671599994414,
+            119.69253499992192,
+            118.60404600016773,
+            117.11150599992834,
+            117.94401600002311,
+            119.80078499997035,
+            118.99364600004628,
+            117.99072599993087,
+            117.49802599987015,
+            119.26745499996468,
+            118.93218600004911,
+            117.11704599997029,
+            118.7457159999758,
+            119.15705500007607,
+            119.21536600007676,
+            122.82167500001378,
+            122.72102499986067,
+            120.84723499999382,
+            122.7955559999682,
+            120.72470499994233,
+            119.33831499982625,
+            119.93096599983983,
+            119.86620499985293,
+            122.23700500000268,
+            118.63049599993974,
+            121.22418500017375,
+            120.3518149999436,
+            120.45732599985786,
+            120.36675500008278,
+            119.27430599997751,
+            119.63323500007391,
+            120.01871500001289,
+            119.98672599997371,
+            119.40638500009663,
+            122.19374500005506,
+            120.95672599994577,
+            120.2592449998483,
+            123.62656500004232,
+            123.89474399993196,
+            126.61216500005685,
+            122.93067499995232,
+            124.4768149999436,
+            122.40446500014514,
+            119.87301500001922,
+            121.74102500011213,
+            122.50059499987401
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/post-edit-grow/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1166884718"
+        },
+        {
+          "name": "like-add",
+          "method": "set_like",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "460959509",
+          "meanInstructions": 7202492.328125,
+          "pageAccessInstructions": "454800000",
+          "meanHeapPageInstructions": 7106250,
+          "accessedHeapPages": "5171",
+          "dirtyHeapPages": "514",
+          "responseDigest": "9b75a8fbeabc797a01b620e4039ef80c9b8eb3172f680e032a6db5cf50fb6b87",
+          "wallMillis": [
+            127.3677139999345,
+            125.72398400004022,
+            122.09958499995992,
+            124.12998500000685,
+            124.9337349999696,
+            123.23747400008142,
+            123.15435500000603,
+            123.41275500017218,
+            122.34195500006899,
+            122.4736349999439,
+            121.65937499981374,
+            119.18209500005469,
+            121.96620499994606,
+            120.99420500011183,
+            120.68704500002787,
+            122.72476499993354,
+            121.65235500014387,
+            122.56531400000677,
+            122.2726449999027,
+            120.53388500004075,
+            121.29361500008963,
+            122.78599499980919,
+            121.58028500014916,
+            121.99862500000745,
+            119.1481049999129,
+            121.55524499993771,
+            121.00493400008418,
+            122.47531499993056,
+            121.63873500004411,
+            122.16245499998331,
+            121.14628500002436,
+            119.31611500005238,
+            121.8783650000114,
+            133.51485299994238,
+            124.1821939998772,
+            124.10374499997124,
+            125.51583399996161,
+            123.17647500010207,
+            126.10494400002062,
+            121.6837939999532,
+            123.46398500003852,
+            124.60886399983428,
+            126.10307399998419,
+            122.86878499994054,
+            122.90663499990478,
+            124.06958399992436,
+            124.82962400000542,
+            125.61326399981044,
+            124.63428499992006,
+            123.84254399989732,
+            124.60114399995655,
+            123.99536499986425,
+            122.59652399993502,
+            121.93153499998152,
+            124.80197399994358,
+            125.0916239998769,
+            123.61035500001162,
+            123.44377400004305,
+            122.62986400001682,
+            120.10397499985993,
+            121.93384499987587,
+            122.98760399990715,
+            122.0911049998831,
+            121.4805439999327
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/like-add/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1338431018"
+        },
+        {
+          "name": "like-idempotent",
+          "method": "set_like",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "433136318",
+          "meanInstructions": 6767754.96875,
+          "pageAccessInstructions": "429920000",
+          "meanHeapPageInstructions": 6717500,
+          "accessedHeapPages": "5053",
+          "dirtyHeapPages": "321",
+          "responseDigest": "9b75a8fbeabc797a01b620e4039ef80c9b8eb3172f680e032a6db5cf50fb6b87",
+          "wallMillis": [
+            121.411245000083,
+            119.94908399996348,
+            121.9914249998983,
+            120.93813499994576,
+            118.62709400011227,
+            119.10692499997094,
+            119.7302549998276,
+            121.1598440001253,
+            118.58330499986187,
+            122.08666500006802,
+            119.60057500004768,
+            121.27291400008835,
+            121.69513399992138,
+            123.09858500002883,
+            122.07555399998091,
+            122.39225400006399,
+            124.06218499992974,
+            124.40106400009245,
+            123.50853400002234,
+            121.68094399990514,
+            121.9051140001975,
+            121.8602350000292,
+            121.13512400002219,
+            122.32988399988972,
+            120.37231500004418,
+            122.31669400003739,
+            122.65651399991475,
+            123.25284500000998,
+            119.99598400015384,
+            121.9921340001747,
+            121.40627500019036,
+            119.6925039999187,
+            121.27013499988243,
+            122.1921039998997,
+            121.7625339999795,
+            127.80002399999648,
+            123.9616540002171,
+            123.16778400004841,
+            122.96268400014378,
+            122.15366400009952,
+            124.16554399998859,
+            123.87323400005698,
+            119.8780839999672,
+            123.02668400015682,
+            120.52777500008233,
+            121.77299399999902,
+            121.62091400008649,
+            122.01558400015347,
+            122.46885400009342,
+            123.37398399994709,
+            122.25564400013536,
+            122.64427399984561,
+            121.26775399991311,
+            121.19342499994673,
+            122.66781400004402,
+            123.99152299994603,
+            125.13084400002845,
+            121.09374399995431,
+            121.14773400011472,
+            119.16071500000544,
+            121.62232400011271,
+            121.1066339998506,
+            122.65273400000297,
+            120.40326400008053
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/like-idempotent/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1282784636"
+        },
+        {
+          "name": "like-remove",
+          "method": "set_like",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "451406815",
+          "meanInstructions": 7053231.484375,
+          "pageAccessInstructions": "445760000",
+          "meanHeapPageInstructions": 6965000,
+          "accessedHeapPages": "5055",
+          "dirtyHeapPages": "517",
+          "responseDigest": "272baba03b2849db2fdef99ef495daee6ba518d612ad5f9606ac0a9ae5596dbd",
+          "wallMillis": [
+            123.34919400000945,
+            123.42023400007747,
+            123.4968040001113,
+            122.38141299993731,
+            124.58615400013514,
+            121.87259399984032,
+            123.81161400000565,
+            124.83909300016239,
+            126.07300400012173,
+            124.47558299987577,
+            124.26982400007546,
+            123.64815400005318,
+            124.27981300000101,
+            124.38725399994291,
+            121.47642399999313,
+            123.13383399997838,
+            123.42475300002843,
+            123.2166740000248,
+            125.90874399989843,
+            124.76371300010942,
+            123.55918399989605,
+            124.19687299989164,
+            122.64433400006965,
+            121.62886399985291,
+            121.92820399999619,
+            120.20769400009885,
+            121.38631400000304,
+            120.52484399988316,
+            119.72799400007352,
+            123.9237630001735,
+            121.56499399989843,
+            123.44632399990223,
+            122.60081299999729,
+            123.05520399985835,
+            124.1328729998786,
+            120.23653400014155,
+            122.552893999964,
+            122.25736399996094,
+            123.49703299999237,
+            123.81815399997868,
+            123.97484300006181,
+            122.39025399996899,
+            122.7737930000294,
+            123.02178399986587,
+            120.1854540000204,
+            123.56588299991563,
+            122.66187399998307,
+            120.85494400002062,
+            122.96778300008737,
+            122.18944399990141,
+            121.46042299992405,
+            121.19128399994224,
+            125.80406299978495,
+            125.43745300010778,
+            126.11881299992092,
+            122.96565399994142,
+            123.81655299989507,
+            123.76398399984464,
+            123.54947299999185,
+            128.33833300019614,
+            124.1506929998286,
+            123.00178300007246,
+            121.78136399993673,
+            123.3779330002144
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/like-remove/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1319325630"
+        },
+        {
+          "name": "watch-add",
+          "method": "set_watch",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "326059035",
+          "meanInstructions": 5094672.421875,
+          "pageAccessInstructions": "323200000",
+          "meanHeapPageInstructions": 5050000,
+          "accessedHeapPages": "3646",
+          "dirtyHeapPages": "394",
+          "responseDigest": "f2aa43a075c774d0cb39fc5f4069ef9644a46b73310d4426990b5739d63b7d21",
+          "wallMillis": [
+            122.78998300014064,
+            119.75357399997301,
+            123.09906399995089,
+            121.69329300010577,
+            124.0345330000855,
+            117.63514399994165,
+            124.77383299986832,
+            124.47082399995998,
+            121.1262529999949,
+            122.19376400019974,
+            121.40620300010778,
+            121.12198399985209,
+            119.69898300012574,
+            120.00384400016628,
+            120.12950399983674,
+            123.12056299997494,
+            122.36121299979277,
+            121.62522400007583,
+            123.50278300000355,
+            122.24305299995467,
+            119.54428400006145,
+            121.45113300019875,
+            120.2175040000584,
+            122.31383299990557,
+            124.12014300003648,
+            121.2144340001978,
+            121.66622300003655,
+            122.0584239999298,
+            121.72162299999036,
+            119.74132400006056,
+            120.1898429999128,
+            121.75356299988925,
+            121.66268399986438,
+            122.75117300008424,
+            121.83537300000899,
+            120.74716400005855,
+            119.22629300015979,
+            122.23627300001681,
+            121.68208399997093,
+            122.7741630000528,
+            122.42310300003737,
+            122.90505299996585,
+            121.33320300001651,
+            122.54873399995267,
+            124.43079199991189,
+            122.28942399984226,
+            122.48179300012998,
+            123.09166299994104,
+            123.34754300001077,
+            122.43905299995095,
+            123.14184299996123,
+            122.22775299986824,
+            121.7259029999841,
+            122.41689300001599,
+            121.57122299983166,
+            122.38688300014473,
+            121.4762440000195,
+            121.40725299995393,
+            121.76856300001964,
+            124.72792299999855,
+            122.29830299993046,
+            124.80614200001583,
+            123.76438300008886,
+            120.359182999935
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/watch-add/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1068758070"
+        },
+        {
+          "name": "read-advance",
+          "method": "mark_read",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "414691808",
+          "meanInstructions": 6479559.5,
+          "pageAccessInstructions": "411200000",
+          "meanHeapPageInstructions": 6425000,
+          "accessedHeapPages": "4738",
+          "dirtyHeapPages": "402",
+          "responseDigest": "002aa362f004740efa9cac01e710f8aed76bdb0dd664ab01df7f3e17437570fb",
+          "wallMillis": [
+            123.34811299992725,
+            123.77649300009944,
+            122.98638299992308,
+            122.66195300011896,
+            122.97579200007021,
+            122.40105300000869,
+            123.52281300001778,
+            123.95225299987942,
+            124.69968199986033,
+            121.47486299998127,
+            120.57269400008954,
+            122.6547730001621,
+            122.25442199991085,
+            122.27751300018281,
+            122.44010300002992,
+            123.62125300010666,
+            125.00231200014241,
+            125.05841299984604,
+            125.57558199996129,
+            123.10647300002165,
+            127.22728200000711,
+            124.2711230001878,
+            123.67161200009286,
+            123.69509299984202,
+            120.83207300002687,
+            123.04638299997896,
+            120.8092329998035,
+            120.61251299991272,
+            122.77456299983896,
+            123.44026200007647,
+            123.03621299983934,
+            122.51008299994282,
+            120.82805300015025,
+            122.98699200013652,
+            122.7962529999204,
+            121.64424300007522,
+            123.71730199991725,
+            123.46889300015755,
+            120.66809300007299,
+            122.38915299996734,
+            122.19249200006016,
+            121.10227300017141,
+            120.12883299984969,
+            123.02445299993269,
+            120.30370300007053,
+            119.53822300001048,
+            122.78366200020537,
+            122.85949300020002,
+            123.03709300002083,
+            121.90335200005211,
+            123.90579300001264,
+            123.09519200003706,
+            122.25320300017484,
+            122.85181199992076,
+            122.85296299983747,
+            127.92186200013384,
+            249.0215539999772,
+            199.4325119999703,
+            138.3386800000444,
+            135.59399099997245,
+            135.55380099988542,
+            140.80195999983698,
+            132.91235100012273,
+            132.01499099982902
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/read-advance/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1247047616"
+        },
+        {
+          "name": "watch-remove",
+          "method": "set_watch",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "339399536",
+          "meanInstructions": 5303117.75,
+          "pageAccessInstructions": "336480000",
+          "meanHeapPageInstructions": 5257500,
+          "accessedHeapPages": "3771",
+          "dirtyHeapPages": "435",
+          "responseDigest": "0966320eb848d7896dbad9037a4b63bfb49b1833e14ea3a92161b365b608e8c0",
+          "wallMillis": [
+            126.01163200009614,
+            126.77289200015366,
+            127.7082620000001,
+            125.61390200001188,
+            127.62816200009547,
+            128.93757099984214,
+            128.27928199991584,
+            125.05640199990012,
+            127.52326199994422,
+            126.76879200013354,
+            127.11036100005731,
+            127.38564200000837,
+            127.01091199996881,
+            129.67342100013047,
+            129.30468200007454,
+            125.90307100000791,
+            127.36039200006053,
+            127.79679200006649,
+            126.25863200007007,
+            127.92005099984817,
+            127.50423200009391,
+            126.83367100008763,
+            127.33430200000294,
+            123.61583200003952,
+            125.97804199997336,
+            125.70148200006224,
+            126.40047200000845,
+            126.62577100005001,
+            126.48648199997842,
+            126.87606199993752,
+            127.61083099991083,
+            129.02192099997774,
+            127.7788719998207,
+            126.9376119999215,
+            128.4814110000152,
+            128.23465100000612,
+            127.6864320000168,
+            129.7380210000556,
+            132.16113099991344,
+            131.4739310001023,
+            126.15270099998452,
+            122.38142200000584,
+            121.94805300002918,
+            123.02263200003654,
+            123.4926320000086,
+            123.52544200001284,
+            126.84169099992141,
+            122.56254199985415,
+            124.22336199996062,
+            121.81585299992003,
+            119.39398199995048,
+            121.55703200004064,
+            121.37800300004892,
+            121.31698200013489,
+            125.20519199990667,
+            125.65752099989913,
+            123.11305200005881,
+            124.01853200001642,
+            123.93201199988835,
+            122.8827220001258,
+            121.94489199994132,
+            125.53764200001024,
+            126.99295099987648,
+            125.00954200001433
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/watch-remove/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1095439072"
+        },
+        {
+          "name": "topic-lock",
+          "method": "set_locked",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "303363850",
+          "meanInstructions": 4740060.15625,
+          "pageAccessInstructions": "300560000",
+          "meanHeapPageInstructions": 4696250,
+          "accessedHeapPages": "3372",
+          "dirtyHeapPages": "385",
+          "responseDigest": "f2aa43a075c774d0cb39fc5f4069ef9644a46b73310d4426990b5739d63b7d21",
+          "wallMillis": [
+            125.50899200001732,
+            124.36083200015128,
+            121.92293199989945,
+            123.47105200006627,
+            120.80515199992806,
+            124.02268200018443,
+            124.01832100003958,
+            122.68214199994691,
+            120.02463300013915,
+            123.13004200020805,
+            123.63132099993527,
+            124.4269820000045,
+            124.40422199992463,
+            121.47098199999891,
+            124.22087100008503,
+            122.25032199989073,
+            124.06649199989624,
+            123.00570199987851,
+            125.92960099992342,
+            124.58030200004578,
+            127.07059099990875,
+            126.6145709999837,
+            124.83426199993119,
+            125.93082100013271,
+            121.65047200000845,
+            121.77808200009167,
+            123.78946199989878,
+            129.84568000002764,
+            121.82718200003728,
+            124.49729200010188,
+            129.31102999998257,
+            120.35532300011255,
+            121.0717420000583,
+            123.47876100009307,
+            121.83594200015068,
+            123.39861199981533,
+            120.50803199992515,
+            121.08822200004943,
+            123.67872099997476,
+            122.44304200005718,
+            122.37692199996673,
+            120.73437199997716,
+            122.61256199982017,
+            123.3950209999457,
+            122.6062020000536,
+            122.95224100002088,
+            122.43679199996404,
+            121.84799199993722,
+            122.96741199982353,
+            124.80504100001417,
+            124.78223100001924,
+            127.63932100008242,
+            128.12051100004464,
+            127.85499099991284,
+            126.16254099993967,
+            124.74457100010477,
+            123.31179199996404,
+            123.68732099980116,
+            124.3801210001111,
+            123.71664200001396,
+            125.94973100000061,
+            121.13727200007997,
+            124.26880099996924,
+            123.6287509999238
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/topic-lock/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1023495700"
+        },
+        {
+          "name": "topic-unlock",
+          "method": "set_locked",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "303363530",
+          "meanInstructions": 4740055.15625,
+          "pageAccessInstructions": "300560000",
+          "meanHeapPageInstructions": 4696250,
+          "accessedHeapPages": "3372",
+          "dirtyHeapPages": "385",
+          "responseDigest": "0966320eb848d7896dbad9037a4b63bfb49b1833e14ea3a92161b365b608e8c0",
+          "wallMillis": [
+            123.62335200002417,
+            124.29383099987172,
+            121.02891199989244,
+            124.89039100008085,
+            123.80096099991351,
+            121.05686200014316,
+            122.85872099990956,
+            120.38009199989028,
+            120.57337199989706,
+            124.75600100005977,
+            125.13545099995099,
+            127.76059099985287,
+            125.78102100011893,
+            125.42422099993564,
+            124.29352100007236,
+            121.3786619999446,
+            123.12485099979676,
+            124.01739099994302,
+            123.25840200018138,
+            120.7684710000176,
+            123.03096200013533,
+            124.18680100003257,
+            123.62717100000009,
+            124.01702100015245,
+            124.72005100012757,
+            121.08441200014204,
+            124.25431099999696,
+            124.01923099998385,
+            125.59423100017011,
+            123.13224099995568,
+            123.24942100001499,
+            124.08844099985436,
+            123.87657199986279,
+            124.06402099994011,
+            122.28926099999808,
+            124.30387099995278,
+            124.61355099990033,
+            122.26710100006312,
+            121.18904200010002,
+            123.62625099997967,
+            120.75376200000755,
+            123.42914099991322,
+            122.37751100002788,
+            124.09497099998407,
+            122.69740099995397,
+            123.03365099988878,
+            123.25350199989043,
+            124.07184000010602,
+            124.08091099979356,
+            121.18005200009793,
+            121.76224100007676,
+            123.85109100001864,
+            121.12881199992262,
+            123.71561099984683,
+            123.69298100005835,
+            121.56579100014642,
+            123.98347099986859,
+            123.51277099992149,
+            124.84557099989615,
+            125.28867999999784,
+            123.80199100007303,
+            122.17034199996851,
+            123.73583100014366,
+            121.02625099988654
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/topic-unlock/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1023495060"
+        },
+        {
+          "name": "post-hide",
+          "method": "set_hidden",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "305811188",
+          "meanInstructions": 4778299.8125,
+          "pageAccessInstructions": "302800000",
+          "meanHeapPageInstructions": 4731250,
+          "accessedHeapPages": "3400",
+          "dirtyHeapPages": "385",
+          "responseDigest": "f2aa43a075c774d0cb39fc5f4069ef9644a46b73310d4426990b5739d63b7d21",
+          "wallMillis": [
+            122.62201100005768,
+            123.56079100002535,
+            124.27157100010663,
+            122.1888509998098,
+            123.33259100001305,
+            123.43152100010775,
+            122.6886110000778,
+            122.9346310000401,
+            123.7098409999162,
+            121.57771100010723,
+            120.45093200006522,
+            120.69098099996336,
+            123.39474100014195,
+            121.96603100001812,
+            122.85054100002162,
+            120.98806099989451,
+            120.53060099994764,
+            123.67033099988475,
+            120.62984100007452,
+            122.70404099998996,
+            123.23144100001082,
+            123.08924099989235,
+            123.39126099995337,
+            122.82878100010566,
+            123.75390000012703,
+            125.57084100018255,
+            123.74522100016475,
+            123.21656999993138,
+            120.7235319998581,
+            124.46552000008523,
+            120.47539200005122,
+            123.62444099993445,
+            121.08496100013144,
+            123.74339099996723,
+            122.88681100006215,
+            122.73606100003235,
+            124.05131000000983,
+            126.22858000011183,
+            125.67915099998936,
+            121.72160099982284,
+            125.80853000003844,
+            127.4429699999746,
+            122.99721099995077,
+            126.07774000009522,
+            125.40622999984771,
+            124.5774509999901,
+            124.85739000001922,
+            123.20415100012906,
+            124.82790000014938,
+            130.32386000012048,
+            125.70210000011139,
+            124.67543100006878,
+            124.38020999985747,
+            124.46480099996552,
+            124.23204999999143,
+            123.17631100001745,
+            125.36952000018209,
+            123.87581099988893,
+            121.75349000003189,
+            121.02358099981211,
+            123.39351100008935,
+            123.76728999987245,
+            123.2404310000129,
+            123.82468000007793
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/post-hide/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1028390376"
+        },
+        {
+          "name": "post-unhide",
+          "method": "set_hidden",
+          "kind": "replicated",
+          "samples": 64,
+          "instructions": "305970868",
+          "meanInstructions": 4780794.8125,
+          "pageAccessInstructions": "302960000",
+          "meanHeapPageInstructions": 4733750,
+          "accessedHeapPages": "3401",
+          "dirtyHeapPages": "386",
+          "responseDigest": "0966320eb848d7896dbad9037a4b63bfb49b1833e14ea3a92161b365b608e8c0",
+          "wallMillis": [
+            123.41268100007437,
+            123.90198999992572,
+            122.93601100007072,
+            123.26796000008471,
+            121.53837099997327,
+            120.48357100016437,
+            124.2661599998828,
+            125.78564100014046,
+            121.02686000009999,
+            122.69086099998094,
+            123.2174899999518,
+            121.7609109999612,
+            124.24709000019357,
+            123.7016410001088,
+            124.23984999977984,
+            124.60419999994338,
+            123.65056099998765,
+            124.04373999987729,
+            121.56210099998862,
+            124.83155000000261,
+            127.55630900012329,
+            126.36930000013672,
+            125.43455000012182,
+            125.53972100000829,
+            123.97432999988087,
+            123.2429800000973,
+            123.94952999986708,
+            124.31168100005016,
+            123.80636000004597,
+            123.69065999984741,
+            122.61418100004084,
+            120.76919999998063,
+            123.45098099997267,
+            121.19111999985762,
+            123.16851999983191,
+            123.63515099999495,
+            123.01318000000902,
+            123.9235799999442,
+            124.00633100001141,
+            124.55294000008143,
+            123.64208000013605,
+            125.24179999995977,
+            130.56869899993762,
+            125.25900999992155,
+            120.5035800000187,
+            122.04741100012325,
+            122.35005999985151,
+            123.56667000008747,
+            122.8108910000883,
+            124.29006000002846,
+            124.6150599999819,
+            124.53969000000507,
+            124.49344999995083,
+            121.78220000001602,
+            124.4030999999959,
+            124.53905000002123,
+            124.97640000004321,
+            124.07015000004321,
+            123.63203999982215,
+            124.33496000012383,
+            124.27411000011489,
+            123.99574000015855,
+            120.85086100012995,
+            124.0795189999044
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/post-unhide/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "1028709736"
+        },
+        {
+          "name": "user-get",
+          "method": "get_user",
+          "kind": "query",
+          "samples": 64,
+          "instructions": "113338526",
+          "meanInstructions": 1770914.46875,
+          "pageAccessInstructions": "111520000",
+          "meanHeapPageInstructions": 1742500,
+          "accessedHeapPages": "1394",
+          "dirtyHeapPages": "0",
+          "responseDigest": "4011c4aa35ac4d1a898b11d955a1cee08aa3a33f39486de0356b00201ee1a8c6",
+          "wallMillis": [
+            16.86352699995041,
+            16.247957000043243,
+            16.046797999879345,
+            15.971246999921277,
+            16.068407000042498,
+            16.38604799984023,
+            15.973987000063062,
+            16.12230799999088,
+            16.037936999928206,
+            16.393047000048682,
+            15.877928000176325,
+            16.23556699999608,
+            15.933148000156507,
+            16.191047000000253,
+            16.07971700001508,
+            16.099267999874428,
+            16.09093700000085,
+            16.090077999979258,
+            16.405356999952346,
+            16.223717000102624,
+            16.31918799993582,
+            15.98666699999012,
+            16.15105799981393,
+            16.083947000093758,
+            16.146546999923885,
+            16.053747999947518,
+            15.975937000010163,
+            16.108828000025824,
+            16.102336999960244,
+            16.329426999902353,
+            16.201777999987826,
+            15.893177000107244,
+            16.171866999939084,
+            16.078047999879345,
+            16.426737000001594,
+            16.087768000084907,
+            16.36496699997224,
+            16.280677000060678,
+            16.571168000111356,
+            16.171356999780983,
+            16.02190800011158,
+            16.17655700002797,
+            16.238736999919638,
+            16.041207999922335,
+            16.17073699994944,
+            15.928977000061423,
+            16.217168000061065,
+            16.348017000127584,
+            16.31645800010301,
+            16.192596999928355,
+            16.250846999930218,
+            16.145798000041395,
+            16.188746999949217,
+            16.809297000057995,
+            17.486368000041693,
+            16.43955700006336,
+            15.984307000180706,
+            16.19854799984023,
+            15.92687699990347,
+            16.104816999984905,
+            16.16659799986519,
+            16.358707000035793,
+            16.148998000193387,
+            16.17276699980721
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/user-get/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "0"
+        },
+        {
+          "name": "post-get",
+          "method": "get_post",
+          "kind": "query",
+          "samples": 64,
+          "instructions": "413938425",
+          "meanInstructions": 6467787.890625,
+          "pageAccessInstructions": "408640000",
+          "meanHeapPageInstructions": 6385000,
+          "accessedHeapPages": "5108",
+          "dirtyHeapPages": "0",
+          "responseDigest": "ed3309d100a96f9d5ec69572df6ff5f7e0b0b1e432dd48924aef588e66350dbd",
+          "wallMillis": [
+            19.84104700013995,
+            20.26159600005485,
+            20.023277000058442,
+            18.833366999868304,
+            19.39676699996926,
+            19.536106999963522,
+            19.81124599999748,
+            18.84862699988298,
+            19.51698700012639,
+            19.01825700001791,
+            19.148657000157982,
+            19.35283699980937,
+            19.15411700005643,
+            19.321136999875307,
+            19.037507000146434,
+            19.70946600008756,
+            19.634397000074387,
+            19.417947000125423,
+            19.112106999848038,
+            19.308897000038996,
+            19.30640699993819,
+            19.335226999828592,
+            19.135936999926344,
+            19.578025999944657,
+            19.44753700005822,
+            19.910006999969482,
+            19.126817000098526,
+            19.75533699989319,
+            19.568796999985352,
+            19.622485999949276,
+            18.756406999891624,
+            19.25057699996978,
+            19.68534699990414,
+            20.02350699994713,
+            19.468367000110447,
+            19.747435999801382,
+            20.504717000061646,
+            19.62542699999176,
+            20.350096999900416,
+            19.501296000089496,
+            19.687786999857053,
+            20.03487699991092,
+            19.017716999864206,
+            19.617417000001296,
+            19.666326000122353,
+            19.562236999860033,
+            19.34210699982941,
+            20.359576999908313,
+            20.024966000113636,
+            19.463456999976188,
+            19.861037000082433,
+            19.93487700005062,
+            19.947336999932304,
+            19.681097000138834,
+            19.791376000037417,
+            19.453647000016645,
+            19.799847000045702,
+            19.761407000012696,
+            19.19192699994892,
+            19.65494600008242,
+            19.82859699986875,
+            19.73668699990958,
+            19.84580700006336,
+            19.431546000065282
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/post-get/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "0"
+        },
+        {
+          "name": "topic-read",
+          "method": "get_topic",
+          "kind": "query",
+          "samples": 64,
+          "instructions": "595964413",
+          "meanInstructions": 9311943.953125,
+          "pageAccessInstructions": "544960000",
+          "meanHeapPageInstructions": 8515000,
+          "accessedHeapPages": "6812",
+          "dirtyHeapPages": "0",
+          "responseDigest": "215509d47a0cd2e2300b3d8f48b58acdcfb80d373e4edce474a3d7001fd4f674",
+          "wallMillis": [
+            23.017616000026464,
+            23.87177599989809,
+            22.496655999915674,
+            22.10266700014472,
+            23.130246000131592,
+            23.443556000012904,
+            24.01684599998407,
+            23.674666000064462,
+            23.42619700008072,
+            23.415466000093147,
+            22.764426000183448,
+            23.202745999908075,
+            23.335196999832988,
+            23.87399600003846,
+            22.886265999870375,
+            24.305615999968722,
+            24.28623600001447,
+            23.120655999984592,
+            26.033475999953225,
+            24.40744600002654,
+            24.481735999928787,
+            24.09310599998571,
+            24.96865599998273,
+            24.587396000046283,
+            23.94701600004919,
+            24.68503600009717,
+            24.004866000032052,
+            25.226336000021547,
+            24.762826000107452,
+            25.562886000145227,
+            24.554646000033244,
+            24.386965999845415,
+            25.867756000021473,
+            25.822645999956876,
+            27.499885000055656,
+            25.482816000003368,
+            26.856716000009328,
+            25.987745000049472,
+            25.66206600004807,
+            26.149896000046283,
+            25.683036000002176,
+            27.138014999916777,
+            25.754166000057012,
+            26.893395999912173,
+            26.241344999987632,
+            25.679196000099182,
+            26.82117599993944,
+            26.604776000138372,
+            26.792145000072196,
+            26.42847599997185,
+            27.661235000006855,
+            27.279116000048816,
+            26.65980500006117,
+            27.30296600004658,
+            26.902716000098735,
+            27.03275499981828,
+            26.752176000038162,
+            26.995165000203997,
+            27.500425999984145,
+            26.87963499990292,
+            27.963265999918804,
+            27.210726000135764,
+            28.154714999953285,
+            27.298964999848977
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/topic-read/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "0"
+        },
+        {
+          "name": "category-feed",
+          "method": "list_topics",
+          "kind": "query",
+          "samples": 64,
+          "instructions": "1080162409",
+          "meanInstructions": 16877537.640625,
+          "pageAccessInstructions": "1054080000",
+          "meanHeapPageInstructions": 16470000,
+          "accessedHeapPages": "13176",
+          "dirtyHeapPages": "0",
+          "responseDigest": "0b3744ca9d66370894c4966ce550e4352fdfb8e3eb48ae9b29062a0ceb492c5a",
+          "wallMillis": [
+            34.00646400009282,
+            27.84096599998884,
+            30.75266500003636,
+            32.93020400009118,
+            33.40489499992691,
+            35.6027339999564,
+            36.83367399987765,
+            35.90077399997972,
+            35.08310499996878,
+            34.92636400018819,
+            35.863944000098854,
+            35.744093999965116,
+            34.357343999901786,
+            32.8562249999959,
+            32.643454999895766,
+            33.300113999983296,
+            33.7303949999623,
+            34.39840399986133,
+            34.91900400002487,
+            33.685244999825954,
+            33.23369499994442,
+            33.67664399999194,
+            27.858265000162646,
+            31.347354999976233,
+            33.40625500003807,
+            33.48565399996005,
+            34.583914999850094,
+            36.211103999987245,
+            35.84283400001004,
+            35.40298400004394,
+            35.14446399989538,
+            36.32724400004372,
+            36.92140399990603,
+            34.81576499994844,
+            33.57804399984889,
+            33.13890499994159,
+            34.33181399991736,
+            33.804793999996036,
+            34.62498499988578,
+            35.27387399994768,
+            34.51626399997622,
+            33.700195000041276,
+            34.66418399987742,
+            27.63519600010477,
+            31.51125400001183,
+            34.31106500001624,
+            34.476964000146836,
+            35.40574399987236,
+            36.84138399991207,
+            37.38288399996236,
+            37.013593999901786,
+            36.35925400000997,
+            39.64112400007434,
+            37.167953999945894,
+            35.59200399997644,
+            34.83343399991281,
+            34.42106400011107,
+            35.514955000020564,
+            34.64351400011219,
+            35.91318400017917,
+            36.57294399989769,
+            36.08901400002651,
+            35.31890399986878,
+            35.4832639999222
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/category-feed/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "0"
+        },
+        {
+          "name": "global-feed",
+          "method": "list_topics",
+          "kind": "query",
+          "samples": 64,
+          "instructions": "151730970",
+          "meanInstructions": 2370796.40625,
+          "pageAccessInstructions": "134560000",
+          "meanHeapPageInstructions": 2102500,
+          "accessedHeapPages": "1682",
+          "dirtyHeapPages": "0",
+          "responseDigest": "3f76b63682d80c0d9bcc1acab900c4140e4a8de6be221fb2d867011cb47bc90a",
+          "wallMillis": [
+            26.24752500001341,
+            26.037646000040695,
+            25.688075999962166,
+            26.095335999969393,
+            25.893794999923557,
+            26.826945999870077,
+            25.91208599996753,
+            25.448515000054613,
+            25.867525999899954,
+            28.35700500011444,
+            26.53168600006029,
+            25.63665599981323,
+            25.54849600000307,
+            26.02282499987632,
+            26.425916000036523,
+            25.767275999998674,
+            26.196865999838337,
+            26.096264999825507,
+            26.003426000010222,
+            25.96592599991709,
+            26.300525000086054,
+            26.712246000068262,
+            26.27586600021459,
+            26.150124999927357,
+            26.490746000083163,
+            27.045685000019148,
+            26.886356000090018,
+            26.670966000063345,
+            26.285705000162125,
+            26.904786000028253,
+            26.95892499992624,
+            26.828545999946073,
+            26.90776599990204,
+            26.255985000170767,
+            26.992396000074223,
+            26.80479500000365,
+            26.47409599996172,
+            26.923035999992862,
+            26.913584999972954,
+            26.87979600019753,
+            27.032875000033528,
+            26.69265599991195,
+            27.15565500012599,
+            26.975075999973342,
+            26.83467600005679,
+            26.543795000063255,
+            26.961675999918953,
+            27.256214999826625,
+            27.212165999924764,
+            26.965345000149682,
+            27.305325999855995,
+            27.121135000139475,
+            27.317705999827012,
+            27.527405000058934,
+            27.099725999869406,
+            27.755385000025854,
+            27.321076000109315,
+            27.33187500014901,
+            27.72492599999532,
+            27.885914999991655,
+            30.362904999870807,
+            29.209315000101924,
+            27.854916000040248,
+            27.82755500008352
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/global-feed/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "0"
+        },
+        {
+          "name": "author-posts",
+          "method": "list_user_posts",
+          "kind": "query",
+          "samples": 64,
+          "instructions": "1271120890",
+          "meanInstructions": 19861263.90625,
+          "pageAccessInstructions": "1220880000",
+          "meanHeapPageInstructions": 19076250,
+          "accessedHeapPages": "15261",
+          "dirtyHeapPages": "0",
+          "responseDigest": "3bb221ae5c94096f841477eb285dcc38e06515de9b690d470727a62016f01f74",
+          "wallMillis": [
+            40.9926230001729,
+            40.93538400018588,
+            39.530833000084385,
+            40.280872999923304,
+            41.4758229998406,
+            41.58603399991989,
+            39.75834299996495,
+            39.72959299990907,
+            43.38734300015494,
+            40.32606400013901,
+            41.97613299987279,
+            41.38348299986683,
+            40.29610300017521,
+            40.55214300006628,
+            40.7336639999412,
+            41.227243000175804,
+            41.78527299989946,
+            41.16344299982302,
+            41.86331299995072,
+            42.08636299986392,
+            41.52318300004117,
+            42.41939299996011,
+            42.537203000159934,
+            41.22457300010137,
+            42.812863000202924,
+            42.56286299997009,
+            41.00240399991162,
+            42.76618200005032,
+            42.38539299997501,
+            44.75374299986288,
+            42.541313000023365,
+            42.29141300008632,
+            43.94513299991377,
+            45.081211999990046,
+            42.80549299996346,
+            42.647513000061736,
+            43.5811129999347,
+            42.04896300006658,
+            44.717792000155896,
+            43.7247830000706,
+            42.25556299998425,
+            43.707113000098616,
+            43.91442299983464,
+            42.842051999876276,
+            44.01245299982838,
+            43.2187429999467,
+            44.63000199990347,
+            44.7735030001495,
+            43.27118299994618,
+            43.839563000015914,
+            44.881661999970675,
+            43.75259299995378,
+            45.355641999980435,
+            45.12646299996413,
+            43.286213000072166,
+            47.45799200003967,
+            44.53437200002372,
+            45.05638299998827,
+            44.785012000007555,
+            44.418872999958694,
+            45.90835199994035,
+            45.79122300003655,
+            45.689082000171766,
+            45.06537299999036
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/author-posts/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "0"
+        },
+        {
+          "name": "dashboard",
+          "method": "dashboard",
+          "kind": "query",
+          "samples": 32,
+          "instructions": "744117481",
+          "meanInstructions": 23253671.28125,
+          "pageAccessInstructions": "726800000",
+          "meanHeapPageInstructions": 22712500,
+          "accessedHeapPages": "9085",
+          "dirtyHeapPages": "0",
+          "responseDigest": "8f223aadf7238cb88dc3fe0718c205639b0fa70965c120eee99ed9ad843fe5ff",
+          "wallMillis": [
+            41.76341199991293,
+            40.97835200000554,
+            41.01197200012393,
+            41.608902000123635,
+            40.85985099989921,
+            41.25468200002797,
+            41.34349200013094,
+            40.99390200013295,
+            40.748531999997795,
+            41.59886200004257,
+            40.906202000100166,
+            41.24286099988967,
+            42.63006199989468,
+            41.284821999957785,
+            41.370271999854594,
+            41.46294100000523,
+            41.9890819999855,
+            41.76332199992612,
+            41.232631999999285,
+            41.525640999898314,
+            41.780991999898106,
+            45.06439099996351,
+            41.74462200002745,
+            41.38228200003505,
+            42.561380999861285,
+            42.099672000156716,
+            41.78455199999735,
+            42.083421000046656,
+            41.94908200018108,
+            42.69799100002274,
+            41.892671999987215,
+            41.91150200017728
+          ],
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/dashboard/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "0"
+        }
+      ],
+      "mixed": {
+        "samples": 32,
+        "publicCalls": 160,
+        "instructions": "1256816825",
+        "meanInstructions": 39275525.78125,
+        "meanInstructionsPerPublicCall": 7855105.15625,
+        "responseDigest": "cc07fc35e3b622812f8227c6327f2ce1f1d768c216192d9a97aef2115feeaeec",
+        "wallMillis": [
+          460.9849080001004,
+          463.62298800004646,
+          456.5011189999059,
+          456.54830899997614,
+          457.6875790001359,
+          457.54796899994835,
+          665.6427070000209,
+          492.92407100019045,
+          464.24139799992554,
+          464.1252069999464,
+          468.3785860000644,
+          463.57326700002886,
+          465.48430599994026,
+          464.1973369999323,
+          464.8832660000771,
+          463.32867700001225,
+          459.59395800018683,
+          463.57971599977463,
+          458.67935799993575,
+          464.863335999893,
+          460.16767699993216,
+          467.1926150000654,
+          465.6592660001479,
+          474.6191140001174,
+          473.9157239999622,
+          465.8054049999919,
+          468.31068500014953,
+          466.7897050001193,
+          467.9441349999979,
+          471.62293400010094,
+          469.51647499995306,
+          460.5560459999833
+        ],
+        "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/mixed-discussion/trace.json.gz",
+        "groups": {
+          "replicated": {
+            "executions": 96,
+            "instructions": "749469633",
+            "pageAccessInstructions": "739920000",
+            "accessedPages": "8419",
+            "dirtyPages": "830",
+            "roundInstructions": "749469633",
+            "completed": 96,
+            "aborted": 0,
+            "committed": 96,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          },
+          "query": {
+            "executions": 64,
+            "instructions": "507347192",
+            "pageAccessInstructions": "479200000",
+            "accessedPages": "5990",
+            "dirtyPages": "0",
+            "roundInstructions": "507347192",
+            "completed": 64,
+            "aborted": 0,
+            "committed": 0,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          },
+          "inspection": {
+            "executions": 0,
+            "instructions": "0",
+            "pageAccessInstructions": "0",
+            "accessedPages": "0",
+            "dirtyPages": "0",
+            "roundInstructions": "0",
+            "completed": 0,
+            "aborted": 0,
+            "committed": 0,
+            "discarded": 0,
+            "unavailableInstructionCounters": 0,
+            "unavailableMemoryDetails": 0
+          }
+        },
+        "traceComplete": true
+      },
+      "finalStats": {
+        "categories": "704",
+        "next_post": "1000161",
+        "next_user": "100065",
+        "watches": "640",
+        "next_category": "705",
+        "likes": "3000032",
+        "next_topic": "100065",
+        "topics": "100064",
+        "read_positions": "96",
+        "users": "100064",
+        "posts": "1000160",
+        "sequence": "1696"
+      }
+    },
+    "beforeUpgrade": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998202223052599",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "414",
+          "stable_memory_size": "0",
+          "snapshots_size": "2751644366",
+          "wasm_memory_size": "2751463424",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "5503310106",
+        "cycles": "99998202221536599",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "1862835",
+          "num_instructions_total": "5590713180",
+          "num_calls_total": "650",
+          "request_payload_bytes_total": "14664"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngMAzoWLoAqAgICgCsAI4EMBBV0pTQMBAoCangEBAQDXyt7M3PrQsQGaspfAFAARKAAAAAAAANfK3szc+tCxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAYAAAAs9lx3Ibu6RSKBchyw8rb/o4EASBrS+9ur+lgwQz6t2m4sNw5dcQPL4cFLZow2csbfbJCyAA=",
+      "rawStatusSha256": "3c53f87c37f5295b17d40ed068842f9df908b2b40d825faf9450eb512df2160b",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "upgrade": {
+      "expectedPersistence": true,
+      "statePreserved": true,
+      "summaryStateVerified": false,
+      "before": {
+        "categories": "704",
+        "next_post": "1000161",
+        "next_user": "100065",
+        "watches": "640",
+        "next_category": "705",
+        "likes": "3000032",
+        "next_topic": "100065",
+        "topics": "100064",
+        "read_positions": "96",
+        "users": "100064",
+        "posts": "1000160",
+        "sequence": "1696"
+      },
+      "after": {
+        "categories": "704",
+        "next_post": "1000161",
+        "next_user": "100065",
+        "watches": "640",
+        "next_category": "705",
+        "likes": "3000032",
+        "next_topic": "100065",
+        "topics": "100064",
+        "read_positions": "96",
+        "users": "100064",
+        "posts": "1000160",
+        "sequence": "1696"
+      },
+      "hostMillis": 1235.6000880000647,
+      "instructions": "2686044",
+      "pageAccessInstructions": "2160000",
+      "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/ordinary/traces/same-code-upgrade/trace.json.gz"
+    },
+    "afterUpgrade": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998199698122555",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "606",
+          "stable_memory_size": "0",
+          "snapshots_size": "2751644366",
+          "wasm_memory_size": "2751463424",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "5503310298",
+        "cycles": "99998199696606555",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "1862835",
+          "num_instructions_total": "5590713180",
+          "num_calls_total": "650",
+          "request_payload_bytes_total": "14664"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAA3gQAzoWLoAqAgICgCsAI4EMBBV0pTQMBAoCangEBAQDbiuGY0/rQsQHas5fAFAASKAAAAAAAANuK4ZjT+tCxAQEFXSlNAwGAmp4BAAABAQVdKU0DAQCAoOW5wpEBAIAgAICAgIAYAAAAs9lx3Ibu6RSKBchy7PDb/o4EASBrS+9ur+lgwQz6t2m4sNw5dcQPL4cFLZow2csbfbJCyAA=",
+      "rawStatusSha256": "a3986f4024b259b0cadc467a529ff409ee504619d1240ce6ab2e08d8217fa526",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "status": "PASS"
+  },
+  "heavy": {
+    "arm": "motoko",
+    "mode": "heavy",
+    "fixture": "scale10",
+    "config": {
+      "users": "100000",
+      "categories": "640",
+      "topics": "100000",
+      "posts": "1000000",
+      "likes": "3000000"
+    },
+    "samples": 16,
+    "wasmPath": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/motoko/canister.wasm",
+    "wasmSha256": "74b5022ba83f834b2f7330f8cd2f432be2c778ddcd3b83ea2ddb9b3f5b5cc29c",
+    "baselineStatsDigest": "40172c6a2b8e077a78ab95e02b893dac3fa8a053656373fd1c84868805ccca39",
+    "conformance": {
+      "passed": true,
+      "sequence": "330",
+      "topicSummaryRows": 3,
+      "authorSummaryRows": 3
+    },
+    "ready": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998188670389801",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "798",
+          "stable_memory_size": "0",
+          "snapshots_size": "0",
+          "wasm_memory_size": "2751463424",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "2751666124",
+        "cycles": "99998188668873801",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "2581904",
+          "num_instructions_total": "7085645619",
+          "num_calls_total": "884",
+          "request_payload_bytes_total": "20293"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngYAAICAgKAKwAjgQwEFXSlNAwECgJqeAQEBAMnYqY6q+tCxAcyvjKAKAGopAAAAAAAAydipjqr60LEBAQVdKU0DAYCangEAAAEBBV0pTQMBAICg5bnCkQEAgCAAgICAgBgAAACQy50Bs77Zshr0BsWeAfuevo2JAgEga0vvbq/pYMEM+rdpuLDcOXXEDy+HBS2aMNnLG32yQsgA",
+      "rawStatusSha256": "ced74e7794f1dc6e4bf064f3f68f718cc9d5f0314e9015ca29cc8d28fd2ac11c",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "benchmark": {
+      "phases": [
+        {
+          "name": "content-audit",
+          "method": "audit_content",
+          "kind": "query",
+          "samples": 16,
+          "limit": 4096,
+          "windows": [
+            "0",
+            "66394",
+            "132788",
+            "199182",
+            "265576",
+            "331970",
+            "398364",
+            "464758",
+            "531153",
+            "597547",
+            "663941",
+            "730335",
+            "796729",
+            "863123",
+            "929517",
+            "995912"
+          ],
+          "instructions": "27342340201",
+          "meanInstructions": 1708896262.5625,
+          "pageAccessInstructions": "3460800000",
+          "meanHeapPageInstructions": 216300000,
+          "accessedHeapPages": "43260",
+          "dirtyHeapPages": "0",
+          "responseDigest": "0a086ec4c0cd37550d8d552e458a61adb4f27e0b9eec0726e9532235f615cf96",
+          "wallMillis": [
+            488.10739999986254,
+            486.31727100000717,
+            487.6748300001491,
+            487.98726000008173,
+            488.9307399999816,
+            486.39595999987796,
+            491.0073299999349,
+            490.11223000008613,
+            489.8788699998986,
+            494.6751280000899,
+            493.85551799996756,
+            487.69513999996707,
+            491.0956490000244,
+            504.46155599993654,
+            492.37621899996884,
+            493.72301799990237
+          ],
+          "work": [
+            {
+              "posts": "4096",
+              "bytes": "2137948",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2142287",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2146304",
+              "summaryRows": "0"
+            },
+            {
+              "posts": "4096",
+              "bytes": "2148473",
+              "summaryRows": "0"
+            }
+          ],
+          "meanPosts": 4096,
+          "meanBodyBytes": 2145666.25,
+          "meanSummaryRows": 0,
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/heavy/traces/content-audit/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "0"
+        },
+        {
+          "name": "topic-reconciliation",
+          "method": "reconcile_topics",
+          "kind": "replicated",
+          "samples": 16,
+          "limit": 128,
+          "windows": [
+            "0",
+            "6658",
+            "13316",
+            "19974",
+            "26632",
+            "33290",
+            "39948",
+            "46606",
+            "53265",
+            "59923",
+            "66581",
+            "73239",
+            "79897",
+            "86555",
+            "93213",
+            "99872"
+          ],
+          "instructions": "38429266831",
+          "meanInstructions": 2401829176.9375,
+          "pageAccessInstructions": "16224800000",
+          "meanHeapPageInstructions": 1014050000,
+          "accessedHeapPages": "113539",
+          "dirtyHeapPages": "89271",
+          "responseDigest": "c03113bcb22abcf63b169f24e9942878eb2acef7ba04f9e15d99dc9900d85438",
+          "wallMillis": [
+            583.4036479999777,
+            583.1396069999319,
+            586.2407269999385,
+            586.5286159999669,
+            589.2014860000927,
+            590.6969049999025,
+            621.9270979999565,
+            567.1086099999957,
+            6697.680224000011,
+            10649.14372900012,
+            7950.215742999921,
+            1020.5279989999253,
+            572.230224999832,
+            574.570613999851,
+            576.4131529999431,
+            575.422704000026
+          ],
+          "work": [
+            {
+              "posts": "1288",
+              "bytes": "674356",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "669519",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670720",
+              "summaryRows": "128"
+            },
+            {
+              "posts": "1280",
+              "bytes": "670721",
+              "summaryRows": "128"
+            }
+          ],
+          "meanPosts": 1280.5,
+          "meanBodyBytes": 670872.25,
+          "meanSummaryRows": 128,
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/heavy/traces/topic-reconciliation/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "76963013662"
+        },
+        {
+          "name": "author-rollup",
+          "method": "rollup_authors",
+          "kind": "replicated",
+          "samples": 16,
+          "limit": 256,
+          "windows": [
+            "0",
+            "6649",
+            "13299",
+            "19948",
+            "26598",
+            "33248",
+            "39897",
+            "46547",
+            "53196",
+            "59846",
+            "66496",
+            "73145",
+            "79795",
+            "86444",
+            "93094",
+            "99744"
+          ],
+          "instructions": "37812107762",
+          "meanInstructions": 2363256735.125,
+          "pageAccessInstructions": "10692400000",
+          "meanHeapPageInstructions": 668275000,
+          "accessedHeapPages": "72431",
+          "dirtyHeapPages": "61224",
+          "responseDigest": "117f2c1b87af0596a294dbfea19019f510feebb43a48ed064b7454d8563a4bd5",
+          "wallMillis": [
+            606.3455469999462,
+            573.1035130000673,
+            577.081072999863,
+            574.4979639998637,
+            570.4002040000632,
+            746.1890620000195,
+            8847.239492999855,
+            9451.408602999989,
+            806.8558710000943,
+            586.7666719998233,
+            581.1731509999372,
+            592.2570650000125,
+            578.2147570000961,
+            573.3461849999148,
+            576.820711000124,
+            566.790927000111
+          ],
+          "work": [
+            {
+              "posts": "2568",
+              "bytes": "1347867",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1340928",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341263",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341184",
+              "summaryRows": "256"
+            },
+            {
+              "posts": "2560",
+              "bytes": "1341186",
+              "summaryRows": "256"
+            }
+          ],
+          "meanPosts": 2560.5,
+          "meanBodyBytes": 1341590.75,
+          "meanSummaryRows": 256,
+          "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/heavy/traces/author-rollup/trace.json.gz",
+          "traceComplete": true,
+          "memoryDetailsComplete": true,
+          "cycleDebit": "75728631524"
+        }
+      ],
+      "finalStats": {
+        "categories": "640",
+        "next_post": "1000009",
+        "next_user": "100001",
+        "watches": "128",
+        "next_category": "641",
+        "likes": "3000016",
+        "next_topic": "100001",
+        "topics": "100000",
+        "read_positions": "128",
+        "users": "100000",
+        "posts": "1000008",
+        "sequence": "362"
+      },
+      "summaryRows": {
+        "topics": 2048,
+        "authors": 4096
+      }
+    },
+    "beforeUpgrade": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998035952508375",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "798",
+          "stable_memory_size": "0",
+          "snapshots_size": "0",
+          "wasm_memory_size": "2818572288",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "2818774988",
+        "cycles": "99998035950992375",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "2583698",
+          "num_instructions_total": "7115186247",
+          "num_calls_total": "884",
+          "request_payload_bytes_total": "20449"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAAngYAAICAgMAKwAjgQwEFXSlNAwECgJqeAQEBAPf34Zjx9dCxAcyvjMAKAI0pAAAAAAAA9/fhmPH10LEBAQVdKU0DAYCangEAAAEBBV0pTQMBAICg5bnCkQEAgCAAgICAgBgAAACS2Z0Bx8DkwBr0BuGfAZuCg7+PAgEga0vvbq/pYMEM+rdpuLDcOXXEDy+HBS2aMNnLG32yQsgA",
+      "rawStatusSha256": "d9e669c07967c0170c58df20377aced91f1a877ba128016e36af9cab8e6b3243",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "upgrade": {
+      "expectedPersistence": true,
+      "statePreserved": true,
+      "summaryStateVerified": true,
+      "before": {
+        "categories": "640",
+        "next_post": "1000009",
+        "next_user": "100001",
+        "watches": "128",
+        "next_category": "641",
+        "likes": "3000016",
+        "next_topic": "100001",
+        "topics": "100000",
+        "read_positions": "128",
+        "users": "100000",
+        "posts": "1000008",
+        "sequence": "362"
+      },
+      "after": {
+        "categories": "640",
+        "next_post": "1000009",
+        "next_user": "100001",
+        "watches": "128",
+        "next_category": "641",
+        "likes": "3000016",
+        "next_topic": "100001",
+        "topics": "100000",
+        "read_positions": "128",
+        "users": "100000",
+        "posts": "1000008",
+        "sequence": "362"
+      },
+      "hostMillis": 2445.3819520000834,
+      "instructions": "2686486",
+      "pageAccessInstructions": "2160000",
+      "trace": "/srv/shared/code/icrustmem/playground/forum-comparison-20261021/results/motoko-scale10-6g-01/heavy/traces/same-code-upgrade/trace.json.gz"
+    },
+    "afterUpgrade": {
+      "canisterId": "xp3jw-ot777-77777-aaaaa-cai",
+      "cyclesBeforeStatus": "99998031369095401",
+      "status": {
+        "memory_metrics": {
+          "wasm_binary_size": "179854",
+          "log_memory_store_size": "12288",
+          "wasm_chunk_store_size": "0",
+          "canister_history_size": "990",
+          "stable_memory_size": "0",
+          "snapshots_size": "0",
+          "wasm_memory_size": "2818572288",
+          "global_memory_size": "1088",
+          "custom_sections_size": "8672"
+        },
+        "memory_size": "2818775180",
+        "cycles": "99998031367579401",
+        "settings": {
+          "freezing_threshold": "2592000",
+          "wasm_memory_limit": "6442450944",
+          "memory_allocation": "0",
+          "compute_allocation": "0"
+        },
+        "query_stats": {
+          "response_payload_bytes_total": "2583698",
+          "num_instructions_total": "7115186247",
+          "num_calls_total": "884",
+          "request_payload_bytes_total": "20449"
+        },
+        "module_hash": [
+          {
+            "0": 107,
+            "1": 75,
+            "2": 239,
+            "3": 110,
+            "4": 175,
+            "5": 233,
+            "6": 96,
+            "7": 193,
+            "8": 12,
+            "9": 250,
+            "10": 183,
+            "11": 105,
+            "12": 184,
+            "13": 176,
+            "14": 220,
+            "15": 57,
+            "16": 117,
+            "17": 196,
+            "18": 15,
+            "19": 47,
+            "20": 135,
+            "21": 5,
+            "22": 45,
+            "23": 154,
+            "24": 48,
+            "25": 217,
+            "26": 203,
+            "27": 27,
+            "28": 125,
+            "29": 178,
+            "30": 66,
+            "31": 200
+          }
+        ],
+        "reserved_cycles": "0"
+      },
+      "rawStatusBase64": "RElETA1sDsXfhBwBnLH6JWiyzu8vAsDP8nF9nLq2nAID/9uB9wN9vMHugQZ+mM7H5wd4jarNlAh94/n12QgG6PyM7AkLsOTSlwp9gc+u9AoMhKqong99bAmkqIQCfaLm4iZ9rN/8XX2ktvCQBn27/rOvBn2RvePPBn2kytqzDX3jq8mIDn2kzaGnD31rA42kh5sEf/SW5JELf//bpdsOf20EbAIABQF9bXtsDpyx+iVowM/ycX3o8JtzfYugjqoBB9fgm5ACCb6wzPoCfYCtmIoEfe3ZyMkHCpjI+qkJfa2CjowKCvjih8wMff+5qfYMCt7rtakOfaiCrMYPfW0IbALx/uGNA3HL5P3HBHFtaGsD1+CbkAJ/qYHOtwZ/yqmJqggJbATB+NyDA32DysbpBX2h0LivCn2P0M/QD31uBQEAjv0KgGAA3gcAAICAgMAKwAjgQwEFXSlNAwECgJqeAQEBAInOnI/g9dCxAYyxjMAKAJApAAAAAAAAic6cj+D10LEBAQVdKU0DAYCangEAAAEBBV0pTQMBAICg5bnCkQEAgCAAgICAgBgAAACS2Z0Bx8DkwBr0BuGfAcWog7+PAgEga0vvbq/pYMEM+rdpuLDcOXXEDy+HBS2aMNnLG32yQsgA",
+      "rawStatusSha256": "a7cdd9190841f52d1a46bc080667907228f3fecabfc9a59e27c54eb5593ea87f",
+      "units": "Memory values are IC capacity/accounting bytes, not live allocations or host RSS. Query stats are delayed aggregates."
+    },
+    "status": "PASS"
+  },
+  "status": "PASS",
+  "hostMillis": 1814986.174762
+}

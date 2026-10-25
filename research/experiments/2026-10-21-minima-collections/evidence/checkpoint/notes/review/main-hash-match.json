@@ -1,0 +1,9 @@
+{
+  "recordedUtc": "2026-10-21T20:07:16.510948+00:00",
+  "mainSource": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/src/hash.rs",
+  "mainSourceSha256": "eebbe67d447465d8966a057c5ced583e278c1e42562c34303bf96ab22075ab23",
+  "functionSha256": "08667ab1a527b7af2d81be2dc3e120c27c882e013404ac6a809113366fdd586d",
+  "matchesIndependentlyCheckedFunction": true,
+  "checkedVectors": 1747,
+  "checkedReport": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/results/review/xxh64/result.json"
+}

@@ -1,0 +1,21 @@
+service : () -> {
+  clear : () -> (nat64);
+  clear_prepare : () -> (vec nat64);
+  clear_step : (nat8, nat64) -> (vec nat64);
+  clear_trap : (nat8, nat64) -> ();
+  clear_verify : () -> (vec nat64) query;
+  hash_geometry : () -> (vec nat64);
+  inline_clear : (nat8) -> (vec nat64);
+  inline_insert : (nat8) -> (vec nat64);
+  inline_verify : () -> (vec nat64) query;
+  prepare : () -> ();
+  reclaim : () -> (nat64);
+  replace : (nat64, nat8) -> ();
+  stats : () -> (vec nat64) query;
+  timing_prepare : (nat64) -> ();
+  timing_replace : (nat64, nat8, nat64) -> (vec nat64);
+  timing_verify : (nat64, nat8, nat64) -> (vec nat64) query;
+  transition : () -> ();
+  transition_trap : () -> ();
+  verify : () -> (vec nat64) query;
+}

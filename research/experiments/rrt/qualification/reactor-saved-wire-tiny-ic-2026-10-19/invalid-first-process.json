@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-wire-ic/wire_screen",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-wire-ic/manifest.json",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-wire-ic/results.json"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-wire-saved",
+  "started_at": "2026-10-19T05:06:15.969229+00:00",
+  "runner_source_sha256": "5caebe11a32ad191c6aa2b31fbd75542fd5776637c0cfafb12acc1270fa6b55d",
+  "runner_sha256": "ea30b2cb4babbe6708434b1976589b30006eed8456b7fbb297efe1a55e2d619d",
+  "returncode": 0,
+  "wall_seconds": 65.58079284301493
+}

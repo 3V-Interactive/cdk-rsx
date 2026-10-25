@@ -1,0 +1,89 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -1908,14 +1908,7 @@
+         len: usize,
+         f: &mut dyn FnMut(&[u8]) -> Result<()>,
+     ) -> Result<()> {
+-        with_object(
+-            &self.store.memory,
+-            &self.scratch,
+-            self.object(resource, layout)?,
+-            offset,
+-            len,
+-            f,
+-        )
++        self.read_object(resource, layout, offset, len, f)
+     }
+     unsafe fn read_private_block(
+         &self,
+@@ -2033,6 +2026,70 @@
+ }
+ 
+ impl<M: Memory> Write<'_, M> {
++    fn read_object(
++        &self,
++        resource: ResourceId,
++        layout: ObjectType,
++        offset: usize,
++        len: usize,
++        f: &mut dyn FnMut(&[u8]) -> Result<()>,
++    ) -> Result<()> {
++        let cached = self.object_reads.borrow().get(&resource).copied();
++        if let Some(access) = cached.filter(|access| access.layout == layout) {
++            return with_object(&self.store.memory, &self.scratch, access, offset, len, f);
++        }
++        let (meta, storage) =
++            self.descriptor_field(resource, false, |d| (d.meta.clone(), d.storage))?;
++        check_object(&meta, layout)?;
++        let access = ObjectAccess {
++            layout,
++            root: meta.root,
++        };
++        let mut read = false;
++        if let Some(root) = meta.root {
++            if storage == Storage::Stable
++                && !self.block_reads.borrow().contains_key(&(resource, root))
++            {
++                if let Some(block) = self.store.with_cold_object(
++                    resource,
++                    root,
++                    layout,
++                    offset,
++                    len,
++                    &self.scratch,
++                    f,
++                )? {
++                    let mut cache = self.block_reads.borrow_mut();
++                    if cache.len() == 128 {
++                        cache.pop_first();
++                    }
++                    cache.insert((resource, root), (block.len, block.flags));
++                    read = true;
++                }
++            }
++            if !read {
++                let (capacity, flags) = self.block_access(resource, root)?;
++                if flags != 0 {
++                    return Err(Error::WrongKind);
++                }
++                if capacity < layout.size as u64 {
++                    return Err(Error::Bounds);
++                }
++            }
++        }
++        {
++            let mut cache = self.object_reads.borrow_mut();
++            if cache.len() == 64 {
++                cache.pop_first();
++            }
++            cache.insert(resource, access);
++        }
++        if read {
++            Ok(())
++        } else {
++            with_object(&self.store.memory, &self.scratch, access, offset, len, f)
++        }
++    }
+     fn object(&self, resource: ResourceId, layout: ObjectType) -> Result<ObjectAccess> {
+         if let Some(access) = self.object_reads.borrow().get(&resource) {
+             if access.layout == layout {

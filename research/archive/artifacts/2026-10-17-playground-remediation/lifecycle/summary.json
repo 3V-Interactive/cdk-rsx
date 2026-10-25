@@ -1,0 +1,41 @@
+{
+  "status": "complete",
+  "installed_fresh_wasm_revisions": 3,
+  "frozen_source_files": 351,
+  "source_archive_and_live_hashes_match": true,
+  "artifacts_archive_and_live_hashes_match": true,
+  "runner_exit_code": 0,
+  "remaining_owned_servers": 0,
+  "temporary_removed": true,
+  "provenance_checked_before_execution_and_report": true,
+  "coverage": [
+    "actual actor installation/conversion and late-failure rollback",
+    "typed cooperative upgrade across binary replacement and atomic conversion failures",
+    "32 mixed-placement child modules with preserved shared alias",
+    "whole retained/stable backing-image rollback",
+    "KEEP upgrades and bounded reclamation",
+    "typed generated field writes and post-upgrade sequence churn",
+    "sparse retained/stable64 high-address growth, zeroing and rollback above 4 GiB"
+  ],
+  "qualification_not_performance_comparison": true,
+  "evidence": {
+    "artifacts.json": "f29a128bfc6b1ccbd54afd390d4c12faa72c1dbb8eb69464daebc3e1b23cb0f5",
+    "build-execution.json": "00cb5bba9d79941fd7cd0a5543104114a98cb32610483f210b5b0cf9f1b2a0a2",
+    "build.log": "08e8ea2bca77a6bc265d76cf675fb4e680948b61badcafdb9d832cf5ba504dc6",
+    "campaign-inputs.json": "86d1675a844c5f124d8468c091bc88cec5d03c4d81186d95a8e9448253ed5fdf",
+    "campaign.py": "1f31d43c03f89f289bd5d13179245e8573abfe42d809886137e5d22586cac016",
+    "execution.json": "5466cdb0a9b3b1b4893e4879c23c843519fa1cfe4437ea5517e9e463e2cd77ab",
+    "final-prebuild-source-refresh.json": "eced2ccda449d45d88382d616463ce9d0ba16131bbcc3d025ab34bb4ae74a71f",
+    "ic-report.json": "200c70325e9b7c5b793d0866ab9222fe930f30694cd1cb044dbd3ef5c68c367c",
+    "live-artifacts.json": "59adfaec6754dcc1b43c9373a22f4678862defb050d80653f44430e8ac29d8f0",
+    "prebuild-source-refresh.json": "27e2df99527135aee83c10b70e03a4995ef5046449401714a9aec2329a1cc863",
+    "preflight-sources-before-final-refresh.json": "dbc39447a8df78784892b1b4ed69e989936233f88e42564c6fcec3762db53e9f",
+    "preflight-sources-before-test-refresh.json": "152c4e8f3ac0ed9af22ae15e16021b74ba97be57b4887249d3dee9d9ad3d72a8",
+    "run.log": "e069e2fee5d789f488fecaab83b9a75d02500e1c5f1486393de0f3389942e80e",
+    "runner.bin": "8a855e0b91a0d06d41fc1b389b30c195f3409e9fb4bd18145b0810998411c61d",
+    "runner.d": "9ba1d6d129d864fe70ed5592c979c35fb16e87d238ed55b41404787b99762df9",
+    "source-build.sha256": "a4ecaf5334f642204e91d9cba08e5f9493e9b47a44d3e3d9adee2e25646817f8",
+    "source.tar.gz": "d2100a82dc01b9b013d93ad2d10fd367a952cb8be409fde96a64597a90c8f724",
+    "sources.json": "4dd105861ba822d3039487234f377e9f91963d794263840f8997096db81e50b3"
+  }
+}

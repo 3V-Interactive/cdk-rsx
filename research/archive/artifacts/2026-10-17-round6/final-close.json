@@ -1,0 +1,96 @@
+{
+  "status": "complete",
+  "recorded_unix_ms": 1792217898836,
+  "final_source": {
+    "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/source.json",
+    "sha256": "05eea397501359982ef5b2bfb4f9f5fb776812c9988f0ef9058f279033caab74",
+    "bytes": 40826
+  },
+  "final_source_inputs_checked": 341,
+  "measured_source": {
+    "path": "bench/results/2026-10-17-055802/source-manifest.json",
+    "sha256": "01afc08e2ba97862277bd13acebb482e02f0be109c90b96e977333ea9fa5f8fb",
+    "bytes": 47672
+  },
+  "measured_source_inputs": 421,
+  "only_measured_source_difference": [
+    {
+      "path": "ver1/crates/cdk-rsx-collections/tests/tree_access.rs",
+      "measured_sha256": "67e28cd9bdec820bd8a8573440ce340e2c0af52f15b12dc753bdd7301a0ad459",
+      "final_sha256": "952449f069deb5a6c02cceacc33ae297781a085f30d0b4b5d0ee640ac89494d7"
+    }
+  ],
+  "test_only_lineage": {
+    "path": "research/artifacts/2026-10-17-round6/test-expectation-successor.json",
+    "sha256": "d99478a4a5b43d40f3e94b0bcdbcadd4178b308074f6ce5d57f735b2b8626f0b",
+    "bytes": 1820
+  },
+  "measured_production_unchanged": true,
+  "final_execution_receipts": [
+    {
+      "path": "bench/results/2026-10-17-055802/execution.json",
+      "sha256": "1a5db3785c817c2e6864e24c84cd21b5894f4c7b4b377c4bb356f2eaf35d7487",
+      "bytes": 89616
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/execution.json",
+      "sha256": "1a044d54ffda1c9ac7c5554632b6bf6541d4057a5d0a0123f383cc023a735195",
+      "bytes": 1868
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/new-collection-qualification/execution.json",
+      "sha256": "c4ec9ae099f45a2400f0608bd90c6693a665b0c17d744e72f9433115792fbdb4",
+      "bytes": 8930
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/clear-qualification/execution.json",
+      "sha256": "36884f31e3a83fe3de885ea8ea0245c1572fa8e36125ca21f75f3339eafe3a0f",
+      "bytes": 1890
+    }
+  ],
+  "final_owned_workers_checked": 92,
+  "driver_and_server_pids_checked_absent": 184,
+  "owned_temporary_paths_absent": true,
+  "all_heavy_build_and_runtime_leases_released": true,
+  "plaintext_cleanup_receipts": [
+    {
+      "path": "research/artifacts/2026-10-17-round6/combined/plaintext-cleanup.json",
+      "sha256": "c43c228d371eac5f022ed91a10ade152f1eaa943fe3726f38e93829ad0e4aeb5",
+      "bytes": 29754
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/packed-map/plaintext-cleanup.json",
+      "sha256": "97d304c91550e12d7e896e59250dccf72e1ae3e97b614b3a5d8dba55e94bf700",
+      "bytes": 7167
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/pool-batch/plaintext-cleanup.json",
+      "sha256": "b05917ddafa9f217cf8429afaece9c2b3964dbfc92bd856384a28720544d2737",
+      "bytes": 29732
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/radix-parent/plaintext-cleanup.json",
+      "sha256": "276ad0b0b5fa4a08b287497572a90bdbbad5d36f3d4f399d5a203189c0b7ea64",
+      "bytes": 2649
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/root-admission/plaintext-cleanup.json",
+      "sha256": "89074d499112c096fee2401ddd468d46cec36a74585ab6f53a28a5efaf480574",
+      "bytes": 29732
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round6/scratch/plaintext-cleanup.json",
+      "sha256": "c5794a687be5c9d9002fd7dcf36b0de149b0a531de1bf1ceeb69e008fed343fd",
+      "bytes": 29732
+    }
+  ],
+  "plaintext_duplicates_removed": 336,
+  "plaintext_bytes_released": 271494340,
+  "compressed_archives_preserved_and_rehashed": true,
+  "ignored_log_inventory": {
+    "path": "research/artifacts/2026-10-17-round6/ignored-log-inventory.json",
+    "sha256": "8acf44875e11ea8c75109614389463670f53e526307163123eb497d78fe7ad5b",
+    "bytes": 36047
+  },
+  "scope": "Final source identity and owned-resource/evidence close. Documentation and final report publication may follow; no further source, build or runtime work is planned."
+}

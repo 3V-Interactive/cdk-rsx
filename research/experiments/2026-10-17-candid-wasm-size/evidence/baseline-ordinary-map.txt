@@ -1,0 +1,55 @@
+Ordinary-map baseline receipt
+
+The successful run's stdout was captured in the tool transcript, not redirected
+to a file. This receipt preserves that captured stdout without rerunning a build
+or test. An initial provisional expectation of 85 for the blob-value rejection
+was corrected to the observed baseline cost of 86 before this successful run.
+
+Working directory:
+/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size
+
+Scratch setup:
+- Independent Cargo workspace, with candid = "=0.10.38" and Serde derive.
+- Cargo.lock was initially seeded from registry-baseline checkpoint
+  dc01571d682a10bf99f8ec55e1aa0532e6c13a4a and resolved for the scratch package.
+- No patch.crates-io section; the active experiment's patch was not inherited.
+- Separate native target directory; the canister was not built.
+
+Exact successful command:
+source ver1/tools/env.sh
+export CARGO_TARGET_DIR="$ICRUSTMEM_VER1/../research/experiments/2026-10-17-candid-wasm-size/artifacts-outlining-work/ordinary-map-baseline/target"
+cargo run --offline --locked --manifest-path research/experiments/2026-10-17-candid-wasm-size/artifacts-outlining-work/ordinary-map-baseline/Cargo.toml
+
+Exit code: 0
+
+Cargo metadata confirmed:
+candid 0.10.38
+source: registry+https://github.com/rust-lang/crates.io-index
+manifest: /srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size/ver1/.cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/candid-0.10.38/Cargo.toml
+serde 1.0.229
+source: registry+https://github.com/rust-lang/crates.io-index
+
+Captured successful program stdout:
+ordinary map: accepted=true, decoding=104, skipping=0
+empty ordinary map: accepted=true, decoding=66, skipping=0
+ordinary map blob value: accepted=false, decoding=86, skipping=0
+  Custom(Fail to decode argument 0 from table0 to vec record { nat32; text }
+
+Caused by:
+    Subtyping error: text)
+ordinary map malformed text: accepted=false, decoding=100, skipping=0
+  Custom(Fail to decode argument 0 from table0 to vec record { nat32; text }
+
+Caused by:
+    invalid utf-8 sequence of 1 bytes from index 2)
+ordinary map key preparation quota: accepted=false, decoding=66, skipping=0
+  Custom(Fail to decode argument 0 from table0 to vec record { nat32; text }
+
+Caused by:
+    Decoding cost exceeds the limit)
+ordinary map value preparation quota: accepted=false, decoding=74, skipping=0
+  Custom(Fail to decode argument 0 from table0 to vec record { nat32; text }
+
+Caused by:
+    Decoding cost exceeds the limit)
+nested ordinary maps and following fields: roundtrip passed

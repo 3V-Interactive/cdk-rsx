@@ -1,0 +1,562 @@
+[
+  {
+    "size": 48,
+    "items": 1,
+    "requests": false,
+    "ticks": 3,
+    "stages": {
+      "control": {
+        "queue": 1251720,
+        "consume": 0,
+        "cleanup": 1544149,
+        "transport": 9324001,
+        "whole": 12119870,
+        "transport_consume_cleanup": 10868150,
+        "ordinary_cycle_debit": 100315180
+      },
+      "candidate": {
+        "queue": 1251720,
+        "consume": 0,
+        "cleanup": 1543026,
+        "transport": 9352313,
+        "whole": 12147059,
+        "transport_consume_cleanup": 10895339,
+        "ordinary_cycle_debit": 100369558
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": null,
+      "cleanup": 0.9992727385763939,
+      "transport": 1.0030364647108039,
+      "whole": 1.0022433408939204,
+      "transport_consume_cleanup": 1.0025017137231267,
+      "ordinary_cycle_debit": 1.0005420714990494
+    }
+  },
+  {
+    "size": 48,
+    "items": 1,
+    "requests": true,
+    "ticks": 4,
+    "stages": {
+      "control": {
+        "queue": 1318916,
+        "consume": 1171962,
+        "cleanup": 1589070,
+        "transport": 15324565,
+        "whole": 19404513,
+        "transport_consume_cleanup": 18085597,
+        "ordinary_cycle_debit": 147437654
+      },
+      "candidate": {
+        "queue": 1318916,
+        "consume": 1170631,
+        "cleanup": 1587642,
+        "transport": 15396105,
+        "whole": 19473294,
+        "transport_consume_cleanup": 18154378,
+        "ordinary_cycle_debit": 147575216
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": 0.998864297647876,
+      "cleanup": 0.9991013611735166,
+      "transport": 1.0046683217435535,
+      "whole": 1.0035445877976943,
+      "transport_consume_cleanup": 1.0038030815349916,
+      "ordinary_cycle_debit": 1.0009330181013325
+    }
+  },
+  {
+    "size": 48,
+    "items": 128,
+    "requests": false,
+    "ticks": 3,
+    "stages": {
+      "control": {
+        "queue": 24271694,
+        "consume": 0,
+        "cleanup": 42932231,
+        "transport": 74783968,
+        "whole": 141987893,
+        "transport_consume_cleanup": 117716199,
+        "ordinary_cycle_debit": 574824718
+      },
+      "candidate": {
+        "queue": 24271694,
+        "consume": 0,
+        "cleanup": 42593417,
+        "transport": 75538378,
+        "whole": 142403489,
+        "transport_consume_cleanup": 118131795,
+        "ordinary_cycle_debit": 575655910
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": null,
+      "cleanup": 0.9921081669387273,
+      "transport": 1.0100878573332723,
+      "whole": 1.0029269819504962,
+      "transport_consume_cleanup": 1.0035304911603542,
+      "ordinary_cycle_debit": 1.0014459920980643
+    }
+  },
+  {
+    "size": 48,
+    "items": 128,
+    "requests": true,
+    "ticks": 6,
+    "stages": {
+      "control": {
+        "queue": 29108012,
+        "consume": 19646251,
+        "cleanup": 98448219,
+        "transport": 182749050,
+        "whole": 329951532,
+        "transport_consume_cleanup": 300843520,
+        "ordinary_cycle_debit": 1231880862
+      },
+      "candidate": {
+        "queue": 29108012,
+        "consume": 19482053,
+        "cleanup": 96558851,
+        "transport": 183334494,
+        "whole": 328483410,
+        "transport_consume_cleanup": 299375398,
+        "ordinary_cycle_debit": 1228944618
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": 0.9916422731237629,
+      "cleanup": 0.9808085101062113,
+      "transport": 1.0032035405929607,
+      "whole": 0.9955504919431621,
+      "transport_consume_cleanup": 0.9951199813112146,
+      "ordinary_cycle_debit": 0.997616454569127
+    }
+  },
+  {
+    "size": 198,
+    "items": 1,
+    "requests": false,
+    "ticks": 3,
+    "stages": {
+      "control": {
+        "queue": 1256720,
+        "consume": 0,
+        "cleanup": 1540691,
+        "transport": 9351380,
+        "whole": 12148791,
+        "transport_consume_cleanup": 10892071,
+        "ordinary_cycle_debit": 100524022
+      },
+      "candidate": {
+        "queue": 1256720,
+        "consume": 0,
+        "cleanup": 1538431,
+        "transport": 9379745,
+        "whole": 12174896,
+        "transport_consume_cleanup": 10918176,
+        "ordinary_cycle_debit": 100576232
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": null,
+      "cleanup": 0.9985331257208616,
+      "transport": 1.0030332421524952,
+      "whole": 1.0021487734870078,
+      "transport_consume_cleanup": 1.0023966975610057,
+      "ordinary_cycle_debit": 1.0005193783432182
+    }
+  },
+  {
+    "size": 198,
+    "items": 1,
+    "requests": true,
+    "ticks": 4,
+    "stages": {
+      "control": {
+        "queue": 1323691,
+        "consume": 1174814,
+        "cleanup": 1751500,
+        "transport": 15360160,
+        "whole": 19610165,
+        "transport_consume_cleanup": 18286474,
+        "ordinary_cycle_debit": 148150958
+      },
+      "candidate": {
+        "queue": 1323691,
+        "consume": 1172691,
+        "cleanup": 1749309,
+        "transport": 15440130,
+        "whole": 19685821,
+        "transport_consume_cleanup": 18362130,
+        "ordinary_cycle_debit": 148302270
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": 0.9981929054301362,
+      "cleanup": 0.9987490722238082,
+      "transport": 1.005206325975771,
+      "whole": 1.00385799915503,
+      "transport_consume_cleanup": 1.0041372656095429,
+      "ordinary_cycle_debit": 1.0010213366288188
+    }
+  },
+  {
+    "size": 198,
+    "items": 128,
+    "requests": false,
+    "ticks": 3,
+    "stages": {
+      "control": {
+        "queue": 24807466,
+        "consume": 0,
+        "cleanup": 46620145,
+        "transport": 79235895,
+        "whole": 150663506,
+        "transport_consume_cleanup": 125856040,
+        "ordinary_cycle_debit": 611503944
+      },
+      "candidate": {
+        "queue": 24807466,
+        "consume": 0,
+        "cleanup": 43078731,
+        "transport": 79346938,
+        "whole": 147233135,
+        "transport_consume_cleanup": 122425669,
+        "ordinary_cycle_debit": 604643202
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": null,
+      "cleanup": 0.9240368300012795,
+      "transport": 1.0014014229283332,
+      "whole": 0.9772315732517203,
+      "transport_consume_cleanup": 0.9727436919197521,
+      "ordinary_cycle_debit": 0.9887805433353019
+    }
+  },
+  {
+    "size": 198,
+    "items": 128,
+    "requests": true,
+    "ticks": 6,
+    "stages": {
+      "control": {
+        "queue": 29512554,
+        "consume": 20625456,
+        "cleanup": 91050168,
+        "transport": 191208978,
+        "whole": 332397156,
+        "transport_consume_cleanup": 302884602,
+        "ordinary_cycle_debit": 1275428110
+      },
+      "candidate": {
+        "queue": 29512554,
+        "consume": 20496337,
+        "cleanup": 89277972,
+        "transport": 190827937,
+        "whole": 330114800,
+        "transport_consume_cleanup": 300602246,
+        "ordinary_cycle_debit": 1270863398
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": 0.9937398232553016,
+      "cleanup": 0.9805360490932867,
+      "transport": 0.9980072013145742,
+      "whole": 0.9931336476296446,
+      "transport_consume_cleanup": 0.9924646020797055,
+      "ordinary_cycle_debit": 0.9964210354435422
+    }
+  },
+  {
+    "size": 304,
+    "items": 1,
+    "requests": false,
+    "ticks": 3,
+    "stages": {
+      "control": {
+        "queue": 1257986,
+        "consume": 0,
+        "cleanup": 1541561,
+        "transport": 9364378,
+        "whole": 12163925,
+        "transport_consume_cleanup": 10905939,
+        "ordinary_cycle_debit": 100660290
+      },
+      "candidate": {
+        "queue": 1257986,
+        "consume": 0,
+        "cleanup": 1539483,
+        "transport": 9392499,
+        "whole": 12189968,
+        "transport_consume_cleanup": 10931982,
+        "ordinary_cycle_debit": 100712376
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": null,
+      "cleanup": 0.9986520157165367,
+      "transport": 1.003002975744892,
+      "whole": 1.002141003006842,
+      "transport_consume_cleanup": 1.0023879649427712,
+      "ordinary_cycle_debit": 1.0005174433731514
+    }
+  },
+  {
+    "size": 304,
+    "items": 1,
+    "requests": true,
+    "ticks": 4,
+    "stages": {
+      "control": {
+        "queue": 1324402,
+        "consume": 1179388,
+        "cleanup": 1751928,
+        "transport": 15398040,
+        "whole": 19653758,
+        "transport_consume_cleanup": 18329356,
+        "ordinary_cycle_debit": 148450144
+      },
+      "candidate": {
+        "queue": 1324402,
+        "consume": 1177422,
+        "cleanup": 1749820,
+        "transport": 15464806,
+        "whole": 19716450,
+        "transport_consume_cleanup": 18392048,
+        "ordinary_cycle_debit": 148575528
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": 0.9983330337429243,
+      "cleanup": 0.9987967542045106,
+      "transport": 1.0043360064008147,
+      "whole": 1.003189822526562,
+      "transport_consume_cleanup": 1.0034203056561288,
+      "ordinary_cycle_debit": 1.0008446202652386
+    }
+  },
+  {
+    "size": 304,
+    "items": 128,
+    "requests": false,
+    "ticks": 3,
+    "stages": {
+      "control": {
+        "queue": 25058123,
+        "consume": 0,
+        "cleanup": 46780356,
+        "transport": 82173359,
+        "whole": 154011838,
+        "transport_consume_cleanup": 128953715,
+        "ordinary_cycle_debit": 631768608
+      },
+      "candidate": {
+        "queue": 25058123,
+        "consume": 0,
+        "cleanup": 42907570,
+        "transport": 82178021,
+        "whole": 150143714,
+        "transport_consume_cleanup": 125085591,
+        "ordinary_cycle_debit": 624032360
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": null,
+      "cleanup": 0.917213413254059,
+      "transport": 1.0000567337158506,
+      "whole": 0.9748842423398648,
+      "transport_consume_cleanup": 0.9700037800384425,
+      "ordinary_cycle_debit": 0.987754617905928
+    }
+  },
+  {
+    "size": 304,
+    "items": 128,
+    "requests": true,
+    "ticks": 6,
+    "stages": {
+      "control": {
+        "queue": 29761665,
+        "consume": 21130780,
+        "cleanup": 91533829,
+        "transport": 195770885,
+        "whole": 338197159,
+        "transport_consume_cleanup": 308435494,
+        "ordinary_cycle_debit": 1314164116
+      },
+      "candidate": {
+        "queue": 29761665,
+        "consume": 21023964,
+        "cleanup": 89125243,
+        "transport": 195443967,
+        "whole": 335354839,
+        "transport_consume_cleanup": 305593174,
+        "ordinary_cycle_debit": 1308479476
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": 0.9949450043964302,
+      "cleanup": 0.9736863842984215,
+      "transport": 0.9983300989827982,
+      "whole": 0.9915956715650589,
+      "transport_consume_cleanup": 0.9907847181816241,
+      "ordinary_cycle_debit": 0.995674330221934
+    }
+  },
+  {
+    "size": 65537,
+    "items": 1,
+    "requests": false,
+    "ticks": 3,
+    "stages": {
+      "control": {
+        "queue": 3015896,
+        "consume": 0,
+        "cleanup": 2017149,
+        "transport": 24233944,
+        "whole": 29266989,
+        "transport_consume_cleanup": 26251093,
+        "ordinary_cycle_debit": 200100418
+      },
+      "candidate": {
+        "queue": 3015896,
+        "consume": 0,
+        "cleanup": 2015962,
+        "transport": 24037324,
+        "whole": 29069182,
+        "transport_consume_cleanup": 26053286,
+        "ordinary_cycle_debit": 199704804
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": null,
+      "cleanup": 0.9994115457013835,
+      "transport": 0.991886586846945,
+      "whole": 0.9932412931169653,
+      "transport_consume_cleanup": 0.9924648089890962,
+      "ordinary_cycle_debit": 0.9980229226707562
+    }
+  },
+  {
+    "size": 65537,
+    "items": 1,
+    "requests": true,
+    "ticks": 4,
+    "stages": {
+      "control": {
+        "queue": 3082819,
+        "consume": 4227418,
+        "cleanup": 2468263,
+        "transport": 42543879,
+        "whole": 52322379,
+        "transport_consume_cleanup": 49239560,
+        "ordinary_cycle_debit": 344255386
+      },
+      "candidate": {
+        "queue": 3082819,
+        "consume": 4226259,
+        "cleanup": 2466868,
+        "transport": 42240141,
+        "whole": 52016087,
+        "transport_consume_cleanup": 48933268,
+        "ordinary_cycle_debit": 343642802
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": 0.9997258373787499,
+      "cleanup": 0.9994348252191926,
+      "transport": 0.9928605945875316,
+      "whole": 0.994146061286701,
+      "transport_consume_cleanup": 0.9937795544883017,
+      "ordinary_cycle_debit": 0.9982205536212003
+    }
+  },
+  {
+    "size": 65537,
+    "items": 128,
+    "requests": false,
+    "ticks": 11,
+    "stages": {
+      "control": {
+        "queue": 231429327,
+        "consume": 0,
+        "cleanup": 66712786,
+        "transport": 1899140958,
+        "whole": 2197283071,
+        "transport_consume_cleanup": 1965853744,
+        "ordinary_cycle_debit": 13181106818
+      },
+      "candidate": {
+        "queue": 231429327,
+        "consume": 0,
+        "cleanup": 67185351,
+        "transport": 1847418144,
+        "whole": 2146032822,
+        "transport_consume_cleanup": 1914603495,
+        "ordinary_cycle_debit": 13078606320
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": null,
+      "cleanup": 1.0070835746538902,
+      "transport": 0.9727651526959485,
+      "whole": 0.9766756274253386,
+      "transport_consume_cleanup": 0.9739297752152614,
+      "ordinary_cycle_debit": 0.9922236804985127
+    }
+  },
+  {
+    "size": 65537,
+    "items": 128,
+    "requests": true,
+    "ticks": 16,
+    "stages": {
+      "control": {
+        "queue": 236232776,
+        "consume": 351106865,
+        "cleanup": 99658741,
+        "transport": 3492622698,
+        "whole": 4179621080,
+        "transport_consume_cleanup": 3943388304,
+        "ordinary_cycle_debit": 25694218124
+      },
+      "candidate": {
+        "queue": 236232776,
+        "consume": 350984831,
+        "cleanup": 99345117,
+        "transport": 3391468938,
+        "whole": 4078031662,
+        "transport_consume_cleanup": 3841798886,
+        "ordinary_cycle_debit": 25491039288
+      }
+    },
+    "ratio": {
+      "queue": 1.0,
+      "consume": 0.9996524306068467,
+      "cleanup": 0.9968530206497391,
+      "transport": 0.9710378793398083,
+      "whole": 0.9756941081367118,
+      "transport_consume_cleanup": 0.9742380384156052,
+      "ordinary_cycle_debit": 0.9920924297046338
+    }
+  }
+]

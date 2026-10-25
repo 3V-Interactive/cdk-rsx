@@ -1,0 +1,29 @@
+{
+  "scope": "Exact existing core159/sketch150 saved functions at original9ede versus Candidate B3e67ac03. Same compiled core fixture/API and host protocol.13 core/sketch families; paper and new API bulk work are separate measured lanes.",
+  "lanes": [
+    {
+      "name": "core-original9ede-to-candidate-b",
+      "adapter": "core",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-audit.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/b/core-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/b/core-audit.json"
+      }
+    },
+    {
+      "name": "sketches-original9ede-to-candidate-b",
+      "adapter": "sketches",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-audit.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/b/sketches-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/b/sketches-audit.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,377 @@
+{
+  "started_at": "2026-10-17T13:09:43.024372+00:00",
+  "scope": "Explicitly authorized inactive Git worktrees under /tmp only; no branches or history deleted",
+  "disk_before": {
+    "free_bytes": 3386605568,
+    "total_bytes": 2014575575040
+  },
+  "removed": [
+    {
+      "path": "/tmp/motoko-candid-audit.sZ6LWF/candid-clean",
+      "main_checkout": "/srv/shared/code/candid_canonical",
+      "head": "89b7cff95ff706507ced4563f4069379eb50bb7b",
+      "allocated_bytes_before": 3194880,
+      "last_directory_mtime": "2026-10-04T16:42:02.678092+00:00",
+      "verified_changes": [
+        {
+          "status": " D",
+          "path": ".github/CODEOWNERS",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/CODE_OF_CONDUCT.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/CONTRIBUTING.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/PULL_REQUEST_TEMPLATE.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/README.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/candid-ui-release.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/coq.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/crates-publish.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/dependencies.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/didc-release.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/rust-bench.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/rust.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/tools.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " M",
+          "path": "spec/Candid.md",
+          "preserved_in": "/srv/shared/code/candid_canonical/spec/Candid.md",
+          "sha256": "d37d47898740a1c674c2919eddcfad994e6a5d06cdc14d9953ec8cddf7ad0b61"
+        },
+        {
+          "status": " D",
+          "path": "tools/didc-js/.node-version",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": "tools/didc-js/.npmrc",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": "tools/ui/.icp/data/mappings/ic.ids.json",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": "??",
+          "path": "conformance/canonical-draft-v1/README.md",
+          "preserved_in": "/srv/shared/code/candid_canonical/conformance/canonical-draft-v1/README.md",
+          "sha256": "40156e812bc1d740935f0e2f3bd3e0487fd556eec527624a23f9bca8263ab1ee"
+        },
+        {
+          "status": "??",
+          "path": "conformance/canonical-draft-v1/vectors.json",
+          "preserved_in": "/srv/shared/code/candid_canonical/conformance/canonical-draft-v1/vectors.json",
+          "sha256": "9eb90ce6c7d76362c70655f8d2ca67ffe4059bea57c0819ec72f9f7601f7edb8"
+        },
+        {
+          "status": "??",
+          "path": "research/canonical-probe/Cargo.lock",
+          "preserved_in": "/srv/shared/code/candid_canonical/research/canonical-probe/Cargo.lock",
+          "sha256": "95dd6696d5cbf983758a30a451c0bc744e05a97eb16e2f6c0b98354508588733"
+        },
+        {
+          "status": "??",
+          "path": "research/canonical-probe/Cargo.toml",
+          "preserved_in": "/srv/shared/code/candid_canonical/research/canonical-probe/Cargo.toml",
+          "sha256": "de1f71ff690ec10c1803578361744b80ed2508508a857eab8d3bb149fcba47c5"
+        },
+        {
+          "status": "??",
+          "path": "research/canonical-probe/README.md",
+          "preserved_in": "/srv/shared/code/candid_canonical/research/canonical-probe/README.md",
+          "sha256": "88a636a7e862e0fc33c849b83ed856a5dee96c12839bbdbb95c58af731b27689"
+        },
+        {
+          "status": "??",
+          "path": "research/canonical-probe/src/main.rs",
+          "preserved_in": "/srv/shared/code/candid_canonical/research/canonical-probe/src/main.rs",
+          "sha256": "70695dc4ac99bcfddf12734fd46edbc5ce4c2e48023d521a7952e01caea41cc9"
+        },
+        {
+          "status": "??",
+          "path": "spec/CanonicalEncoding.md",
+          "preserved_in": "/srv/shared/code/candid_canonical/spec/CanonicalEncoding.md",
+          "sha256": "a4acdf97985a9f94dc025de33d72512521868dbdbc97a9db677f12a53b5b0f16"
+        }
+      ],
+      "ignored_dependency_paths": 0,
+      "activity": {
+        "matching_references": [],
+        "same_uid_processes_scanned": 44,
+        "unreadable_session_processes": [
+          {
+            "pid": 2277,
+            "name": "(sd-pam)"
+          },
+          {
+            "pid": 742174,
+            "name": "chrome"
+          },
+          {
+            "pid": 2496888,
+            "name": "sshd-session"
+          }
+        ]
+      },
+      "action": "git worktree remove --force (all modified/new source files verified identical to surviving main checkout; tracked deletions recoverable from HEAD; ignored files are dependency artifacts)",
+      "path_absent": true,
+      "registration_absent": true
+    },
+    {
+      "path": "/tmp/motoko-candid-audit.sZ6LWF/javascript-clean",
+      "main_checkout": "/srv/shared/code/icp_js_core_canonical",
+      "head": "28bbb0ab8e63ee3b2acc4c3146ced320bf6e4ada",
+      "allocated_bytes_before": 29040640,
+      "last_directory_mtime": "2026-10-04T16:42:03.268092+00:00",
+      "verified_changes": [
+        {
+          "status": " D",
+          "path": ".claude/CLAUDE.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".claude/testing.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".cz.yaml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/CODEOWNERS",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/CODE_OF_CONDUCT.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/CONTRIBUTING.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/PULL_REQUEST_TEMPLATE.md",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/repo_policies/BOT_APPROVED_FILES",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/conventional-commits.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/create-release-pr.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/docs.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/e2e-tests.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/generate-changelog.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/lint.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/mitm.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/npm-audit.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/prettier.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/publish-docs.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/release.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/size-limit.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".github/workflows/unit-tests.yml",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".node-version",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".npmrc",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": ".prettierrc",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": " D",
+          "path": "packages/core/.npmignore",
+          "preserved_in": "HEAD"
+        },
+        {
+          "status": "??",
+          "path": "research/canonical-probe/README.md",
+          "preserved_in": "/srv/shared/code/icp_js_core_canonical/research/canonical-probe/README.md",
+          "sha256": "30f64c9ec91597bbcb8f14e16527651c0036d95c053841635b7acb8a62d18e33"
+        },
+        {
+          "status": "??",
+          "path": "research/canonical-probe/probe.mjs",
+          "preserved_in": "/srv/shared/code/icp_js_core_canonical/research/canonical-probe/probe.mjs",
+          "sha256": "52259f3a53c44894d0742d265b94510f6a04fec5fa5117ac61e8281a55f61d8c"
+        }
+      ],
+      "ignored_dependency_paths": 4032,
+      "activity": {
+        "matching_references": [],
+        "same_uid_processes_scanned": 44,
+        "unreadable_session_processes": [
+          {
+            "pid": 2277,
+            "name": "(sd-pam)"
+          },
+          {
+            "pid": 742174,
+            "name": "chrome"
+          },
+          {
+            "pid": 2496888,
+            "name": "sshd-session"
+          }
+        ]
+      },
+      "action": "git worktree remove --force (all modified/new source files verified identical to surviving main checkout; tracked deletions recoverable from HEAD; ignored files are dependency artifacts)",
+      "path_absent": true,
+      "registration_absent": true
+    }
+  ],
+  "preserved": [
+    {
+      "path": "/srv/shared/code/icrustmem/tmp/worktrees/candid-wasm-size",
+      "reason": "Outside /tmp and actively building/running PocketIC"
+    },
+    {
+      "paths": "/tmp/.tmp*",
+      "reason": "Anonymous PocketIC state directories are not Git worktrees; not removed by this cleanup"
+    },
+    {
+      "paths": "/tmp/astra2-*",
+      "reason": "Build caches/sandboxes are not Git worktrees; not removed"
+    }
+  ],
+  "disk_after": {
+    "free_bytes": 3412160512,
+    "total_bytes": 2014575575040
+  },
+  "removed_worktree_allocated_bytes": 32235520,
+  "completed_at": "2026-10-17T13:09:43.498478+00:00"
+}

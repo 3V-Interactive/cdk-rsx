@@ -1,0 +1,48 @@
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -188,7 +188,7 @@
+     }
+ 
+     /// Check an allocation's format size before lending bytes. A bounded cold
+-    /// read may copy its header and the requested maximum into private scratch
++    /// stable read may copy its header and the requested maximum into private scratch
+     /// together; only the validated allocation payload reaches the callback.
+     fn with_bounded_block_bytes(
+         &self,
+@@ -313,7 +313,7 @@
+     decode_block_with(store, resource, block, None, decode)
+ }
+ 
+-/// Decode only the admitted payload of a bounded allocation. A cold read may
++/// Decode only the admitted payload of a bounded allocation. A cold stable read may
+ /// prefetch its header and bounded payload together before checking the header.
+ pub fn read_bounded_block_with<T>(
+     store: &(impl StoreRead + ?Sized),
+@@ -1756,6 +1756,13 @@
+         maximum: u64,
+         f: &mut dyn FnMut(&[u8]) -> Result<()>,
+     ) -> Result<()> {
++        if Storage::of_address(block.offset) == Storage::Retained {
++            let capacity = self.block(resource, block)?.len;
++            if capacity < minimum || capacity > maximum {
++                return Err(Error::Corrupt("block allocation length"));
++            }
++            return with_scratch(&self.store.memory, &self.scratch, block, capacity, None, f);
++        }
+         let cached = self.cache.borrow().blocks.get(&(resource, block)).copied();
+         let capacity = if let Some(admitted) = cached {
+             admitted.len
+@@ -1880,6 +1887,13 @@
+         maximum: u64,
+         f: &mut dyn FnMut(&[u8]) -> Result<()>,
+     ) -> Result<()> {
++        if Storage::of_address(block.offset) == Storage::Retained {
++            let capacity = self.block_access(resource, block)?.0;
++            if capacity < minimum || capacity > maximum {
++                return Err(Error::Corrupt("block allocation length"));
++            }
++            return with_scratch(&self.store.memory, &self.scratch, block, capacity, None, f);
++        }
+         // A write scope must still validate current resource liveness before
+         // reusing its allocation admission, just as block_access does.
+         let storage = self.descriptor_field(resource, false, |d| d.storage)?;

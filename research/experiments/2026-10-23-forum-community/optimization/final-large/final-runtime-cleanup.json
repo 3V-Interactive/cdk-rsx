@@ -1,0 +1,24 @@
+{
+  "status": "CLOSED_OWNED_FINAL_SERVER_INSTANCE_AND_TEMP_STATE",
+  "generatedUtc": "2026-10-24T00:26:46.953691+00:00",
+  "serverPid": 1118181,
+  "hostPid": 1118157,
+  "hostAndServerPidsAbsent": true,
+  "port": 40895,
+  "loopbackPortClosed": true,
+  "connectResult": 111,
+  "temporaryDirectory": "/srv/shared/code/icrustmem/playground/.pic-wiinR6",
+  "temporaryDirectoryActuallyAbsent": true,
+  "factoryShutdown": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/community-combined-populated-scale-01/session/shutdown.json",
+    "bytes": 214,
+    "sha256": "df45b6c5d61713e8dcc0cf190a2b2123f9ed56c16215ae2c089e77fd10aa456f"
+  },
+  "factoryTeardownError": null,
+  "buildLeases": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-community-20261023/results/build-lease-release.json",
+    "bytes": 802,
+    "sha256": "b587a435c6c9b430493fd062f57f86e36f6fd7294a91e6dc9ec4032bf0445f0b"
+  },
+  "scope": "The existing factory tore down its owned instance, stopped its owned server and removed only its temporary state. Result/artifact/source receipts and warm shared targets remain. No user viewer or foreign processes were contacted or changed."
+}

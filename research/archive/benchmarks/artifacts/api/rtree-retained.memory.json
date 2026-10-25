@@ -1,0 +1,20 @@
+{
+  "active_data_segments": 2,
+  "address_limit": 6442450944,
+  "bootstrap_address": 16777216,
+  "durable_begin": 1075838976,
+  "heap_base": 1125056,
+  "memory64": true,
+  "platform_format": 2,
+  "pointer_width": 64,
+  "profile": "icrustmem-retained-wasm64-v1",
+  "runtime_heap_span_bytes": 1073741824,
+  "stack_bytes": 1048576,
+  "startup": "guard-bootstrap-then-passive-reinitialize-statics",
+  "startup_reset_bytes": 2097152,
+  "static_limit": 2097152,
+  "transient_begin": 2097152,
+  "transient_end": 1075838976,
+  "upgrade_option": "wasm_memory_persistence=keep",
+  "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+}

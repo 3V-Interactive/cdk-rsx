@@ -1,0 +1,39 @@
+{
+  "label": "object-read-fusion",
+  "base_commit": "1f0076f4e40a2863da31446490a54646f12af445",
+  "standalone": true,
+  "baseline_metadata": {
+    "path": "research/artifacts/2026-10-17-round3/baseline.json",
+    "sha256": "80d2de8e809043d1f5960d4051063d35227a9925d8a4eb7b951661b70d9ea914"
+  },
+  "patches": {
+    "research/artifacts/2026-10-17-round3/object-read-fusion/source.patch": "03acbaa0b6c5b94843dcd58c69e915876c716f2783c5aee3a638fa9f74b065e0",
+    "research/artifacts/2026-10-17-round3/object-read-fusion/tests.patch": "2c23927c5dc60f77ba2fc04a399c5d01955941fbc5106eaf9f2a90fbb8ca48e3"
+  },
+  "source_files": {
+    "ver1/crates/cdk-rsx-store/src/storage.rs": "c0bee2ba087f769ea69a1a506c1f18e065af831b0d956cf605db0b0d30803218",
+    "ver1/crates/cdk-rsx-store/tests/object_preflight.rs": "5fe89efdf431f4725aecf0c1cc6752810ad6c7409f783da7ac90b1c3b655589e"
+  },
+  "screen_profile": "research/experiments/2026-10-17-round3/profiles/shared.json",
+  "trials": 1,
+  "native": {
+    "exit_code": 0,
+    "passed_executions": 72,
+    "test_binary_counts": [
+      8,
+      8,
+      17,
+      6,
+      7,
+      26
+    ],
+    "log_sha256": "624843429731bb1a19d54c703c169e5028f09dc1e04fbf800015aca77967acd3"
+  },
+  "native_trace_control": {
+    "scope": "Store author fixed-object projection fixture; offsets are fixture-specific, not SDK/Actor physical traces or metered instruction attribution.",
+    "baseline_exit_code": 101,
+    "baseline_expected_failure": "Candidate-specific fused-window assertion fails on immutable baseline, while decoded field value is correct. This is a regression-test negative control, not a baseline product failure.",
+    "baseline_log_sha256": "d3be0a14bb648275f4f7aa1c593deeab103c083c6c576846899c7ebdc3435178"
+  },
+  "benchmark_contract_preflight": "All pinned benchmark source files and runner match exact022339 control before build."
+}

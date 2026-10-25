@@ -1,0 +1,20 @@
+{
+  "name": "allocator-handoff",
+  "composition": "standalone",
+  "baseline_commit": "acbb2d7b46bbf7d06575b63801cc26e57fffd836",
+  "baseline_api": "bench/results/2026-10-16-234007/merged/api.json",
+  "source_build_manifest": "bench/results/2026-10-17-allocator-handoff/source-before-build.json",
+  "source_build_sha256": "84e479e2e7f3a5c312be9d5d14e93af41884c0190be3c446a9a1649330625bfb",
+  "inputs": {
+    "research/artifacts/2026-10-17-performance-candidates/allocator-handoff/candidate.patch": "83d87122d692dcb2da26c63115796e1a41c9b42e260c6ed163c7064de43ff353",
+    "research/artifacts/2026-10-17-performance-candidates/allocator-handoff/tests.patch": "a17a02a886926552f16676bbe0732fb88d64724a247ceb281f1b43bcb31984fa",
+    "research/artifacts/2026-10-17-performance-candidates/allocator-handoff/production-manifest.json": "e0185378da09e2fa60e0ddfbca0145213a68b5b328654953f33923c73a0193e8",
+    "research/artifacts/2026-10-17-performance-candidates/allocator-handoff/store-lib.log": "68859296305410dc512ca7e1eed56742ba40a192b7f1d58e40f52df60e52c94f",
+    "research/artifacts/2026-10-17-performance-candidates/allocator-handoff/store-focused.log": "e4656453b9e012b39d6ca3cd63769320df23e66b8dafe2572ddcfeb1be2d6a68"
+  },
+  "native_passes": {
+    "store_lib": 45,
+    "focused": 47
+  },
+  "scope": "Grouped allocation handoff only; SDK, metadata, Map algorithms unchanged"
+}

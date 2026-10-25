@@ -1,0 +1,50 @@
+diff --git a/bench/app-scenarios/Cargo.lock b/bench/app-scenarios/Cargo.lock
+index 59463a0e0fd84aea026ddfbb29a1e118641eec21..ec2dd4a787b87dfd8fb6c89753ffbb4610c4c95d 100644
+--- a/bench/app-scenarios/Cargo.lock
++++ b/bench/app-scenarios/Cargo.lock
+@@ -292,6 +292,7 @@ dependencies = [
+  "cdk-rsx-platform",
+  "cdk-rsx-store",
+  "cdk-rsx-sys",
++ "cdk-rsx-timers",
+  "cdk-rsx-wire",
+  "ic-error-types",
+  "ic_principal",
+@@ -378,6 +379,16 @@ dependencies = [
+ name = "cdk-rsx-sys"
+ version = "0.1.0"
+ 
++[[package]]
++name = "cdk-rsx-timers"
++version = "0.1.0"
++dependencies = [
++ "cdk-rsx-executor",
++ "cdk-rsx-sys",
++ "cdk-rsx-wire",
++ "slotmap",
++]
++
+ [[package]]
+ name = "cdk-rsx-wire"
+ version = "0.1.0"
+diff --git a/bench/app-scenarios/runner/src/main.rs b/bench/app-scenarios/runner/src/main.rs
+index b8d4139a335a21177f8bc806844886910b3935f4..dbceb758423e8eec14499525574fab70b9f9a6fd 100644
+--- a/bench/app-scenarios/runner/src/main.rs
++++ b/bench/app-scenarios/runner/src/main.rs
+@@ -442,10 +442,13 @@ fn cohort(server: &Path, control: &Control, n: u64, trials: u32, observed: bool)
+         receipt[hash_field].as_str().unwrap(),
+         format!("{:x}", Sha256::digest(&wasm))
+     );
+-    let pic = PocketIcBuilder::new()
++    let mut builder = PocketIcBuilder::new()
+         .with_application_subnet()
+-        .with_server_binary(server.to_owned())
+-        .build();
++        .with_server_binary(server.to_owned());
++    if let Ok(url) = std::env::var("POCKET_IC_SERVER_URL") {
++        builder = builder.with_server_url(url.parse().expect("invalid PocketIC server URL"));
++    }
++    let pic = builder.build();
+     assert!(!pic.auto_progress_enabled());
+     let cid = pic.create_canister();
+     pic.add_cycles(cid, 1_000_000_000_000_000);

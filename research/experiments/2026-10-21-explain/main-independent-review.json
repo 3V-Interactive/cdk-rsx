@@ -1,0 +1,98 @@
+{
+  "status": "PASS: actual MAIN stable and native artifacts, sources, outputs, raw workload evidence and same-artifact lifecycle checks independently reviewed",
+  "compiled_source_identity": "MAIN HEAD 1dcd4dcebf82a75ef4e6959e20439c06b6649142 plus staged optimization changes; exact archived bytes are authoritative",
+  "host_source_identity": "Frozen v1 harness/auditor/lifecycle from cache-reuse commit 6be4407ef50e1b640251ce5f665173d3e5452834; separate from compiled MAIN inputs",
+  "performance_server": {
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+    "api": "http://127.0.0.1:42653",
+    "same_binary_as_qualified_controls": true
+  },
+  "stable": {
+    "artifact_sha256": "bb5712ad5a7ebeead54ff4753d3d64dca4cd1d76ef2d7143ea3beaf2178d3ca6",
+    "manifest_sha256": "95561d4ae0ce8e3689df3d675e3f4f112ba12049b282c2abd87dc88860ef962b",
+    "result_sha256": "d228e922fbe40f16c69f8907ff7e13b92cc6e7d7b3661b64a36027e8967a6480",
+    "lifecycle_result_sha256": "b27afce075995b4c23492f78162d79dd1b9502c4f6b5ac7312ec3bf8ec7e9c63",
+    "archived_inputs": 603,
+    "verified_outputs": 18,
+    "independently_reconstructed_raw_rows": 45952,
+    "complete_instructions": 551179449765,
+    "qualified_control_instructions": 621395602261,
+    "instruction_delta": -70216152496,
+    "instruction_percent": -11.299750471440841,
+    "complete_rounds": 93,
+    "physical_calls": 2786,
+    "heap_page_instructions_included_in_total": 68119920000,
+    "admission_latency_p50_p95_max_millis": [37200, 46200, 48600],
+    "complete_cycles": 1289409577306,
+    "grown_heap_bytes": 269484032,
+    "grown_stable_bytes": 292683776
+  },
+  "native": {
+    "artifact_sha256": "b3278537c633cd4e0db76c3e26dc0a681bd27197b37d3a3179d31887ad7a6e3b",
+    "manifest_sha256": "a5f41f8c60c5606116688e9c0af3d14b945cc500b68d62f3172aff6f0e8b01ea",
+    "result_sha256": "01f643f4dcb720157f0b6592414afdfd697b216b792e5ead005ce910fe33fecf",
+    "lifecycle_result_sha256": "fd5030a9683879d128219393419dc114d445dd855d4e1835475e6d2bd8e6b714",
+    "archived_inputs": 671,
+    "verified_outputs": 18,
+    "independently_reconstructed_raw_rows": 44272,
+    "complete_instructions": 105264785076,
+    "complete_rounds": 49,
+    "physical_calls": 2434,
+    "heap_page_instructions_included_in_total": 61367040000,
+    "complete_cycles": 392236482152,
+    "primary_complete_tail_work_latency_calls_memory_vectors_equal_qualified_control": true
+  },
+  "checks": {
+    "all_archived_content_lengths_and_hashes_match_manifests": true,
+    "all_outputs_and_declared_live_inputs_matched_during_guarded_review": true,
+    "both_run_receipts_report_source_unchanged_and_zero_changed_inputs": true,
+    "all_raw_gzip_and_json_hashes_unique_sequences_page_ranges_and_dirty_subsets_verified": true,
+    "all_raw_heap_debits_equal_80000_times_access_plus_dirty_events": true,
+    "primary_complete_maintenance_and_function_totals_reconstructed": true,
+    "configuration_and_all_20_host_hashes_equal_matched_qualified_evidence": true,
+    "ordinary_features": [],
+    "both_actual_artifacts_pass_all_five_lifecycle_checks": true,
+    "lifecycle_verified_build_file_counts_stable_native": [623, 691],
+    "lifecycle_runner_sha256": "afa7203340c9f97a8bb7f2bf9c72795db0a04fd7215b34d0aeb717101ae6a31b",
+    "all_final_business_transport_scheduler_and_reclamation_checks_drained": true,
+    "public_wire_sha256_both": "b9febfa857ebfd62d1236c66b8dea4db0c45b96a317ae4b2534ce1ab688e3d88",
+    "post_run_receipt_sha256": "4748ee373f4a7814e79cee4351ff7d9a8aa87c9f0da9750ae0db63326bc46910",
+    "post_run_receipt_checked_source_output_host_records": 1052
+  },
+  "equal_complete_work_each": {
+    "roots": 18000,
+    "children": 1200,
+    "workflows": 19200,
+    "steps": 594000,
+    "attempts": 202800,
+    "endpoint_messages": 180000,
+    "frames": 360000,
+    "blocks": 27600,
+    "verified_canonical_block_samples": 1024,
+    "traps_rejections_reoffers_replicated_errors": 0
+  },
+  "main_vs_branch_stable": {
+    "replicated_execution_content_equal_except_global_sequence_numbers": true,
+    "query_rows_with_instruction_differences": 6337,
+    "query_rows_with_access_page_differences": 1052,
+    "query_instruction_and_page_delta_totals": 0,
+    "branch_complete_cycles": 1289409578282,
+    "actual_main_complete_cycles": 1289409577306,
+    "cycle_delta": -976,
+    "interpretation": "Instruction/page/work/latency totals reproduce exactly. Query observations can interleave differently. The 976 difference is cycles, not instructions or pure CPU."
+  },
+  "limits_and_tradeoffs": {
+    "unchanged_cooperative_reactor_body_budget": 500000000,
+    "stable_whole_reactor_turn_max": 510780813,
+    "stable_whole_receive_max": 178843866,
+    "meaning": "Whole entries include wrapper/finalization after cooperative checks; entry maxima increased while complete work and latency improved. IC instruction totals are metered charges, not CPU time.",
+    "accounting_scope": "Finished replicated executions including maintenance; nonreplicated queries, aborted DTS attempts and scheduler-only round accounting are excluded. Heap fees are included, and subtracting them does not isolate pure compute."
+  },
+  "separate_diagnostic_evidence_and_unknowns": [
+    "New profiler server 2e1dae35 and debug artifact fac30ed5 provide separate exact-module source/inline evidence; neither identifies the old performance binary's source revision nor supplies symbols for bb5712ad or ac3f0441.",
+    "Static source points are prepaid block boundary hints; mapped dynamic bulk sites are exact original operations. Unmapped API/page origins and missing detail remain explicit.",
+    "The 11.29975% improvement belongs to the combined cache/map changes; individual savings are not isolated.",
+    "Host v2 collector qualification is separate: 327 rows, 80 shards and 32 tests, not a complete v2 Heavy16 performance qualification.",
+    "No claim of pure CPU reduction, mainnet throughput or old/new profiler binary equivalence."
+  ]
+}

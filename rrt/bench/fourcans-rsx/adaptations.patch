@@ -1,0 +1,361 @@
+--- a/bench/benchmark.mjs
++++ b/bench/benchmark.mjs
+@@ -3,16 +3,20 @@
+ import {createHash} from 'node:crypto';
+ import {spawnSync} from 'node:child_process';
+ import {createReadStream} from 'node:fs';
+-import {homedir} from 'node:os';
+-import {join, resolve} from 'node:path';
++import {resolve} from 'node:path';
+ import {pathToFileURL} from 'node:url';
+-import {getBlocks, getTipCertificate, hashBlock, verifyTipCertificate} from '../../../../checks/support/rechain-client.mjs';
++import {Principal} from '@icp-sdk/core/principal';
++import {getBlocks, getTipCertificate, hashBlock, verifyTipCertificate} from '../support/rechain-client.mjs';
+ import {group, options, states, drained, json, owner, canisterLogs, kinds, heavyKinds} from './support.mjs';
+ import {load, expectedWork} from './load.mjs';
+ import {report} from './report.mjs';
+ import {session as createSession} from './session.mjs';
+ import {summarizeProfile} from './profile.mjs';
+-import {buildDirectory} from '../../../../checks/support/harness.mjs';
++import {instructions} from './runtime-metrics.mjs';
++import {buildDirectory} from '../support/harness.mjs';
++import {verifyBuild} from '../../chat-rsx/scripts/verify-build.mjs';
++import {resources} from '../../chat-rsx/bench/resources.mjs';
++import {instructionProfiles, profileDelta} from '../../chat-rsx/bench/instruction-profile.mjs';
+ 
+ const get = (key, fallback) => process.argv.find(arg => arg.startsWith(`--${key}=`))?.split('=')[1] ?? fallback;
+ const loads = get('loads', '1,8,32').split(',').map(Number);
+@@ -55,24 +59,27 @@
+ const workflowSum = (rows, field) => rows.reduce((n, r) => n + r.workflow[field], 0n);
+ const endpointMessages = rows => sum(rows, 'processedRequests') + sum(rows, 'processedNotifications');
+ const total = (rows, field) => rows.reduce((n, r) => n + Number(r[field]), 0);
+-const instructions = rows => rows.reduce((n, r) => n + r.rts.lifetimeInstructions, 0n);
++
+ async function hashFile(path) {
+   const hash = createHash('sha256'); for await (const chunk of createReadStream(path)) hash.update(chunk); return hash.digest('hex');
+ }
+ const exec = (cmd, args, cwd) => spawnSync(cmd, args, {cwd, encoding: 'utf8'}).stdout.trim();
+-const root = new URL('../../../../', import.meta.url).pathname;
+-const binary = profilingBinary ? resolve(profilingBinary) : join(homedir(), '.local/bin/pocket-ic');
+-const buildPath = get('build-manifest', '');
+-const build = buildPath ? JSON.parse(await readFile(resolve(buildPath), 'utf8')) : null;
++
++const binary = profilingBinary ? resolve(profilingBinary) : new URL('../../../../ver1/tmp/pocketic16/pocket-ic', import.meta.url).pathname;
++const buildPath = resolve(get('build-manifest', new URL('manifest.json', buildDirectory).pathname));
++const {manifest: build, filesChecked} = await verifyBuild(buildPath);
+ const wasmSha256 = await hashFile(new URL('reactor_cell.wasm', buildDirectory));
+-if (build) assert.equal(build.wasmSha256, wasmSha256, 'Build provenance must match the measured Wasm');
++assert.equal(build.wasmSha256 ?? build.outputs?.find(f => f.path.endsWith('.wasm'))?.sha256, wasmSha256, 'Build provenance must match the measured Wasm');
++const harness = await Promise.all(['benchmark','support','session','load','report','profile','runtime-metrics'].map(async name => {const path=new URL(`./${name}.mjs`,import.meta.url).pathname;const bytes=await readFile(path);return {path,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),source:bytes.toString('utf8')}}));
++for (const relative of ['../../chat-rsx/bench/resources.mjs', '../../chat-rsx/bench/session.mjs', '../../chat-rsx/bench/strict-tick.mjs', '../../chat-rsx/bench/instruction-profile.mjs']) {
++  const path = new URL(relative, import.meta.url).pathname, bytes = await readFile(path);
++  harness.push({path, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'), source: bytes.toString('utf8')});
++}
+ const manifest = {
++  harness,
+   measuredAt: new Date().toISOString(), pocketIc: exec(binary, ['--version']), pocketIcBinary: binary, pocketIcSha256: await hashFile(binary),
+   wasmSha256, artifactDirectory: buildDirectory.pathname,
+-  compiler: build?.compiler ?? exec(join(root, 'helpers/moc.sh'), ['--version']),
+-  ...(build ? {build} : {}),
+-  taktHead: exec('git', ['rev-parse', 'HEAD'], root), rechainHead: exec('git', ['rev-parse', 'HEAD'], join(root, '../rechain')),
+-  mops: await readFile(join(root, 'mops.toml'), 'utf8'),
++  implementation: build.implementation ?? 'motoko', build, verifiedBuildFiles: filesChecked,
+   configuration: {mode, workloadName, selectedKinds, canisters, mixSize, roundMillis, crossSubnet, budget, concurrency, batchBytes, callbacks,
+     loads, rates, arrivalRounds, maxRounds, batchSizes,
+     replicaProfiling: Boolean(profilingBinary), replicaRoundInstructions: replicaRoundInstructions || null,
+@@ -81,42 +88,45 @@
+   endpointMessages: 'Completed Reactor router request/notification deliveries, counted by receivers. Excludes response/event frames, expired requests, deferred attempts, wire duplicates and physical batch envelopes.',
+   counting: 'sentBatches is every application cross-canister update attempt. Each successful attempt has an ack response. Request/result/event items count separately; returned results are independent batch calls. Self async launchers and timers are not cross-canister messages. No application calls bypass Reactor.',
+   steps: 'A workflow step is one completed graph-state visit, including transforms, choices, waits, parallel control and terminal states. Parallel branch and child visits count separately; retries are attempts of the same visit. Runtime counters survive result pruning but reset on upgrade. No upgrades occur during throughput measurements.',
+-  instructions: `Delta of Motoko RTS cumulative lifetime instructions across all ${canisters} canisters, including mutator and GC work, sampled with read-only queries after each round. Accounting occurs when a message completes: DTS work may be charged to its finishing round, and trapped work is not retained. This is not the exact replica round instruction metric and excludes native scheduler overhead. Last-message mutator/collector fields are samples, not cumulative totals.`,
++  instructions: `Unavailable/null for Rust. When reported by Motoko: delta of RTS cumulative lifetime instructions across all ${canisters} canisters, including mutator and GC work, sampled with read-only queries after each round. Accounting occurs when a message completes: DTS work may be charged to its finishing round, and trapped work is not retained. This is not the exact replica round instruction metric and excludes native scheduler overhead. Last-message mutator/collector fields are samples, not cumulative totals.`,
+ };
+ const runs = [];
+ const workloads = mode === 'sustained'
+   ? rates.map(rate => ({rate, cyclesPerRound: rate * roundMillis / (mixSize * 1000), ingressPerRound: rate * roundMillis / 1000, arrivalRounds}))
+   : loads.map(cycles => ({cyclesPerRound: cycles, arrivalRounds: 1}));
+-const directory = get('results-dir', '') ? pathToFileURL(resolve(get('results-dir')) + '/') : new URL('./results/', import.meta.url);
++const directory = get('results-dir', '') ? pathToFileURL(resolve(get('results-dir')) + '/') : new URL('../../../tmp/fourcans-rsx-results/', import.meta.url);
+ await mkdir(directory, {recursive: true});
+ const stem = `${workloadName}-${mode === 'sustained' ? `sustained-${arrivalRounds}rounds-${rates.join('-')}rps-` : `burst-${loads.join('-')}mixes-`}${canisters}can-${crossSubnet ? 'cross' : 'same'}-${roundMillis}ms-${budget}-concurrency${concurrency}-batches${batchSizes.join('-')}-bytes${batchBytes}-callbacks${callbacks}-${manifest.wasmSha256.slice(0, 8)}${profilingBinary ? `-pic${manifest.pocketIcSha256.slice(0, 8)}-round${replicaRoundInstructions || 'default'}-nd${replicaNonDtsInstructions || 'default'}` : ''}`;
+ for (const workload of workloads) for (const batchItems of batchSizes) {
+-  const session = await createSession(options(crossSubnet, canisters), {binary: profilingBinary ? binary : null,
++  const session = await createSession(options(crossSubnet, canisters), {binary,
+     roundInstructions: replicaRoundInstructions, nonDtsInstructions: replicaNonDtsInstructions});
+   try {
+     const pic = session.pic;
+     const cells = await group(pic, {canisters, batchItems, budget, concurrency, batchBytes, callbacks, crossSubnet});
++    const resourcesBefore = await resources(pic, cells, Principal.anonymous());
++    const profileBefore = await instructionProfiles(pic, cells);
+     const initial = await states(cells);
+     assert.ok(initial.every(drained));
+     assert.equal(sum(initial, 'sentBatches'), 0n);
+     const balancesBefore = await Promise.all(cells.map(c => pic.getCyclesBalance(c.canisterId)));
+     const initialTime = await pic.getTime();
+-    const replicaProfile = session.profile ? {initial: await session.profile(), rounds: []} : null;
++    const initialReplicaProfile = session.profile ? await session.profile() : null;
++    const replicaProfile = initialReplicaProfile ? {initial: initialReplicaProfile, rounds: []} : null;
+     const wallStart = performance.now();
+     let previousInstructions = instructions(initial);
+     const result = await load(pic, cells, {...workload, selectedKinds, roundMillis, maxRounds, returnPartial: true,
+       onRound: async (rows, round, submitted) => {
+         if (replicaProfile) replicaProfile.rounds.push({round, profile: await session.profile()});
+         const currentInstructions = instructions(rows);
+-        const roundInstructions = currentInstructions - previousInstructions;
+-        assert.ok(roundInstructions >= 0n);
++        const roundInstructions = currentInstructions === null || previousInstructions === null ? null : currentInstructions - previousInstructions;
++        assert.ok(roundInstructions === null || roundInstructions >= 0n);
+         previousInstructions = currentInstructions;
+         if (round % 10 === 0 || round === workload.arrivalRounds) console.log(JSON.stringify({canisters, rate: workload.rate,
+           batchItems, round, submitted, admitted: total(rows, 'admitted'), rejected: total(rows, 'rejected'),
+           pending: total(rows, 'pending'), completedSteps: workflowSum(rows, 'completed'), completedWorkflows: workflowSum(rows, 'succeeded'),
+           processedEndpointMessages: endpointMessages(rows), blocks: total(rows, 'total'),
+-          accountedInstructions: roundInstructions, heapMiB: rows.map(r => Math.round(Number(r.rts.heapBytes) / 1048576)),
+-          lastGcMillions: rows.map(r => Math.round(Number(r.rts.lastMessageCollectorInstructions) / 1e6)),
++          accountedInstructions: roundInstructions, heapMiB: rows.map(r => r.rts ? Math.round(Number(r.rts.heapBytes) / 1048576) : null),
++          lastGcMillions: rows.map(r => r.rts ? Math.round(Number(r.rts.lastMessageCollectorInstructions) / 1e6) : null),
+           ...(replicaProfile ? {replica: replicaProfile.rounds.at(-1).profile.subnets.map(({last_round: r}) => ({
+             stop: r.stop_reason, wasm: r.wasm_instructions, charged: r.charged_instructions,
+             threads: r.threads.map(t => t.charged_instructions), rateLimited: r.rate_limited_canisters.length}))} : {})}, json));
+@@ -223,19 +233,22 @@
+     const seconds = result.simulatedMillis / 1000;
+     const roots = result.receipts.length - expected.rejected, workflows = Number(workflowSum(rows, 'succeeded')), dispatches = total(rows, 'total');
+     const workflowSteps = Number(workflowSum(rows, 'completed'));
+-    const instructionRounds = result.samples.map((sample, i) => {
++    const instructionRounds = instructions(initial) === null ? null : result.samples.map((sample, i) => {
+       const previous = i ? result.samples[i - 1].rows : initial;
+       const perCanister = sample.rows.map((row, c) => row.rts.lifetimeInstructions - previous[c].rts.lifetimeInstructions);
+       assert.ok(perCanister.every(n => n >= 0n));
+       return {total: perCanister.reduce((sum, n) => sum + n, 0n), perCanister};
+     });
+-    const totalInstructions = instructions(rows) - instructions(initial);
++    const totalInstructions = instructionRounds === null ? null : instructions(rows) - instructions(initial);
+     const feed = result.samples[workload.arrivalRounds - 1].rows;
+     const feedSeconds = workload.arrivalRounds * roundMillis / 1000;
+     const warmupRounds = Math.min(20, Math.floor(workload.arrivalRounds / 5));
+     const warmup = warmupRounds ? result.samples[warmupRounds - 1].rows : initial;
+     const steadySeconds = (workload.arrivalRounds - warmupRounds) * roundMillis / 1000;
++    const instructionProfile = profileDelta(profileBefore, await instructionProfiles(pic, cells));
++    const resourcesAfterDrain = await resources(pic, cells, Principal.anonymous());
+     const run = {mode, workloadName, canisters, cycles: workload.cyclesPerRound * workload.arrivalRounds, batchItems, replicaProfile,
++      resourcesBefore, resourcesAfterDrain, instructionProfile,
+       replica: summarizeProfile(replicaProfile, workload.arrivalRounds, result.rounds),
+       ingressPerSecond: workload.rate ?? null, ingressPerRound: workload.cyclesPerRound * mixSize, arrivalRounds: workload.arrivalRounds,
+       ingressSubmitted: result.receipts.length, ingressRejected: expected.rejected,
+@@ -248,7 +261,7 @@
+         blocksPerSecond: (total(feed, 'total') - total(warmup, 'total')) / steadySeconds,
+         pendingAtStart: total(warmup, 'pending'), pendingAtEnd: total(feed, 'pending')},
+       taskAttempts: workflowSum(rows, 'attempts'),
+-      instructions: {total: totalInstructions, perCompletedStep: Number(totalInstructions) / workflowSteps,
++      instructions: instructionRounds === null ? null : {total: totalInstructions, perCompletedStep: Number(totalInstructions) / workflowSteps,
+         perBusinessBlock: Number(totalInstructions) / dispatches,
+         meanPerRound: Number(totalInstructions) / result.rounds,
+         peakAccountedRound: Math.max(...instructionRounds.map(r => Number(r.total))),
+@@ -286,7 +299,7 @@
+       instructionYields: rows.reduce((n, r) => n + r.scheduler.instructionYields, 0n),
+       // Preserve the pre-arrival query already taken above, so allocation and
+       // reclamation can be reported as workload deltas without extra queries.
+-      initialRts: initial.map(row => row.rts),
++      initialRts: initial.map(row => row.rts ?? null),
+       perCanister: rows,
+       roundsSeries: result.samples.map((s, i) => ({round: s.round,
+         submitted: Math.min(s.round, workload.arrivalRounds) * workload.cyclesPerRound * mixSize,
+@@ -296,8 +309,8 @@
+         endpointMessagesPerSecond: Number(endpointMessages(s.rows) - endpointMessages(i ? result.samples[i - 1].rows : initial)) * 1000 / roundMillis,
+         blocksPerSecond: (total(s.rows, 'total') - total(i ? result.samples[i - 1].rows : initial, 'total')) * 1000 / roundMillis,
+         stepsPerSecond: Number(workflowSum(s.rows, 'completed') - (i ? workflowSum(result.samples[i - 1].rows, 'completed') : 0n)) * 1000 / roundMillis,
+-        accountedInstructions: instructionRounds[i].total, perCanisterInstructions: instructionRounds[i].perCanister,
+-        rts: s.rows.map(row => row.rts),
++        accountedInstructions: instructionRounds?.[i].total ?? null, perCanisterInstructions: instructionRounds?.[i].perCanister ?? null,
++        rts: s.rows.map(row => row.rts ?? null),
+         pending: total(s.rows, 'pending'), sentBatches: sum(s.rows, 'sentBatches'),
+         backlog: s.rows.reduce((n, r) => n + Number(r.transport.outgoing + r.transport.incoming), 0)})),
+     };
+--- a/bench/support.mjs
++++ b/bench/support.mjs
+@@ -2,9 +2,9 @@
+ import {mkdir, writeFile} from 'node:fs/promises';
+ import {IDL} from '@icp-sdk/core/candid';
+ import {Principal} from '@icp-sdk/core/principal';
+-import {encodeAwaitCanisterCallRequest} from '../../../../../ash/node_modules/@dfinity/pic/dist/pocket-ic-client-types.js';
+-import {artifact, install, owner} from '../../../../checks/support/harness.mjs';
+-export {owner, upgrade, withPocketIc} from '../../../../checks/support/harness.mjs';
++import {encodeAwaitCanisterCallRequest} from '@dfinity/pic/dist/pocket-ic-client-types.js';
++import {artifact, install, owner} from '../support/harness.mjs';
++export {owner, upgrade, withPocketIc} from '../support/harness.mjs';
+ export const kinds = ['Local', 'Parallel', 'Sequence', 'Scheduled', 'Child'];
+ // Weighted roots: twelve read fan-outs for each relay, scheduled job and child.
+ export const heavyKinds = [...Array(12).fill('Fanout'), 'Relay', 'Scheduled', 'Child'];
+@@ -87,7 +87,7 @@
+ export async function capture(cell, kind, id, filename) {
+   const bundle = await snapshot(cell, kind, id);
+   assert.ok(bundle?.snapshot.graph[0]);
+-  const directory = new URL('./captures/', import.meta.url);
++  const directory = new URL('../../../tmp/fourcans-captures/', import.meta.url);
+   await mkdir(directory, {recursive: true});
+   await writeFile(new URL(`${filename}.json`, directory), JSON.stringify({...bundle.snapshot, history: bundle.history[0],
+     source: 'Reactor integration, compiled graph and actual PocketIC execution'}, json, 2) + '\n');
+--- a/bench/session.mjs
++++ b/bench/session.mjs
+@@ -1,54 +1,8 @@
+-import {spawn} from 'node:child_process';
+-import {once} from 'node:events';
+-import {mkdtemp, readFile, rm} from 'node:fs/promises';
+-import {tmpdir} from 'node:os';
+-import {join} from 'node:path';
+-import {setTimeout as delay} from 'node:timers/promises';
+-import {PocketIc} from '../../../../../ash/node_modules/@dfinity/pic/dist/pocket-ic.js';
+-import {createPocketIcInstance} from '../../../../../ash/src/pocketic';
+-
+-// Ordinary runs retain Ash's installed stdio server. A separately built
+-// profiling binary runs over loopback HTTP, without replacing shared tooling.
++import assert from 'node:assert/strict';
++import {fileURLToPath} from 'node:url';
++import {createSession} from '../../chat-rsx/bench/session.mjs';
+ export async function session(options, {binary, roundInstructions, nonDtsInstructions} = {}) {
+-  if (!binary) return createPocketIcInstance(options);
+-  const directory = await mkdtemp(join(tmpdir(), 'takt-replica-'));
+-  const portFile = join(directory, 'port');
+-  const child = spawn(binary, ['--ip-addr', '127.0.0.1', '--port-file', portFile,
+-    '--log-levels', 'pocket_ic_server=error,tower_http=error,axum::rejection=error'], {
+-    stdio: ['ignore', 'ignore', 'pipe'],
+-    env: {...process.env,
+-      ...(roundInstructions ? {REACTOR_PROFILE_ROUND_INSTRUCTIONS: String(roundInstructions)} : {}),
+-      ...(nonDtsInstructions ? {REACTOR_PROFILE_NON_DTS_INSTRUCTIONS: String(nonDtsInstructions)} : {})},
+-  });
+-  let failure, diagnostics = '', closed = false;
+-  child.on('error', error => {failure = error});
+-  child.stderr.on('data', bytes => {diagnostics = (diagnostics + bytes.toString()).slice(-32_768)});
+-  async function shutdown() {
+-    if (closed) return;
+-    closed = true;
+-    if (child.exitCode === null && child.signalCode === null && child.pid) {
+-      const exited = once(child, 'exit');
+-      child.kill('SIGTERM');
+-      const force = setTimeout(() => child.kill('SIGKILL'), 2_000);
+-      try {await exited} finally {clearTimeout(force)}
+-    }
+-    await rm(directory, {recursive: true, force: true});
+-  }
+-  try {
+-    let port;
+-    const deadline = Date.now() + 90_000;
+-    while (!port) {
+-      if (failure || child.exitCode !== null || child.signalCode !== null) {
+-        throw new Error(`Profiling PocketIC failed to start: ${failure ?? diagnostics}`);
+-      }
+-      try {port = Number(await readFile(portFile, 'utf8'))} catch (error) {
+-        if (error.code !== 'ENOENT') throw error;
+-      }
+-      if (port) break;
+-      if (Date.now() >= deadline) throw new Error(`Profiling PocketIC startup timed out: ${diagnostics}`);
+-      await delay(100);
+-    }
+-    const pic = await PocketIc.create(`http://127.0.0.1:${port}`, options);
+-    return {pic, shutdown, profile: () => pic.client.get('/read/reactor_profile')};
+-  } catch (error) {await shutdown(); throw error}
++  assert.ok(!roundInstructions && !nonDtsInstructions, 'Matched runs use standard replica instruction limits');
++  return createSession({binary: binary || process.env.POCKET_IC_BIN || fileURLToPath(new URL('../../../../ver1/tmp/pocketic16/pocket-ic', import.meta.url)),
++    subnets: options.application.length, processingTimeoutMs: options.processingTimeoutMs});
+ }
+--- a/bench/report.mjs
++++ b/bench/report.mjs
+@@ -4,7 +4,7 @@
+   const {roundMillis, crossSubnet, canisters = 4} = manifest.configuration;
+   return [
+     `# ${canisters}-canister Reactor workload`, '', manifest.scope, '',
+-    ...(manifest.build ? [`Build: ${manifest.build.label}; ${manifest.compiler}. Wasm SHA-256: \`${manifest.wasmSha256}\`.`, ''] : []),
++    ...(manifest.build ? [`Implementation: ${manifest.implementation}. Raw Wasm SHA-256: \`${manifest.wasmSha256}\`. Exact build identity is retained in the JSON manifest.`, ''] : []),
+     `PocketIC: ${manifest.pocketIc}; DTS enabled; benchmarking instruction limits disabled${manifest.configuration.replicaRoundInstructions || manifest.configuration.replicaNonDtsInstructions ? '; explicit replica instruction overrides recorded below' : ''}; ${crossSubnet ? `${canisters} application subnets` : 'one application subnet'}.`,
+     `One tick = one execution round; rates below assume ${roundMillis} ms per round. Includes both request and result batches.`, '',
+     `Reactor instruction budget: ${manifest.configuration.budget}; batch byte limit: ${manifest.configuration.batchBytes}; callback units: ${manifest.configuration.callbacks} (four reserved for control); workflow concurrency: ${manifest.configuration.concurrency}.`, '',
+@@ -27,6 +27,9 @@
+       ...runs.filter(r => r.instructions).map(r => `| ${r.ingressPerSecond ?? 'burst'} | ${r.batchItems} | ${(r.instructions.perCompletedStep / 1e6).toFixed(2)} | ${(r.instructions.meanPerRound / 1e9).toFixed(2)} | ${(r.instructions.peakAccountedRound / 1e9).toFixed(2)} | ${(r.instructions.peakLastMessageCollectorInstructions / 1e6).toFixed(2)} | ${(r.instructions.peakHeapBytes / 1048576).toFixed(1)} |`), '',
+       manifest.instructions, '',
+     ] : []),
++    ...(runs.some(r => r.instructions === null) ? [
++      'Complete asynchronous workload instructions are unavailable for the Rust artifact. Update-export timers do not include all timer/callback executions; no cycle-to-instruction estimate is substituted.', '',
++    ] : []),
+     ...profileReport(runs),
+     '| Roots | Batch items | Dispatches | Rounds | Cross-canister calls | Messages (requests + acks) | Calls saved vs one-item protocol | Workflow/s (simulated) |',
+     '| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+@@ -35,6 +38,15 @@
+     '| Roots | Batch items | Logical requests/s | Physical IC msg/s | Dispatches/s | Cycles charged |',
+     '| ---: | ---: | ---: | ---: | ---: | ---: |',
+     ...runs.map(r => `| ${r.rootWorkflows} | ${r.batchItems} | ${r.logicalRequestsPerSimulatedSecond.toFixed(2)} | ${r.crossCanisterMessagesPerSimulatedSecond.toFixed(2)} | ${r.dispatchesPerSimulatedSecond.toFixed(2)} | ${r.cyclesCharged} |`), '',
++    ...(runs.some(r => r.resourcesAfterDrain) ? [
++      '| Roots | Batch items | Total allocated Wasm before (MiB) | Total allocated Wasm after drain (MiB) | Total stable after drain (MiB) |',
++      '| ---: | ---: | ---: | ---: | ---: |',
++      ...runs.filter(r => r.resourcesAfterDrain).map(r => {
++        const mib = (snapshot, field) => (snapshot.rows.reduce((n, row) => n + Number(row.memory_metrics[field]), 0) / 1048576).toFixed(2);
++        return `| ${r.rootWorkflows} | ${r.batchItems} | ${mib(r.resourcesBefore, 'wasm_memory_size')} | ${mib(r.resourcesAfterDrain, 'wasm_memory_size')} | ${mib(r.resourcesAfterDrain, 'stable_memory_size')} |`;
++      }), '',
++      'Management memory snapshots are outside the measured load. These are logical allocation totals across canisters, including any runtime address reservation, not live payload or resident RAM.', '',
++    ] : []),
+     'The weighted root mix is recorded in the manifest; child executions are included in Workflow/s. Setup/queries, management calls, self async launchers and timers are excluded from cross-canister calls. Source, binary hashes, counters and per-round samples are in the JSON beside this report.', '',
+     `${manifest.configuration.mode === 'sustained' ? 'This uses fixed-rate arrivals followed by a drain; growing backlog means the offered rate is not sustainable.' : 'This is a finite burst test, not a sustainable maximum throughput claim.'} PocketIC does not model consensus, network latency, competing canisters or production hardware. Mainnet load validation is still required.`, '',
+   ].join('\n');
+--- a/bench/workload.test.mjs
++++ b/bench/workload.test.mjs
+@@ -2,7 +2,7 @@
+ import {test} from 'bun:test';
+ import {Principal} from '@icp-sdk/core/principal';
+ import {IDL} from '@icp-sdk/core/candid';
+-import {getBlocks} from '../../../../checks/support/rechain-client.mjs';
++import {getBlocks} from '../support/rechain-client.mjs';
+ import {group, options, states, args, status, snapshot, capture, drive, drained, enqueueMix, checkReceipts, checkCounts,
+   owner, upgrade, withPocketIc, kinds, heavyKinds} from './support.mjs';
+ import {load, expectedWork} from './load.mjs';
+@@ -195,9 +195,10 @@
+     assert.equal(run.rows[i].workflow.completed, expected.cells[i].steps);
+     assert.equal(run.rows[i].workflow.succeeded, expected.cells[i].workflows);
+     assert.equal(run.rows[i].fingerprints, 72n);
+-    assert.ok(run.rows[i].rts.lifetimeInstructions > initial[i].rts.lifetimeInstructions);
+-  }
+-  assert.deepEqual((await states(cells)).map(row => row.rts.lifetimeInstructions),
++    if (initial[i].rts) assert.ok(run.rows[i].rts.lifetimeInstructions > initial[i].rts.lifetimeInstructions);
++    else assert.equal(run.rows[i].rts, undefined, 'Rust does not invent Motoko RTS counters');
++  }
++  if (initial.every(row => row.rts)) assert.deepEqual((await states(cells)).map(row => row.rts.lifetimeInstructions),
+     run.rows.map(row => row.rts.lifetimeInstructions), 'Read-only telemetry must not add to persisted instruction accounting');
+   for (let i = 0; i < 6; i++) assert.equal(run.samples[i].rows.reduce((n, row) => n + row.admitted, 0n), BigInt((i + 1) * 20));
+   assert.ok(run.samples[5].rows.some(row => row.pending > 0n), 'Finish feeding before draining the outstanding work');
+--- a/support/harness.mjs
++++ b/support/harness.mjs
+@@ -5,14 +5,14 @@
+ import {pathToFileURL} from 'node:url';
+ import {IDL} from '@icp-sdk/core/candid';
+ import {Principal} from '@icp-sdk/core/principal';
+-import {createPocketIcInstance} from '../../../ash/src/pocketic';
++import {session as createSession} from '../bench/session.mjs';
+ 
+ export const owner = Principal.fromUint8Array(Uint8Array.of(10, 1));
+ export const day = 86_400_000;
+ const artifacts = new Map();
+ export const buildDirectory = process.env.TAKT_BUILD_DIR
+   ? pathToFileURL(resolve(process.env.TAKT_BUILD_DIR) + '/')
+-  : new URL('../build/', import.meta.url);
++  : new URL('../../../tmp/fourcans-rsx/', import.meta.url);
+ export async function artifact(name) {
+   if (!artifacts.has(name)) {
+     const definitions = await import(new URL(`${name}.idl.mjs`, buildDirectory));
+@@ -48,7 +48,7 @@
+ // helper can otherwise register cases against a suite that already ran.
+ export function withPocketIc(test, options, timeoutMillis = 120_000) {
+   return (name, body) => test(name, async () => {
+-    const session = await createPocketIcInstance(options);
++    const session = await createSession(options);
+     try {await body(session.pic)} finally {await session.shutdown()}
+   }, timeoutMillis);
+ }
+--- a/support/rechain-client.mjs
++++ b/support/rechain-client.mjs
+@@ -1,7 +1,7 @@
+ import assert from 'node:assert/strict';
+ import {createHash} from 'node:crypto';
+ import {Cbor, Certificate, lookup_path, lookupResultToBuffer, reconstruct} from '@icp-sdk/core/agent';
+-import {canonicalize} from '../../../candidx/ts/src/index.ts';
++import {canonicalize} from '../vendor/candidx/src/index.ts';
+ 
+ export const formatV2 = {
+   version: 2n, payload_encoding: 'candid', payload_profile: 'cx', block_hash: 'sha256-parent-payload-v2',

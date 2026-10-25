@@ -1,0 +1,62 @@
+{
+  "status": "passed",
+  "wasm_target": "wasm32-unknown-unknown",
+  "memory_profile": {
+    "active_data_segments": 2,
+    "address_limit": 4294967296,
+    "bootstrap_address": 16777216,
+    "durable_begin": 16777216,
+    "heap_base": 1103504,
+    "memory64": false,
+    "platform_format": 1,
+    "pointer_width": 32,
+    "profile": "icrustmem-retained-wasm32-v1",
+    "stack_bytes": 1048576,
+    "startup": "guard-bootstrap-then-passive-reinitialize-runtime-zone",
+    "static_limit": 2097152,
+    "transient_begin": 2097152,
+    "transient_end": 16777216,
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "fixture_inputs": {
+    "Cargo.toml": "2c3a37c43305aded049ee03b8736ce9048111ccabe474068dad773e86153e86e",
+    "README.md": "ef4cf14de024f00bd009d3870f666fd9e9237dd31642fd1aee29c8dd64deb392",
+    "Cargo.lock": "b903d44c597d0c7636a6c281938584f7b0d89b8bb579f110a9526b9c422f7d92",
+    "src/lib.rs": "3d6c4f2a0b2a3fd7d9f60ce5c03cb2b0cc0e4040720475afa2e3463bebd779c9",
+    "src/counter/mod.rs": "0afbe46b1b6eee9f1866a67714232d2b77f9bd9d147d6065a3bfc5ba3b09d2c1",
+    "src/root/mod.rs": "2729f5e3572e729e21f00c75cbd7f4f325e93ae151fe23e854903fa5582b1486",
+    "src/counter/memory/v2.rs": "26e67a9c44212dcedbc9811ce4f7d2417ed23413b881336df04c101f919a42c1",
+    "src/counter/memory/v1.rs": "b9d8984e6e8d3cb0a7d8a9ba0cf7d9efac8cfffe1dcd84c46c7d960e3c9b43d6",
+    "src/counter/memory/mod.rs": "6d873e37dde9786b00853bf25e4ee200964f51c34222bdabd40de63f55c1f2a9",
+    "src/root/memory/v2.rs": "f9db544c2998dd41c98c4dd36241ac920f10fd3bf3106ad60ccbdcf25340111c",
+    "src/root/memory/v1.rs": "dae636aed56441a2499b9cb85142146ff9096cc77c530dfdf6d25deb010bfb23",
+    "src/root/memory/mod.rs": "6f84395e7113df3bcf11e7017665b31ab0e539f3ddd293710b731270e8b1cdef"
+  },
+  "features": [
+    "default",
+    "default-api",
+    "extra-api",
+    "revision-two"
+  ],
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "checks": [
+    "external workspace",
+    "custom library name",
+    "all features",
+    "literal paths",
+    "ambient flags overridden",
+    "Cargo target override",
+    "unchanged application sources",
+    "temporary driver cleanup",
+    "prepared Wasm and matching Candid"
+  ],
+  "wasm_sha256": "df69a01faf941ea8ce165231f77db5cccff60dacf82a163041eff3275ce61385",
+  "host_limit": "cc/collect2 requires a TMPDIR without spaces for its linker response files"
+}

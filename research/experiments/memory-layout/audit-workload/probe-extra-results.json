@@ -1,0 +1,5240 @@
+{
+  "hashes": {
+    ".frozen/model.py": "012d9eba8092afb94c2af53bf63e1194bf01d55374e769033c0c168406636705",
+    ".frozen/policies.py": "475db21e94af1265c8b7f102ac9ed2e7623f92e122ab603220610b837b6dd1fd",
+    ".frozen/workloads.py": "33200bea1f590b90623052924146ed08347bdf2a7c356d754041dd2ac3b35a94",
+    "probe_extra.py": "043aaa4a8712e4a032d0813694c97dafb9408174ead624baceca41f3fbe5fdf8",
+    "probe_workload.py": "6a1ddfcf836b879bb7d60cf9cb7ef4aebbefeac89a14f7a9afd5842ba28d3516"
+  },
+  "rows": [
+    {
+      "charge": 444720000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 12,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 556,
+      "final_digest": "2b12648e45dc4450cfbdc712c9804e904742b5cbb9192319973cdc2cbdb3c747",
+      "max": 1760000,
+      "memory": {
+        "active_segment_capacity_bytes": 1835008,
+        "alignment_padding_bytes": 16384,
+        "allocator_control_bytes_used": 5888,
+        "backing_capacity_bytes": 0,
+        "backing_header_bytes": 0,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 0,
+        "backings_created": 0,
+        "capacity_bins_created": 4,
+        "class_slack_bytes": 400384,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 0,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 3735552,
+          "live_objects": 7565,
+          "live_payload_bytes": 1506304,
+          "live_slot_capacity_bytes": 2657792,
+          "occupied_slot_regions_64k": 57
+        },
+        "groups_created": 32,
+        "high_water_bytes": 4210688,
+        "live_object_header_bytes": 73728,
+        "live_objects": 4608,
+        "live_payload_bytes": 772608,
+        "live_slot_capacity_bytes": 1246720,
+        "occupied_slot_regions_64k": 28,
+        "reserved_capacity_bytes": 4194304,
+        "reserved_data_capacity_bytes": 3932160,
+        "reusable_empty_capacity_bytes": 2097152,
+        "segments_created": 60,
+        "stranded_slot_capacity_bytes": 586496,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 3932160,
+          "live_objects": 7568,
+          "live_payload_bytes": 1523200,
+          "live_slot_capacity_bytes": 2682368,
+          "occupied_slot_regions_64k": 60
+        },
+        "unused_reserved_bytes": 3342080
+      },
+      "p95": 1280000,
+      "pages": {
+        "4096": {
+          "access": 9084,
+          "dirty": 7240,
+          "read": 8406
+        },
+        "65536": {
+          "access": 2945,
+          "dirty": 2614,
+          "read": 2829
+        }
+      },
+      "payload_placement_digest": "27c5f3fc5a6b4b05ae96b00c36324df8720869c6d41a9b2c9a6d97f19dc5d160",
+      "phases": {
+        "ack": {
+          "access64": 492,
+          "charge": 78720000,
+          "dirty64": 492,
+          "executions": 108,
+          "work": {
+            "ack_callbacks": 108,
+            "frames_acknowledged": 1536
+          }
+        },
+        "cleanup": {
+          "access64": 88,
+          "charge": 14080000,
+          "dirty64": 88,
+          "executions": 44,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 320,
+          "charge": 51200000,
+          "dirty64": 320,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 512,
+          "charge": 81920000,
+          "dirty64": 512,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_received": 1536,
+            "receive_batches": 108
+          }
+        },
+        "send": {
+          "access64": 600,
+          "charge": 82560000,
+          "dirty64": 432,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_sent": 1536,
+            "send_batches": 108
+          }
+        },
+        "turn": {
+          "access64": 933,
+          "charge": 136240000,
+          "dirty64": 770,
+          "executions": 124,
+          "work": {
+            "frames_consumed": 1536,
+            "local_steps": 192,
+            "observations": 768,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 768,
+            "remote_launches": 768,
+            "requests": 768,
+            "results": 768,
+            "scheduler_items": 3264,
+            "steps": 1728,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "dense",
+      "probe": "fanout-12-child-heads-512",
+      "seconds": 3.3118298740591854,
+      "seed": 1,
+      "trace_digest": "8472fbfcb2dfddb35fbd1a487645703ddbea123d9276fbda5ebb787b6eefca2e",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4608,
+        "phases": {
+          "ack": 108,
+          "cleanup": 44,
+          "ingress": 64,
+          "receive": 108,
+          "send": 108,
+          "setup": 4,
+          "turn": 124
+        },
+        "work": {
+          "ack_callbacks": 108,
+          "admissions": 64,
+          "copied_bytes": 841728,
+          "frames_acknowledged": 1536,
+          "frames_consumed": 1536,
+          "frames_received": 1536,
+          "frames_sent": 1536,
+          "local_steps": 192,
+          "observations": 768,
+          "pruned_records": 448,
+          "receive_batches": 108,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 768,
+          "remote_launches": 768,
+          "requests": 768,
+          "results": 768,
+          "scheduler_items": 3264,
+          "send_batches": 108,
+          "steps": 1728,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 108,
+        "admissions": 64,
+        "copied_bytes": 841728,
+        "frames_acknowledged": 1536,
+        "frames_consumed": 1536,
+        "frames_received": 1536,
+        "frames_sent": 1536,
+        "local_steps": 192,
+        "observations": 768,
+        "pruned_records": 448,
+        "receive_batches": 108,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 768,
+        "remote_launches": 768,
+        "requests": 768,
+        "results": 768,
+        "scheduler_items": 3264,
+        "send_batches": 108,
+        "steps": 1728,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 575760000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 12,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 556,
+      "final_digest": "2b12648e45dc4450cfbdc712c9804e904742b5cbb9192319973cdc2cbdb3c747",
+      "max": 1760000,
+      "memory": {
+        "active_segment_capacity_bytes": 1376256,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 38240,
+        "backing_capacity_bytes": 3407872,
+        "backing_header_bytes": 3328,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 209664,
+        "backings_created": 52,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 400384,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 1818624,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 3112960,
+          "live_objects": 7565,
+          "live_payload_bytes": 1506304,
+          "live_slot_capacity_bytes": 2657792,
+          "occupied_slot_regions_64k": 52
+        },
+        "groups_created": 36,
+        "high_water_bytes": 3932160,
+        "live_object_header_bytes": 73728,
+        "live_objects": 4608,
+        "live_payload_bytes": 772608,
+        "live_slot_capacity_bytes": 1246720,
+        "occupied_slot_regions_64k": 24,
+        "reserved_capacity_bytes": 3670016,
+        "reserved_data_capacity_bytes": 3407872,
+        "reusable_empty_capacity_bytes": 1835008,
+        "segments_created": 760,
+        "stranded_slot_capacity_bytes": 108032,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 3162112,
+          "live_objects": 7568,
+          "live_payload_bytes": 1523200,
+          "live_slot_capacity_bytes": 2682368,
+          "occupied_slot_regions_64k": 52
+        },
+        "unused_reserved_bytes": 2785440
+      },
+      "p95": 1600000,
+      "pages": {
+        "4096": {
+          "access": 11993,
+          "dirty": 7937,
+          "read": 11885
+        },
+        "65536": {
+          "access": 4582,
+          "dirty": 2615,
+          "read": 4582
+        }
+      },
+      "payload_placement_digest": "30a657c9136e502e49b23dbec378a3a31f8b92c54b56d041fd35210e1c326763",
+      "phases": {
+        "ack": {
+          "access64": 559,
+          "charge": 89440000,
+          "dirty64": 559,
+          "executions": 108,
+          "work": {
+            "ack_callbacks": 108,
+            "frames_acknowledged": 1536
+          }
+        },
+        "cleanup": {
+          "access64": 96,
+          "charge": 15360000,
+          "dirty64": 96,
+          "executions": 44,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 240,
+          "charge": 34560000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 1306,
+          "charge": 154480000,
+          "dirty64": 625,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_received": 1536,
+            "receive_batches": 108
+          }
+        },
+        "send": {
+          "access64": 1282,
+          "charge": 134560000,
+          "dirty64": 400,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_sent": 1536,
+            "send_batches": 108
+          }
+        },
+        "turn": {
+          "access64": 1099,
+          "charge": 147360000,
+          "dirty64": 743,
+          "executions": 124,
+          "work": {
+            "frames_consumed": 1536,
+            "local_steps": 192,
+            "observations": 768,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 768,
+            "remote_launches": 768,
+            "requests": 768,
+            "results": 768,
+            "scheduler_items": 3264,
+            "steps": 1728,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-packed",
+      "probe": "fanout-12-child-heads-512",
+      "seconds": 3.523452117922716,
+      "seed": 1,
+      "trace_digest": "8472fbfcb2dfddb35fbd1a487645703ddbea123d9276fbda5ebb787b6eefca2e",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4608,
+        "phases": {
+          "ack": 108,
+          "cleanup": 44,
+          "ingress": 64,
+          "receive": 108,
+          "send": 108,
+          "setup": 4,
+          "turn": 124
+        },
+        "work": {
+          "ack_callbacks": 108,
+          "admissions": 64,
+          "copied_bytes": 841728,
+          "frames_acknowledged": 1536,
+          "frames_consumed": 1536,
+          "frames_received": 1536,
+          "frames_sent": 1536,
+          "local_steps": 192,
+          "observations": 768,
+          "pruned_records": 448,
+          "receive_batches": 108,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 768,
+          "remote_launches": 768,
+          "requests": 768,
+          "results": 768,
+          "scheduler_items": 3264,
+          "send_batches": 108,
+          "steps": 1728,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 108,
+        "admissions": 64,
+        "copied_bytes": 841728,
+        "frames_acknowledged": 1536,
+        "frames_consumed": 1536,
+        "frames_received": 1536,
+        "frames_sent": 1536,
+        "local_steps": 192,
+        "observations": 768,
+        "pruned_records": 448,
+        "receive_batches": 108,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 768,
+        "remote_launches": 768,
+        "requests": 768,
+        "results": 768,
+        "scheduler_items": 3264,
+        "send_batches": 108,
+        "steps": 1728,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 443440000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 12,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 556,
+      "final_digest": "2b12648e45dc4450cfbdc712c9804e904742b5cbb9192319973cdc2cbdb3c747",
+      "max": 1440000,
+      "memory": {
+        "active_segment_capacity_bytes": 1376256,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 39904,
+        "backing_capacity_bytes": 3407872,
+        "backing_header_bytes": 3328,
+        "backing_summary_bank_capacity_bytes": 65536,
+        "backing_summary_bytes_used": 1664,
+        "backing_tail_bytes": 209664,
+        "backings_created": 52,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 400384,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 1818624,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 3112960,
+          "live_objects": 7565,
+          "live_payload_bytes": 1506304,
+          "live_slot_capacity_bytes": 2657792,
+          "occupied_slot_regions_64k": 52
+        },
+        "groups_created": 36,
+        "high_water_bytes": 3932160,
+        "live_object_header_bytes": 73728,
+        "live_objects": 4608,
+        "live_payload_bytes": 772608,
+        "live_slot_capacity_bytes": 1246720,
+        "occupied_slot_regions_64k": 24,
+        "reserved_capacity_bytes": 3670016,
+        "reserved_data_capacity_bytes": 3407872,
+        "reusable_empty_capacity_bytes": 1835008,
+        "segments_created": 760,
+        "stranded_slot_capacity_bytes": 108032,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 3162112,
+          "live_objects": 7568,
+          "live_payload_bytes": 1523200,
+          "live_slot_capacity_bytes": 2682368,
+          "occupied_slot_regions_64k": 52
+        },
+        "unused_reserved_bytes": 2783776
+      },
+      "p95": 1280000,
+      "pages": {
+        "4096": {
+          "access": 10169,
+          "dirty": 8337,
+          "read": 10061
+        },
+        "65536": {
+          "access": 2928,
+          "dirty": 2615,
+          "read": 2928
+        }
+      },
+      "payload_placement_digest": "30a657c9136e502e49b23dbec378a3a31f8b92c54b56d041fd35210e1c326763",
+      "phases": {
+        "ack": {
+          "access64": 559,
+          "charge": 89440000,
+          "dirty64": 559,
+          "executions": 108,
+          "work": {
+            "ack_callbacks": 108,
+            "frames_acknowledged": 1536
+          }
+        },
+        "cleanup": {
+          "access64": 96,
+          "charge": 15360000,
+          "dirty64": 96,
+          "executions": 44,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 192,
+          "charge": 30720000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 625,
+          "charge": 100000000,
+          "dirty64": 625,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_received": 1536,
+            "receive_batches": 108
+          }
+        },
+        "send": {
+          "access64": 603,
+          "charge": 80240000,
+          "dirty64": 400,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_sent": 1536,
+            "send_batches": 108
+          }
+        },
+        "turn": {
+          "access64": 853,
+          "charge": 127680000,
+          "dirty64": 743,
+          "executions": 124,
+          "work": {
+            "frames_consumed": 1536,
+            "local_steps": 192,
+            "observations": 768,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 768,
+            "remote_launches": 768,
+            "requests": 768,
+            "results": 768,
+            "scheduler_items": 3264,
+            "steps": 1728,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-compact",
+      "probe": "fanout-12-child-heads-512",
+      "seconds": 3.5568431379506364,
+      "seed": 1,
+      "trace_digest": "8472fbfcb2dfddb35fbd1a487645703ddbea123d9276fbda5ebb787b6eefca2e",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4608,
+        "phases": {
+          "ack": 108,
+          "cleanup": 44,
+          "ingress": 64,
+          "receive": 108,
+          "send": 108,
+          "setup": 4,
+          "turn": 124
+        },
+        "work": {
+          "ack_callbacks": 108,
+          "admissions": 64,
+          "copied_bytes": 841728,
+          "frames_acknowledged": 1536,
+          "frames_consumed": 1536,
+          "frames_received": 1536,
+          "frames_sent": 1536,
+          "local_steps": 192,
+          "observations": 768,
+          "pruned_records": 448,
+          "receive_batches": 108,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 768,
+          "remote_launches": 768,
+          "requests": 768,
+          "results": 768,
+          "scheduler_items": 3264,
+          "send_batches": 108,
+          "steps": 1728,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 108,
+        "admissions": 64,
+        "copied_bytes": 841728,
+        "frames_acknowledged": 1536,
+        "frames_consumed": 1536,
+        "frames_received": 1536,
+        "frames_sent": 1536,
+        "local_steps": 192,
+        "observations": 768,
+        "pruned_records": 448,
+        "receive_batches": 108,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 768,
+        "remote_launches": 768,
+        "requests": 768,
+        "results": 768,
+        "scheduler_items": 3264,
+        "send_batches": 108,
+        "steps": 1728,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 449840000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 12,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 556,
+      "final_digest": "2b12648e45dc4450cfbdc712c9804e904742b5cbb9192319973cdc2cbdb3c747",
+      "max": 1760000,
+      "memory": {
+        "active_segment_capacity_bytes": 1835008,
+        "alignment_padding_bytes": 16384,
+        "allocator_control_bytes_used": 6752,
+        "backing_capacity_bytes": 0,
+        "backing_header_bytes": 0,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 0,
+        "backings_created": 0,
+        "capacity_bins_created": 4,
+        "class_slack_bytes": 400384,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 0,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 4521984,
+          "live_objects": 7565,
+          "live_payload_bytes": 1899520,
+          "live_slot_capacity_bytes": 3444224,
+          "occupied_slot_regions_64k": 69
+        },
+        "groups_created": 28,
+        "high_water_bytes": 4997120,
+        "live_object_header_bytes": 73728,
+        "live_objects": 4608,
+        "live_payload_bytes": 772608,
+        "live_slot_capacity_bytes": 1246720,
+        "occupied_slot_regions_64k": 28,
+        "reserved_capacity_bytes": 4980736,
+        "reserved_data_capacity_bytes": 4718592,
+        "reusable_empty_capacity_bytes": 2883584,
+        "segments_created": 72,
+        "stranded_slot_capacity_bytes": 586496,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 4718592,
+          "live_objects": 7568,
+          "live_payload_bytes": 1916416,
+          "live_slot_capacity_bytes": 3468800,
+          "occupied_slot_regions_64k": 72
+        },
+        "unused_reserved_bytes": 4127648
+      },
+      "p95": 1280000,
+      "pages": {
+        "4096": {
+          "access": 9549,
+          "dirty": 7694,
+          "read": 8696
+        },
+        "65536": {
+          "access": 2977,
+          "dirty": 2646,
+          "read": 2861
+        }
+      },
+      "payload_placement_digest": "65b857d07fc1b01429a86cbfbfa95db9b3aed88557e44bdd11eea3de68c6c9c1",
+      "phases": {
+        "ack": {
+          "access64": 492,
+          "charge": 78720000,
+          "dirty64": 492,
+          "executions": 108,
+          "work": {
+            "ack_callbacks": 108,
+            "frames_acknowledged": 1536
+          }
+        },
+        "cleanup": {
+          "access64": 88,
+          "charge": 14080000,
+          "dirty64": 88,
+          "executions": 44,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 320,
+          "charge": 51200000,
+          "dirty64": 320,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 512,
+          "charge": 81920000,
+          "dirty64": 512,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_received": 1536,
+            "receive_batches": 108
+          }
+        },
+        "send": {
+          "access64": 600,
+          "charge": 82560000,
+          "dirty64": 432,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_sent": 1536,
+            "send_batches": 108
+          }
+        },
+        "turn": {
+          "access64": 965,
+          "charge": 141360000,
+          "dirty64": 802,
+          "executions": 124,
+          "work": {
+            "frames_consumed": 1536,
+            "local_steps": 192,
+            "observations": 768,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 768,
+            "remote_launches": 768,
+            "requests": 768,
+            "results": 768,
+            "scheduler_items": 3264,
+            "steps": 1728,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "dense",
+      "probe": "fanout-12-child-heads-1024",
+      "seconds": 3.3545605270192027,
+      "seed": 1,
+      "trace_digest": "1f4c4c01be1c8df42ce7b6f841e6147acb98bee8697541ec83469be301eac2de",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4608,
+        "phases": {
+          "ack": 108,
+          "cleanup": 44,
+          "ingress": 64,
+          "receive": 108,
+          "send": 108,
+          "setup": 4,
+          "turn": 124
+        },
+        "work": {
+          "ack_callbacks": 108,
+          "admissions": 64,
+          "copied_bytes": 841728,
+          "frames_acknowledged": 1536,
+          "frames_consumed": 1536,
+          "frames_received": 1536,
+          "frames_sent": 1536,
+          "local_steps": 192,
+          "observations": 768,
+          "pruned_records": 448,
+          "receive_batches": 108,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 768,
+          "remote_launches": 768,
+          "requests": 768,
+          "results": 768,
+          "scheduler_items": 3264,
+          "send_batches": 108,
+          "steps": 1728,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 108,
+        "admissions": 64,
+        "copied_bytes": 841728,
+        "frames_acknowledged": 1536,
+        "frames_consumed": 1536,
+        "frames_received": 1536,
+        "frames_sent": 1536,
+        "local_steps": 192,
+        "observations": 768,
+        "pruned_records": 448,
+        "receive_batches": 108,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 768,
+        "remote_launches": 768,
+        "requests": 768,
+        "results": 768,
+        "scheduler_items": 3264,
+        "send_batches": 108,
+        "steps": 1728,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 606880000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 12,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 556,
+      "final_digest": "2b12648e45dc4450cfbdc712c9804e904742b5cbb9192319973cdc2cbdb3c747",
+      "max": 2000000,
+      "memory": {
+        "active_segment_capacity_bytes": 1376256,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 36864,
+        "backing_capacity_bytes": 4456448,
+        "backing_header_bytes": 4352,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 274176,
+        "backings_created": 68,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 400384,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 2801664,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 3899392,
+          "live_objects": 7565,
+          "live_payload_bytes": 1899520,
+          "live_slot_capacity_bytes": 3444224,
+          "occupied_slot_regions_64k": 68
+        },
+        "groups_created": 32,
+        "high_water_bytes": 4980736,
+        "live_object_header_bytes": 73728,
+        "live_objects": 4608,
+        "live_payload_bytes": 772608,
+        "live_slot_capacity_bytes": 1246720,
+        "occupied_slot_regions_64k": 24,
+        "reserved_capacity_bytes": 4718592,
+        "reserved_data_capacity_bytes": 4456448,
+        "reusable_empty_capacity_bytes": 2883584,
+        "segments_created": 616,
+        "stranded_slot_capacity_bytes": 108032,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 3948544,
+          "live_objects": 7568,
+          "live_payload_bytes": 1916416,
+          "live_slot_capacity_bytes": 3468800,
+          "occupied_slot_regions_64k": 68
+        },
+        "unused_reserved_bytes": 3835392
+      },
+      "p95": 1840000,
+      "pages": {
+        "4096": {
+          "access": 12194,
+          "dirty": 8204,
+          "read": 11752
+        },
+        "65536": {
+          "access": 4807,
+          "dirty": 2779,
+          "read": 4807
+        }
+      },
+      "payload_placement_digest": "cd8382a6d8fc10fd381d31afb70c47c1ccdffaf5d9b6273d93aa5991b41839cf",
+      "phases": {
+        "ack": {
+          "access64": 633,
+          "charge": 101280000,
+          "dirty64": 633,
+          "executions": 108,
+          "work": {
+            "ack_callbacks": 108,
+            "frames_acknowledged": 1536
+          }
+        },
+        "cleanup": {
+          "access64": 94,
+          "charge": 15040000,
+          "dirty64": 94,
+          "executions": 44,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 240,
+          "charge": 34560000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 1300,
+          "charge": 154240000,
+          "dirty64": 628,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_received": 1536,
+            "receive_batches": 108
+          }
+        },
+        "send": {
+          "access64": 1316,
+          "charge": 137280000,
+          "dirty64": 400,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_sent": 1536,
+            "send_batches": 108
+          }
+        },
+        "turn": {
+          "access64": 1224,
+          "charge": 164480000,
+          "dirty64": 832,
+          "executions": 124,
+          "work": {
+            "frames_consumed": 1536,
+            "local_steps": 192,
+            "observations": 768,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 768,
+            "remote_launches": 768,
+            "requests": 768,
+            "results": 768,
+            "scheduler_items": 3264,
+            "steps": 1728,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-packed",
+      "probe": "fanout-12-child-heads-1024",
+      "seconds": 3.589974835049361,
+      "seed": 1,
+      "trace_digest": "1f4c4c01be1c8df42ce7b6f841e6147acb98bee8697541ec83469be301eac2de",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4608,
+        "phases": {
+          "ack": 108,
+          "cleanup": 44,
+          "ingress": 64,
+          "receive": 108,
+          "send": 108,
+          "setup": 4,
+          "turn": 124
+        },
+        "work": {
+          "ack_callbacks": 108,
+          "admissions": 64,
+          "copied_bytes": 841728,
+          "frames_acknowledged": 1536,
+          "frames_consumed": 1536,
+          "frames_received": 1536,
+          "frames_sent": 1536,
+          "local_steps": 192,
+          "observations": 768,
+          "pruned_records": 448,
+          "receive_batches": 108,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 768,
+          "remote_launches": 768,
+          "requests": 768,
+          "results": 768,
+          "scheduler_items": 3264,
+          "send_batches": 108,
+          "steps": 1728,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 108,
+        "admissions": 64,
+        "copied_bytes": 841728,
+        "frames_acknowledged": 1536,
+        "frames_consumed": 1536,
+        "frames_received": 1536,
+        "frames_sent": 1536,
+        "local_steps": 192,
+        "observations": 768,
+        "pruned_records": 448,
+        "receive_batches": 108,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 768,
+        "remote_launches": 768,
+        "requests": 768,
+        "results": 768,
+        "scheduler_items": 3264,
+        "send_batches": 108,
+        "steps": 1728,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 478000000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 12,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 556,
+      "final_digest": "2b12648e45dc4450cfbdc712c9804e904742b5cbb9192319973cdc2cbdb3c747",
+      "max": 1600000,
+      "memory": {
+        "active_segment_capacity_bytes": 1376256,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 39040,
+        "backing_capacity_bytes": 4456448,
+        "backing_header_bytes": 4352,
+        "backing_summary_bank_capacity_bytes": 65536,
+        "backing_summary_bytes_used": 2176,
+        "backing_tail_bytes": 274176,
+        "backings_created": 68,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 400384,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 2801664,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 3899392,
+          "live_objects": 7565,
+          "live_payload_bytes": 1899520,
+          "live_slot_capacity_bytes": 3444224,
+          "occupied_slot_regions_64k": 68
+        },
+        "groups_created": 32,
+        "high_water_bytes": 4980736,
+        "live_object_header_bytes": 73728,
+        "live_objects": 4608,
+        "live_payload_bytes": 772608,
+        "live_slot_capacity_bytes": 1246720,
+        "occupied_slot_regions_64k": 24,
+        "reserved_capacity_bytes": 4718592,
+        "reserved_data_capacity_bytes": 4456448,
+        "reusable_empty_capacity_bytes": 2883584,
+        "segments_created": 616,
+        "stranded_slot_capacity_bytes": 108032,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 3948544,
+          "live_objects": 7568,
+          "live_payload_bytes": 1916416,
+          "live_slot_capacity_bytes": 3468800,
+          "occupied_slot_regions_64k": 68
+        },
+        "unused_reserved_bytes": 3833216
+      },
+      "p95": 1280000,
+      "pages": {
+        "4096": {
+          "access": 10435,
+          "dirty": 8591,
+          "read": 9993
+        },
+        "65536": {
+          "access": 3196,
+          "dirty": 2779,
+          "read": 3196
+        }
+      },
+      "payload_placement_digest": "cd8382a6d8fc10fd381d31afb70c47c1ccdffaf5d9b6273d93aa5991b41839cf",
+      "phases": {
+        "ack": {
+          "access64": 633,
+          "charge": 101280000,
+          "dirty64": 633,
+          "executions": 108,
+          "work": {
+            "ack_callbacks": 108,
+            "frames_acknowledged": 1536
+          }
+        },
+        "cleanup": {
+          "access64": 94,
+          "charge": 15040000,
+          "dirty64": 94,
+          "executions": 44,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 192,
+          "charge": 30720000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 628,
+          "charge": 100480000,
+          "dirty64": 628,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_received": 1536,
+            "receive_batches": 108
+          }
+        },
+        "send": {
+          "access64": 707,
+          "charge": 88560000,
+          "dirty64": 400,
+          "executions": 108,
+          "work": {
+            "copied_bytes": 420864,
+            "frames_sent": 1536,
+            "send_batches": 108
+          }
+        },
+        "turn": {
+          "access64": 942,
+          "charge": 141920000,
+          "dirty64": 832,
+          "executions": 124,
+          "work": {
+            "frames_consumed": 1536,
+            "local_steps": 192,
+            "observations": 768,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 768,
+            "remote_launches": 768,
+            "requests": 768,
+            "results": 768,
+            "scheduler_items": 3264,
+            "steps": 1728,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-compact",
+      "probe": "fanout-12-child-heads-1024",
+      "seconds": 3.6103491300018504,
+      "seed": 1,
+      "trace_digest": "1f4c4c01be1c8df42ce7b6f841e6147acb98bee8697541ec83469be301eac2de",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4608,
+        "phases": {
+          "ack": 108,
+          "cleanup": 44,
+          "ingress": 64,
+          "receive": 108,
+          "send": 108,
+          "setup": 4,
+          "turn": 124
+        },
+        "work": {
+          "ack_callbacks": 108,
+          "admissions": 64,
+          "copied_bytes": 841728,
+          "frames_acknowledged": 1536,
+          "frames_consumed": 1536,
+          "frames_received": 1536,
+          "frames_sent": 1536,
+          "local_steps": 192,
+          "observations": 768,
+          "pruned_records": 448,
+          "receive_batches": 108,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 768,
+          "remote_launches": 768,
+          "requests": 768,
+          "results": 768,
+          "scheduler_items": 3264,
+          "send_batches": 108,
+          "steps": 1728,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 108,
+        "admissions": 64,
+        "copied_bytes": 841728,
+        "frames_acknowledged": 1536,
+        "frames_consumed": 1536,
+        "frames_received": 1536,
+        "frames_sent": 1536,
+        "local_steps": 192,
+        "observations": 768,
+        "pruned_records": 448,
+        "receive_batches": 108,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 768,
+        "remote_launches": 768,
+        "requests": 768,
+        "results": 768,
+        "scheduler_items": 3264,
+        "send_batches": 108,
+        "steps": 1728,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 168880000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 8192,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 200,
+      "final_digest": "d195aa1eeb6e80fe6bfb84af0671c0071e45974f19ef5838c7fb884765486d44",
+      "max": 2400000,
+      "memory": {
+        "active_segment_capacity_bytes": 10223616,
+        "alignment_padding_bytes": 16384,
+        "allocator_control_bytes_used": 14112,
+        "backing_capacity_bytes": 0,
+        "backing_header_bytes": 0,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 0,
+        "backings_created": 0,
+        "capacity_bins_created": 4,
+        "class_slack_bytes": 3030656,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 0,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 10551296,
+          "live_objects": 35877,
+          "live_payload_bytes": 6064512,
+          "live_slot_capacity_bytes": 9725440,
+          "occupied_slot_regions_64k": 161
+        },
+        "groups_created": 28,
+        "high_water_bytes": 11026432,
+        "live_object_header_bytes": 563072,
+        "live_objects": 35192,
+        "live_payload_bytes": 5971968,
+        "live_slot_capacity_bytes": 9565696,
+        "occupied_slot_regions_64k": 156,
+        "reserved_capacity_bytes": 11010048,
+        "reserved_data_capacity_bytes": 10747904,
+        "reusable_empty_capacity_bytes": 524288,
+        "segments_created": 164,
+        "stranded_slot_capacity_bytes": 647936,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 10747904,
+          "live_objects": 35880,
+          "live_payload_bytes": 6073344,
+          "live_slot_capacity_bytes": 9737728,
+          "occupied_slot_regions_64k": 164
+        },
+        "unused_reserved_bytes": 4460896
+      },
+      "p95": 2160000,
+      "pages": {
+        "4096": {
+          "access": 2732,
+          "dirty": 2093,
+          "read": 2548
+        },
+        "65536": {
+          "access": 1148,
+          "dirty": 963,
+          "read": 1120
+        }
+      },
+      "payload_placement_digest": "804613454731742a65f41dd65282358c33fef8fc2976486a5440fec238fc3719",
+      "phases": {
+        "ack": {
+          "access64": 112,
+          "charge": 17920000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 40,
+          "charge": 6400000,
+          "dirty64": 40,
+          "executions": 20,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 320,
+          "charge": 51200000,
+          "dirty64": 320,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 128,
+          "charge": 20480000,
+          "dirty64": 128,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 140,
+          "charge": 20160000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 408,
+          "charge": 52720000,
+          "dirty64": 251,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "dense",
+      "probe": "mixed-map-size-8192",
+      "seconds": 2.5917850979603827,
+      "seed": 1,
+      "trace_digest": "7f1b56231a2f5d7e9ff9753561b061cc9dd1313ec0e9bcf5e773e9e0a47e6b6e",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 35192,
+        "phases": {
+          "ack": 28,
+          "cleanup": 20,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 448,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 448,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 387680000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 8192,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 200,
+      "final_digest": "d195aa1eeb6e80fe6bfb84af0671c0071e45974f19ef5838c7fb884765486d44",
+      "max": 4640000,
+      "memory": {
+        "active_segment_capacity_bytes": 10338304,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 214784,
+        "backing_capacity_bytes": 11272192,
+        "backing_header_bytes": 11008,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 693504,
+        "backings_created": 172,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 3030656,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 229376,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 10518528,
+          "live_objects": 35877,
+          "live_payload_bytes": 6064512,
+          "live_slot_capacity_bytes": 9725440,
+          "occupied_slot_regions_64k": 172
+        },
+        "groups_created": 32,
+        "high_water_bytes": 11796480,
+        "live_object_header_bytes": 563072,
+        "live_objects": 35192,
+        "live_payload_bytes": 5971968,
+        "live_slot_capacity_bytes": 9565696,
+        "occupied_slot_regions_64k": 172,
+        "reserved_capacity_bytes": 11534336,
+        "reserved_data_capacity_bytes": 11272192,
+        "reusable_empty_capacity_bytes": 0,
+        "segments_created": 2568,
+        "stranded_slot_capacity_bytes": 611072,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 10567680,
+          "live_objects": 35880,
+          "live_payload_bytes": 6073344,
+          "live_slot_capacity_bytes": 9737728,
+          "occupied_slot_regions_64k": 172
+        },
+        "unused_reserved_bytes": 4784512
+      },
+      "p95": 3920000,
+      "pages": {
+        "4096": {
+          "access": 6232,
+          "dirty": 2325,
+          "read": 6204
+        },
+        "65536": {
+          "access": 4067,
+          "dirty": 779,
+          "read": 4067
+        }
+      },
+      "payload_placement_digest": "9749040d13b92f4aa712092243f3154e9fb909c574b3731619f413445ecc437d",
+      "phases": {
+        "ack": {
+          "access64": 104,
+          "charge": 16640000,
+          "dirty64": 104,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 57,
+          "charge": 9120000,
+          "dirty64": 57,
+          "executions": 20,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 672,
+          "charge": 69120000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 1232,
+          "charge": 106800000,
+          "dirty64": 103,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 1232,
+          "charge": 106240000,
+          "dirty64": 96,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 770,
+          "charge": 79760000,
+          "dirty64": 227,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-packed",
+      "probe": "mixed-map-size-8192",
+      "seconds": 2.877774731023237,
+      "seed": 1,
+      "trace_digest": "7f1b56231a2f5d7e9ff9753561b061cc9dd1313ec0e9bcf5e773e9e0a47e6b6e",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 35192,
+        "phases": {
+          "ack": 28,
+          "cleanup": 20,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 448,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 448,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 137280000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 8192,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 200,
+      "final_digest": "d195aa1eeb6e80fe6bfb84af0671c0071e45974f19ef5838c7fb884765486d44",
+      "max": 2400000,
+      "memory": {
+        "active_segment_capacity_bytes": 10338304,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 220288,
+        "backing_capacity_bytes": 11272192,
+        "backing_header_bytes": 11008,
+        "backing_summary_bank_capacity_bytes": 65536,
+        "backing_summary_bytes_used": 5504,
+        "backing_tail_bytes": 693504,
+        "backings_created": 172,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 3030656,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 229376,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 10518528,
+          "live_objects": 35877,
+          "live_payload_bytes": 6064512,
+          "live_slot_capacity_bytes": 9725440,
+          "occupied_slot_regions_64k": 172
+        },
+        "groups_created": 32,
+        "high_water_bytes": 11796480,
+        "live_object_header_bytes": 563072,
+        "live_objects": 35192,
+        "live_payload_bytes": 5971968,
+        "live_slot_capacity_bytes": 9565696,
+        "occupied_slot_regions_64k": 172,
+        "reserved_capacity_bytes": 11534336,
+        "reserved_data_capacity_bytes": 11272192,
+        "reusable_empty_capacity_bytes": 0,
+        "segments_created": 2568,
+        "stranded_slot_capacity_bytes": 611072,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 10567680,
+          "live_objects": 35880,
+          "live_payload_bytes": 6073344,
+          "live_slot_capacity_bytes": 9737728,
+          "occupied_slot_regions_64k": 172
+        },
+        "unused_reserved_bytes": 4779008
+      },
+      "p95": 2080000,
+      "pages": {
+        "4096": {
+          "access": 3090,
+          "dirty": 2442,
+          "read": 3062
+        },
+        "65536": {
+          "access": 937,
+          "dirty": 779,
+          "read": 937
+        }
+      },
+      "payload_placement_digest": "9749040d13b92f4aa712092243f3154e9fb909c574b3731619f413445ecc437d",
+      "phases": {
+        "ack": {
+          "access64": 104,
+          "charge": 16640000,
+          "dirty64": 104,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 57,
+          "charge": 9120000,
+          "dirty64": 57,
+          "executions": 20,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 192,
+          "charge": 30720000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 103,
+          "charge": 16480000,
+          "dirty64": 103,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 104,
+          "charge": 16000000,
+          "dirty64": 96,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 377,
+          "charge": 48320000,
+          "dirty64": 227,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-compact",
+      "probe": "mixed-map-size-8192",
+      "seconds": 2.935244412976317,
+      "seed": 1,
+      "trace_digest": "7f1b56231a2f5d7e9ff9753561b061cc9dd1313ec0e9bcf5e773e9e0a47e6b6e",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 35192,
+        "phases": {
+          "ack": 28,
+          "cleanup": 20,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 448,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 448,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 195360000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 50000,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 200,
+      "final_digest": "48595d60830b4aa6b8adb82ce4962dfa5aef2c809283b8edaf7a2d02e4174a6a",
+      "max": 4000000,
+      "memory": {
+        "active_segment_capacity_bytes": 58982400,
+        "alignment_padding_bytes": 16384,
+        "allocator_control_bytes_used": 73632,
+        "backing_capacity_bytes": 0,
+        "backing_header_bytes": 0,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 0,
+        "backings_created": 0,
+        "capacity_bins_created": 4,
+        "class_slack_bytes": 18371968,
+        "directory_capacity_bytes": 524288,
+        "free_backing_unit_bytes": 0,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 59310080,
+          "live_objects": 214261,
+          "live_payload_bytes": 36390272,
+          "live_slot_capacity_bytes": 58246656,
+          "occupied_slot_regions_64k": 905
+        },
+        "groups_created": 28,
+        "high_water_bytes": 60047360,
+        "live_object_header_bytes": 3417216,
+        "live_objects": 213576,
+        "live_payload_bytes": 36297728,
+        "live_slot_capacity_bytes": 58086912,
+        "occupied_slot_regions_64k": 900,
+        "reserved_capacity_bytes": 60030976,
+        "reserved_data_capacity_bytes": 59506688,
+        "reusable_empty_capacity_bytes": 524288,
+        "segments_created": 908,
+        "stranded_slot_capacity_bytes": 837888,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 59506688,
+          "live_objects": 214264,
+          "live_payload_bytes": 36399104,
+          "live_slot_capacity_bytes": 58258944,
+          "occupied_slot_regions_64k": 908
+        },
+        "unused_reserved_bytes": 20242400
+      },
+      "p95": 3600000,
+      "pages": {
+        "4096": {
+          "access": 3108,
+          "dirty": 2253,
+          "read": 2924
+        },
+        "65536": {
+          "access": 1395,
+          "dirty": 1047,
+          "read": 1367
+        }
+      },
+      "payload_placement_digest": "d09e73f9d25381be5040aef0c5bba7f22ca61ba56db99ab092b36722dbb140b3",
+      "phases": {
+        "ack": {
+          "access64": 112,
+          "charge": 17920000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 40,
+          "charge": 6400000,
+          "dirty64": 40,
+          "executions": 20,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 320,
+          "charge": 51200000,
+          "dirty64": 320,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 128,
+          "charge": 20480000,
+          "dirty64": 128,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 140,
+          "charge": 20160000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 655,
+          "charge": 79200000,
+          "dirty64": 335,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "dense",
+      "probe": "mixed-map-size-50000",
+      "seconds": 12.037989225937054,
+      "seed": 1,
+      "trace_digest": "0bf4b75c62ea8279ab0f1305b60a6c1848c9e9b5f3832a2afee56d04590a76fc",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 213576,
+        "phases": {
+          "ack": 28,
+          "cleanup": 20,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 448,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 448,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 1797360000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 50000,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 200,
+      "final_digest": "48595d60830b4aa6b8adb82ce4962dfa5aef2c809283b8edaf7a2d02e4174a6a",
+      "max": 22240000,
+      "memory": {
+        "active_segment_capacity_bytes": 62521344,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 1288512,
+        "backing_capacity_bytes": 67108864,
+        "backing_header_bytes": 65536,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 4128768,
+        "backings_created": 1024,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 18371968,
+        "directory_capacity_bytes": 524288,
+        "free_backing_unit_bytes": 393216,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 62701568,
+          "live_objects": 214261,
+          "live_payload_bytes": 36390272,
+          "live_slot_capacity_bytes": 58246656,
+          "occupied_slot_regions_64k": 1024
+        },
+        "groups_created": 32,
+        "high_water_bytes": 67895296,
+        "live_object_header_bytes": 3417216,
+        "live_objects": 213576,
+        "live_payload_bytes": 36297728,
+        "live_slot_capacity_bytes": 58086912,
+        "occupied_slot_regions_64k": 1020,
+        "reserved_capacity_bytes": 67633152,
+        "reserved_data_capacity_bytes": 67108864,
+        "reusable_empty_capacity_bytes": 262144,
+        "segments_created": 15308,
+        "stranded_slot_capacity_bytes": 3457536,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 62750720,
+          "live_objects": 214264,
+          "live_payload_bytes": 36399104,
+          "live_slot_capacity_bytes": 58258944,
+          "occupied_slot_regions_64k": 1024
+        },
+        "unused_reserved_bytes": 26629696
+      },
+      "p95": 21120000,
+      "pages": {
+        "4096": {
+          "access": 23427,
+          "dirty": 2309,
+          "read": 23399
+        },
+        "65536": {
+          "access": 21410,
+          "dirty": 1057,
+          "read": 21410
+        }
+      },
+      "payload_placement_digest": "188f796e493dabcaa309accd839d7be662012fe0a4e5e35724cc00a56f201aa2",
+      "phases": {
+        "ack": {
+          "access64": 136,
+          "charge": 21760000,
+          "dirty64": 136,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 71,
+          "charge": 11360000,
+          "dirty64": 71,
+          "executions": 20,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 3292,
+          "charge": 283840000,
+          "dirty64": 256,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 7220,
+          "charge": 588800000,
+          "dirty64": 140,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 7212,
+          "charge": 588480000,
+          "dirty64": 144,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 3479,
+          "charge": 303120000,
+          "dirty64": 310,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-packed",
+      "probe": "mixed-map-size-50000",
+      "seconds": 17.56766103801783,
+      "seed": 1,
+      "trace_digest": "0bf4b75c62ea8279ab0f1305b60a6c1848c9e9b5f3832a2afee56d04590a76fc",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 213576,
+        "phases": {
+          "ack": 28,
+          "cleanup": 20,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 448,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 448,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 195600000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 50000,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 200,
+      "final_digest": "48595d60830b4aa6b8adb82ce4962dfa5aef2c809283b8edaf7a2d02e4174a6a",
+      "max": 3920000,
+      "memory": {
+        "active_segment_capacity_bytes": 62521344,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 1321280,
+        "backing_capacity_bytes": 67108864,
+        "backing_header_bytes": 65536,
+        "backing_summary_bank_capacity_bytes": 65536,
+        "backing_summary_bytes_used": 32768,
+        "backing_tail_bytes": 4128768,
+        "backings_created": 1024,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 18371968,
+        "directory_capacity_bytes": 524288,
+        "free_backing_unit_bytes": 393216,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 62701568,
+          "live_objects": 214261,
+          "live_payload_bytes": 36390272,
+          "live_slot_capacity_bytes": 58246656,
+          "occupied_slot_regions_64k": 1024
+        },
+        "groups_created": 32,
+        "high_water_bytes": 67895296,
+        "live_object_header_bytes": 3417216,
+        "live_objects": 213576,
+        "live_payload_bytes": 36297728,
+        "live_slot_capacity_bytes": 58086912,
+        "occupied_slot_regions_64k": 1020,
+        "reserved_capacity_bytes": 67633152,
+        "reserved_data_capacity_bytes": 67108864,
+        "reusable_empty_capacity_bytes": 262144,
+        "segments_created": 15308,
+        "stranded_slot_capacity_bytes": 3457536,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 62750720,
+          "live_objects": 214264,
+          "live_payload_bytes": 36399104,
+          "live_slot_capacity_bytes": 58258944,
+          "occupied_slot_regions_64k": 1024
+        },
+        "unused_reserved_bytes": 26596928
+      },
+      "p95": 3360000,
+      "pages": {
+        "4096": {
+          "access": 3448,
+          "dirty": 2426,
+          "read": 3420
+        },
+        "65536": {
+          "access": 1388,
+          "dirty": 1057,
+          "read": 1388
+        }
+      },
+      "payload_placement_digest": "188f796e493dabcaa309accd839d7be662012fe0a4e5e35724cc00a56f201aa2",
+      "phases": {
+        "ack": {
+          "access64": 136,
+          "charge": 21760000,
+          "dirty64": 136,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 71,
+          "charge": 11360000,
+          "dirty64": 71,
+          "executions": 20,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 256,
+          "charge": 40960000,
+          "dirty64": 256,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 140,
+          "charge": 22400000,
+          "dirty64": 140,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 152,
+          "charge": 23680000,
+          "dirty64": 144,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 633,
+          "charge": 75440000,
+          "dirty64": 310,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-compact",
+      "probe": "mixed-map-size-50000",
+      "seconds": 19.071236561983824,
+      "seed": 1,
+      "trace_digest": "0bf4b75c62ea8279ab0f1305b60a6c1848c9e9b5f3832a2afee56d04590a76fc",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 213576,
+        "phases": {
+          "ack": 28,
+          "cleanup": 20,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 448,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 448,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 124800000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 48,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 2,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 0,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": false,
+        "local_steps": 8,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 0,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 192
+      },
+      "executions": 198,
+      "final_digest": "6450923ccb303df7f7c66699d5258a83ada78d3e7cc33bf36c0f224e6bf12192",
+      "max": 640000,
+      "memory": {
+        "active_segment_capacity_bytes": 262144,
+        "alignment_padding_bytes": 8192,
+        "allocator_control_bytes_used": 784,
+        "backing_capacity_bytes": 0,
+        "backing_header_bytes": 0,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 0,
+        "backings_created": 0,
+        "capacity_bins_created": 2,
+        "class_slack_bytes": 1248,
+        "directory_capacity_bytes": 131072,
+        "free_backing_unit_bytes": 0,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 327680,
+          "live_objects": 213,
+          "live_payload_bytes": 32808,
+          "live_slot_capacity_bytes": 52928,
+          "occupied_slot_regions_64k": 5
+        },
+        "groups_created": 6,
+        "high_water_bytes": 532480,
+        "live_object_header_bytes": 288,
+        "live_objects": 18,
+        "live_payload_bytes": 1792,
+        "live_slot_capacity_bytes": 3328,
+        "occupied_slot_regions_64k": 4,
+        "reserved_capacity_bytes": 524288,
+        "reserved_data_capacity_bytes": 393216,
+        "reusable_empty_capacity_bytes": 131072,
+        "segments_created": 6,
+        "stranded_slot_capacity_bytes": 258560,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 393216,
+          "live_objects": 216,
+          "live_payload_bytes": 33104,
+          "live_slot_capacity_bytes": 53376,
+          "occupied_slot_regions_64k": 6
+        },
+        "unused_reserved_bytes": 521424
+      },
+      "p95": 640000,
+      "pages": {
+        "4096": {
+          "access": 1566,
+          "dirty": 1560,
+          "read": 1554
+        },
+        "65536": {
+          "access": 780,
+          "dirty": 780,
+          "read": 780
+        }
+      },
+      "payload_placement_digest": "7653677efbc268ab4dc46d9207e9c72efe82ee8b904153353412202d5776fd6c",
+      "phases": {
+        "cleanup": {
+          "access64": 12,
+          "charge": 1920000,
+          "dirty64": 12,
+          "executions": 6,
+          "work": {
+            "pruned_records": 192
+          }
+        },
+        "ingress": {
+          "access64": 768,
+          "charge": 122880000,
+          "dirty64": 768,
+          "executions": 192,
+          "work": {
+            "admissions": 192,
+            "local_steps": 1536,
+            "scheduler_items": 1536,
+            "steps": 1536,
+            "workflow_completions": 192
+          }
+        }
+      },
+      "policy": "dense",
+      "probe": "inline-local-cleanup/workflow-turns",
+      "seconds": 0.8975099750095978,
+      "seed": 1,
+      "trace_digest": "4929f6bbdb514df90ffe3473d5986eee33c68f04a61a0f8d8eccdceda3946402",
+      "validation": {
+        "business_writes": 0,
+        "final_live_objects": 18,
+        "phases": {
+          "cleanup": 6,
+          "ingress": 192,
+          "setup": 2
+        },
+        "work": {
+          "admissions": 192,
+          "local_steps": 1536,
+          "pruned_records": 192,
+          "scheduler_items": 1536,
+          "steps": 1536,
+          "workflow_completions": 192
+        }
+      },
+      "work": {
+        "admissions": 192,
+        "local_steps": 1536,
+        "pruned_records": 192,
+        "scheduler_items": 1536,
+        "steps": 1536,
+        "workflow_completions": 192
+      }
+    },
+    {
+      "charge": 63360000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 48,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 2,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 0,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": false,
+        "local_steps": 8,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 0,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 192
+      },
+      "executions": 198,
+      "final_digest": "6450923ccb303df7f7c66699d5258a83ada78d3e7cc33bf36c0f224e6bf12192",
+      "max": 320000,
+      "memory": {
+        "active_segment_capacity_bytes": 16384,
+        "alignment_padding_bytes": 131072,
+        "allocator_control_bytes_used": 1056,
+        "backing_capacity_bytes": 131072,
+        "backing_header_bytes": 128,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 8064,
+        "backings_created": 2,
+        "capacity_bins_created": 4,
+        "class_slack_bytes": 1248,
+        "directory_capacity_bytes": 131072,
+        "free_backing_unit_bytes": 106496,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 69632,
+          "live_objects": 213,
+          "live_payload_bytes": 32808,
+          "live_slot_capacity_bytes": 52928,
+          "occupied_slot_regions_64k": 2
+        },
+        "groups_created": 8,
+        "high_water_bytes": 393216,
+        "live_object_header_bytes": 288,
+        "live_objects": 18,
+        "live_payload_bytes": 1792,
+        "live_slot_capacity_bytes": 3328,
+        "occupied_slot_regions_64k": 2,
+        "reserved_capacity_bytes": 262144,
+        "reserved_data_capacity_bytes": 131072,
+        "reusable_empty_capacity_bytes": 0,
+        "segments_created": 18,
+        "stranded_slot_capacity_bytes": 12800,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 73728,
+          "live_objects": 216,
+          "live_payload_bytes": 33104,
+          "live_slot_capacity_bytes": 53376,
+          "occupied_slot_regions_64k": 2
+        },
+        "unused_reserved_bytes": 259008
+      },
+      "p95": 320000,
+      "pages": {
+        "4096": {
+          "access": 1758,
+          "dirty": 1758,
+          "read": 1758
+        },
+        "65536": {
+          "access": 396,
+          "dirty": 396,
+          "read": 396
+        }
+      },
+      "payload_placement_digest": "980417ae1cae568f0aa8c63aea7bc6f784ba0d2f84b3a999dcad0ee3cc748af1",
+      "phases": {
+        "cleanup": {
+          "access64": 12,
+          "charge": 1920000,
+          "dirty64": 12,
+          "executions": 6,
+          "work": {
+            "pruned_records": 192
+          }
+        },
+        "ingress": {
+          "access64": 384,
+          "charge": 61440000,
+          "dirty64": 384,
+          "executions": 192,
+          "work": {
+            "admissions": 192,
+            "local_steps": 1536,
+            "scheduler_items": 1536,
+            "steps": 1536,
+            "workflow_completions": 192
+          }
+        }
+      },
+      "policy": "shared-packed",
+      "probe": "inline-local-cleanup/workflow-turns",
+      "seconds": 0.9568683429388329,
+      "seed": 1,
+      "trace_digest": "4929f6bbdb514df90ffe3473d5986eee33c68f04a61a0f8d8eccdceda3946402",
+      "validation": {
+        "business_writes": 0,
+        "final_live_objects": 18,
+        "phases": {
+          "cleanup": 6,
+          "ingress": 192,
+          "setup": 2
+        },
+        "work": {
+          "admissions": 192,
+          "local_steps": 1536,
+          "pruned_records": 192,
+          "scheduler_items": 1536,
+          "steps": 1536,
+          "workflow_completions": 192
+        }
+      },
+      "work": {
+        "admissions": 192,
+        "local_steps": 1536,
+        "pruned_records": 192,
+        "scheduler_items": 1536,
+        "steps": 1536,
+        "workflow_completions": 192
+      }
+    },
+    {
+      "charge": 63360000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 48,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 2,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 0,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": false,
+        "local_steps": 8,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 0,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 192
+      },
+      "executions": 198,
+      "final_digest": "6450923ccb303df7f7c66699d5258a83ada78d3e7cc33bf36c0f224e6bf12192",
+      "max": 320000,
+      "memory": {
+        "active_segment_capacity_bytes": 16384,
+        "alignment_padding_bytes": 131072,
+        "allocator_control_bytes_used": 1120,
+        "backing_capacity_bytes": 131072,
+        "backing_header_bytes": 128,
+        "backing_summary_bank_capacity_bytes": 32768,
+        "backing_summary_bytes_used": 64,
+        "backing_tail_bytes": 8064,
+        "backings_created": 2,
+        "capacity_bins_created": 4,
+        "class_slack_bytes": 1248,
+        "directory_capacity_bytes": 131072,
+        "free_backing_unit_bytes": 106496,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 69632,
+          "live_objects": 213,
+          "live_payload_bytes": 32808,
+          "live_slot_capacity_bytes": 52928,
+          "occupied_slot_regions_64k": 2
+        },
+        "groups_created": 8,
+        "high_water_bytes": 393216,
+        "live_object_header_bytes": 288,
+        "live_objects": 18,
+        "live_payload_bytes": 1792,
+        "live_slot_capacity_bytes": 3328,
+        "occupied_slot_regions_64k": 2,
+        "reserved_capacity_bytes": 262144,
+        "reserved_data_capacity_bytes": 131072,
+        "reusable_empty_capacity_bytes": 0,
+        "segments_created": 18,
+        "stranded_slot_capacity_bytes": 12800,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 73728,
+          "live_objects": 216,
+          "live_payload_bytes": 33104,
+          "live_slot_capacity_bytes": 53376,
+          "occupied_slot_regions_64k": 2
+        },
+        "unused_reserved_bytes": 258944
+      },
+      "p95": 320000,
+      "pages": {
+        "4096": {
+          "access": 1956,
+          "dirty": 1956,
+          "read": 1956
+        },
+        "65536": {
+          "access": 396,
+          "dirty": 396,
+          "read": 396
+        }
+      },
+      "payload_placement_digest": "980417ae1cae568f0aa8c63aea7bc6f784ba0d2f84b3a999dcad0ee3cc748af1",
+      "phases": {
+        "cleanup": {
+          "access64": 12,
+          "charge": 1920000,
+          "dirty64": 12,
+          "executions": 6,
+          "work": {
+            "pruned_records": 192
+          }
+        },
+        "ingress": {
+          "access64": 384,
+          "charge": 61440000,
+          "dirty64": 384,
+          "executions": 192,
+          "work": {
+            "admissions": 192,
+            "local_steps": 1536,
+            "scheduler_items": 1536,
+            "steps": 1536,
+            "workflow_completions": 192
+          }
+        }
+      },
+      "policy": "shared-compact",
+      "probe": "inline-local-cleanup/workflow-turns",
+      "seconds": 0.9971820700448006,
+      "seed": 1,
+      "trace_digest": "4929f6bbdb514df90ffe3473d5986eee33c68f04a61a0f8d8eccdceda3946402",
+      "validation": {
+        "business_writes": 0,
+        "final_live_objects": 18,
+        "phases": {
+          "cleanup": 6,
+          "ingress": 192,
+          "setup": 2
+        },
+        "work": {
+          "admissions": 192,
+          "local_steps": 1536,
+          "pruned_records": 192,
+          "scheduler_items": 1536,
+          "steps": 1536,
+          "workflow_completions": 192
+        }
+      },
+      "work": {
+        "admissions": 192,
+        "local_steps": 1536,
+        "pruned_records": 192,
+        "scheduler_items": 1536,
+        "steps": 1536,
+        "workflow_completions": 192
+      }
+    },
+    {
+      "charge": 123360000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 144,
+      "final_digest": "5cc316f101242be18f17d0b4313df8e448afc716cc2a5dbf4eaa5bdb96989224",
+      "max": 1360000,
+      "memory": {
+        "active_segment_capacity_bytes": 1835008,
+        "alignment_padding_bytes": 16384,
+        "allocator_control_bytes_used": 4096,
+        "backing_capacity_bytes": 0,
+        "backing_header_bytes": 0,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 0,
+        "backings_created": 0,
+        "capacity_bins_created": 4,
+        "class_slack_bytes": 400384,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 0,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 2424832,
+          "live_objects": 5517,
+          "live_payload_bytes": 892928,
+          "live_slot_capacity_bytes": 1455616,
+          "occupied_slot_regions_64k": 37
+        },
+        "groups_created": 24,
+        "high_water_bytes": 2899968,
+        "live_object_header_bytes": 73728,
+        "live_objects": 4608,
+        "live_payload_bytes": 772608,
+        "live_slot_capacity_bytes": 1246720,
+        "occupied_slot_regions_64k": 28,
+        "reserved_capacity_bytes": 2883584,
+        "reserved_data_capacity_bytes": 2621440,
+        "reusable_empty_capacity_bytes": 786432,
+        "segments_created": 40,
+        "stranded_slot_capacity_bytes": 586496,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 2621440,
+          "live_objects": 5520,
+          "live_payload_bytes": 909824,
+          "live_slot_capacity_bytes": 1480192,
+          "occupied_slot_regions_64k": 40
+        },
+        "unused_reserved_bytes": 2033152
+      },
+      "p95": 1120000,
+      "pages": {
+        "4096": {
+          "access": 1996,
+          "dirty": 1570,
+          "read": 1904
+        },
+        "65536": {
+          "access": 819,
+          "dirty": 723,
+          "read": 799
+        }
+      },
+      "payload_placement_digest": "9575189e27597926125ee9d9ca52846ca973d245b56ca1425a51001fa995f997",
+      "phases": {
+        "ack": {
+          "access64": 68,
+          "charge": 10880000,
+          "dirty64": 68,
+          "executions": 16,
+          "work": {
+            "ack_callbacks": 16,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 24,
+          "charge": 3840000,
+          "dirty64": 24,
+          "executions": 12,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 431,
+          "charge": 63840000,
+          "dirty64": 367,
+          "executions": 64,
+          "work": {
+            "admissions": 64,
+            "local_steps": 64,
+            "reducer_commits": 64,
+            "reducer_validations": 64,
+            "scheduler_items": 64,
+            "steps": 64
+          }
+        },
+        "receive": {
+          "access64": 80,
+          "charge": 12800000,
+          "dirty64": 80,
+          "executions": 16,
+          "work": {
+            "copied_bytes": 69632,
+            "frames_received": 256,
+            "receive_batches": 16
+          }
+        },
+        "send": {
+          "access64": 84,
+          "charge": 12160000,
+          "dirty64": 68,
+          "executions": 16,
+          "work": {
+            "copied_bytes": 69632,
+            "frames_sent": 256,
+            "send_batches": 16
+          }
+        },
+        "turn": {
+          "access64": 132,
+          "charge": 19840000,
+          "dirty64": 116,
+          "executions": 20,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 128,
+            "observations": 128,
+            "reducer_commits": 128,
+            "reducer_validations": 128,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 640,
+            "steps": 384,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "dense",
+      "probe": "inline-local-cleanup/mixed-batched",
+      "seconds": 0.9147116289241239,
+      "seed": 1,
+      "trace_digest": "cd75913f64d13dd236ba52a7927f00b96f93da2cf497d5860cf887a4a58fd211",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4608,
+        "phases": {
+          "ack": 16,
+          "cleanup": 12,
+          "ingress": 64,
+          "receive": 16,
+          "send": 16,
+          "setup": 4,
+          "turn": 20
+        },
+        "work": {
+          "ack_callbacks": 16,
+          "admissions": 64,
+          "copied_bytes": 139264,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 448,
+          "receive_batches": 16,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 16,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 16,
+        "admissions": 64,
+        "copied_bytes": 139264,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 448,
+        "receive_batches": 16,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 16,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 105360000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 144,
+      "final_digest": "5cc316f101242be18f17d0b4313df8e448afc716cc2a5dbf4eaa5bdb96989224",
+      "max": 1200000,
+      "memory": {
+        "active_segment_capacity_bytes": 1376256,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 30624,
+        "backing_capacity_bytes": 1835008,
+        "backing_header_bytes": 1792,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 112896,
+        "backings_created": 28,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 400384,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 344064,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 1605632,
+          "live_objects": 5517,
+          "live_payload_bytes": 892928,
+          "live_slot_capacity_bytes": 1455616,
+          "occupied_slot_regions_64k": 28
+        },
+        "groups_created": 28,
+        "high_water_bytes": 2359296,
+        "live_object_header_bytes": 73728,
+        "live_objects": 4608,
+        "live_payload_bytes": 772608,
+        "live_slot_capacity_bytes": 1246720,
+        "occupied_slot_regions_64k": 24,
+        "reserved_capacity_bytes": 2097152,
+        "reserved_data_capacity_bytes": 1835008,
+        "reusable_empty_capacity_bytes": 262144,
+        "segments_created": 392,
+        "stranded_slot_capacity_bytes": 108032,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 1654784,
+          "live_objects": 5520,
+          "live_payload_bytes": 909824,
+          "live_slot_capacity_bytes": 1480192,
+          "occupied_slot_regions_64k": 28
+        },
+        "unused_reserved_bytes": 1220192
+      },
+      "p95": 960000,
+      "pages": {
+        "4096": {
+          "access": 2351,
+          "dirty": 1638,
+          "read": 2335
+        },
+        "65536": {
+          "access": 781,
+          "dirty": 536,
+          "read": 781
+        }
+      },
+      "payload_placement_digest": "bda596ea5c4a55e5fab20d9b1375b85fbae251f834c1bf596363c1e23d758daa",
+      "phases": {
+        "ack": {
+          "access64": 60,
+          "charge": 9600000,
+          "dirty64": 60,
+          "executions": 16,
+          "work": {
+            "ack_callbacks": 16,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 33,
+          "charge": 5280000,
+          "dirty64": 33,
+          "executions": 12,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 311,
+          "charge": 44640000,
+          "dirty64": 247,
+          "executions": 64,
+          "work": {
+            "admissions": 64,
+            "local_steps": 64,
+            "reducer_commits": 64,
+            "reducer_validations": 64,
+            "scheduler_items": 64,
+            "steps": 64
+          }
+        },
+        "receive": {
+          "access64": 128,
+          "charge": 15360000,
+          "dirty64": 64,
+          "executions": 16,
+          "work": {
+            "copied_bytes": 69632,
+            "frames_received": 256,
+            "receive_batches": 16
+          }
+        },
+        "send": {
+          "access64": 128,
+          "charge": 14080000,
+          "dirty64": 48,
+          "executions": 16,
+          "work": {
+            "copied_bytes": 69632,
+            "frames_sent": 256,
+            "send_batches": 16
+          }
+        },
+        "turn": {
+          "access64": 121,
+          "charge": 16400000,
+          "dirty64": 84,
+          "executions": 20,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 128,
+            "observations": 128,
+            "reducer_commits": 128,
+            "reducer_validations": 128,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 640,
+            "steps": 384,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-packed",
+      "probe": "inline-local-cleanup/mixed-batched",
+      "seconds": 0.9527770780259743,
+      "seed": 1,
+      "trace_digest": "cd75913f64d13dd236ba52a7927f00b96f93da2cf497d5860cf887a4a58fd211",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4608,
+        "phases": {
+          "ack": 16,
+          "cleanup": 12,
+          "ingress": 64,
+          "receive": 16,
+          "send": 16,
+          "setup": 4,
+          "turn": 20
+        },
+        "work": {
+          "ack_callbacks": 16,
+          "admissions": 64,
+          "copied_bytes": 139264,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 448,
+          "receive_batches": 16,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 16,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 16,
+        "admissions": 64,
+        "copied_bytes": 139264,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 448,
+        "receive_batches": 16,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 16,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 87760000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 144,
+      "final_digest": "5cc316f101242be18f17d0b4313df8e448afc716cc2a5dbf4eaa5bdb96989224",
+      "max": 1120000,
+      "memory": {
+        "active_segment_capacity_bytes": 1376256,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 31520,
+        "backing_capacity_bytes": 1835008,
+        "backing_header_bytes": 1792,
+        "backing_summary_bank_capacity_bytes": 65536,
+        "backing_summary_bytes_used": 896,
+        "backing_tail_bytes": 112896,
+        "backings_created": 28,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 400384,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 344064,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 1605632,
+          "live_objects": 5517,
+          "live_payload_bytes": 892928,
+          "live_slot_capacity_bytes": 1455616,
+          "occupied_slot_regions_64k": 28
+        },
+        "groups_created": 28,
+        "high_water_bytes": 2359296,
+        "live_object_header_bytes": 73728,
+        "live_objects": 4608,
+        "live_payload_bytes": 772608,
+        "live_slot_capacity_bytes": 1246720,
+        "occupied_slot_regions_64k": 24,
+        "reserved_capacity_bytes": 2097152,
+        "reserved_data_capacity_bytes": 1835008,
+        "reusable_empty_capacity_bytes": 262144,
+        "segments_created": 392,
+        "stranded_slot_capacity_bytes": 108032,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 1654784,
+          "live_objects": 5520,
+          "live_payload_bytes": 909824,
+          "live_slot_capacity_bytes": 1480192,
+          "occupied_slot_regions_64k": 28
+        },
+        "unused_reserved_bytes": 1219296
+      },
+      "p95": 800000,
+      "pages": {
+        "4096": {
+          "access": 2153,
+          "dirty": 1723,
+          "read": 2137
+        },
+        "65536": {
+          "access": 561,
+          "dirty": 536,
+          "read": 561
+        }
+      },
+      "payload_placement_digest": "bda596ea5c4a55e5fab20d9b1375b85fbae251f834c1bf596363c1e23d758daa",
+      "phases": {
+        "ack": {
+          "access64": 60,
+          "charge": 9600000,
+          "dirty64": 60,
+          "executions": 16,
+          "work": {
+            "ack_callbacks": 16,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 33,
+          "charge": 5280000,
+          "dirty64": 33,
+          "executions": 12,
+          "work": {
+            "pruned_records": 448
+          }
+        },
+        "ingress": {
+          "access64": 247,
+          "charge": 39520000,
+          "dirty64": 247,
+          "executions": 64,
+          "work": {
+            "admissions": 64,
+            "local_steps": 64,
+            "reducer_commits": 64,
+            "reducer_validations": 64,
+            "scheduler_items": 64,
+            "steps": 64
+          }
+        },
+        "receive": {
+          "access64": 64,
+          "charge": 10240000,
+          "dirty64": 64,
+          "executions": 16,
+          "work": {
+            "copied_bytes": 69632,
+            "frames_received": 256,
+            "receive_batches": 16
+          }
+        },
+        "send": {
+          "access64": 60,
+          "charge": 8640000,
+          "dirty64": 48,
+          "executions": 16,
+          "work": {
+            "copied_bytes": 69632,
+            "frames_sent": 256,
+            "send_batches": 16
+          }
+        },
+        "turn": {
+          "access64": 97,
+          "charge": 14480000,
+          "dirty64": 84,
+          "executions": 20,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 128,
+            "observations": 128,
+            "reducer_commits": 128,
+            "reducer_validations": 128,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 640,
+            "steps": 384,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-compact",
+      "probe": "inline-local-cleanup/mixed-batched",
+      "seconds": 0.9701259899884462,
+      "seed": 1,
+      "trace_digest": "cd75913f64d13dd236ba52a7927f00b96f93da2cf497d5860cf887a4a58fd211",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4608,
+        "phases": {
+          "ack": 16,
+          "cleanup": 12,
+          "ingress": 64,
+          "receive": 16,
+          "send": 16,
+          "setup": 4,
+          "turn": 20
+        },
+        "work": {
+          "ack_callbacks": 16,
+          "admissions": 64,
+          "copied_bytes": 139264,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 448,
+          "receive_batches": 16,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 16,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 16,
+        "admissions": 64,
+        "copied_bytes": 139264,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 448,
+        "receive_batches": 16,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 16,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 142960000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 100000,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 100000,
+        "workflows": 64
+      },
+      "executions": 180,
+      "final_digest": "bab9111450957065b72bd204afe4f653cd10a87e12939adcc6d62eac0f72eb43",
+      "max": 1440000,
+      "memory": {
+        "active_segment_capacity_bytes": 1835008,
+        "alignment_padding_bytes": 16384,
+        "allocator_control_bytes_used": 3872,
+        "backing_capacity_bytes": 0,
+        "backing_header_bytes": 0,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 0,
+        "backings_created": 0,
+        "capacity_bins_created": 4,
+        "class_slack_bytes": 417792,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 0,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 2162688,
+          "live_objects": 5357,
+          "live_payload_bytes": 865152,
+          "live_slot_capacity_bytes": 1406464,
+          "occupied_slot_regions_64k": 33
+        },
+        "groups_created": 28,
+        "high_water_bytes": 2637824,
+        "live_object_header_bytes": 80896,
+        "live_objects": 5056,
+        "live_payload_bytes": 813568,
+        "live_slot_capacity_bytes": 1312256,
+        "occupied_slot_regions_64k": 28,
+        "reserved_capacity_bytes": 2621440,
+        "reserved_data_capacity_bytes": 2359296,
+        "reusable_empty_capacity_bytes": 524288,
+        "segments_created": 36,
+        "stranded_slot_capacity_bytes": 520960,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 2359296,
+          "live_objects": 5360,
+          "live_payload_bytes": 874944,
+          "live_slot_capacity_bytes": 1419776,
+          "occupied_slot_regions_64k": 36
+        },
+        "unused_reserved_bytes": 1723104
+      },
+      "p95": 1200000,
+      "pages": {
+        "4096": {
+          "access": 2319,
+          "dirty": 1929,
+          "read": 2148
+        },
+        "65536": {
+          "access": 924,
+          "dirty": 863,
+          "read": 896
+        }
+      },
+      "payload_placement_digest": "a253fe1e766da209054532b88b090990868b51c81e12ff77b75ed6c04adf9107",
+      "phases": {
+        "ack": {
+          "access64": 112,
+          "charge": 17920000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "ingress": {
+          "access64": 320,
+          "charge": 51200000,
+          "dirty64": 320,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 128,
+          "charge": 20480000,
+          "dirty64": 128,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 140,
+          "charge": 20160000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 224,
+          "charge": 33200000,
+          "dirty64": 191,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "dense",
+      "probe": "live-replay-window/mixed-batched",
+      "seconds": 0.8897493269760162,
+      "seed": 1,
+      "trace_digest": "39d26ea829e363c3980e332ac6bc8e1a809130815b1e78074b9e1787a545d696",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 5056,
+        "phases": {
+          "ack": 28,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 132800000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 100000,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 100000,
+        "workflows": 64
+      },
+      "executions": 180,
+      "final_digest": "bab9111450957065b72bd204afe4f653cd10a87e12939adcc6d62eac0f72eb43",
+      "max": 1200000,
+      "memory": {
+        "active_segment_capacity_bytes": 1441792,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 31552,
+        "backing_capacity_bytes": 1835008,
+        "backing_header_bytes": 1792,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 112896,
+        "backings_created": 28,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 417792,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 278528,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 1556480,
+          "live_objects": 5357,
+          "live_payload_bytes": 865152,
+          "live_slot_capacity_bytes": 1406464,
+          "occupied_slot_regions_64k": 28
+        },
+        "groups_created": 32,
+        "high_water_bytes": 2359296,
+        "live_object_header_bytes": 80896,
+        "live_objects": 5056,
+        "live_payload_bytes": 813568,
+        "live_slot_capacity_bytes": 1312256,
+        "occupied_slot_regions_64k": 28,
+        "reserved_capacity_bytes": 2097152,
+        "reserved_data_capacity_bytes": 1835008,
+        "reusable_empty_capacity_bytes": 0,
+        "segments_created": 380,
+        "stranded_slot_capacity_bytes": 107008,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 1605632,
+          "live_objects": 5360,
+          "live_payload_bytes": 874944,
+          "live_slot_capacity_bytes": 1419776,
+          "occupied_slot_regions_64k": 28
+        },
+        "unused_reserved_bytes": 1171136
+      },
+      "p95": 960000,
+      "pages": {
+        "4096": {
+          "access": 2785,
+          "dirty": 2013,
+          "read": 2757
+        },
+        "65536": {
+          "access": 997,
+          "dirty": 663,
+          "read": 997
+        }
+      },
+      "payload_placement_digest": "8b30721cb537fc06ba8077654b4d3b1db1470d9f8eda998ca7f428b123c2e1c9",
+      "phases": {
+        "ack": {
+          "access64": 101,
+          "charge": 16160000,
+          "dirty64": 101,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "ingress": {
+          "access64": 240,
+          "charge": 34560000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 224,
+          "charge": 26880000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 224,
+          "charge": 26240000,
+          "dirty64": 104,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 208,
+          "charge": 28960000,
+          "dirty64": 154,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-packed",
+      "probe": "live-replay-window/mixed-batched",
+      "seconds": 0.9314614419126883,
+      "seed": 1,
+      "trace_digest": "39d26ea829e363c3980e332ac6bc8e1a809130815b1e78074b9e1787a545d696",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 5056,
+        "phases": {
+          "ack": 28,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 108640000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 100000,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 100000,
+        "workflows": 64
+      },
+      "executions": 180,
+      "final_digest": "bab9111450957065b72bd204afe4f653cd10a87e12939adcc6d62eac0f72eb43",
+      "max": 1120000,
+      "memory": {
+        "active_segment_capacity_bytes": 1441792,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 32448,
+        "backing_capacity_bytes": 1835008,
+        "backing_header_bytes": 1792,
+        "backing_summary_bank_capacity_bytes": 65536,
+        "backing_summary_bytes_used": 896,
+        "backing_tail_bytes": 112896,
+        "backings_created": 28,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 417792,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 278528,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 1556480,
+          "live_objects": 5357,
+          "live_payload_bytes": 865152,
+          "live_slot_capacity_bytes": 1406464,
+          "occupied_slot_regions_64k": 28
+        },
+        "groups_created": 32,
+        "high_water_bytes": 2359296,
+        "live_object_header_bytes": 80896,
+        "live_objects": 5056,
+        "live_payload_bytes": 813568,
+        "live_slot_capacity_bytes": 1312256,
+        "occupied_slot_regions_64k": 28,
+        "reserved_capacity_bytes": 2097152,
+        "reserved_data_capacity_bytes": 1835008,
+        "reusable_empty_capacity_bytes": 0,
+        "segments_created": 380,
+        "stranded_slot_capacity_bytes": 107008,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 1605632,
+          "live_objects": 5360,
+          "live_payload_bytes": 874944,
+          "live_slot_capacity_bytes": 1419776,
+          "occupied_slot_regions_64k": 28
+        },
+        "unused_reserved_bytes": 1170240
+      },
+      "p95": 960000,
+      "pages": {
+        "4096": {
+          "access": 2531,
+          "dirty": 2125,
+          "read": 2503
+        },
+        "65536": {
+          "access": 695,
+          "dirty": 663,
+          "read": 695
+        }
+      },
+      "payload_placement_digest": "8b30721cb537fc06ba8077654b4d3b1db1470d9f8eda998ca7f428b123c2e1c9",
+      "phases": {
+        "ack": {
+          "access64": 101,
+          "charge": 16160000,
+          "dirty64": 101,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "ingress": {
+          "access64": 192,
+          "charge": 30720000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 112,
+          "charge": 17920000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 109,
+          "charge": 17040000,
+          "dirty64": 104,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 181,
+          "charge": 26800000,
+          "dirty64": 154,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-compact",
+      "probe": "live-replay-window/mixed-batched",
+      "seconds": 0.9469271359266713,
+      "seed": 1,
+      "trace_digest": "39d26ea829e363c3980e332ac6bc8e1a809130815b1e78074b9e1787a545d696",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 5056,
+        "phases": {
+          "ack": 28,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 145520000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 188,
+      "final_digest": "a6d2b55e488a2e786e0680b634e4b891496aba9a561e5bf78dc1eaa2bee0e7a9",
+      "max": 1440000,
+      "memory": {
+        "active_segment_capacity_bytes": 1835008,
+        "alignment_padding_bytes": 16384,
+        "allocator_control_bytes_used": 3872,
+        "backing_capacity_bytes": 0,
+        "backing_header_bytes": 0,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 0,
+        "backings_created": 0,
+        "capacity_bins_created": 4,
+        "class_slack_bytes": 409600,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 0,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 2162688,
+          "live_objects": 5293,
+          "live_payload_bytes": 865152,
+          "live_slot_capacity_bytes": 1406464,
+          "occupied_slot_regions_64k": 33
+        },
+        "groups_created": 28,
+        "high_water_bytes": 2637824,
+        "live_object_header_bytes": 76800,
+        "live_objects": 4800,
+        "live_payload_bytes": 793088,
+        "live_slot_capacity_bytes": 1279488,
+        "occupied_slot_regions_64k": 28,
+        "reserved_capacity_bytes": 2621440,
+        "reserved_data_capacity_bytes": 2359296,
+        "reusable_empty_capacity_bytes": 524288,
+        "segments_created": 36,
+        "stranded_slot_capacity_bytes": 553728,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 2359296,
+          "live_objects": 5296,
+          "live_payload_bytes": 873984,
+          "live_slot_capacity_bytes": 1418752,
+          "occupied_slot_regions_64k": 36
+        },
+        "unused_reserved_bytes": 1747680
+      },
+      "p95": 1200000,
+      "pages": {
+        "4096": {
+          "access": 2340,
+          "dirty": 1952,
+          "read": 2176
+        },
+        "65536": {
+          "access": 940,
+          "dirty": 879,
+          "read": 912
+        }
+      },
+      "payload_placement_digest": "39bf9de90134ca5300dcd295f9c7683c38566fba0c88c347d5b87bf56421a2cb",
+      "phases": {
+        "ack": {
+          "access64": 112,
+          "charge": 17920000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 16,
+          "charge": 2560000,
+          "dirty64": 16,
+          "executions": 8,
+          "work": {
+            "pruned_records": 256
+          }
+        },
+        "ingress": {
+          "access64": 320,
+          "charge": 51200000,
+          "dirty64": 320,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 128,
+          "charge": 20480000,
+          "dirty64": 128,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 140,
+          "charge": 20160000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 224,
+          "charge": 33200000,
+          "dirty64": 191,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "dense",
+      "probe": "traffic-window/mixed-batched",
+      "seconds": 0.9159298699814826,
+      "seed": 1,
+      "trace_digest": "5d85fdee14120d85c6e590e6ead40cd4c23fcc428b64a0e9e483e0830b2424d9",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4800,
+        "phases": {
+          "ack": 28,
+          "cleanup": 8,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 256,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 256,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 136640000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 188,
+      "final_digest": "a6d2b55e488a2e786e0680b634e4b891496aba9a561e5bf78dc1eaa2bee0e7a9",
+      "max": 1200000,
+      "memory": {
+        "active_segment_capacity_bytes": 1409024,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 31040,
+        "backing_capacity_bytes": 1835008,
+        "backing_header_bytes": 1792,
+        "backing_summary_bank_capacity_bytes": 0,
+        "backing_summary_bytes_used": 0,
+        "backing_tail_bytes": 112896,
+        "backings_created": 28,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 409600,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 311296,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 1556480,
+          "live_objects": 5293,
+          "live_payload_bytes": 865152,
+          "live_slot_capacity_bytes": 1406464,
+          "occupied_slot_regions_64k": 28
+        },
+        "groups_created": 32,
+        "high_water_bytes": 2359296,
+        "live_object_header_bytes": 76800,
+        "live_objects": 4800,
+        "live_payload_bytes": 793088,
+        "live_slot_capacity_bytes": 1279488,
+        "occupied_slot_regions_64k": 28,
+        "reserved_capacity_bytes": 2097152,
+        "reserved_data_capacity_bytes": 1835008,
+        "reusable_empty_capacity_bytes": 0,
+        "segments_created": 380,
+        "stranded_slot_capacity_bytes": 107520,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 1605632,
+          "live_objects": 5296,
+          "live_payload_bytes": 873984,
+          "live_slot_capacity_bytes": 1418752,
+          "occupied_slot_regions_64k": 28
+        },
+        "unused_reserved_bytes": 1196224
+      },
+      "p95": 960000,
+      "pages": {
+        "4096": {
+          "access": 2808,
+          "dirty": 2042,
+          "read": 2780
+        },
+        "65536": {
+          "access": 1021,
+          "dirty": 687,
+          "read": 1021
+        }
+      },
+      "payload_placement_digest": "cb245fa2ec8a17c59e85bae3c715e3739c7fa0291f8d5de0fa26d56296eba9f1",
+      "phases": {
+        "ack": {
+          "access64": 101,
+          "charge": 16160000,
+          "dirty64": 101,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 28,
+          "charge": 4480000,
+          "dirty64": 28,
+          "executions": 8,
+          "work": {
+            "pruned_records": 256
+          }
+        },
+        "ingress": {
+          "access64": 240,
+          "charge": 34560000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 224,
+          "charge": 26880000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 224,
+          "charge": 26240000,
+          "dirty64": 104,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 204,
+          "charge": 28320000,
+          "dirty64": 150,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-packed",
+      "probe": "traffic-window/mixed-batched",
+      "seconds": 0.9522708510048687,
+      "seed": 1,
+      "trace_digest": "5d85fdee14120d85c6e590e6ead40cd4c23fcc428b64a0e9e483e0830b2424d9",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4800,
+        "phases": {
+          "ack": 28,
+          "cleanup": 8,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 256,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 256,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    },
+    {
+      "charge": 112480000,
+      "config": {
+        "ack_delay": 8,
+        "active_limit": 16,
+        "admit_batch": 1,
+        "batch_bytes": 1900000,
+        "batch_items": 16,
+        "canisters": 4,
+        "cleanup_batch": 32,
+        "cohort_mode": "shard",
+        "consume_delay": 1,
+        "fanout": 2,
+        "hot_fraction": 0.02,
+        "index_fanout": 16,
+        "key_skew": 0.0,
+        "local_commits": true,
+        "local_steps": 3,
+        "network_delay": 2,
+        "payload_bytes": 256,
+        "record_size": 160,
+        "reducer_operations": 0,
+        "reducer_records": 1024,
+        "remote_mode": "observe",
+        "result_delay": 24,
+        "retain_every": 0,
+        "shards": 8,
+        "shared_counter": false,
+        "shared_fraction": 0.0,
+        "steps_per_turn": 32,
+        "temporary_delay": 12,
+        "workflows": 64
+      },
+      "executions": 188,
+      "final_digest": "a6d2b55e488a2e786e0680b634e4b891496aba9a561e5bf78dc1eaa2bee0e7a9",
+      "max": 1120000,
+      "memory": {
+        "active_segment_capacity_bytes": 1409024,
+        "alignment_padding_bytes": 262144,
+        "allocator_control_bytes_used": 31936,
+        "backing_capacity_bytes": 1835008,
+        "backing_header_bytes": 1792,
+        "backing_summary_bank_capacity_bytes": 65536,
+        "backing_summary_bytes_used": 896,
+        "backing_tail_bytes": 112896,
+        "backings_created": 28,
+        "capacity_bins_created": 8,
+        "class_slack_bytes": 409600,
+        "directory_capacity_bytes": 262144,
+        "free_backing_unit_bytes": 311296,
+        "global_peaks": {
+          "active_segment_capacity_bytes": 1556480,
+          "live_objects": 5293,
+          "live_payload_bytes": 865152,
+          "live_slot_capacity_bytes": 1406464,
+          "occupied_slot_regions_64k": 28
+        },
+        "groups_created": 32,
+        "high_water_bytes": 2359296,
+        "live_object_header_bytes": 76800,
+        "live_objects": 4800,
+        "live_payload_bytes": 793088,
+        "live_slot_capacity_bytes": 1279488,
+        "occupied_slot_regions_64k": 28,
+        "reserved_capacity_bytes": 2097152,
+        "reserved_data_capacity_bytes": 1835008,
+        "reusable_empty_capacity_bytes": 0,
+        "segments_created": 380,
+        "stranded_slot_capacity_bytes": 107520,
+        "sum_independent_canister_peaks": {
+          "active_segment_capacity_bytes": 1605632,
+          "live_objects": 5296,
+          "live_payload_bytes": 873984,
+          "live_slot_capacity_bytes": 1418752,
+          "occupied_slot_regions_64k": 28
+        },
+        "unused_reserved_bytes": 1195328
+      },
+      "p95": 960000,
+      "pages": {
+        "4096": {
+          "access": 2561,
+          "dirty": 2158,
+          "read": 2533
+        },
+        "65536": {
+          "access": 719,
+          "dirty": 687,
+          "read": 719
+        }
+      },
+      "payload_placement_digest": "cb245fa2ec8a17c59e85bae3c715e3739c7fa0291f8d5de0fa26d56296eba9f1",
+      "phases": {
+        "ack": {
+          "access64": 101,
+          "charge": 16160000,
+          "dirty64": 101,
+          "executions": 28,
+          "work": {
+            "ack_callbacks": 28,
+            "frames_acknowledged": 256
+          }
+        },
+        "cleanup": {
+          "access64": 28,
+          "charge": 4480000,
+          "dirty64": 28,
+          "executions": 8,
+          "work": {
+            "pruned_records": 256
+          }
+        },
+        "ingress": {
+          "access64": 192,
+          "charge": 30720000,
+          "dirty64": 192,
+          "executions": 64,
+          "work": {
+            "admissions": 64
+          }
+        },
+        "receive": {
+          "access64": 112,
+          "charge": 17920000,
+          "dirty64": 112,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_received": 256,
+            "receive_batches": 28
+          }
+        },
+        "send": {
+          "access64": 109,
+          "charge": 17040000,
+          "dirty64": 104,
+          "executions": 28,
+          "work": {
+            "copied_bytes": 72704,
+            "frames_sent": 256,
+            "send_batches": 28
+          }
+        },
+        "turn": {
+          "access64": 177,
+          "charge": 26160000,
+          "dirty64": 150,
+          "executions": 32,
+          "work": {
+            "frames_consumed": 256,
+            "local_steps": 192,
+            "observations": 128,
+            "reducer_commits": 192,
+            "reducer_validations": 192,
+            "remote_completions": 128,
+            "remote_launches": 128,
+            "requests": 128,
+            "results": 128,
+            "scheduler_items": 704,
+            "steps": 448,
+            "workflow_completions": 64
+          }
+        }
+      },
+      "policy": "shared-compact",
+      "probe": "traffic-window/mixed-batched",
+      "seconds": 0.9620432619703934,
+      "seed": 1,
+      "trace_digest": "5d85fdee14120d85c6e590e6ead40cd4c23fcc428b64a0e9e483e0830b2424d9",
+      "validation": {
+        "business_writes": 192,
+        "final_live_objects": 4800,
+        "phases": {
+          "ack": 28,
+          "cleanup": 8,
+          "ingress": 64,
+          "receive": 28,
+          "send": 28,
+          "setup": 4,
+          "turn": 32
+        },
+        "work": {
+          "ack_callbacks": 28,
+          "admissions": 64,
+          "copied_bytes": 145408,
+          "frames_acknowledged": 256,
+          "frames_consumed": 256,
+          "frames_received": 256,
+          "frames_sent": 256,
+          "local_steps": 192,
+          "observations": 128,
+          "pruned_records": 256,
+          "receive_batches": 28,
+          "reducer_commits": 192,
+          "reducer_validations": 192,
+          "remote_completions": 128,
+          "remote_launches": 128,
+          "requests": 128,
+          "results": 128,
+          "scheduler_items": 704,
+          "send_batches": 28,
+          "steps": 448,
+          "workflow_completions": 64
+        }
+      },
+      "work": {
+        "ack_callbacks": 28,
+        "admissions": 64,
+        "copied_bytes": 145408,
+        "frames_acknowledged": 256,
+        "frames_consumed": 256,
+        "frames_received": 256,
+        "frames_sent": 256,
+        "local_steps": 192,
+        "observations": 128,
+        "pruned_records": 256,
+        "receive_batches": 28,
+        "reducer_commits": 192,
+        "reducer_validations": 192,
+        "remote_completions": 128,
+        "remote_launches": 128,
+        "requests": 128,
+        "results": 128,
+        "scheduler_items": 704,
+        "send_batches": 28,
+        "steps": 448,
+        "workflow_completions": 64
+      }
+    }
+  ]
+}

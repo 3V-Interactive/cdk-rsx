@@ -1,0 +1,64 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-wire-saved/rrt/bench/fourcans/Cargo.toml",
+  "package": "rrt-fourcans-canister",
+  "library": "rrt_fourcans_canister",
+  "features": [],
+  "feature_options": [],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=1075904512",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+  "raw_wasm_sha256": "92413853bfd4260a816f6c431b66459ad2bdd46d5b452ddf7012c08896697d37",
+  "wasm_tool_sha256": "db2afedd5b3bcdcd9101ad22d7ed885334dd8fdc186a5ba81a17f550a059c707",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "candid_source": "root::candid() from the application's native rlib",
+  "cargo_fingerprint": "content",
+  "stage_experiment": {
+    "mode": "parallel",
+    "stages": {
+      "native": {
+        "seconds": 94.04514747700887,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "did_sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+      },
+      "wasm": {
+        "seconds": 146.46982456499245,
+        "status": "passed",
+        "features": [],
+        "fresh": false,
+        "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+        "raw_sha256": "92413853bfd4260a816f6c431b66459ad2bdd46d5b452ddf7012c08896697d37"
+      }
+    },
+    "native_target": "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target",
+    "wasm_target": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target",
+    "input_manifest": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/frozen-inputs.json",
+    "input_manifest_sha256": "99c52c679cdb90b95a6b37c4410fb36cb395f2a7d5d7724dce3f1f7c76340111"
+  }
+}

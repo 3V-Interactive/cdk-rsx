@@ -1,0 +1,160 @@
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs
+index 50f9c70061fce44bcc597da19650df8197f17f7e..31ff9a75b9a97cc00b2cc9aa3f9af61be968ed3b 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs
+@@ -31,6 +31,7 @@ fn main() {
+             "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/allocator.rs",
+             "ver1/crates/cdk-rsx-platform/src/profile.rs",
+             "ver1/crates/cdk-rsx-platform/src/wasm.rs",
++            "ver1/crates/cdk-rsx-platform/src/runtime_heap.rs",
+             "ver1/crates/cdk-rsx-store/src/memory/page_pool.rs",
+             "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs",
+         ]),
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs
+index 79edd397467238917fe27e863951cd03a56bf1ac..7612e50680a9ce84b82ec594fa51d0aada0a44c5 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs
+@@ -31,6 +31,7 @@ fn main() {
+             "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/allocator.rs",
+             "ver1/crates/cdk-rsx-platform/src/profile.rs",
+             "ver1/crates/cdk-rsx-platform/src/wasm.rs",
++            "ver1/crates/cdk-rsx-platform/src/runtime_heap.rs",
+             "ver1/crates/cdk-rsx-store/src/memory/page_pool.rs",
+             "research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs",
+         ]),
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/fourcans/build.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/fourcans/build.rs
+index 2c6aa29b30d398ac006e5809ac5a1d3a7b70e988..4b3da077edfcf3c56f0b05910548f221936fe81a 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/fourcans/build.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/fourcans/build.rs
+@@ -30,6 +30,7 @@ fn source_policies() {
+         &[
+             "ver1/crates/cdk-rsx-platform/src/transient.rs",
+             "ver1/crates/cdk-rsx-platform/src/wasm.rs",
++            "ver1/crates/cdk-rsx-platform/src/runtime_heap.rs",
+             "ver1/crates/cdk-rsx-platform/src/profile.rs",
+             "ver1/crates/cdk-rsx-store/src/memory/page_pool.rs",
+             "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/allocator.rs",
+diff --git a/ver1/crates/cdk-rsx-platform/src/lib.rs b/ver1/crates/cdk-rsx-platform/src/lib.rs
+index 571e7ae8c66b1189a8652d319d11de9486ba2cb7..33ecc9d6ea28575e944d3c301de3f5fb563e3023 100644
+--- a/ver1/crates/cdk-rsx-platform/src/lib.rs
++++ b/ver1/crates/cdk-rsx-platform/src/lib.rs
+@@ -18,6 +18,8 @@ pub use profile::{ANCHOR_SIZE, ARENA_LIMIT, CONTROL_BASE, STATIC_LIMIT, WASM_PAG
+ #[cfg(any(target_family = "wasm", test))]
+ mod codec_heap;
+ #[cfg(any(target_family = "wasm", test))]
++mod runtime_heap;
++#[cfg(any(target_family = "wasm", test))]
+ mod stable_capacity;
+ #[cfg(any(target_family = "wasm", test))]
+ mod transient;
+diff --git a/ver1/crates/cdk-rsx-platform/src/runtime_heap.rs b/ver1/crates/cdk-rsx-platform/src/runtime_heap.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..899c8c0edbd54198fbda1c7f4c8fb1f7464145cd
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-platform/src/runtime_heap.rs
+@@ -0,0 +1,58 @@
++//! Transient allocator controls, reset with SDK statics at binary startup.
++//! The retained Heap has a separate protected bootstrap address. Nothing rounds
++//! this header to a page or derives a payload address from its own location.
++use crate::transient::Heap;
++use core::cell::{Cell, UnsafeCell};
++
++#[repr(C)]
++pub(crate) struct RuntimeHeap {
++    pub(crate) heap: UnsafeCell<Heap>,
++    pub(crate) codec: Cell<bool>,
++    pub(crate) pool_ready: Cell<bool>,
++}
++impl RuntimeHeap {
++    pub(crate) const fn new() -> Self {
++        Self {
++            heap: UnsafeCell::new(Heap::empty()),
++            codec: Cell::new(false),
++            pool_ready: Cell::new(false),
++        }
++    }
++}
++// SAFETY: the only production instance is IC Wasm's private static; allocation
++// and codec selection are single-threaded and never reenter allocator methods.
++#[cfg(target_family = "wasm")]
++unsafe impl Sync for RuntimeHeap {}
++
++const _: () = {
++    use core::mem::{align_of, offset_of, size_of};
++    // No allocator operation needs more alignment than Heap itself. The two
++    // flags follow it directly; only natural tail padding remains.
++    let alignment = align_of::<Heap>();
++    let end = size_of::<Heap>() + 2 * size_of::<Cell<bool>>();
++    assert!(align_of::<RuntimeHeap>() == alignment);
++    assert!(offset_of!(RuntimeHeap, heap) == 0);
++    assert!(offset_of!(RuntimeHeap, codec) == size_of::<Heap>());
++    assert!(offset_of!(RuntimeHeap, pool_ready) == size_of::<Heap>() + size_of::<Cell<bool>>());
++    assert!(size_of::<RuntimeHeap>() == (end + alignment - 1) & !(alignment - 1));
++};
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use core::mem::{align_of, size_of};
++
++    #[test]
++    fn actual_runtime_header_has_only_natural_padding_and_fresh_flags() {
++        let header = RuntimeHeap::new();
++        assert_eq!(align_of::<RuntimeHeap>(), align_of::<Heap>());
++        assert_eq!(size_of::<RuntimeHeap>(), 1304);
++        assert_eq!(align_of::<RuntimeHeap>(), 8);
++        assert!(!header.codec.get());
++        assert!(!header.pool_ready.get());
++        header.codec.set(true);
++        assert!(!header.pool_ready.get());
++        header.pool_ready.set(true);
++        assert!(header.codec.get());
++    }
++}
+diff --git a/ver1/crates/cdk-rsx-platform/src/wasm.rs b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+index 04bd51723676ace7b55f176f8d1ce21454bf206c..1e99df2cd56621d38f41e49dc60742d3f50787c9 100644
+--- a/ver1/crates/cdk-rsx-platform/src/wasm.rs
++++ b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+@@ -1,16 +1,13 @@
+ use crate::profile::{self, ANCHOR_WORDS, BOOTSTRAP_BASE, CONTROL_BASE};
++use crate::runtime_heap::RuntimeHeap;
+ use crate::stable_capacity::{CapacityError, StableCapacity};
+ use crate::{ARENA_LIMIT, WASM_PAGE};
+-use crate::{
+-    codec_heap::selected,
+-    transient::{Heap, PageSource},
+-};
++use crate::{codec_heap::selected, transient::PageSource};
+ use cdk_rsx_store::memory::page_pool::{Backing, Config, Owner, Pool, PoolError, Run};
+ use cdk_rsx_store::memory::{RetainedBounds, RetainedRegion, RetainedRegionMut};
+ use cdk_rsx_store::{Error, Result, StoreId, memory::Memory};
+ use core::alloc::{GlobalAlloc, Layout};
+ use core::arch::wasm64 as wasm;
+-use core::cell::{Cell, UnsafeCell};
+ use core::{ops::Range, ptr::NonNull};
+ 
+ const CANISTER_STORE_ID: StoreId = StoreId::from_bytes(*b"icrm.canister.01");
+@@ -482,22 +479,7 @@ unsafe impl Memory for StableMemory {
+ /// allocations keep their addresses across calls/await. Only wholly empty runs
+ /// return; codec scope is a placement preference, never an ownership reset.
+ pub struct RuntimeAllocator;
+-#[repr(align(4096))]
+-struct RuntimeHeap {
+-    heap: UnsafeCell<Heap>,
+-    codec: Cell<bool>,
+-    pool_ready: Cell<bool>,
+-}
+-const _: () = {
+-    assert!(core::mem::size_of::<RuntimeHeap>() == 4096);
+-};
+-// SAFETY: IC Wasm is single-threaded; these operations never invoke user code.
+-unsafe impl Sync for RuntimeHeap {}
+-static RUNTIME_HEAP: RuntimeHeap = RuntimeHeap {
+-    heap: UnsafeCell::new(Heap::empty()),
+-    codec: Cell::new(false),
+-    pool_ready: Cell::new(false),
+-};
++static RUNTIME_HEAP: RuntimeHeap = RuntimeHeap::new();
+ struct RuntimePages;
+ // SAFETY: exact owner/boundary authority excludes Store and control pages;
+ // absolute alignment includes the origin, and Wasm growth never moves offsets.

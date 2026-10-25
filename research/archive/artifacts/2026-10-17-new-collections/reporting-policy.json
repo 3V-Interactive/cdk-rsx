@@ -1,0 +1,6 @@
+{
+  "decision": "absolute-only expanded thirteen-family baseline",
+  "historical_control": "bench/results/2026-10-17-014045/merged/api.json",
+  "reason": "The expanded benchmark has a changed runner and fixture/protocol sources. Historical strict matched-comparison controls remain unchanged; no relaxed integration-comparison mode or old-family percentage claims.",
+  "scope": "Report all current absolute body and inner instruction counters, committed memory, coverage, correctness and qualification. Historical baseline.json is a pinned source/artifact lineage record, not an authorization to compare nonidentical harnesses."
+}

@@ -1,0 +1,1176 @@
+{
+  "scope": "Exhaustive static callback coverage for the exact original Motoko Wasm and final observer. Every IC call-site callback argument resolves to a wrapped fixed table slot. Original function bodies remain byte-identical. Selected compiler callback bodies have no direct or ref.func use in executable code; their dedicated IC role is also reviewed against Motoko compiler source. Indirect ordinary closure calls remain governed by that compiler ownership invariant.",
+  "sourceArtifactSha256": "0d0c398b486645575f8488725fe9db16cf1cf1943bdb66f49a4827e4e6a6a8de",
+  "observedArtifactSha256": "1c0c4f9b4a4d2d9fbbbf7af989966828f1041812ec23d22dccedb2cd3c37c715",
+  "callsites": 112,
+  "unknownOrUnwrappedCallsites": 0,
+  "wrappedSlots": [
+    0,
+    1,
+    2,
+    3,
+    588,
+    589,
+    590,
+    768,
+    883,
+    923,
+    937,
+    1033,
+    1138,
+    1220,
+    1311
+  ],
+  "slotReferences": {
+    "0": 2,
+    "1": 2,
+    "2": 2,
+    "3": 2,
+    "588": 54,
+    "589": 42,
+    "590": 54,
+    "768": 4,
+    "883": 1,
+    "923": 1,
+    "937": 2,
+    "1033": 1,
+    "1138": 1,
+    "1220": 1,
+    "1311": 1
+  },
+  "selectedCallbackNames": [
+    "@async_destabilization_reject_callback",
+    "@async_destabilization_reply_callback",
+    "@async_stabilization_reject_callback",
+    "@async_stabilization_reply_callback",
+    "@callback<(N)>",
+    "@callback<(b)>",
+    "@callback<(r(canister_id:P))>",
+    "@callback<(ra(append_blocks:Fsr(r(blocks:v5=r(payload:B,phash:?B),chain:n8,start:N))(v(Full:11=r(accepted:N,chain:n8,nextIndex:N,storage:12=r(allocatedPages:N,dataPages:N,firstIndex:N,freePages:N,indexPages:N,itemCount:N,liveBytes:N,livePages:N,nextIndex:N),totalRecords:N),err:t,ok:!11)),cycles:14=Fqr()(N),deposit_cycles:Fsr()(),get_blocks:16=Fqr(17=vr(length:N,start:N)19=?n8)(v(Err:21=v(UnknownChain:n8),Ok:r(archived_blocks:vr(args:!17,callback:!16,chain:n8),blocks:vr(block:!5,id:N),chain:n8,log_length:N))),get_format:Fqr()(r(block_hash:t,payload_encoding:t,payload_profile:t,version:N)),get_transaction:Fqr(N!19)(v(Err:!21,Ok:?!5)),last_modified:Fqr()(I),remaining_capacity:!14,storage_stats:Fqr(!19)(v(Err:!21,Ok:!12)),total_transactions:Fqr(!19)(N)))>",
+    "@callback<(v(Accepted:vr(accepted:N,priority:v(Control:u,Interactive:u,Maintenance:u)),Rejected:v(TooLarge:u,Unauthorized:u,Version:u)))>",
+    "@callback<(v(Busy:u,Disabled:u,Err:v(ArchiveCapacity:r(maxArchives:N),ArchiveFull:r(archive:P,empty:b),ArchiveRejected:9=r(archive:P,message:t),CallFailed:t,InsufficientCycles:r(available:N,required:N),InvalidAcknowledgement:!9,TransferTooLarge:N,UnknownChain:n8),Idle:u,Moved:r(archive:P,chain:n8,count:N,remaining:N,start:N)))>",
+    "@callback<(v(Full:2=r(accepted:N,chain:n8,nextIndex:N,storage:r(allocatedPages:N,dataPages:N,firstIndex:N,freePages:N,indexPages:N,itemCount:N,liveBytes:N,livePages:N,nextIndex:N),totalRecords:N),err:t,ok:!2))>",
+    "@callback<(v(err:v(ArchiveCapacity:r(maxArchives:N),ArchiveFull:r(archive:P,empty:b),ArchiveRejected:8=r(archive:P,message:t),CallFailed:t,InsufficientCycles:r(available:N,required:N),InvalidAcknowledgement:!8,TransferTooLarge:N,UnknownChain:n8),ok:N))>",
+    "@callback<u>",
+    "@cleanup_callback",
+    "@reject_callback"
+  ],
+  "selectedCallbackDirectCalls": [],
+  "selectedCallbackRefFuncUses": [],
+  "originalBusinessInterfacePreserved": true,
+  "originalMetadataVisibilityPreserved": true,
+  "privateMetadataAndConstructorInterfaceOnlyAddObserverQuery": true,
+  "compilerSource": {
+    "path": "/srv/shared/code/mot_comp/src/codegen/compile_enhanced.ml",
+    "bytes": 534931,
+    "sha256": "0ec8d7d161a46ed65925ac8d759f3a537c3094c2bf77124f3847a1a4eaba3a2d"
+  },
+  "compilerSourceScope": "Read-only neighboring HEAD b93f048c; its callback emission is structural evidence. The measured compiler reports 9f6ebeedc, absent from that checkout. Exact artifact callsites/table mappings supply the binary audit.",
+  "observerSources": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/motoko-instrument/Cargo.toml",
+      "bytes": 359,
+      "sha256": "0b9bbc98b91c4d971d48de14b927de479cd310945f686afa89d54ee10a8b27f0"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/motoko-instrument/Cargo.lock",
+      "bytes": 8004,
+      "sha256": "39c4a2a47cc786bb46f577d932aa69800689f2dfc459acf2d73a45082797c4de"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/motoko-instrument/src/lib.rs",
+      "bytes": 16302,
+      "sha256": "1bc69c5b7753017af5f7321f7840fef803b5dd6ba143a48a9e9e1d3b3a2eb8e7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/motoko-instrument/src/main.rs",
+      "bytes": 718,
+      "sha256": "30e72152ae1b2775607b3f66540581507188374e8af07047b473a4776c2bf6b4"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/motoko-fourcans-outer/observer-receipt.json",
+      "bytes": 157834,
+      "sha256": "209217c42ab083a2626c88f403b2436d0d9b8e6e0458c133c59f56d2d6ba97cb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/motoko-fourcans.wat",
+      "bytes": 27626464,
+      "sha256": "9da28f916c4b68e7977d54afaf3a7e867bfaff8314ef0859ca05720d6dd03ca1"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/current-motoko/takt/checks/build/reactor_cell.did",
+      "bytes": 16234,
+      "sha256": "e2c6b3d47587228b4ca5ff83a34323c0b5b342a93c13bfcc2cb706b6c8600565"
+    }
+  ],
+  "siteAudit": [
+    {
+      "function": 41,
+      "functionName": "__motoko_stabilize_before_upgrade",
+      "offset": 20611,
+      "import": "call_new",
+      "callbackSlots": [
+        1,
+        0
+      ]
+    },
+    {
+      "function": 43,
+      "functionName": "@async_stabilization_reply_callback",
+      "offset": 20830,
+      "import": "call_new",
+      "callbackSlots": [
+        1,
+        0
+      ]
+    },
+    {
+      "function": 51,
+      "functionName": "__motoko_destabilize_after_upgrade",
+      "offset": 30959,
+      "import": "call_new",
+      "callbackSlots": [
+        3,
+        2
+      ]
+    },
+    {
+      "function": 53,
+      "functionName": "@async_destabilization_reply_callback",
+      "offset": 31146,
+      "import": "call_new",
+      "callbackSlots": [
+        3,
+        2
+      ]
+    },
+    {
+      "function": 80,
+      "functionName": "@timer_helper",
+      "offset": 35782,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 80,
+      "functionName": "@timer_helper",
+      "offset": 35789,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2031,
+      "functionName": "perform",
+      "offset": 1033358,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2031,
+      "functionName": "perform",
+      "offset": 1033365,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2253,
+      "functionName": "$lambda",
+      "offset": 1135674,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2253,
+      "functionName": "$lambda",
+      "offset": 1135681,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2260,
+      "functionName": "maintain_archive_cycles",
+      "offset": 1136760,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2260,
+      "functionName": "maintain_archive_cycles",
+      "offset": 1136767,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2263,
+      "functionName": "$lambda",
+      "offset": 1137524,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2263,
+      "functionName": "$lambda",
+      "offset": 1137531,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2270,
+      "functionName": "upgrade_archives",
+      "offset": 1138610,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2270,
+      "functionName": "upgrade_archives",
+      "offset": 1138617,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2283,
+      "functionName": "$lambda",
+      "offset": 1148543,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2283,
+      "functionName": "$lambda",
+      "offset": 1148550,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2303,
+      "functionName": "clean_up",
+      "offset": 1152854,
+      "import": "call_new",
+      "callbackSlots": [
+        768,
+        588
+      ]
+    },
+    {
+      "function": 2303,
+      "functionName": "clean_up",
+      "offset": 1152861,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2330,
+      "functionName": "$lambda",
+      "offset": 1170429,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2330,
+      "functionName": "$lambda",
+      "offset": 1170436,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2337,
+      "functionName": "maintain_archive_cycles",
+      "offset": 1171515,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2337,
+      "functionName": "maintain_archive_cycles",
+      "offset": 1171522,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2340,
+      "functionName": "$lambda",
+      "offset": 1172280,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2340,
+      "functionName": "$lambda",
+      "offset": 1172287,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2347,
+      "functionName": "upgrade_archives",
+      "offset": 1173366,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2347,
+      "functionName": "upgrade_archives",
+      "offset": 1173373,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2350,
+      "functionName": "$lambda",
+      "offset": 1174145,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2350,
+      "functionName": "$lambda",
+      "offset": 1174152,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2355,
+      "functionName": "clean_up",
+      "offset": 1175061,
+      "import": "call_new",
+      "callbackSlots": [
+        768,
+        588
+      ]
+    },
+    {
+      "function": 2355,
+      "functionName": "clean_up",
+      "offset": 1175068,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2379,
+      "functionName": "@anon-func-139.56",
+      "offset": 1183165,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2379,
+      "functionName": "@anon-func-139.56",
+      "offset": 1183172,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2438,
+      "functionName": "$lambda",
+      "offset": 1205972,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2438,
+      "functionName": "$lambda",
+      "offset": 1205979,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2445,
+      "functionName": "@anon-func-646.77",
+      "offset": 1207220,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2445,
+      "functionName": "@anon-func-646.77",
+      "offset": 1207227,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2451,
+      "functionName": "$lambda",
+      "offset": 1208159,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2451,
+      "functionName": "$lambda",
+      "offset": 1208166,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2458,
+      "functionName": "upgrade_on_start",
+      "offset": 1209245,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2458,
+      "functionName": "upgrade_on_start",
+      "offset": 1209252,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2471,
+      "functionName": "$k/108",
+      "offset": 1210947,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2471,
+      "functionName": "$k/108",
+      "offset": 1210954,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2471,
+      "functionName": "$k/108",
+      "offset": 1211591,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2471,
+      "functionName": "$k/108",
+      "offset": 1211598,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2475,
+      "functionName": "$loop/7",
+      "offset": 1213093,
+      "import": "call_new",
+      "callbackSlots": [
+        883,
+        588
+      ]
+    },
+    {
+      "function": 2475,
+      "functionName": "$loop/7",
+      "offset": 1213100,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2475,
+      "functionName": "$loop/7",
+      "offset": 1213737,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2475,
+      "functionName": "$loop/7",
+      "offset": 1213744,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2485,
+      "functionName": "maintain_cycles",
+      "offset": 1216648,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2485,
+      "functionName": "maintain_cycles",
+      "offset": 1216655,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2491,
+      "functionName": "clean_up",
+      "offset": 1217640,
+      "import": "call_new",
+      "callbackSlots": [
+        768,
+        588
+      ]
+    },
+    {
+      "function": 2491,
+      "functionName": "clean_up",
+      "offset": 1217647,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2499,
+      "functionName": "$lambda",
+      "offset": 1221424,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2499,
+      "functionName": "$lambda",
+      "offset": 1221431,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2525,
+      "functionName": "$k/99",
+      "offset": 1237687,
+      "import": "call_new",
+      "callbackSlots": [
+        923,
+        588
+      ]
+    },
+    {
+      "function": 2525,
+      "functionName": "$k/99",
+      "offset": 1237694,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2525,
+      "functionName": "$k/99",
+      "offset": 1238320,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2525,
+      "functionName": "$k/99",
+      "offset": 1238327,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2526,
+      "functionName": "$lambda",
+      "offset": 1241588,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2526,
+      "functionName": "$lambda",
+      "offset": 1241595,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2531,
+      "functionName": "transfer",
+      "offset": 1242661,
+      "import": "call_new",
+      "callbackSlots": [
+        768,
+        588
+      ]
+    },
+    {
+      "function": 2531,
+      "functionName": "transfer",
+      "offset": 1242668,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2542,
+      "functionName": "$lambda",
+      "offset": 1248644,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2542,
+      "functionName": "$lambda",
+      "offset": 1248651,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2550,
+      "functionName": "destination",
+      "offset": 1250287,
+      "import": "call_new",
+      "callbackSlots": [
+        937,
+        588
+      ]
+    },
+    {
+      "function": 2550,
+      "functionName": "destination",
+      "offset": 1250294,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2555,
+      "functionName": "$lambda",
+      "offset": 1253473,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2555,
+      "functionName": "$lambda",
+      "offset": 1253480,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2560,
+      "functionName": "create",
+      "offset": 1254522,
+      "import": "call_new",
+      "callbackSlots": [
+        937,
+        588
+      ]
+    },
+    {
+      "function": 2560,
+      "functionName": "create",
+      "offset": 1254529,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2566,
+      "functionName": "$loop/6",
+      "offset": 1256486,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2566,
+      "functionName": "$loop/6",
+      "offset": 1256493,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2575,
+      "functionName": "upgrade_archives",
+      "offset": 1259063,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2575,
+      "functionName": "upgrade_archives",
+      "offset": 1259070,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2595,
+      "functionName": "@anon-func-320.66",
+      "offset": 1266251,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2595,
+      "functionName": "@anon-func-320.66",
+      "offset": 1266258,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2605,
+      "functionName": "$lambda",
+      "offset": 1270516,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2605,
+      "functionName": "$lambda",
+      "offset": 1270523,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2612,
+      "functionName": "@anon-func-169.65",
+      "offset": 1271818,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2612,
+      "functionName": "@anon-func-169.65",
+      "offset": 1271825,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2634,
+      "functionName": "$lambda",
+      "offset": 1278202,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2634,
+      "functionName": "$lambda",
+      "offset": 1278209,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2634,
+      "functionName": "$lambda",
+      "offset": 1279006,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2634,
+      "functionName": "$lambda",
+      "offset": 1279013,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2641,
+      "functionName": "scheduledWork",
+      "offset": 1280785,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2641,
+      "functionName": "scheduledWork",
+      "offset": 1280792,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2667,
+      "functionName": "archive",
+      "offset": 1285964,
+      "import": "call_new",
+      "callbackSlots": [
+        1033,
+        588
+      ]
+    },
+    {
+      "function": 2667,
+      "functionName": "archive",
+      "offset": 1285971,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2920,
+      "functionName": "$lambda",
+      "offset": 1375867,
+      "import": "call_new",
+      "callbackSlots": [
+        1138,
+        588
+      ]
+    },
+    {
+      "function": 2920,
+      "functionName": "$lambda",
+      "offset": 1375874,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2920,
+      "functionName": "$lambda",
+      "offset": 1376511,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2920,
+      "functionName": "$lambda",
+      "offset": 1376518,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 2927,
+      "functionName": "exchange",
+      "offset": 1378464,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 2927,
+      "functionName": "exchange",
+      "offset": 1378471,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 3009,
+      "functionName": "$loop/5",
+      "offset": 1405051,
+      "import": "call_new",
+      "callbackSlots": [
+        1220,
+        588
+      ]
+    },
+    {
+      "function": 3009,
+      "functionName": "$loop/5",
+      "offset": 1405058,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 3009,
+      "functionName": "$loop/5",
+      "offset": 1405687,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 3009,
+      "functionName": "$loop/5",
+      "offset": 1405694,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 3035,
+      "functionName": "@anon-func-270.59",
+      "offset": 1414804,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 3035,
+      "functionName": "@anon-func-270.59",
+      "offset": 1414811,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 3043,
+      "functionName": "@anon-func-250.57",
+      "offset": 1416249,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 3043,
+      "functionName": "@anon-func-250.57",
+      "offset": 1416256,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 3187,
+      "functionName": "$k/47",
+      "offset": 1488451,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 3187,
+      "functionName": "$k/47",
+      "offset": 1488458,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 3187,
+      "functionName": "$k/47",
+      "offset": 1489084,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 3187,
+      "functionName": "$k/47",
+      "offset": 1489091,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 3188,
+      "functionName": "$lambda",
+      "offset": 1490393,
+      "import": "call_new",
+      "callbackSlots": [
+        1311,
+        588
+      ]
+    },
+    {
+      "function": 3188,
+      "functionName": "$lambda",
+      "offset": 1490400,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    },
+    {
+      "function": 3188,
+      "functionName": "$lambda",
+      "offset": 1491037,
+      "import": "call_new",
+      "callbackSlots": [
+        589,
+        588
+      ]
+    },
+    {
+      "function": 3188,
+      "functionName": "$lambda",
+      "offset": 1491044,
+      "import": "call_on_cleanup",
+      "callbackSlots": [
+        590
+      ]
+    }
+  ]
+}

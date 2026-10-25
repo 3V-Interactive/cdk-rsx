@@ -1,0 +1,115 @@
+{
+  "scope": "Same-boundary complete returning-Wasm instruction control for the exact original eight-cell heavy workload. All original work, canonical block/certificate, queue drain and trap checks pass. Only the isolated observer changes the canonical Motoko bytes. Metadata, source, callback coverage and small-workload overhead qualification are pinned separately.",
+  "artifactSha256": "1c0c4f9b4a4d2d9fbbbf7af989966828f1041812ec23d22dccedb2cd3c37c715",
+  "originalArtifactSha256": "0d0c398b486645575f8488725fe9db16cf1cf1943bdb66f49a4827e4e6a6a8de",
+  "counts": {
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "physicalCalls": "1317",
+    "rounds": 54,
+    "traps": 0,
+    "verifiedCanonicalBlocks": 512
+  },
+  "instructions": "192093730828",
+  "returningEntries": "24978",
+  "entryTotals": [
+    {
+      "label": "canister_update reactor_receive",
+      "instructions": "17155888942",
+      "count": "1317",
+      "mean": 13026491.223993925
+    },
+    {
+      "label": "canister_update start",
+      "instructions": "64570481410",
+      "count": "18000",
+      "mean": 3587248.967222222
+    },
+    {
+      "label": "canister_global_timer",
+      "instructions": "281540135",
+      "count": "274",
+      "mean": 1027518.7408759124
+    },
+    {
+      "label": "canister_update __motoko_async_helper",
+      "instructions": "95926545708",
+      "count": "2035",
+      "mean": 47138351.6992629
+    },
+    {
+      "label": "motoko_reply_0",
+      "instructions": "2315486568",
+      "count": "1959",
+      "mean": 1181973.7457886676
+    },
+    {
+      "label": "motoko_reply_6",
+      "instructions": "11681218755",
+      "count": "1317",
+      "mean": 8869566.252847381
+    },
+    {
+      "label": "motoko_reply_7",
+      "instructions": "162569310",
+      "count": "76",
+      "mean": 2139069.8684210526
+    }
+  ],
+  "callbackClosure": {
+    "peerBatches": 1317,
+    "typedAcknowledgementCallbacks": 1317,
+    "asyncHelperUpdates": 2035,
+    "unitCallbacks": 1959,
+    "booleanCallbacks": 76,
+    "cleanupRejectAndUpgradeCallbacks": 0
+  },
+  "controlPerturbation": {
+    "sameRounds": true,
+    "sameBatches": true,
+    "sameLatency": true,
+    "cyclesPercent": 0.002011945940338933
+  },
+  "sameBoundaryRsxComparisons": {
+    "priority": {
+      "instructions": "1530140048331",
+      "relativeToMotoko": 7.965590765172246,
+      "diagnosticRounds": 325,
+      "diagnosticBatches": "5812"
+    },
+    "phase1": {
+      "instructions": "1474249233831",
+      "relativeToMotoko": 7.674634812267961,
+      "diagnosticRounds": 315,
+      "diagnosticBatches": "4976"
+    },
+    "phase2": {
+      "instructions": "1446966902918",
+      "relativeToMotoko": 7.532608673281528,
+      "diagnosticRounds": 305,
+      "diagnosticBatches": "4979"
+    }
+  },
+  "fixedFeedCeiling": {
+    "feedSeconds": 18,
+    "logicalDeliveries": 180000,
+    "maximumFullFeedAndDrainDeliveriesPerSecond": 10000,
+    "maximumFactorOverEightCellMotoko": 1.8,
+    "maximumFactorOverSixteenCellMotoko": 1.6666666666666667,
+    "interpretation": "A twofold capacity claim needs an additional matched higher-offer sweep for both runtimes after candidates approach the current control. Existing workload, timing, deadlines, admission limits, budgets, callbacks and full guarantees stay unchanged."
+  },
+  "sourceAndAudit": "motoko-observer-source.json.gz, motoko-observer-receipt.json, motoko-callback-coverage.json, motoko-outer-small-receipt.json",
+  "files": {
+    "motoko-outer-8.json.gz": {
+      "bytes": 60836,
+      "sha256": "614bb8771ffe1c7d6bd74ee9d9763404ff79248add7f403344a646469b4c0ff2"
+    },
+    "motoko-observer-manifest.json.gz": {
+      "bytes": 1868,
+      "sha256": "98b353acb2318277f99d726f06279d7214491a1fd69886def29342e88b48e74d"
+    }
+  }
+}

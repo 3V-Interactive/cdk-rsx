@@ -1,0 +1,873 @@
+{
+  "launch": {
+    "command": [
+      "/nix/store/4rb7w9md6573yhsyabyhvp8mbrgm7nb0-bun-1.2.13/bin/bun",
+      "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/trace-conformance.mjs",
+      "--repository=/srv/shared/code/icrustmem",
+      "--pocket-ic=/home/devbox/.local/bin/pocket-ic",
+      "--entry=/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/entry-probe.wasm",
+      "--charge=/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-02/probe.wasm",
+      "--output=/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/actual-01"
+    ],
+    "started": "2026-10-19T20:24:43.987Z",
+    "binary": {
+      "path": "/home/devbox/.local/bin/pocket-ic",
+      "bytes": 108564320,
+      "sha256": "ee3ef3cd56bf6d08f13242f239b0f489cdeb1c75fcdd942eba7c5dc1d5a7f1f2"
+    },
+    "entry": {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/entry-probe.wasm",
+      "bytes": 836,
+      "sha256": "bd285f6a3676e8a11288feadc004b005507290e0f44670a6867ab4b0b3e3811b"
+    },
+    "charge": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-02/probe.wasm",
+      "bytes": 5218,
+      "sha256": "54698831b63d8823e733d03b1fb7a157777bb7563d92bf577fae10cf17d33856"
+    },
+    "sources": [
+      {
+        "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/trace-conformance.mjs",
+        "bytes": 7579,
+        "sha256": "e87002e3c1e90ede2474a8f908298faf067535699f8a841a3aa522256d454833"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/session.mjs",
+        "bytes": 3810,
+        "sha256": "02825474496852c25ae9a700528af513784258fb7b4ce4dcad282219145f8889"
+      },
+      {
+        "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/strict-tick.mjs",
+        "bytes": 2170,
+        "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955"
+      }
+    ]
+  },
+  "checks": [
+    "off/read-first-repeat-4K-64K/0 first-minus-repeat",
+    "off/read-first-repeat-4K-64K/1 first-minus-repeat",
+    "off/write-first-repeat-4K-64K/0 first-minus-repeat",
+    "off/write-first-repeat-4K-64K/1 first-minus-repeat",
+    "off/read-then-write/0 first-minus-repeat",
+    "off/read-then-write/1 first-minus-repeat",
+    "off/copy-identical/0 first-minus-repeat",
+    "off/copy-identical/1 first-minus-repeat",
+    "off/copy-overlap/0 first-minus-repeat",
+    "off/copy-overlap/1 first-minus-repeat",
+    "64KiB range unit",
+    "off selection",
+    "on/read-first-repeat-4K-64K/0 first-minus-repeat",
+    "on/read-first-repeat-4K-64K/1 first-minus-repeat",
+    "on/write-first-repeat-4K-64K/0 first-minus-repeat",
+    "on/write-first-repeat-4K-64K/1 first-minus-repeat",
+    "on/read-then-write/0 first-minus-repeat",
+    "on/read-then-write/1 first-minus-repeat",
+    "on/copy-identical/0 first-minus-repeat",
+    "on/copy-identical/1 first-minus-repeat",
+    "on/copy-overlap/0 first-minus-repeat",
+    "on/copy-overlap/1 first-minus-repeat",
+    "64KiB range unit",
+    "native heap fee seq0",
+    "native heap fee seq1",
+    "native heap fee seq2",
+    "native heap fee seq3",
+    "native heap fee seq4",
+    "native heap fee seq5",
+    "native heap fee seq6",
+    "native heap fee seq7",
+    "native heap fee seq8",
+    "native heap fee seq9",
+    "on selection",
+    "stop keeps records and excludes later update",
+    "same-address copy does not dirty its source region",
+    "new entry repeats first accesses",
+    "tracing off/on exact body instructions",
+    "64KiB range unit",
+    "native heap fee seq10",
+    "native heap fee seq11",
+    "ignored dirty seq11",
+    "native heap fee seq12",
+    "native heap fee seq13",
+    "native heap fee seq14",
+    "native heap fee seq15",
+    "native heap fee seq16",
+    "native heap fee seq17",
+    "physical update/query/selfcall/callback/timer/trap entries",
+    "known update accesses",
+    "known update dirty",
+    "ordinary query dirty ignored",
+    "query dirty empty",
+    "reply shares origin call context",
+    "callback owns distinct dirty region",
+    "timer owns distinct dirty region",
+    "trap remains recorded",
+    "trapped dirty attempt visible"
+  ],
+  "body_arms": {
+    "off": {
+      "canister": "xp3jw-ot777-77777-aaaaa-cai",
+      "rows": [
+        {
+          "case": "read-first-repeat-4K-64K",
+          "repetition": 0,
+          "spans": [
+            "80236",
+            "236",
+            "236",
+            "236",
+            "80236",
+            "236"
+          ]
+        },
+        {
+          "case": "read-first-repeat-4K-64K",
+          "repetition": 1,
+          "spans": [
+            "80236",
+            "236",
+            "236",
+            "236",
+            "80236",
+            "236"
+          ]
+        },
+        {
+          "case": "write-first-repeat-4K-64K",
+          "repetition": 0,
+          "spans": [
+            "160315",
+            "315",
+            "315",
+            "315",
+            "160315",
+            "315"
+          ]
+        },
+        {
+          "case": "write-first-repeat-4K-64K",
+          "repetition": 1,
+          "spans": [
+            "160315",
+            "315",
+            "315",
+            "315",
+            "160315",
+            "315"
+          ]
+        },
+        {
+          "case": "read-then-write",
+          "repetition": 0,
+          "spans": [
+            "80236",
+            "236",
+            "80315",
+            "315",
+            "236",
+            "236"
+          ]
+        },
+        {
+          "case": "read-then-write",
+          "repetition": 1,
+          "spans": [
+            "80236",
+            "236",
+            "80315",
+            "315",
+            "236",
+            "236"
+          ]
+        },
+        {
+          "case": "copy-identical",
+          "repetition": 0,
+          "spans": [
+            "84415",
+            "4415",
+            "4415",
+            "4415",
+            "84415",
+            "4415"
+          ]
+        },
+        {
+          "case": "copy-identical",
+          "repetition": 1,
+          "spans": [
+            "84415",
+            "4415",
+            "4415",
+            "4415",
+            "84415",
+            "4415"
+          ]
+        },
+        {
+          "case": "copy-overlap",
+          "repetition": 0,
+          "spans": [
+            "164415",
+            "4415",
+            "4415",
+            "4415",
+            "164415",
+            "4415"
+          ]
+        },
+        {
+          "case": "copy-overlap",
+          "repetition": 1,
+          "spans": [
+            "164415",
+            "4415",
+            "4415",
+            "4415",
+            "164415",
+            "4415"
+          ]
+        }
+      ],
+      "trace": {
+        "wasm_page_size": 65536,
+        "executions": []
+      }
+    },
+    "on": {
+      "canister": "xi2pc-dl777-77777-aaaaq-cai",
+      "rows": [
+        {
+          "case": "read-first-repeat-4K-64K",
+          "repetition": 0,
+          "spans": [
+            "80236",
+            "236",
+            "236",
+            "236",
+            "80236",
+            "236"
+          ]
+        },
+        {
+          "case": "read-first-repeat-4K-64K",
+          "repetition": 1,
+          "spans": [
+            "80236",
+            "236",
+            "236",
+            "236",
+            "80236",
+            "236"
+          ]
+        },
+        {
+          "case": "write-first-repeat-4K-64K",
+          "repetition": 0,
+          "spans": [
+            "160315",
+            "315",
+            "315",
+            "315",
+            "160315",
+            "315"
+          ]
+        },
+        {
+          "case": "write-first-repeat-4K-64K",
+          "repetition": 1,
+          "spans": [
+            "160315",
+            "315",
+            "315",
+            "315",
+            "160315",
+            "315"
+          ]
+        },
+        {
+          "case": "read-then-write",
+          "repetition": 0,
+          "spans": [
+            "80236",
+            "236",
+            "80315",
+            "315",
+            "236",
+            "236"
+          ]
+        },
+        {
+          "case": "read-then-write",
+          "repetition": 1,
+          "spans": [
+            "80236",
+            "236",
+            "80315",
+            "315",
+            "236",
+            "236"
+          ]
+        },
+        {
+          "case": "copy-identical",
+          "repetition": 0,
+          "spans": [
+            "84415",
+            "4415",
+            "4415",
+            "4415",
+            "84415",
+            "4415"
+          ]
+        },
+        {
+          "case": "copy-identical",
+          "repetition": 1,
+          "spans": [
+            "84415",
+            "4415",
+            "4415",
+            "4415",
+            "84415",
+            "4415"
+          ]
+        },
+        {
+          "case": "copy-overlap",
+          "repetition": 0,
+          "spans": [
+            "164415",
+            "4415",
+            "4415",
+            "4415",
+            "164415",
+            "4415"
+          ]
+        },
+        {
+          "case": "copy-overlap",
+          "repetition": 1,
+          "spans": [
+            "164415",
+            "4415",
+            "4415",
+            "4415",
+            "164415",
+            "4415"
+          ]
+        }
+      ],
+      "trace": {
+        "wasm_page_size": 65536,
+        "executions": [
+          {
+            "sequence_number": 0,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 2,
+            "time_nanos": 1620328630000000000,
+            "instructions": 328479,
+            "page_access_instructions": 320000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                3
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "sequence_number": 1,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 3,
+            "time_nanos": 1620328630000000000,
+            "instructions": 328479,
+            "page_access_instructions": 320000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                3
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "sequence_number": 2,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 4,
+            "time_nanos": 1620328630000000000,
+            "instructions": 488953,
+            "page_access_instructions": 480000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                3
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                3
+              ]
+            ]
+          },
+          {
+            "sequence_number": 3,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 5,
+            "time_nanos": 1620328630000000000,
+            "instructions": 488953,
+            "page_access_instructions": 480000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                3
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                3
+              ]
+            ]
+          },
+          {
+            "sequence_number": 4,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 6,
+            "time_nanos": 1620328630000000000,
+            "instructions": 328637,
+            "page_access_instructions": 320000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                2
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          {
+            "sequence_number": 5,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 7,
+            "time_nanos": 1620328630000000000,
+            "instructions": 328637,
+            "page_access_instructions": 320000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                2
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                2
+              ]
+            ]
+          },
+          {
+            "sequence_number": 6,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 8,
+            "time_nanos": 1620328630000000000,
+            "instructions": 353553,
+            "page_access_instructions": 320000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                3
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "sequence_number": 7,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 9,
+            "time_nanos": 1620328630000000000,
+            "instructions": 353553,
+            "page_access_instructions": 320000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                3
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          {
+            "sequence_number": 8,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 10,
+            "time_nanos": 1620328630000000000,
+            "instructions": 513553,
+            "page_access_instructions": 480000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                3
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                3
+              ]
+            ]
+          },
+          {
+            "sequence_number": 9,
+            "api_type": "update",
+            "function": "canister_update measure",
+            "call_context_id": 11,
+            "time_nanos": 1620328630000000000,
+            "instructions": 513553,
+            "page_access_instructions": 480000,
+            "outcome": "reply",
+            "message": null,
+            "wasm_memory_size": 8,
+            "dirty_pages_tracked": true,
+            "accessed_pages": [
+              [
+                0,
+                3
+              ]
+            ],
+            "dirty_pages": [
+              [
+                0,
+                3
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "entry_fixture": {
+    "canister": "xbze6-vd777-77777-aaaba-cai",
+    "trace": {
+      "wasm_page_size": 65536,
+      "executions": [
+        {
+          "sequence_number": 10,
+          "api_type": "update",
+          "function": "canister_update touch",
+          "call_context_id": 1,
+          "time_nanos": 1620328630000000000,
+          "instructions": 401044,
+          "page_access_instructions": 400000,
+          "outcome": "reply",
+          "message": null,
+          "wasm_memory_size": 64,
+          "dirty_pages_tracked": true,
+          "accessed_pages": [
+            [
+              0,
+              1
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "dirty_pages": [
+            [
+              0,
+              1
+            ],
+            [
+              9,
+              10
+            ]
+          ]
+        },
+        {
+          "sequence_number": 11,
+          "api_type": "non replicated query",
+          "function": "canister_query peek",
+          "call_context_id": null,
+          "time_nanos": 1620328630000000000,
+          "instructions": 241044,
+          "page_access_instructions": 240000,
+          "outcome": "reply",
+          "message": null,
+          "wasm_memory_size": 64,
+          "dirty_pages_tracked": false,
+          "accessed_pages": [
+            [
+              0,
+              1
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              9,
+              10
+            ]
+          ],
+          "dirty_pages": []
+        },
+        {
+          "sequence_number": 12,
+          "api_type": "update",
+          "function": "canister_update call_self",
+          "call_context_id": 2,
+          "time_nanos": 1620328630000000000,
+          "instructions": 169368,
+          "page_access_instructions": 160000,
+          "outcome": "no_response",
+          "message": null,
+          "wasm_memory_size": 64,
+          "dirty_pages_tracked": true,
+          "accessed_pages": [
+            [
+              0,
+              1
+            ]
+          ],
+          "dirty_pages": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "sequence_number": 13,
+          "api_type": "update",
+          "function": "canister_update touch",
+          "call_context_id": 3,
+          "time_nanos": 1620328630000000000,
+          "instructions": 401044,
+          "page_access_instructions": 400000,
+          "outcome": "reply",
+          "message": null,
+          "wasm_memory_size": 64,
+          "dirty_pages_tracked": true,
+          "accessed_pages": [
+            [
+              0,
+              1
+            ],
+            [
+              12,
+              14
+            ]
+          ],
+          "dirty_pages": [
+            [
+              0,
+              1
+            ],
+            [
+              13,
+              14
+            ]
+          ]
+        },
+        {
+          "sequence_number": 14,
+          "api_type": "reply callback",
+          "function": "callback (table index 0)",
+          "call_context_id": 2,
+          "time_nanos": 1620328630000000000,
+          "instructions": 160510,
+          "page_access_instructions": 160000,
+          "outcome": "reply",
+          "message": null,
+          "wasm_memory_size": 64,
+          "dirty_pages_tracked": true,
+          "accessed_pages": [
+            [
+              20,
+              21
+            ]
+          ],
+          "dirty_pages": [
+            [
+              20,
+              21
+            ]
+          ]
+        },
+        {
+          "sequence_number": 15,
+          "api_type": "update",
+          "function": "canister_update set_timer",
+          "call_context_id": 4,
+          "time_nanos": 1620328630000000000,
+          "instructions": 1013,
+          "page_access_instructions": 0,
+          "outcome": "reply",
+          "message": null,
+          "wasm_memory_size": 64,
+          "dirty_pages_tracked": true,
+          "accessed_pages": [],
+          "dirty_pages": []
+        },
+        {
+          "sequence_number": 16,
+          "api_type": "global timer",
+          "function": "canister_global_timer",
+          "call_context_id": 5,
+          "time_nanos": 1620328630000000000,
+          "instructions": 160005,
+          "page_access_instructions": 160000,
+          "outcome": "no_response",
+          "message": null,
+          "wasm_memory_size": 64,
+          "dirty_pages_tracked": true,
+          "accessed_pages": [
+            [
+              30,
+              31
+            ]
+          ],
+          "dirty_pages": [
+            [
+              30,
+              31
+            ]
+          ]
+        },
+        {
+          "sequence_number": 17,
+          "api_type": "update",
+          "function": "canister_update trap",
+          "call_context_id": 6,
+          "time_nanos": 1620328630000000000,
+          "instructions": 160006,
+          "page_access_instructions": 160000,
+          "outcome": "error",
+          "message": "Canister trapped: unreachable\nCanister Backtrace:\ntrap\n",
+          "wasm_memory_size": 64,
+          "dirty_pages_tracked": true,
+          "accessed_pages": [
+            [
+              40,
+              41
+            ]
+          ],
+          "dirty_pages": [
+            [
+              40,
+              41
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "scope": "Experimental custom server. Existing original wasm64 body calibration off/on; native heap traces. Composite-query, DTS and install/upgrade boundaries source-reviewed only.",
+  "finished": "2026-10-19T20:24:44.930Z",
+  "afterPins": [
+    {
+      "path": "/home/devbox/.local/bin/pocket-ic",
+      "bytes": 108564320,
+      "sha256": "ee3ef3cd56bf6d08f13242f239b0f489cdeb1c75fcdd942eba7c5dc1d5a7f1f2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/entry-probe.wasm",
+      "bytes": 836,
+      "sha256": "bd285f6a3676e8a11288feadc004b005507290e0f44670a6867ab4b0b3e3811b"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/calibration-02/probe.wasm",
+      "bytes": 5218,
+      "sha256": "54698831b63d8823e733d03b1fb7a157777bb7563d92bf577fae10cf17d33856"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/research/experiments/2026-10-19-page-locality/calibration/trace-conformance.mjs",
+      "bytes": 7579,
+      "sha256": "e87002e3c1e90ede2474a8f908298faf067535699f8a841a3aa522256d454833"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/session.mjs",
+      "bytes": 3810,
+      "sha256": "02825474496852c25ae9a700528af513784258fb7b4ce4dcad282219145f8889"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/bench/chat-rsx/bench/strict-tick.mjs",
+      "bytes": 2170,
+      "sha256": "d92af4f9e599c3dcd039ea3b243755bcdab00c5e17269e7743b629c6d11f9955"
+    }
+  ]
+}

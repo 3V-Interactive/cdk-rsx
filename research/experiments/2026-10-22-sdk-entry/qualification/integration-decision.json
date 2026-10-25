@@ -1,0 +1,10 @@
+{
+  "status": "SELECTED_FOR_INTEGRATION_WITH_EXPLICIT_TRADEOFF_FULL590_PENDING",
+  "recorded_unix": 1792677948.9327629,
+  "candidate": "c865965a5a028c2f96784f5da9d60b70188fcf50",
+  "instructionSource": "Parent relayed explicit user request to merge best improvements and accepted the Hylix tradeoff; no source commit by this agent.",
+  "acceptedTradeoff": "Hylix complete instructions-2.002284%, stable capacity-8323072B, complete rounds67vs64/+4.6875%, workflow p50/p95/max all higher.",
+  "rawGateUnchanged": "REGRESSION",
+  "rawGateSha256": "34d1df6dbf8e7d2540a9133ae637dbc106ff7f08483aaf78d0e9169db0fb7ae6",
+  "qualityRequirementsUnchanged": "Original full590 primary/raw/oracle/lifecycle and strictbusinessreply checks, exactsource/flags/host/server control. Complete metric components required; physical/runtime-source truncation remains explicit partial."
+}

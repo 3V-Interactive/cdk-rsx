@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "verified_at": "2026-10-17T15:34:13.702769+00:00",
+  "source_files": 347,
+  "source_manifest_sha256": "a95d0f3a6d6c647c5a082da05fe7d2918ecd464655d5146727a8cb945ca494fc",
+  "canonical_source_manifest_sha256": "2a9273e4bda62bfe93ac633d58886d91f90f3838917d6bbea3779ab963c7d579",
+  "complete_sources_unchanged": true,
+  "canonical_sources_unchanged": true,
+  "report_harness_hashes_match": true,
+  "canonical_exit_code": 0,
+  "report_sha256": "716405c0d33154286310b1ca4c77db905a6a867d326ea3d906326b2a9e5bd4f0",
+  "report_tested_at_unix_seconds": 1792251231,
+  "archived_at": "2026-10-17T15:34:52.804820+00:00",
+  "prepared_artifacts": 10,
+  "archived_artifact_files": 70,
+  "archived_artifact_checksums_verified": true,
+  "server": "pocket-ic-server 16.0.0",
+  "apps": [
+    "quickstart",
+    "shop",
+    "workflow",
+    "world"
+  ]
+}

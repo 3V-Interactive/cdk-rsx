@@ -1,0 +1,7 @@
+{
+  "reason": "Parent requests rejection of d135 numeric HashSet batch residual and minimal wrapper revision; stop redundant rejected-candidate matrix after preserving completed cohorts",
+  "pid": 3520124,
+  "complete_case_rows": 58,
+  "signal": "SIGTERM",
+  "sdk": "d135ec590a630aec6f7a86c964b7cf88fa0b3284"
+}

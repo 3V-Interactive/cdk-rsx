@@ -1,0 +1,116 @@
+[
+  {
+    "label": "format",
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "cwd": "ver1",
+    "started_unix": 1792206593.801128,
+    "finished_unix": 1792206594.7274122,
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "label": "native-all",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--workspace",
+      "--all-features"
+    ],
+    "cwd": "ver1",
+    "started_unix": 1792206594.7277012,
+    "finished_unix": 1792206699.1104367,
+    "exit_code": 0,
+    "log_sha256": "2ea29cfecaffcfbe343e810faeb87ffddf87d84b246d0b14d35b33d14e0b0279"
+  },
+  {
+    "label": "shop-v1",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "shop-canister",
+      "--no-default-features"
+    ],
+    "cwd": "ver1",
+    "started_unix": 1792206699.110894,
+    "finished_unix": 1792206708.4138467,
+    "exit_code": 0,
+    "log_sha256": "5e3930f20b1a86d9c037f0af77f19faaf53f062229f434a8b4bc279863df0009"
+  },
+  {
+    "label": "store-no-derive",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "cdk-rsx-store",
+      "--no-default-features"
+    ],
+    "cwd": "ver1",
+    "started_unix": 1792206708.4141798,
+    "finished_unix": 1792206719.2818747,
+    "exit_code": 0,
+    "log_sha256": "3f42a5e797d78e4e38bd3c5844182b58056423db5713b5cd4c7413b5d95d9cdd"
+  },
+  {
+    "label": "collections-no-derive",
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "-p",
+      "cdk-rsx-collections",
+      "--no-default-features"
+    ],
+    "cwd": "ver1",
+    "started_unix": 1792206719.2822018,
+    "finished_unix": 1792206778.086383,
+    "exit_code": 0,
+    "log_sha256": "5e5bdc9b7306a99574dcced69aaf9e0864baf0d69cb23ba048a80d0eb482e141"
+  },
+  {
+    "label": "static-contracts",
+    "command": [
+      "python3",
+      "tools/check-codec-contracts.py"
+    ],
+    "cwd": "ver1",
+    "started_unix": 1792206778.0868633,
+    "finished_unix": 1792206813.614011,
+    "exit_code": 0,
+    "log_sha256": "acf523ca60bfa126f62fb3c6cb0f50b67e175cc5f08c564a41ca215cd4539866"
+  },
+  {
+    "label": "source-policy",
+    "command": [
+      "python3",
+      "tools/check-rsx.py"
+    ],
+    "cwd": "ver1",
+    "started_unix": 1792206813.614386,
+    "finished_unix": 1792206813.8109083,
+    "exit_code": 0,
+    "log_sha256": "6991b5f106b965ffc3838d23ffe0def5e2f933d06b9b2b31ee4b9aaebbd16432"
+  },
+  {
+    "label": "wasm-contracts",
+    "command": [
+      "python3",
+      "tools/check-wasm-contracts.py"
+    ],
+    "cwd": "ver1",
+    "started_unix": 1792206813.8112495,
+    "finished_unix": 1792206816.0762713,
+    "exit_code": 0,
+    "log_sha256": "9eefe9b8508ebcc554db2ae43a0c8d318d89c1744c4fc60e5a0b929c34fa1df5"
+  }
+]

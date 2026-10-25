@@ -1,0 +1,3833 @@
+{
+  "cohorts": [
+    {
+      "kind": "native-map",
+      "raw_far_calls": [
+        {
+          "body": 655592,
+          "call": 1,
+          "end": 816912,
+          "key": 0,
+          "observed_cycles": "8147124",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656663,
+          "call": 2,
+          "end": 817983,
+          "key": 199998,
+          "observed_cycles": "8149266",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 655937,
+          "call": 3,
+          "end": 817257,
+          "key": 6450,
+          "observed_cycles": "8147814",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 576043,
+          "call": 4,
+          "end": 737363,
+          "key": 193546,
+          "observed_cycles": "7988026",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 575827,
+          "call": 5,
+          "end": 737147,
+          "key": 12902,
+          "observed_cycles": "7987594",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656314,
+          "call": 6,
+          "end": 817634,
+          "key": 187094,
+          "observed_cycles": "8148568",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656098,
+          "call": 7,
+          "end": 817418,
+          "key": 19354,
+          "observed_cycles": "8148136",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656199,
+          "call": 8,
+          "end": 817519,
+          "key": 180642,
+          "observed_cycles": "8148338",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 655891,
+          "call": 9,
+          "end": 817211,
+          "key": 25806,
+          "observed_cycles": "8147722",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 575652,
+          "call": 10,
+          "end": 736972,
+          "key": 174190,
+          "observed_cycles": "7987244",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656337,
+          "call": 11,
+          "end": 817657,
+          "key": 32256,
+          "observed_cycles": "8148614",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656236,
+          "call": 12,
+          "end": 817556,
+          "key": 167740,
+          "observed_cycles": "8148412",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 655868,
+          "call": 13,
+          "end": 817188,
+          "key": 38708,
+          "observed_cycles": "8147676",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656268,
+          "call": 14,
+          "end": 817588,
+          "key": 161288,
+          "observed_cycles": "8148476",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656006,
+          "call": 15,
+          "end": 817326,
+          "key": 45160,
+          "observed_cycles": "8147952",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656075,
+          "call": 16,
+          "end": 817395,
+          "key": 154836,
+          "observed_cycles": "8148090",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 655983,
+          "call": 17,
+          "end": 817303,
+          "key": 51612,
+          "observed_cycles": "8147906",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656075,
+          "call": 18,
+          "end": 817395,
+          "key": 148384,
+          "observed_cycles": "8148090",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656236,
+          "call": 19,
+          "end": 817556,
+          "key": 58062,
+          "observed_cycles": "8148412",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656190,
+          "call": 20,
+          "end": 817510,
+          "key": 141934,
+          "observed_cycles": "8148320",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 655946,
+          "call": 21,
+          "end": 817266,
+          "key": 64514,
+          "observed_cycles": "8147832",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 575873,
+          "call": 22,
+          "end": 737193,
+          "key": 135482,
+          "observed_cycles": "7987686",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656144,
+          "call": 23,
+          "end": 817464,
+          "key": 70966,
+          "observed_cycles": "8148228",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656268,
+          "call": 24,
+          "end": 817588,
+          "key": 129030,
+          "observed_cycles": "8148476",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656397,
+          "call": 25,
+          "end": 817717,
+          "key": 77418,
+          "observed_cycles": "8148734",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656190,
+          "call": 26,
+          "end": 817510,
+          "key": 122578,
+          "observed_cycles": "8148320",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656429,
+          "call": 27,
+          "end": 817749,
+          "key": 83870,
+          "observed_cycles": "8148798",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656406,
+          "call": 28,
+          "end": 817726,
+          "key": 116126,
+          "observed_cycles": "8148752",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 576121,
+          "call": 29,
+          "end": 737441,
+          "key": 90320,
+          "observed_cycles": "7988182",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656498,
+          "call": 30,
+          "end": 817818,
+          "key": 109676,
+          "observed_cycles": "8148936",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656153,
+          "call": 31,
+          "end": 817473,
+          "key": 96772,
+          "observed_cycles": "8148246",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 656199,
+          "call": 32,
+          "end": 817519,
+          "key": 103224,
+          "observed_cycles": "8148338",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 655592,
+          "call": 1,
+          "end": 816912,
+          "key": 0,
+          "observed_cycles": "8147124",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656663,
+          "call": 2,
+          "end": 817983,
+          "key": 199998,
+          "observed_cycles": "8149266",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 655937,
+          "call": 3,
+          "end": 817257,
+          "key": 6450,
+          "observed_cycles": "8147814",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 576043,
+          "call": 4,
+          "end": 737363,
+          "key": 193546,
+          "observed_cycles": "7988026",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 575827,
+          "call": 5,
+          "end": 737147,
+          "key": 12902,
+          "observed_cycles": "7987594",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656314,
+          "call": 6,
+          "end": 817634,
+          "key": 187094,
+          "observed_cycles": "8148568",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656098,
+          "call": 7,
+          "end": 817418,
+          "key": 19354,
+          "observed_cycles": "8148136",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656199,
+          "call": 8,
+          "end": 817519,
+          "key": 180642,
+          "observed_cycles": "8148338",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 655891,
+          "call": 9,
+          "end": 817211,
+          "key": 25806,
+          "observed_cycles": "8147722",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 575652,
+          "call": 10,
+          "end": 736972,
+          "key": 174190,
+          "observed_cycles": "7987244",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656337,
+          "call": 11,
+          "end": 817657,
+          "key": 32256,
+          "observed_cycles": "8148614",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656236,
+          "call": 12,
+          "end": 817556,
+          "key": 167740,
+          "observed_cycles": "8148412",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 655868,
+          "call": 13,
+          "end": 817188,
+          "key": 38708,
+          "observed_cycles": "8147676",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656268,
+          "call": 14,
+          "end": 817588,
+          "key": 161288,
+          "observed_cycles": "8148476",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656006,
+          "call": 15,
+          "end": 817326,
+          "key": 45160,
+          "observed_cycles": "8147952",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656075,
+          "call": 16,
+          "end": 817395,
+          "key": 154836,
+          "observed_cycles": "8148090",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 655983,
+          "call": 17,
+          "end": 817303,
+          "key": 51612,
+          "observed_cycles": "8147906",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656075,
+          "call": 18,
+          "end": 817395,
+          "key": 148384,
+          "observed_cycles": "8148090",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656236,
+          "call": 19,
+          "end": 817556,
+          "key": 58062,
+          "observed_cycles": "8148412",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656190,
+          "call": 20,
+          "end": 817510,
+          "key": 141934,
+          "observed_cycles": "8148320",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 655946,
+          "call": 21,
+          "end": 817266,
+          "key": 64514,
+          "observed_cycles": "8147832",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 575873,
+          "call": 22,
+          "end": 737193,
+          "key": 135482,
+          "observed_cycles": "7987686",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656144,
+          "call": 23,
+          "end": 817464,
+          "key": 70966,
+          "observed_cycles": "8148228",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656268,
+          "call": 24,
+          "end": 817588,
+          "key": 129030,
+          "observed_cycles": "8148476",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656397,
+          "call": 25,
+          "end": 817717,
+          "key": 77418,
+          "observed_cycles": "8148734",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656190,
+          "call": 26,
+          "end": 817510,
+          "key": 122578,
+          "observed_cycles": "8148320",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656429,
+          "call": 27,
+          "end": 817749,
+          "key": 83870,
+          "observed_cycles": "8148798",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656406,
+          "call": 28,
+          "end": 817726,
+          "key": 116126,
+          "observed_cycles": "8148752",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 576121,
+          "call": 29,
+          "end": 737441,
+          "key": 90320,
+          "observed_cycles": "7988182",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656498,
+          "call": 30,
+          "end": 817818,
+          "key": 109676,
+          "observed_cycles": "8148936",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656153,
+          "call": 31,
+          "end": 817473,
+          "key": 96772,
+          "observed_cycles": "8148246",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 656199,
+          "call": 32,
+          "end": 817519,
+          "key": 103224,
+          "observed_cycles": "8148338",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 655592,
+          "call": 1,
+          "end": 816912,
+          "key": 0,
+          "observed_cycles": "8147124",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656663,
+          "call": 2,
+          "end": 817983,
+          "key": 199998,
+          "observed_cycles": "8149266",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 655937,
+          "call": 3,
+          "end": 817257,
+          "key": 6450,
+          "observed_cycles": "8147814",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 576043,
+          "call": 4,
+          "end": 737363,
+          "key": 193546,
+          "observed_cycles": "7988026",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 575827,
+          "call": 5,
+          "end": 737147,
+          "key": 12902,
+          "observed_cycles": "7987594",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656314,
+          "call": 6,
+          "end": 817634,
+          "key": 187094,
+          "observed_cycles": "8148568",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656098,
+          "call": 7,
+          "end": 817418,
+          "key": 19354,
+          "observed_cycles": "8148136",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656199,
+          "call": 8,
+          "end": 817519,
+          "key": 180642,
+          "observed_cycles": "8148338",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 655891,
+          "call": 9,
+          "end": 817211,
+          "key": 25806,
+          "observed_cycles": "8147722",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 575652,
+          "call": 10,
+          "end": 736972,
+          "key": 174190,
+          "observed_cycles": "7987244",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656337,
+          "call": 11,
+          "end": 817657,
+          "key": 32256,
+          "observed_cycles": "8148614",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656236,
+          "call": 12,
+          "end": 817556,
+          "key": 167740,
+          "observed_cycles": "8148412",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 655868,
+          "call": 13,
+          "end": 817188,
+          "key": 38708,
+          "observed_cycles": "8147676",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656268,
+          "call": 14,
+          "end": 817588,
+          "key": 161288,
+          "observed_cycles": "8148476",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656006,
+          "call": 15,
+          "end": 817326,
+          "key": 45160,
+          "observed_cycles": "8147952",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656075,
+          "call": 16,
+          "end": 817395,
+          "key": 154836,
+          "observed_cycles": "8148090",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 655983,
+          "call": 17,
+          "end": 817303,
+          "key": 51612,
+          "observed_cycles": "8147906",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656075,
+          "call": 18,
+          "end": 817395,
+          "key": 148384,
+          "observed_cycles": "8148090",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656236,
+          "call": 19,
+          "end": 817556,
+          "key": 58062,
+          "observed_cycles": "8148412",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656190,
+          "call": 20,
+          "end": 817510,
+          "key": 141934,
+          "observed_cycles": "8148320",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 655946,
+          "call": 21,
+          "end": 817266,
+          "key": 64514,
+          "observed_cycles": "8147832",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 575873,
+          "call": 22,
+          "end": 737193,
+          "key": 135482,
+          "observed_cycles": "7987686",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656144,
+          "call": 23,
+          "end": 817464,
+          "key": 70966,
+          "observed_cycles": "8148228",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656268,
+          "call": 24,
+          "end": 817588,
+          "key": 129030,
+          "observed_cycles": "8148476",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656397,
+          "call": 25,
+          "end": 817717,
+          "key": 77418,
+          "observed_cycles": "8148734",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656190,
+          "call": 26,
+          "end": 817510,
+          "key": 122578,
+          "observed_cycles": "8148320",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656429,
+          "call": 27,
+          "end": 817749,
+          "key": 83870,
+          "observed_cycles": "8148798",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656406,
+          "call": 28,
+          "end": 817726,
+          "key": 116126,
+          "observed_cycles": "8148752",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 576121,
+          "call": 29,
+          "end": 737441,
+          "key": 90320,
+          "observed_cycles": "7988182",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656498,
+          "call": 30,
+          "end": 817818,
+          "key": 109676,
+          "observed_cycles": "8148936",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656153,
+          "call": 31,
+          "end": 817473,
+          "key": 96772,
+          "observed_cycles": "8148246",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 656199,
+          "call": 32,
+          "end": 817519,
+          "key": 103224,
+          "observed_cycles": "8148338",
+          "start": 161320,
+          "trial": 2
+        }
+      ],
+      "samples": [
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626770",
+          "prefix_counters": [
+            227,
+            568754,
+            568954,
+            571594,
+            573489,
+            574385
+          ],
+          "trial": 0
+        },
+        {
+          "body": 176647,
+          "method": "profile_measure",
+          "observed_cycles": "8978452",
+          "prefix_counters": [
+            227,
+            810574,
+            988013,
+            1075677,
+            1082330,
+            1083226
+          ],
+          "trial": 0
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626770",
+          "prefix_counters": [
+            227,
+            568754,
+            568954,
+            571594,
+            573489,
+            574385
+          ],
+          "trial": 1
+        },
+        {
+          "body": 176647,
+          "method": "profile_measure",
+          "observed_cycles": "8978452",
+          "prefix_counters": [
+            227,
+            810574,
+            988013,
+            1075677,
+            1082330,
+            1083226
+          ],
+          "trial": 1
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626770",
+          "prefix_counters": [
+            227,
+            568754,
+            568954,
+            571594,
+            573489,
+            574385
+          ],
+          "trial": 2
+        },
+        {
+          "body": 176647,
+          "method": "profile_measure",
+          "observed_cycles": "8978452",
+          "prefix_counters": [
+            227,
+            810574,
+            988013,
+            1075677,
+            1082330,
+            1083226
+          ],
+          "trial": 2
+        }
+      ]
+    },
+    {
+      "kind": "heap-native-map",
+      "raw_far_calls": [
+        {
+          "body": 561477,
+          "call": 1,
+          "end": 722797,
+          "key": 0,
+          "observed_cycles": "7962894",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562548,
+          "call": 2,
+          "end": 723868,
+          "key": 199998,
+          "observed_cycles": "7965036",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561822,
+          "call": 3,
+          "end": 723142,
+          "key": 6450,
+          "observed_cycles": "7963584",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481928,
+          "call": 4,
+          "end": 643248,
+          "key": 193546,
+          "observed_cycles": "7803796",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481712,
+          "call": 5,
+          "end": 643032,
+          "key": 12902,
+          "observed_cycles": "7803364",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562199,
+          "call": 6,
+          "end": 723519,
+          "key": 187094,
+          "observed_cycles": "7964338",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481983,
+          "call": 7,
+          "end": 643303,
+          "key": 19354,
+          "observed_cycles": "7803906",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562084,
+          "call": 8,
+          "end": 723404,
+          "key": 180642,
+          "observed_cycles": "7964108",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561776,
+          "call": 9,
+          "end": 723096,
+          "key": 25806,
+          "observed_cycles": "7963492",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481537,
+          "call": 10,
+          "end": 642857,
+          "key": 174190,
+          "observed_cycles": "7803014",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562222,
+          "call": 11,
+          "end": 723542,
+          "key": 32256,
+          "observed_cycles": "7964384",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562121,
+          "call": 12,
+          "end": 723441,
+          "key": 167740,
+          "observed_cycles": "7964182",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561753,
+          "call": 13,
+          "end": 723073,
+          "key": 38708,
+          "observed_cycles": "7963446",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562153,
+          "call": 14,
+          "end": 723473,
+          "key": 161288,
+          "observed_cycles": "7964246",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561891,
+          "call": 15,
+          "end": 723211,
+          "key": 45160,
+          "observed_cycles": "7963722",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561960,
+          "call": 16,
+          "end": 723280,
+          "key": 154836,
+          "observed_cycles": "7963860",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561868,
+          "call": 17,
+          "end": 723188,
+          "key": 51612,
+          "observed_cycles": "7963676",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561960,
+          "call": 18,
+          "end": 723280,
+          "key": 148384,
+          "observed_cycles": "7963860",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 482121,
+          "call": 19,
+          "end": 643441,
+          "key": 58062,
+          "observed_cycles": "7804182",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562075,
+          "call": 20,
+          "end": 723395,
+          "key": 141934,
+          "observed_cycles": "7964090",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481831,
+          "call": 21,
+          "end": 643151,
+          "key": 64514,
+          "observed_cycles": "7803602",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481758,
+          "call": 22,
+          "end": 643078,
+          "key": 135482,
+          "observed_cycles": "7803456",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562029,
+          "call": 23,
+          "end": 723349,
+          "key": 70966,
+          "observed_cycles": "7963998",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562153,
+          "call": 24,
+          "end": 723473,
+          "key": 129030,
+          "observed_cycles": "7964246",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562282,
+          "call": 25,
+          "end": 723602,
+          "key": 77418,
+          "observed_cycles": "7964504",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562075,
+          "call": 26,
+          "end": 723395,
+          "key": 122578,
+          "observed_cycles": "7964090",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562314,
+          "call": 27,
+          "end": 723634,
+          "key": 83870,
+          "observed_cycles": "7964568",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562291,
+          "call": 28,
+          "end": 723611,
+          "key": 116126,
+          "observed_cycles": "7964522",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562006,
+          "call": 29,
+          "end": 723326,
+          "key": 90320,
+          "observed_cycles": "7963952",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562383,
+          "call": 30,
+          "end": 723703,
+          "key": 109676,
+          "observed_cycles": "7964706",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562038,
+          "call": 31,
+          "end": 723358,
+          "key": 96772,
+          "observed_cycles": "7964016",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562084,
+          "call": 32,
+          "end": 723404,
+          "key": 103224,
+          "observed_cycles": "7964108",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561477,
+          "call": 1,
+          "end": 722797,
+          "key": 0,
+          "observed_cycles": "7962894",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562548,
+          "call": 2,
+          "end": 723868,
+          "key": 199998,
+          "observed_cycles": "7965036",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561822,
+          "call": 3,
+          "end": 723142,
+          "key": 6450,
+          "observed_cycles": "7963584",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481928,
+          "call": 4,
+          "end": 643248,
+          "key": 193546,
+          "observed_cycles": "7803796",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481712,
+          "call": 5,
+          "end": 643032,
+          "key": 12902,
+          "observed_cycles": "7803364",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562199,
+          "call": 6,
+          "end": 723519,
+          "key": 187094,
+          "observed_cycles": "7964338",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481983,
+          "call": 7,
+          "end": 643303,
+          "key": 19354,
+          "observed_cycles": "7803906",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562084,
+          "call": 8,
+          "end": 723404,
+          "key": 180642,
+          "observed_cycles": "7964108",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561776,
+          "call": 9,
+          "end": 723096,
+          "key": 25806,
+          "observed_cycles": "7963492",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481537,
+          "call": 10,
+          "end": 642857,
+          "key": 174190,
+          "observed_cycles": "7803014",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562222,
+          "call": 11,
+          "end": 723542,
+          "key": 32256,
+          "observed_cycles": "7964384",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562121,
+          "call": 12,
+          "end": 723441,
+          "key": 167740,
+          "observed_cycles": "7964182",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561753,
+          "call": 13,
+          "end": 723073,
+          "key": 38708,
+          "observed_cycles": "7963446",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562153,
+          "call": 14,
+          "end": 723473,
+          "key": 161288,
+          "observed_cycles": "7964246",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561891,
+          "call": 15,
+          "end": 723211,
+          "key": 45160,
+          "observed_cycles": "7963722",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561960,
+          "call": 16,
+          "end": 723280,
+          "key": 154836,
+          "observed_cycles": "7963860",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561868,
+          "call": 17,
+          "end": 723188,
+          "key": 51612,
+          "observed_cycles": "7963676",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561960,
+          "call": 18,
+          "end": 723280,
+          "key": 148384,
+          "observed_cycles": "7963860",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 482121,
+          "call": 19,
+          "end": 643441,
+          "key": 58062,
+          "observed_cycles": "7804182",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562075,
+          "call": 20,
+          "end": 723395,
+          "key": 141934,
+          "observed_cycles": "7964090",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481831,
+          "call": 21,
+          "end": 643151,
+          "key": 64514,
+          "observed_cycles": "7803602",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481758,
+          "call": 22,
+          "end": 643078,
+          "key": 135482,
+          "observed_cycles": "7803456",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562029,
+          "call": 23,
+          "end": 723349,
+          "key": 70966,
+          "observed_cycles": "7963998",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562153,
+          "call": 24,
+          "end": 723473,
+          "key": 129030,
+          "observed_cycles": "7964246",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562282,
+          "call": 25,
+          "end": 723602,
+          "key": 77418,
+          "observed_cycles": "7964504",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562075,
+          "call": 26,
+          "end": 723395,
+          "key": 122578,
+          "observed_cycles": "7964090",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562314,
+          "call": 27,
+          "end": 723634,
+          "key": 83870,
+          "observed_cycles": "7964568",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562291,
+          "call": 28,
+          "end": 723611,
+          "key": 116126,
+          "observed_cycles": "7964522",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562006,
+          "call": 29,
+          "end": 723326,
+          "key": 90320,
+          "observed_cycles": "7963952",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562383,
+          "call": 30,
+          "end": 723703,
+          "key": 109676,
+          "observed_cycles": "7964706",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562038,
+          "call": 31,
+          "end": 723358,
+          "key": 96772,
+          "observed_cycles": "7964016",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562084,
+          "call": 32,
+          "end": 723404,
+          "key": 103224,
+          "observed_cycles": "7964108",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561477,
+          "call": 1,
+          "end": 722797,
+          "key": 0,
+          "observed_cycles": "7962894",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562548,
+          "call": 2,
+          "end": 723868,
+          "key": 199998,
+          "observed_cycles": "7965036",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561822,
+          "call": 3,
+          "end": 723142,
+          "key": 6450,
+          "observed_cycles": "7963584",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481928,
+          "call": 4,
+          "end": 643248,
+          "key": 193546,
+          "observed_cycles": "7803796",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481712,
+          "call": 5,
+          "end": 643032,
+          "key": 12902,
+          "observed_cycles": "7803364",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562199,
+          "call": 6,
+          "end": 723519,
+          "key": 187094,
+          "observed_cycles": "7964338",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481983,
+          "call": 7,
+          "end": 643303,
+          "key": 19354,
+          "observed_cycles": "7803906",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562084,
+          "call": 8,
+          "end": 723404,
+          "key": 180642,
+          "observed_cycles": "7964108",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561776,
+          "call": 9,
+          "end": 723096,
+          "key": 25806,
+          "observed_cycles": "7963492",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481537,
+          "call": 10,
+          "end": 642857,
+          "key": 174190,
+          "observed_cycles": "7803014",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562222,
+          "call": 11,
+          "end": 723542,
+          "key": 32256,
+          "observed_cycles": "7964384",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562121,
+          "call": 12,
+          "end": 723441,
+          "key": 167740,
+          "observed_cycles": "7964182",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561753,
+          "call": 13,
+          "end": 723073,
+          "key": 38708,
+          "observed_cycles": "7963446",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562153,
+          "call": 14,
+          "end": 723473,
+          "key": 161288,
+          "observed_cycles": "7964246",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561891,
+          "call": 15,
+          "end": 723211,
+          "key": 45160,
+          "observed_cycles": "7963722",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561960,
+          "call": 16,
+          "end": 723280,
+          "key": 154836,
+          "observed_cycles": "7963860",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561868,
+          "call": 17,
+          "end": 723188,
+          "key": 51612,
+          "observed_cycles": "7963676",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561960,
+          "call": 18,
+          "end": 723280,
+          "key": 148384,
+          "observed_cycles": "7963860",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 482121,
+          "call": 19,
+          "end": 643441,
+          "key": 58062,
+          "observed_cycles": "7804182",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562075,
+          "call": 20,
+          "end": 723395,
+          "key": 141934,
+          "observed_cycles": "7964090",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481831,
+          "call": 21,
+          "end": 643151,
+          "key": 64514,
+          "observed_cycles": "7803602",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481758,
+          "call": 22,
+          "end": 643078,
+          "key": 135482,
+          "observed_cycles": "7803456",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562029,
+          "call": 23,
+          "end": 723349,
+          "key": 70966,
+          "observed_cycles": "7963998",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562153,
+          "call": 24,
+          "end": 723473,
+          "key": 129030,
+          "observed_cycles": "7964246",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562282,
+          "call": 25,
+          "end": 723602,
+          "key": 77418,
+          "observed_cycles": "7964504",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562075,
+          "call": 26,
+          "end": 723395,
+          "key": 122578,
+          "observed_cycles": "7964090",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562314,
+          "call": 27,
+          "end": 723634,
+          "key": 83870,
+          "observed_cycles": "7964568",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562291,
+          "call": 28,
+          "end": 723611,
+          "key": 116126,
+          "observed_cycles": "7964522",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562006,
+          "call": 29,
+          "end": 723326,
+          "key": 90320,
+          "observed_cycles": "7963952",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562383,
+          "call": 30,
+          "end": 723703,
+          "key": 109676,
+          "observed_cycles": "7964706",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562038,
+          "call": 31,
+          "end": 723358,
+          "key": 96772,
+          "observed_cycles": "7964016",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562084,
+          "call": 32,
+          "end": 723404,
+          "key": 103224,
+          "observed_cycles": "7964108",
+          "start": 161320,
+          "trial": 2
+        }
+      ],
+      "samples": [
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7627274",
+          "prefix_counters": [
+            227,
+            569006,
+            569206,
+            571846,
+            573741,
+            574637
+          ],
+          "trial": 0
+        },
+        {
+          "body": 162533,
+          "method": "profile_measure",
+          "observed_cycles": "8948910",
+          "prefix_counters": [
+            227,
+            808793,
+            972118,
+            1060895,
+            1067559,
+            1068455
+          ],
+          "trial": 0
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7627274",
+          "prefix_counters": [
+            227,
+            569006,
+            569206,
+            571846,
+            573741,
+            574637
+          ],
+          "trial": 1
+        },
+        {
+          "body": 162533,
+          "method": "profile_measure",
+          "observed_cycles": "8948910",
+          "prefix_counters": [
+            227,
+            808793,
+            972118,
+            1060895,
+            1067559,
+            1068455
+          ],
+          "trial": 1
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7627274",
+          "prefix_counters": [
+            227,
+            569006,
+            569206,
+            571846,
+            573741,
+            574637
+          ],
+          "trial": 2
+        },
+        {
+          "body": 162533,
+          "method": "profile_measure",
+          "observed_cycles": "8948910",
+          "prefix_counters": [
+            227,
+            808793,
+            972118,
+            1060895,
+            1067559,
+            1068455
+          ],
+          "trial": 2
+        }
+      ]
+    },
+    {
+      "kind": "heap-btree-map",
+      "raw_far_calls": [
+        {
+          "body": 400643,
+          "call": 1,
+          "end": 561963,
+          "key": 0,
+          "observed_cycles": "7793226",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 562013,
+          "call": 2,
+          "end": 723333,
+          "key": 199998,
+          "observed_cycles": "8115966",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 641323,
+          "call": 3,
+          "end": 802643,
+          "key": 6450,
+          "observed_cycles": "8274586",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481268,
+          "call": 4,
+          "end": 642588,
+          "key": 193546,
+          "observed_cycles": "7954476",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 641113,
+          "call": 5,
+          "end": 802433,
+          "key": 12902,
+          "observed_cycles": "8274166",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561408,
+          "call": 6,
+          "end": 722728,
+          "key": 187094,
+          "observed_cycles": "8114756",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561098,
+          "call": 7,
+          "end": 722418,
+          "key": 19354,
+          "observed_cycles": "8114136",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481428,
+          "call": 8,
+          "end": 642748,
+          "key": 180642,
+          "observed_cycles": "7954796",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561078,
+          "call": 9,
+          "end": 722398,
+          "key": 25806,
+          "observed_cycles": "8114096",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481303,
+          "call": 10,
+          "end": 642623,
+          "key": 174190,
+          "observed_cycles": "7954546",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 560888,
+          "call": 11,
+          "end": 722208,
+          "key": 32256,
+          "observed_cycles": "8113716",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561393,
+          "call": 12,
+          "end": 722713,
+          "key": 167740,
+          "observed_cycles": "8114726",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 641308,
+          "call": 13,
+          "end": 802628,
+          "key": 38708,
+          "observed_cycles": "8274556",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561338,
+          "call": 14,
+          "end": 722658,
+          "key": 161288,
+          "observed_cycles": "8114616",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561428,
+          "call": 15,
+          "end": 722748,
+          "key": 45160,
+          "observed_cycles": "8114796",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561653,
+          "call": 16,
+          "end": 722973,
+          "key": 154836,
+          "observed_cycles": "8115246",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561393,
+          "call": 17,
+          "end": 722713,
+          "key": 51612,
+          "observed_cycles": "8114726",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561113,
+          "call": 18,
+          "end": 722433,
+          "key": 148384,
+          "observed_cycles": "8114166",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 641448,
+          "call": 19,
+          "end": 802768,
+          "key": 58062,
+          "observed_cycles": "8274836",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561708,
+          "call": 20,
+          "end": 723028,
+          "key": 141934,
+          "observed_cycles": "8115356",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 641413,
+          "call": 21,
+          "end": 802733,
+          "key": 64514,
+          "observed_cycles": "8274766",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 560938,
+          "call": 22,
+          "end": 722258,
+          "key": 135482,
+          "observed_cycles": "8113816",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561308,
+          "call": 23,
+          "end": 722628,
+          "key": 70966,
+          "observed_cycles": "8114556",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561443,
+          "call": 24,
+          "end": 722763,
+          "key": 129030,
+          "observed_cycles": "8114826",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 641303,
+          "call": 25,
+          "end": 802623,
+          "key": 77418,
+          "observed_cycles": "8274546",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 481018,
+          "call": 26,
+          "end": 642338,
+          "key": 122578,
+          "observed_cycles": "7953976",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561428,
+          "call": 27,
+          "end": 722748,
+          "key": 83870,
+          "observed_cycles": "8114796",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561233,
+          "call": 28,
+          "end": 722553,
+          "key": 116126,
+          "observed_cycles": "8114406",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561008,
+          "call": 29,
+          "end": 722328,
+          "key": 90320,
+          "observed_cycles": "8113956",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561373,
+          "call": 30,
+          "end": 722693,
+          "key": 109676,
+          "observed_cycles": "8114686",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 561428,
+          "call": 31,
+          "end": 722748,
+          "key": 96772,
+          "observed_cycles": "8114796",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 401208,
+          "call": 32,
+          "end": 562528,
+          "key": 103224,
+          "observed_cycles": "7794356",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 400643,
+          "call": 1,
+          "end": 561963,
+          "key": 0,
+          "observed_cycles": "7793226",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 562013,
+          "call": 2,
+          "end": 723333,
+          "key": 199998,
+          "observed_cycles": "8115966",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 641323,
+          "call": 3,
+          "end": 802643,
+          "key": 6450,
+          "observed_cycles": "8274586",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481268,
+          "call": 4,
+          "end": 642588,
+          "key": 193546,
+          "observed_cycles": "7954476",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 641113,
+          "call": 5,
+          "end": 802433,
+          "key": 12902,
+          "observed_cycles": "8274166",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561408,
+          "call": 6,
+          "end": 722728,
+          "key": 187094,
+          "observed_cycles": "8114756",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561098,
+          "call": 7,
+          "end": 722418,
+          "key": 19354,
+          "observed_cycles": "8114136",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481428,
+          "call": 8,
+          "end": 642748,
+          "key": 180642,
+          "observed_cycles": "7954796",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561078,
+          "call": 9,
+          "end": 722398,
+          "key": 25806,
+          "observed_cycles": "8114096",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481303,
+          "call": 10,
+          "end": 642623,
+          "key": 174190,
+          "observed_cycles": "7954546",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 560888,
+          "call": 11,
+          "end": 722208,
+          "key": 32256,
+          "observed_cycles": "8113716",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561393,
+          "call": 12,
+          "end": 722713,
+          "key": 167740,
+          "observed_cycles": "8114726",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 641308,
+          "call": 13,
+          "end": 802628,
+          "key": 38708,
+          "observed_cycles": "8274556",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561338,
+          "call": 14,
+          "end": 722658,
+          "key": 161288,
+          "observed_cycles": "8114616",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561428,
+          "call": 15,
+          "end": 722748,
+          "key": 45160,
+          "observed_cycles": "8114796",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561653,
+          "call": 16,
+          "end": 722973,
+          "key": 154836,
+          "observed_cycles": "8115246",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561393,
+          "call": 17,
+          "end": 722713,
+          "key": 51612,
+          "observed_cycles": "8114726",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561113,
+          "call": 18,
+          "end": 722433,
+          "key": 148384,
+          "observed_cycles": "8114166",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 641448,
+          "call": 19,
+          "end": 802768,
+          "key": 58062,
+          "observed_cycles": "8274836",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561708,
+          "call": 20,
+          "end": 723028,
+          "key": 141934,
+          "observed_cycles": "8115356",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 641413,
+          "call": 21,
+          "end": 802733,
+          "key": 64514,
+          "observed_cycles": "8274766",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 560938,
+          "call": 22,
+          "end": 722258,
+          "key": 135482,
+          "observed_cycles": "8113816",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561308,
+          "call": 23,
+          "end": 722628,
+          "key": 70966,
+          "observed_cycles": "8114556",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561443,
+          "call": 24,
+          "end": 722763,
+          "key": 129030,
+          "observed_cycles": "8114826",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 641303,
+          "call": 25,
+          "end": 802623,
+          "key": 77418,
+          "observed_cycles": "8274546",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 481018,
+          "call": 26,
+          "end": 642338,
+          "key": 122578,
+          "observed_cycles": "7953976",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561428,
+          "call": 27,
+          "end": 722748,
+          "key": 83870,
+          "observed_cycles": "8114796",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561233,
+          "call": 28,
+          "end": 722553,
+          "key": 116126,
+          "observed_cycles": "8114406",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561008,
+          "call": 29,
+          "end": 722328,
+          "key": 90320,
+          "observed_cycles": "8113956",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561373,
+          "call": 30,
+          "end": 722693,
+          "key": 109676,
+          "observed_cycles": "8114686",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 561428,
+          "call": 31,
+          "end": 722748,
+          "key": 96772,
+          "observed_cycles": "8114796",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 401208,
+          "call": 32,
+          "end": 562528,
+          "key": 103224,
+          "observed_cycles": "7794356",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 400643,
+          "call": 1,
+          "end": 561963,
+          "key": 0,
+          "observed_cycles": "7793226",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 562013,
+          "call": 2,
+          "end": 723333,
+          "key": 199998,
+          "observed_cycles": "8115966",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 641323,
+          "call": 3,
+          "end": 802643,
+          "key": 6450,
+          "observed_cycles": "8274586",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481268,
+          "call": 4,
+          "end": 642588,
+          "key": 193546,
+          "observed_cycles": "7954476",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 641113,
+          "call": 5,
+          "end": 802433,
+          "key": 12902,
+          "observed_cycles": "8274166",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561408,
+          "call": 6,
+          "end": 722728,
+          "key": 187094,
+          "observed_cycles": "8114756",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561098,
+          "call": 7,
+          "end": 722418,
+          "key": 19354,
+          "observed_cycles": "8114136",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481428,
+          "call": 8,
+          "end": 642748,
+          "key": 180642,
+          "observed_cycles": "7954796",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561078,
+          "call": 9,
+          "end": 722398,
+          "key": 25806,
+          "observed_cycles": "8114096",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481303,
+          "call": 10,
+          "end": 642623,
+          "key": 174190,
+          "observed_cycles": "7954546",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 560888,
+          "call": 11,
+          "end": 722208,
+          "key": 32256,
+          "observed_cycles": "8113716",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561393,
+          "call": 12,
+          "end": 722713,
+          "key": 167740,
+          "observed_cycles": "8114726",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 641308,
+          "call": 13,
+          "end": 802628,
+          "key": 38708,
+          "observed_cycles": "8274556",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561338,
+          "call": 14,
+          "end": 722658,
+          "key": 161288,
+          "observed_cycles": "8114616",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561428,
+          "call": 15,
+          "end": 722748,
+          "key": 45160,
+          "observed_cycles": "8114796",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561653,
+          "call": 16,
+          "end": 722973,
+          "key": 154836,
+          "observed_cycles": "8115246",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561393,
+          "call": 17,
+          "end": 722713,
+          "key": 51612,
+          "observed_cycles": "8114726",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561113,
+          "call": 18,
+          "end": 722433,
+          "key": 148384,
+          "observed_cycles": "8114166",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 641448,
+          "call": 19,
+          "end": 802768,
+          "key": 58062,
+          "observed_cycles": "8274836",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561708,
+          "call": 20,
+          "end": 723028,
+          "key": 141934,
+          "observed_cycles": "8115356",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 641413,
+          "call": 21,
+          "end": 802733,
+          "key": 64514,
+          "observed_cycles": "8274766",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 560938,
+          "call": 22,
+          "end": 722258,
+          "key": 135482,
+          "observed_cycles": "8113816",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561308,
+          "call": 23,
+          "end": 722628,
+          "key": 70966,
+          "observed_cycles": "8114556",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561443,
+          "call": 24,
+          "end": 722763,
+          "key": 129030,
+          "observed_cycles": "8114826",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 641303,
+          "call": 25,
+          "end": 802623,
+          "key": 77418,
+          "observed_cycles": "8274546",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 481018,
+          "call": 26,
+          "end": 642338,
+          "key": 122578,
+          "observed_cycles": "7953976",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561428,
+          "call": 27,
+          "end": 722748,
+          "key": 83870,
+          "observed_cycles": "8114796",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561233,
+          "call": 28,
+          "end": 722553,
+          "key": 116126,
+          "observed_cycles": "8114406",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561008,
+          "call": 29,
+          "end": 722328,
+          "key": 90320,
+          "observed_cycles": "8113956",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561373,
+          "call": 30,
+          "end": 722693,
+          "key": 109676,
+          "observed_cycles": "8114686",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 561428,
+          "call": 31,
+          "end": 722748,
+          "key": 96772,
+          "observed_cycles": "8114796",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 401208,
+          "call": 32,
+          "end": 562528,
+          "key": 103224,
+          "observed_cycles": "7794356",
+          "start": 161320,
+          "trial": 2
+        }
+      ],
+      "samples": [
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "10504030",
+          "prefix_counters": [
+            227,
+            1847842,
+            1848042,
+            2010329,
+            2012119,
+            2013015
+          ],
+          "trial": 0
+        },
+        {
+          "body": 82000,
+          "method": "profile_measure",
+          "observed_cycles": "22482550",
+          "prefix_counters": [
+            227,
+            7664817,
+            7747504,
+            7827939,
+            7834379,
+            7835275
+          ],
+          "trial": 0
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "10824030",
+          "prefix_counters": [
+            227,
+            2007842,
+            2008042,
+            2170329,
+            2172119,
+            2173015
+          ],
+          "trial": 1
+        },
+        {
+          "body": 82000,
+          "method": "profile_measure",
+          "observed_cycles": "22482550",
+          "prefix_counters": [
+            227,
+            7664817,
+            7747504,
+            7827939,
+            7834379,
+            7835275
+          ],
+          "trial": 1
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "10504030",
+          "prefix_counters": [
+            227,
+            2007842,
+            2008042,
+            2010329,
+            2012119,
+            2013015
+          ],
+          "trial": 2
+        },
+        {
+          "body": 82000,
+          "method": "profile_measure",
+          "observed_cycles": "22482550",
+          "prefix_counters": [
+            227,
+            7664817,
+            7747504,
+            7827939,
+            7834379,
+            7835275
+          ],
+          "trial": 2
+        }
+      ]
+    },
+    {
+      "kind": "stable-map",
+      "raw_far_calls": [
+        {
+          "body": 511096,
+          "call": 1,
+          "end": 672416,
+          "key": 0,
+          "observed_cycles": "7858132",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431171,
+          "call": 2,
+          "end": 592491,
+          "key": 199998,
+          "observed_cycles": "7698282",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431154,
+          "call": 3,
+          "end": 592474,
+          "key": 6450,
+          "observed_cycles": "7698248",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431255,
+          "call": 4,
+          "end": 592575,
+          "key": 193546,
+          "observed_cycles": "7698450",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431148,
+          "call": 5,
+          "end": 592468,
+          "key": 12902,
+          "observed_cycles": "7698236",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431042,
+          "call": 6,
+          "end": 592362,
+          "key": 187094,
+          "observed_cycles": "7698024",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431261,
+          "call": 7,
+          "end": 592581,
+          "key": 19354,
+          "observed_cycles": "7698462",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431314,
+          "call": 8,
+          "end": 592634,
+          "key": 180642,
+          "observed_cycles": "7698568",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431266,
+          "call": 9,
+          "end": 592586,
+          "key": 25806,
+          "observed_cycles": "7698472",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431154,
+          "call": 10,
+          "end": 592474,
+          "key": 174190,
+          "observed_cycles": "7698248",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431042,
+          "call": 11,
+          "end": 592362,
+          "key": 32256,
+          "observed_cycles": "7698024",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431249,
+          "call": 12,
+          "end": 592569,
+          "key": 167740,
+          "observed_cycles": "7698438",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431201,
+          "call": 13,
+          "end": 592521,
+          "key": 38708,
+          "observed_cycles": "7698342",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431261,
+          "call": 14,
+          "end": 592581,
+          "key": 161288,
+          "observed_cycles": "7698462",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431154,
+          "call": 15,
+          "end": 592474,
+          "key": 45160,
+          "observed_cycles": "7698248",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431143,
+          "call": 16,
+          "end": 592463,
+          "key": 154836,
+          "observed_cycles": "7698226",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431213,
+          "call": 17,
+          "end": 592533,
+          "key": 51612,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431219,
+          "call": 18,
+          "end": 592539,
+          "key": 148384,
+          "observed_cycles": "7698378",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431266,
+          "call": 19,
+          "end": 592586,
+          "key": 58062,
+          "observed_cycles": "7698472",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431254,
+          "call": 20,
+          "end": 592574,
+          "key": 141934,
+          "observed_cycles": "7698448",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431201,
+          "call": 21,
+          "end": 592521,
+          "key": 64514,
+          "observed_cycles": "7698342",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431272,
+          "call": 22,
+          "end": 592592,
+          "key": 135482,
+          "observed_cycles": "7698484",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431255,
+          "call": 23,
+          "end": 592575,
+          "key": 70966,
+          "observed_cycles": "7698450",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431213,
+          "call": 24,
+          "end": 592533,
+          "key": 129030,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431260,
+          "call": 25,
+          "end": 592580,
+          "key": 77418,
+          "observed_cycles": "7698460",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431212,
+          "call": 26,
+          "end": 592532,
+          "key": 122578,
+          "observed_cycles": "7698364",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431207,
+          "call": 27,
+          "end": 592527,
+          "key": 83870,
+          "observed_cycles": "7698354",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431213,
+          "call": 28,
+          "end": 592533,
+          "key": 116126,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431213,
+          "call": 29,
+          "end": 592533,
+          "key": 90320,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431308,
+          "call": 30,
+          "end": 592628,
+          "key": 109676,
+          "observed_cycles": "7698556",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431260,
+          "call": 31,
+          "end": 592580,
+          "key": 96772,
+          "observed_cycles": "7698460",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 431207,
+          "call": 32,
+          "end": 592527,
+          "key": 103224,
+          "observed_cycles": "7698354",
+          "start": 161320,
+          "trial": 0
+        },
+        {
+          "body": 511096,
+          "call": 1,
+          "end": 672416,
+          "key": 0,
+          "observed_cycles": "7858132",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431171,
+          "call": 2,
+          "end": 592491,
+          "key": 199998,
+          "observed_cycles": "7698282",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431154,
+          "call": 3,
+          "end": 592474,
+          "key": 6450,
+          "observed_cycles": "7698248",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431255,
+          "call": 4,
+          "end": 592575,
+          "key": 193546,
+          "observed_cycles": "7698450",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431148,
+          "call": 5,
+          "end": 592468,
+          "key": 12902,
+          "observed_cycles": "7698236",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431042,
+          "call": 6,
+          "end": 592362,
+          "key": 187094,
+          "observed_cycles": "7698024",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431261,
+          "call": 7,
+          "end": 592581,
+          "key": 19354,
+          "observed_cycles": "7698462",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431314,
+          "call": 8,
+          "end": 592634,
+          "key": 180642,
+          "observed_cycles": "7698568",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431266,
+          "call": 9,
+          "end": 592586,
+          "key": 25806,
+          "observed_cycles": "7698472",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431154,
+          "call": 10,
+          "end": 592474,
+          "key": 174190,
+          "observed_cycles": "7698248",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431042,
+          "call": 11,
+          "end": 592362,
+          "key": 32256,
+          "observed_cycles": "7698024",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431249,
+          "call": 12,
+          "end": 592569,
+          "key": 167740,
+          "observed_cycles": "7698438",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431201,
+          "call": 13,
+          "end": 592521,
+          "key": 38708,
+          "observed_cycles": "7698342",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431261,
+          "call": 14,
+          "end": 592581,
+          "key": 161288,
+          "observed_cycles": "7698462",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431154,
+          "call": 15,
+          "end": 592474,
+          "key": 45160,
+          "observed_cycles": "7698248",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431143,
+          "call": 16,
+          "end": 592463,
+          "key": 154836,
+          "observed_cycles": "7698226",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431213,
+          "call": 17,
+          "end": 592533,
+          "key": 51612,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431219,
+          "call": 18,
+          "end": 592539,
+          "key": 148384,
+          "observed_cycles": "7698378",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431266,
+          "call": 19,
+          "end": 592586,
+          "key": 58062,
+          "observed_cycles": "7698472",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431254,
+          "call": 20,
+          "end": 592574,
+          "key": 141934,
+          "observed_cycles": "7698448",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431201,
+          "call": 21,
+          "end": 592521,
+          "key": 64514,
+          "observed_cycles": "7698342",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431272,
+          "call": 22,
+          "end": 592592,
+          "key": 135482,
+          "observed_cycles": "7698484",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431255,
+          "call": 23,
+          "end": 592575,
+          "key": 70966,
+          "observed_cycles": "7698450",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431213,
+          "call": 24,
+          "end": 592533,
+          "key": 129030,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431260,
+          "call": 25,
+          "end": 592580,
+          "key": 77418,
+          "observed_cycles": "7698460",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431212,
+          "call": 26,
+          "end": 592532,
+          "key": 122578,
+          "observed_cycles": "7698364",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431207,
+          "call": 27,
+          "end": 592527,
+          "key": 83870,
+          "observed_cycles": "7698354",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431213,
+          "call": 28,
+          "end": 592533,
+          "key": 116126,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431213,
+          "call": 29,
+          "end": 592533,
+          "key": 90320,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431308,
+          "call": 30,
+          "end": 592628,
+          "key": 109676,
+          "observed_cycles": "7698556",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431260,
+          "call": 31,
+          "end": 592580,
+          "key": 96772,
+          "observed_cycles": "7698460",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 431207,
+          "call": 32,
+          "end": 592527,
+          "key": 103224,
+          "observed_cycles": "7698354",
+          "start": 161320,
+          "trial": 1
+        },
+        {
+          "body": 511096,
+          "call": 1,
+          "end": 672416,
+          "key": 0,
+          "observed_cycles": "7858132",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431171,
+          "call": 2,
+          "end": 592491,
+          "key": 199998,
+          "observed_cycles": "7698282",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431154,
+          "call": 3,
+          "end": 592474,
+          "key": 6450,
+          "observed_cycles": "7698248",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431255,
+          "call": 4,
+          "end": 592575,
+          "key": 193546,
+          "observed_cycles": "7698450",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431148,
+          "call": 5,
+          "end": 592468,
+          "key": 12902,
+          "observed_cycles": "7698236",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431042,
+          "call": 6,
+          "end": 592362,
+          "key": 187094,
+          "observed_cycles": "7698024",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431261,
+          "call": 7,
+          "end": 592581,
+          "key": 19354,
+          "observed_cycles": "7698462",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431314,
+          "call": 8,
+          "end": 592634,
+          "key": 180642,
+          "observed_cycles": "7698568",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431266,
+          "call": 9,
+          "end": 592586,
+          "key": 25806,
+          "observed_cycles": "7698472",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431154,
+          "call": 10,
+          "end": 592474,
+          "key": 174190,
+          "observed_cycles": "7698248",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431042,
+          "call": 11,
+          "end": 592362,
+          "key": 32256,
+          "observed_cycles": "7698024",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431249,
+          "call": 12,
+          "end": 592569,
+          "key": 167740,
+          "observed_cycles": "7698438",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431201,
+          "call": 13,
+          "end": 592521,
+          "key": 38708,
+          "observed_cycles": "7698342",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431261,
+          "call": 14,
+          "end": 592581,
+          "key": 161288,
+          "observed_cycles": "7698462",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431154,
+          "call": 15,
+          "end": 592474,
+          "key": 45160,
+          "observed_cycles": "7698248",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431143,
+          "call": 16,
+          "end": 592463,
+          "key": 154836,
+          "observed_cycles": "7698226",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431213,
+          "call": 17,
+          "end": 592533,
+          "key": 51612,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431219,
+          "call": 18,
+          "end": 592539,
+          "key": 148384,
+          "observed_cycles": "7698378",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431266,
+          "call": 19,
+          "end": 592586,
+          "key": 58062,
+          "observed_cycles": "7698472",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431254,
+          "call": 20,
+          "end": 592574,
+          "key": 141934,
+          "observed_cycles": "7698448",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431201,
+          "call": 21,
+          "end": 592521,
+          "key": 64514,
+          "observed_cycles": "7698342",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431272,
+          "call": 22,
+          "end": 592592,
+          "key": 135482,
+          "observed_cycles": "7698484",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431255,
+          "call": 23,
+          "end": 592575,
+          "key": 70966,
+          "observed_cycles": "7698450",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431213,
+          "call": 24,
+          "end": 592533,
+          "key": 129030,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431260,
+          "call": 25,
+          "end": 592580,
+          "key": 77418,
+          "observed_cycles": "7698460",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431212,
+          "call": 26,
+          "end": 592532,
+          "key": 122578,
+          "observed_cycles": "7698364",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431207,
+          "call": 27,
+          "end": 592527,
+          "key": 83870,
+          "observed_cycles": "7698354",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431213,
+          "call": 28,
+          "end": 592533,
+          "key": 116126,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431213,
+          "call": 29,
+          "end": 592533,
+          "key": 90320,
+          "observed_cycles": "7698366",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431308,
+          "call": 30,
+          "end": 592628,
+          "key": 109676,
+          "observed_cycles": "7698556",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431260,
+          "call": 31,
+          "end": 592580,
+          "key": 96772,
+          "observed_cycles": "7698460",
+          "start": 161320,
+          "trial": 2
+        },
+        {
+          "body": 431207,
+          "call": 32,
+          "end": 592527,
+          "key": 103224,
+          "observed_cycles": "7698354",
+          "start": 161320,
+          "trial": 2
+        }
+      ],
+      "samples": [
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626758",
+          "prefix_counters": [
+            227,
+            568973,
+            569173,
+            571588,
+            573483,
+            574379
+          ],
+          "trial": 0
+        },
+        {
+          "body": 32065,
+          "method": "profile_measure",
+          "observed_cycles": "8692380",
+          "prefix_counters": [
+            227,
+            811325,
+            844182,
+            932610,
+            939294,
+            940190
+          ],
+          "trial": 0
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626758",
+          "prefix_counters": [
+            227,
+            568973,
+            569173,
+            571588,
+            573483,
+            574379
+          ],
+          "trial": 1
+        },
+        {
+          "body": 32065,
+          "method": "profile_measure",
+          "observed_cycles": "8692380",
+          "prefix_counters": [
+            227,
+            811325,
+            844182,
+            932610,
+            939294,
+            940190
+          ],
+          "trial": 1
+        },
+        {
+          "body": null,
+          "method": "profile_noop",
+          "observed_cycles": "7626758",
+          "prefix_counters": [
+            227,
+            568973,
+            569173,
+            571588,
+            573483,
+            574379
+          ],
+          "trial": 2
+        },
+        {
+          "body": 32065,
+          "method": "profile_measure",
+          "observed_cycles": "8692380",
+          "prefix_counters": [
+            227,
+            811325,
+            844182,
+            932610,
+            939294,
+            940190
+          ],
+          "trial": 2
+        }
+      ]
+    }
+  ],
+  "labels": [
+    "raw entry",
+    "after arguments",
+    "after body",
+    "after reply encoding",
+    "after reply",
+    "after executor teardown"
+  ],
+  "status": "passed"
+}

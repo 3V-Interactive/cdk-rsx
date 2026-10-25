@@ -1,0 +1,39 @@
+{
+  "status": "PASS_SAME_MAIN_BUILD_CLASS_WIRE_PROFILE_AND_COMPILED_POLICIES",
+  "matched_build_fields": [
+    "package",
+    "library",
+    "features",
+    "feature_options",
+    "target",
+    "toolchain",
+    "rustflags",
+    "compiler_path",
+    "host",
+    "profile",
+    "cargo_profile",
+    "cargo_fingerprint",
+    "runtime",
+    "debug_artifacts"
+  ],
+  "matched_memory_profile": {
+    "pointer_width": 64,
+    "memory64": true,
+    "platform_format": 3,
+    "address_limit": 6442450944,
+    "initial_memory_bytes": 16842752
+  },
+  "compiler": {
+    "path": "/srv/shared/code/icrustmem/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "bytes": 653232,
+    "sha256": "e0f499c302dd85756cd712f6da9d122937559c320a3d73af073c4433589204c2"
+  },
+  "source_policies_equal": true,
+  "public_wire_equal": true,
+  "qualified_build_path": "/srv/shared/code/icrustmem/playground/showtime-qualification-20261024/measurement/rrt/bench/fourcans/Cargo.toml",
+  "main_build_path": "/srv/shared/code/icrustmem/rrt/bench/fourcans/Cargo.toml",
+  "qualified_wasm_bytes": 3242806,
+  "main_wasm_bytes": 3241119,
+  "byte_identical": false,
+  "scope": "Build paths differ and prepared bytes differ. Equal source policies and build flags do not substitute for the pending actual-main Heavy16 qualification."
+}

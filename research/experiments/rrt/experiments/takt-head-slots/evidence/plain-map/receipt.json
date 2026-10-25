@@ -1,0 +1,190 @@
+{
+  "baseline": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+  "date_utc": "2026-10-19",
+  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read",
+  "jobs": 16,
+  "profile": "release,opt-level=3,lto=thin",
+  "env": {
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "source_guard_files": 700,
+  "binary": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/x86_64-unknown-linux-gnu/release/takt-head-slot-screen",
+    "archive": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/reactor-read/rrt/tmp/takt-head-slots/artifacts/plain-map-screen.bin",
+    "sha256": "ea40f7ea10a63ab1d7fcf38b76ed1fa23997e692917e9fad6064dd6b37e5aa35"
+  },
+  "fingerprints": {
+    "screen": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/x86_64-unknown-linux-gnu/release/build/takt-head-slot-screen/8d1852f7e0de208b/fingerprint/bin-takt-head-slot-screen.json",
+      "sha256": "0d1317bdbc6c8e044996161842c8197e9c773444d47b56ac2c90e40557dd57c3",
+      "cargo": {
+        "rustc": 13209883457156001140,
+        "features": "[]",
+        "declared_features": "[]",
+        "target": 6114225165497605877,
+        "profile": 9144283041489303402,
+        "path": 4942398508502643691,
+        "deps": [
+          [
+            2745010787529550460,
+            "cdk_rsx_collections",
+            false,
+            16097284264494024588
+          ],
+          [
+            4984584214016795770,
+            "cdk_rsx_store",
+            false,
+            18390464556708365894
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "x86_64-unknown-linux-gnu/release/build/takt-head-slot-screen/8d1852f7e0de208b/fingerprint/dep-bin-takt-head-slot-screen",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 13270707523875659407
+      }
+    },
+    "store": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/x86_64-unknown-linux-gnu/release/build/cdk-rsx-store/b24b93248161755c/fingerprint/lib-cdk_rsx_store.json",
+      "sha256": "0ea607c8f1e7b8136385de69265a76d32394fd10b7efaedc5c49ef8069b12dde",
+      "cargo": {
+        "rustc": 13209883457156001140,
+        "features": "[\"default\", \"derive\"]",
+        "declared_features": "[\"default\", \"derive\", \"principal\"]",
+        "target": 17188170342722622441,
+        "profile": 13829519857893177295,
+        "path": 14130073740031170441,
+        "deps": [
+          [
+            571927134708985645,
+            "sha2_const_stable",
+            false,
+            4202562704886087979
+          ],
+          [
+            2019915310734276251,
+            "cdk_rsx_store_derive",
+            false,
+            6487352552331894169
+          ],
+          [
+            17989731678791879549,
+            "getrandom",
+            false,
+            12057797385436531319
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "x86_64-unknown-linux-gnu/release/build/cdk-rsx-store/b24b93248161755c/fingerprint/dep-lib-cdk_rsx_store",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 13270707523875659407
+      }
+    },
+    "collections": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/9e1a4e4635435d2d/fingerprint/lib-cdk_rsx_collections.json",
+      "sha256": "6f6838de4b2d1f2f01f1ab68e72751591402aa6487391cde9cee6e279186b5ba",
+      "cargo": {
+        "rustc": 13209883457156001140,
+        "features": "[\"default\", \"derive\"]",
+        "declared_features": "[\"default\", \"derive\", \"principal\"]",
+        "target": 5103974373831018494,
+        "profile": 13829519857893177295,
+        "path": 13862747932356844393,
+        "deps": [
+          [
+            4984584214016795770,
+            "cdk_rsx_store",
+            false,
+            18390464556708365894
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "x86_64-unknown-linux-gnu/release/build/cdk-rsx-collections/9e1a4e4635435d2d/fingerprint/dep-lib-cdk_rsx_collections",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 13270707523875659407
+      }
+    },
+    "derive": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/targets/reactor-read/release/build/cdk-rsx-store-derive/cdcf91fcd7e893d5/fingerprint/lib-cdk_rsx_store_derive.json",
+      "sha256": "0df322ea235662190e449bcb43a1705da62be1b07bd07698195653f4fb881bc3",
+      "cargo": {
+        "rustc": 13209883457156001140,
+        "features": "[]",
+        "declared_features": "[]",
+        "target": 15892814997098998084,
+        "profile": 17485757231948151148,
+        "path": 11098335925702768076,
+        "deps": [
+          [
+            8949245912927223590,
+            "quote",
+            false,
+            16238176093303637489
+          ],
+          [
+            9857275760291862238,
+            "sha2",
+            false,
+            8355446464639939675
+          ],
+          [
+            10190449710562616856,
+            "syn",
+            false,
+            16297367209610668071
+          ],
+          [
+            16346726298725429545,
+            "proc_macro2",
+            false,
+            16666602483702585872
+          ]
+        ],
+        "local": [
+          {
+            "CheckDepInfo": {
+              "dep_info": "release/build/cdk-rsx-store-derive/cdcf91fcd7e893d5/fingerprint/dep-lib-cdk_rsx_store_derive",
+              "fingerprint": "content"
+            }
+          }
+        ],
+        "rustflags": [],
+        "config": 8362119626465528914,
+        "compile_kind": 0
+      }
+    }
+  },
+  "models": 2,
+  "paired_samples": 5,
+  "cases_per_model_per_sample": 60,
+  "execution_order": "even sample map-cell then map-slot; odd sample map-slot then map-cell; separate process for each model",
+  "final_status": "all 10 processes passed all exact-body/checksum/removal/live-resource assertions",
+  "limitations": [
+    "native kernel mechanism model, not Takt engine or IC",
+    "wall time not instructions",
+    "old failed harness attempts archived separately",
+    "Retained region byte traffic and actual native head copies are not measured in this first screen"
+  ]
+}

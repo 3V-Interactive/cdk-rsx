@@ -1,0 +1,214 @@
+{
+  "scope": "Independent read-only SDK raw-pair and pinnedIC source review; no benchmark/build repeated; no charges subtracted.",
+  "status": "Behavior exact; descriptor candidate does not pass nonregression because heap costs increase.",
+  "matched_trial_intervals": 288,
+  "exact_action_outcome_state_memory_pairs": true,
+  "whole_and_noop_counter_deltas_verified": true,
+  "heap_regressing_case_size_pairs": 10,
+  "heap_regressing_trial_intervals": 30,
+  "regressions": [
+    {
+      "case": "checkout-distributed32",
+      "all3trial_delta": 560000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 7
+    },
+    {
+      "case": "checkout-duplicate",
+      "all3trial_delta": 80000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 1
+    },
+    {
+      "case": "checkout-rejected",
+      "all3trial_delta": 80000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 1
+    },
+    {
+      "case": "checkout-success",
+      "all3trial_delta": 80000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 1
+    },
+    {
+      "case": "mixed-sequence",
+      "all3trial_delta": 320000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 4
+    },
+    {
+      "case": "preview-distributed32",
+      "all3trial_delta": 400000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 5
+    },
+    {
+      "case": "transfer-distributed32",
+      "all3trial_delta": 1040000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 13
+    },
+    {
+      "case": "transfer-duplicate",
+      "all3trial_delta": 80000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 1
+    },
+    {
+      "case": "transfer-rejected",
+      "all3trial_delta": 240000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 3
+    },
+    {
+      "case": "transfer-success",
+      "all3trial_delta": 240000,
+      "all3trial_noop_deltas": [
+        0,
+        0,
+        0
+      ],
+      "extra_charge_quanta80000": 3
+    }
+  ],
+  "pinned_ic_sources": [
+    {
+      "revision": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/config/src/subnet_config.rs",
+      "path": "rrt/tmp/ic-source/verified_fc218-subnet_config.rs",
+      "bytes": 31584,
+      "sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6",
+      "sameAsEarlierCachedFile": true
+    },
+    {
+      "revision": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/memory_tracker/src/deterministic.rs",
+      "path": "rrt/tmp/ic-source/verified_fc218-deterministic.rs",
+      "bytes": 22950,
+      "sha256": "720dfa0f9c8bcf1eb9ef5da5244b53324e2ad0630fa7c5aa835c88cde9abc7db",
+      "sameAsEarlierCachedFile": true
+    },
+    {
+      "revision": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+      "url": "https://raw.githubusercontent.com/dfinity/ic/fc21803c3c3a8dd452b3b58b959751c41fecb89c/rs/config/src/embedders.rs",
+      "path": "rrt/tmp/ic-source/verified_fc218-embedders.rs",
+      "bytes": 14186,
+      "sha256": "6934d663261e600c5b89ca0533f0feb922c8a4cd1be79ce55a34ad9e15e63de9",
+      "sameAsEarlierCachedFile": true
+    }
+  ],
+  "tracking_facts": {
+    "revision": "fc21803c3c3a8dd452b3b58b959751c41fecb89c",
+    "defaultInstructionsPerOsPageTouch": 5000,
+    "osPageBytes": 4096,
+    "deterministicTrackedWasmRegionBytes": 65536,
+    "osPagesPerTrackedRegion": 16,
+    "instructionsForFirstAccessOrFirstWriteOfRegion": 80000,
+    "firstAccessAndFirstWriteChargedSeparately": true,
+    "alreadyTouchedWarmupDoesNotPrepayNextExecution": "Tracking charges are per message execution; no-op is separate update."
+  },
+  "hypothesis": "Even heap-only root setup constructs persisted ModuleRefs. The lazy18,432B descriptor box can be allocated before population and shift ordinary Rust allocator addresses; that can change which64KiB tracking regions business methods access/write without changing logical memory capacity. Exact80k multiples are consistent with tracking; region addresses/counters must be observed before proving causation. General allocator origin is fixed independently of linker __heap_base/data_end; investigate actual allocation sequence/placement rather than treating a linker heap_base change as relocation.",
+  "limits": [
+    "No automatic removal of memory tracking charges from measured totals",
+    "No fixed no-op subtraction",
+    "No body-only instruction timer exists in this SDK fixture",
+    "Equal memory_size reports capacity, not touched/dirty regions or intra-call allocator peaks",
+    "Existing17actualIC safety checks do not qualify performance nonregression"
+  ],
+  "rawSdkAudit": {
+    "path": "rrt/tmp/perf-round2/worktrees/contract-pair/rrt/tmp/descriptor-sdk-app/independent-ic-cost-review.json",
+    "sha256": "3b4ebd3ca8e2be0eabc46193c223878ed28a8b06a46569b4fde83fbd43f9f163"
+  },
+  "sdkPacket": "rrt/research/performance/write-descriptor-cache-sdk-app-screen-2026-10-19/receipt.json",
+  "full8Packet": "rrt/research/qualification/write-descriptor-cache-full8-ic-2026-10-19/receipt.json",
+  "lifecyclePacket": "ver1/research/experiments/descriptor-cache-ic/receipt.json",
+  "full8Review": {
+    "ordinary": "rrt/tmp/perf-round2/phase7-descriptor-full-ordinary-8/independent-ic-review.json",
+    "observer": "rrt/tmp/perf-round2/phase7-descriptor-full-observer-8/independent-ic-review.json",
+    "wholeInstructionsControl": 1196059712206,
+    "wholeInstructionsCandidate": 1057611080292,
+    "roundsControl": 217,
+    "roundsCandidate": 195,
+    "ordinaryCyclesAreSeparate": true
+  },
+  "allocatorFacts": {
+    "generalBase": "STATIC_LIMIT + CODEC_CAPACITY =2MiB+32KiB; independent of __heap_base",
+    "allocationRequirement": "Payload +8-byte header+max(alignment,8), then geometric size-class rounding",
+    "arrayPayloadAlign8AndRequiredExtent": {
+      "capacity64": [
+        18432,
+        20480
+      ],
+      "capacity32": [
+        9216,
+        10240
+      ],
+      "capacity16": [
+        4608,
+        5120
+      ]
+    },
+    "limits": "Source-derived requested extents; actual addresses, selected arena and any tiny-tail absorption are not measured by this review."
+  },
+  "allocatorSources": [
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/profile.rs",
+      "sha256": "89da69cea85f2ca8cf948c30b6de27e4fadf3ebd9bbcece9dcec5fde6f8d97da",
+      "bytes": 2269,
+      "sameAsFrozenCandidate": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/codec_heap.rs",
+      "sha256": "9c11bbeef767f8ac9f5068bc40dda3e294b93cbd9d9439c94d46d4751455c262",
+      "bytes": 16715,
+      "sameAsFrozenCandidate": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-platform/src/transient.rs",
+      "sha256": "859f5a314ed87b83d8a8160299ebf112d52a32cac223baefa54ef98dac62206d",
+      "bytes": 33558,
+      "sameAsFrozenCandidate": true
+    }
+  ],
+  "report": {
+    "path": "rrt/research/descriptor-cache-sdk-ic-cost-review-2026-10-19.md",
+    "sha256": "ed9d6ffaec9027a43b40d1c112233fea8e15b91f3468a7e373d809b2d48f0169"
+  }
+}

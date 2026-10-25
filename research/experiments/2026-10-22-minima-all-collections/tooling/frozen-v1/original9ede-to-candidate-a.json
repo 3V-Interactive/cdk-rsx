@@ -1,0 +1,29 @@
+{
+  "scope": "Exact core159/sketch150 saved functions at original9ede versus Candidate A a30a04c2. Same compiled core fixture/API/host protocol. No paper lane or claim for supplementary new APIs in this comparison.",
+  "lanes": [
+    {
+      "name": "core-original9ede-to-candidate-a",
+      "adapter": "core",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/core-audit.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a/core-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a/core-audit.json"
+      }
+    },
+    {
+      "name": "sketches-original9ede-to-candidate-a",
+      "adapter": "sketches",
+      "before": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/baseline/sketches-audit.json"
+      },
+      "after": {
+        "directory": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a/sketches-run",
+        "audit": "/srv/shared/code/icrustmem/playground/minima-all-20261022/results/a/sketches-audit.json"
+      }
+    }
+  ]
+}

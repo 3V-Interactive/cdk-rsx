@@ -1,0 +1,1 @@
+{"scope": "12-cohort EXPLORATORY one-trial screen versus three control trials", "cases": 522, "samples": 522, "counts": {"instructions": {"improved": 416, "regressed": 67, "unchanged": 39}, "loop_instructions": {"improved": 416, "regressed": 67, "unchanged": 39}}, "body_or_inner_regressions": 67}

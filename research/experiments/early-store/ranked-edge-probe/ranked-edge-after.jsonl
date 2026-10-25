@@ -1,0 +1,10 @@
+{"ranked":false,"phase":"attach","reads":2186,"writes":2338,"read_bytes":72710,"write_bytes":142427}
+{"ranked":false,"phase":"duplicate","reads":7148,"writes":1536,"read_bytes":387512,"write_bytes":278528}
+{"ranked":false,"phase":"release_alias","reads":7148,"writes":1536,"read_bytes":387512,"write_bytes":278528}
+{"ranked":false,"phase":"dispose_reclaim","reads":4868,"writes":3361,"read_bytes":173390,"write_bytes":307362}
+{"ranked":false,"reclaim_steps":257}
+{"ranked":true,"phase":"attach","reads":1551,"writes":2211,"read_bytes":48072,"write_bytes":134299}
+{"ranked":true,"phase":"duplicate","reads":4100,"writes":1536,"read_bytes":256448,"write_bytes":278528}
+{"ranked":true,"phase":"release_alias","reads":4100,"writes":1536,"read_bytes":256448,"write_bytes":278528}
+{"ranked":true,"phase":"dispose_reclaim","reads":3851,"writes":3234,"read_bytes":132129,"write_bytes":299234}
+{"ranked":true,"reclaim_steps":257}

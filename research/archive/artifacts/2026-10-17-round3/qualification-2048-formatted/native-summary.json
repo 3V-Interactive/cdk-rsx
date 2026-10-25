@@ -1,0 +1,37 @@
+{
+  "status": "pass",
+  "scope": "Overlapping package/feature executions, not unique tests; combined2048 native discovery before variable-width cutoff decision.",
+  "configurations": {
+    "native-all": {
+      "passed": 705,
+      "failed": 0,
+      "ignored": 3,
+      "test_binaries": 128,
+      "log_sha256": "2ea29cfecaffcfbe343e810faeb87ffddf87d84b246d0b14d35b33d14e0b0279"
+    },
+    "shop-v1": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries": 2,
+      "log_sha256": "5e3930f20b1a86d9c037f0af77f19faaf53f062229f434a8b4bc279863df0009"
+    },
+    "store-no-derive": {
+      "passed": 148,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries": 18,
+      "log_sha256": "3f42a5e797d78e4e38bd3c5844182b58056423db5713b5cd4c7413b5d95d9cdd"
+    },
+    "collections-no-derive": {
+      "passed": 259,
+      "failed": 0,
+      "ignored": 0,
+      "test_binaries": 62,
+      "log_sha256": "5e5bdc9b7306a99574dcced69aaf9e0864baf0d69cb23ba048a80d0eb482e141"
+    }
+  },
+  "passed_executions": 1116,
+  "source_manifest_sha256": "80147467e5d67b7b7c1836f3e3bfe49b74382ddc5c93c994466ebe0321dd75c0",
+  "execution_sha256": "2fec9d437b4137509698be79bea9c9732bf4529ff2774655f45c71d2c6116393"
+}

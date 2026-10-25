@@ -1,0 +1,90 @@
+{
+  "base": "74c53af1a3b4a574f2b0991d62e5f782d1f0f05d",
+  "production": "beb24ecb511d997201581f0858d0b1384d229726",
+  "production_changed_files": [
+    "rrt/crates/cdk-rsx-rechain/src/idempotency/mod.rs"
+  ],
+  "unchanged_inputs": [
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/block.rs",
+      "sha256": "604e6c60e32c493d4722bc1b5d4103347e724887b29c8eacb89d3488a57fd83a",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/lib.rs",
+      "sha256": "d71b9e13c02ffe4d3c7bacc403f1d3992dea6535c9fc19325dde6787621fa2b1",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/memory/v1.rs",
+      "sha256": "f016d16053c5c68d724d6aceaa4462140da0c495be3593b48b4b98fcb5b573cb",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/tests/core.rs",
+      "sha256": "9b4f8423809fd08f84ba3689f40602c0a692bc41989da48fedf105f884f3c9fc",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/src/lib.rs",
+      "sha256": "52b9e21849bb975c3741160d87859b1af97f5d2f130a045a1c4c509b26104dac",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/src/typed.rs",
+      "sha256": "8825fd5d1d364851c79161efee5d033ee04eca9cd280507b4986d246548d98e5",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/src/tree.rs",
+      "sha256": "6eb555cd2f235bf8c6402894a1a9aad43f7652a9aea0784dc4a9325682d0d514",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-candidx/src/visitor.rs",
+      "sha256": "239d6befdded95ddc4af95ad4c02e850ef48c81a5b926f63888c885a2c66ac1f",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "rrt/Cargo.lock",
+      "sha256": "71405ba98d6aa144e2140a020b2b5826d5408e8c2c35cc0b26d20786507be609",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/Cargo.lock",
+      "sha256": "b5fae930c9df16f2c31c77658ebc550ab31ede2a633d08527d00433d2ad1f3f6",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/binding.rs",
+      "sha256": "c8df133c9645f397a8f50fdbf31fda580ff25c60658fc42e4bedeb4305ddb556",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/module/reference.rs",
+      "sha256": "100ab3e31bddfde2d032e8d40f0a3653e3ceaf5405a35fc6df73173a99310591",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-store/src/object.rs",
+      "sha256": "f76ca0b57b414f3feb31d178786b6ae8576e68d5ef87747a531e2e3013000cfd",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/map.rs",
+      "sha256": "7a60859fb9dea859bd2d0db6beb95d417bdc48606a05316e858a2795548fdc71",
+      "unchanged_from_base": true
+    },
+    {
+      "path": "ver1/crates/cdk-rsx-collections/src/retained/hash_map.rs",
+      "sha256": "ef033cada71a591777dc71b88c56196b75fea2b1aab90060772f6d4247145bda",
+      "unchanged_from_base": true
+    }
+  ],
+  "candidate_runtime_sha256": "5c517402c56b5762e22c61547bd08b932b13e0ef13bb8e30c1ba6738d21371ab",
+  "runtime_patch_sha256": "9d3ee5d600714efa9cf7e77a97a1dfe3a37d224e893926f71f0de6d3ba438f62",
+  "probe_source": {
+    "rrt/crates/cdk-rsx-rechain/tests/snapshot_probe.rs": "e7ae2d88599d80f81ded5fb8966a8a6c14d509e09f3bb63aa1ff45ac402b6cd3",
+    "rrt/research/experiments/rechain-snapshot/compare-native.py": "0b0345f871183783c549fe06d9df048b5081a2a4c17ebd72446f75b89bb32378"
+  }
+}

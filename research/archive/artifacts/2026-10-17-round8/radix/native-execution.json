@@ -1,0 +1,18 @@
+{
+  "status": "failed",
+  "source_files": {
+    "ver1/crates/cdk-rsx-collections/src/radix.rs": "1a03be0b316f8e24c04978f33a6ab0220537cbb3b11ab5fa8fd46d0d2dc1a1da",
+    "ver1/crates/cdk-rsx-collections/tests/radix_mutation_descent.rs": "e114a30d9852bc4c8e41391c1550803dab2b0df023d4cea374d924662678576e"
+  },
+  "command": [
+    "bash",
+    "-c",
+    "source tools/env.sh\nexport CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=8\ncargo test --locked -p cdk-rsx-collections --test radix_mutation_descent --test radix --test scoped_radix --test radix_parent_links --test radix_inline_values --test radix_inline_objects --test radix_pooled_values --test new_collection_upgrades"
+  ],
+  "cwd": "ver1",
+  "started_unix_ms": 1792245252605,
+  "exit_code": 101,
+  "finished_unix_ms": 1792245269460,
+  "log_sha256": "12aaba5e5795a4e3e8b3e63668213ce9b6882956b9f38775542ffbfe37e6b9bd",
+  "passing_executions": 25
+}

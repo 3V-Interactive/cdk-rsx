@@ -1,0 +1,378 @@
+{
+  "baseline_commit": "3c6aacb62e2199a9c9277ce7dd85db4db698b943",
+  "status": "source/oracle/archive/final API and bounded-clear survivor checks independently reviewed; integrated native/PocketIC qualification pending",
+  "patch_sha256": "7cc4a218ec9e0faa647ce79aaf03ca744e869bd26484a9bf0e7c84d1652d6ac9",
+  "file_count": 74,
+  "files": {
+    ".gitignore": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": "5cda4e4c0d35c34776e52df44220241c3e5a82fd61ff52b96ba3603ef414bd75",
+      "sha256": "f6df7677adb9499871ad90fe9dbc4c4bd64a7dfd81673e1ef710ddf3fe14b897"
+    },
+    "bench/bloom-filter/Cargo.toml": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "59b29d8b81a67d25eaae3ea19811d1f09ba50ae1c77d7747d4a47b800455e41a"
+    },
+    "bench/bloom-filter/src/lib.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "d5b16da97dfaefe93cd8e1d94f89dc5b30594e36247aa1701e1c065d96ecd5ec"
+    },
+    "bench/bloom-filter/src/root/memory/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "bench/bloom-filter/src/root/memory/v1.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "a115d2076538d446b4c0982b47f3deb35c346e7a9f840c043e671ed252b9bc7b"
+    },
+    "bench/bloom-filter/src/root/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9"
+    },
+    "bench/bloom-filter/src/service/api.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "ac45098e639d25b0097679c2203aa9981ed4159bfc38a736ddc755aef9bce9d8"
+    },
+    "bench/bloom-filter/src/service/memory/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "bench/bloom-filter/src/service/memory/v1.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "4c12f5712a3b7d1c3be7bf51560df1989b0e2e270492d6e71fa08e59ec3c536b"
+    },
+    "bench/bloom-filter/src/service/qualification.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "e6f33b51250d0c86bdd8756b2083d7a3acdbd1602b64204211c3235389c35091"
+    },
+    "bench/bloom-filter/src/service.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "bfdefffc70968ef377037d15e7b1331a08b35d10e1bb46727bb3f2006e0dabd9"
+    },
+    "bench/hash-map/Cargo.toml": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "b732d5a5f71c7ea4dc103e6563767e823cb56d7be0041d63f23696c3ebb25301"
+    },
+    "bench/hash-map/src/lib.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3"
+    },
+    "bench/hash-map/src/root/memory/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "bench/hash-map/src/root/memory/v1.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "a115d2076538d446b4c0982b47f3deb35c346e7a9f840c043e671ed252b9bc7b"
+    },
+    "bench/hash-map/src/root/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9"
+    },
+    "bench/hash-map/src/service/api.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "0573a31d341f085d8fe29c3fab12e2fdd14639bbfc54691a2835b0bca781824a"
+    },
+    "bench/hash-map/src/service/memory/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "bench/hash-map/src/service/memory/v1.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "075e5bba5309177608a3b3acf6230d3fe16908637540ca2c4be664f4b217d3e0"
+    },
+    "bench/hash-map/src/service/qualification.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "29b1f60b1e0e84518db3a9414d9c92115bc39867590c3e9d040909b231be6634"
+    },
+    "bench/hash-map/src/service.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "0c4251da6e618f5b6e85d4450e9785f706b375a5d868c58b9715fed8f7a393a6"
+    },
+    "bench/hash-set/Cargo.toml": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "9e828dfaa31dd7596ad57ee253ed74ee13be6f4d38c9b4342655c855c37d5c12"
+    },
+    "bench/hash-set/src/lib.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3"
+    },
+    "bench/hash-set/src/root/memory/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "bench/hash-set/src/root/memory/v1.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "a115d2076538d446b4c0982b47f3deb35c346e7a9f840c043e671ed252b9bc7b"
+    },
+    "bench/hash-set/src/root/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9"
+    },
+    "bench/hash-set/src/service/api.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "c5195c4891880a8336eb51023669ca015d0b3e140aedace830466e3299e8d503"
+    },
+    "bench/hash-set/src/service/memory/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "bench/hash-set/src/service/memory/v1.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "6427948ece0c24c5dc77143c35c51e545e57c16b8ab37e215108b07104b14575"
+    },
+    "bench/hash-set/src/service/qualification.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "d58d9126bc359a1f71ac1149d3e6730a510bd15b23c6541a53e60e8f312ec8af"
+    },
+    "bench/hash-set/src/service.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "91a621559b9a407f9befcd948a4366a19b79e3cdbec2fe6024894842f7ab8e19"
+    },
+    "bench/radix-map/Cargo.toml": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "97b8f7dea8783dcb342de300c356698a9e3b2b117d71d56fb140034346012784"
+    },
+    "bench/radix-map/src/lib.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "2ec342e59beae8fcf2ee163af387da92d9bfd3f2ad480b971cf5eb49c081cad3"
+    },
+    "bench/radix-map/src/root/memory/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "bench/radix-map/src/root/memory/v1.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "a115d2076538d446b4c0982b47f3deb35c346e7a9f840c043e671ed252b9bc7b"
+    },
+    "bench/radix-map/src/root/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "a3551c18b2659b5b6918faa89d97e2a551830206bdea3271760cc221e626b6b9"
+    },
+    "bench/radix-map/src/service/api.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "d46a51adfac3dc4ee2e9d93f9a140b55d7792e17e5b35d2734af647d60470c12"
+    },
+    "bench/radix-map/src/service/memory/mod.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "331708c64ac40bd95454a2ccf6328a43c5f31864be1fe1afa053caba45906be8"
+    },
+    "bench/radix-map/src/service/memory/v1.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "fac89a696d88370c5b53031aeab35c06098dfe5a0a0ca1ae2eaa9e865166a041"
+    },
+    "bench/radix-map/src/service/qualification.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "99c771ada1d432023547c0ab0177a8ff54ee6e53b2bdc1146e32c212e68b35fa"
+    },
+    "bench/radix-map/src/service.rs": {
+      "overlay": "fixture-overlay",
+      "baseline_sha256": null,
+      "sha256": "0c4251da6e618f5b6e85d4450e9785f706b375a5d868c58b9715fed8f7a393a6"
+    },
+    "bench/Cargo.toml": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "ecddd6b1128100aa6935a3893e031977454c90af4c565a3a71f0f3a732233217",
+      "sha256": "2fa22d4b89e5169ba26e2b4b3f55d0786dad1cc6776b3f772c65290594eb6580"
+    },
+    "bench/api-coverage.json": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "a200af9b1e64a69e88ae7b2d646ddac6b88294f6425b9745a23f636e0b7f8977",
+      "sha256": "aaa1e66a8e2becea83e40e09e3da1a2d71213acfa5fd3e5a8eff5d03b2565e73"
+    },
+    "bench/candid/Cargo.toml": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "0b42dd847084b087e9139b8ef5c3824c597d204ef952e3a0908b55505141e9d9",
+      "sha256": "54c122e77bc08fb0a1118f806196fdb18fdf5f39f697a8ac157cf69c6eae93b3"
+    },
+    "bench/candid/src/main.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "f062c5bbf5a47858f43963326e7e7cb6e53d72390f5f4a25c14b519e7c4eaf73",
+      "sha256": "2aa54a0f217163eaa020e4737058d5e8318d768e989fb83f32e6db9d988602c3"
+    },
+    "bench/candid/tests/api_cases.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "60905529ea0b14806b0655bea1ec565ba9a86ad5582d1a404f6a7a9cd32cb652",
+      "sha256": "faa2eba2e64887d6c9aa403efe205cb7a72d6339ece6680bfdfe7fbbf702e9ad"
+    },
+    "bench/common/collection_endpoints.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "af995a64a4824b9c405da9f01f37b377ae2861484f0ec81f65feaf73b00abed8",
+      "sha256": "fecaeb800c35a7e4e6b7d9d3757fc0c853658440ab48d4839c33f7e8471447b4"
+    },
+    "bench/common/endpoints.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "20157e772a204da2d386a6fd8a87799f49ea37d7a02b536cd9c37b0701c206f8",
+      "sha256": "02be163c6f8f85a3736ee873d9d26a926b15e68a3fe321494726a20365fcd184"
+    },
+    "bench/protocol/src/lib.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "372bb9bea7f2ef9cbf72d525e9e7cd1d84ba95c8567081dc8264fdc7b4b4c37c",
+      "sha256": "de1315f8b48e0136a8b9f7f97ca72a29c002ba09a5267bf6206bf8c0811f9b16"
+    },
+    "bench/run.sh": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "e441c10337de03abd5db6bd8cc81110538e51b89f6b62f9f02cf14119ac0cec7",
+      "sha256": "ec97800221f62f4a6e1f91f9ef972ac82a2731761e8b1e7d15e811b06e1acca2"
+    },
+    "bench/runner/src/api_cases/bloom_filter.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": null,
+      "sha256": "f72060b81ba3702f646749f4e55b201b256f99fb9e5666103f2641862015c2be"
+    },
+    "bench/runner/src/api_cases/bloom_model.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": null,
+      "sha256": "b22dcb712addb40138f0ecae1c882c7caf37995ad5d65de0f23c5ca1fad6dc8c"
+    },
+    "bench/runner/src/api_cases/hash_map.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": null,
+      "sha256": "01df9b1c0571800fbe0cf1d2a53e602faaa5971f0f8d5a3eba66724b4b883263"
+    },
+    "bench/runner/src/api_cases/hash_set.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": null,
+      "sha256": "0008bca73113f2bcc2d090242ea9273bb95818b472ce65950875c4a43ab53d88"
+    },
+    "bench/runner/src/api_cases/mod.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "f301eb629c1eb6428de76554f00ac0985319f6bfe42be487066b1cbfd4819449",
+      "sha256": "70fc83986803a39661ee9b05b39c69520753453ea1934d598bc8484194b96865"
+    },
+    "bench/runner/src/api_cases/new_common.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": null,
+      "sha256": "1f576eb311c7609dca0c5656e57296cd27cfa1a7620cc904f65e536d7028ac9e"
+    },
+    "bench/runner/src/api_cases/radix_map.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": null,
+      "sha256": "11a0ccfa768588013220884b79155b498797286ed4bb63d000991b99af8c978d"
+    },
+    "bench/runner/src/bin/api.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "dad10499587f102ff5dba3e821ee1776bc03a57c3b9b27d1c8bb5a1f7c09a867",
+      "sha256": "d09d340f153aa9348de66e05a49b668e19f1953940c1d47241399ae32d459d6c"
+    },
+    "bench/runner/src/bin/map-search.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "30584644ed05eea0fa7e2a7c1306982060f50870d8e95b596a7e15ea356c928d",
+      "sha256": "6373ace5b6f920f068adb2537c49c124500b98b17dd3c4dca07f7b8687dcb003"
+    },
+    "bench/runner/src/main.rs": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "dc674174ecea62d137108a6622d57fec69b1a37d3cc6a1093a2a9f638e3bce5e",
+      "sha256": "38ec2005c16197609dbc677bf364cfc87ce1022f25dcacb706fea14d9d6696dd"
+    },
+    "bench/tools/audit-api-inputs.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "b3a1a2953c8815328c7bd5f27411614da67de0126df24b64a88b2b659b06121f",
+      "sha256": "23ff63d313a55aad682a7f167e86155296e5d05f8ba33b47660cedbfad5637aa"
+    },
+    "bench/tools/build-api.sh": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "a102d4eda97721a598b1e4112f4b2f023251f3ab5e4118f84890d284122eece0",
+      "sha256": "ce6603c0476434385b0c81c158bfb25ff7990d16c80cdbefa8c25550449d9cc2"
+    },
+    "bench/tools/check-api-coverage.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "a53e2fbd7bd09e0a0eecfff9c18b5fc97a199fcd3ca0baf300b6e40e7ed5d5ba",
+      "sha256": "0470572c0799bd92bebd3fe1b4c88ec2cff8d178fff714f14c7c3bb58a169b11"
+    },
+    "bench/tools/compare-api-control.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "31c572ec1edd045b250c97ab960caffb7502c610304198873ee9a6618e201be5",
+      "sha256": "4c583d07d68513eb66bcc92ad074e22165e804d1e35e2388994b81548bd181f8"
+    },
+    "bench/tools/compare-collections.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "7e9435cd4521ef30d50cadbf7656549f0bd76e0c3838cc734081d464816334c5",
+      "sha256": "081188a0f9694f2c2a8f15c3450a07ca2d06e526d1f5ae1a690a076dba4fe25b"
+    },
+    "bench/tools/json_io.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": null,
+      "sha256": "d3fb780952c651864bc293643c30174ec0f6776f9b016d47204e944377a7e41c"
+    },
+    "bench/tools/merge-api-shards.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "19efd42dfda7be810d14c2fca7cf84053d68c3bf8d825e45008e7830088f05ec",
+      "sha256": "18d6e1c8404ddb7658fb7a5e4c5019e62568a17ed10aca93b99ea1e736ef29cc"
+    },
+    "bench/tools/plan-api-shards.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "47d7f170945b419aeebba0277aa014279d404e4dafaf060f6848ddcfc15860fd",
+      "sha256": "0b497344539481b4f733d48cce7769ddcf332a0d95921918a980a9b765fd36cf"
+    },
+    "bench/tools/report-api.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "a8358ec442cc0afec0ef60f6ded430483898620cda3d202ea96ea9000401b0f4",
+      "sha256": "ec15e21db73668b52a57f87ae168e629854009901a250d8892f8797aef0c172f"
+    },
+    "bench/tools/report.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "4113c66fa11751fd23703185976a8f65fda08caa6062c3b898744eeb4ec2eb94",
+      "sha256": "a3544e23ca8bb289ff8d2e267efdf32cc895e78e190de0873f208750d47c74c7"
+    },
+    "bench/tools/test-json-io.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": null,
+      "sha256": "735f27b4e9e020507d3bb8113dd23fb03b15d44a30606c14d355192eff10f885"
+    },
+    "bench/tools/test-merge-api-shards.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "2fe530ad1b8c89c490238de775badd3f79b62daee6c36becd3dc3330d7fba093",
+      "sha256": "379410be6e4081022e139938f4b4933b3ff941820a72e63b524dad577de18dfc"
+    },
+    "bench/tools/test-plan-api-shards.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "a5e594b902b557b79d409e306d2a0bad2bae6df4b7e99b2c0872734bbbaaf195",
+      "sha256": "a2791e143f469850492a8025cf670b8875786f4dd0863cf7fb985529a52828a5"
+    },
+    "bench/tools/test-report-api.py": {
+      "overlay": "tooling-overlay",
+      "baseline_sha256": "2f4bf6c2d83c6b305f9dcd41dde1554f83ec85865c22b409d9f0dabde9983694",
+      "sha256": "74dcfb75c11d4122af0a1ab53b19d530cbe606c1f6d30639e496a1c1a17e66ca"
+    }
+  }
+}

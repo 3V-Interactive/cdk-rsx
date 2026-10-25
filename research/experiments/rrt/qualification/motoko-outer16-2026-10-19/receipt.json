@@ -1,0 +1,214 @@
+{
+  "format": 1,
+  "status": "PASS",
+  "executor": "perf_ic",
+  "accountingReview": "perf_ic; root independent review remains separate",
+  "raw": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/motoko-outer-full-16-v2/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-1c0c4f9b.json",
+    "bytes": 1440663,
+    "sha256": "f2c8f1ce5dc2abbf621a526877d0ea18718559935e0fe3ba8fc048bdbe72b472"
+  },
+  "historicalOrdinary16": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/matched-large/motoko-fourcans-16/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-0d0c398b.json",
+    "bytes": 506310,
+    "sha256": "ade9bfacf0ccc66cefcd52b7921373e724d0a46b6997f52d8f94a5a09f9da7c6"
+  },
+  "process": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/motoko16-driver/process-receipt.json",
+    "bytes": 1219,
+    "sha256": "8d13815baecdb50855884983fd5b82dd82579ac601424b00c8d4ef001bcf0bf1"
+  },
+  "sourceBefore": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/motoko16-driver/source-before.json",
+    "bytes": 10825,
+    "sha256": "0bb9c6ded6be745579a8dc21223fee481dc94e5cf6341000c8fdd72f90b52e2c"
+  },
+  "sourceAfter": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/motoko16-driver/source-after-run.json",
+    "bytes": 10825,
+    "sha256": "0bb9c6ded6be745579a8dc21223fee481dc94e5cf6341000c8fdd72f90b52e2c"
+  },
+  "launch": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/motoko16-driver/launch.json",
+    "bytes": 1046,
+    "sha256": "a28e9ce81b70bd6e5337ad081313ce298ebcbfbf212417f6bcbb234cb8f69767"
+  },
+  "audit": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/motoko16-driver/audit.py",
+    "bytes": 7702,
+    "sha256": "d44fe62ea5cf06e36c13019b310b1fc59eb96014b87a5032b72534be7fdc600c"
+  },
+  "frozenHostAndArtifactFiles": 48,
+  "noCompilation": true,
+  "neighborWrites": false,
+  "artifact": "1c0c4f9b4a4d2d9fbbbf7af989966828f1041812ec23d22dccedb2cd3c37c715",
+  "originalArtifact": "0d0c398b486645575f8488725fe9db16cf1cf1943bdb66f49a4827e4e6a6a8de",
+  "server": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "configuration": {
+    "mode": "sustained",
+    "workloadName": "heavy",
+    "selectedKinds": [
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Relay",
+      "Scheduled",
+      "Child"
+    ],
+    "canisters": 16,
+    "mixSize": 240,
+    "roundMillis": 600,
+    "crossSubnet": false,
+    "budget": "500000000",
+    "concurrency": 4096,
+    "batchBytes": 1900000,
+    "callbacks": 40,
+    "loads": [
+      1,
+      8,
+      32
+    ],
+    "rates": [
+      1000
+    ],
+    "arrivalRounds": 30,
+    "maxRounds": 1000,
+    "batchSizes": [
+      1024
+    ],
+    "profileMask": "all",
+    "replicaProfiling": false,
+    "replicaRoundInstructions": null,
+    "replicaNonDtsInstructions": null,
+    "dts": true,
+    "benchmarkingInstructionLimits": false
+  },
+  "work": {
+    "roots": 18000,
+    "children": 1200,
+    "workflows": 19200,
+    "visits": 594000,
+    "attempts": 202800,
+    "endpointDeliveries": 180000,
+    "blocks": 27600,
+    "wireItems": 360000,
+    "canonicalSamples": 1024
+  },
+  "primary": {
+    "counter0": 202444990872,
+    "entries": 29131,
+    "rounds": 50,
+    "simulatedMillis": 30000,
+    "physicalBatches": 2133,
+    "cyclesCharged": 632381172688,
+    "latencyMillis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 5400,
+      "p95": 12600,
+      "maximum": 22800
+    }
+  },
+  "callbackClosure": {
+    "peerReceives": 2133,
+    "typedAcks": 2133,
+    "asyncHelpers": 3197,
+    "unitReplies": 3189,
+    "booleanReplies": 8,
+    "rejectCleanupUpgrade": 0
+  },
+  "publicationTail": {
+    "rounds": 0,
+    "counter0": 0,
+    "cycles": 0,
+    "finalPublishedIndex": [
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724,
+      1724
+    ],
+    "verifiedFinalBlocks": 16,
+    "regionStats": null
+  },
+  "combined": {
+    "scope": "Unchanged primary workload plus separately measured normal publication/maintenance tail; excludes subsequent management memory inspection.",
+    "rounds": 50,
+    "simulatedMillis": 30000,
+    "cyclesCharged": 632381172688,
+    "instructions": "202438620132",
+    "messageInstructions": "202444990872"
+  },
+  "ordinaryComparison": {
+    "all50PlacementRowsExact": true,
+    "allNonRtsFinalStateExact": true,
+    "ordinaryCycles": 632367520776,
+    "observerCycles": 632381172688,
+    "cyclesPercent": 0.0021588572391095795
+  },
+  "entries": [
+    {
+      "label": "canister_update reactor_receive",
+      "instructions": 14429622726,
+      "count": 2133
+    },
+    {
+      "label": "canister_update start",
+      "instructions": 78099493634,
+      "count": 18000
+    },
+    {
+      "label": "canister_global_timer",
+      "instructions": 478462389,
+      "count": 471
+    },
+    {
+      "label": "canister_update __motoko_async_helper",
+      "instructions": 89396801884,
+      "count": 3197
+    },
+    {
+      "label": "motoko_reply_0",
+      "instructions": 3738191275,
+      "count": 3189
+    },
+    {
+      "label": "motoko_reply_6",
+      "instructions": 16284727779,
+      "count": 2133
+    },
+    {
+      "label": "motoko_reply_7",
+      "instructions": 17691185,
+      "count": 8
+    }
+  ],
+  "scope": [
+    "Complete successful returning update/global-timer/callback Counter0, including observer overhead; no query/replica-only/trapped work.",
+    "Primary workflow/transport/immediate scheduler completion plus separately measured normal 600ms publication tail before management snapshots.",
+    "All final published tips and callback identities close; no forced GC or full physical heap collection claim. Motoko collector phase/debt is not exposed.",
+    "RTS lifetime instructions remain separate: 202438620132 for this observer run; never substitute them for Counter0.",
+    "First host import-resolution failure occurred before instance creation/work and is preserved under attempt-import-failed; successful workload executed once."
+  ]
+}

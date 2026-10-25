@@ -1,0 +1,73 @@
+{
+  "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/worktrees/final-compact-body-lifecycle/rrt/examples/takt-probe/Cargo.toml",
+  "package": "rrt-takt-probe",
+  "library": "rrt_takt_probe",
+  "features": [
+    "revision-two"
+  ],
+  "feature_options": [
+    "--features",
+    "revision-two"
+  ],
+  "target": "wasm64-unknown-unknown",
+  "toolchain": "nightly-2026-10-15",
+  "rustflags": [
+    "-Zcrate-attr=feature(must_not_suspend)",
+    "-Dmust-not-suspend",
+    "-Cpanic=abort",
+    "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first",
+    "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--initial-memory=1075904512",
+    "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer",
+    "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end"
+  ],
+  "profile": {
+    "lto": "thin",
+    "codegen_units": 1,
+    "opt_level": 3,
+    "panic": "abort"
+  },
+  "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target/wasm64-unknown-unknown/release/rrt_takt_probe.wasm",
+  "raw_wasm_sha256": "155322e502734291e7b26e8dcae9584cf1a83a2f0c9dc69c4d9eb3a43f2cc949",
+  "wasm_tool_sha256": "0b43ce70986862de7e5bf65ce8f610020ef99f8d35da45891e343390807201dc",
+  "cargo_profile": {
+    "opt_level": "3",
+    "debuginfo": 0,
+    "debug_assertions": false,
+    "overflow_checks": false,
+    "test": false
+  },
+  "candid_source": "root::candid() from the application's native rlib",
+  "cargo_fingerprint": "content",
+  "stage_experiment": {
+    "mode": "parallel",
+    "stages": {
+      "native": {
+        "seconds": 29.088990578020457,
+        "status": "passed",
+        "features": [
+          "revision-two"
+        ],
+        "fresh": false,
+        "did_sha256": "9f995ad5e7ee816bfa4a75396228cbb4c2853c12df223b08f88b7fe6f03d3ad5"
+      },
+      "wasm": {
+        "seconds": 49.710285575012676,
+        "status": "passed",
+        "features": [
+          "revision-two"
+        ],
+        "fresh": false,
+        "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target/wasm64-unknown-unknown/release/rrt_takt_probe.wasm",
+        "raw_sha256": "155322e502734291e7b26e8dcae9584cf1a83a2f0c9dc69c4d9eb3a43f2cc949"
+      }
+    },
+    "native_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/target-sdk",
+    "wasm_target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
+    "input_manifest": "/srv/shared/code/icrustmem/rrt/tmp/perf-round4/final-compact-body-takt-lifecycle/frozen-v2.json",
+    "input_manifest_sha256": "00b3ef5c5d1e7d51c5864f7112a84b9125c5bca824c63a7951c049f431f7501c"
+  }
+}

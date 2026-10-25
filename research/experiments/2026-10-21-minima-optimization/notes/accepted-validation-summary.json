@@ -1,0 +1,143 @@
+{
+  "status": "PASS",
+  "cohort": "MINIMA_ONLY_SDK_STORE_BASELINE",
+  "completedAtUtc": "2026-10-22T00:49:34.620189+00:00",
+  "sourceGuardsReleased": true,
+  "gates": {
+    "accepted-core-minima": {
+      "status": "PASS",
+      "rows": 159,
+      "samplesPerRow": 32,
+      "profiles": 17,
+      "captureWindows": 193,
+      "primaryRepliesPreserved": 5056,
+      "lifecycle": [
+        {
+          "name": "same-wasm-keep",
+          "status": "PASS"
+        },
+        {
+          "name": "incompatible-contract-upgrade-rollback",
+          "status": "PASS"
+        },
+        {
+          "name": "trapped-replacement-rollback",
+          "status": "PASS"
+        },
+        {
+          "name": "committed-replacement-keep-and-original-value-restore",
+          "status": "PASS"
+        },
+        {
+          "name": "new-hll-batch-idempotency-and-keep",
+          "status": "PASS"
+        }
+      ],
+      "resultSha256": "79b62f3bbbf4858e4a0f426ff1dfa68b8095bc20a7642b07896ed636faf1cc7b",
+      "shutdown": {
+        "time": "2026-10-22T00:47:29.994Z",
+        "serverPid": 3503335,
+        "temporaryDirectory": "/srv/shared/code/icrustmem/playground/.pic-laJszP",
+        "temporaryDirectoryRemoved": true,
+        "exitCode": 0,
+        "signal": null
+      }
+    },
+    "accepted-minima-sketches": {
+      "status": "PASS",
+      "rows": 150,
+      "samplesPerRow": 32,
+      "profiles": 9,
+      "captureWindows": 168,
+      "primaryRepliesPreserved": 4800,
+      "lifecycle": [
+        {
+          "name": "same-wasm-keep-and-legitimate-overflow-full-edges",
+          "status": "PASS"
+        },
+        {
+          "name": "bad-contract-upgrade-rollback",
+          "status": "PASS"
+        },
+        {
+          "name": "add-merge-counting-cuckoo-trap-rollback",
+          "status": "PASS"
+        },
+        {
+          "name": "committed-sketch-updates-keep-and-admitted-baseline-restore",
+          "status": "PASS"
+        }
+      ],
+      "resultSha256": "41d35de7c2b3a1c46a5442bf97fdd5c4f0248097f8bb24ec9b0da02543a6cc06",
+      "shutdown": {
+        "time": "2026-10-22T00:45:58.946Z",
+        "serverPid": 3503355,
+        "temporaryDirectory": "/srv/shared/code/icrustmem/playground/.pic-9IXGeS",
+        "temporaryDirectoryRemoved": true,
+        "exitCode": 0,
+        "signal": null
+      }
+    }
+  },
+  "combinedCaptureWindows": 361,
+  "combinedCapturedPhysicalUpdates": 9940,
+  "combinedPrimaryRepliesPreserved": 9856,
+  "matchedSketchComparison": {
+    "rowsCompared": 150,
+    "instructionRegressions": 0,
+    "heapFeeRegressions": 0,
+    "heapFeeChanges": 0,
+    "instructionDeltaRange": [
+      -384005.0,
+      -49.0
+    ],
+    "instructionPercentRange": [
+      -7.405026945076628,
+      -0.006619339514873335
+    ],
+    "businessRepliesEqualExcludingBodyCounter0": 4800,
+    "pageCountChanges": {
+      "accessedHeapRegions": 0,
+      "dirtyHeapRegions": 0
+    }
+  },
+  "coreBaselineComparison": "Not claimed: ic-v3 uses an older guest fixture predating the sketch child/API.",
+  "rejectedCohortEvidence": "SDK/callback/timer/core in sibling directories retain a separate rejected performance disposition.",
+  "postQualificationDocumentationDelta": {
+    "status": "DOCUMENTED_POST_QUALIFICATION_INPUT_DELTA",
+    "recordedAtUtc": "2026-10-22T00:49:51.252126+00:00",
+    "path": "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections-minima/README.md",
+    "qualifiedManifest": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/minima-only/core/minima-bench-canister.manifest.json",
+    "qualifiedSourceSha256": "c67369b18b3cd89f6a6e8ec4332e5eb04981bd576215f82a31b9ac99207e23df",
+    "qualifiedSourceBytes": 14956,
+    "currentSourceSha256": "005c88a229c36533a3ac91b963b8866828d088fa73e3c7d575f08f5f6f6403d7",
+    "currentSourceBytes": 15032,
+    "parentAuthorizedScope": "Documentation only: replace caller-owned aligned NodeBuffer with caller-owned NodeBuffer and state that source nodes remain aligned. No Rust/Cargo/tool/host changes.",
+    "artifactResultsUnmodified": true,
+    "sourceFreshnessClaim": "Gate PASS applies to exact qualified artifact source; current package README differs by this recorded docs-only change. No claim that its old manifest verifies against the edited README."
+  },
+  "independentAudits": [
+    {
+      "gate": "core",
+      "path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/authority/selected-minima-only-core-audit.json",
+      "sha256": "df30313fbe384ef82f87292650138340f60d3c951ab58fda303c2ddb5aa9594d",
+      "status": "PASS"
+    },
+    {
+      "gate": "sketches",
+      "path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/authority/selected-minima-only-sketches-audit.json",
+      "sha256": "24da4e4ddc7df11f2348daf3ff16972747644fa48c3d657ea9966969753076a9",
+      "status": "PASS"
+    }
+  ],
+  "all26ProfileObserverInstructionDeltasZero": true,
+  "cleanupReclamationRecord": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/workspace/final-gates/ended-session-reclaim-record.json",
+  "postQualificationSourceAudit": {
+    "path": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/authority/accepted-source-current-audit.json",
+    "sha256": "2ede4981c1034af02eb79c2403e7c2687837fd4c9bd510045879ccb8beeb98db",
+    "qualifiedProjectInputs": 450,
+    "exactCurrentInputs": 449,
+    "onlyChangedInput": "ver1/crates/cdk-rsx-collections-minima/README.md",
+    "noRustCargoToolHostChanges": true
+  }
+}

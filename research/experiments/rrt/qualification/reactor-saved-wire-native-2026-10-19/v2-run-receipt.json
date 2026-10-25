@@ -1,0 +1,100 @@
+[
+  {
+    "label": "control",
+    "process": 0,
+    "wall_seconds": 0.752808439952787,
+    "rows": 384,
+    "binary_sha256": "84f36c1540fb5b538a532e6bf11a1fb731e50eec494fdd810900396a471379a2"
+  },
+  {
+    "label": "candidate",
+    "process": 0,
+    "wall_seconds": 0.7582794959889725,
+    "rows": 384,
+    "binary_sha256": "602193d8503d93bce2d2759903e91ed989e34b824c87d8877a36e161e2b000e7"
+  },
+  {
+    "label": "candidate",
+    "process": 1,
+    "wall_seconds": 0.7197860219748691,
+    "rows": 384,
+    "binary_sha256": "602193d8503d93bce2d2759903e91ed989e34b824c87d8877a36e161e2b000e7"
+  },
+  {
+    "label": "control",
+    "process": 1,
+    "wall_seconds": 0.7580236369976774,
+    "rows": 384,
+    "binary_sha256": "84f36c1540fb5b538a532e6bf11a1fb731e50eec494fdd810900396a471379a2"
+  },
+  {
+    "label": "control",
+    "process": 2,
+    "wall_seconds": 0.7646951690549031,
+    "rows": 384,
+    "binary_sha256": "84f36c1540fb5b538a532e6bf11a1fb731e50eec494fdd810900396a471379a2"
+  },
+  {
+    "label": "candidate",
+    "process": 2,
+    "wall_seconds": 0.74914007098414,
+    "rows": 384,
+    "binary_sha256": "602193d8503d93bce2d2759903e91ed989e34b824c87d8877a36e161e2b000e7"
+  },
+  {
+    "label": "candidate",
+    "process": 3,
+    "wall_seconds": 0.7445165349636227,
+    "rows": 384,
+    "binary_sha256": "602193d8503d93bce2d2759903e91ed989e34b824c87d8877a36e161e2b000e7"
+  },
+  {
+    "label": "control",
+    "process": 3,
+    "wall_seconds": 0.7752457009628415,
+    "rows": 384,
+    "binary_sha256": "84f36c1540fb5b538a532e6bf11a1fb731e50eec494fdd810900396a471379a2"
+  },
+  {
+    "label": "control",
+    "process": 4,
+    "wall_seconds": 0.7631950239883736,
+    "rows": 384,
+    "binary_sha256": "84f36c1540fb5b538a532e6bf11a1fb731e50eec494fdd810900396a471379a2"
+  },
+  {
+    "label": "candidate",
+    "process": 4,
+    "wall_seconds": 0.7248968899948522,
+    "rows": 384,
+    "binary_sha256": "602193d8503d93bce2d2759903e91ed989e34b824c87d8877a36e161e2b000e7"
+  },
+  {
+    "label": "candidate",
+    "process": 5,
+    "wall_seconds": 0.73478158301441,
+    "rows": 384,
+    "binary_sha256": "602193d8503d93bce2d2759903e91ed989e34b824c87d8877a36e161e2b000e7"
+  },
+  {
+    "label": "control",
+    "process": 5,
+    "wall_seconds": 0.7602801929460838,
+    "rows": 384,
+    "binary_sha256": "84f36c1540fb5b538a532e6bf11a1fb731e50eec494fdd810900396a471379a2"
+  },
+  {
+    "label": "control",
+    "process": 6,
+    "wall_seconds": 0.7472842089482583,
+    "rows": 384,
+    "binary_sha256": "84f36c1540fb5b538a532e6bf11a1fb731e50eec494fdd810900396a471379a2"
+  },
+  {
+    "label": "candidate",
+    "process": 6,
+    "wall_seconds": 0.7114477680297568,
+    "rows": 384,
+    "binary_sha256": "602193d8503d93bce2d2759903e91ed989e34b824c87d8877a36e161e2b000e7"
+  }
+]

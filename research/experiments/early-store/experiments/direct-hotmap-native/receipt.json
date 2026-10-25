@@ -1,0 +1,66 @@
+{
+  "status": "native mechanism only; not a persistent IC Store or adoption candidate",
+  "shared_source_commit": "24242a46",
+  "selected_store_runtime": "623 / adopted3269e1e3; source base7bb84623",
+  "artifact": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/direct-hotmap-native/hotmap",
+    "sha256": "8ed7cebd4f7d2c7c839c0f8d41ae3552ace50611ddb623779fa274b1c49beb3d",
+    "bytes": 788728
+  },
+  "source_guard_files": 298,
+  "build_source_unchanged": true,
+  "matrix_processes": 340,
+  "matrix_cases": 17,
+  "rotating_pairs": 5,
+  "comparisons": "Balanced typed binary tree for arena/Cell/heap; NativeMap uses a different index and is labelled an alternative, not an algorithm-isolated control. Cell tree weak handle cache is owned durably by its Map registry; arena index follows persistent ObjectId links, no std BTreeMap.",
+  "measurement": "Primary total sums setup/work/verification/complete cleanup. Diagnostic statistics and startup/teardown remain in separately reported process wall. Every final body is checked and all domain objects retired/reclaimed/dropped.",
+  "large_regressions_retained": true,
+  "pre_freeze_artifact_and_matrix": "Preserved externally under pre-freeze and matched-pre-freeze; not used for final table. Exact24242rebuild changedELF, so final340processmatrix was repeated.",
+  "files": [
+    {
+      "path": "build-receipt.json",
+      "sha256": "8e7571b34fa4b912ff85b6176b38e8c3f793ef0d8b04db2fe4e0fff17ac8aea0",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/direct-hotmap-native/build-receipt.json"
+    },
+    {
+      "path": "matched-receipt.json",
+      "sha256": "da02aef66088aa9db132ba9800aff2387ef696307006dc36d2cb9a0752bf7c64",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/direct-hotmap-native/matched/receipt.json"
+    },
+    {
+      "path": "matched-summary.json",
+      "sha256": "e9fb2abd61fe510c47d85eada847e9f14dd1ba84530aa0cd907535f6b6fe4c27",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/direct-hotmap-native/matched/summary.json"
+    },
+    {
+      "path": "build.py",
+      "sha256": "68162ecb87d54a6c0a26457d7a6c19ae574133d0a3ec54620be6fe599a8e2213",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/direct-hotmap-native/build.py"
+    },
+    {
+      "path": "run.py",
+      "sha256": "8af1dec780ba84351c264a82407d1d2a593b2b40d3fa3d9c1d4f3e27ed98cf50",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/direct-hotmap-native/run.py"
+    },
+    {
+      "path": "source-before.json.gz",
+      "sha256": "4410ef68cc643841554e77ad7fb6057d31fbace8912ac2fcef7355f84b1fb4a9",
+      "decoded_sha256": "8fbcf4b022a7dd1a04d28cb031fbd7424cb5a8ce9c327abb89a0563025114709",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/direct-hotmap-native/source-before.json"
+    },
+    {
+      "path": "matched-rows.json.gz",
+      "sha256": "ad5416b3d6f8d5beafeb24cbae2b99b029493a3ff002c43e523c2a581cf7e44d",
+      "decoded_sha256": "9995f5de4b82cc58acf366fa187847530ddee48d28839be7fc9aea6aec6f97f2",
+      "producer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round5/direct-hotmap-native/matched/rows.json"
+    }
+  ],
+  "omissions": [
+    "No IC performance, KEEP, actual persistence/upgrade conversion or stable64 backend.",
+    "Process-local identity and Rust-owned catalogs/frontier are not a durable memory format.",
+    "No production generational collector, strict memory/frontier bound or general sustained-dirty progress guarantee.",
+    "Pointer-bearing constructors/edits are trusted unsafe infrastructure; complete safe generated business-facing field publication is not implemented.",
+    "Current Store immediate weak-object death after last detach is not claimed by this tracing API.",
+    "Body and index representations differ; no whole RRT speed projection."
+  ]
+}

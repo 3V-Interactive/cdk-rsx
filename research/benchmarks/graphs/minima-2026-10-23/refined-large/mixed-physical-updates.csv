@@ -1,0 +1,9 @@
+layout,shape,phase,physical_samples,before_instructions_per_update,before_pageAccessInstructions_per_update,before_accessedPages_per_update,before_dirtyPages_per_update,before_body_counter0_per_update,after_instructions_per_update,after_pageAccessInstructions_per_update,after_accessedPages_per_update,after_dirtyPages_per_update,after_body_counter0_per_update
+packed,sparse,mutate,32,1153011.5,560000,4,3,569844.8125,1154754.6875,560000,4,3,571588
+packed,sparse,lookup,32,1060273.6875,560000,4,3,510386.9375,1036168.125,560000,4,3,486281.375
+packed,skewed,mutate,32,1589423.875,560000,4,3,1006187.1875,1592473.5625,560000,4,3,1009236.875
+packed,skewed,lookup,32,1447676.65625,560000,4,3,897780.375,1423645.84375,560000,4,3,873749.5625
+delta,sparse,mutate,32,1768601.5625,560000,4,3,1185436.875,1722850.4375,560000,4,3,1139685.75
+delta,sparse,lookup,32,927814.46875,560000,4,3,377926.71875,860294.46875,560000,4,3,310406.71875
+delta,skewed,mutate,32,1459152.1875,560000,4,3,875917.5,1413394.09375,560000,4,3,830159.40625
+delta,skewed,lookup,32,928049.15625,560000,4,3,378151.875,860529.15625,560000,4,3,310631.875

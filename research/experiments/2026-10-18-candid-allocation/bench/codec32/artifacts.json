@@ -1,0 +1,50 @@
+{
+  "inputs/rsx-retained.wasm": {
+    "bytes": 891121,
+    "sha256": "d0cf66a1a9a80d0b66355090be995402eee3a7a0b084fb9189950dd553cce2d6"
+  },
+  "inputs/rsx-retained.original.wasm": {
+    "bytes": 890677,
+    "sha256": "82cf9c9aa9a6f0b4cca827c5a82a03e3cff959953649eb52d5b74bc79b9df18d"
+  },
+  "inputs/rsx-retained.instructions.json": {
+    "bytes": 1529,
+    "sha256": "671b84a49cb1cfcc442c4ab1138ded00305f349234f554bcf70654d1340f32b7"
+  },
+  "inputs/rsx-stable.wasm": {
+    "bytes": 922022,
+    "sha256": "e992ff030e991ca1b2524231d0672b5c1a7a4325a1e7dbcce09883a4cdae3b2c"
+  },
+  "inputs/rsx-stable.original.wasm": {
+    "bytes": 921578,
+    "sha256": "440fcf8b293796eb22f5b68538e2bcfb4c7c43951eb447a778d5c2ea30983d7c"
+  },
+  "inputs/rsx-stable.instructions.json": {
+    "bytes": 1529,
+    "sha256": "fc2a1d4f1d39ed17aadb9d43b4a34e2224002d74383221a5d7c6101bef3606a7"
+  },
+  "inputs/rsx-heap.wasm": {
+    "bytes": 824528,
+    "sha256": "db0aff7fdd43dd932961bffdcb270b85c36992580383f08b90d377930abd03fa"
+  },
+  "inputs/rsx-heap.original.wasm": {
+    "bytes": 824084,
+    "sha256": "76c115b639de7f0bc4a2739f3cb6f051a1f58f5398cf6b8a9a8cdaefa7d3916b"
+  },
+  "inputs/rsx-heap.instructions.json": {
+    "bytes": 1529,
+    "sha256": "14bb30baf5c0af2f234160745c3c488f50c5b35133c2b4709891cbcc00b85591"
+  },
+  "inputs/upstream-stable.wasm": {
+    "bytes": 639076,
+    "sha256": "e703c87f6bba41bee26d93ac4d090a62d29ecd8424f52d46ddb7df88fa4e87ca"
+  },
+  "inputs/upstream-stable.original.wasm": {
+    "bytes": 638632,
+    "sha256": "21991bcaaf7b31a417f4c3842d9e9679ae2dc8e6bb16507c36e5b733a37c8dd9"
+  },
+  "inputs/upstream-stable.instructions.json": {
+    "bytes": 1527,
+    "sha256": "836fbf346a3c459f1f01afe3528c7139066c90fc3f44a02e606301d189b717d1"
+  }
+}

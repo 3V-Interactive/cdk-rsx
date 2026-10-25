@@ -1,0 +1,1401 @@
+{
+  "format": "v3-matched-workload-boot-comparison-v1",
+  "engines": {
+    "nyxus": {
+      "baselineWasm": "b24886c7caa04396bd357ac3c5623be01513b8e606ca8a7a824ddc0b9deb6b3e",
+      "candidateWasm": "6abfb17be20caaa62c0a4947c9a5e6a7dff301b16b0c63646438d975558c03e6",
+      "baselineResultSha256": "b5d18576e30cc843454bc5948cd67f1d1d80b735ce3581c7b490bc779460ef51",
+      "candidateResultSha256": "3c417e43ff5d7ea430ca32bf0cbc87db205be576cb3fa7bda3cfcc0600acff9f",
+      "phases": [
+        {
+          "label": "install-init",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 94547026,
+                "candidate": 89902445,
+                "delta": -4644581,
+                "percent": -4.912455945467814
+              },
+              "pageAccessInstructions": {
+                "baseline": 5920000,
+                "candidate": 2720000,
+                "delta": -3200000,
+                "percent": -54.054054054054056
+              },
+              "accessedPages": {
+                "baseline": 37,
+                "candidate": 17,
+                "delta": -20,
+                "percent": -54.054054054054056
+              },
+              "dirtyPages": {
+                "baseline": 37,
+                "candidate": 17,
+                "delta": -20,
+                "percent": -54.054054054054056
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-read",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 387803,
+                "candidate": 379369,
+                "delta": -8434,
+                "percent": -2.174815563572226
+              },
+              "pageAccessInstructions": {
+                "baseline": 320000,
+                "candidate": 320000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 4,
+                "candidate": 4,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-write",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 4,
+                "candidate": 4,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 2536745,
+                "candidate": 2534445,
+                "delta": -2300,
+                "percent": -0.09066737098131661
+              },
+              "pageAccessInstructions": {
+                "baseline": 2480000,
+                "candidate": 2480000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 17,
+                "candidate": 17,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 14,
+                "candidate": 14,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-peer-allocation",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 809916,
+                "candidate": 809243,
+                "delta": -673,
+                "percent": -0.0830950370161844
+              },
+              "pageAccessInstructions": {
+                "baseline": 800000,
+                "candidate": 800000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 5,
+                "candidate": 5,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 5,
+                "candidate": 5,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "warm-read32",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 32,
+                "candidate": 32,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 12400608,
+                "candidate": 12130400,
+                "delta": -270208,
+                "percent": -2.178989933396814
+              },
+              "pageAccessInstructions": {
+                "baseline": 10240000,
+                "candidate": 10240000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 128,
+                "candidate": 128,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "warm-write32",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 32,
+                "candidate": 32,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 20721184,
+                "candidate": 20708352,
+                "delta": -12832,
+                "percent": -0.061926963246887824
+              },
+              "pageAccessInstructions": {
+                "baseline": 20480000,
+                "candidate": 20480000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 128,
+                "candidate": 128,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 128,
+                "candidate": 128,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "keep-restoration",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 5,
+                "candidate": 5,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 90001859,
+                "candidate": 85346322,
+                "delta": -4655537,
+                "percent": -5.172712043647898
+              },
+              "pageAccessInstructions": {
+                "baseline": 9120000,
+                "candidate": 5920000,
+                "delta": -3200000,
+                "percent": -35.08771929824562
+              },
+              "accessedPages": {
+                "baseline": 60,
+                "candidate": 40,
+                "delta": -20,
+                "percent": -33.333333333333336
+              },
+              "dirtyPages": {
+                "baseline": 54,
+                "candidate": 34,
+                "delta": -20,
+                "percent": -37.03703703703704
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-restored-read",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 387519,
+                "candidate": 379075,
+                "delta": -8444,
+                "percent": -2.178989933396814
+              },
+              "pageAccessInstructions": {
+                "baseline": 320000,
+                "candidate": 320000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 4,
+                "candidate": 4,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-restored-write",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 647538,
+                "candidate": 647137,
+                "delta": -401,
+                "percent": -0.06192686761240267
+              },
+              "pageAccessInstructions": {
+                "baseline": 640000,
+                "candidate": 640000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 4,
+                "candidate": 4,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 4,
+                "candidate": 4,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-restored-peer-allocation",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 649603,
+                "candidate": 649202,
+                "delta": -401,
+                "percent": -0.06173001048332597
+              },
+              "pageAccessInstructions": {
+                "baseline": 640000,
+                "candidate": 640000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 4,
+                "candidate": 4,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 4,
+                "candidate": 4,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "hylix": {
+      "baselineWasm": "7493c3147774f4230afa82ae6924cbdc1f1e053f3f26250b574a0afb2ed57b15",
+      "candidateWasm": "e093108fdbea738ca2d20cd947a96c52f8750206270e6f82aa3dbb441de1aaae",
+      "baselineResultSha256": "8345fe30642b4984c289a536dffc6610f4216ed708af4e24ea8bf906b0ebb3c4",
+      "candidateResultSha256": "6bfb4366a850d11b8caeaaf6e0ed23100e5e25322d0663a0d16072338a87da9d",
+      "phases": [
+        {
+          "label": "install-init",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 18661302,
+                "candidate": 12181686,
+                "delta": -6479616,
+                "percent": -34.72220748584424
+              },
+              "pageAccessInstructions": {
+                "baseline": 6080000,
+                "candidate": 1600000,
+                "delta": -4480000,
+                "percent": -73.6842105263158
+              },
+              "accessedPages": {
+                "baseline": 38,
+                "candidate": 10,
+                "delta": -28,
+                "percent": -73.6842105263158
+              },
+              "dirtyPages": {
+                "baseline": 38,
+                "candidate": 10,
+                "delta": -28,
+                "percent": -73.6842105263158
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-read",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 772189,
+                "candidate": 759823,
+                "delta": -12366,
+                "percent": -1.6014214136694513
+              },
+              "pageAccessInstructions": {
+                "baseline": 640000,
+                "candidate": 640000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 8,
+                "candidate": 8,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-write",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 4,
+                "candidate": 4,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 3571305,
+                "candidate": 3562994,
+                "delta": -8311,
+                "percent": -0.23271605197539835
+              },
+              "pageAccessInstructions": {
+                "baseline": 3280000,
+                "candidate": 3280000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 23,
+                "candidate": 23,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 18,
+                "candidate": 18,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-peer-allocation",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 1365572,
+                "candidate": 1362507,
+                "delta": -3065,
+                "percent": -0.22444807011274395
+              },
+              "pageAccessInstructions": {
+                "baseline": 1120000,
+                "candidate": 1120000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 8,
+                "candidate": 8,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 6,
+                "candidate": 6,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "warm-read32",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 32,
+                "candidate": 32,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 24103936,
+                "candidate": 23702272,
+                "delta": -401664,
+                "percent": -1.6663834487446365
+              },
+              "pageAccessInstructions": {
+                "baseline": 20480000,
+                "candidate": 20480000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 256,
+                "candidate": 256,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "warm-write32",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 32,
+                "candidate": 32,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 36346048,
+                "candidate": 36311232,
+                "delta": -34816,
+                "percent": -0.09579033186771778
+              },
+              "pageAccessInstructions": {
+                "baseline": 30720000,
+                "candidate": 30720000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 224,
+                "candidate": 224,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 160,
+                "candidate": 160,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "keep-restoration",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 5,
+                "candidate": 5,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 31212843,
+                "candidate": 24712695,
+                "delta": -6500148,
+                "percent": -20.825235304582797
+              },
+              "pageAccessInstructions": {
+                "baseline": 9680000,
+                "candidate": 5200000,
+                "delta": -4480000,
+                "percent": -46.28099173553719
+              },
+              "accessedPages": {
+                "baseline": 63,
+                "candidate": 35,
+                "delta": -28,
+                "percent": -44.44444444444444
+              },
+              "dirtyPages": {
+                "baseline": 58,
+                "candidate": 30,
+                "delta": -28,
+                "percent": -48.275862068965516
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-restored-read",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 772645,
+                "candidate": 760234,
+                "delta": -12411,
+                "percent": -1.606300435516958
+              },
+              "pageAccessInstructions": {
+                "baseline": 640000,
+                "candidate": 640000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 8,
+                "candidate": 8,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-restored-write",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 1308399,
+                "candidate": 1306824,
+                "delta": -1575,
+                "percent": -0.1203761237970986
+              },
+              "pageAccessInstructions": {
+                "baseline": 1120000,
+                "candidate": 1120000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 8,
+                "candidate": 8,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 6,
+                "candidate": 6,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        },
+        {
+          "label": "first-restored-peer-allocation",
+          "groups": {
+            "replicated": {
+              "executions": {
+                "baseline": 1,
+                "candidate": 1,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "instructions": {
+                "baseline": 1175855,
+                "candidate": 1172875,
+                "delta": -2980,
+                "percent": -0.2534326086124565
+              },
+              "pageAccessInstructions": {
+                "baseline": 960000,
+                "candidate": 960000,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "accessedPages": {
+                "baseline": 7,
+                "candidate": 7,
+                "delta": 0,
+                "percent": 0.0
+              },
+              "dirtyPages": {
+                "baseline": 5,
+                "candidate": 5,
+                "delta": 0,
+                "percent": 0.0
+              }
+            },
+            "query": {
+              "executions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "instructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "pageAccessInstructions": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "accessedPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              },
+              "dirtyPages": {
+                "baseline": 0,
+                "candidate": 0,
+                "delta": 0,
+                "percent": null
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

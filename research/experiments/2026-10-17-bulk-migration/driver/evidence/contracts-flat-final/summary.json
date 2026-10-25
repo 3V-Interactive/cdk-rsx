@@ -1,0 +1,49 @@
+{
+  "status": "complete",
+  "host": "x86_64-unknown-linux-gnu",
+  "cases": [
+    {
+      "case": "valid-owned-snapshot",
+      "exit_code": 0,
+      "expected": null,
+      "status": "passed"
+    },
+    {
+      "case": "cannot-forge-authority",
+      "exit_code": 101,
+      "expected": "private",
+      "status": "passed"
+    },
+    {
+      "case": "cannot-capture-source-reader",
+      "exit_code": 101,
+      "expected": "'static",
+      "status": "passed"
+    },
+    {
+      "case": "declaration-has-no-writer",
+      "exit_code": 101,
+      "expected": "StoreWrite",
+      "status": "passed"
+    },
+    {
+      "case": "reference-key",
+      "exit_code": 101,
+      "expected": "consuming Map keys must be reference-free",
+      "status": "passed"
+    },
+    {
+      "case": "reference-value",
+      "exit_code": 101,
+      "expected": "consuming Map values must be reference-free",
+      "status": "passed"
+    },
+    {
+      "case": "reference-target",
+      "exit_code": 101,
+      "expected": "consuming Map targets must be reference-free",
+      "status": "passed"
+    }
+  ],
+  "probe_sha256": "53736b3c04d874b342d6894f3852827898ff73c38a5c7911474eb691a1b2296f"
+}

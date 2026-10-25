@@ -1,0 +1,23 @@
+{
+  "status": "PASS_VERIFIED_CLOSED_DIAGNOSTIC_PACKET",
+  "archive": "sdk-entry-root-census-diagnostic-2026-10-22.tar.xz",
+  "bytes": 47087616,
+  "sha256": "abce03e58ee02dcd7585eb05ec0a5d869a06392add06a8061e8634d5d9864fb4",
+  "indexSha256": "4d19125886b2bed02d02d8516e1023cc89137619c220693fc64ee9ec7455d7fa",
+  "logicalFiles": 5648,
+  "objects": 8791,
+  "uniqueBytesBeforeXz": 285719706,
+  "source_commits": {
+    "7516": "7516eaf425c4098a38588526a3c57a100dd8fe81",
+    "5c": "5c2237f70547470fa5d5a0b79076dcb2b07911ed",
+    "c865": "c865965a5a028c2f96784f5da9d60b70188fcf50"
+  },
+  "verificationSha256": "e9b66a8daca1585ffc76d1e823ad029c8e4cf69a15f29e88ef9a65f3f50a57ff",
+  "semanticVerificationSha256": "cac356cf828b9559801d12558d482cf5339899508183674d3ea18ba50b09716f",
+  "rawTraceCompression": "Verbatim original gzip including complete dictionaries",
+  "serverExecutableIncluded": false,
+  "protectedFileIncluded": false,
+  "sourceSnapshotReplay": "7516->5c->c865;1737 exact target files each",
+  "createdUtc": "2026-10-22T14:22:50.840139+00:00",
+  "viewerHttpStatusAtSeal": 200
+}

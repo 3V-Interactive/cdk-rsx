@@ -1,0 +1,10 @@
+[package]
+name = "prune-diagnostic-current"
+version = "0.0.0"
+edition = "2024"
+[workspace]
+[dependencies]
+cdk-rsx-store = { path = "/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store" }
+[[bin]]
+name = "prune-diagnostic-current"
+path = "../main.rs"

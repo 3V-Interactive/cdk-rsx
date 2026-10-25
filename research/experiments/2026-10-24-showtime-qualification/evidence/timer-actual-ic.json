@@ -1,0 +1,57 @@
+{
+  "checks": [
+    "earliest cancellation moves the physical deadline; last/reentrant cancellation disables it with no empty global tick",
+    "once cancellation stops future dispatch without freeing its live native callback; drained KEEP succeeds",
+    "repeated cancellation stops future dispatch without freeing its live native callback; drained KEEP succeeds",
+    "serial cancellation stops future dispatch without freeing its live native callback; drained KEEP succeeds",
+    "a real one-shot timer trap rolls back execution then terminal cleanup cancels another timer exactly once"
+  ],
+  "rejections": [
+    "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'typed-root KEEP requires drained callbacks and executor tasks'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncdk_rsx::assert_upgrade_ready\ncanister_pre_upgrade\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true",
+    "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'typed-root KEEP requires drained callbacks and executor tasks'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncdk_rsx::assert_upgrade_ready\ncanister_pre_upgrade\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true",
+    "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'typed-root KEEP requires drained callbacks and executor tasks'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncdk_rsx::assert_upgrade_ready\ncanister_pre_upgrade\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+  ],
+  "snapshots": {
+    "cancel": [
+      "1620328690000000006",
+      "1620328750000000006",
+      "0",
+      "1620328690000000006",
+      "2"
+    ],
+    "onceCancelled": {
+      "started": "1",
+      "finished": "0",
+      "drops": "0",
+      "registered": false
+    },
+    "repeatedCancelled": {
+      "started": "1",
+      "finished": "0",
+      "drops": "0",
+      "registered": false
+    },
+    "serialCancelled": {
+      "started": "1",
+      "finished": "0",
+      "drops": "0",
+      "registered": false
+    },
+    "trap": {
+      "started": "0",
+      "finished": "0",
+      "drops": "2",
+      "registered": false
+    }
+  },
+  "source_commit": "67ff7992f6df427aad7dd74466d0f122766fe7e4",
+  "wasm_sha256": "e063548943db9e6329dafc0610335f430789aadc7c91aad752537402d7d3d8b7",
+  "filesChecked": 830,
+  "server": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-graph-opt-20261024/server/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "ownedInstance": "/instances/0",
+  "runner_sha256": "3c7126809192a21459df1b63fc4165afb9b0033ad69920eb9b8a89b4f0b39ef9"
+}

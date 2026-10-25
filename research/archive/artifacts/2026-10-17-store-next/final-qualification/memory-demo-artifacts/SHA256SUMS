@@ -1,0 +1,10 @@
+1c06c91cc551714a1d6c3f89ecf64906fc6b54e2da2340a117c4c8d0aba50c63  target/ic/memory-demo-v1.wasm
+028120b5328589d85c89dfd40ab6d597549b3f7e88495e5cd4f12aa4fe6e3b76  target/ic/memory-demo-v1.memory.json
+0582ab9681939816f8f26c384d3d712f1e273c8985d024e8664a54a4870d3c66  target/ic/memory-demo-v1.inspect.json
+16c230008fc3481387d8cf53982cf9d527f40352c01cd875d563011900863436  target/ic/memory-demo-v2.wasm
+d53b51d001495f37faf118c60c1a27635ea093aabd7e6e5a93b5a52c47c89c06  target/ic/memory-demo-v2.memory.json
+85687edf776e519882e8523aa8bb39ef5ebb0b1ed9072864b6dad626e1c374cb  target/ic/memory-demo-v2.inspect.json
+92040fc1e2890d889b5188aa5bca0b103ad5d202be7eef6b07769524f4a13134  target/ic/memory-demo-stable-placement.wasm
+028120b5328589d85c89dfd40ab6d597549b3f7e88495e5cd4f12aa4fe6e3b76  target/ic/memory-demo-stable-placement.memory.json
+8da81f6d71f6b8950d726e571f51c095166cc25f6920824b6a8af7dd9c8021af  target/ic/memory-demo-stable-placement.inspect.json
+b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  target/ic/toolchain.txt

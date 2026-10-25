@@ -1,0 +1,12 @@
+{
+  "verified": "current and two archived Map generators equal; comparator SDK file hashes occur in archived build manifest",
+  "sha256": {
+    "/srv/shared/code/motoko_experiments/plugins/plugins/mutable-map/compiler/generator.ml": "cd9eb6975c71e0675733566f65b7dfbed1ca921468a47c3c7dd0388b0adab2b7",
+    "/srv/shared/code/motoko_experiments/plugins/benchmarks/results/comparator-dispatch/candidate/sources/plugin-build/plugins/mutable-map/compiler/generator.ml": "cd9eb6975c71e0675733566f65b7dfbed1ca921468a47c3c7dd0388b0adab2b7",
+    "/srv/shared/code/motoko_experiments/plugins/benchmarks/results/comparator-dispatch/candidate/sources/plugins/plugins/mutable-map/compiler/generator.ml": "cd9eb6975c71e0675733566f65b7dfbed1ca921468a47c3c7dd0388b0adab2b7",
+    "/srv/shared/code/motoko_experiments/plugins/benchmarks/results/comparator-dispatch/candidate/sources/dist/mutable-map/build.json": "c3d6a770c0a7e20cb2d619c39e05f61c366fe3c8d260f2b465c503d7639678a5",
+    "/srv/shared/code/motoko_experiments/comparator-sdk/src/codegen/compile.ml": "eac4993fda1ca5da589f34bbb23fcdf809d70e9e417fde404282605bfbf13a42",
+    "/srv/shared/code/motoko_experiments/comparator-sdk/src/codegen/plugin_codegen.ml": "cfae3019cc68537098a549c93c156e7960aaf8d358c9fda453f0c8f86e1a27dd",
+    "/srv/shared/code/motoko_experiments/comparator-sdk/src/codegen/plugin_codegen.mli": "5019f43b0af5655c89ffefc423b0b854a9ce5b37a17aa5e13fec4e8aede9ca91"
+  }
+}

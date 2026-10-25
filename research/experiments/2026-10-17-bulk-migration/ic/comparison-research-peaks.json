@@ -1,0 +1,640 @@
+{
+  "qualification": "separateinstrumentedStoreaccounting; no instruction/cycle/performance orreplicaheappeakclaim",
+  "instrumentation": "every shared headercounterwrite includingtemporaryallocatebeforefree; fullpost_upgrade throughcleanup untilbind",
+  "rows": [
+    {
+      "placement": "retained",
+      "population": 100,
+      "allocated_initial": 765696,
+      "allocated_peak_baseline": 1507328,
+      "allocated_peak_consuming": 866048,
+      "group_reserved_peak_baseline": 1541120,
+      "group_reserved_peak_consuming": 876544,
+      "source_allocations_freed": 13,
+      "distinct_original_start_offsets_reused": 6,
+      "min_extent_bytes_across_reused_original_allocations": 656384,
+      "sample_original_offset_old_inc_new_inc_old_extent_new_extent": [
+        [
+          287232,
+          44,
+          72,
+          131072,
+          131072
+        ],
+        [
+          61952,
+          45,
+          73,
+          1024,
+          1024
+        ],
+        [
+          418304,
+          48,
+          76,
+          131072,
+          131072
+        ],
+        [
+          549376,
+          51,
+          79,
+          131072,
+          131072
+        ],
+        [
+          680448,
+          54,
+          82,
+          131072,
+          131072
+        ],
+        [
+          811520,
+          57,
+          85,
+          131072,
+          131072
+        ]
+      ],
+      "changed_payload_bytes": 204800,
+      "adopted_payload_bytes": 0,
+      "total_logical_payload_bytes": 204800
+    },
+    {
+      "placement": "retained",
+      "population": 4096,
+      "allocated_initial": 33735424,
+      "allocated_peak_baseline": 67512064,
+      "allocated_peak_consuming": 33950464,
+      "group_reserved_peak_baseline": 67650560,
+      "group_reserved_peak_consuming": 34013184,
+      "source_allocations_freed": 514,
+      "distinct_original_start_offsets_reused": 359,
+      "min_extent_bytes_across_reused_original_allocations": 30648320,
+      "sample_original_offset_old_inc_new_inc_old_extent_new_extent": [
+        [
+          287232,
+          44,
+          823,
+          131072,
+          131072
+        ],
+        [
+          61952,
+          45,
+          824,
+          1024,
+          1024
+        ],
+        [
+          418304,
+          48,
+          827,
+          131072,
+          131072
+        ],
+        [
+          549376,
+          51,
+          830,
+          131072,
+          131072
+        ],
+        [
+          680448,
+          54,
+          833,
+          131072,
+          131072
+        ],
+        [
+          811520,
+          57,
+          836,
+          131072,
+          131072
+        ],
+        [
+          942592,
+          60,
+          839,
+          131072,
+          131072
+        ],
+        [
+          70144,
+          49,
+          840,
+          1024,
+          1024
+        ],
+        [
+          1327616,
+          63,
+          842,
+          131072,
+          131072
+        ],
+        [
+          71168,
+          52,
+          843,
+          1024,
+          1024
+        ],
+        [
+          1458688,
+          66,
+          845,
+          131072,
+          131072
+        ],
+        [
+          72192,
+          55,
+          846,
+          1024,
+          1024
+        ],
+        [
+          1589760,
+          69,
+          848,
+          131072,
+          131072
+        ],
+        [
+          73216,
+          58,
+          849,
+          1024,
+          1024
+        ],
+        [
+          1720832,
+          72,
+          851,
+          131072,
+          131072
+        ],
+        [
+          74240,
+          61,
+          852,
+          1024,
+          1024
+        ]
+      ],
+      "changed_payload_bytes": 8388608,
+      "adopted_payload_bytes": 0,
+      "total_logical_payload_bytes": 8388608
+    },
+    {
+      "placement": "retained",
+      "population": 49152,
+      "allocated_initial": 541098240,
+      "allocated_peak_baseline": 947037440,
+      "allocated_peak_consuming": 541493504,
+      "group_reserved_peak_baseline": 947112960,
+      "group_reserved_peak_consuming": 541542400,
+      "source_allocations_freed": 6190,
+      "distinct_original_start_offsets_reused": 3358,
+      "min_extent_bytes_across_reused_original_allocations": 335603712,
+      "sample_original_offset_old_inc_new_inc_old_extent_new_extent": [
+        [
+          287232,
+          44,
+          12408,
+          131072,
+          131072
+        ],
+        [
+          61952,
+          45,
+          12409,
+          1024,
+          1024
+        ],
+        [
+          418304,
+          48,
+          12412,
+          131072,
+          131072
+        ],
+        [
+          549376,
+          51,
+          12415,
+          131072,
+          131072
+        ],
+        [
+          680448,
+          54,
+          12418,
+          131072,
+          131072
+        ],
+        [
+          811520,
+          57,
+          12421,
+          131072,
+          131072
+        ],
+        [
+          942592,
+          60,
+          12424,
+          131072,
+          131072
+        ],
+        [
+          70144,
+          49,
+          12425,
+          1024,
+          1024
+        ],
+        [
+          1327616,
+          63,
+          12427,
+          131072,
+          131072
+        ],
+        [
+          71168,
+          52,
+          12428,
+          1024,
+          1024
+        ],
+        [
+          1458688,
+          66,
+          12430,
+          131072,
+          131072
+        ],
+        [
+          72192,
+          55,
+          12431,
+          1024,
+          1024
+        ],
+        [
+          1589760,
+          69,
+          12433,
+          131072,
+          131072
+        ],
+        [
+          73216,
+          58,
+          12434,
+          1024,
+          1024
+        ],
+        [
+          1720832,
+          72,
+          12436,
+          131072,
+          131072
+        ],
+        [
+          74240,
+          61,
+          12437,
+          1024,
+          1024
+        ]
+      ],
+      "changed_payload_bytes": 100663296,
+      "adopted_payload_bytes": 33554432,
+      "total_logical_payload_bytes": 134217728
+    },
+    {
+      "placement": "stable",
+      "population": 100,
+      "allocated_initial": 765696,
+      "allocated_peak_baseline": 1507328,
+      "allocated_peak_consuming": 866048,
+      "group_reserved_peak_baseline": 1541120,
+      "group_reserved_peak_consuming": 876544,
+      "source_allocations_freed": 13,
+      "distinct_original_start_offsets_reused": 6,
+      "min_extent_bytes_across_reused_original_allocations": 656384,
+      "sample_original_offset_old_inc_new_inc_old_extent_new_extent": [
+        [
+          9223372036854931968,
+          44,
+          72,
+          131072,
+          131072
+        ],
+        [
+          9223372036854817280,
+          45,
+          73,
+          1024,
+          1024
+        ],
+        [
+          9223372036855063040,
+          48,
+          76,
+          131072,
+          131072
+        ],
+        [
+          9223372036855194112,
+          51,
+          79,
+          131072,
+          131072
+        ],
+        [
+          9223372036855325184,
+          54,
+          82,
+          131072,
+          131072
+        ],
+        [
+          9223372036855456256,
+          57,
+          85,
+          131072,
+          131072
+        ]
+      ],
+      "changed_payload_bytes": 204800,
+      "adopted_payload_bytes": 0,
+      "total_logical_payload_bytes": 204800
+    },
+    {
+      "placement": "stable",
+      "population": 4096,
+      "allocated_initial": 33735424,
+      "allocated_peak_baseline": 67512064,
+      "allocated_peak_consuming": 33950464,
+      "group_reserved_peak_baseline": 67650560,
+      "group_reserved_peak_consuming": 34013184,
+      "source_allocations_freed": 514,
+      "distinct_original_start_offsets_reused": 359,
+      "min_extent_bytes_across_reused_original_allocations": 30778368,
+      "sample_original_offset_old_inc_new_inc_old_extent_new_extent": [
+        [
+          9223372036854931968,
+          44,
+          823,
+          131072,
+          131072
+        ],
+        [
+          9223372036854817280,
+          45,
+          824,
+          1024,
+          1024
+        ],
+        [
+          9223372036855063040,
+          48,
+          827,
+          131072,
+          131072
+        ],
+        [
+          9223372036855194112,
+          51,
+          830,
+          131072,
+          131072
+        ],
+        [
+          9223372036855325184,
+          54,
+          833,
+          131072,
+          131072
+        ],
+        [
+          9223372036855456256,
+          57,
+          836,
+          131072,
+          131072
+        ],
+        [
+          9223372036855587328,
+          60,
+          839,
+          131072,
+          131072
+        ],
+        [
+          9223372036854825472,
+          49,
+          840,
+          1024,
+          1024
+        ],
+        [
+          9223372036855718400,
+          63,
+          842,
+          131072,
+          131072
+        ],
+        [
+          9223372036854826496,
+          52,
+          843,
+          1024,
+          1024
+        ],
+        [
+          9223372036856103424,
+          66,
+          845,
+          131072,
+          131072
+        ],
+        [
+          9223372036854827520,
+          55,
+          846,
+          1024,
+          1024
+        ],
+        [
+          9223372036856234496,
+          69,
+          848,
+          131072,
+          131072
+        ],
+        [
+          9223372036854828544,
+          58,
+          849,
+          1024,
+          1024
+        ],
+        [
+          9223372036856365568,
+          72,
+          851,
+          131072,
+          131072
+        ],
+        [
+          9223372036854829568,
+          61,
+          852,
+          1024,
+          1024
+        ]
+      ],
+      "changed_payload_bytes": 8388608,
+      "adopted_payload_bytes": 0,
+      "total_logical_payload_bytes": 8388608
+    },
+    {
+      "placement": "stable",
+      "population": 49152,
+      "allocated_initial": 541098240,
+      "allocated_peak_baseline": 947037440,
+      "allocated_peak_consuming": 541493504,
+      "group_reserved_peak_baseline": 947112960,
+      "group_reserved_peak_consuming": 541542400,
+      "source_allocations_freed": 6190,
+      "distinct_original_start_offsets_reused": 3358,
+      "min_extent_bytes_across_reused_original_allocations": 323668992,
+      "sample_original_offset_old_inc_new_inc_old_extent_new_extent": [
+        [
+          9223372036854931968,
+          44,
+          12408,
+          131072,
+          131072
+        ],
+        [
+          9223372036854817280,
+          45,
+          12409,
+          1024,
+          1024
+        ],
+        [
+          9223372036855063040,
+          48,
+          12410,
+          131072,
+          65536
+        ],
+        [
+          9223372036855194112,
+          51,
+          12415,
+          131072,
+          131072
+        ],
+        [
+          9223372036855325184,
+          54,
+          12417,
+          131072,
+          65536
+        ],
+        [
+          9223372036855456256,
+          57,
+          12421,
+          131072,
+          131072
+        ],
+        [
+          9223372036855587328,
+          60,
+          12423,
+          131072,
+          65536
+        ],
+        [
+          9223372036854825472,
+          49,
+          12425,
+          1024,
+          1024
+        ],
+        [
+          9223372036855718400,
+          63,
+          12427,
+          131072,
+          131072
+        ],
+        [
+          9223372036854826496,
+          52,
+          12428,
+          1024,
+          1024
+        ],
+        [
+          9223372036856103424,
+          66,
+          12429,
+          131072,
+          65536
+        ],
+        [
+          9223372036854827520,
+          55,
+          12431,
+          1024,
+          1024
+        ],
+        [
+          9223372036856234496,
+          69,
+          12433,
+          131072,
+          131072
+        ],
+        [
+          9223372036854828544,
+          58,
+          12434,
+          1024,
+          1024
+        ],
+        [
+          9223372036856365568,
+          72,
+          12435,
+          131072,
+          65536
+        ],
+        [
+          9223372036854829568,
+          61,
+          12437,
+          1024,
+          1024
+        ]
+      ],
+      "changed_payload_bytes": 100663296,
+      "adopted_payload_bytes": 33554432,
+      "total_logical_payload_bytes": 134217728
+    }
+  ]
+}

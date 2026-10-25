@@ -1,0 +1,66 @@
+{
+  "status": "complete",
+  "qualification_source": {
+    "path": "research/artifacts/2026-10-17-round5/qualification-final/source.json",
+    "sha256": "c9ed59d3414de2354b20199f8c4448954ca2b9c2192c09c3ad4fe3fa73aebb34",
+    "inputs": 335
+  },
+  "benchmark_source": {
+    "path": "bench/results/2026-10-17-045958/source-manifest.json",
+    "sha256": "d07a1412b9373f7e24ebe5d45cf390eaaed8e4c86f5fd18fd90cfc4f7c7b0082",
+    "inputs": 415
+  },
+  "composition_sha256": "0bd5d97a343f2576053611b36ad751c66d4038da0e566769b0933803f79bfd40",
+  "all_live_frozen_inputs_match": true,
+  "completed_benchmark_workers": 182,
+  "benchmark_driver_pids_and_tempdirs_absent": true,
+  "benchmark_execution_receipts": [
+    {
+      "path": "bench/results/2026-10-17-043949/execution.json",
+      "sha256": "0f927cb068ce889c3e77e6136e790379d3ea4e207d39fa3494038820e670d107"
+    },
+    {
+      "path": "bench/results/2026-10-17-044543/execution.json",
+      "sha256": "0934ba3f36163106f6439ea0450ff34d13484504759672c914ca8bd8ad24d898"
+    },
+    {
+      "path": "bench/results/2026-10-17-045029/execution.json",
+      "sha256": "83b90211081e4b505c1bc106a050ee9e6d9dadb4a8618156db8ab55e76c01aa8"
+    },
+    {
+      "path": "bench/results/2026-10-17-045349/execution.json",
+      "sha256": "aa771e0793f4022f9b7afd7d82932b1d4f3ff0446604281eb71fc87af6e46aa1"
+    },
+    {
+      "path": "bench/results/2026-10-17-045958/execution.json",
+      "sha256": "744d3a3a2a064182fd7936bf96995d1ed4ccf4703b3bddff829d18e87c10db86"
+    }
+  ],
+  "cleanup_receipts": {
+    "first-three-plaintext-cleanup.json": "2fc8f26188943c0864bcff594d2d4b50164c442408a626d808f831a44fa7b51d",
+    "allocator-plaintext-cleanup.json": "ce5cfd5e62252145f50a15d2912f539af91d8ae58cf04614e691b50675fba8c4",
+    "final-plaintext-cleanup.json": "74e52ccc05f1fefd99b8f953970faec5e20fe9622de3f040aeb29a95c9222c28"
+  },
+  "log_inventory_sha256": "0e53e499d030cf5c016a6da38f925c336964036408b845e2cf24d7190dbff388",
+  "lifecycle_execution_receipts": [
+    {
+      "path": "research/artifacts/2026-10-17-round5/qualification-final/execution-attempt1.json",
+      "sha256": "2efdcd4ddd7c287e3c4a8809391cfe85355850c3b32b23731d9e09e399d3b1d1"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round5/qualification-final/execution.json",
+      "sha256": "f90bac651ccef1c4a0182c19727059daf266cfe3324916eac2bd695591061c32"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round5/new-collection-qualification/execution.json",
+      "sha256": "963fd42dae19d2adacb8688c9c7ad84efc1bd45412b389af286787d55137a47a"
+    },
+    {
+      "path": "research/artifacts/2026-10-17-round5/clear-qualification/execution.json",
+      "sha256": "74eb4504c7287246ea9140b03b741193838d920749319e71cef0c6dacdc225ce"
+    }
+  ],
+  "lifecycle_unique_driver_processes": 15,
+  "lifecycle_driver_pids_and_tempdirs_absent": true,
+  "all_owned_work_complete": true
+}

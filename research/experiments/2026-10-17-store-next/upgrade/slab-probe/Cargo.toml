@@ -1,0 +1,10 @@
+[package]
+name = "store-next-slab-probe"
+version = "0.0.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+cdk-rsx-store = { path = "../../../../../ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../../../../../ver1/crates/cdk-rsx-collections" }

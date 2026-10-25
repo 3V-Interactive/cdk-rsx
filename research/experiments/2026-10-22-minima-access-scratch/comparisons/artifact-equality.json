@@ -1,0 +1,153 @@
+{
+  "status": "PASS",
+  "scope": "Actual prepared Wasm and Wire bytes; full source/build proof is in the final comparators. All7 artifacts differ, so no intermediate execution proof is reused.",
+  "rows": [
+    {
+      "artifact": "core",
+      "wasmEqual": false,
+      "wireEqual": true,
+      "before": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/core/minima-bench-canister.manifest.json",
+        "manifestSha256": "3cfc5169c0bd3b47a53388183e06142a95ce6b0beffbfb0caac3c7877844050a",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/core/minima-bench-canister.wasm",
+        "wasmSha256": "26c7a4c3c378b1e597554245b621787facd6578e5e51d537c311784dde1328ea",
+        "wireSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+        "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e"
+      },
+      "after": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.manifest.json",
+        "manifestSha256": "00361b696701e3c65b25b4d96e17f880f934849b8dc4d61ef5b62b15a328d0d6",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core/minima-bench-canister.wasm",
+        "wasmSha256": "4edf71221ad311767a1fb86dc767ae06d8c7a3bca002a63f8b0c536507c01f22",
+        "wireSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+        "commit": "614c714fa372e48132ecf85006ccd43f056f3110"
+      }
+    },
+    {
+      "artifact": "core-reject",
+      "wasmEqual": false,
+      "wireEqual": true,
+      "before": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/core-reject/minima-bench-canister.manifest.json",
+        "manifestSha256": "c087e3919803bc5f6c21294e5cc61b63468269b7a9b6d91ae6501734cd6e4a13",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/core-reject/minima-bench-canister.wasm",
+        "wasmSha256": "3f488f1bb4bdfcea726cd20a84e2f0ccaca4d1a9a4f80f2f6be45249217da7c9",
+        "wireSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+        "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e"
+      },
+      "after": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core-reject/minima-bench-canister.manifest.json",
+        "manifestSha256": "78d82d2709f24a513d9e60a3856d744e6ba402359873d027545e3df740435872",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/core-reject/minima-bench-canister.wasm",
+        "wasmSha256": "5d5e500e37b63b0c360e83f98440a2c5baf19ea60b131017b8fe1dd156ec9729",
+        "wireSha256": "f3360bd08cd2e42ba491f52e0de8360f344415eeebe22c040709ccd5236a789f",
+        "commit": "614c714fa372e48132ecf85006ccd43f056f3110"
+      }
+    },
+    {
+      "artifact": "writes",
+      "wasmEqual": false,
+      "wireEqual": true,
+      "before": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/writes/minima-writes-canister.manifest.json",
+        "manifestSha256": "e172e84b114032c95ebf67ceae1a9490999c64fbbce1dba55d86bc1ccb8a1e25",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/writes/minima-writes-canister.wasm",
+        "wasmSha256": "35f7f977b710b36ce3c983bce572b6adb96ad10d080d1920eb67b4367d4eb3a8",
+        "wireSha256": "a9cb9521abd8916ac73aabca677f73ee2451c7ced1a367715a0e6f5393d2fe7d",
+        "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e"
+      },
+      "after": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/writes/minima-writes-canister.manifest.json",
+        "manifestSha256": "645a229688dd6027698d242bed16de48baaf58cc346f03c0c9fd56611949da6e",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/writes/minima-writes-canister.wasm",
+        "wasmSha256": "6246997e807c2f3486c10be4dbeda60f57fc6a1c94727d186c87e589c4441df8",
+        "wireSha256": "a9cb9521abd8916ac73aabca677f73ee2451c7ced1a367715a0e6f5393d2fe7d",
+        "commit": "614c714fa372e48132ecf85006ccd43f056f3110"
+      }
+    },
+    {
+      "artifact": "writes-reject",
+      "wasmEqual": false,
+      "wireEqual": true,
+      "before": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/writes-reject/minima-writes-canister.manifest.json",
+        "manifestSha256": "f0779f11ee1a30b3afc93506107084c9e9ffe44bef2397d3da3a9b563dab16d5",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/writes-reject/minima-writes-canister.wasm",
+        "wasmSha256": "1d7f04ca79e3447087e2f1dfe54842ce6258afbbe41f3e2c1bb7291f83002426",
+        "wireSha256": "a9cb9521abd8916ac73aabca677f73ee2451c7ced1a367715a0e6f5393d2fe7d",
+        "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e"
+      },
+      "after": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/writes-reject/minima-writes-canister.manifest.json",
+        "manifestSha256": "0aa8d76a2a3588f5f023556a4149a91492dec01a767891143e190355377a40d3",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/writes-reject/minima-writes-canister.wasm",
+        "wasmSha256": "6cef70d47a9d7d670b5078d46569bd2f448ea761aabe0d7c989cf5323b9b2bea",
+        "wireSha256": "a9cb9521abd8916ac73aabca677f73ee2451c7ced1a367715a0e6f5393d2fe7d",
+        "commit": "614c714fa372e48132ecf85006ccd43f056f3110"
+      }
+    },
+    {
+      "artifact": "papers",
+      "wasmEqual": false,
+      "wireEqual": true,
+      "before": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/papers/minima-papers-canister.manifest.json",
+        "manifestSha256": "80cfbe6e244b059930b729e9dcd6d971a3fef317de2480f004c534fb1bfc6104",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/papers/minima-papers-canister.wasm",
+        "wasmSha256": "39319f0eb5973117e6d06d433b2020ecffe346fa6e7d8798236a64fb57990076",
+        "wireSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+        "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e"
+      },
+      "after": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/papers/minima-papers-canister.manifest.json",
+        "manifestSha256": "cc4bc2c0ab1ae68fa1e837533cd7e7f4551f0a9ef2f0116ff45e2af11890af94",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/papers/minima-papers-canister.wasm",
+        "wasmSha256": "d06a796721c0ee9adbc64e02fc3ab1c7d59b383f53770ca2f13030d60bd57add",
+        "wireSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+        "commit": "614c714fa372e48132ecf85006ccd43f056f3110"
+      }
+    },
+    {
+      "artifact": "papers-reject",
+      "wasmEqual": false,
+      "wireEqual": true,
+      "before": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/papers-reject/minima-papers-canister.manifest.json",
+        "manifestSha256": "96c71856df52fd9ca728f66303d22df3624295096ad81c33f540105ba54a3be5",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/papers-reject/minima-papers-canister.wasm",
+        "wasmSha256": "194b8ac8f513baa328aa0689d9760c771928132725b5ad3c757003ab356d11e9",
+        "wireSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+        "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e"
+      },
+      "after": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/papers-reject/minima-papers-canister.manifest.json",
+        "manifestSha256": "ca048d4e289c3d6f1ca49bd690ae6b1a080a0862a153d42009dd04ce14f97bde",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/papers-reject/minima-papers-canister.wasm",
+        "wasmSha256": "646a62f2c25ba52d61e251a49216f9aebc9850328cc75354d4a2b556d507472a",
+        "wireSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+        "commit": "614c714fa372e48132ecf85006ccd43f056f3110"
+      }
+    },
+    {
+      "artifact": "papers-io",
+      "wasmEqual": false,
+      "wireEqual": true,
+      "before": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/papers-io/minima-papers-canister.manifest.json",
+        "manifestSha256": "7299871f73c3df0d0dde20bf22879493c5d13398333657b1adaf178bcebb27cb",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/combined-artifacts/papers-io/minima-papers-canister.wasm",
+        "wasmSha256": "698ce7bc09baf927cb8a85fbffb7b948be7f612482ecf6679859aaeebf50afbe",
+        "wireSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+        "commit": "8f8ea9d8d919ca0337fffc9d7efccd0c5a58ad5e"
+      },
+      "after": {
+        "manifestPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/papers-io/minima-papers-canister.manifest.json",
+        "manifestSha256": "d8c76ba38a161f77b1f68ec0058872e2318c8379da82e99f4f0141b5acd6a7fe",
+        "wasmPath": "/srv/shared/code/icrustmem/playground/minima-access-r3-20261022/results/selected-main/papers-io/minima-papers-canister.wasm",
+        "wasmSha256": "db277a136bf66b54501004471b32028a3301afa89e512d3b2753f2a3308543fb",
+        "wireSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+        "commit": "614c714fa372e48132ecf85006ccd43f056f3110"
+      }
+    }
+  ]
+}

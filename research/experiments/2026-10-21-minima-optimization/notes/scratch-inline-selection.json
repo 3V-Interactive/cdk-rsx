@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "scope": "Offline comparison of fully audited populated trials; no first allocation/KEEP qualification claimed.",
+  "control": {
+    "name": "main-inline-v1",
+    "artifact": {
+      "wasmSha256": "c0846bad7d8a8d62ffb78b6e63a4ac2a60758dbd9712e377b296cc1680f7d66b",
+      "manifestSha256": "bdb0bb562f95d13a8bce4d148b0a71aafe77fb4e9e81b5d891a9edb33db1d222",
+      "interfaceSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+      "archiveSha256": "15641761dd32a1e880633bfa59359d409d9f8495744e8951668199e1ec983f9b",
+      "filesChecked": 8310,
+      "archivedInputs": 8292,
+      "commit": "9ede538d1ec831317fc3f634323901a522ecbf8d"
+    },
+    "metrics": {
+      "instructions": "1562392780",
+      "heapFees": "737440000",
+      "remainingMeteredInstructions": "824952780",
+      "scope": "The remainder includes stable API/copy/page work and ordinary Wasm/API work; it is not pure CPU or a baseline subtraction."
+    }
+  },
+  "candidates": [
+    {
+      "name": "cached-global-inline",
+      "artifact": {
+        "wasmSha256": "fffb74ed2c7950a2620f0a56f7f7df965cd6c8425df88f94baa2c055246e61c6",
+        "manifestSha256": "f6415793cb4c3938e8725cc68000d5c8283b8d44c313b61d51f439b36e3f4d3e",
+        "interfaceSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+        "archiveSha256": "a7b5a0d0872fca6f1a3d1f4bc1d9f531b890009d03115707b8911e6079fec167",
+        "filesChecked": 8310,
+        "archivedInputs": 8292,
+        "commit": "c165d4612084644bb3b82ab8b051b14d98dd50e1"
+      },
+      "metrics": {
+        "instructions": "1557977260",
+        "heapFees": "737440000",
+        "remainingMeteredInstructions": "820537260",
+        "scope": "The remainder includes stable API/copy/page work and ordinary Wasm/API work; it is not pure CPU or a baseline subtraction."
+      },
+      "binaryBytes": "605808"
+    },
+    {
+      "name": "cached-nyxus-inline",
+      "artifact": {
+        "wasmSha256": "ac687ff157b6a30d01565b8846c4c66a649e5c44a36091bc363b196f0c6a045d",
+        "manifestSha256": "1de500a30fd30016cf978bf3abc7c74f5a1bee0398495bbe599876ecc8819057",
+        "interfaceSha256": "da014a034639598c7f25f786325ae936fc9723903f5d879dcea7885726788029",
+        "archiveSha256": "5bcf545e8bad92dffa27774f724c6145b58284e6671bc654a6e8a4ff8611345d",
+        "filesChecked": 8310,
+        "archivedInputs": 8292,
+        "commit": "bc4f295212bde30e745e954a1aa31f551bc1fb7b"
+      },
+      "metrics": {
+        "instructions": "1557977260",
+        "heapFees": "737440000",
+        "remainingMeteredInstructions": "820537260",
+        "scope": "The remainder includes stable API/copy/page work and ordinary Wasm/API work; it is not pure CPU or a baseline subtraction."
+      },
+      "binaryBytes": "605843"
+    }
+  ],
+  "strictEquality": {
+    "all32WorkloadStatistics": true,
+    "allSameInputFirstCalls": true,
+    "allSavedSemanticReplyHashes": true,
+    "noopStatistics": true,
+    "all4ProfileLedgersAndStableRules": true
+  },
+  "onlyProjectSourceDifferences": [
+    {
+      "path": "bench/minima-papers/src/lab/mod.rs",
+      "globalSha256": "1cf03348d6c870d260783e67b4025ea90e2eb25f3b1a34669a3c6abc9c07e43e",
+      "nyxusSha256": "d966dfae1a516610212c633786d5a07bdcf73130a1421671cc489cc7ac0c17be"
+    },
+    {
+      "path": "bench/minima-papers/src/root/mod.rs",
+      "globalSha256": "687a3b32c7aa715ebd7b7d2630a9af81f8a6a72157a1daa10abb7266c76c627b",
+      "nyxusSha256": "18c7696b578d167db302a76210a09063284c97cf1599f66607f485df08eac1bc"
+    }
+  ],
+  "recommendation": "Prefer Global among these scratch variants: same complete cost and page fees, ordinary allocator, binary 35 bytes smaller. Parent owns final lifecycle qualification and selection."
+}

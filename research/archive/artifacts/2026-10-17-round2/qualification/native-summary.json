@@ -1,0 +1,30 @@
+{
+  "configurations": [
+    {
+      "configuration": "native-all",
+      "passed": 632,
+      "ignored": 3,
+      "log_sha256": "4cdfdd0621c15df682c7e6b136158a30bcccc246b2a6107bbc54a769a02f4a8f"
+    },
+    {
+      "configuration": "shop-v1",
+      "passed": 4,
+      "ignored": 0,
+      "log_sha256": "8c0918d8fd71ecc40e3854873a95f93ed51e7435a110f848a02c07854a50fd57"
+    },
+    {
+      "configuration": "store-no-derive",
+      "passed": 138,
+      "ignored": 0,
+      "log_sha256": "22556550a3e841790b2e90202a7a50a8819aac66f134688b0eb60368e4835c2e"
+    },
+    {
+      "configuration": "collections-no-derive",
+      "passed": 208,
+      "ignored": 0,
+      "log_sha256": "08177da63ddb202ee2b8ae7db0884689a66de77ecf95dd952e9963e139740313"
+    }
+  ],
+  "total_passing_executions": 982,
+  "note": "Overlapping configurations, not distinct tests. Final native logs contain no failures; static and actual IC qualification have separate receipts."
+}

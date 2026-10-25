@@ -1,0 +1,22 @@
+{
+  "manifests": [
+    "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/results/bulk-recovery/main-gate/artifacts/core/minima-bench-canister.manifest.json",
+    "/srv/shared/code/icrustmem/playground/scoped-resolution-20261022/results/minima-candidate/minima_bench.manifest.json"
+  ],
+  "shared": 8314,
+  "changed": [
+    "ver1/canisters/candid-probe/README.md",
+    "ver1/crates/cdk-rsx-executor/src/hot_control.rs",
+    "ver1/crates/cdk-rsx-executor/src/lib.rs",
+    "ver1/crates/cdk-rsx-store/src/backend.rs",
+    "ver1/crates/cdk-rsx-store/src/binding.rs",
+    "ver1/crates/cdk-rsx-store/src/hylix.rs",
+    "ver1/crates/cdk-rsx-store/src/lib.rs",
+    "ver1/crates/cdk-rsx-store/src/scope.rs",
+    "ver1/crates/cdk-rsx-store/src/tests.rs"
+  ],
+  "onlyControl": [],
+  "onlyCandidate": [],
+  "appFiles": 25,
+  "appIdentical": true
+}

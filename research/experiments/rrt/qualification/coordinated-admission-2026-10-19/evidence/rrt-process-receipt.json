@@ -1,0 +1,46 @@
+{
+  "command": [
+    "python3",
+    "ver1/research/experiments/build-parallel/build-parallel.py",
+    "--manifest-path",
+    "rrt/bench/fourcans/Cargo.toml",
+    "--package",
+    "rrt-fourcans-canister",
+    "--name",
+    "rrt-fourcans-canister",
+    "--locked",
+    "--offline",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-fourcans-canonical/canonical",
+    "--native-target",
+    "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target",
+    "--frozen-inputs",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-fourcans-canonical/frozen-inputs.json",
+    "--source-root",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/takt-coordinated-inline",
+    "--evidence",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/coordinated-inline-fourcans-canonical/stages"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/worktrees/takt-coordinated-inline",
+  "source": "1703534da8c8d6991f5cdfdaec733bbbd21cdf8e",
+  "control_source": "0c34661c",
+  "composition": [
+    "1703534d coordinated admission parity on main e05bcb4c; no region, Candid arm or timer change"
+  ],
+  "protocol": "native ic-wire0.4.4 unchanged; no internal Candid/CandidX reader; public/requiredmanagement Candid only",
+  "started_at": "2026-10-19T13:42:03.947568+00:00",
+  "driver_sha256": "f99e7dbfd9b43c7ada3f5481a13fecf84cf834827a96f6d36f20e0c0a6eae27c",
+  "environment": {
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "RUSTUP_HOME": "/srv/shared/code/icrustmem/ver1/.rustup"
+  },
+  "wall_seconds": 164.91276045399718,
+  "returncode": 0,
+  "guarded_inputs": 565,
+  "changed_files": [],
+  "finished_at": "2026-10-19T13:44:48.860638+00:00"
+}

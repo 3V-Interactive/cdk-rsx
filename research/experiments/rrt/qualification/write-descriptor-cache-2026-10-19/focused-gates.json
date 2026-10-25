@@ -1,0 +1,87 @@
+[
+  {
+    "name": "memory-unit",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "--release",
+      "-j4",
+      "-p",
+      "cdk-rsx-store",
+      "--lib",
+      "memory::tests::"
+    ],
+    "exit": 0,
+    "seconds": 0.05339435097994283
+  },
+  {
+    "name": "typed-root",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "--release",
+      "-j4",
+      "-p",
+      "cdk-rsx-store",
+      "--lib",
+      "typed_retained_root"
+    ],
+    "exit": 0,
+    "seconds": 0.05415858799824491
+  },
+  {
+    "name": "identity",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "--release",
+      "-j4",
+      "-p",
+      "cdk-rsx-collections",
+      "--test",
+      "identity"
+    ],
+    "exit": 0,
+    "seconds": 7.817213545029517
+  },
+  {
+    "name": "memory-doc",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "--release",
+      "-j4",
+      "-p",
+      "cdk-rsx-store",
+      "--doc",
+      "memory::Memory"
+    ],
+    "exit": 0,
+    "seconds": 0.8083863859646954
+  },
+  {
+    "name": "locality-check",
+    "command": [
+      "cargo",
+      "check",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "--release",
+      "-j4",
+      "-p",
+      "cdk-rsx-bench",
+      "--bin",
+      "locality"
+    ],
+    "exit": 0,
+    "seconds": 4.2218350429902785
+  }
+]

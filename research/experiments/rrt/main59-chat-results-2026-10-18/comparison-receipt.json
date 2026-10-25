@@ -1,0 +1,327 @@
+{
+  "scope": "Current-main59-equivalent Chat control, not the earlier original Chat artifact. Every captured Rust file matches59e3bfa1; changed build/env tools and tests are separately hashed. Exact same populated workload, topology, timing, admission, budget, callbacks and drain as phase3 and Motoko. Returning-entry totals and ordinary throughput remain separate schedules.",
+  "runtimeEquivalentHead": "59e3bfa1",
+  "capturedSourceBuildHead": "9976f2ef3458ebf0b537bac0e7ca066171f3763e",
+  "sourceIdentity": "source-identity.json",
+  "api": {
+    "checks": 15,
+    "passed": true
+  },
+  "summary": {
+    "instructions": "1783000029680",
+    "returningEntries": "322467",
+    "rounds": 129,
+    "physicalBatches": 115239,
+    "ordinaryRounds": 129,
+    "ordinaryBatches": 115216,
+    "ordinaryCycles": "5427696344832",
+    "ordinaryHostExecutionMillis": 355298.73313,
+    "observerHostExecutionMillis": 356811.550668,
+    "hostBuildWallSeconds": 355.796719,
+    "endpointEntries": [
+      {
+        "label": "canister_update reactor_receive",
+        "instructions": "357249651895",
+        "count": "115239",
+        "mean": 3100075.9456000137
+      },
+      {
+        "label": "canister_update send",
+        "instructions": "365721904677",
+        "count": "79920",
+        "mean": 4576099.908370871
+      },
+      {
+        "label": "canister_global_timer",
+        "instructions": "3021476857",
+        "count": "4023",
+        "mean": 751050.6728809347
+      },
+      {
+        "label": "canister_update <cdk-rsx internal> timer_executor",
+        "instructions": "746448914071",
+        "count": "4023",
+        "mean": 185545342.79666916
+      },
+      {
+        "label": "cdk_reply_or_reject",
+        "instructions": "308228237346",
+        "count": "115239",
+        "mean": 2674686.845130555
+      },
+      {
+        "label": "timer_scope_reply_or_reject",
+        "instructions": "2329844834",
+        "count": "4023",
+        "mean": 579131.2040765597
+      }
+    ],
+    "callbackClosure": {
+      "sdkCallbacks": "115239",
+      "peerReceives": "115239",
+      "continuationCalls": "0",
+      "timerExecutors": "4023",
+      "timerCallbacks": "4023"
+    },
+    "ordinaryLatency": {
+      "measured": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 53182,
+        "meanMillis": 838.1291038321236,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          6839,
+          7054,
+          24940,
+          14349,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      },
+      "allIncludingDrain": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 79920,
+        "meanMillis": 835.3625,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          10151,
+          10728,
+          37815,
+          21226,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      }
+    },
+    "observerLatency": {
+      "measured": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 53192,
+        "meanMillis": 840.2064784178073,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          6793,
+          7030,
+          24924,
+          14445,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      },
+      "allIncludingDrain": {
+        "scope": "workflow admission to unique destination commit; excludes ingress queue waiting",
+        "count": 79920,
+        "meanMillis": 837.1625,
+        "p50UpperBoundMillis": 1200,
+        "p95UpperBoundMillis": 2400,
+        "p99UpperBoundMillis": 2400,
+        "inclusiveUpperBoundsMillis": [
+          0,
+          600,
+          1200,
+          2400,
+          4800,
+          9600,
+          19200,
+          38400,
+          76800,
+          null
+        ],
+        "buckets": [
+          10107,
+          10687,
+          37769,
+          21357,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "overflow": 0,
+        "percentileNullMeaning": "No samples, or percentile exceeds the largest finite histogram bound"
+      }
+    },
+    "final": {
+      "admitted": 79920,
+      "rejected": 0,
+      "completed": 79920,
+      "failed": 0,
+      "committed": 79920,
+      "channelMessages": 75924,
+      "directMessages": 3996,
+      "directCopies": 3996,
+      "evicted": 9037,
+      "pending": 0,
+      "transportQueued": 0,
+      "activeCalls": 0,
+      "sentBatches": 115239,
+      "callFailures": 0,
+      "instructions": null,
+      "heapBytes": null
+    },
+    "trapsAndCleanup": 0,
+    "phase3InstructionsPercent": -5.217156265201794,
+    "phase3OrdinaryBatchesPercent": -3.2781905290931834,
+    "baselineInstructionFactorToMotoko": 1.241985724739506,
+    "phase3InstructionFactorToMotoko": 1.1771893886883469,
+    "completePipelineCounts": {
+      "workflows": 79920,
+      "uniqueCommits": 79920,
+      "visits": 323676,
+      "taskAttempts": 83916,
+      "logicalRequests": 78676,
+      "logicalResults": 78676,
+      "wireFrames": 157352,
+      "physicalBatches": 115216,
+      "simulatedMillis": 42957,
+      "perSimulatedSecond": {
+        "workflows": 1860.4651162790697,
+        "uniqueCommits": 1860.4651162790697,
+        "visits": 7534.883720930233,
+        "taskAttempts": 1953.4883720930231,
+        "logicalRequests": 1831.5059245291802,
+        "logicalResults": 1831.5059245291802,
+        "wireFrames": 3663.0118490583604,
+        "physicalBatches": 2682.123984449566
+      },
+      "result": {
+        "path": "main59-chat-results-2026-10-18/100k-250.json.gz",
+        "sha256": "c933d51ee6cb81a56f13d536438079a0ffbc87f21976ce484cbb242562c66d32"
+      }
+    },
+    "phase3Comparison": {
+      "instructionsPercent": -5.217156265201794,
+      "ordinaryBatchesPercent": -3.2781905290931834,
+      "ordinaryCyclesPercent": -4.157475247244779
+    }
+  },
+  "acceptance": "Phase three passes the exact current-main Chat comparison: 5.21716% fewer complete instructions and 3.27819% fewer ordinary batches, with the same exact business, graph and transport work, 129 drain rounds, and zero failures, traps or final backlogs. Fixed offered load of 2,000/s is not a capacity claim. Together with heavy 8/16 improvements and independently qualified SDK218 regression gates, this supports promoting the phase-three performance increment. Later parity, ranked-edge and inline candidates remain separate until combined qualification.",
+  "files": {
+    "source.json.gz": {
+      "bytes": 732453,
+      "sha256": "d8848f10bcab648c33c622ba6f77f050787927e9ac182c1483d49fd3c2f33c97"
+    },
+    "source-build-receipt.json": {
+      "bytes": 1599,
+      "sha256": "d14566c5c00b9ec6f7628543bbfa1e741df593a7fe649ea76b0044c86d07e96d"
+    },
+    "source-identity.json": {
+      "bytes": 1301,
+      "sha256": "f6a52f1f2869c037da37ad4bf268f0228371adbddeb224c9212ec762a4dc51e8"
+    },
+    "build-manifest.json.gz": {
+      "bytes": 2195,
+      "sha256": "82c9c14c6de557f5a21ee5dbc6d791ba5683b6448e9019b67016311bcde72748"
+    },
+    "build.log.gz": {
+      "bytes": 1716,
+      "sha256": "fb47461c5514ee7997373b6737913d8b97a5d673bc8a7968f3e0f0846f8aaeb5"
+    },
+    "api.json.gz": {
+      "bytes": 1096,
+      "sha256": "7b7d7fbda1066685ac7f3f294667e2f1d03b13dc1b1447373121e61b1084763e"
+    },
+    "small.json.gz": {
+      "bytes": 12428,
+      "sha256": "ff93ec20bfbc11cb1632756676cda52e9e21f56ce9328b054841c4a693c091ea"
+    },
+    "small.harness.json.gz": {
+      "bytes": 24157,
+      "sha256": "579a97b120e80253e578e9631a5cc74b8f7dc90778e653462bc74870da2a8160"
+    },
+    "100k-250.json.gz": {
+      "bytes": 366632,
+      "sha256": "c933d51ee6cb81a56f13d536438079a0ffbc87f21976ce484cbb242562c66d32"
+    },
+    "100k-250.harness.json.gz": {
+      "bytes": 24157,
+      "sha256": "98fefd192838e2fce16aeeda60d6b8eecc53172efc9d870201b8fd6845e78f62"
+    },
+    "outer-100k-250.json.gz": {
+      "bytes": 398795,
+      "sha256": "0a07401c5fe8a7906bc63aca28ab50062201f1c901a8e0e2733c637df8b8d790"
+    },
+    "outer-100k-250.harness.json.gz": {
+      "bytes": 25940,
+      "sha256": "7861f94b3297062c4bc001c74d3f32175fb3b14bcb56daf1b9de8e0b2a701ae4"
+    },
+    "outer-observer-receipt.json": {
+      "bytes": 15061,
+      "sha256": "a350e6c525587e0eb41445039292d2ff97681488afb35782a5a3f814b46b420d"
+    },
+    "outer-inspect.json": {
+      "bytes": 61,
+      "sha256": "5ebfcdb68776553a8845533b3fc6b0ca4be558b1deeeb0f5da1d25c988e39c51"
+    },
+    "outer-check-candid.txt": {
+      "bytes": 111,
+      "sha256": "f42ad22299b4c258ef334c7cdada2578104e41f6632f385d97fb88e670f9c27c"
+    },
+    "outer-manifest.json.gz": {
+      "bytes": 3091,
+      "sha256": "201bae8fc8a9d58e26ea167d179ab0d0d65430a6b6596765a396f6cc4671c295"
+    }
+  }
+}

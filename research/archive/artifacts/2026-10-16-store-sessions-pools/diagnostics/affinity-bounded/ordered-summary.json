@@ -1,0 +1,6253 @@
+[
+  {
+    "variant": "production",
+    "codec": "fixed_object7",
+    "storage": "retained",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 37,
+      "requests_after_first_access_to_region": 118,
+      "regions_read_more_than_once": 4,
+      "consecutive_same_region_pairs": 37,
+      "region_transitions": 117,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4103,
+          "reads": 32
+        },
+        {
+          "storage": "r",
+          "region": 4104,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4111,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4113,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4115,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4117,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4119,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4121,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4123,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4125,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4127,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4129,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4131,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4133,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4135,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4137,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 4138,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4140,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4142,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4144,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4146,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4148,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4150,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4152,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4154,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4156,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4158,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4160,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4162,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4164,
+          "reads": 4
+        },
+        {
+          "storage": "r",
+          "region": 4165,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4167,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4169,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4171,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4173,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 4137,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 4164,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 37,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 5,
+      "requests_after_first_access_to_region": 150,
+      "regions_read_more_than_once": 5,
+      "consecutive_same_region_pairs": 49,
+      "region_transitions": 105,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 64
+        },
+        {
+          "storage": "r",
+          "region": 257,
+          "reads": 8
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 64
+        },
+        {
+          "storage": "r",
+          "region": 259,
+          "reads": 8
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 11
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 8,
+    "interior_adjacent_index_pairs_same_region_65536": 37,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4104
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4137
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4111
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4137
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4113
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4137
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4115
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4137
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4117
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "bounded",
+    "codec": "fixed_object7",
+    "storage": "retained",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 37,
+      "requests_after_first_access_to_region": 118,
+      "regions_read_more_than_once": 4,
+      "consecutive_same_region_pairs": 37,
+      "region_transitions": 117,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4103,
+          "reads": 32
+        },
+        {
+          "storage": "r",
+          "region": 4104,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4111,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4113,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4115,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4117,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4119,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4121,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4123,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4125,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4127,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4129,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4131,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4133,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4135,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4137,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 4138,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4140,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4142,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4144,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4146,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4148,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4150,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4152,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4154,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4156,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4158,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4160,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4162,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4164,
+          "reads": 4
+        },
+        {
+          "storage": "r",
+          "region": 4165,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4167,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4169,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4171,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4173,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 4137,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 4164,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 37,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 5,
+      "requests_after_first_access_to_region": 150,
+      "regions_read_more_than_once": 5,
+      "consecutive_same_region_pairs": 49,
+      "region_transitions": 105,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 64
+        },
+        {
+          "storage": "r",
+          "region": 257,
+          "reads": 8
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 64
+        },
+        {
+          "storage": "r",
+          "region": 259,
+          "reads": 8
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 11
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 8,
+    "interior_adjacent_index_pairs_same_region_65536": 37,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4104
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4137
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4111
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4137
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4113
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4137
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4115
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4137
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4117
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "production",
+    "codec": "fixed_object7",
+    "storage": "stable",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 37,
+      "requests_after_first_access_to_region": 118,
+      "regions_read_more_than_once": 4,
+      "consecutive_same_region_pairs": 37,
+      "region_transitions": 117,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 7,
+          "reads": 32
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 11,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 13,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 15,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 17,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 19,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 21,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 23,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 25,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 27,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 29,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 31,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 33,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 35,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 37,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 38,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 40,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 42,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 44,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 46,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 48,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 50,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 52,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 54,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 56,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 58,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 60,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 62,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 64,
+          "reads": 4
+        },
+        {
+          "storage": "s",
+          "region": 65,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 67,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 69,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 71,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 73,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 37,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 64,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 37,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 6,
+      "requests_after_first_access_to_region": 149,
+      "regions_read_more_than_once": 5,
+      "consecutive_same_region_pairs": 54,
+      "region_transitions": 100,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 65
+        },
+        {
+          "storage": "s",
+          "region": 1,
+          "reads": 8
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 64
+        },
+        {
+          "storage": "s",
+          "region": 3,
+          "reads": 8
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 9
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 12,
+    "interior_adjacent_index_pairs_same_region_65536": 37,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            8
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            37
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            11
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            37
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            13
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            37
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            15
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            37
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            17
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "bounded",
+    "codec": "fixed_object7",
+    "storage": "stable",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 37,
+      "requests_after_first_access_to_region": 118,
+      "regions_read_more_than_once": 4,
+      "consecutive_same_region_pairs": 37,
+      "region_transitions": 117,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 7,
+          "reads": 32
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 11,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 13,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 15,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 17,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 19,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 21,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 23,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 25,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 27,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 29,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 31,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 33,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 35,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 37,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 38,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 40,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 42,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 44,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 46,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 48,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 50,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 52,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 54,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 56,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 58,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 60,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 62,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 64,
+          "reads": 4
+        },
+        {
+          "storage": "s",
+          "region": 65,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 67,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 69,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 71,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 73,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 37,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 64,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 37,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 6,
+      "requests_after_first_access_to_region": 149,
+      "regions_read_more_than_once": 5,
+      "consecutive_same_region_pairs": 54,
+      "region_transitions": 100,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 65
+        },
+        {
+          "storage": "s",
+          "region": 1,
+          "reads": 8
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 64
+        },
+        {
+          "storage": "s",
+          "region": 3,
+          "reads": 8
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 9
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 12,
+    "interior_adjacent_index_pairs_same_region_65536": 37,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            8
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            37
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            11
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            37
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            13
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            37
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            15
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            37
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            17
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "production",
+    "codec": "fixed_object8",
+    "storage": "retained",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 37,
+      "requests_after_first_access_to_region": 118,
+      "regions_read_more_than_once": 4,
+      "consecutive_same_region_pairs": 37,
+      "region_transitions": 117,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4103,
+          "reads": 32
+        },
+        {
+          "storage": "r",
+          "region": 4104,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4111,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4113,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4115,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4118,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4120,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4122,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4125,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4127,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4129,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4132,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4134,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4136,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4138,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4140,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 4142,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4144,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4146,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4149,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4151,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4153,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4156,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4158,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4160,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4163,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4165,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4167,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4169,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4171,
+          "reads": 4
+        },
+        {
+          "storage": "r",
+          "region": 4173,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4175,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4177,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4180,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4182,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 4140,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 4171,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 37,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 6,
+      "requests_after_first_access_to_region": 149,
+      "regions_read_more_than_once": 6,
+      "consecutive_same_region_pairs": 45,
+      "region_transitions": 109,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 64
+        },
+        {
+          "storage": "r",
+          "region": 257,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 63
+        },
+        {
+          "storage": "r",
+          "region": 259,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 11
+        },
+        {
+          "storage": "r",
+          "region": 261,
+          "reads": 3
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 4,
+    "interior_adjacent_index_pairs_same_region_65536": 37,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4104
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4140
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4111
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4140
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4113
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4140
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4115
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4140
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4118
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "bounded",
+    "codec": "fixed_object8",
+    "storage": "retained",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 61,
+      "requests_after_first_access_to_region": 94,
+      "regions_read_more_than_once": 6,
+      "consecutive_same_region_pairs": 16,
+      "region_transitions": 138,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4103,
+          "reads": 32
+        },
+        {
+          "storage": "r",
+          "region": 4104,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 17
+        },
+        {
+          "storage": "r",
+          "region": 4106,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4111,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4112,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4114,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4115,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4116,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4117,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4118,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4120,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4121,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4122,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4123,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4124,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4125,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4127,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4128,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4129,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4130,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4131,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4132,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4134,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4135,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4136,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4137,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4139,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4140,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4141,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4142,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4143,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4144,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4146,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4147,
+          "reads": 45
+        },
+        {
+          "storage": "r",
+          "region": 4148,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4149,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4151,
+          "reads": 2
+        },
+        {
+          "storage": "r",
+          "region": 4153,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4154,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4155,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4156,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4158,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4159,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4160,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4161,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4162,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4163,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4165,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4166,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4167,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4168,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4170,
+          "reads": 2
+        },
+        {
+          "storage": "r",
+          "region": 4172,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4173,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4174,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4175,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4177,
+          "reads": 2
+        },
+        {
+          "storage": "r",
+          "region": 4179,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4181,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 30,
+      "requests_after_first_access_to_region": 60,
+      "regions_read_more_than_once": 2,
+      "consecutive_same_region_pairs": 17,
+      "region_transitions": 72,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 17
+        },
+        {
+          "storage": "r",
+          "region": 4111,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4114,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4116,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4118,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4121,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4123,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4125,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4128,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4130,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4132,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4135,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4137,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4140,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4142,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4144,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4147,
+          "reads": 45
+        },
+        {
+          "storage": "r",
+          "region": 4149,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4151,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4154,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4156,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4159,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4161,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4163,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4166,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4168,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4170,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4173,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4175,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4177,
+          "reads": 1
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 16,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 6,
+      "requests_after_first_access_to_region": 149,
+      "regions_read_more_than_once": 6,
+      "consecutive_same_region_pairs": 53,
+      "region_transitions": 101,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 53
+        },
+        {
+          "storage": "r",
+          "region": 257,
+          "reads": 13
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 14
+        },
+        {
+          "storage": "r",
+          "region": 259,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 14
+        },
+        {
+          "storage": "r",
+          "region": 261,
+          "reads": 4
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 6,
+      "requests_after_first_access_to_region": 84,
+      "regions_read_more_than_once": 5,
+      "consecutive_same_region_pairs": 29,
+      "region_transitions": 60,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 18
+        },
+        {
+          "storage": "r",
+          "region": 257,
+          "reads": 6
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 259,
+          "reads": 51
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 261,
+          "reads": 1
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 27,
+    "interior_adjacent_index_pairs_same_region_65536": 22,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4104
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4147
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4106
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4147
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4111
+          ],
+          [
+            "r",
+            4112
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4147
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4114
+          ],
+          [
+            "r",
+            4115
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4147
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4116
+          ],
+          [
+            "r",
+            4117
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "production",
+    "codec": "fixed_object8",
+    "storage": "stable",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 37,
+      "requests_after_first_access_to_region": 118,
+      "regions_read_more_than_once": 4,
+      "consecutive_same_region_pairs": 37,
+      "region_transitions": 117,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 7,
+          "reads": 32
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 11,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 13,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 15,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 18,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 20,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 22,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 25,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 27,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 29,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 32,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 34,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 36,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 38,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 40,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 42,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 44,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 46,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 49,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 51,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 53,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 56,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 58,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 60,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 63,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 65,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 67,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 69,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 71,
+          "reads": 4
+        },
+        {
+          "storage": "s",
+          "region": 73,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 75,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 77,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 80,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 82,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 40,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 71,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 37,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 7,
+      "requests_after_first_access_to_region": 148,
+      "regions_read_more_than_once": 6,
+      "consecutive_same_region_pairs": 51,
+      "region_transitions": 103,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 65
+        },
+        {
+          "storage": "s",
+          "region": 1,
+          "reads": 6
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 64
+        },
+        {
+          "storage": "s",
+          "region": 3,
+          "reads": 7
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 10
+        },
+        {
+          "storage": "s",
+          "region": 5,
+          "reads": 2
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 9,
+    "interior_adjacent_index_pairs_same_region_65536": 37,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            8
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            40
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            11
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            40
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            13
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            40
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            15
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            40
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            18
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "bounded",
+    "codec": "fixed_object8",
+    "storage": "stable",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 61,
+      "requests_after_first_access_to_region": 94,
+      "regions_read_more_than_once": 6,
+      "consecutive_same_region_pairs": 16,
+      "region_transitions": 138,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 7,
+          "reads": 32
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 17
+        },
+        {
+          "storage": "s",
+          "region": 10,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 11,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 12,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 14,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 15,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 16,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 17,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 18,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 20,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 21,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 22,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 23,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 24,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 25,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 27,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 28,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 29,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 30,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 31,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 32,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 34,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 35,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 36,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 37,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 39,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 40,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 41,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 42,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 43,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 44,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 46,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 47,
+          "reads": 45
+        },
+        {
+          "storage": "s",
+          "region": 48,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 49,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 51,
+          "reads": 2
+        },
+        {
+          "storage": "s",
+          "region": 53,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 54,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 55,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 56,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 58,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 59,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 60,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 61,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 62,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 63,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 65,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 66,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 67,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 68,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 70,
+          "reads": 2
+        },
+        {
+          "storage": "s",
+          "region": 72,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 73,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 74,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 75,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 77,
+          "reads": 2
+        },
+        {
+          "storage": "s",
+          "region": 79,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 81,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 30,
+      "requests_after_first_access_to_region": 60,
+      "regions_read_more_than_once": 2,
+      "consecutive_same_region_pairs": 17,
+      "region_transitions": 72,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 17
+        },
+        {
+          "storage": "s",
+          "region": 11,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 14,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 16,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 18,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 21,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 23,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 25,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 28,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 30,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 32,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 35,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 37,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 40,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 42,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 44,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 47,
+          "reads": 45
+        },
+        {
+          "storage": "s",
+          "region": 49,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 51,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 54,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 56,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 59,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 61,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 63,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 66,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 68,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 70,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 73,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 75,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 77,
+          "reads": 1
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 16,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 7,
+      "requests_after_first_access_to_region": 148,
+      "regions_read_more_than_once": 5,
+      "consecutive_same_region_pairs": 51,
+      "region_transitions": 103,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 55
+        },
+        {
+          "storage": "s",
+          "region": 1,
+          "reads": 14
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 3,
+          "reads": 14
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 13
+        },
+        {
+          "storage": "s",
+          "region": 5,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 5,
+      "requests_after_first_access_to_region": 85,
+      "regions_read_more_than_once": 5,
+      "consecutive_same_region_pairs": 25,
+      "region_transitions": 64,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 19
+        },
+        {
+          "storage": "s",
+          "region": 1,
+          "reads": 7
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 51
+        },
+        {
+          "storage": "s",
+          "region": 3,
+          "reads": 7
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 6
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 28,
+    "interior_adjacent_index_pairs_same_region_65536": 18,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            8
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            47
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            10
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            47
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            11
+          ],
+          [
+            "s",
+            12
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            47
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            14
+          ],
+          [
+            "s",
+            15
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            47
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            16
+          ],
+          [
+            "s",
+            17
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "production",
+    "codec": "fixed_object15",
+    "storage": "retained",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 37,
+      "requests_after_first_access_to_region": 118,
+      "regions_read_more_than_once": 4,
+      "consecutive_same_region_pairs": 37,
+      "region_transitions": 117,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4103,
+          "reads": 32
+        },
+        {
+          "storage": "r",
+          "region": 4104,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4113,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4118,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4122,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4127,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4132,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4136,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4141,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4145,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4150,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4155,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4159,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4164,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4168,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4171,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 4174,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4179,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4183,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4188,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4193,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4197,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4202,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4206,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4211,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4216,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4220,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4225,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4229,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4232,
+          "reads": 4
+        },
+        {
+          "storage": "r",
+          "region": 4235,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4240,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4244,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4249,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4253,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4105,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 4171,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 4232,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 37,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 10,
+      "requests_after_first_access_to_region": 145,
+      "regions_read_more_than_once": 10,
+      "consecutive_same_region_pairs": 42,
+      "region_transitions": 112,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 63
+        },
+        {
+          "storage": "r",
+          "region": 257,
+          "reads": 4
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 3
+        },
+        {
+          "storage": "r",
+          "region": 259,
+          "reads": 4
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 60
+        },
+        {
+          "storage": "r",
+          "region": 261,
+          "reads": 3
+        },
+        {
+          "storage": "r",
+          "region": 262,
+          "reads": 4
+        },
+        {
+          "storage": "r",
+          "region": 263,
+          "reads": 3
+        },
+        {
+          "storage": "r",
+          "region": 264,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 265,
+          "reads": 4
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 29
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 57
+        },
+        {
+          "storage": "r",
+          "region": 264,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 2,
+    "interior_adjacent_index_pairs_same_region_65536": 37,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4104
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4171
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4113
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4171
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4118
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4171
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4122
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4171
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4105
+          ],
+          [
+            "r",
+            4127
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "bounded",
+    "codec": "fixed_object15",
+    "storage": "retained",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 64,
+      "requests_after_first_access_to_region": 91,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 16,
+      "region_transitions": 138,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4103,
+          "reads": 32
+        },
+        {
+          "storage": "r",
+          "region": 4104,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4106,
+          "reads": 17
+        },
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4113,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4115,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4117,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4120,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4122,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4124,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4127,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4129,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4132,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4134,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4136,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4139,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4141,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4143,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4146,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4148,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4151,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4153,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4155,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4157,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4160,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4162,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4165,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4167,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4170,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4172,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4174,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4176,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4179,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4181,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4184,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4186,
+          "reads": 45
+        },
+        {
+          "storage": "r",
+          "region": 4189,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4191,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4194,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4195,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4198,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4200,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4203,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4205,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4208,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4210,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4213,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4214,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4217,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4219,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4222,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4224,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4227,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4228,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4232,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4233,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4236,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4238,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4241,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4243,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4246,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4247,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4251,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4255,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 30,
+      "requests_after_first_access_to_region": 60,
+      "regions_read_more_than_once": 2,
+      "consecutive_same_region_pairs": 17,
+      "region_transitions": 72,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4106,
+          "reads": 17
+        },
+        {
+          "storage": "r",
+          "region": 4115,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4120,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4124,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4129,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4134,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4139,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4143,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4148,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4153,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4157,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4162,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4167,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4172,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4176,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4181,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4186,
+          "reads": 45
+        },
+        {
+          "storage": "r",
+          "region": 4191,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4195,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4200,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4205,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4210,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4214,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4219,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4224,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4228,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4233,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4238,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4243,
+          "reads": 1
+        },
+        {
+          "storage": "r",
+          "region": 4247,
+          "reads": 1
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 16,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 10,
+      "requests_after_first_access_to_region": 145,
+      "regions_read_more_than_once": 10,
+      "consecutive_same_region_pairs": 44,
+      "region_transitions": 110,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 51
+        },
+        {
+          "storage": "r",
+          "region": 257,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 259,
+          "reads": 6
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 261,
+          "reads": 51
+        },
+        {
+          "storage": "r",
+          "region": 262,
+          "reads": 6
+        },
+        {
+          "storage": "r",
+          "region": 263,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 264,
+          "reads": 7
+        },
+        {
+          "storage": "r",
+          "region": 265,
+          "reads": 6
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 10,
+      "requests_after_first_access_to_region": 80,
+      "regions_read_more_than_once": 10,
+      "consecutive_same_region_pairs": 21,
+      "region_transitions": 68,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 17
+        },
+        {
+          "storage": "r",
+          "region": 257,
+          "reads": 3
+        },
+        {
+          "storage": "r",
+          "region": 258,
+          "reads": 4
+        },
+        {
+          "storage": "r",
+          "region": 259,
+          "reads": 3
+        },
+        {
+          "storage": "r",
+          "region": 260,
+          "reads": 3
+        },
+        {
+          "storage": "r",
+          "region": 261,
+          "reads": 48
+        },
+        {
+          "storage": "r",
+          "region": 262,
+          "reads": 3
+        },
+        {
+          "storage": "r",
+          "region": 263,
+          "reads": 3
+        },
+        {
+          "storage": "r",
+          "region": 264,
+          "reads": 4
+        },
+        {
+          "storage": "r",
+          "region": 265,
+          "reads": 2
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 24,
+    "interior_adjacent_index_pairs_same_region_65536": 17,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4104
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4186
+          ],
+          [
+            "r",
+            4106
+          ],
+          [
+            "r",
+            4106
+          ],
+          [
+            "r",
+            4113
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4186
+          ],
+          [
+            "r",
+            4106
+          ],
+          [
+            "r",
+            4115
+          ],
+          [
+            "r",
+            4117
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4186
+          ],
+          [
+            "r",
+            4106
+          ],
+          [
+            "r",
+            4120
+          ],
+          [
+            "r",
+            4122
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "r",
+            4103
+          ],
+          [
+            "r",
+            4186
+          ],
+          [
+            "r",
+            4106
+          ],
+          [
+            "r",
+            4124
+          ],
+          [
+            "r",
+            4127
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "production",
+    "codec": "fixed_object15",
+    "storage": "stable",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 37,
+      "requests_after_first_access_to_region": 118,
+      "regions_read_more_than_once": 4,
+      "consecutive_same_region_pairs": 37,
+      "region_transitions": 117,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 7,
+          "reads": 32
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 13,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 18,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 22,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 27,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 32,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 36,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 41,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 45,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 50,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 55,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 59,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 64,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 68,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 71,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 74,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 79,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 83,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 88,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 93,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 97,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 102,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 106,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 111,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 116,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 120,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 125,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 129,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 132,
+          "reads": 4
+        },
+        {
+          "storage": "s",
+          "region": 135,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 140,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 144,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 149,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 153,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 71,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 132,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 37,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 11,
+      "requests_after_first_access_to_region": 144,
+      "regions_read_more_than_once": 10,
+      "consecutive_same_region_pairs": 45,
+      "region_transitions": 109,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 63
+        },
+        {
+          "storage": "s",
+          "region": 1,
+          "reads": 3
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 4
+        },
+        {
+          "storage": "s",
+          "region": 3,
+          "reads": 3
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 61
+        },
+        {
+          "storage": "s",
+          "region": 5,
+          "reads": 3
+        },
+        {
+          "storage": "s",
+          "region": 6,
+          "reads": 4
+        },
+        {
+          "storage": "s",
+          "region": 7,
+          "reads": 3
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 7
+        },
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 3
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 3,
+      "requests_after_first_access_to_region": 87,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 50,
+      "region_transitions": 39,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 29
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 57
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 4
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 5,
+    "interior_adjacent_index_pairs_same_region_65536": 37,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            8
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            71
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            13
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            71
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            18
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            71
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            22
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            71
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            9
+          ],
+          [
+            "s",
+            27
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "variant": "bounded",
+    "codec": "fixed_object15",
+    "storage": "stable",
+    "all_reads_4096": {
+      "read_requests": 155,
+      "distinct_regions": 64,
+      "requests_after_first_access_to_region": 91,
+      "regions_read_more_than_once": 3,
+      "consecutive_same_region_pairs": 16,
+      "region_transitions": 138,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 4107,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 7,
+          "reads": 32
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 10,
+          "reads": 17
+        },
+        {
+          "storage": "s",
+          "region": 13,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 15,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 17,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 20,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 22,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 24,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 27,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 29,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 32,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 34,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 36,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 39,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 41,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 43,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 46,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 48,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 51,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 53,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 55,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 57,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 60,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 62,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 65,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 67,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 70,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 72,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 74,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 76,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 79,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 81,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 84,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 86,
+          "reads": 45
+        },
+        {
+          "storage": "s",
+          "region": 89,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 91,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 94,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 95,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 98,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 100,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 103,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 105,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 108,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 110,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 113,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 114,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 117,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 119,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 122,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 124,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 127,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 128,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 132,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 133,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 136,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 138,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 141,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 143,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 146,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 147,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 151,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 155,
+          "reads": 1
+        }
+      ]
+    },
+    "radix_only_4096": {
+      "read_requests": 90,
+      "distinct_regions": 30,
+      "requests_after_first_access_to_region": 60,
+      "regions_read_more_than_once": 2,
+      "consecutive_same_region_pairs": 17,
+      "region_transitions": 72,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 10,
+          "reads": 17
+        },
+        {
+          "storage": "s",
+          "region": 15,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 20,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 24,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 29,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 34,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 39,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 43,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 48,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 53,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 57,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 62,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 67,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 72,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 76,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 81,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 86,
+          "reads": 45
+        },
+        {
+          "storage": "s",
+          "region": 91,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 95,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 100,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 105,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 110,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 114,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 119,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 124,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 128,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 133,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 138,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 143,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 147,
+          "reads": 1
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_4096": 0,
+    "interior_adjacent_index_pairs_same_region_4096": 16,
+    "all_reads_65536": {
+      "read_requests": 155,
+      "distinct_regions": 11,
+      "requests_after_first_access_to_region": 144,
+      "regions_read_more_than_once": 10,
+      "consecutive_same_region_pairs": 46,
+      "region_transitions": 108,
+      "region_read_frequency": [
+        {
+          "storage": "r",
+          "region": 256,
+          "reads": 1
+        },
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 52
+        },
+        {
+          "storage": "s",
+          "region": 1,
+          "reads": 6
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 7
+        },
+        {
+          "storage": "s",
+          "region": 3,
+          "reads": 7
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 7
+        },
+        {
+          "storage": "s",
+          "region": 5,
+          "reads": 51
+        },
+        {
+          "storage": "s",
+          "region": 6,
+          "reads": 6
+        },
+        {
+          "storage": "s",
+          "region": 7,
+          "reads": 7
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 7
+        },
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 4
+        }
+      ]
+    },
+    "radix_only_65536": {
+      "read_requests": 90,
+      "distinct_regions": 10,
+      "requests_after_first_access_to_region": 80,
+      "regions_read_more_than_once": 9,
+      "consecutive_same_region_pairs": 23,
+      "region_transitions": 66,
+      "region_read_frequency": [
+        {
+          "storage": "s",
+          "region": 0,
+          "reads": 18
+        },
+        {
+          "storage": "s",
+          "region": 1,
+          "reads": 3
+        },
+        {
+          "storage": "s",
+          "region": 2,
+          "reads": 3
+        },
+        {
+          "storage": "s",
+          "region": 3,
+          "reads": 4
+        },
+        {
+          "storage": "s",
+          "region": 4,
+          "reads": 3
+        },
+        {
+          "storage": "s",
+          "region": 5,
+          "reads": 48
+        },
+        {
+          "storage": "s",
+          "region": 6,
+          "reads": 3
+        },
+        {
+          "storage": "s",
+          "region": 7,
+          "reads": 3
+        },
+        {
+          "storage": "s",
+          "region": 8,
+          "reads": 4
+        },
+        {
+          "storage": "s",
+          "region": 9,
+          "reads": 1
+        }
+      ]
+    },
+    "interior_leaf_and_payload_same_region_65536": 24,
+    "interior_adjacent_index_pairs_same_region_65536": 19,
+    "first_five_query_page_patterns_4096": [
+      {
+        "step": 1,
+        "index": 0,
+        "ordered_pages": [
+          [
+            "r",
+            4107
+          ],
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            8
+          ]
+        ]
+      },
+      {
+        "step": 2,
+        "index": 1032,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            86
+          ],
+          [
+            "s",
+            10
+          ],
+          [
+            "s",
+            10
+          ],
+          [
+            "s",
+            13
+          ]
+        ]
+      },
+      {
+        "step": 3,
+        "index": 2064,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            86
+          ],
+          [
+            "s",
+            10
+          ],
+          [
+            "s",
+            15
+          ],
+          [
+            "s",
+            17
+          ]
+        ]
+      },
+      {
+        "step": 4,
+        "index": 3096,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            86
+          ],
+          [
+            "s",
+            10
+          ],
+          [
+            "s",
+            20
+          ],
+          [
+            "s",
+            22
+          ]
+        ]
+      },
+      {
+        "step": 5,
+        "index": 4128,
+        "ordered_pages": [
+          [
+            "s",
+            7
+          ],
+          [
+            "s",
+            86
+          ],
+          [
+            "s",
+            10
+          ],
+          [
+            "s",
+            24
+          ],
+          [
+            "s",
+            27
+          ]
+        ]
+      }
+    ]
+  }
+]

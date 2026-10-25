@@ -1,0 +1,846 @@
+{
+  "status": "PASS; historical perf3 observations retained, latest perf4 separately qualified",
+  "checked_utc": "2026-10-20",
+  "external_root": "/srv/shared/code/rrt-perf3-20261020",
+  "external_writes_or_process_changes": false,
+  "frozen_control": {
+    "wasm_sha256": "4b1614647edd49be644ec1d927a6f618d62feb0aa1a6a2bf806cb45cdb98c197",
+    "instructions": 144741895464,
+    "rounds": 47,
+    "compiler": "Motoko2.0.0-16-g9f6ebeedc-dirty"
+  },
+  "matched_settings": {
+    "mode": "sustained",
+    "workloadName": "heavy",
+    "selectedKinds": [
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Fanout",
+      "Relay",
+      "Scheduled",
+      "Child"
+    ],
+    "canisters": 16,
+    "mixSize": 240,
+    "roundMillis": 600,
+    "crossSubnet": false,
+    "budget": "500000000",
+    "concurrency": 4096,
+    "batchBytes": 1900000,
+    "callbacks": 40,
+    "rates": [
+      1000
+    ],
+    "arrivalRounds": 30,
+    "maxRounds": 1000,
+    "batchSizes": [
+      1024
+    ],
+    "dts": true,
+    "benchmarkingInstructionLimits": false
+  },
+  "server_sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+  "observations": {
+    "baseline-heavy": {
+      "lane": "baseline",
+      "protocol": "icwire",
+      "result": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/baseline-heavy/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-beb2a809-pic1fc9e6f5-rounddefault-nddefault.json",
+        "sha256": "b5147d0708c7f0aaf6ae0da1beccca220992748b0785204742a1644370cd2a23"
+      },
+      "summary_sha256": "1ec1452e8f3a2e025c35d4b00846076f7316fcad95278570e24b09a24e63207a",
+      "command_sha256": "f003dc37db3485ce6bd8bb553de11b67d7d1bbf6fad686188d1b610fcb6ac74d",
+      "build_manifest": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/artifacts-baseline/icwire/build.json",
+        "sha256": "f3a1c03a1ca927aaeeeed0882e96a7408e585ee6331264ae2f9204ebb9031cd3"
+      },
+      "wasm_sha256": "beb2a80929d212cff11be30c9d1d57f26ac3a97bafd295b5428edc33dd8006f1",
+      "source_pins_checked": 104,
+      "intentional_candid_source_transforms_verified": [],
+      "all_outputs_match": true,
+      "status": {
+        "exitCode": 0,
+        "verificationError": null,
+        "postValidation": "passed",
+        "entireProcessWallSeconds": 84.43469899706542
+      },
+      "native_finished_replicated_instructions": 131454382535,
+      "included_heap_page_instructions": 69945120000,
+      "excluded_observer_instructions": 1926278111,
+      "raw_trace_entries_checked": 31855,
+      "rounds": 47,
+      "all_matched_settings_equal": true,
+      "build_configuration": {
+        "gc": "default incremental",
+        "enhancedOrthogonalPersistence": true,
+        "icwireInternal": true,
+        "trapOnCandid": true,
+        "boundaryEncoding": "exact"
+      },
+      "compiler": "Tripwire compiler (source 2.0.0-20-g364882970)",
+      "compiler_sha256": "3cc77e9d4c2df7ec70e3ff0d3e431fd15f4b9ce4c74be7a97aac4982b670ff0d",
+      "schema_sha256": "157521a943c48f3ef7a5a7d878f03f778afc668c074f122ed96ff94720156833",
+      "exact_expected_work_verified": true,
+      "certified_tips": {
+        "count": 16,
+        "all_equal": 1724
+      },
+      "all_sixteen_operationally_drained": true,
+      "separate_rts_lifetime_accounting": "131453810217",
+      "percent_instructions_from_frozen_Mo4b16": -9.180142961651937,
+      "raw_trace_archive_count": 16,
+      "all_raw_and_compressed_trace_hashes_verified_against_pinned_result": true,
+      "checked_trace_index_digest": "e77baf23775646a19e57f6f3cd45650d4cfc83556305086a053c4c7ba127c3f0",
+      "configuration_differences_from_frozen_control": {
+        "applicationWire": "icwire",
+        "icwireInternal": true,
+        "replicaProfiling": false,
+        "replicaRoundInstructions": null,
+        "replicaNonDtsInstructions": null
+      },
+      "source_changes_reference": "new-baseline"
+    },
+    "baseline-heavy-candid": {
+      "lane": "baseline",
+      "protocol": "candid",
+      "result": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/baseline-heavy-candid/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-5d976549-pic1fc9e6f5-rounddefault-nddefault.json",
+        "sha256": "b3a1d8d5159a4b5e6220a23ea9c2e9c5126b29b2db28e342e31ed6e2be234a6b"
+      },
+      "summary_sha256": "ac2d0bed8c5a763011c139ed8fe7a0dc02d1348f278378489c1529a6a57ec962",
+      "command_sha256": "983718e7bcf24d3b02ad86a123104876f810386017b8ab545b4ab0912fc1f1ba",
+      "build_manifest": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/artifacts-baseline/candid/build.json",
+        "sha256": "36182b1d1030ffbc209f027572ef169dd19c0508790f7cd3befe9e3e681fa608"
+      },
+      "wasm_sha256": "5d976549211ffb04ec0e47440b8924e1c1d0b1c5e63c361c8ab02bef09f71caf",
+      "source_pins_checked": 104,
+      "intentional_candid_source_transforms_verified": [
+        "takt/examples/reactor/fourcans/main.mo",
+        "takt/examples/reactor/fourcans/rechain/lib.mo",
+        "takt/examples/reactor/fourcans/workflows/lib.mo",
+        "reactor/src/Transport.mo"
+      ],
+      "all_outputs_match": true,
+      "status": {
+        "exitCode": 0,
+        "verificationError": null,
+        "postValidation": "passed",
+        "entireProcessWallSeconds": 91.259540572064
+      },
+      "native_finished_replicated_instructions": 138725725367,
+      "included_heap_page_instructions": 73223360000,
+      "excluded_observer_instructions": 2080179298,
+      "raw_trace_entries_checked": 31677,
+      "rounds": 48,
+      "all_matched_settings_equal": true,
+      "build_configuration": {
+        "gc": "default incremental",
+        "enhancedOrthogonalPersistence": true,
+        "icwireInternal": false,
+        "trapOnCandid": false,
+        "boundaryEncoding": "candid"
+      },
+      "compiler": "Tripwire compiler (source 2.0.0-20-g364882970)",
+      "compiler_sha256": "3cc77e9d4c2df7ec70e3ff0d3e431fd15f4b9ce4c74be7a97aac4982b670ff0d",
+      "schema_sha256": "157521a943c48f3ef7a5a7d878f03f778afc668c074f122ed96ff94720156833",
+      "exact_expected_work_verified": true,
+      "certified_tips": {
+        "count": 16,
+        "all_equal": 1724
+      },
+      "all_sixteen_operationally_drained": true,
+      "separate_rts_lifetime_accounting": "138725156051",
+      "percent_instructions_from_frozen_Mo4b16": -4.156481492600277,
+      "raw_trace_archive_count": 16,
+      "all_raw_and_compressed_trace_hashes_verified_against_pinned_result": true,
+      "checked_trace_index_digest": "56b7353cbfaa12b165f1950d8c93cfd5ffa78cd06d0222d62ba95e1c192e017e",
+      "configuration_differences_from_frozen_control": {
+        "applicationWire": "candid",
+        "icwireInternal": false,
+        "replicaProfiling": false,
+        "replicaRoundInstructions": null,
+        "replicaNonDtsInstructions": null
+      },
+      "source_changes_reference": "new-baseline"
+    },
+    "combined-heavy": {
+      "lane": "combined",
+      "protocol": "icwire",
+      "result": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/combined-heavy/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-6453098c-pic1fc9e6f5-rounddefault-nddefault.json",
+        "sha256": "33a7d26b939d3a8a17cbe621e5b8ba8139062b68161268dbd16096a6563f8d3f"
+      },
+      "summary_sha256": "c8931d5accb88635db267eb1d86f7a3aed098c12c1b1c2abf565f3ea648decd2",
+      "command_sha256": "b4e4b8fd694a15a2a12636ba2c07d3494004aecf1d84871de482508cc061e71b",
+      "build_manifest": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/artifacts-combined/icwire/build.json",
+        "sha256": "dd14309d3a274293caa996bf6020faa0c439dac5c638fd018c0178d60823b6f3"
+      },
+      "wasm_sha256": "6453098c667f90889efb8913284a24bfae11bdd67a259b62e8313545a30ebf82",
+      "source_pins_checked": 104,
+      "intentional_candid_source_transforms_verified": [],
+      "all_outputs_match": true,
+      "status": {
+        "exitCode": 0,
+        "verificationError": null,
+        "postValidation": "passed",
+        "entireProcessWallSeconds": 83.7892002700828
+      },
+      "native_finished_replicated_instructions": 119726838457,
+      "included_heap_page_instructions": 68099440000,
+      "excluded_observer_instructions": 1937093085,
+      "raw_trace_entries_checked": 32022,
+      "rounds": 49,
+      "all_matched_settings_equal": true,
+      "build_configuration": {
+        "gc": "default incremental",
+        "enhancedOrthogonalPersistence": true,
+        "icwireInternal": true,
+        "trapOnCandid": true,
+        "boundaryEncoding": "exact"
+      },
+      "compiler": "Tripwire compiler (source 2.0.0-22-g7ad7f698e)",
+      "compiler_sha256": "c502aaaece03ab47a95a285446829d87b41a4d72d3412f2cab5af777ffb11b0a",
+      "schema_sha256": "157521a943c48f3ef7a5a7d878f03f778afc668c074f122ed96ff94720156833",
+      "exact_expected_work_verified": true,
+      "certified_tips": {
+        "count": 16,
+        "all_equal": 1724
+      },
+      "all_sixteen_operationally_drained": true,
+      "separate_rts_lifetime_accounting": "119726354073",
+      "percent_instructions_from_frozen_Mo4b16": -17.282526891615642,
+      "raw_trace_archive_count": 16,
+      "all_raw_and_compressed_trace_hashes_verified_against_pinned_result": true,
+      "checked_trace_index_digest": "2b86958b04a3d35875146861ac0371ba48dd41543e041c5a159b5b56a0b29319",
+      "configuration_differences_from_frozen_control": {
+        "applicationWire": "icwire",
+        "icwireInternal": true,
+        "replicaProfiling": false,
+        "replicaRoundInstructions": null,
+        "replicaNonDtsInstructions": null
+      },
+      "source_changes_reference": "combined"
+    },
+    "combined-heavy-candid": {
+      "lane": "combined",
+      "protocol": "candid",
+      "result": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/combined-heavy-candid/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-4a04419b-pic1fc9e6f5-rounddefault-nddefault.json",
+        "sha256": "5c4a24fe7db314917567afd02b3ed60529442ef580f7b3651f2fae4341b9181d"
+      },
+      "summary_sha256": "a16fd297e386650d57c93fdfb597704d57c7f4621d39ca911e4747c4be803dad",
+      "command_sha256": "30f025e88d8a936ff621b72b50cc5ab0fc4010d5b0c250f9fe3266705271628f",
+      "build_manifest": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/artifacts-combined/candid/build.json",
+        "sha256": "6d31385e1e406eebb00f52660e7b4a402016818829090998dc11c951c05f2812"
+      },
+      "wasm_sha256": "4a04419b5ebed57a06852a449c2f9b6af958645e9e4672ef27e5e693799bb915",
+      "source_pins_checked": 104,
+      "intentional_candid_source_transforms_verified": [
+        "takt/examples/reactor/fourcans/main.mo",
+        "takt/examples/reactor/fourcans/rechain/lib.mo",
+        "takt/examples/reactor/fourcans/workflows/lib.mo",
+        "reactor/src/Transport.mo"
+      ],
+      "all_outputs_match": true,
+      "status": {
+        "exitCode": 0,
+        "verificationError": null,
+        "postValidation": "passed",
+        "entireProcessWallSeconds": 90.24040036997758
+      },
+      "native_finished_replicated_instructions": 127528498257,
+      "included_heap_page_instructions": 71446400000,
+      "excluded_observer_instructions": 2094296548,
+      "raw_trace_entries_checked": 32012,
+      "rounds": 48,
+      "all_matched_settings_equal": true,
+      "build_configuration": {
+        "gc": "default incremental",
+        "enhancedOrthogonalPersistence": true,
+        "icwireInternal": false,
+        "trapOnCandid": false,
+        "boundaryEncoding": "candid"
+      },
+      "compiler": "Tripwire compiler (source 2.0.0-22-g7ad7f698e)",
+      "compiler_sha256": "c502aaaece03ab47a95a285446829d87b41a4d72d3412f2cab5af777ffb11b0a",
+      "schema_sha256": "157521a943c48f3ef7a5a7d878f03f778afc668c074f122ed96ff94720156833",
+      "exact_expected_work_verified": true,
+      "certified_tips": {
+        "count": 16,
+        "all_equal": 1724
+      },
+      "all_sixteen_operationally_drained": true,
+      "separate_rts_lifetime_accounting": "127528014001",
+      "percent_instructions_from_frozen_Mo4b16": -11.892477400422942,
+      "raw_trace_archive_count": 16,
+      "all_raw_and_compressed_trace_hashes_verified_against_pinned_result": true,
+      "checked_trace_index_digest": "26bfec349a68787f43809473ecd55ca38e517a8183ad83de8107fc2096074f01",
+      "configuration_differences_from_frozen_control": {
+        "applicationWire": "candid",
+        "icwireInternal": false,
+        "replicaProfiling": false,
+        "replicaRoundInstructions": null,
+        "replicaNonDtsInstructions": null
+      },
+      "source_changes_reference": "combined"
+    },
+    "combined-address-eq-heavy": {
+      "lane": "combined-address-eq",
+      "protocol": "icwire",
+      "result": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/combined-address-eq-heavy/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-1af075c9-pic1fc9e6f5-rounddefault-nddefault.json",
+        "sha256": "68bc9d8f6e4de929a30695eef0671b9dc02768a6f936f933f0e2f28482e6ddd0"
+      },
+      "summary_sha256": "98c75b4e409c9f423bcc0006e4f99df5bbff5645b7740e87056521f7b56bf254",
+      "command_sha256": "cce985daa1f31fe23ee6faa7cfa53d934e01f9c30ff15950e4067758311d471d",
+      "build_manifest": {
+        "path": "/srv/shared/code/rrt-perf3-20261020/evidence/artifacts-combined-address-eq/icwire/build.json",
+        "sha256": "d553a752677ed6ee4c2799a1282bc232f69ac7aed64d02707f7fab7233a58da9"
+      },
+      "wasm_sha256": "1af075c994f02618a298ad3f3d75df3de77554c517c9ca3c21d87038908ff246",
+      "source_pins_checked": 104,
+      "intentional_candid_source_transforms_verified": [],
+      "all_outputs_match": true,
+      "status": {
+        "exitCode": 0,
+        "verificationError": null,
+        "postValidation": "passed",
+        "entireProcessWallSeconds": 74.06485068204347
+      },
+      "native_finished_replicated_instructions": 123801082763,
+      "included_heap_page_instructions": 67685040000,
+      "excluded_observer_instructions": 1931953312,
+      "raw_trace_entries_checked": 31752,
+      "rounds": 47,
+      "all_matched_settings_equal": true,
+      "build_configuration": {
+        "gc": "default incremental",
+        "enhancedOrthogonalPersistence": true,
+        "icwireInternal": true,
+        "trapOnCandid": true,
+        "boundaryEncoding": "exact"
+      },
+      "compiler": "Tripwire compiler (source 2.0.0-22-g7ad7f698e)",
+      "compiler_sha256": "c502aaaece03ab47a95a285446829d87b41a4d72d3412f2cab5af777ffb11b0a",
+      "schema_sha256": "157521a943c48f3ef7a5a7d878f03f778afc668c074f122ed96ff94720156833",
+      "exact_expected_work_verified": true,
+      "certified_tips": {
+        "count": 16,
+        "all_equal": 1724
+      },
+      "all_sixteen_operationally_drained": true,
+      "separate_rts_lifetime_accounting": "123800602283",
+      "percent_instructions_from_frozen_Mo4b16": -14.46769273945868,
+      "raw_trace_archive_count": 16,
+      "all_raw_and_compressed_trace_hashes_verified_against_pinned_result": true,
+      "checked_trace_index_digest": "a81f62a174f9fe45060f2d0867a37dd586debf19233fd15a9e4eba3aa6f4e5fd",
+      "configuration_differences_from_frozen_control": {
+        "applicationWire": "icwire",
+        "icwireInternal": true,
+        "replicaProfiling": false,
+        "replicaRoundInstructions": null,
+        "replicaNonDtsInstructions": null
+      },
+      "source_changes_reference": "combined"
+    }
+  },
+  "source_context": [
+    "New baseline changes21/104 source files versus frozenMo4b16: Engine wake-cache/captureLocated reuse; scheduler priority reuse; transport admission/watch/ACK paths; segmented block/fingerprint hashing; single-page RegionLog descriptor access; encodeOrTrap and public API qualifiers. Compiler/plugins also differ.",
+    "Public ICWire runs use --icwire-internal --trap-on-candid; source contains shared icwire endpoints including start/reactor_receive. Candid controls remove14 recorded qualifiers in four files; every before/after hash was checked. Their generated complete schema hash157521a9 equals the frozen public Candid descriptor hash.",
+    "Combined is a separate candidate compiler/plugin/library lane (2.0.0-22-g7ad7f698e vs new baseline2.0.0-20-g364882970), including Engine/Runtime/coordination and generated target/next-event machinery changes. The independent campaign is provisional; no merge decision is inferred."
+  ],
+  "interpretation": "Newer completed runs have the exact headline work/settings and operational drain, with explicit source/compiler/codec changes. Keep frozenMo4b16 as the controlled reference and report these separately. Fastest inspected combined ICWire119726838457/49 rounds is1.75122% fewer instructions than frozen minimal121860888188/51 rounds. Integrated minimal2 performance remains pending.",
+  "limits": [
+    "Hash/trace/work/closure verification is not complete source behavioral equivalence, compiler reproduction or failure-recovery qualification.",
+    "Observer queries are excluded; heap charges are included once. Native traces omit aborted DTS and scheduler-only accounting; residual costs are not pure CPU.",
+    "External replicaProfiling is false while frozenMo4b16 recorded true. External host runner/protocol adapter differs; matching settings do not make artifacts identical controls.",
+    "Tracing ends after operational drain and before final verification. No additional maintenance tail was run by this reviewer; our controlled complete-maintenance protocol remains separate.",
+    "External campaign may advance. Hashes pin observations at review time."
+  ],
+  "external_server_binary_hash_verified": true,
+  "matched_work": {
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "enqueueRejected": 0,
+    "deferredAdmissionRejected": 0,
+    "traps": 0,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": 180000,
+    "taskAttempts": 202800,
+    "dispatches": 27600,
+    "requestItems": 178800,
+    "resultItems": 178800,
+    "scheduleItems": 1200,
+    "eventItems": 1200,
+    "wireItems": 360000,
+    "wireFramesOffered": 360000,
+    "reofferedFrames": 0,
+    "verifiedCanonicalBlocks": 1024
+  },
+  "source_changes_from_frozen_control": {
+    "new-baseline": [
+      "takt/src/Engine.mo",
+      "takt/src/adapters/ICWire.mo",
+      "takt/src/adapters/ReactorCoordination.mo",
+      "takt/examples/reactor/fourcans/Endpoints.mo",
+      "takt/examples/reactor/fourcans/main.mo",
+      "takt/examples/reactor/fourcans/rechain/lib.mo",
+      "takt/examples/reactor/fourcans/workflows/child/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/fanout/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/lib.mo",
+      "takt/examples/reactor/fourcans/workflows/local/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/parallel/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/relay/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/scheduled/.takt/scheduled/client.mo",
+      "takt/examples/reactor/fourcans/workflows/scheduled/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/sequence/Operations.mo",
+      "reactor/src/Scheduler.mo",
+      "reactor/src/Transport.mo",
+      "rechain/src/Block.mo",
+      "rechain/src/reducers/idempotency/Fingerprint.mo",
+      "rechain/src/storage/Arena.mo",
+      "rechain/src/storage/RegionLog.mo"
+    ],
+    "combined": [
+      "takt/src/Engine.mo",
+      "takt/src/Runtime.mo",
+      "takt/src/adapters/ICWire.mo",
+      "takt/src/adapters/ReactorCoordination.mo",
+      "takt/examples/reactor/fourcans/Endpoints.mo",
+      "takt/examples/reactor/fourcans/main.mo",
+      "takt/examples/reactor/fourcans/rechain/lib.mo",
+      "takt/examples/reactor/fourcans/workflows/child/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/child/Rules.mo",
+      "takt/examples/reactor/fourcans/workflows/fanout/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/lib.mo",
+      "takt/examples/reactor/fourcans/workflows/local/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/parallel/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/relay/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/scheduled/.takt/scheduled/client.mo",
+      "takt/examples/reactor/fourcans/workflows/scheduled/.takt/scheduled/lib.mo",
+      "takt/examples/reactor/fourcans/workflows/scheduled/Operations.mo",
+      "takt/examples/reactor/fourcans/workflows/sequence/Operations.mo",
+      "reactor/src/Scheduler.mo",
+      "reactor/src/Transport.mo",
+      "rechain/src/Block.mo",
+      "rechain/src/reducers/idempotency/Fingerprint.mo",
+      "rechain/src/storage/Arena.mo",
+      "rechain/src/storage/RegionLog.mo"
+    ]
+  },
+  "latest_perf4": {
+    "status": "PASS latest best source/work/trace/operational-drain qualification",
+    "external_root": "/srv/shared/code/rrt-perf4-20261020",
+    "completed_matching_report_inventory": [
+      {
+        "campaign_case": "baseline-heavy",
+        "wasm_sha256": "0e985f51d1de5bab81d3c52c48f6736fea9645ed999163e05306b822ede39039",
+        "reported_instructions": 127384763390,
+        "reported_included_page_instructions": 67452240000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T05:04:00.322Z"
+      },
+      {
+        "campaign_case": "baseline-heavy-candid",
+        "wasm_sha256": "926f3f820129610e6629b5c980cdc8653dec1b5ccd108bc5f52151c331e7e1ea",
+        "reported_instructions": 134953760188,
+        "reported_included_page_instructions": 71002560000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T05:03:21.892Z"
+      },
+      {
+        "campaign_case": "capture-lookup-heavy",
+        "wasm_sha256": "2489d86c847ad6a514009958945ce609aa7877a0586f75fa3d76b5d2fca6d0e3",
+        "reported_instructions": 127477344799,
+        "reported_included_page_instructions": 67586160000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T05:06:59.806Z"
+      },
+      {
+        "campaign_case": "codec-heavy",
+        "wasm_sha256": "847aba51eea072634a70be16623bd8fd05d5fb8196c711a23be1db7b31777677",
+        "reported_instructions": 126078090464,
+        "reported_included_page_instructions": 67736800000,
+        "rounds": 47,
+        "measured_at": "2026-10-20T05:10:23.860Z"
+      },
+      {
+        "campaign_case": "combined-heavy",
+        "wasm_sha256": "d2a3e491dbd9f1c8f44dd51a01ec1bcafc1fbd94efead54c1db61fc4768b18e6",
+        "reported_instructions": 118380625057,
+        "reported_included_page_instructions": 66394800000,
+        "rounds": 49,
+        "measured_at": "2026-10-20T10:06:53.779Z"
+      },
+      {
+        "campaign_case": "combined-heavy-candid",
+        "wasm_sha256": "2429145b4474c315bfdc1f463a187bed0aa49022ea3160160c6aee25f77511e3",
+        "reported_instructions": 125605188389,
+        "reported_included_page_instructions": 69428000000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T10:06:53.769Z"
+      },
+      {
+        "campaign_case": "compiler-field-heavy",
+        "wasm_sha256": "96b60326e256558461220aee7e5a9d3e8b26263e487a2afde5ad8e8c7a102cca",
+        "reported_instructions": 123387006126,
+        "reported_included_page_instructions": 68401120000,
+        "rounds": 47,
+        "measured_at": "2026-10-20T10:03:45.501Z"
+      },
+      {
+        "campaign_case": "compiler-heavy",
+        "wasm_sha256": "d031ac719743e454252317b3951d1c8ff6b2f29f7b62c6a639a7496a1084fce3",
+        "reported_instructions": 125730203705,
+        "reported_included_page_instructions": 66684800000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T10:00:40.530Z"
+      },
+      {
+        "campaign_case": "control-sourcepath-heavy",
+        "wasm_sha256": "db04325b71b173cc2521515bf91e0ef5370d0e1b02516f7ea5c955528ca28ac7",
+        "reported_instructions": 127384763390,
+        "reported_included_page_instructions": 67452240000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T10:00:40.571Z"
+      },
+      {
+        "campaign_case": "plugins-heavy",
+        "wasm_sha256": "41786367577210766c4e229ab861595c8be4ce2c5941285fe1f30ec76591c381",
+        "reported_instructions": 127635629334,
+        "reported_included_page_instructions": 67776960000,
+        "rounds": 47,
+        "measured_at": "2026-10-20T09:59:07.491Z"
+      },
+      {
+        "campaign_case": "reactor-heavy",
+        "wasm_sha256": "c3eecb6f21dd11deb3dd94f7deeb144325b14ba5bb85cc20d012281ff25a267f",
+        "reported_instructions": 127399935293,
+        "reported_included_page_instructions": 67470320000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T05:06:19.172Z"
+      },
+      {
+        "campaign_case": "reactor-loops-heavy",
+        "wasm_sha256": "d17ff068eccfef17b8d0ca518b21d8720cdf0c4da7c7e383de7b2b99a8fd130d",
+        "reported_instructions": 127721795375,
+        "reported_included_page_instructions": 67770320000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T05:07:39.718Z"
+      },
+      {
+        "campaign_case": "rechain-heavy",
+        "wasm_sha256": "184fc171f361488644f08db276bf5d43cc6095400a17bc7bb221c63a6e437ea3",
+        "reported_instructions": 127368178311,
+        "reported_included_page_instructions": 67581440000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T05:09:17.621Z"
+      },
+      {
+        "campaign_case": "takt-heavy",
+        "wasm_sha256": "be2fe395f43160bd41faa984a034571a74c0235132179bbc776497558d042b82",
+        "reported_instructions": 127864783144,
+        "reported_included_page_instructions": 67914320000,
+        "rounds": 48,
+        "measured_at": "2026-10-20T05:05:07.506Z"
+      }
+    ],
+    "latest_best": {
+      "measurement": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/combined-heavy/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-d2a3e491-pic1fc9e6f5-rounddefault-nddefault.json",
+        "sha256": "d2f195f7653ff3693421e74a1da23fc294226d014d6650116aa1a3b34dfe3755",
+        "bytes": 539830
+      },
+      "summary": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/combined-heavy/summary.json",
+        "sha256": "b298f4470cde3e1a1772d350f0caaf8d44349dbbfe4342a98fa661f7acbb9112",
+        "bytes": 73493
+      },
+      "status_receipt": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/combined-heavy/status.json",
+        "sha256": "03446e9134a721163935ae2c4bc7d94402965b485a74bd639578c602cd3f6263",
+        "bytes": 128
+      },
+      "wasm_sha256": "d2a3e491dbd9f1c8f44dd51a01ec1bcafc1fbd94efead54c1db61fc4768b18e6",
+      "matched_settings": {
+        "mode": "sustained",
+        "workloadName": "heavy",
+        "canisters": 16,
+        "mixSize": 240,
+        "roundMillis": 600,
+        "crossSubnet": false,
+        "budget": "500000000",
+        "concurrency": 4096,
+        "batchBytes": 1900000,
+        "callbacks": 40,
+        "rates": [
+          1000
+        ],
+        "arrivalRounds": 30,
+        "maxRounds": 1000,
+        "batchSizes": [
+          1024
+        ],
+        "applicationWire": "icwire",
+        "icwireInternal": true,
+        "memoryAccessTracing": true,
+        "replicaProfiling": false,
+        "replicaRoundInstructions": null,
+        "replicaNonDtsInstructions": null,
+        "dts": true,
+        "benchmarkingInstructionLimits": false
+      },
+      "exact_work": {
+        "ingressSubmitted": 18000,
+        "ingressRejected": 0,
+        "enqueueRejected": 0,
+        "deferredAdmissionRejected": 0,
+        "traps": 0,
+        "verifiedCanonicalBlocks": 1024,
+        "rootWorkflows": 18000,
+        "childWorkflows": 1200,
+        "totalWorkflows": 19200,
+        "workflowSteps": 594000,
+        "processedEndpointMessages": 180000,
+        "taskAttempts": 202800,
+        "dispatches": 27600,
+        "requestItems": 178800,
+        "resultItems": 178800,
+        "scheduleItems": 1200,
+        "eventItems": 1200,
+        "wireItems": 360000,
+        "wireFramesOffered": 360000,
+        "reofferedFrames": 0,
+        "instructionYields": 0
+      },
+      "certified_tips": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ],
+      "trace_index": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/combined-heavy/diagnostics/1000load-1024batch/memory-trace-index.json",
+        "sha256": "c4e23dec6f8288b41c8941ae9f6167ae9c6d4ef7f853075fab657ddf5046d718",
+        "bytes": 59293
+      },
+      "raw_trace_index": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/combined-heavy/diagnostics/1000load-1024batch/memory-trace-raw-index.json",
+        "sha256": "bdd7fb0fe391e820c69bcdf01e81d7a2583687a597f1b720b1e5ff2ec920e4d5",
+        "bytes": 5887
+      },
+      "verified_trace_files": 16,
+      "checked_trace_rows": 32022,
+      "checked_trace_totals": {
+        "replicatedInstructions": 118380625057,
+        "replicatedPageAccessInstructions": 66394800000,
+        "replicatedExecutions": 30772,
+        "accessed64": 547595,
+        "dirty64": 282340,
+        "observerInstructions": 1900754346,
+        "observerExecutions": 1250
+      },
+      "rounds": 49,
+      "simulated_millis": 29400,
+      "workflow_admission_to_completion": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 19200
+      },
+      "roots_submission_to_admission": {
+        "scope": "submission-to-deferred-admission, including ingress scheduling and queue wait",
+        "retainedRoots": 18000,
+        "p50": 1200.000044,
+        "p95": 1200.000044,
+        "maximum": 1800.000044
+      },
+      "roots_submission_to_completion": {
+        "scope": "submission-to-completion for retained roots",
+        "retainedRoots": 18000,
+        "p50": 6000.000044,
+        "p95": 12600.000044,
+        "maximum": 20400.000044
+      },
+      "latency_clock": "Each submission round records the actual PocketIC JavaScript millisecond clock, including its fractional part. It is rounded to integer nanoseconds for comparison with execution timestamps; conversion precision at the current epoch is better than one microsecond. Execution IDs, createdAt and finishedAt are archived after drain for reconstruction. Clock advancement is unchanged.",
+      "workflow_latency_reconstructed_from_all19200_execution_records": true,
+      "execution_records": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/combined-heavy/diagnostics/1000load-1024batch/executions.jsonl",
+        "sha256": "cf1954b0603ab573928fd9946bbace1ff7d881908f9f6c4cd175bb348f55ecba",
+        "bytes": 3846644
+      },
+      "single_tick_per_measured_round_verified": true,
+      "round_diagnostics": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/combined-heavy/diagnostics/1000load-1024batch/rounds.jsonl",
+        "sha256": "ca2e84a79087a3ac39a4564500e678d805f85af878f4b1cc9626b300f8dd7cf8",
+        "bytes": 1182352
+      },
+      "memory_after_drain": {
+        "wasm_capacity_bytes": 3221225472,
+        "rts_heap_bytes_including_uncollected_garbage": 770318248,
+        "stable_capacity_bytes": null
+      },
+      "observed_cycles_charged": 439231745146,
+      "physical_calls": 2400,
+      "functions": {
+        "canister_update start": {
+          "instructions": 22396417384,
+          "page_instructions": 22200880000,
+          "entries": 18000
+        },
+        "canister_global_timer": {
+          "instructions": 504619489,
+          "page_instructions": 497840000,
+          "entries": 498
+        },
+        "canister_update __motoko_async_helper": {
+          "instructions": 67088069796,
+          "page_instructions": 20077200000,
+          "entries": 3737
+        },
+        "callback (table index 592)": {
+          "instructions": 3677208959,
+          "page_instructions": 3666400000,
+          "entries": 3737
+        },
+        "canister_update reactor_receive": {
+          "instructions": 9420000068,
+          "page_instructions": 5939440000,
+          "entries": 2400
+        },
+        "callback (table index 1154)": {
+          "instructions": 15294309361,
+          "page_instructions": 14013040000,
+          "entries": 2400
+        }
+      }
+    },
+    "source_receipt": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/store-access/motoko-latest-source-receipt.json",
+      "sha256": "5d5745aae73f49eb748286f5f6032078dc8866434bb6e2929944dda665ac2e1b",
+      "bytes": 9406
+    },
+    "source_summary": {
+      "build_manifest": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/artifacts-combined/icwire/build.json",
+        "sha256": "4ab9b6c1cf0abfdf1e079e46cd97d91e53cd22efeb6a05a022cf8b72ee89175a"
+      },
+      "source_freeze": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/combined-source-freeze.json",
+        "sha256": "c1c503dbea8565f392a7aa01c8f337e77b50c94722bdbcefa281cd67594acd1e"
+      },
+      "compiler": {
+        "path": "/srv/shared/code/motoko_experiments/icwire-api/sdk/src/_build/default/exes/moc.exe",
+        "sha256": "181de990841f9a7feabdc404fde9fb993bcd6ce81d0ccf7f68e95bb8458afc7e",
+        "description": "Tripwire compiler (source 2.0.0-24-g4a61b8ac3)"
+      },
+      "rts": {
+        "path": "/srv/shared/code/motoko_experiments/icwire-api/sdk/rts/mo-rts.wasm",
+        "sha256": "169fc03c68fb8a4554da9b1fa4b1e196e2785f79ef4a1b6ccba7edee57c411e0"
+      },
+      "archived_source_files_verified": 104,
+      "selected_source_files_verified": 37,
+      "current_production_source_matches_measured": true,
+      "newer_unmeasured": {
+        "root": "/srv/shared/code/tripwire-codec-levels-20261020",
+        "scope": "Private dirty SDK/plugins work for selectable compact/speed ICWire policy. Micro/size evidence exists, but no Heavy16 summary was found. It is separate from the accepted clean production forks and is not a measured control.",
+        "campaign_manifest": {
+          "path": "/srv/shared/code/tripwire-codec-levels-20261020/evidence/campaign.json",
+          "sha256": "0b19ec5108ed82857c118d797e6ea5e479b356bbe4342f0fb83f156e8c91c9e9"
+        }
+      },
+      "current_production_source_scope": "Selected icwire-api fork repositories pinned in the source receipt; standalone /srv/shared/code/takt remains a separately identified repository. Current Takt58cef differs from measured c4e1b82 only in research reports, with production unchanged."
+    },
+    "fresh_baseline_caveat": {
+      "measurement": {
+        "path": "/srv/shared/code/rrt-perf4-20261020/evidence/baseline-heavy/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-0e985f51-pic1fc9e6f5-rounddefault-nddefault.json",
+        "sha256": "124708eb229265b874cf082358a5e5e72f749b222b9cc0bdb0cfbe5e8302362f",
+        "bytes": 532455
+      },
+      "wasm_sha256": "0e985f51d1de5bab81d3c52c48f6736fea9645ed999163e05306b822ede39039",
+      "reported_native_instructions": 127384763390,
+      "saved_certified_tips": [
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1721",
+        "1724",
+        "1724",
+        "1724",
+        "1724",
+        "1724"
+      ],
+      "status": "NOT complete-publication-qualified: cell10 saved tip1721 versus1724 required; not substituted for controlled baseline."
+    },
+    "latest_rust": {
+      "audit": {
+        "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/frame-combined-audit.json",
+        "sha256": "8e2b7f58056fc5f0af00d3843fa020677a14e65e4c50cd200614b9b8deb379e5",
+        "bytes": 51460
+      },
+      "source_commit": "ed20c64c91eac709e277c7d35bca6d17855af329",
+      "wasm_sha256": "1c6cb9d184a218336a217eb33dc6813b8294fd5902a85c8523471a188c1c20c7",
+      "instructions": 115088475392,
+      "included_page_instructions": 65656640000,
+      "rounds": 49,
+      "workflow_admission_to_completion": {
+        "scope": "admission-to-completion",
+        "retainedExecutions": 19200,
+        "totalExecutions": 19200,
+        "p50": 4800,
+        "p95": 11400,
+        "maximum": 18600
+      },
+      "memory_after_drain": {
+        "wasm_memory_size": 269484032,
+        "stable_memory_size": 0
+      },
+      "difference_instructions": -3292149665,
+      "difference_percent": -2.7809868915752323
+    },
+    "limits": [
+      "Report/harness says1024canonical blocks verified; saved final tips/counts independently checked, but absent individual sample block payloads are not reconstructed.",
+      "Trace stops after operational drain before final inspection; no new maintenance tail was run.",
+      "Source/trace/work verification is not a full proof of compiler semantics, changed-Wasm upgrades or all failure recovery.",
+      "Stable-memory capacity is not recorded; RTS heap includes uncollected garbage and is not resident RAM or comparable to Rust live allocations.",
+      "Admission-to-completion uses all19200 workflows. External submission clocks include IC ingress; RRT receipt clocks exclude it.",
+      "Newer dirty codec-level compiler work has no completed matching Heavy16 result; frozen144.742B/47round controlled baseline stays separately labeled."
+    ]
+  }
+}

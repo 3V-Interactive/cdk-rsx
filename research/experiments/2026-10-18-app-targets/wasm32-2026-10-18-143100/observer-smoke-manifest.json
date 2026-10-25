@@ -1,0 +1,26 @@
+[
+  {
+    "file": "rsx-heap-observer-smoke.json.gz",
+    "raw_sha256": "a997540b1fed279d9c88291e1a02a9ec0635d00c33b821cb6dc9b0192a440ec2",
+    "gzip_sha256": "6b29fa238eff53b5bade5cf1e8f3911085863939654995cdd3b9dad36c283e8f",
+    "bytes": 28525
+  },
+  {
+    "file": "rsx-retained-observer-smoke.json.gz",
+    "raw_sha256": "eea225d6793874ea3eecdf4ef62cbc3cd01140422842ccda7683e72c80226fa8",
+    "gzip_sha256": "d9c79dc9bf4b1eaf9ddea152a24b91539358f59d4542a31517eb2548740d721f",
+    "bytes": 28532
+  },
+  {
+    "file": "rsx-stable-observer-smoke.json.gz",
+    "raw_sha256": "57ef25038838547a1711becae8cdfda744da07e01648d74ea657bbe972e95f07",
+    "gzip_sha256": "5d655c93552ee5f871eecf1db0746891c0f02ee78584a04f7aedf714cdab4f35",
+    "bytes": 28577
+  },
+  {
+    "file": "upstream-stable-observer-smoke.json.gz",
+    "raw_sha256": "7fe93cef99e21ea6fc535f4a053efb92ca898cd35184cd1fe5638c2f48896f89",
+    "gzip_sha256": "60f5b31452894a2b7c119bd9920b2574c5c2f3538c96493c86f9bf55f5ba5146",
+    "bytes": 28590
+  }
+]

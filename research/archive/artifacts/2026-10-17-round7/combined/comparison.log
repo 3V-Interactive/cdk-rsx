@@ -1,0 +1,1 @@
+{"scope": "full 13-family three-trial suite", "cases": 2940, "samples": 8820, "counts": {"instructions": {"improved": 2011, "regressed": 136, "unchanged": 793}, "loop_instructions": {"improved": 1993, "regressed": 154, "unchanged": 793}}, "body_or_inner_regressions": 154}

@@ -1,0 +1,469 @@
+diff --git a/ver1/crates/cdk-rsx-collections/src/spatial.rs b/ver1/crates/cdk-rsx-collections/src/spatial.rs
+index d3f4f81..a0d90b0 100644
+--- a/ver1/crates/cdk-rsx-collections/src/spatial.rs
++++ b/ver1/crates/cdk-rsx-collections/src/spatial.rs
+@@ -14,6 +14,7 @@ const MIN_FILL: usize = 4;
+ const NODE_BYTES: usize = 16 + FANOUT * 48;
+ const MAX_DEPTH: usize = 64;
+ const DEFAULT_REMOVE_BUDGET: usize = 65_536;
++const _: () = assert!(FANOUT <= u8::MAX as usize && MAX_DEPTH <= u8::MAX as usize);
+ 
+ /// Closed, axis-aligned bounds. Zero-area rectangles (points) are valid.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+@@ -112,12 +113,21 @@ pub struct SearchCursor {
+     stack: Vec<Frame>,
+ }
+ 
+-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++#[derive(Clone, Copy, Debug)]
+ struct Frame {
+     node: BlockId,
+-    next: usize,
+-    depth: usize,
++    next: u8,
++    depth: u8,
++    // Transient proof: this link came from an admitted node of this revision.
++    // Codec decoding never restores it from application-supplied bytes.
++    admitted: bool,
++}
++impl PartialEq for Frame {
++    fn eq(&self, other: &Self) -> bool {
++        self.node == other.node && self.next == other.next && self.depth == other.depth
++    }
+ }
++impl Eq for Frame {}
+ 
+ #[derive(Clone, Debug)]
+ pub struct SearchPage {
+@@ -276,7 +286,7 @@ impl RTree {
+             let level = meta.aux[0]
+                 .checked_sub(1)
+                 .ok_or(Error::Corrupt("R-tree height underflow"))? as usize;
+-            let (bounds, split) = self.insert_at(store, root, pending, level, remaining)?;
++            let (bounds, split) = self.insert_at(store, root, false, pending, level, remaining)?;
+             if let Some((other, other_bounds)) = split {
+                 if meta.aux[0] >= MAX_DEPTH as u64 {
+                     return Err(Error::Capacity);
+@@ -308,6 +318,7 @@ impl RTree {
+         &self,
+         store: &mut W,
+         block: BlockId,
++        admitted: bool,
+         pending: Reinsert,
+         level: usize,
+         remaining: &mut Option<usize>,
+@@ -316,7 +327,7 @@ impl RTree {
+             return Err(Error::Corrupt("R-tree depth limit"));
+         }
+         charge_node(remaining)?;
+-        let mut node = self.load_node(store, block)?;
++        let mut node = self.load_node(store, block, admitted)?;
+         if node.leaf != (level == 0) {
+             return Err(Error::Corrupt("R-tree node level mismatch"));
+         }
+@@ -339,7 +350,8 @@ impl RTree {
+                 .map(|(i, _)| i)
+                 .ok_or(Error::Corrupt("empty R-tree branch"))?;
+             let child = node.entries[index].block();
+-            let (bounds, split) = self.insert_at(store, child, pending, level - 1, remaining)?;
++            let (bounds, split) =
++                self.insert_at(store, child, true, pending, level - 1, remaining)?;
+             node.entries[index].rect = bounds;
+             if let Some((other, other_bounds)) = split {
+                 node.entries.push(Entry::branch(other_bounds, other));
+@@ -396,6 +408,7 @@ impl RTree {
+                             node,
+                             next: 0,
+                             depth: 0,
++                            admitted: false,
+                         }]
+                     })
+                     .unwrap_or_default(),
+@@ -407,10 +420,11 @@ impl RTree {
+             let Some(mut frame) = state.stack.pop() else {
+                 break;
+             };
+-            let node = self.load_node(store, frame.node)?;
++            let node = self.load_node(store, frame.node, frame.admitted)?;
++            frame.admitted = true;
+             visited_nodes += 1;
+-            while frame.next < node.entries.len() {
+-                let entry = node.entries[frame.next];
++            while usize::from(frame.next) < node.entries.len() {
++                let entry = node.entries[usize::from(frame.next)];
+                 frame.next += 1;
+                 if !entry.rect.intersects(query) {
+                     continue;
+@@ -421,23 +435,24 @@ impl RTree {
+                         value: entry.a,
+                     });
+                     if entries.len() == result_limit {
+-                        if frame.next < node.entries.len() {
++                        if usize::from(frame.next) < node.entries.len() {
+                             state.stack.push(frame);
+                         }
+                         break 'walk;
+                     }
+                 } else {
+-                    if frame.next < node.entries.len() {
++                    if usize::from(frame.next) < node.entries.len() {
+                         state.stack.push(frame);
+                     }
+                     let depth = frame.depth + 1;
+-                    if depth >= MAX_DEPTH {
++                    if usize::from(depth) >= MAX_DEPTH {
+                         return Err(Error::Corrupt("R-tree depth limit"));
+                     }
+                     state.stack.push(Frame {
+                         node: entry.block(),
+                         next: 0,
+                         depth,
++                        admitted: true,
+                     });
+                     continue 'walk;
+                 }
+@@ -502,6 +517,7 @@ impl RTree {
+         let Some(node) = self.remove_at(
+             store,
+             root,
++            false,
+             SpatialEntry { rect, value },
+             &mut remaining,
+             level,
+@@ -531,7 +547,7 @@ impl RTree {
+         while meta.aux[0] > 1 {
+             let root = meta.root.ok_or(Error::Corrupt("missing R-tree root"))?;
+             charge_node(&mut remaining)?;
+-            let node = self.load_node(store, root)?;
++            let node = self.load_node(store, root, false)?;
+             if node.leaf || node.entries.len() != 1 {
+                 break;
+             }
+@@ -547,6 +563,7 @@ impl RTree {
+         &self,
+         store: &mut W,
+         block: BlockId,
++        admitted: bool,
+         target: SpatialEntry,
+         remaining: &mut Option<usize>,
+         level: usize,
+@@ -556,7 +573,7 @@ impl RTree {
+             return Err(Error::Corrupt("R-tree depth limit"));
+         }
+         charge_node(remaining)?;
+-        let mut node = self.load_node(store, block)?;
++        let mut node = self.load_node(store, block, admitted)?;
+         if node.leaf != (level == 0) {
+             return Err(Error::Corrupt("R-tree node level mismatch"));
+         }
+@@ -577,7 +594,7 @@ impl RTree {
+                 }
+                 let child = node.entries[index].block();
+                 if let Some(child_node) =
+-                    self.remove_at(store, child, target, remaining, level - 1, reinsert)?
++                    self.remove_at(store, child, true, target, remaining, level - 1, reinsert)?
+                 {
+                     if child_node.entries.len() >= MIN_FILL {
+                         node.entries[index].rect = child_node.bounds()?;
+@@ -611,7 +628,21 @@ impl RTree {
+     }
+     fn save_node<W: StoreWrite>(&self, store: &mut W, block: BlockId, node: &Node) -> Result<()> {
+         let bytes = Self::encode_node(node)?;
+-        store.write_block(self.id, block, 0, &bytes[..16 + node.entries.len() * 48])
++        // SAFETY: each caller loaded this node through root admission or a
++        // live descendant link in the same mutation, or just allocated it.
++        // All R-tree nodes own NODE_BYTES initialized bytes. No backing borrow
++        // survives the load; publication still advances the resource revision.
++        unsafe {
++            store.write_private_blocks(
++                self.id,
++                &[cdk_rsx_store::storage::PrivateWrite {
++                    address: block.payload_address()?,
++                    offset: 0,
++                    data: &bytes[..16 + node.entries.len() * 48],
++                }],
++                None,
++            )
++        }
+     }
+     fn encode_node(node: &Node) -> Result<[u8; NODE_BYTES]> {
+         if node.entries.is_empty() || node.entries.len() > FANOUT {
+@@ -629,7 +660,24 @@ impl RTree {
+         }
+         Ok(bytes)
+     }
+-    fn load_node<R: StoreRead>(&self, store: &R, block: BlockId) -> Result<Node> {
++    fn load_node<R: StoreRead>(&self, store: &R, block: BlockId, admitted: bool) -> Result<Node> {
++        if admitted {
++            // SAFETY: the operation admitted the live tree resource. This link
++            // came from one of its nodes, or a cursor created by this module
++            // whose tree/revision was rechecked before traversal. Codec-decoded
++            // frames always take checked admission below. Every node allocation
++            // initializes exactly NODE_BYTES; no free/reuse occurs while read.
++            return unsafe {
++                cdk_rsx_store::storage::read_private_block_with(
++                    store,
++                    self.id,
++                    block.payload_address()?,
++                    0,
++                    NODE_BYTES,
++                    Self::decode_node,
++                )
++            };
++        }
+         cdk_rsx_store::storage::read_bounded_block_with(
+             store,
+             self.id,
+@@ -754,8 +802,8 @@ impl Codec for SearchCursor {
+         for frame in &self.stack {
+             frame.node.offset.encode(out)?;
+             frame.node.incarnation.encode(out)?;
+-            out.push(frame.next as u8);
+-            out.push(frame.depth as u8);
++            out.push(frame.next);
++            out.push(frame.depth);
+         }
+         Ok(())
+     }
+@@ -773,12 +821,12 @@ impl Codec for SearchCursor {
+         }
+         let mut stack = Vec::with_capacity(count);
+         for bytes in bytes[HEADER_END..].as_chunks::<18>().0 {
+-            let next = usize::from(bytes[16]);
+-            let depth = usize::from(bytes[17]);
+-            if depth >= MAX_DEPTH {
++            let next = bytes[16];
++            let depth = bytes[17];
++            if usize::from(depth) >= MAX_DEPTH {
+                 return Err(Error::Codec("R-tree cursor depth out of range"));
+             }
+-            if next >= FANOUT {
++            if usize::from(next) >= FANOUT {
+                 return Err(Error::Codec("R-tree cursor position out of range"));
+             }
+             stack.push(Frame {
+@@ -788,6 +836,7 @@ impl Codec for SearchCursor {
+                 },
+                 next,
+                 depth,
++                admitted: false,
+             });
+         }
+         Ok(Self {
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+index 7b55274..f559d6a 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -776,6 +776,7 @@ fn allocation_order(len: u64) -> Result<u64> {
+     Ok(order)
+ }
+ 
++#[inline(always)]
+ fn get64(bytes: &[u8], at: usize) -> u64 {
+     u64::from_le_bytes(bytes[at..at + 8].try_into().unwrap())
+ }
+@@ -954,7 +955,7 @@ pub struct Read<'a, M: Memory> {
+ #[derive(Default)]
+ struct ReadCache {
+     descriptors: InlineCache<ResourceId, Descriptor>,
+-    blocks: InlineCache<(ResourceId, BlockId), Block>,
++    blocks: InlineCache<(ResourceId, BlockId), (u64, u64)>,
+     objects: InlineCache<ResourceId, ObjectAccess>,
+ }
+ impl<'a, M: Memory> Read<'a, M> {
+@@ -984,7 +985,7 @@ impl<'a, M: Memory> Read<'a, M> {
+         cache.descriptors.insert(id, d);
+         Ok(result)
+     }
+-    fn block(&self, resource: ResourceId, id: BlockId) -> Result<Block> {
++    fn block_access(&self, resource: ResourceId, id: BlockId) -> Result<(u64, u64)> {
+         let key = (resource, id);
+         if let Some(block) = self.cache.borrow().blocks.get(&key) {
+             // This immutable scope cannot retire or change a checked identity.
+@@ -1001,8 +1002,9 @@ impl<'a, M: Memory> Read<'a, M> {
+         if cache.blocks.len() == 128 {
+             cache.blocks.pop_first();
+         }
+-        cache.blocks.insert(key, block);
+-        Ok(block)
++        let access = (block.len, block.flags);
++        cache.blocks.insert(key, access);
++        Ok(access)
+     }
+     fn object(&self, resource: ResourceId, layout: ObjectType) -> Result<ObjectAccess> {
+         if let Some(access) = self.cache.borrow().objects.get(&resource) {
+@@ -1013,11 +1015,11 @@ impl<'a, M: Memory> Read<'a, M> {
+         let meta = self.meta(resource)?;
+         check_object(&meta, layout)?;
+         if let Some(root) = meta.root {
+-            let block = self.block(resource, root)?;
+-            if block.flags != 0 {
++            let (len, flags) = self.block_access(resource, root)?;
++            if flags != 0 {
+                 return Err(Error::WrongKind);
+             }
+-            if block.len < layout.size as u64 {
++            if len < layout.size as u64 {
+                 return Err(Error::Bounds);
+             }
+         }
+@@ -1434,6 +1436,7 @@ impl<M: Memory> Store<M> {
+             .read(self.node_location(offset, order)?, &mut b)?;
+         Ok(b[0] as u64)
+     }
++    #[inline(always)]
+     fn live_arena(&self, offset: u64) -> Result<Arena> {
+         let arena = self.arena(offset)?;
+         if arena.relative % MIN_BLOCK != 0 {
+@@ -1455,6 +1458,7 @@ impl<M: Memory> Store<M> {
+         self.memory.read(offset, &mut bytes)?;
+         self.decode_block(offset, arena, &bytes)
+     }
++    #[inline(always)]
+     fn decode_block(&self, offset: u64, arena: Arena, b: &[u8]) -> Result<Block> {
+         let order = u64::from(b[B_ORDER as usize]);
+         if order > MAX_ORDER || arena.relative % (MIN_BLOCK << order) != 0 {
+@@ -1740,8 +1744,8 @@ impl<M: Memory> StoreRead for Read<'_, M> {
+         offset: u64,
+         out: &mut [u8],
+     ) -> Result<()> {
+-        let b = self.block(resource, block)?;
+-        if offset.checked_add(out.len() as u64).ok_or(Error::Bounds)? > b.len {
++        let (len, _) = self.block_access(resource, block)?;
++        if offset.checked_add(out.len() as u64).ok_or(Error::Bounds)? > len {
+             return Err(Error::Bounds);
+         }
+         self.store
+@@ -1757,15 +1761,15 @@ impl<M: Memory> StoreRead for Read<'_, M> {
+         f: &mut dyn FnMut(&[u8]) -> Result<()>,
+     ) -> Result<()> {
+         if Storage::of_address(block.offset) == Storage::Retained {
+-            let capacity = self.block(resource, block)?.len;
++            let capacity = self.block_access(resource, block)?.0;
+             if capacity < minimum || capacity > maximum {
+                 return Err(Error::Corrupt("block allocation length"));
+             }
+             return with_scratch(&self.store.memory, &self.scratch, block, capacity, None, f);
+         }
+         let cached = self.cache.borrow().blocks.get(&(resource, block)).copied();
+-        let capacity = if let Some(admitted) = cached {
+-            admitted.len
++        let capacity = if let Some((len, _)) = cached {
++            len
+         } else {
+             let storage = self.descriptor_field(resource, |d| d.storage)?;
+             if let Some(admitted) = self.store.with_cold_bounded_block(
+@@ -1781,10 +1785,12 @@ impl<M: Memory> StoreRead for Read<'_, M> {
+                 if cache.blocks.len() == 128 {
+                     cache.blocks.pop_first();
+                 }
+-                cache.blocks.insert((resource, block), admitted);
++                cache
++                    .blocks
++                    .insert((resource, block), (admitted.len, admitted.flags));
+                 return Ok(());
+             }
+-            self.block(resource, block)?.len
++            self.block_access(resource, block)?.0
+         };
+         if capacity < minimum || capacity > maximum {
+             return Err(Error::Corrupt("block allocation length"));
+@@ -1798,12 +1804,12 @@ impl<M: Memory> StoreRead for Read<'_, M> {
+         range: Option<(u64, usize)>,
+         f: &mut dyn FnMut(&[u8]) -> Result<()>,
+     ) -> Result<()> {
+-        let capacity = self.block(resource, block)?.len;
++        let capacity = self.block_access(resource, block)?.0;
+         with_scratch(&self.store.memory, &self.scratch, block, capacity, range, f)
+     }
+ 
+     fn block_len(&self, resource: ResourceId, block: BlockId) -> Result<u64> {
+-        Ok(self.block(resource, block)?.len)
++        Ok(self.block_access(resource, block)?.0)
+     }
+ }
+ // Command-local caches retain checked allocation facts, never allocator list links.
+@@ -3087,6 +3093,83 @@ mod hybrid_allocator_tests {
+     use super::*;
+     use crate::{HybridMemory, VecMemory};
+ 
++    #[test]
++    fn immutable_admission_preserves_bounds_and_control_kind() -> Result<()> {
++        let owner = OwnerId(17_205);
++        let layout = ObjectType {
++            kind: 17,
++            schema: 205,
++            size: 8,
++        };
++        for storage in [Storage::Retained, Storage::Stable] {
++            let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++            let (ordinary, short, control) = store.write(owner, |write| {
++                write.with_storage(storage, |write| {
++                    let mut object = |len| -> Result<_> {
++                        let resource = write.create(layout.kind, layout.schema)?;
++                        let block = write.alloc_initialized(resource, 8, b"original")?;
++                        let mut meta = write.meta(resource)?;
++                        meta.root = Some(block);
++                        meta.len = len;
++                        write.set_meta(resource, meta)?;
++                        Ok((resource, block))
++                    };
++                    let ordinary = object(8)?;
++                    let short = object(9)?;
++                    let resource = write.create(layout.kind, layout.schema)?;
++                    let group = write.new_group(resource, AllocationRole::Index)?;
++                    // A malformed persisted object points at a real group control
++                    // block. Normal publication rejects this root already.
++                    let mut descriptor = write.descriptor(resource, false)?;
++                    descriptor.meta.root = Some(group.block);
++                    descriptor.meta.len = 8;
++                    write.save_descriptor(resource, &descriptor)?;
++                    Ok((ordinary, short, (resource, group.block)))
++                })
++            })?;
++            for bounded in [false, true] {
++                store.read(owner, |read| {
++                    // Cover ordinary header admission and stable fused admission,
++                    // then use their cached facts through different read APIs.
++                    for (resource, block) in [ordinary, short, control] {
++                        if bounded {
++                            read_bounded_block_with(read, resource, block, 0, 256, |_| Ok(()))?;
++                        } else {
++                            read.block_len(resource, block)?;
++                        }
++                    }
++                    read.with_object_bytes(ordinary.0, layout, 0, 8, &mut |bytes| {
++                        assert_eq!(bytes, b"original");
++                        Ok(())
++                    })?;
++                    assert_eq!(read.block_len(ordinary.0, ordinary.1)?, 8);
++                    assert_eq!(
++                        read.read_block(ordinary.0, ordinary.1, 1, &mut [0; 8]),
++                        Err(Error::Bounds)
++                    );
++                    assert_eq!(
++                        read.with_object_bytes(
++                            short.0,
++                            ObjectType { size: 9, ..layout },
++                            0,
++                            9,
++                            &mut |_| panic!("short allocation must not reach object decoder")
++                        ),
++                        Err(Error::Bounds)
++                    );
++                    assert_eq!(
++                        read.with_object_bytes(control.0, layout, 0, 8, &mut |_| panic!(
++                            "control block must not reach object decoder"
++                        )),
++                        Err(Error::WrongKind)
++                    );
++                    Ok(())
++                })?;
++            }
++        }
++        Ok(())
++    }
++
+     #[test]
+     fn inline_cache_promotes_and_replaces_without_losing_entries() {
+         let mut cache = InlineCache::default();

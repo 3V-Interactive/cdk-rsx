@@ -1,0 +1,315 @@
+--- a/ver1/crates/cdk-rsx-store/tests/object_preflight.rs
++++ b/ver1/crates/cdk-rsx-store/tests/object_preflight.rs
+@@ -114,7 +114,7 @@
+     })
+ }
+ 
+-fn field(read: &impl StoreRead, id: ResourceId) -> Result<Vec<u8>> {
++fn field(read: &(impl StoreRead + ?Sized), id: ResourceId) -> Result<Vec<u8>> {
+     let mut result = Vec::new();
+     read.with_object_bytes(id, OBJECT, FIELD_OFFSET, FIELD_LEN, &mut |bytes| {
+         assert_eq!(bytes.len(), FIELD_LEN);
+@@ -125,7 +125,7 @@
+ }
+ 
+ fn check_windows(
+-    read: &impl StoreRead,
++    read: &(impl StoreRead + ?Sized),
+     id: ResourceId,
+     root: BlockId,
+     tier: Storage,
+@@ -149,7 +149,7 @@
+         .copied()
+         .filter(|e| e.kind == ReadKind::Window)
+         .collect();
+-    if query && tier == Storage::Stable {
++    if tier == Storage::Stable {
+         assert_eq!(
+             windows,
+             [ReadEvent {
+@@ -180,7 +180,7 @@
+ }
+ 
+ #[test]
+-fn cold_fixed_field_fuses_only_immutable_stable_admission_then_reads_narrowly() -> Result<()> {
++fn cold_fixed_field_fuses_stable_admission_in_both_scopes_then_reads_narrowly() -> Result<()> {
+     for tier in [Storage::Retained, Storage::Stable] {
+         let (mut store, trace) = store()?;
+         // Logical layout is 32 bytes, but its allocation has room to grow.
+@@ -190,6 +190,14 @@
+         })?;
+         store.write(OWNER, |write| {
+             check_windows(write, id, root, tier, false, &trace)
++        })?;
++        // No scope-local admission survives opening a new Store instance.
++        let mut store = Store::open(store.into_memory())?;
++        store.write(OWNER, |write| {
++            check_windows(write, id, root, tier, false, &trace)
++        })?;
++        store.read(OWNER, |read| {
++            check_windows(read, id, root, tier, true, &trace)
+         })?;
+     }
+     Ok(())
+@@ -225,7 +233,7 @@
+             offset: local_root + header + OFFSET as u64,
+             len: 3,
+         };
+-        store.read(OWNER, |read| {
++        let check = |read: &dyn StoreRead| -> Result<()> {
+             trace.borrow_mut().clear();
+             read.with_object_bytes(id, LARGE, OFFSET, 3, &mut |bytes| {
+                 assert_eq!(bytes, b"far");
+@@ -254,13 +262,15 @@
+             })?;
+             assert_eq!(*trace.borrow(), [narrow]);
+             Ok(())
+-        })?;
++        };
++        store.read(OWNER, |read| check(read))?;
++        store.write(OWNER, |write| check(write))?;
+     }
+     Ok(())
+ }
+ 
+ fn rejected(
+-    read: &impl StoreRead,
++    read: &(impl StoreRead + ?Sized),
+     id: ResourceId,
+     layout: ObjectType,
+     offset: usize,
+@@ -286,13 +296,10 @@
+     for tier in [Storage::Retained, Storage::Stable] {
+         let (mut store, _) = store()?;
+         let (id, _) = store.write(OWNER, |write| create(write, tier, 96, ORIGINAL))?;
+-        for (offset, len) in [(OBJECT.size, 1), (usize::MAX, 2)] {
+-            store.read(OWNER, |read| {
++        let check = |read: &dyn StoreRead| -> Result<()> {
++            for (offset, len) in [(OBJECT.size, 1), (usize::MAX, 2)] {
+                 rejected(read, id, OBJECT, offset, len, Error::Bounds);
+-                Ok(())
+-            })?;
+-        }
+-        store.read(OWNER, |read| {
++            }
+             rejected(
+                 read,
+                 id,
+@@ -304,15 +311,43 @@
+                 FIELD_LEN,
+                 Error::SchemaMismatch,
+             );
+-            Ok(())
+-        })?;
++            rejected(
++                read,
++                id,
++                ObjectType {
++                    kind: OBJECT.kind + 1,
++                    ..OBJECT
++                },
++                FIELD_OFFSET,
++                FIELD_LEN,
++                Error::WrongKind,
++            );
++            Ok(())
++        };
++        store.read(OWNER, |read| check(read))?;
++        store.write(OWNER, |write| check(write))?;
+         store.read(OwnerId(OWNER.0 + 1), |read| {
+             rejected(read, id, OBJECT, FIELD_OFFSET, FIELD_LEN, Error::WrongOwner);
++            Ok(())
++        })?;
++        store.write(OwnerId(OWNER.0 + 1), |write| {
++            rejected(
++                write,
++                id,
++                OBJECT,
++                FIELD_OFFSET,
++                FIELD_LEN,
++                Error::WrongOwner,
++            );
+             Ok(())
+         })?;
+         store.write(OWNER, |write| write.retire(id))?;
+         store.read(OWNER, |read| {
+             rejected(read, id, OBJECT, FIELD_OFFSET, FIELD_LEN, Error::Retired);
++            Ok(())
++        })?;
++        store.write(OWNER, |write| {
++            rejected(write, id, OBJECT, FIELD_OFFSET, FIELD_LEN, Error::Retired);
+             Ok(())
+         })?;
+     }
+@@ -330,6 +365,10 @@
+             rejected(read, short, OBJECT, 0, 3, Error::Bounds);
+             Ok(())
+         })?;
++        store.write(OWNER, |write| {
++            rejected(write, short, OBJECT, 0, 3, Error::Bounds);
++            Ok(())
++        })?;
+         let (stale, foreign, control) = store.write(OWNER, |write| {
+             Ok((
+                 create(write, tier, 96, ORIGINAL)?,
+@@ -343,8 +382,8 @@
+         memory.write(stale.1.offset, &(stale.1.incarnation + 1).to_le_bytes())?;
+         memory.write(foreign.1.offset + 8, &stale.0.slot().to_le_bytes())?;
+         memory.write(control.1.offset + 29, &[1])?;
+-        let store = Store::open(memory)?;
+-        store.read(OWNER, |read| {
++        let mut store = Store::open(memory)?;
++        let check = |read: &dyn StoreRead| -> Result<()> {
+             rejected(
+                 read,
+                 stale.0,
+@@ -370,7 +409,9 @@
+                 Error::WrongKind,
+             );
+             Ok(())
+-        })?;
++        };
++        store.read(OWNER, |read| check(read))?;
++        store.write(OWNER, |write| check(write))?;
+     }
+     Ok(())
+ }
+@@ -385,7 +426,7 @@
+                 create(write, tier, 96, &[b'!'; 32])?.0,
+             ))
+         })?;
+-        store.read(OWNER, |read| {
++        let check = |read: &dyn StoreRead| -> Result<()> {
+             read.with_object_bytes(a, OBJECT, FIELD_OFFSET, FIELD_LEN, &mut |outer| {
+                 assert_eq!(outer, b"abc");
+                 assert_eq!(field(read, b)?, b"!!!");
+@@ -393,7 +434,9 @@
+                 assert_eq!(outer, b"abc");
+                 Ok(())
+             })
+-        })?;
++        };
++        store.read(OWNER, |read| check(read))?;
++        store.write(OWNER, |write| check(write))?;
+     }
+     Ok(())
+ }
+@@ -407,6 +450,8 @@
+             assert_eq!(field(write, id)?, b"abc");
+             write.write_object_bytes(id, OBJECT, FIELD_OFFSET, b"NEW")?;
+             assert_eq!(field(write, id)?, b"NEW");
++            write.write_block(id, previous, 0, &[b'?'; 32])?;
++            assert_eq!(field(write, id)?, b"???");
+             let root = write.alloc_initialized(id, 96, &[b'!'; 32])?;
+             let mut meta = write.meta(id)?;
+             meta.root = Some(root);
+@@ -416,7 +461,11 @@
+             assert_eq!(field(write, id)?, b"!!!");
+             Ok(())
+         })?;
+-        let store = Store::open(store.into_memory())?;
++        let mut store = Store::open(store.into_memory())?;
++        store.write(OWNER, |write| {
++            assert_eq!(field(write, id)?, b"!!!");
++            Ok(())
++        })?;
+         store.read(OWNER, |read| {
+             assert_eq!(field(read, id)?, b"!!!");
+             Ok(())
+@@ -424,3 +473,96 @@
+     }
+     Ok(())
+ }
++
++#[test]
++fn fused_write_admission_does_not_survive_free_retirement_or_reuse() -> Result<()> {
++    for tier in [Storage::Retained, Storage::Stable] {
++        let (mut store, _) = store()?;
++        let (id, previous) = store.write(OWNER, |write| create(write, tier, 96, ORIGINAL))?;
++        store.write(OWNER, |write| {
++            assert_eq!(field(write, id)?, b"abc");
++            write.free(id, previous)?;
++            rejected(
++                write,
++                id,
++                OBJECT,
++                FIELD_OFFSET,
++                FIELD_LEN,
++                Error::Corrupt("object root missing"),
++            );
++            let root = write.alloc_initialized(id, 96, &[b'!'; 32])?;
++            assert_eq!(root.offset, previous.offset);
++            assert_ne!(root.incarnation, previous.incarnation);
++            let mut meta = write.meta(id)?;
++            meta.root = Some(root);
++            write.set_meta(id, meta)?;
++            assert_eq!(field(write, id)?, b"!!!");
++            let mut old = [0; FIELD_LEN];
++            assert_eq!(
++                write.read_block(id, previous, FIELD_OFFSET as u64, &mut old),
++                Err(Error::StaleHandle)
++            );
++            write.retire(id)?;
++            rejected(write, id, OBJECT, FIELD_OFFSET, FIELD_LEN, Error::Retired);
++            assert!(write.reclaim_step(16)? > 0);
++            rejected(
++                write,
++                id,
++                OBJECT,
++                FIELD_OFFSET,
++                FIELD_LEN,
++                Error::StaleHandle,
++            );
++            let (replacement, _) = create(write, tier, 96, ORIGINAL)?;
++            assert_eq!(replacement.slot(), id.slot());
++            assert_ne!(replacement.serial(), id.serial());
++            assert_eq!(field(write, replacement)?, b"abc");
++            rejected(
++                write,
++                id,
++                OBJECT,
++                FIELD_OFFSET,
++                FIELD_LEN,
++                Error::StaleHandle,
++            );
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
++
++#[test]
++fn typed_full_record_and_fixed_field_writes_share_current_object_bytes() -> Result<()> {
++    use cdk_rsx_store::object::Object;
++    for tier in [Storage::Retained, Storage::Stable] {
++        let (mut store, _) = store()?;
++        let object = store.write(OWNER, |write| {
++            write.with_storage(tier, |write| Object::new(write, [1u64, 2, 3, 4]))
++        })?;
++        store.write(OWNER, |write| {
++            let alias = object;
++            assert_eq!(alias.get(write)?, [1, 2, 3, 4]);
++            let meta = write.meta(object.resource())?;
++            let layout = ObjectType {
++                kind: meta.kind,
++                schema: meta.schema,
++                size: 32,
++            };
++            write.write_object_bytes(object.resource(), layout, 8, &9u64.to_le_bytes())?;
++            assert_eq!(alias.get(write)?, [1, 9, 3, 4]);
++            object.set(write, [11, 12, 13, 14])?;
++            assert_eq!(alias.get(write)?, [11, 12, 13, 14]);
++            write.with_object_bytes(object.resource(), layout, 8, 8, &mut |bytes| {
++                assert_eq!(bytes, 12u64.to_le_bytes());
++                Ok(())
++            })?;
++            Ok(())
++        })?;
++        let mut store = Store::open(store.into_memory())?;
++        store.write(OWNER, |write| {
++            assert_eq!(object.get(write)?, [11, 12, 13, 14]);
++            Ok(())
++        })?;
++    }
++    Ok(())
++}

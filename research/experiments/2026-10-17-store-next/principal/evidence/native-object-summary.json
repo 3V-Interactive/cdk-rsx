@@ -1,0 +1,181 @@
+{
+  "status": "complete",
+  "source_commit": "7233fe312c77a45fe4779bc0da91881fc4494001",
+  "native_counts_are_not_ic_performance_evidence": true,
+  "unique_sdk_test_functions": 75,
+  "unique_native_canister_test_functions": 2,
+  "runs": [
+    {
+      "path": "evidence-object-native-store.log",
+      "sha256": "b1b7f896f4e69871baeb419b8844596a7c774c46729b50529b682c6d080ca15e",
+      "executed_test_groups": [
+        [
+          13,
+          0,
+          0
+        ],
+        [
+          17,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ]
+      ],
+      "passed_executions": 34,
+      "archive": "evidence-object-native-store.log.gz"
+    },
+    {
+      "path": "evidence-object-native-map.log",
+      "sha256": "5197cb93ece7d8f2b1da361f8ee9aa24d2532b8f0210fff7e11a1adbe7442b3e",
+      "executed_test_groups": [
+        [
+          26,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "passed_executions": 40,
+      "archive": "evidence-object-native-map.log.gz"
+    },
+    {
+      "path": "evidence-object-native-collections.log",
+      "sha256": "b852424705eb47b420807b8ce3ae3ad7695711da006f1b081b56f8a007e229c0",
+      "executed_test_groups": [
+        [
+          3,
+          0,
+          0
+        ]
+      ],
+      "passed_executions": 3,
+      "archive": "evidence-object-native-collections.log.gz"
+    },
+    {
+      "path": "evidence/object-only/native-service.log",
+      "sha256": "29cc9cfac6ea7ad7909685d0e0f9f0f22d3940b10158ccb787724346522df637",
+      "executed_test_groups": [
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "passed_executions": 1,
+      "archive": "evidence/object-only/native-service.log.gz"
+    },
+    {
+      "path": "evidence/sequence-object-only/native-service.log",
+      "sha256": "74f3f5e7bc9702a0c6bbbfd04c438730cb0887675aac66b96f6f9abb97da1e63",
+      "executed_test_groups": [
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "passed_executions": 1,
+      "archive": "evidence/sequence-object-only/native-service.log.gz"
+    }
+  ],
+  "commands": [
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "-p",
+      "cdk-rsx-store",
+      "--all-features",
+      "--test",
+      "codecs",
+      "--test",
+      "object_layout",
+      "--test",
+      "principal_fields",
+      "--test",
+      "principal_layout",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "-p",
+      "cdk-rsx-collections",
+      "--all-features",
+      "--lib",
+      "--test",
+      "bounded_codecs",
+      "--test",
+      "map_packed_branches",
+      "--test",
+      "map_packed_leaf",
+      "--test",
+      "principal_map",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "--",
+      "--nocapture"
+    ],
+    [
+      "cargo",
+      "test",
+      "--offline",
+      "--locked",
+      "--manifest-path",
+      "ver1/Cargo.toml",
+      "-p",
+      "cdk-rsx-collections",
+      "--all-features",
+      "--test",
+      "principal_map",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "--",
+      "--nocapture"
+    ]
+  ],
+  "note": "The Collections group ran before the third Principal test was added; its final three-test run is recorded separately. Repeated functions are not counted twice in the unique total.",
+  "feature_isolation": "evidence-object-feature-isolation.log",
+  "formatting": "evidence-object-format.log",
+  "object_const_negative_control": "evidence/const-object-control.json",
+  "whitespace_check": "git diff --check passed",
+  "shared_target_builds_finished": true
+}

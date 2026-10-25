@@ -1,0 +1,476 @@
+{
+  "status": "complete",
+  "jobs": 10,
+  "effective_jobs": 10,
+  "started_unix_ms": 1792196715356,
+  "workers": [
+    {
+      "id": "node-store-retained-100000",
+      "status": "complete",
+      "pid": 1897069,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715385,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0001/api.json",
+      "driver_cleanup": {
+        "pid": 1897069,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897262,
+          "start": "29662509",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/piroi411s",
+      "samples": 31,
+      "sha256": "5af45711bbd67eb5df171ac04eda364406c570daa5fcbea49bc045311fd783c5",
+      "finished_unix_ms": 1792196724687
+    },
+    {
+      "id": "node-store-stable-100000",
+      "status": "complete",
+      "pid": 1897071,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715386,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0002/api.json",
+      "driver_cleanup": {
+        "pid": 1897071,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897280,
+          "start": "29662509",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p025wojfv",
+      "samples": 31,
+      "sha256": "edefbf07a1ae3f81917bc55b888ba984983e97372b420022a5dd71c4cd39d152",
+      "finished_unix_ms": 1792196724887
+    },
+    {
+      "id": "map-retained-10000",
+      "status": "complete",
+      "pid": 1897074,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715386,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "map"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0003/api.json",
+      "driver_cleanup": {
+        "pid": 1897074,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897401,
+          "start": "29662509",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pqbplpd88",
+      "samples": 92,
+      "sha256": "048380a7c621ee981fdb739b738458dfb205b657da848023ede1662f6c09e2d0",
+      "finished_unix_ms": 1792196724182
+    },
+    {
+      "id": "map-stable-10000",
+      "status": "complete",
+      "pid": 1897072,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715387,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "map"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0004/api.json",
+      "driver_cleanup": {
+        "pid": 1897072,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897331,
+          "start": "29662509",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p0zillapo",
+      "samples": 92,
+      "sha256": "498a7c6c880a52d8d5dec15ebf9d0d9e080a01e501ca992f4493af3a353ab7e6",
+      "finished_unix_ms": 1792196724076
+    },
+    {
+      "id": "set-retained-10000",
+      "status": "complete",
+      "pid": 1897076,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715388,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0005/api.json",
+      "driver_cleanup": {
+        "pid": 1897076,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897410,
+          "start": "29662510",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p4jz4kcfe",
+      "samples": 60,
+      "sha256": "7fdc04b00e4024d06185367aa5dcc9b17da709d715a4f8d81f9b5caacf956b8c",
+      "finished_unix_ms": 1792196724380
+    },
+    {
+      "id": "set-stable-10000",
+      "status": "complete",
+      "pid": 1897078,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715389,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0006/api.json",
+      "driver_cleanup": {
+        "pid": 1897078,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897450,
+          "start": "29662510",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pymztv5pp",
+      "samples": 60,
+      "sha256": "e1e08e2dd4ac9aa59f1ed867c0a5c236f3b6175acb391fce2394ab86cbf2a750",
+      "finished_unix_ms": 1792196724493
+    },
+    {
+      "id": "node-store-retained-10000",
+      "status": "complete",
+      "pid": 1897079,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715390,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0007/api.json",
+      "driver_cleanup": {
+        "pid": 1897079,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897485,
+          "start": "29662510",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/p25i1e411",
+      "samples": 31,
+      "sha256": "cc036a6fa10d5cfea167e0c66565644e766e63e5f66625a2da7b3d619c999af4",
+      "finished_unix_ms": 1792196719222
+    },
+    {
+      "id": "node-store-stable-10000",
+      "status": "complete",
+      "pid": 1897084,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715392,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "node-store"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          10000
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0008/api.json",
+      "driver_cleanup": {
+        "pid": 1897084,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897518,
+          "start": "29662510",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/prqcr9x7d",
+      "samples": 31,
+      "sha256": "06a48f3721edb59bcbe2e9597dcd6f8b3b832e5908354e54bcc70de4a439defd",
+      "finished_unix_ms": 1792196719223
+    },
+    {
+      "id": "set-retained-100",
+      "status": "complete",
+      "pid": 1897089,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715392,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "retained"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0009/api.json",
+      "driver_cleanup": {
+        "pid": 1897089,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897537,
+          "start": "29662510",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pf8wpv771",
+      "samples": 60,
+      "sha256": "68ee8939f8dd38847cbbdbb6d3dcab70bb2534db91b5e3ed8b445db327dd4eec",
+      "finished_unix_ms": 1792196720278
+    },
+    {
+      "id": "set-stable-100",
+      "status": "complete",
+      "pid": 1897092,
+      "exit_code": 0,
+      "started_unix_ms": 1792196715393,
+      "role": "measurement",
+      "selection": {
+        "kinds": [
+          "set"
+        ],
+        "placements": [
+          "stable"
+        ],
+        "sizes": [
+          100
+        ],
+        "trials": 1
+      },
+      "output": "workers/worker-0010/api.json",
+      "driver_cleanup": {
+        "pid": 1897092,
+        "signals": [],
+        "reaped": true,
+        "exit_code": 0
+      },
+      "server_cleanup": [
+        {
+          "pid": 1897547,
+          "start": "29662510",
+          "signals": [
+            "SIGTERM"
+          ],
+          "final_state": "gone",
+          "stopped": true
+        }
+      ],
+      "temporary_removed": true,
+      "temporary_directory": "/srv/shared/code/icrustmem/bench/tmp/pme4m9qis",
+      "samples": 60,
+      "sha256": "20151b6b2738e648e7be6f6071a32980d3ad0aeef2ad78c6b8580383ce7fa189",
+      "finished_unix_ms": 1792196720477
+    }
+  ],
+  "errors": [],
+  "plan_sha256": "0854351800e08bf45931cc2206061f5a463ac5c0278037bd10c97aa9bb8c94fd",
+  "launcher_sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+  "before": {
+    "checked_unix_ms": 1792196715357,
+    "status": "verified",
+    "plan_sha256": "0854351800e08bf45931cc2206061f5a463ac5c0278037bd10c97aa9bb8c94fd",
+    "launcher_sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "runner_sha256": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+    "source_manifest_sha256": "3fb1079aa59de8593ca3553c5026256444f076ab96e705e2e67aa1dc366ede9f",
+    "artifacts": {
+      "artifacts/api/node-store-retained.wasm": "754820606fd39bd73557390d50d9d4805b13b6ccbb63f12604fa4128b82c063c",
+      "artifacts/api/node-store-stable.wasm": "27ac2d7c1bf0ec9a46f3c455e568901db0133f6d3318eb5550ed39b61cd6964a",
+      "artifacts/api/map-retained.wasm": "6b20cefc6c0782374c3704dff73fbd483953fced9cf91badb622380617568d81",
+      "artifacts/api/map-stable.wasm": "a15a38979337cc33c6532ca3d67e3549e843ae7f6caa83b969c6d9cc33c49b2b",
+      "artifacts/api/set-retained.wasm": "2a07ef4b81b695ffb354a3408b95dbbb11ac5aa43e8c23dcbfad8549fdf25d0d",
+      "artifacts/api/set-stable.wasm": "8531a3b61fc153c3ee842f14c546f51de7bacf9d5e5d75d28a3da6ac56815c1c"
+    },
+    "source_files": 330
+  },
+  "after": {
+    "checked_unix_ms": 1792196724888,
+    "status": "verified",
+    "plan_sha256": "0854351800e08bf45931cc2206061f5a463ac5c0278037bd10c97aa9bb8c94fd",
+    "launcher_sha256": "f4962a202ed812d3fb7caf04083e936d5e144d823f2d0a790b801f31f5916c6f",
+    "runner_sha256": "06b794baaa7ce7d483d7ef07a037172d38a571f8eb2fcedf707dcc11e6afa26e",
+    "source_manifest_sha256": "3fb1079aa59de8593ca3553c5026256444f076ab96e705e2e67aa1dc366ede9f",
+    "artifacts": {
+      "artifacts/api/node-store-retained.wasm": "754820606fd39bd73557390d50d9d4805b13b6ccbb63f12604fa4128b82c063c",
+      "artifacts/api/node-store-stable.wasm": "27ac2d7c1bf0ec9a46f3c455e568901db0133f6d3318eb5550ed39b61cd6964a",
+      "artifacts/api/map-retained.wasm": "6b20cefc6c0782374c3704dff73fbd483953fced9cf91badb622380617568d81",
+      "artifacts/api/map-stable.wasm": "a15a38979337cc33c6532ca3d67e3549e843ae7f6caa83b969c6d9cc33c49b2b",
+      "artifacts/api/set-retained.wasm": "2a07ef4b81b695ffb354a3408b95dbbb11ac5aa43e8c23dcbfad8549fdf25d0d",
+      "artifacts/api/set-stable.wasm": "8531a3b61fc153c3ee842f14c546f51de7bacf9d5e5d75d28a3da6ac56815c1c"
+    },
+    "source_files": 330
+  },
+  "finished_unix_ms": 1792196724917
+}

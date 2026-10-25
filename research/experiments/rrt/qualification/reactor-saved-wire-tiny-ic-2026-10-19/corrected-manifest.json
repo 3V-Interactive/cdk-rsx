@@ -1,0 +1,46 @@
+{
+  "server": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+  "variants": [
+    {
+      "name": "control",
+      "ordinary": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-wire-ic-neutral/control/canonical/rrt-reactor-probe.wasm",
+      "observer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-wire-ic-neutral/control/observer.wasm",
+      "receipt": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-wire-ic-neutral/control/observer-receipt.json"
+    },
+    {
+      "name": "candidate",
+      "ordinary": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-wire-ic-neutral/candidate/canonical/rrt-reactor-probe.wasm",
+      "observer": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-wire-ic-neutral/candidate/observer.wasm",
+      "receipt": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/saved-wire-ic-neutral/candidate/observer-receipt.json"
+    }
+  ],
+  "settings": {
+    "canisters": 2,
+    "subnets": 2,
+    "instruction_budget": 1000000000,
+    "max_callbacks": 40,
+    "reserved_control": 4,
+    "max_batch_items": 1024,
+    "max_batch_bytes": 1900000,
+    "retry_millis": 1000,
+    "max_retry_millis": 60000,
+    "call_timeout_millis": 10000,
+    "body_sizes": [
+      48,
+      198,
+      304,
+      65537
+    ],
+    "items": [
+      1,
+      128
+    ],
+    "modes": [
+      "notify",
+      "request_reply"
+    ],
+    "reclaim_budget": 8
+  },
+  "primary": "All complete entries from queue through deferred prepare/encoding,receive/ACK,consume and boundedcleanup. Queue separately reported, not hidden. Native old-base data not treated as cache-base timings.",
+  "fixture_correction": "SCREEN_MODE disables only lifecycle large-frame observation symmetrically; candidate encode has no extra observation decode. All checks and production tracing/policy remain active."
+}

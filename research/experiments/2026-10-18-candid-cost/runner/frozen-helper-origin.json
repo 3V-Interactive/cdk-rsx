@@ -1,0 +1,8 @@
+{
+  "revision": "2f1a09e",
+  "path": "bench/app-scenarios/runner/src/main.rs",
+  "selection": "exact source lines2 through the prefix before fn cohort; leading module doc omitted for include!; typed transport, independent oracle, population and cases unchanged",
+  "complete_source_sha256": "95a98a5a08ce4eabc7dbe0989b13f3ac341ae40d6c7b05e011faacc4fc49691e",
+  "copied_prefix_sha256": "5b84638af5fd0772abdbf9e9a82168fa06df7792f76b29cefd3932197a021ea2",
+  "protocol_source_sha256": "06482fa0fa5fa9b589d20c416206bda158110120a6651d02153fd7f03f2c27c4"
+}

@@ -1,0 +1,58 @@
+{
+  "scope": "Independent read-only frozen87e Takt source and full8 observed/ordinary audit. No build or benchmark repeated. Primitive lifecycle remains separate from retargeted engine lifecycle.",
+  "runtimeRevision": "87e836c4",
+  "passed": true,
+  "sourceReview": "No blocker found. Captured writes replace private logical keys without resurrecting removed heads; checked monotonic IDs and no exported head aliases are essential. ValueSlot384/64 fixes head width independently of genericD/E and preserves full externalCell fallback. Empty-only terminal trim retires ordinary per-execution map backing without discarding nonempty/addressed nodes.",
+  "reviewedSourceFiles": [
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/engine.rs",
+      "bytes": 84350,
+      "sha256": "5cfff346f00de7a32d25a232bbb789a0da53401f707597226fbfb1bcb4d63c66"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/memory/v1.rs",
+      "bytes": 12416,
+      "sha256": "a72485435e2763045ca0f7dd92c9b344e7b43c68c54275b43179c55a4d56abce"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-takt/src/migration.rs",
+      "bytes": 40001,
+      "sha256": "c69db380fa7038cf16eefc1a7c2ea97fd5d41803890016a7687ed2b947a3c87c"
+    }
+  ],
+  "full8": {
+    "wholeInstructionsControl": 1196059712206,
+    "wholeInstructionsCandidate": 1093159110917,
+    "instructionChangePercent": -8.603299671319187,
+    "returningEntriesControl": 31710,
+    "returningEntriesCandidate": 30645,
+    "rounds": [
+      217,
+      212
+    ],
+    "batches": [
+      "4610",
+      "4264"
+    ],
+    "ordinaryObserverPlacementAndLatencyExact": true,
+    "allWorkAndTailsExact": true,
+    "callbackClosureAndCleanupZero": true,
+    "canonicalBlockSamplesEach": 512,
+    "ordinaryRawReusedFromArchivedPacket": "8565ebb7/candidate-full-ordinary/raw.json.gz"
+  },
+  "retentionFixScope": {
+    "commit": "32b1b3be",
+    "accepted_main_commit": "a7502038",
+    "max_results_per_typed_engine": 4096,
+    "upper_bound_total_workflows_per_canister": 2400,
+    "typed_engines_per_canister": 7,
+    "scope": "The result-retention eviction branch is inactive because even the total population per canister is below each typed engine limit; this does not qualify that independent correctness fix."
+  },
+  "limits": [
+    "Limits,callbacks,timing,payload bounds and delivery settings remain matched",
+    "Canonical fresh-interface and retargeted engine KEEP/async lifecycle gates remain separate",
+    "Successful full8 work doesnotqualify existing terminal/nonempty parity gaps",
+    "Full8 gain is not2xMotoko or a projection from shortscreen",
+    "Retained certificate-prefix observation preserved; no all-finalhash claim"
+  ]
+}

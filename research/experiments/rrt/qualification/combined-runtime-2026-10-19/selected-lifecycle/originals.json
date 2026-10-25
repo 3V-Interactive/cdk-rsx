@@ -1,0 +1,73 @@
+{
+  "receipt.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/receipt.json",
+    "sha256": "dd49764482473bbfe7725ef0ecad34ebae162f77911813e5e4e25b4506edb877",
+    "bytes": 8238
+  },
+  "build-receipt.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/build-receipt.json",
+    "sha256": "23bb7e367d610d252f5d0d5d2341ffe6ec76abd83b1f93856f585ee1389bd10c",
+    "bytes": 1689
+  },
+  "results.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/results.json",
+    "sha256": "3b6cbbf050b2fae55730fe74ee7b41e1b898e19bd8a66080d4c412c0238ddd5b",
+    "bytes": 4089
+  },
+  "v1/rrt-takt-probe.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/v1/rrt-takt-probe.build.json",
+    "sha256": "972e5155649321602a954fd2734e673232215e0fa5805e3170fa2821b28e1c2f",
+    "bytes": 1412
+  },
+  "v1/rrt-takt-probe.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/v1/rrt-takt-probe.SHA256SUMS",
+    "sha256": "1e215331a964c0dd4d1a35fe8047f49aea90703289665d04148f1364be434531",
+    "bytes": 545
+  },
+  "v2/rrt-takt-probe.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/v2/rrt-takt-probe.build.json",
+    "sha256": "89f152c7f3824ab91bccac4aab65aae42e65a401aa8799b800c8102ee2140ae1",
+    "bytes": 1474
+  },
+  "v2/rrt-takt-probe.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/v2/rrt-takt-probe.SHA256SUMS",
+    "sha256": "a6a8c81ccf54c699de6fdbbc42149114660685e6b3b161ef1b3223b5f59ac8ad",
+    "bytes": 545
+  },
+  "bad/rrt-takt-probe.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/bad/rrt-takt-probe.build.json",
+    "sha256": "43504ed9e8c009282c77871f6aa386ec97033d7ee1e7bbae2c7a3c5a6d08008e",
+    "bytes": 1474
+  },
+  "bad/rrt-takt-probe.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/bad/rrt-takt-probe.SHA256SUMS",
+    "sha256": "86b2f0c41a0a6a1825ffefebb2abaa26247e29233d90df57523ce2ff7ea5dd6e",
+    "bytes": 545
+  },
+  "changed/rrt-takt-probe.build.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/changed/rrt-takt-probe.build.json",
+    "sha256": "dd4dd80a8f6bea6cb75e14c840d43632f7644f5fdc8c951cb3be13694a93aa9c",
+    "bytes": 1486
+  },
+  "changed/rrt-takt-probe.SHA256SUMS": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/changed/rrt-takt-probe.SHA256SUMS",
+    "sha256": "33cba98bc9656fa9b471fd8863a421a3c641a11d2500c5e30baebccccccf8d46",
+    "bytes": 545
+  },
+  "source-inputs.json.gz": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/source-before.json",
+    "original_sha256": "150acd00d850c3beb046b5ac606e2886f92e63eabd4ebe60807196d7d8dd3217",
+    "original_bytes": 74481,
+    "before_after_equal": true
+  },
+  "reproduce-run.py": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle-driver/run.py",
+    "sha256": "c71fa4c047361c52e5e9aca2546932a4c2fc899bef8c821a1e1330022e0d5596",
+    "bytes": 5377
+  },
+  "independent-review.json": {
+    "source": "/srv/shared/code/icrustmem/rrt/tmp/perf-round8/rrt-direct-wire-final-lifecycle/independent-review.json",
+    "sha256": "c946089e5dc1def3308024cc035d7b1d42448a54949c4774f26ef255a3cfed93",
+    "bytes": 5554
+  }
+}

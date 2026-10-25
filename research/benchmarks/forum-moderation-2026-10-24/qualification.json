@@ -1,0 +1,447 @@
+{
+  "format": 1,
+  "status": "ACCEPTED_SCOPED_MODERATION_EVIDENCE_NOT_FULL_LARGE_PROTOCOL_PASS",
+  "scope": "Composed, explicitly separated qualification. Root approved bounded completion of uncovered fixture path; original Large failure remains immutable. No combined fullLarge PASS, cross-schema upgrade/performance ratio, exhaustive Large memory/private enumeration or new SDK control runtime claim. Raw SDK/source archives local only.",
+  "publication": "Draft for root review; receipts below are complete for their stated scopes.",
+  "small": {
+    "status": "ACCEPTED_FRESH_SMALL_BUSINESS_WHOLE_CALL_RECOVERY_BASELINE",
+    "acceptance": {
+      "localPath": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-small-03-acceptance.json",
+      "bytes": 8401,
+      "sha256": "09fa82fea58cdc2d7c42648755653e2ab732b66ae9dcac0924617973d45eb2f5"
+    },
+    "counts": {
+      "savedRows": 189,
+      "savedRowPhysicalRpcs": 2856,
+      "primaryRows": 122,
+      "primaryLogicalSamples": 1907,
+      "primaryPhysicalRpcs": 2451,
+      "newRows": 15,
+      "newLogicalSamples": 240,
+      "newPhysicalRpcs": 304,
+      "newQueryRpcs": 160,
+      "newUpdateRpcs": 144
+    },
+    "lifecycleStatus": "PASS",
+    "lifecycleStages": 25,
+    "stageNames": [
+      "stable-body-replacement",
+      "stable-bio-replacement",
+      "existing-private-thread-text-nonce-notice",
+      "new-private-thread-text-nonce-notice",
+      "private-notification-watermark",
+      "private-thread-watermark",
+      "reply-complete-hooks",
+      "like-private-notification",
+      "valid-normal-work-after-eight-traps",
+      "actual-trap-probe_session_then_trap",
+      "actual-trap-probe_report_then_trap",
+      "actual-trap-probe_resolve_then_trap",
+      "actual-graph-trap-follow-addition",
+      "actual-graph-trap-follow-removal",
+      "actual-graph-trap-topic-tags",
+      "actual-graph-trap-citations",
+      "actual-graph-trap-reply-parent",
+      "actual-trap-case-delete-stable-body-case-audit",
+      "actual-trap-case-restrict-author-case-audit",
+      "populated-same-artifact-keep-community-state",
+      "stable-text-private-fresh-work-after-keep",
+      "moderation-fresh-case-action-and-private-appeal-after-keep",
+      "abuse-policy-private-retry-and-fresh-work-after-keep",
+      "fresh-reading-report-and-resolution-after-keep",
+      "fresh-network-taxonomy-conversation-work-after-keep"
+    ],
+    "stableKeep": {
+      "status": "PASS",
+      "before": {
+        "status": "PASS_FULL_STABLE_BYTES",
+        "bytes": 9830400,
+        "sha256": "cd9cda91499ef69238046fef4d92d5c5b6f7c276b850eaca824a45a215b9826e"
+      },
+      "after": {
+        "status": "PASS_FULL_STABLE_BYTES",
+        "bytes": 9830400,
+        "sha256": "cd9cda91499ef69238046fef4d92d5c5b6f7c276b850eaca824a45a215b9826e"
+      }
+    },
+    "scope": "Fresh moderation fixture Small acceptance only. Whole-call ledgers include fees; no complete-origin/physical-profile claim. Actual122primary/25recovery completed. Current300k is a separate live run, not qualified by this receipt. Raw SDK/source archives remain local."
+  },
+  "originalLarge": {
+    "status": "NOT_FULL_PROTOCOL_PASS",
+    "originalRunStatus": "FAIL",
+    "completedEvidence": {
+      "localPath": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-300k-01-completed-stage-evidence.json",
+      "bytes": 27207,
+      "sha256": "258b977be1a10944502e53c8ca5260b0b5a6520269278b6ab40f61d1199a8aae"
+    },
+    "config": {
+      "users": "300000",
+      "categories": "64",
+      "topics": "100000",
+      "posts": "1000000",
+      "likes": "3000000"
+    },
+    "counts": {
+      "savedRows": 188,
+      "savedRowPhysicalRpcs": 2855,
+      "primaryRows": 121,
+      "primaryLogicalSamples": 1906,
+      "primaryPhysicalRpcs": 2450,
+      "newRows": 15,
+      "newLogicalSamples": 240,
+      "newPhysicalRpcs": 304,
+      "newQueryRpcs": 160,
+      "newUpdateRpcs": 144
+    },
+    "countsUnchangedByBoundedFollowup": true,
+    "missingPrimaryLabels": [
+      "transition-first-post-after-idle-expiry"
+    ],
+    "failureFacts": {
+      "method": "set_follow",
+      "actor": 65536,
+      "actualRestriction": {
+        "some": {
+          "kinds": 63,
+          "until_ns": "0"
+        }
+      },
+      "actualError": "Restricted",
+      "cause": "Legacy recovery actor collided with deliberately permanent Abuse restriction. Enforcement correct; fixture collision."
+    },
+    "savedLifecycleArrayLength": 0,
+    "supportedStageCount": 24,
+    "supportedStages": [
+      {
+        "name": "stable-body-replacement",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "stable-bio-replacement",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "existing-private-thread-text-nonce-notice",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "new-private-thread-text-nonce-notice",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "private-notification-watermark",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "private-thread-watermark",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "reply-complete-hooks",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "like-private-notification",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "valid-normal-work-after-eight-traps",
+        "evidenceStatus": "COMPLETED_BY_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-trap-probe_session_then_trap",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-trap-probe_report_then_trap",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-trap-probe_resolve_then_trap",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-graph-trap-follow-addition",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-graph-trap-follow-removal",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-graph-trap-topic-tags",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-graph-trap-citations",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-graph-trap-reply-parent",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-trap-case-delete-stable-body-case-audit",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "actual-trap-case-restrict-author-case-audit",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "populated-same-artifact-keep-community-state",
+        "evidenceStatus": "TRACE_AND_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "stable-text-private-fresh-work-after-keep",
+        "evidenceStatus": "COMPLETED_BY_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "moderation-fresh-case-action-and-private-appeal-after-keep",
+        "evidenceStatus": "COMPLETED_BY_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "abuse-policy-private-retry-and-fresh-work-after-keep",
+        "evidenceStatus": "COMPLETED_BY_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      },
+      {
+        "name": "fresh-reading-report-and-resolution-after-keep",
+        "evidenceStatus": "COMPLETED_BY_VERIFIED_AWAITED_CONTROL_FLOW",
+        "stateOutputStatus": "NOT_INDIVIDUALLY_PERSISTED_IN_ORIGINAL_RUN"
+      }
+    ],
+    "sameArtifactKeepScope": "Raw pre/postupgrade committed. Later exact bounded owner/private/graph assertions returned before the final failed graph call. Full Large stable export NOT_RUN.",
+    "unrunOriginalTail": [
+      "successful final graphAfterKeep writes",
+      "idle-expiry primary call",
+      "post-lifecycle long-resolution and separate capacity checks"
+    ],
+    "scope": "Separate partial Large evidence. All15 new feature primary rows completed,24 prior stages supported by raw traces and immutable awaited control flow. Overall FAIL preserved; bounded followup does not retroactively make this a full Large protocol PASS. No recovered lifecycle array, origin attribution or full-memory claim."
+  },
+  "boundedFollowup": {
+    "status": "PASS_BOUNDED_WIDE_RECOVERY_ONLY",
+    "processStatus": "PASS",
+    "processExitCode": 0,
+    "config": {
+      "users": "65537",
+      "categories": "64",
+      "topics": "6554",
+      "posts": "65540",
+      "likes": "196620"
+    },
+    "rows": 1,
+    "measuredPhysicalRpcs": 1,
+    "stageCount": 4,
+    "stages": [
+      {
+        "name": "bounded-wide-same-artifact-keep",
+        "status": "PASS"
+      },
+      {
+        "name": "bounded65536-remains-restricted-after-keep",
+        "status": "PASS"
+      },
+      {
+        "name": "fresh-network-taxonomy-conversation-work-after-keep",
+        "status": "PASS"
+      },
+      {
+        "name": "bounded-idle-expiry-call-and-query-immutability",
+        "status": "PASS"
+      }
+    ],
+    "preservedRestriction": {
+      "actor": 65536,
+      "kinds": 63,
+      "untilNs": "0",
+      "result": "Restricted"
+    },
+    "unrestrictedGraphWorkflow": {
+      "actor": 65535,
+      "changedGraphWrites": 4,
+      "newPostId": "65541",
+      "work": [
+        "follow",
+        "staff-authorized topic tag replacement",
+        "reply_to",
+        "citations"
+      ]
+    },
+    "idleExpiry": {
+      "label": "transition-first-post-after-idle-expiry",
+      "logicalSamples": 1,
+      "physicalRpcs": 1,
+      "wholeInstructions": "7479231",
+      "includedHeapFees": "5360000"
+    },
+    "expiryChecks": {
+      "status": "PASS",
+      "initialDay": "20727",
+      "firstExpiryDay": "20734",
+      "idleExpiryDay": "20742",
+      "expiredDataExcludedBeforeCleanup": true,
+      "queryDoesNotMutateSlots": true,
+      "queryCapacityUnchanged": true,
+      "noOpRetryDoesNotObserveNewClock": true,
+      "acceptedUpdatesRetireExpiredSlots": true,
+      "lifetimeEventsPreserved": true
+    },
+    "fullStableByteExport": "NOT_RUN_BOUNDED_CANARIES_ONLY",
+    "scope": "Separate bounded wide-ID recovery qualification on the same8baf guest/PIN. Not a continuation, completion or performance comparison of the failed300k protocol.",
+    "sourceCommit": "116d0445374178ac52dd0bece1570e45d42be567",
+    "result": {
+      "localPath": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-bounded-recovery-01/results.json",
+      "bytes": 169697,
+      "sha256": "73dabee0bc922742fd3f01c092ef547ab68680e78f8e8359b66833ebc168ae52"
+    },
+    "process": {
+      "localPath": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-bounded-recovery-01.process.json",
+      "bytes": 15356,
+      "sha256": "bbaba3d7fb22d30586701526b72f6e418a45440eaf9ef4216db029a560295b62"
+    }
+  },
+  "measurement": {
+    "samplesPerNewRow": 16,
+    "physicalRpcsPerScalarSample": 1,
+    "aiPhysicalRpcsPerSample": 5,
+    "aiQueryRpcsPerSample": 2,
+    "aiUpdateRpcsPerSample": 3,
+    "aiMeasuredPhysicalRpcsPerFixture": 80,
+    "costScope": "Complete endpoint instructions, including Wire, reply, cleanup and charged page fees. Included heap fees are not additive.",
+    "separateStableFeeBreakdown": "UNAVAILABLE",
+    "dataScope": "All 15 rows and all their query/update endpoint executions are saved completely; no source-attribution or overall-run PASS inferred from costs.",
+    "endpointMeanCaveat": "AI act_on_case aggregates its first action and exact retry. Its per-RPC mean is not the first-action-only cost.",
+    "comparisonScope": "Different fixture scales, not an old/new-source optimization ratio or aggregate throughput."
+  },
+  "prior107Coverage": {
+    "small": {
+      "rows": 107,
+      "logicalSamples": 1667,
+      "physicalRpcs": 2147,
+      "scope": "Earlier 107-operation coverage retained with current independent business assertions. This is not an old/new-schema cost comparison."
+    },
+    "largeSavedPriorRows": 106,
+    "largeMissingPriorLabel": "transition-first-post-after-idle-expiry",
+    "scope": "Earlier operation coverage is retained by current semantic oracles. The failed Large run has not saved its final idle-expiry transition. No old/new-schema cost comparison."
+  },
+  "memoryCapacityBytes": {
+    "small": {
+      "installed": {
+        "wasmLinearHeapBytes": 16842752,
+        "stableBytes": 131072,
+        "icTotalAccountingBytes": 17865411,
+        "wasmMemoryLimitBytes": 3221225472
+      },
+      "communityPopulated": {
+        "wasmLinearHeapBytes": 16842752,
+        "stableBytes": 5570560,
+        "icTotalAccountingBytes": 23305091,
+        "wasmMemoryLimitBytes": 3221225472
+      },
+      "beforeLifecycle": {
+        "wasmLinearHeapBytes": 16842752,
+        "stableBytes": 9830400,
+        "icTotalAccountingBytes": 27564931,
+        "wasmMemoryLimitBytes": 3221225472
+      },
+      "afterLifecycle": {
+        "wasmLinearHeapBytes": 16842752,
+        "stableBytes": 9895936,
+        "icTotalAccountingBytes": 27630659,
+        "wasmMemoryLimitBytes": 3221225472
+      }
+    },
+    "large": {
+      "installed": {
+        "wasmLinearHeapBytes": 16842752,
+        "stableBytes": 131072,
+        "icTotalAccountingBytes": 17865411,
+        "wasmMemoryLimitBytes": 3221225472
+      },
+      "communityPopulated": {
+        "wasmLinearHeapBytes": 1213136896,
+        "stableBytes": 1683488768,
+        "icTotalAccountingBytes": 2897517443,
+        "wasmMemoryLimitBytes": 3221225472
+      },
+      "beforeLifecycle": {
+        "wasmLinearHeapBytes": 1214119936,
+        "stableBytes": 1694040064,
+        "icTotalAccountingBytes": 2909051779,
+        "wasmMemoryLimitBytes": 3221225472
+      },
+      "afterLifecycle": {
+        "status": "NOT_RECORDED_IN_ORIGINAL_FAILED_ENVELOPE"
+      }
+    },
+    "units": "IC allocated capacity/accounting bytes, not live allocations or host RSS.",
+    "timing": {
+      "beforeLifecycle": "Before rollback/KEEP lifecycle checks.",
+      "afterLifecycle": "After KEEP and the recorded fresh-work lifecycle checks; not an immediate post-upgrade-only snapshot."
+    }
+  },
+  "configuredHeapLimit": {
+    "theseRunsBytes": 3221225472,
+    "theseRunsGiB": 3,
+    "platformAddressRangeBytes": 6442450944,
+    "platformAddressRangeGiB": 6,
+    "scope": "Configured Wasm linear-heap limit is separate from the platform address range. IC total memory includes other components beyond heap plus stable capacity.",
+    "guide": "../../../docs/runtime-memory.md"
+  },
+  "stableByteScope": {
+    "smallFullBytes": 9830400,
+    "smallKeepSha256": "cd9cda91499ef69238046fef4d92d5c5b6f7c276b850eaca824a45a215b9826e",
+    "originalLargeFullStableExport": "NOT_RUN",
+    "boundedFullStableExport": "NOT_RUN_BOUNDED_CANARIES_ONLY",
+    "crossArtifactKeep": false
+  },
+  "originDiagnostics": {
+    "mode": "primary/recovery",
+    "postPrimaryProfiles": "NOT_RUN",
+    "scope": "Post-primary instruction-origin profiles NOT_RUN; ordinary whole-call/page traces retain actual completeness. No source/physical attribution claim."
+  },
+  "coordinatorAcceptance": {
+    "localPath": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-qualification-acceptance.json",
+    "bytes": 8248,
+    "sha256": "c5dbc8255b5065bc81b164f47a1d1922417cdbfabec021ba33ec9bf7bdd5e126"
+  },
+  "sourceBindings": "source-bindings-and-sdk-reuse.json",
+  "inputHashes": "inputs.json",
+  "dataFiles": [
+    "operations-small-large.csv",
+    "endpoint-executions-small-large.csv",
+    "bounded-recovery.csv"
+  ],
+  "notClaimed": [
+    "full original Large protocol PASS",
+    "Large25-stage lifecycle PASS",
+    "bounded measurements as original Large measurements",
+    "cross-schema cost ratios or cross-artifact KEEP",
+    "full Large/bounded stable export or private enumeration",
+    "fresh Heavy16 execution or current original live-path verifier PASS",
+    "source/physical attribution completeness"
+  ]
+}

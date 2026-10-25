@@ -1,0 +1,13 @@
+[package]
+name = "app-scenarios-upstream"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[lib]
+crate-type = ["cdylib","rlib"]
+[dependencies]
+app-scenarios-protocol = { package = "app-scenarios-upstream-protocol", path = "protocol" }
+ic-cdk = "=0.20.3"
+ic-stable-structures = "=0.7.2"
+ic0 = "=1.2.0"
+candid = "=0.10.38"

@@ -1,0 +1,36 @@
+# Benchmark evidence
+
+[Measurement rules](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/benchmarks.md) and
+[profiling](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/profiling.md) explain how to produce and interpret results.
+These links identify the latest adequate **recorded** evidence, not fresh
+qualification of subsequent documentation, tooling or source changes.
+
+| Workload | Latest adequate record | Scope |
+| --- | --- | --- |
+| Exact Minima stable graphs | [Layout and scratch refinements](graphs/minima-2026-10-23.md) | Three mutable layouts and frozen CSR/CSC; complete normal lifecycle checks, bounded large screens, exact per-artifact costs and rejected paths |
+| Native Nyxus exact graph | [Three optimization rounds](graphs/nyxus-2026-10-23.md) | Exact useful-work comparisons at 10k vertices/100k edges, population tradeoffs and actual KEEP/rollback checks; frozen SDK source |
+| Minima collections and sketches | [Cohort reuse and grouped frequency queries](forum/growth-2026-10-23.md) | 596 matched primary cases, no cost regressions; [independent review](forum/evidence/growth-2026-10-23/final-review.json), explicit profiler limits; [earlier rounds](minima/README.md) remain separately qualified |
+| Complete Heavy16, Nyxus RRT | [Showtime SDK integration](heavy16/bench-2026-10-24-showtime.md) | Exact actual-main wasm64 image qualified; +0.006691% instructions with identical work, latency and capacity; actual callback/timer and sparse memory32 gates |
+| Complete Heavy16, Hylix RRts | [Recorded Hylix workload control](forum/growth-2026-10-23.md#actual-rrt-controls) | Earlier exact Hylix binary rerun; original source-exclusion and [runtime qualification](sdk-runtime-2026-10-22.md) scope preserved |
+| RRT processing and ingress placement | [Selected Main qualification](../experiments/2026-10-22-rrt-hotroot/README.md), [scheduler trial](../experiments/2026-10-22-rrt-exact-drivers/README.md) | Subsequent Nyxus-only Heavy16 qualification; exact work, ingress, latency and memory checks; rejected storage placements preserved; no shared SDK change |
+| Populated Hylix Map mutation | [Mutation screen](../experiments/2026-10-21-hylix-map-mutation/results.md) | Separate probe artifacts; not final-MAIN qualification |
+| Motoko Heavy16 comparison | [Matched Motoko comparison](../experiments/2026-10-20-motoko-current/README.md) | Recorded Motoko and RSX revisions; not a rolling upstream baseline |
+| Harbor Forum application optimization | [Final application variants](forum/benchmark-apps-2026-10-22.md) | Full API dense/exact/borrowed composition qualified on original64; separate counts-only Bloom comparison and rejected layouts, with the SDK fixed |
+| Harbor Forum incremental and approximate analytics | [Write/read tradeoffs](../experiments/2026-10-22-forum-app-layouts/analytics.md) | Four exploratory16 variants; exact summaries, HLL, Count-Min and DDSketch, with measured write amplification and accuracy |
+| Harbor Forum moderation and anti-spam | [Roles, reports, AI review and costs](forum-moderation-2026-10-24.md) | Complete Small recovery, all 15 new Large operation rows, preserved late fixture failure and separate wide-ID recovery; unchanged SDK/RRT inputs |
+| Harbor Forum with extensive analytics and archives | [Reading sessions, moderator review and matched optimization](forum/growth-2026-10-23.md) | Same-feature costs, exact receipts, approximate audiences/quantiles, privacy, KEEP and rollback; rejected layouts retained; [previous round](forum/useful-2026-10-22.md) remains frozen |
+| Harbor Forum ordinary operations, four implementations | [Current SDK comparison](forum/benchmark-sdk-2026-10-22.md) | Fresh RSX Large measurements and Small conformance; unchanged 21 October controls; same 23-method business API, explicit codec/toolchain differences |
+| Harbor Forum heavy analytics and maintenance, four implementations | [Current SDK comparison](forum/benchmark-sdk-2026-10-22.md) | Fresh RSX 100k-post audit, joins and durable summary writes; matched historical controls, snapshot/KEEP assertions and portable compact receipts |
+| Harbor Forum tenfold population, ordinary and heavy operations | [One-million-post comparison](forum/benchmark-scale10-2026-10-21.md) | Same 23-method artifacts and matched 100k controls; four default 3 GiB cases plus separate Motoko 6 GiB diagnostic; snapshot storage and sampled upgrade checks |
+| Ordinary SDK and upstream comparisons | [Historical report catalog](../archive/benchmarks/reports/README.md) | Earlier carriers and measurement generations; current collection operation matrices need new runs |
+| Native byte traffic and locality | [Historical native guides](../archive/benchmarks/native-guides/README.md) | Offline screens of the recorded implementation, not complete canister instructions |
+
+The [Heavy16 directory](heavy16/README.md) describes its evidence layout. Live
+Fourcans/Chat harnesses write new output below `heavy16/results/` and
+`chat/results/`. Store bounded diagnostic captures below `profiles/`.
+Keep each run's inputs, manifests, reports and limitations together. Explicit
+output directories remain supported; the guarded Heavy16 launcher requires one.
+
+Move superseded reports and their inputs to
+[archive/benchmarks](../archive/benchmarks/README.md), updating links rather than
+leaving duplicate report bodies. Historical offline publishers target that archive.

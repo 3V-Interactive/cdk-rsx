@@ -1,0 +1,1432 @@
+--- a/ver1/crates/cdk-rsx-collections/src/map.rs
++++ b/ver1/crates/cdk-rsx-collections/src/map.rs
+@@ -11,6 +11,8 @@
+ use core::{marker::PhantomData, ops::Bound};
+ use std::collections::VecDeque;
+ 
++mod branch;
++use branch::Branch;
+ mod bulk;
+ mod navigation;
+ mod slots;
+@@ -316,10 +318,7 @@
+         entries: Vec<Entry<K>>,
+         next: Option<NodeId>,
+     },
+-    Branch {
+-        keys: Vec<Key<K>>,
+-        children: Vec<NodeId>,
+-    },
++    Branch(Branch),
+ }
+ enum RoutedNode<K> {
+     Leaf {
+@@ -337,15 +336,16 @@
+     fn count(&self) -> usize {
+         match self {
+             Self::Leaf { entries, .. } => entries.len(),
+-            Self::Branch { keys, .. } => keys.len(),
+-        }
+-    }
+-}
+-struct Split<K> {
+-    separator: Key<K>,
++            Self::Branch(branch) => branch.count(),
++        }
++    }
++}
++struct Split {
++    separator: EncodedBytes,
+     right: NodeId,
+ }
+ struct Removed {
++    count: usize,
+     minimum: Option<EncodedBytes>,
+     underflow: bool,
+     root_child: Option<NodeId>,
+@@ -365,6 +365,9 @@
+ trait DeletePosition<K> {
+     fn leaf(&self, entries: &[Entry<K>]) -> Option<usize>;
+     fn branch(&self) -> BranchPosition<'_, K>;
++    fn count(&self, _entries: usize, _minimum: usize) -> usize {
++        1
++    }
+ }
+ enum BranchPosition<'a, K> {
+     Key(&'a K),
+@@ -382,6 +385,7 @@
+     }
+ }
+ struct First;
++struct FirstBatch(usize);
+ struct Last;
+ impl<K> DeletePosition<K> for First {
+     fn leaf(&self, entries: &[Entry<K>]) -> Option<usize> {
+@@ -389,6 +393,20 @@
+     }
+     fn branch(&self) -> BranchPosition<'_, K> {
+         BranchPosition::First
++    }
++}
++impl<K> DeletePosition<K> for FirstBatch {
++    fn leaf(&self, entries: &[Entry<K>]) -> Option<usize> {
++        (!entries.is_empty()).then_some(0)
++    }
++    fn branch(&self) -> BranchPosition<'_, K> {
++        BranchPosition::First
++    }
++    fn count(&self, entries: usize, minimum: usize) -> usize {
++        // A nonroot leaf is at most one entry below its occupancy minimum,
++        // exactly the deficit ordinary single-entry rebalancing repairs.
++        // A root leaf has no minimum and may lose its entire prefix.
++        self.0.min(entries - minimum.saturating_sub(1))
+     }
+ }
+ impl<K> DeletePosition<K> for Last {
+@@ -586,7 +604,7 @@
+                                 Node::Leaf { entries, .. } => {
+                                     entries.iter().any(|entry| !entry.payload.is_empty())
+                                 }
+-                                Node::Branch { .. } => false,
++                                Node::Branch(..) => false,
+                             };
+                         if has_payload {
+                             self.ensure_payload_group(store, &mut meta, &mut layout)?;
+@@ -602,10 +620,9 @@
+                 self.insert_entry(store, root, entry, layout, 0, observe)?;
+             inserted = was_inserted;
+             if let Some(split) = split {
+-                let node = Node::Branch {
+-                    keys: vec![split.separator],
+-                    children: vec![root.with_shape(split.right), split.right],
+-                };
++                let mut branch = Branch::new(K::FIXED_SIZE, root.with_shape(split.right));
++                branch.insert(0, split.separator, split.right);
++                let node = Node::Branch(branch);
+                 meta.root = Some(
+                     self.allocate(store, &node, layout.branch_bytes, layout)?
+                         .allocation(),
+@@ -793,14 +810,14 @@
+     /// Remove without decoding or returning the previous value.
+     pub fn remove<S: StoreWrite + ?Sized>(&self, store: &mut S, key: &K) -> Result<bool> {
+         mutation(store, |store| {
+-            self.remove_entry(store, key, &mut |_, _| Ok(()))
++            Ok(self.remove_entries(store, key, &mut |_, _| Ok(()))? != 0)
+         })
+     }
+     /// Remove and return the old value with one tree traversal.
+     pub fn take<S: StoreWrite + ?Sized>(&self, store: &mut S, key: &K) -> Result<Option<V>> {
+         mutation(store, |store| {
+             let mut value = None;
+-            self.remove_entry(store, key, &mut |store, entry| {
++            self.remove_entries(store, key, &mut |store, entry| {
+                 value = Some(self.read_value(store, &entry.payload)?);
+                 Ok(())
+             })?;
+@@ -816,7 +833,7 @@
+     ) -> Result<Option<(K, V)>> {
+         mutation(store, |store| {
+             let mut value = None;
+-            self.remove_entry(store, key, &mut |store, entry| {
++            self.remove_entries(store, key, &mut |store, entry| {
+                 value = Some((
+                     K::decode(entry.key.bytes.as_slice())?,
+                     self.read_value(store, &entry.payload)?,
+@@ -826,24 +843,24 @@
+             Ok(value)
+         })
+     }
+-    fn remove_entry<S: StoreWrite + ?Sized, F, Q: DeletePosition<K>>(
++    fn remove_entries<S: StoreWrite + ?Sized, F, Q: DeletePosition<K>>(
+         &self,
+         store: &mut S,
+         key: &Q,
+         observe: &mut F,
+-    ) -> Result<bool>
++    ) -> Result<usize>
+     where
+         F: FnMut(&S, &Entry<K>) -> Result<()>,
+     {
+         let mut meta = self.meta(store)?;
+         let Some(root) = meta.root.map(NodeId::root) else {
+-            return Ok(false);
++            return Ok(0);
+         };
+         let layout = self.layout(&meta)?;
+         let Some(removed) = self.delete(store, root, key, layout, 0, observe)? else {
+-            return Ok(false);
+-        };
+-        meta.len -= 1;
++            return Ok(0);
++        };
++        meta.len -= removed.count as u64;
+         if meta.len == 0 {
+             self.free_node(store, root)?;
+             meta.root = None;
+@@ -852,7 +869,7 @@
+             self.free_node(store, root)?;
+         }
+         store.set_meta(self.id, meta)?;
+-        Ok(true)
++        Ok(removed.count)
+     }
+     /// Remove the minimum entry in one tree descent.
+     pub fn pop_first<S: StoreWrite + ?Sized>(&self, store: &mut S) -> Result<Option<(K, V)>> {
+@@ -869,7 +886,7 @@
+     ) -> Result<Option<(K, V)>> {
+         mutation(store, |store| {
+             let mut entry = None;
+-            self.remove_entry(store, endpoint, &mut |store, old| {
++            self.remove_entries(store, endpoint, &mut |store, old| {
+                 entry = Some((
+                     K::decode(old.key.bytes.as_slice())?,
+                     self.read_value(store, &old.payload)?,
+@@ -895,11 +912,7 @@
+                         .map(|entry| Ok((entry.key.value, self.read_value(store, &entry.payload)?)))
+                         .transpose();
+                 }
+-                Node::Branch { children, .. } => {
+-                    block = *children
+-                        .last()
+-                        .ok_or(Error::Corrupt("branch has no children"))?
+-                }
++                Node::Branch(branch) => block = branch.child(branch.count())?,
+             }
+         }
+         Err(Error::Corrupt("map height"))
+@@ -1049,7 +1062,7 @@
+         layout: Layout,
+         height: usize,
+         observe: &mut F,
+-    ) -> Result<(bool, Option<Split<K>>)>
++    ) -> Result<(bool, Option<Split>)>
+     where
+         F: FnMut(&S, &Entry<K>) -> Result<()>,
+     {
+@@ -1089,7 +1102,7 @@
+                     return Ok((inserted, None));
+                 }
+                 let right_entries = entries.split_off(entries.len() / 2);
+-                let separator = Self::key_from_bytes(right_entries[0].key.bytes.clone())?;
++                let separator = right_entries[0].key.bytes.clone();
+                 let right = self.allocate(
+                     store,
+                     &Node::Leaf {
+@@ -1117,35 +1130,24 @@
+                 let Some(split) = split else {
+                     return Ok((inserted, None));
+                 };
+-                // Most insertions leave ancestors unchanged. Materialize their
+-                // keys and child links only when a child actually splits.
+-                let Node::Branch {
+-                    mut keys,
+-                    mut children,
+-                } = self.load(store, block, layout)?
+-                else {
++                // Most insertions leave ancestors unchanged. Materialize one
++                // encoded branch only when a child actually splits.
++                let Node::Branch(mut branch) = self.load(store, block, layout)? else {
+                     return Err(Error::Corrupt("map branch changed during insertion"));
+                 };
+-                keys.insert(index, split.separator);
+-                children.insert(index + 1, split.right);
+-                if keys.len() <= layout.branch_cap {
+-                    self.save(store, block, &Node::Branch { keys, children }, layout)?;
++                branch.insert(index, split.separator, split.right);
++                if branch.count() <= layout.branch_cap {
++                    self.save_branch(store, block, &branch)?;
+                     return Ok((inserted, None));
+                 }
+-                let mid = keys.len() / 2;
+-                let right_keys = keys.split_off(mid + 1);
+-                let separator = keys.pop().unwrap();
+-                let right_children = children.split_off(mid + 1);
++                let (separator, right_branch) = branch.split();
+                 let right = self.allocate(
+                     store,
+-                    &Node::Branch {
+-                        keys: right_keys,
+-                        children: right_children,
+-                    },
++                    &Node::Branch(right_branch),
+                     layout.branch_bytes,
+                     layout,
+                 )?;
+-                self.save(store, block, &Node::Branch { keys, children }, layout)?;
++                self.save_branch(store, block, &branch)?;
+                 Ok((inserted, Some(Split { separator, right })))
+             }
+         }
+@@ -1174,10 +1176,15 @@
+                 let Some(index) = key.leaf(&entries) else {
+                     return Ok(None);
+                 };
+-                observe(store, &entries[index])?;
+-                let removed = entries.remove(index);
+-                for r in &self.read_refs(store, &removed.payload)? {
+-                    store.release(self.id, *r)?;
++                let count = key.count(
++                    entries.len(),
++                    if height == 0 { 0 } else { layout.leaf_cap / 2 },
++                );
++                for removed in entries.drain(index..index + count) {
++                    observe(store, &removed)?;
++                    for r in &self.read_refs(store, &removed.payload)? {
++                        store.release(self.id, *r)?;
++                    }
+                 }
+                 let minimum = if index == 0 {
+                     entries.first().map(|e| e.key.bytes.clone())
+@@ -1187,6 +1194,7 @@
+                 let underflow = entries.len() < layout.leaf_cap / 2;
+                 self.save_with_slab(store, block, &Node::Leaf { entries, next }, slab, layout)?;
+                 Ok(Some(Removed {
++                    count,
+                     minimum,
+                     underflow,
+                     root_child: None,
+@@ -1209,27 +1217,27 @@
+                     removed.underflow = count < layout.branch_cap / 2;
+                     return Ok(Some(removed));
+                 }
+-                let Node::Branch {
+-                    mut keys,
+-                    mut children,
+-                } = self.load(store, block, layout)?
+-                else {
++                let Node::Branch(mut branch) = self.load(store, block, layout)? else {
+                     return Err(Error::Corrupt("map branch changed during deletion"));
+                 };
+                 if index > 0
+                     && let Some(bytes) = removed.minimum.take()
+                 {
+-                    keys[index - 1] = Self::key_from_bytes(bytes)?;
++                    branch.replace_key(index - 1, bytes);
+                 }
+                 if removed.underflow {
+-                    // Repacking may change generic payload offsets, so reload
+-                    // only when rebalancing actually needs the saved child.
++                    // Generic leaf repacking may change payload offsets. The
++                    // rare rebalance path reloads that saved child as before.
+                     let child = self.load(store, child, layout)?;
+-                    self.rebalance(store, &mut keys, &mut children, index, child, layout)?;
+-                }
+-                removed.underflow = keys.len() < layout.branch_cap / 2;
+-                removed.root_child = (height == 0 && keys.is_empty()).then(|| children[0]);
+-                self.save(store, block, &Node::Branch { keys, children }, layout)?;
++                    self.rebalance(store, &mut branch, index, child, layout)?;
++                }
++                removed.underflow = branch.count() < layout.branch_cap / 2;
++                removed.root_child = if height == 0 && branch.count() == 0 {
++                    Some(branch.child(0)?)
++                } else {
++                    None
++                };
++                self.save_branch(store, block, &branch)?;
+                 Ok(Some(removed))
+             }
+         }
+@@ -1237,89 +1245,75 @@
+     fn rebalance<S: StoreWrite + ?Sized>(
+         &self,
+         store: &mut S,
+-        keys: &mut Vec<Key<K>>,
+-        children: &mut Vec<NodeId>,
++        parent: &mut Branch,
+         index: usize,
+         mut child: Node<K>,
+         layout: Layout,
+     ) -> Result<()> {
+-        if children.len() < 2 {
++        if parent.count() == 0 {
+             return Ok(());
+         }
+         let min = match &child {
+             Node::Leaf { .. } => layout.leaf_cap / 2,
+-            Node::Branch { .. } => layout.branch_cap / 2,
++            Node::Branch(..) => layout.branch_cap / 2,
+         };
+         if index > 0 {
+-            let mut left = self.load(store, children[index - 1], layout)?;
++            let left_id = parent.child(index - 1)?;
++            let mut left = self.load(store, left_id, layout)?;
+             if left.count() > min {
+                 match (&mut left, &mut child) {
+                     (Node::Leaf { entries: l, .. }, Node::Leaf { entries: c, .. }) => {
+                         c.insert(0, l.pop().unwrap());
+-                        keys[index - 1] = Self::key_from_bytes(c[0].key.bytes.clone())?;
++                        parent.replace_key(index - 1, c[0].key.bytes.clone());
+                     }
+-                    (
+-                        Node::Branch {
+-                            keys: l,
+-                            children: lc,
+-                        },
+-                        Node::Branch {
+-                            keys: c,
+-                            children: cc,
+-                        },
+-                    ) => {
+-                        let parent = core::mem::replace(&mut keys[index - 1], l.pop().unwrap());
+-                        c.insert(0, parent);
+-                        cc.insert(0, lc.pop().unwrap());
++                    (Node::Branch(l), Node::Branch(c)) => {
++                        let (key, link) = l.pop_back();
++                        let separator = parent.replace_key(index - 1, key);
++                        c.prepend(link, separator);
+                     }
+                     _ => return Err(Error::Corrupt("map sibling levels")),
+                 }
+-                // The moved entry can still refer to the left slab. Materialize
+-                // it in the child before rewriting/freeing that source slab.
+-                self.save(store, children[index], &child, layout)?;
+-                self.save(store, children[index - 1], &left, layout)?;
++                // Gather moved leaf data before rewriting its source slab.
++                self.save(store, parent.child(index)?, &child, layout)?;
++                self.save(store, left_id, &left, layout)?;
+                 return Ok(());
+             }
+         }
+-        if index + 1 < children.len() {
+-            let mut right = self.load(store, children[index + 1], layout)?;
++        if index < parent.count() {
++            let right_id = parent.child(index + 1)?;
++            let mut right = self.load(store, right_id, layout)?;
+             if right.count() > min {
+                 match (&mut child, &mut right) {
+                     (Node::Leaf { entries: c, .. }, Node::Leaf { entries: r, .. }) => {
+                         c.push(r.remove(0));
+-                        keys[index] = Self::key_from_bytes(r[0].key.bytes.clone())?;
++                        parent.replace_key(index, r[0].key.bytes.clone());
+                     }
+-                    (
+-                        Node::Branch {
+-                            keys: c,
+-                            children: cc,
+-                        },
+-                        Node::Branch {
+-                            keys: r,
+-                            children: rc,
+-                        },
+-                    ) => {
+-                        let parent = core::mem::replace(&mut keys[index], r.remove(0));
+-                        c.push(parent);
+-                        cc.push(rc.remove(0));
++                    (Node::Branch(c), Node::Branch(r)) => {
++                        let (link, key) = r.pop_front();
++                        let separator = parent.replace_key(index, key);
++                        c.insert(c.count(), separator, link);
+                     }
+                     _ => return Err(Error::Corrupt("map sibling levels")),
+                 }
+-                self.save(store, children[index], &child, layout)?;
+-                self.save(store, children[index + 1], &right, layout)?;
++                self.save(store, parent.child(index)?, &child, layout)?;
++                self.save(store, right_id, &right, layout)?;
+                 return Ok(());
+             }
+         }
+         let (left_index, mut left, right) = if index > 0 {
+             (
+                 index - 1,
+-                self.load(store, children[index - 1], layout)?,
++                self.load(store, parent.child(index - 1)?, layout)?,
+                 child,
+             )
+         } else {
+-            (index, child, self.load(store, children[index + 1], layout)?)
+-        };
+-        let separator = keys.remove(left_index);
++            (
++                index,
++                child,
++                self.load(store, parent.child(index + 1)?, layout)?,
++            )
++        };
++        let (separator, removed) = parent.remove(left_index);
+         match (&mut left, right) {
+             (
+                 Node::Leaf { entries: l, next },
+@@ -1331,24 +1325,12 @@
+                 l.extend(r);
+                 *next = right_next;
+             }
+-            (
+-                Node::Branch {
+-                    keys: l,
+-                    children: lc,
+-                },
+-                Node::Branch {
+-                    keys: r,
+-                    children: rc,
+-                },
+-            ) => {
+-                l.push(separator);
+-                l.extend(r);
+-                lc.extend(rc);
+-            }
++            (Node::Branch(l), Node::Branch(r)) => l.append(separator, r),
+             _ => return Err(Error::Corrupt("map sibling levels")),
+         }
+-        let removed = children.remove(left_index + 1);
+-        self.save(store, children[left_index], &left, layout)?;
++        // The left node always survives; the right node is freed only after
++        // gathering its payload. Root collapse consequently keeps child zero.
++        self.save(store, parent.child(left_index)?, &left, layout)?;
+         self.free_node(store, removed)
+     }
+     fn key_from_bytes(bytes: EncodedBytes) -> Result<Key<K>> {
+@@ -1369,7 +1351,7 @@
+             None => store.alloc(self.id, capacity as u64)?,
+         };
+         let shape = match node {
+-            Node::Branch { .. } => 3,
++            Node::Branch(..) => 3,
+             Node::Leaf { .. } if capacity == layout.compact_bytes => 1,
+             Node::Leaf { .. } => 2,
+         };
+@@ -1410,8 +1392,33 @@
+         node: &Node<K>,
+         layout: Layout,
+     ) -> Result<()> {
++        if let Node::Branch(branch) = node {
++            return self.save_branch(store, block, branch);
++        }
+         let slab = self.slab(store, block)?;
+         self.save_with_slab(store, block, node, slab, layout)
++    }
++    fn save_branch<S: StoreWrite + ?Sized>(
++        &self,
++        store: &mut S,
++        block: NodeId,
++        branch: &Branch,
++    ) -> Result<()> {
++        branch.with_bytes(|bytes| {
++            // SAFETY: the admitted branch uses this map's compiled branch
++            // extent. Split/rebalance maintain its capacity before publication.
++            unsafe {
++                store.write_private_blocks(
++                    self.id,
++                    &[PrivateWrite {
++                        address: block.allocation().payload_address()?,
++                        offset: 0,
++                        data: bytes,
++                    }],
++                    None,
++                )
++            }
++        })
+     }
+     fn read_payload_range<S: StoreRead + ?Sized>(
+         &self,
+@@ -1529,6 +1536,9 @@
+         old_slab: Option<Slab>,
+         layout: Layout,
+     ) -> Result<()> {
++        if let Node::Branch(branch) = node {
++            return self.save_branch(store, block, branch);
++        }
+         if let Node::Leaf { entries, next } = node
+             && let Some(slab) = old_slab
+             && self.save_slots(store, block, entries, *next, slab, layout)?
+@@ -1537,7 +1547,6 @@
+         }
+         let index_capacity = match block.capacity(layout) {
+             Some(capacity) => capacity,
+-            None if matches!(node, Node::Branch { .. }) => layout.branch_bytes,
+             None => store.block_len(self.id, block.allocation())? as usize,
+         };
+         let mut bytes = vec![0; HEADER];
+@@ -1651,15 +1660,7 @@
+                     new_slab = Some(slab);
+                 }
+             }
+-            Node::Branch { keys, children } => {
+-                bytes[4] = 1;
+-                append_block(&mut bytes, children[0].0);
+-                for (key, child) in keys.iter().zip(children.iter().skip(1)) {
+-                    bytes.extend_from_slice(&(key.bytes.len() as u16).to_le_bytes());
+-                    bytes.extend_from_slice(&key.bytes);
+-                    append_block(&mut bytes, child.0);
+-                }
+-            }
++            Node::Branch(..) => unreachable!(),
+         }
+         let size = bytes.len();
+         bytes[24..28].copy_from_slice(&(size as u32).to_le_bytes());
+@@ -1948,33 +1949,7 @@
+                 }
+                 Ok(Node::Leaf { entries, next })
+             }
+-            1 => {
+-                if count > layout.branch_cap {
+-                    return Err(Error::Corrupt("map branch count"));
+-                }
+-                let mut keys = Vec::with_capacity(count);
+-                let mut children = Vec::with_capacity(count + 1);
+-                children.push(decoder.block()?);
+-                for _ in 0..count {
+-                    let len = decoder.u16()? as usize;
+-                    if len > K::MAX_SIZE {
+-                        return Err(Error::Corrupt("map separator bounds"));
+-                    }
+-                    let key = Self::key_from_bytes(EncodedBytes::from_slice(decoder.take(len)?))?;
+-                    if keys
+-                        .last()
+-                        .is_some_and(|previous: &Key<K>| previous.value >= key.value)
+-                    {
+-                        return Err(Error::Corrupt("map separator order"));
+-                    }
+-                    keys.push(key);
+-                    children.push(decoder.block()?);
+-                }
+-                if !decoder.bytes.is_empty() {
+-                    return Err(Error::Corrupt("map trailing bytes"));
+-                }
+-                Ok(Node::Branch { keys, children })
+-            }
++            1 => Ok(Node::Branch(Branch::decode::<K>(bytes, layout)?)),
+             _ => Err(Error::Corrupt("map node kind")),
+         }
+     }
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/map/branch.rs
+@@ -0,0 +1,264 @@
++//! Mutable branch separators stay encoded. Fixed-width branches move whole
++//! encoded ranges instead of decoding keys and rebuilding every child record.
++use super::*;
++
++pub(super) enum Branch {
++    Packed {
++        bytes: Vec<u8>,
++        width: usize,
++    },
++    Variable {
++        keys: Vec<EncodedBytes>,
++        children: Vec<NodeId>,
++    },
++}
++
++impl Branch {
++    pub(super) fn new(width: Option<usize>, left: NodeId) -> Self {
++        match width {
++            Some(width) => {
++                let mut bytes = vec![0; HEADER];
++                bytes[..4].copy_from_slice(&MAGIC.to_le_bytes());
++                bytes[4] = 1;
++                append_block(&mut bytes, left.0);
++                Self::set_count(&mut bytes, 0);
++                Self::Packed { bytes, width }
++            }
++            None => Self::Variable {
++                keys: Vec::new(),
++                children: vec![left],
++            },
++        }
++    }
++
++    pub(super) fn decode<K: Codec>(bytes: &[u8], layout: Layout) -> Result<Self> {
++        let count = u16::from_le_bytes(bytes[5..7].try_into().unwrap()) as usize;
++        if count > layout.branch_cap {
++            return Err(Error::Corrupt("map branch count"));
++        }
++        if let Some(width) = K::FIXED_SIZE {
++            if bytes.len() != HEADER + 16 + count * (18 + width) {
++                return Err(Error::Corrupt("map fixed branch length"));
++            }
++            return Ok(Self::Packed {
++                bytes: bytes.to_vec(),
++                width,
++            });
++        }
++        let mut decoder = Decoder {
++            bytes: &bytes[HEADER..],
++        };
++        let mut keys = Vec::with_capacity(count);
++        let mut children = Vec::with_capacity(count + 1);
++        children.push(decoder.block()?);
++        for _ in 0..count {
++            let len = decoder.u16()? as usize;
++            if len > K::MAX_SIZE {
++                return Err(Error::Corrupt("map separator bounds"));
++            }
++            keys.push(EncodedBytes::from_slice(decoder.take(len)?));
++            children.push(decoder.block()?);
++        }
++        if !decoder.bytes.is_empty() {
++            return Err(Error::Corrupt("map trailing bytes"));
++        }
++        Ok(Self::Variable { keys, children })
++    }
++
++    pub(super) fn count(&self) -> usize {
++        match self {
++            Self::Packed { bytes, width } => (bytes.len() - HEADER - 16) / (18 + width),
++            Self::Variable { keys, .. } => keys.len(),
++        }
++    }
++
++    pub(super) fn child(&self, index: usize) -> Result<NodeId> {
++        match self {
++            Self::Packed { bytes, width } => {
++                let offset = HEADER + index * (18 + width);
++                decode_link(&bytes[offset..offset + 16])?
++                    .ok_or(Error::Corrupt("missing map branch child"))
++            }
++            Self::Variable { children, .. } => Ok(children[index]),
++        }
++    }
++
++    pub(super) fn children(&self) -> Result<Vec<NodeId>> {
++        (0..=self.count()).map(|index| self.child(index)).collect()
++    }
++
++    pub(super) fn key(&self, index: usize) -> EncodedBytes {
++        match self {
++            Self::Packed { bytes, width } => {
++                let offset = HEADER + 18 + index * (18 + width);
++                EncodedBytes::from_slice(&bytes[offset..offset + width])
++            }
++            Self::Variable { keys, .. } => keys[index].clone(),
++        }
++    }
++
++    pub(super) fn replace_key(&mut self, index: usize, key: EncodedBytes) -> EncodedBytes {
++        match self {
++            Self::Packed { bytes, width } => {
++                let offset = HEADER + 18 + index * (18 + *width);
++                let old = EncodedBytes::from_slice(&bytes[offset..offset + *width]);
++                bytes[offset..offset + *width].copy_from_slice(&key);
++                old
++            }
++            Self::Variable { keys, .. } => core::mem::replace(&mut keys[index], key),
++        }
++    }
++
++    pub(super) fn insert(&mut self, index: usize, key: EncodedBytes, right: NodeId) {
++        match self {
++            Self::Packed { bytes, width } => {
++                let stride = 18 + *width;
++                let offset = HEADER + 16 + index * stride;
++                let old_len = bytes.len();
++                bytes.resize(old_len + stride, 0);
++                bytes.copy_within(offset..old_len, offset + stride);
++                bytes[offset..offset + 2].copy_from_slice(&(*width as u16).to_le_bytes());
++                bytes[offset + 2..offset + 2 + *width].copy_from_slice(&key);
++                put_block_at(&mut bytes[offset + 2 + *width..offset + stride], right.0);
++                Self::set_count(bytes, (old_len - HEADER - 16) / stride + 1);
++            }
++            Self::Variable { keys, children } => {
++                keys.insert(index, key);
++                children.insert(index + 1, right);
++            }
++        }
++    }
++
++    pub(super) fn remove(&mut self, index: usize) -> (EncodedBytes, NodeId) {
++        let key = self.key(index);
++        let right = self.child(index + 1).expect("live branch child");
++        match self {
++            Self::Packed { bytes, width } => {
++                let stride = 18 + *width;
++                let offset = HEADER + 16 + index * stride;
++                bytes.copy_within(offset + stride.., offset);
++                bytes.truncate(bytes.len() - stride);
++                let count = (bytes.len() - HEADER - 16) / stride;
++                Self::set_count(bytes, count);
++            }
++            Self::Variable { keys, children } => {
++                keys.remove(index);
++                children.remove(index + 1);
++            }
++        }
++        (key, right)
++    }
++
++    pub(super) fn pop_back(&mut self) -> (EncodedBytes, NodeId) {
++        self.remove(self.count() - 1)
++    }
++
++    pub(super) fn pop_front(&mut self) -> (NodeId, EncodedBytes) {
++        let left = self.child(0).expect("live branch child");
++        let (key, right) = self.remove(0);
++        match self {
++            Self::Packed { bytes, .. } => put_block_at(&mut bytes[HEADER..HEADER + 16], right.0),
++            Self::Variable { children, .. } => children[0] = right,
++        }
++        (left, key)
++    }
++
++    pub(super) fn prepend(&mut self, left: NodeId, key: EncodedBytes) {
++        let old_left = self.child(0).expect("live branch child");
++        self.insert(0, key, old_left);
++        match self {
++            Self::Packed { bytes, .. } => put_block_at(&mut bytes[HEADER..HEADER + 16], left.0),
++            Self::Variable { children, .. } => children[0] = left,
++        }
++    }
++
++    pub(super) fn split(&mut self) -> (EncodedBytes, Self) {
++        let mid = self.count() / 2;
++        match self {
++            Self::Packed { bytes, width } => {
++                let stride = 18 + *width;
++                let separator = HEADER + 18 + mid * stride;
++                let key = EncodedBytes::from_slice(&bytes[separator..separator + *width]);
++                let right_start = HEADER + (mid + 1) * stride;
++                let mut right = bytes[..HEADER].to_vec();
++                right.extend_from_slice(&bytes[right_start..]);
++                bytes.truncate(HEADER + 16 + mid * stride);
++                Self::set_count(bytes, mid);
++                let right_count = (right.len() - HEADER - 16) / stride;
++                Self::set_count(&mut right, right_count);
++                (
++                    key,
++                    Self::Packed {
++                        bytes: right,
++                        width: *width,
++                    },
++                )
++            }
++            Self::Variable { keys, children } => {
++                let right_keys = keys.split_off(mid + 1);
++                let key = keys.pop().unwrap();
++                let right_children = children.split_off(mid + 1);
++                (
++                    key,
++                    Self::Variable {
++                        keys: right_keys,
++                        children: right_children,
++                    },
++                )
++            }
++        }
++    }
++
++    pub(super) fn append(&mut self, separator: EncodedBytes, right: Self) {
++        match (self, right) {
++            (Self::Packed { bytes, width }, Self::Packed { bytes: right, .. }) => {
++                bytes.extend_from_slice(&(*width as u16).to_le_bytes());
++                bytes.extend_from_slice(&separator);
++                bytes.extend_from_slice(&right[HEADER..]);
++                let count = (bytes.len() - HEADER - 16) / (18 + *width);
++                Self::set_count(bytes, count);
++            }
++            (
++                Self::Variable { keys, children },
++                Self::Variable {
++                    keys: right_keys,
++                    children: right_children,
++                },
++            ) => {
++                keys.push(separator);
++                keys.extend(right_keys);
++                children.extend(right_children);
++            }
++            _ => unreachable!("branch codec profile is fixed for a map"),
++        }
++    }
++
++    pub(super) fn with_bytes<T>(&self, f: impl FnOnce(&[u8]) -> Result<T>) -> Result<T> {
++        match self {
++            Self::Packed { bytes, .. } => f(bytes),
++            Self::Variable { keys, children } => {
++                let mut bytes = vec![0; HEADER];
++                bytes[..4].copy_from_slice(&MAGIC.to_le_bytes());
++                bytes[4] = 1;
++                append_block(&mut bytes, children[0].0);
++                for (key, child) in keys.iter().zip(&children[1..]) {
++                    bytes.extend_from_slice(&(key.len() as u16).to_le_bytes());
++                    bytes.extend_from_slice(key);
++                    append_block(&mut bytes, child.0);
++                }
++                Self::set_count(&mut bytes, keys.len());
++                f(&bytes)
++            }
++        }
++    }
++
++    fn set_count(bytes: &mut [u8], count: usize) {
++        bytes[5..7].copy_from_slice(&(count as u16).to_le_bytes());
++        let size = bytes.len() as u32;
++        bytes[24..28].copy_from_slice(&size.to_le_bytes());
++    }
++}
++
++#[cfg(test)]
++#[path = "branch_tests.rs"]
++mod tests;
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/src/map/branch_tests.rs
+@@ -0,0 +1,140 @@
++use super::*;
++
++const PROFILES: [(Option<usize>, usize); 5] = [
++    (Some(2), 129),
++    (Some(8), 129),
++    (Some(13), 126),
++    (Some(512), 8),
++    (None, 33),
++];
++
++fn child(serial: usize) -> NodeId {
++    NodeId(BlockId {
++        offset: ((serial as u64 + 1) * 64) | (serial as u64 % 3 + 1),
++        incarnation: serial as u64 + 7,
++    })
++}
++
++fn key(width: Option<usize>, serial: usize) -> Vec<u8> {
++    let len = width.unwrap_or([0, 1, 8, 32, 33, 127, 512][serial % 7]);
++    (0..len)
++        .map(|byte| (serial.rotate_right((byte % 8) as u32) as u8).wrapping_add(byte as u8))
++        .collect()
++}
++
++fn encoded(bytes: &[u8]) -> EncodedBytes {
++    EncodedBytes::from_slice(bytes)
++}
++
++fn check(branch: &Branch, keys: &[Vec<u8>], children: &[NodeId]) -> Result<()> {
++    assert_eq!(branch.count(), keys.len());
++    assert_eq!(branch.children()?, children);
++    for (index, key) in keys.iter().enumerate() {
++        assert_eq!(branch.key(index).as_slice(), key);
++    }
++    // Independent serialization also checks child tags and length framing.
++    let mut bytes = vec![0; HEADER];
++    bytes[..4].copy_from_slice(&MAGIC.to_le_bytes());
++    bytes[4] = 1;
++    bytes[5..7].copy_from_slice(&(keys.len() as u16).to_le_bytes());
++    for (index, child) in children.iter().enumerate() {
++        if index != 0 {
++            bytes.extend_from_slice(&(keys[index - 1].len() as u16).to_le_bytes());
++            bytes.extend_from_slice(&keys[index - 1]);
++        }
++        bytes.extend_from_slice(&child.0.offset.to_le_bytes());
++        bytes.extend_from_slice(&child.0.incarnation.to_le_bytes());
++        assert_eq!(branch.child(index)?, *child);
++    }
++    let len = bytes.len() as u32;
++    bytes[24..28].copy_from_slice(&len.to_le_bytes());
++    branch.with_bytes(|actual| {
++        assert_eq!(actual, bytes);
++        Ok(())
++    })
++}
++
++#[test]
++fn branch_edits_match_separate_key_and_child_vectors() -> Result<()> {
++    for (width, count) in PROFILES {
++        let mut branch = Branch::new(width, child(0));
++        let mut keys = Vec::new();
++        let mut children = vec![child(0)];
++        check(&branch, &keys, &children)?;
++        for serial in 0..count {
++            let index = [0, keys.len() / 2, keys.len()][serial % 3];
++            let bytes = key(width, serial);
++            branch.insert(index, encoded(&bytes), child(serial + 1));
++            keys.insert(index, bytes);
++            children.insert(index + 1, child(serial + 1));
++            check(&branch, &keys, &children)?;
++        }
++        for index in (0..keys.len()).step_by(3) {
++            let replacement = key(width, index + 1_000);
++            let old = branch.replace_key(index, encoded(&replacement));
++            assert_eq!(old.as_slice(), keys[index]);
++            keys[index] = replacement;
++            check(&branch, &keys, &children)?;
++        }
++        let before = branch.with_bytes(|bytes| Ok(bytes.to_vec()))?;
++        let first = key(width, 2_000);
++        branch.prepend(child(900), encoded(&first));
++        keys.insert(0, first);
++        children.insert(0, child(900));
++        check(&branch, &keys, &children)?;
++        let (left, separator) = branch.pop_front();
++        assert_eq!(left, children.remove(0));
++        assert_eq!(separator.as_slice(), keys.remove(0));
++        branch.with_bytes(|bytes| {
++            assert_eq!(bytes, before);
++            Ok(())
++        })?;
++        for turn in 0..3 {
++            let index = [0, keys.len() / 2, keys.len() - 1][turn];
++            let (separator, right) = branch.remove(index);
++            assert_eq!(separator.as_slice(), keys.remove(index));
++            assert_eq!(right, children.remove(index + 1));
++            check(&branch, &keys, &children)?;
++        }
++        while !keys.is_empty() {
++            if keys.len() % 2 == 0 {
++                let (left, separator) = branch.pop_front();
++                assert_eq!(left, children.remove(0));
++                assert_eq!(separator.as_slice(), keys.remove(0));
++            } else {
++                let (separator, right) = branch.pop_back();
++                assert_eq!(separator.as_slice(), keys.pop().unwrap());
++                assert_eq!(right, children.pop().unwrap());
++            }
++            check(&branch, &keys, &children)?;
++        }
++    }
++    Ok(())
++}
++
++#[test]
++fn every_split_midpoint_and_append_preserve_exact_branch_bytes() -> Result<()> {
++    for (width, capacity) in PROFILES {
++        for count in 1..=capacity {
++            let keys: Vec<_> = (0..count).map(|serial| key(width, serial)).collect();
++            let children: Vec<_> = (0..=count).map(child).collect();
++            let mut branch = Branch::new(width, children[0]);
++            for (index, key) in keys.iter().enumerate() {
++                branch.insert(index, encoded(key), children[index + 1]);
++            }
++            let before = branch.with_bytes(|bytes| Ok(bytes.to_vec()))?;
++            let (separator, right) = branch.split();
++            let mid = count / 2;
++            assert_eq!(separator.as_slice(), keys[mid]);
++            check(&branch, &keys[..mid], &children[..=mid])?;
++            check(&right, &keys[mid + 1..], &children[mid + 1..])?;
++            branch.append(separator, right);
++            check(&branch, &keys, &children)?;
++            branch.with_bytes(|bytes| {
++                assert_eq!(bytes, before);
++                Ok(())
++            })?;
++        }
++    }
++    Ok(())
++}
+--- a/ver1/crates/cdk-rsx-collections/src/map/bulk.rs
++++ b/ver1/crates/cdk-rsx-collections/src/map/bulk.rs
+@@ -204,21 +204,24 @@
+ 
+     /// Remove at most `limit` entries, starting from the smallest key.
+     ///
+-    /// Keeps this map's identity usable, releases references through ordinary
+-    /// deletion, and returns the number removed. Each removal descends directly
+-    /// to the first entry without decoding its value or collecting a key page;
+-    /// work is `O(limit * log(len))`. Repeat until fewer than
+-    /// `limit` entries are removed (use a nonzero limit to make progress).
++    /// Keeps this map's identity usable and releases each removed entry's
++    /// references without decoding values. Entries are removed in bounded leaf
++    /// prefixes, sharing descent, leaf writes and rebalancing within a batch.
++    /// Repeat until fewer than `limit` entries are removed (use a nonzero limit
++    /// to make progress).
+     pub fn clear<S: StoreWrite + ?Sized>(&self, store: &mut S, limit: usize) -> Result<usize> {
+         mutation(store, |store| {
+             let mut removed = 0;
+             while removed < limit {
+-                // Select the first entry during deletion itself. There is no
+-                // separate lookup, key snapshot, or value decoding pass.
+-                if !self.remove_entry(store, &super::First, &mut |_, _| Ok(()))? {
++                let count = self.remove_entries(
++                    store,
++                    &super::FirstBatch(limit - removed),
++                    &mut |_, _| Ok(()),
++                )?;
++                if count == 0 {
+                     break;
+                 }
+-                removed += 1;
++                removed += count;
+             }
+             Ok(removed)
+         })
+--- a/ver1/crates/cdk-rsx-collections/src/map/navigation.rs
++++ b/ver1/crates/cdk-rsx-collections/src/map/navigation.rs
+@@ -218,20 +218,14 @@
+                     self.window.clear();
+                     Ok(None)
+                 } else {
+-                    match Map::<K, V>::decode_node(bytes, layout)? {
+-                        Node::Branch { keys, children } => {
+-                            let index = match upper {
+-                                Bound::Included(key) | Bound::Excluded(key) => {
+-                                    keys.partition_point(|separator| &separator.value <= key)
+-                                }
+-                                Bound::Unbounded => children.len() - 1,
+-                            };
+-                            let child = children[index];
+-                            self.ancestors.push(Ancestor { children, index });
+-                            Ok(Some(child))
+-                        }
+-                        Node::Leaf { .. } => unreachable!(),
+-                    }
++                    let position = match upper {
++                        Bound::Included(key) | Bound::Excluded(key) => BranchPosition::Key(key),
++                        Bound::Unbounded => BranchPosition::Last,
++                    };
++                    let (index, child) = Map::<K, V>::route_branch(bytes, position, layout)?;
++                    let children = Branch::decode::<K>(bytes, layout)?.children()?;
++                    self.ancestors.push(Ancestor { children, index });
++                    Ok(Some(child))
+                 }
+             })?;
+             match child {
+--- a/ver1/crates/cdk-rsx-collections/src/map/tests.rs
++++ b/ver1/crates/cdk-rsx-collections/src/map/tests.rs
+@@ -61,7 +61,11 @@
+                 last: entries.last().unwrap().key.value,
+             })
+         }
+-        Node::Branch { keys, children } => {
++        Node::Branch(branch) => {
++            let keys: Vec<u64> = (0..branch.count())
++                .map(|index| u64::decode(&branch.key(index)).unwrap())
++                .collect();
++            let children = branch.children()?;
+             assert!(!keys.is_empty() && keys.len() <= layout.branch_cap);
+             if !root {
+                 assert!(keys.len() >= layout.branch_cap / 2);
+@@ -81,7 +85,7 @@
+                     tree.height = child.height + 1;
+                 } else {
+                     assert_eq!(tree.height, child.height + 1);
+-                    assert_eq!(keys[index - 1].value, child.first);
++                    assert_eq!(keys[index - 1], child.first);
+                     assert!(tree.last < child.first);
+                 }
+                 tree.entries += child.entries;
+@@ -238,7 +242,7 @@
+                 }
+                 allocations.push((block, start..start + capacity));
+                 match map.load(read, node, Layout::of::<u64, u64>())? {
+-                    Node::Branch { children, .. } => pending.extend(children),
++                    Node::Branch(branch) => pending.extend(branch.children()?),
+                     Node::Leaf { .. } => {
+                         if let Some(slab) = map.slab(read, node)? {
+                             let start = slab.block.payload_address()?;
+@@ -367,7 +371,8 @@
+         let mut ranges = Vec::new();
+         while let Some(block) = pending.pop() {
+             match map.load(read, block, Layout::of::<u64, u64>())? {
+-                Node::Branch { children, .. } => {
++                Node::Branch(branch) => {
++                    let children = branch.children()?;
+                     let start = block.allocation().payload_address()?;
+                     ranges.push(start..start + read.block_len(map.id, block.allocation())?);
+                     pending.extend(children);
+@@ -415,3 +420,72 @@
+         Ok(())
+     })
+ }
++
++#[test]
++fn prefix_clear_preserves_topology_at_batch_boundaries_and_root_collapse() -> Result<()> {
++    use cdk_rsx_store::{HybridMemory, Storage};
++    let limits = [0, 1, 7, 15, 16, 17, 31, 32, 33, 127, 1_024];
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++        let map = store.write(OWNER, |write| {
++            write.with_storage(placement, |write| {
++                // A coprime permutation avoids testing only monotonic, half-full leaves.
++                Map::from_iter(
++                    write,
++                    (0..6_001u64).map(|n| {
++                        let key = n * 997 % 6_001;
++                        (key, key + 100)
++                    }),
++                )
++            })
++        })?;
++        let mut remaining: BTreeMap<_, _> = (0..6_001).map(|key| (key, key + 100)).collect();
++        let mut step = 0;
++        while !remaining.is_empty() {
++            let limit = limits[step % limits.len()];
++            let old_revision = store.read(OWNER, |read| Ok(map.meta(read)?.revision))?;
++            let count = remaining.len().min(limit);
++            store.write(OWNER, |write| {
++                assert_eq!(map.clear(write, limit)?, count);
++                Ok(())
++            })?;
++            for _ in 0..count {
++                remaining.pop_first();
++            }
++            store = Store::open(store.into_memory())?;
++            store.read(OWNER, |read| {
++                let meta = map.meta(read)?;
++                assert_eq!(meta.len, remaining.len() as u64);
++                if limit == 0 {
++                    assert_eq!(meta.revision, old_revision);
++                }
++                if let Some(root) = meta.root {
++                    let tree = walk(map, read, NodeId::root(root), true, &mut BTreeSet::new())?;
++                    assert_eq!(tree.entries, remaining.len());
++                    assert_eq!(tree.first, *remaining.first_key_value().unwrap().0);
++                } else {
++                    assert!(remaining.is_empty());
++                }
++                assert_eq!(
++                    map.range(read, Bound::Unbounded, Bound::Unbounded, usize::MAX)?,
++                    remaining
++                        .iter()
++                        .map(|(&key, &value)| (key, value))
++                        .collect::<Vec<_>>()
++                );
++                Ok(())
++            })?;
++            step += 1;
++        }
++        store.write(OWNER, |write| {
++            assert_eq!(map.clear(write, usize::MAX)?, 0);
++            for key in 0..100 {
++                map.put(write, key, key)?;
++            }
++            assert_eq!(map.clear(write, 99)?, 99);
++            assert_eq!(map.pop_last(write)?, Some((99, 99)));
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
+--- a/ver1/crates/cdk-rsx-collections/tests/map_bulk.rs
++++ b/ver1/crates/cdk-rsx-collections/tests/map_bulk.rs
+@@ -668,3 +668,113 @@
+             .unwrap();
+     }
+ }
++
++#[derive(Debug)]
++struct ReferencedKey {
++    rank: u64,
++    child: Cell<u64>,
++}
++impl PartialEq for ReferencedKey {
++    fn eq(&self, other: &Self) -> bool {
++        self.rank == other.rank
++    }
++}
++impl Eq for ReferencedKey {}
++impl PartialOrd for ReferencedKey {
++    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
++        Some(self.cmp(other))
++    }
++}
++impl Ord for ReferencedKey {
++    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
++        self.rank.cmp(&other.rank)
++    }
++}
++impl Codec for ReferencedKey {
++    const SCHEMA: u64 = 0xa17b_0105;
++    const MAX_SIZE: usize = 8 + Cell::<u64>::MAX_SIZE;
++    const FIXED_SIZE: Option<usize> = Some(Self::MAX_SIZE);
++    const REFERENCE_DEPTH: Option<u32> = Cell::<u64>::REFERENCE_DEPTH;
++    fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++        self.rank.encode(out)?;
++        self.child.encode(out)
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        Ok(Self {
++            rank: u64::decode(&bytes[..8])?,
++            child: Cell::decode(&bytes[8..])?,
++        })
++    }
++    fn visit_references(&self, visitor: &mut dyn FnMut(cdk_rsx_store::ResourceId)) {
++        self.child.visit_references(visitor);
++    }
++}
++struct WriteOnlyReference(Cell<u64>);
++impl Codec for WriteOnlyReference {
++    const SCHEMA: u64 = 0xa17b_0106;
++    const MAX_SIZE: usize = Cell::<u64>::MAX_SIZE;
++    const FIXED_SIZE: Option<usize> = Cell::<u64>::FIXED_SIZE;
++    const REFERENCE_DEPTH: Option<u32> = Cell::<u64>::REFERENCE_DEPTH;
++    fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++        self.0.encode(out)
++    }
++    fn decode(_: &[u8]) -> Result<Self> {
++        Err(Error::Codec(
++            "value decoder must not run during reference clear",
++        ))
++    }
++    fn visit_references(&self, visitor: &mut dyn FnMut(cdk_rsx_store::ResourceId)) {
++        self.0.visit_references(visitor);
++    }
++}
++
++#[test]
++fn prefix_clear_releases_key_and_value_references_without_value_decode() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++        let (map, child) = store.write(OWNER, |write| {
++            write.with_storage(placement, |write| {
++                let child = Cell::new(write, 42u64)?;
++                let map = Map::from_iter(
++                    write,
++                    (0..513).map(|rank| (ReferencedKey { rank, child }, WriteOnlyReference(child))),
++                )?;
++                Ok((map, child))
++            })
++        })?;
++        let mut remaining = 513;
++        for limit in [0, 1, 17, 32, 127, 336] {
++            let count = remaining.min(limit);
++            store.write(OWNER, |write| {
++                assert_eq!(map.clear(write, limit)?, count);
++                remaining -= count;
++                assert_eq!(
++                    write.inbound_refs(child.resource())?,
++                    (remaining * 2) as u64
++                );
++                assert_eq!(map.len(write)?, remaining as u64);
++                if remaining == 0 {
++                    // Reattach after the final reference was released in this scope.
++                    // Prefix deletion must not eagerly retire a movable child.
++                    map.put(
++                        write,
++                        ReferencedKey { rank: 900, child },
++                        WriteOnlyReference(child),
++                    )?;
++                    assert_eq!(write.inbound_refs(child.resource())?, 2);
++                }
++                assert_eq!(child.get(write)?, 42);
++                Ok(())
++            })?;
++            store = Store::open(store.into_memory())?;
++        }
++        assert_eq!(remaining, 0);
++        store.read(OWNER, |read| {
++            assert_eq!(child.get(read)?, 42);
++            assert_eq!(map.len(read)?, 1);
++            assert!(map.contains_key(read, &ReferencedKey { rank: 900, child })?);
++            Ok(())
++        })?;
++    }
++    Ok(())
++}
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-collections/tests/map_packed_branches.rs
+@@ -0,0 +1,129 @@
++//! Fixed-width separator movement preserves ordering and leaf-owned references.
++use cdk_rsx_collections::{Cell, Map};
++use cdk_rsx_store::{
++    Codec, Error, HybridMemory, OwnerId, Result, Storage, Store, StoreRead, StoreWrite, VecMemory,
++};
++use core::{cmp::Ordering, ops::Bound::Unbounded};
++
++const OWNER: OwnerId = OwnerId(749);
++const COUNT: u64 = 4_096;
++
++// Deliberately neither Clone nor Copy. Equal keys may carry different handles,
++// and the ordering is the reverse of its integer's ordinary order.
++#[derive(Debug)]
++struct Key {
++    rank: u64,
++    child: Cell<u64>,
++}
++impl PartialEq for Key {
++    fn eq(&self, other: &Self) -> bool {
++        self.rank == other.rank
++    }
++}
++impl Eq for Key {}
++impl PartialOrd for Key {
++    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
++        Some(self.cmp(other))
++    }
++}
++impl Ord for Key {
++    fn cmp(&self, other: &Self) -> Ordering {
++        other.rank.cmp(&self.rank)
++    }
++}
++impl Codec for Key {
++    const SCHEMA: u64 = 0x5041_434b_5245_464b;
++    const MAX_SIZE: usize = <(u64, Cell<u64>)>::MAX_SIZE;
++    // Both tuple fields are fixed; its length prefixes are fixed too.
++    const FIXED_SIZE: Option<usize> = Some(Self::MAX_SIZE);
++    const REFERENCE_DEPTH: Option<u32> = <Cell<u64> as Codec>::REFERENCE_DEPTH;
++    fn encode(&self, out: &mut Vec<u8>) -> Result<()> {
++        (self.rank, self.child).encode(out)
++    }
++    fn decode(bytes: &[u8]) -> Result<Self> {
++        let (rank, child) = <(u64, Cell<u64>)>::decode(bytes)?;
++        Ok(Self { rank, child })
++    }
++    fn visit_references(&self, visitor: &mut dyn FnMut(cdk_rsx_store::ResourceId)) {
++        self.child.visit_references(visitor);
++    }
++    // Use Codec's default compare_encoded, which decodes and calls our Ord.
++}
++const _: () = assert!(Key::FIXED_SIZE.is_some());
++
++#[test]
++fn fixed_reference_keys_survive_splits_merges_reopen_and_root_collapse() -> Result<()> {
++    for placement in [Storage::Retained, Storage::Stable] {
++        let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++        let (map, a, b) = store.write(OWNER, |tx| {
++            tx.with_storage(placement, |tx| {
++                let a = Cell::new(tx, 11u64)?;
++                let b = Cell::new(tx, 22u64)?;
++                let map = Map::<Key, u64>::new(tx)?;
++                for rank in 0..COUNT {
++                    assert!(map.insert(tx, Key { rank, child: a }, rank)?);
++                }
++                assert_eq!(tx.inbound_refs(a.resource())?, COUNT);
++                let mut stale = map.reverse_cursor(tx, Unbounded)?;
++                assert!(!map.insert(
++                    tx,
++                    Key {
++                        rank: COUNT / 2,
++                        child: b
++                    },
++                    99
++                )?);
++                assert!(matches!(stale.next(tx), Err(Error::StaleCursor)));
++                assert_eq!(tx.inbound_refs(a.resource())?, COUNT - 1);
++                assert_eq!(tx.inbound_refs(b.resource())?, 1);
++                Ok((map, a, b))
++            })
++        })?;
++        store = Store::open(store.into_memory())?;
++        store.read(OWNER, |read| {
++            let mut forward = map.cursor(read, Unbounded)?;
++            let mut reverse = map.reverse_cursor(read, Unbounded)?;
++            for ordinal in 0..COUNT {
++                assert_eq!(forward.next_key(read)?.unwrap().rank, COUNT - 1 - ordinal);
++                assert_eq!(reverse.next_key(read)?.unwrap().rank, ordinal);
++            }
++            let (stored, value) = map
++                .get_key_value(
++                    read,
++                    &Key {
++                        rank: COUNT / 2,
++                        child: a,
++                    },
++                )?
++                .unwrap();
++            assert_eq!(stored.child.resource(), b.resource());
++            assert_eq!(value, 99);
++            Ok(())
++        })?;
++        store.write(OWNER, |tx| {
++            for rank in 0..COUNT {
++                if rank % 64 != 0 {
++                    assert!(map.remove(tx, &Key { rank, child: a })?);
++                }
++            }
++            assert_eq!(map.len(tx)?, COUNT / 64);
++            assert_eq!(tx.inbound_refs(a.resource())?, COUNT / 64 - 1);
++            assert_eq!(tx.inbound_refs(b.resource())?, 1);
++            Ok(())
++        })?;
++        store = Store::open(store.into_memory())?;
++        store.write(OWNER, |tx| {
++            for ordinal in (0..COUNT / 64).rev() {
++                let rank = ordinal * 64;
++                let (key, _) = map.pop_first(tx)?.unwrap();
++                assert_eq!(key.rank, rank);
++            }
++            assert!(map.is_empty(tx)?);
++            assert_eq!(map.pop_last(tx)?, None);
++            assert_eq!(tx.inbound_refs(a.resource())?, 0);
++            assert_eq!(tx.inbound_refs(b.resource())?, 0);
++            Ok(())
++        })?;
++    }
++    Ok(())
++}

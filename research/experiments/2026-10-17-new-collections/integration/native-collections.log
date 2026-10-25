@@ -1,0 +1,721 @@
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/research/experiments/2026-10-17-new-collections/integration/native/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.17s
+     Running unittests src/lib.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/d52032c85302fc8d/out/cdk_rsx_collections-d52032c85302fc8d)
+
+running 19 tests
+test bloom::tests::sizing_and_radix_boundaries_are_exact ... ok
+test hashing::tests::builtin_projections_match_canonical_bytes ... ok
+test hashing::tests::composite_hash_preserves_custom_key_equivalence ... ok
+test hashing::tests::frozen_xxh64_vectors ... ok
+test sequence::tests::derived_tail_handles_all_slots_and_extreme_lengths ... ok
+test spatial::tests::exact_area_handles_extreme_coordinates ... ok
+test spatial::tests::full_range_margin_and_signed_waste_are_exact ... ok
+test hash_map::tests::fitting_replacements_keep_entry_identity_and_headroom ... ok
+test sequence::tests::typed_slots_decode_invalid_boolean_bytes_without_native_transmutation ... ok
+test bloom::tests::maximum_shape_is_sparse_and_generation_exhaustion_cannot_revive_bits ... ok
+test map::branch::tests::branch_edits_match_separate_key_and_child_vectors ... ok
+test hash_map::tests::logical_upgrade_resume_matches_unordered_cursor_after_reopen ... ok
+test sequence::tests::corrupt_first_slot_rejects_before_tail_arithmetic ... ok
+test map::branch::tests::every_split_midpoint_and_append_preserve_exact_branch_bytes ... ok
+test map::tests::private_descent_skips_allocation_headers_and_stays_inside_payloads ... ok
+test map::tests::deletion_without_rebalance_leaves_ancestor_payloads_unwritten ... ok
+test map::tests::root_collapse_reexpansion_and_reuse_invalidate_saved_private_links ... ok
+test map::tests::prefix_clear_preserves_topology_at_batch_boundaries_and_root_collapse ... ok
+test map::tests::hundred_thousand_shuffled_entries_use_three_levels_and_rebalance ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.00s
+
+     Running tests/actor_root.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/46e2f27b6076fa3b/out/actor_root-46e2f27b6076fa3b)
+
+running 3 tests
+test only_attached_graph_survives_and_last_alias_removal_reclaims_automatically ... ok
+test marked_actor_rejects_other_owners_after_reopen ... ok
+test install_rejects_unmarked_multi_root_store_without_mutation ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/blob.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/084c11591f71d225/out/blob-084c11591f71d225)
+
+running 8 tests
+test cursors_and_durable_handle_codec_preserve_content_and_authority ... ok
+test chunk_bound_and_empty_blob_semantics ... ok
+test ignored_mutation_error_still_aborts_earlier_blob_writes ... ok
+test abort_rolls_back_index_growth_payload_allocation_and_seal ... ok
+test sealed_blob_rejects_all_old_builder_aliases ... ok
+test retirement_reclaims_every_chunk_and_index_without_reading_payload ... ok
+test incremental_build_reopens_and_crosses_chunk_and_index_boundaries ... ok
+test default_constructor_sizes_small_payloads_and_avoids_chunk_class_slack ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/bloom.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/8a46fcf7a9ba6d8a/out/bloom-8a46fcf7a9ba6d8a)
+
+running 6 tests
+test handles_reject_foreign_owner_store_schema_kind_and_retired_identity ... ok
+test large_sparse_filter_allocates_lazily_and_preserves_multilevel_paths ... ok
+test failed_hash_aborts_the_whole_host_message_in_both_arenas ... ok
+test collisions_and_saturation_do_not_turn_bit_changes_into_cardinality ... ok
+test duplicate_insert_is_no_change_and_clear_reuses_pages_without_reviving_bits ... ok
+test membership_survives_reopen_across_loads_and_key_distributions ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/borrowed_decode.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/3e1fcfce2477479b/out/borrowed_decode-3e1fcfce2477479b)
+
+running 2 tests
+test reference_free_set_skips_old_decode_but_edit_decodes_once ... ok
+test borrowed_and_fallback_reads_keep_owned_snapshots_and_checks ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/bound_map.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/0216af8d43e79cd1/out/bound_map-0216af8d43e79cd1)
+
+running 2 tests
+test scoped_cursor_releases_borrow_and_rejects_same_map_mutation ... ok
+test scoped_ranges_and_cursors_keep_order_and_bounds_in_both_arenas ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/bounded_codecs.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/4672168e64367dea/out/bounded_codecs-4672168e64367dea)
+
+running 7 tests
+test reference_depth_is_static_conservative_and_opaque_contracts_stay_dynamic ... ok
+test signed_magnitude_has_one_zero_and_checked_machine_conversion ... ok
+test variable_vector_is_canonical_bounded_and_validates_before_allocation ... ok
+test vector_visits_every_reference_occurrence_and_restores_prefix_on_failure ... ok
+test wide_arithmetic_propagates_carry_and_borrow_across_all_limbs ... ok
+test wide_naturals_preserve_256_bit_values_and_reject_noncanonical_encodings ... ok
+test bounded_numeric_arithmetic_matches_fixed_integer_domain_exhaustively ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+     Running tests/build_contracts.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/f9e2efba270ee07e/out/build_contracts-f9e2efba270ee07e)
+
+running 2 tests
+test compiled_reference_depths_match_the_resources_the_constructors_create ... ok
+test disposing_a_typed_module_preserves_its_alias_then_reclaims_both_storage_tiers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cell.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/5b2fe6a5bd8ed71e/out/cell-5b2fe6a5bd8ed71e)
+
+running 9 tests
+test fitting_replacements_reuse_capacity_and_empty_values_free_the_block ... ok
+test edit_error_performs_no_writes_even_when_caught_inside_transaction ... ok
+test typed_identity_and_variable_value_survive_reopen ... ok
+test zero_size_values_need_no_payload_block_and_handles_are_copy_without_value_copy ... ok
+test retiring_parent_releases_pins_but_does_not_retire_child ... ok
+test caught_storage_failure_cannot_commit_partial_mutation ... ok
+test cycle_failure_rolls_back_value_allocation_and_reference_changes ... ok
+test replacements_preserve_reference_multiplicity_and_release_final_pin ... ok
+test optional_headroom_does_not_reject_a_large_legal_value ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/cell_replace.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/acf52cb2e7bf7d8a/out/cell_replace-acf52cb2e7bf7d8a)
+
+running 2 tests
+test replacement_returns_old_snapshot_and_grows_saved_value ... ok
+test replacing_handles_counts_saved_edges_and_allows_reattaching_returned_value ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/collection_object_abi.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/2c58fc13136fa8f3/out/collection_object_abi-2c58fc13136fa8f3)
+
+running 6 tests
+test logical_node_addresses_remain_nonrecursive ... ok
+test fixed_rectangle_rejects_invalid_bounds_and_wrong_lengths ... ok
+test nested_cell_object_changes_propagate_through_wire_map_handles ... ok
+test maps_and_node_stores_identify_wire_payloads_not_unused_object_layouts ... ok
+test root_object_contract_observes_indirect_collection_payload_changes ... ok
+test collection_handles_preserve_bytes_and_retaining_edges ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/contracts.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/e706437d917ca584/out/contracts-e706437d917ca584)
+
+running 2 tests
+test contracts_preserve_source_reordering_and_propagate_payload_changes ... ok
+test nested_contract_change_is_rejected_even_when_u64_schema_matches ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/dynamic_upgrade.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/285e413975e8bd12/out/dynamic_upgrade-285e413975e8bd12)
+
+running 10 tests
+test matching_cell_aliases_convert_once_and_constructors_can_adopt_frozen_handles ... ok
+test constructor_cannot_mutate_frozen_source_even_if_the_error_is_caught ... ok
+test incompatible_conversions_of_the_same_cell_alias_roll_back_the_entire_declaration ... ok
+test each_constructor_is_isolated_from_resources_created_by_earlier_invocations ... ok
+test constructor_and_root_cannot_drop_new_allocations_silently ... ok
+test abort_in_the_middle_of_nested_entry_restores_original_graph_and_allocation_baseline ... ok
+test distinct_child_modules_share_one_rebuilt_map ... ok
+test active_entry_scalar_replay_drift_is_rejected_without_advancing_or_allocating ... ok
+test constructors_execute_once_and_nested_new_graphs_keep_their_handles_across_replay ... ok
+test dynamic_children_exceed_old_registry_limit_preserve_late_aliases_and_dispose_old_graph ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/hash_map.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/0a7ebca333752f3e/out/hash_map-0a7ebca333752f3e)
+
+running 13 tests
+test handles_reject_wrong_owner_schema_and_store ... ok
+test duplicate_set_key_does_not_pin_supplied_representative ... ok
+test preserving_equal_key_also_preserves_its_reference_edges ... ok
+test replace_edit_and_update_have_distinct_missing_key_semantics ... ok
+test in_place_value_resize_moves_reference_ledger_without_losing_old_edges ... ok
+test colliding_entries_cross_pool_and_ordinary_allocation_sizes ... ok
+test cursors_reopen_without_change_but_reject_mutation_owner_and_foreign_store ... ok
+test long_shared_hash_prefix_grows_locally_and_hash_contract_is_persisted ... ok
+test blob_reference_multiplicity_survives_replacement_take_clear_and_disposal ... ok
+test set_preserves_representatives_and_matches_membership_model ... ok
+test bounded_clear_makes_progress_and_zero_budget_preserves_cursor ... ok
+test exact_hash_collisions_use_equality_without_ordering ... ok
+test model_trace_survives_growth_deletion_and_reopen ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/hybrid.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/6f59cd45f6e19508/out/hybrid-6f59cd45f6e19508)
+
+running 12 tests
+test format_and_open_require_one_matching_pair_without_silent_replacement ... ok
+test retained_operations_do_not_consult_stable_storage_after_open ... ok
+test caught_cross_tier_cycle_failure_aborts_successful_writes_to_both_stores ... ok
+test native_host_unwind_restores_both_stores ... ok
+test allocation_groups_and_foreign_blocks_never_cross_resource_storage ... ok
+test disposal_finalization_failure_aborts_after_the_write_body_succeeded ... ok
+test foreign_and_stale_handles_cannot_alias_resources_in_either_store ... ok
+test retained_key_searches_skip_stable_blob_payloads_and_selected_reads_are_bounded ... ok
+test a_failed_backend_write_rolls_back_prior_successful_changes_in_both_stores ... ok
+test cross_tier_pins_and_bounded_retirement_do_not_delete_referenced_children ... ok
+test trapped_error_restores_both_stores_after_growth_and_descriptor_expansion ... ok
+test physical_payloads_and_later_allocations_follow_the_saved_resource_placement ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/hybrid_modules.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/64ce295ac979d61d/out/hybrid_modules-64ce295ac979d61d)
+
+running 6 tests
+test child_mutation_failure_aborts_before_parent_continues ... ok
+test nested_module_failure_restores_root_children_and_new_cross_store_handles ... ok
+test repeated_cross_store_module_handles_pin_the_same_child ... ok
+test module_handles_compose_in_both_directions_through_fields_cells_and_maps ... ok
+test existing_module_updates_inherit_saved_placement_after_constructor_defaults_change ... ok
+test foreign_module_handles_are_rejected_before_access_or_publication ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/identity.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/c07c210c9227a96c/out/identity-c07c210c9227a96c)
+
+running 10 tests
+test conflicting_backend_identity_contract_is_rejected_before_formatting ... ok
+test fixed_backend_domain_rejects_another_domains_image_without_writes ... ok
+test invalid_or_failed_identity_minting_does_not_grow_or_write_backing ... ok
+test fixed_backend_domain_persists_and_reopens_without_minting_an_identity ... ok
+test store_identity_and_encoded_handles_survive_reopen_and_image_copy ... ok
+test foreign_reads_fail_even_when_local_descriptor_and_block_caches_are_warm ... ok
+test independent_stores_qualify_otherwise_identical_local_handles ... ok
+test foreign_mutations_fail_without_changing_matching_local_resources ... ok
+test foreign_retention_endpoints_are_rejected_and_caught_errors_abort ... ok
+test typed_handles_and_nested_values_cannot_cross_store_boundaries ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/log.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/bc6b225160ee934c/out/log-bc6b225160ee934c)
+
+running 10 tests
+test saved_page_positions_survive_appends_and_reject_pruned_gaps ... ok
+test partial_prefix_pruning_is_resumable_and_positions_never_reset ... ok
+test position_exhaustion_rejects_before_writing_and_never_wraps ... ok
+test oversized_encoded_entry_rolls_back_even_when_application_catches_the_error ... ok
+test failed_commands_restore_appends_pruning_and_reference_counts ... ok
+test append_and_prune_match_model_during_churn_and_reuse_all_empty_chunks ... ok
+test large_bounded_values_work_and_batch_schema_owner_limits_are_checked ... ok
+test shared_blob_pins_follow_entries_and_retirement_across_arenas ... ok
+test positions_and_indexed_pages_survive_reopen_across_chunk_boundaries ... ok
+test independent_logs_reuse_shared_pool_capacity_after_prefix_pruning ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
+     Running tests/log_cursor.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/a6264340ceffb6f2/out/log_cursor-a6264340ceffb6f2)
+
+running 4 tests
+test append_and_prune_invalidate_cursors_but_unrelated_writes_do_not ... ok
+test empty_and_fully_pruned_logs_keep_the_absolute_end_boundary ... ok
+test transient_cursor_and_decoded_handles_do_not_pin_resources ... ok
+test absolute_seeks_cross_chunks_after_prefix_pruning_and_reopen ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/map.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/788d9787de0233b9/out/map-788d9787de0233b9)
+
+running 17 tests
+test insert_replace_remove_and_take_have_distinct_value_semantics ... ok
+test handles_check_owner_and_schema_at_access ... ok
+test nested_maps_preserve_independent_identity_after_reopen ... ok
+test compact_maps_use_shared_blocks_until_atomic_group_promotion ... ok
+test promoted_empty_values_create_a_payload_group_only_when_needed ... ok
+test leaf_borrow_preserves_the_only_nonempty_value_in_the_source_slab ... ok
+test discard_operations_do_not_decode_application_values ... ok
+test cursor_is_ordered_and_rejects_mutation_instead_of_silently_skipping ... ok
+test nested_reference_multiplicity_survives_replacements_and_deletions ... ok
+test independent_maps_can_share_one_store_without_key_collisions ... ok
+test ranges_obey_inclusive_exclusive_and_item_limits ... ok
+test failed_batch_does_not_publish_partial_map_changes ... ok
+test set_matches_btree_set ... ok
+test nested_reference_ledgers_survive_leaf_splits_merges_and_replacements ... ok
+test variable_length_entries_survive_splits_and_interleaved_deletion ... ok
+test maximum_profiles_support_deep_splits_first_deletion_and_reinsertion ... ok
+test random_edits_match_btree_map_across_reopen ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/map_bulk.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/072c0734187fdc27/out/map_bulk-072c0734187fdc27)
+
+running 12 tests
+test build_extend_and_transform_stream_without_clone_bound ... ok
+test retained_pages_advance_even_when_no_entry_is_removed ... ok
+test retain_predicate_rejection_leaves_map_and_revision_unchanged ... ok
+test bounded_transform_resumes_by_source_key_without_clone_or_page_snapshot ... ok
+test predicates_and_folds_short_circuit_and_preserve_order ... ok
+test copied_map_is_independent_and_retains_shared_handle_payloads ... ok
+test bounded_retain_resumes_after_removed_keys_across_reopen ... ok
+test bounded_clear_reads_only_keys_and_keeps_identity_reusable ... ok
+test bounded_set_algebra_resumes_and_rejects_target_aliases ... ok
+test bounded_copy_retain_clear_account_for_nested_references_in_both_placements ... ok
+test set_builders_and_algebra_match_independent_ordered_model ... ok
+test prefix_clear_releases_key_and_value_references_without_value_decode ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/map_locality.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/14aab94e114c5762/out/map_locality-14aab94e114c5762)
+
+running 4 tests
+test compact_map_searches_read_only_the_selected_value ... ok
+test value_ranges_do_not_fetch_the_first_value_beyond_the_upper_bound ... ok
+test key_ranges_and_resumable_key_cursors_do_not_read_values ... ok
+test interleaved_tree_searches_read_only_the_selected_value ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/map_mutation.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/e2fd3193c951cc0d/out/map_mutation-e2fd3193c951cc0d)
+
+running 5 tests
+test set_insert_and_endpoint_operations_have_rust_result_semantics ... ok
+test pure_edit_and_upsert_rejection_leave_revision_and_bytes_unchanged ... ok
+test equal_keys_and_value_aliases_keep_exact_reference_multiplicity ... ok
+test edits_grow_and_shrink_bounded_values_across_leaf_slabs ... ok
+test rich_mutations_match_ordered_model_across_splits_and_reopen ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/map_navigation.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/517a2aed08b38f6a/out/map_navigation-517a2aed08b38f6a)
+
+running 5 tests
+test empty_and_singleton_reverse_cursors_respect_equal_endpoints ... ok
+test reverse_pages_obey_both_bounds_limits_and_empty_ranges ... ok
+test get_key_value_returns_the_stored_representative_of_a_compare_equal_key ... ok
+test reverse_payload_windows_cover_variable_values_and_mutations_invalidate_cursors ... ok
+test reverse_cursor_crosses_ten_thousand_entries_and_reopens_in_both_placements ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+     Running tests/map_packed_branches.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/1665db9ee98b46c9/out/map_packed_branches-1665db9ee98b46c9)
+
+running 1 test
+test fixed_reference_keys_survive_splits_merges_reopen_and_root_collapse ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running tests/map_scan_windows.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/fadde16ae3831085/out/map_scan_windows-fadde16ae3831085)
+
+running 7 tests
+test malformed_next_leaf_cannot_publish_partial_entries_after_a_failed_decode ... ok
+test cached_window_does_not_bypass_owner_store_revision_or_retirement_checks ... ok
+test interleaved_key_and_value_steps_preserve_cursor_position_across_leaves ... ok
+test value_cursor_reuses_bounded_windows_across_small_values_and_leaf_boundaries ... ok
+test key_cursor_crosses_leaves_without_fetching_any_payload ... ok
+test a_maximum_size_value_does_not_fetch_its_neighbors_or_an_entire_leaf_slab ... ok
+test maximum_reference_values_keep_windows_bounded_and_keys_skip_values_and_ledgers ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/map_slots.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/cc4f84fb3ab658f5/out/map_slots-cc4f84fb3ab658f5)
+
+running 3 tests
+test split_scalar_leaf_reserves_payload_space_until_its_next_split ... ok
+test odd_width_slots_survive_shuffled_insert_rebalance_and_reuse ... ok
+test variable_keys_preserve_independent_fixed_value_slots ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests/memory_projection.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/2aebab515e961493/out/memory_projection-2aebab515e961493)
+
+running 2 tests
+test projections_enforce_exact_module_revision_and_current_object_framing ... ok
+test selected_field_avoids_other_value_decoding_and_observes_replacement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/memory_versions.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/3bb2d1c8eda8f4a2/out/memory_versions-3bb2d1c8eda8f4a2)
+
+running 4 tests
+test boundary_derive_accepts_a_handwritten_record_contract ... ok
+test same_schema_semantic_conversion_runs_atomically_and_rejects_old_revision ... ok
+test versioned_modules_infer_revision_without_changing_structural_schema ... ok
+test same_schema_semantic_conversion_resumes_with_exact_source_and_target_revisions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/message_boundary.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/42558c6b6c8a02ea/out/message_boundary-42558c6b6c8a02ea)
+
+running 2 tests
+test an_ordinary_error_reply_does_not_trigger_host_rollback ... ok
+test a_trap_restores_earlier_successful_scopes_and_both_backings ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/migration.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/589481396987889c/out/migration-589481396987889c)
+
+running 9 tests
+test named_module_migration_reopens_without_numeric_owner_assignment ... ok
+test unchanged_child_is_adopted_without_rewriting_or_retiring_it ... ok
+test successful_migration_explicitly_disposes_of_unreferenced_staging_resources ... ok
+test budget_and_cursor_failures_commit_no_progress ... ok
+test abort_reclaims_all_provisional_resources_and_preserves_source ... ok
+test failed_copy_batch_rolls_back_data_cursor_and_allocation ... ok
+test independent_migration_reopens_each_batch_and_atomically_activates ... ok
+test migration_binding_rejects_other_store_without_changing_it ... ok
+test module_publication_and_adoption_accept_graphs_larger_than_cycle_scan_budget ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/mixed_object_codec.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/6081b9aaa5ebba30/out/mixed_object_codec-6081b9aaa5ebba30)
+
+running 7 tests
+test empty_and_maximum_tails_roundtrip_without_stale_padding ... ok
+test mixed_records_compile_prefix_offsets_and_only_allocate_actual_tails ... ok
+test mixed_tail_decode_rejects_gaps_overlaps_trailing_and_out_of_bounds_ranges ... ok
+test nested_variable_records_use_their_canonical_field_encoding_in_tails ... ok
+test reordering_and_transparent_wrappers_preserve_mixed_object_contract ... ok
+test cell_checks_object_maximum_even_when_it_exceeds_canonical_maximum ... ok
+test mixed_actor_root_uses_the_same_generated_projection_and_replacement_path ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/mixed_object_fields.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/0da18ffcf09dd870/out/mixed_object_fields-0da18ffcf09dd870)
+
+running 3 tests
+test scalar_access_does_not_fetch_or_rewrite_an_eight_kib_neighbor ... ok
+test reference_field_deltas_preserve_duplicate_attachments_and_deferred_moves ... ok
+test growing_and_shrinking_each_tail_preserves_fixed_fields_and_live_aliases ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/module_ref_upgrade.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/61aa140bfbd1a1ea/out/module_ref_upgrade-61aa140bfbd1a1ea)
+
+running 6 tests
+test child_revision_is_checked_even_when_its_record_shape_is_unchanged ... ok
+test abort_reclaims_new_multilevel_modules_without_retiring_the_source ... ok
+test discarded_replacement_child_is_rejected_and_allocations_roll_back ... ok
+test multilevel_upgrade_reopens_and_preserves_each_module_and_map_placement ... ok
+test atomic_nested_upgrade_rolls_back_budget_failure_then_publishes_both_tiers ... ok
+test replay_checks_child_scalar_contents_behind_unchanged_target_handle ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/modules.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/30807df17ea31593/out/modules-30807df17ea31593)
+
+running 12 tests
+test invalid_names_cannot_run_initializer_or_publish_state ... ok
+test independent_owners_keep_independent_roots_of_the_same_schema ... ok
+test foreign_owner_child_is_rejected_without_publishing_partial_module ... ok
+test creating_opening_and_reopening_runs_initializer_exactly_once ... ok
+test failed_update_rolls_back_root_and_independently_mutable_child ... ok
+test field_rename_requires_migration_even_when_memory_revision_is_unchanged ... ok
+test rust_refactor_and_reordered_binding_preserve_nested_handles ... ok
+test schema_mismatch_and_absence_never_reset_or_create_state ... ok
+test named_root_labels_are_shared_by_all_types_without_running_a_second_initializer ... ok
+test failed_initializer_does_not_publish_module_or_leak_child_resource ... ok
+test module_binding_rejects_another_store_before_running_callbacks ... ok
+test named_instances_are_not_limited_to_255_slots ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/new_collection_upgrades.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/04576faa3df93527/out/new_collection_upgrades-04576faa3df93527)
+
+running 2 tests
+test pure_rebuild_helpers_convert_values_and_empty_maps ... ok
+test bounded_hash_and_radix_upgrade_preserves_nested_aliases_and_each_placement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/new_collections_composition.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/619331a9c25f5f3b/out/new_collections_composition-619331a9c25f5f3b)
+
+running 1 test
+test new_collections_move_opaque_child_and_release_last_attachment ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/nodes.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/569fb042b5925b7f/out/nodes-569fb042b5925b7f)
+
+running 11 tests
+test recursive_types_have_finite_structural_schemas ... ok
+test deletion_never_reuses_an_id_and_dangling_links_are_explicit ... ok
+test bounded_scan_resumes_after_a_removed_node ... ok
+test node_id_is_nonowning_and_has_exact_validated_encoding ... ok
+test nested_nodes_reopen_edit_and_keep_logical_cycles ... ok
+test retiring_store_reclaims_nodes_and_releases_real_resource_pins ... ok
+test failed_edit_and_outer_rollback_restore_nodes ... ok
+test failed_insert_restores_values_and_identity_counter ... ok
+test every_id_operation_rejects_another_store ... ok
+test typed_upgrade_preserves_namespace_and_all_logical_links ... ok
+test recursive_map_links_upgrade_without_rebuilding_and_keep_stable_placement ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/nodes_cursor.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/9180a32436de504c/out/nodes_cursor-9180a32436de504c)
+
+running 4 tests
+test cursor_snapshots_do_not_add_reference_pins ... ok
+test cursor_checks_namespace_revision_and_owner ... ok
+test id_only_cursor_never_decodes_values ... ok
+test cursor_streams_sorted_nodes_and_resumes_after_a_removed_id ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/radix.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/6bfd7497d7819929/out/radix-6bfd7497d7819929)
+
+running 12 tests
+test prefix_cursor_handles_ff_successor_and_empty_prefix ... ok
+test value_reference_multiplicity_is_released_by_replace_take_and_clear ... ok
+test empty_keys_nul_and_ff_keep_byte_order_and_exact_prefixes ... ok
+test zero_and_maximum_key_bounds_are_real_supported_contracts ... ok
+test handles_enforce_schema_owner_and_key_bound ... ok
+test cursor_resumes_after_reopen_and_fuses_after_mutation_or_identity_failure ... ok
+test variable_values_grow_shrink_and_long_paths_split_at_every_edge ... ok
+test all_fanouts_grow_shrink_and_reuse_without_losing_terminal_values ... ok
+test pages_and_ranges_obey_limits_and_resume_in_the_middle_of_compressed_paths ... ok
+test bounded_clear_survives_reopen_and_dispose_reclaims_every_private_block ... ok
+test deterministic_mixed_mutations_match_an_independent_model ... ok
+test maximum_depth_prefix_ladder_does_not_use_the_native_call_stack ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/scalar_sequence_publication.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/6941596642ea2e5e/out/scalar_sequence_publication-6941596642ea2e5e)
+
+running 6 tests
+test nonallocating_leaf_mutations_publish_one_revision_and_invalidate_cursors ... ok
+test discarding_leaf_entries_skips_decode_but_returned_values_decode ... ok
+test fused_ring_preserves_same_child_disposal_and_duplicate_pins ... ok
+test ring_overflow_trap_restores_both_arenas_and_retained_values ... ok
+test narrow_header_publication_survives_both_endpoint_churn_and_reuse ... ok
+test fixed_encoding_uses_stack_and_preserves_inline_external_boundaries ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/scoped_bloom.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/7e24d3b8d8455d34/out/scoped_bloom-7e24d3b8d8455d34)
+
+running 2 tests
+test membership::retained_root_owns_stable_filter_through_opaque_module_and_detachment_reclaims_it ... ok
+test membership::scoped_extend_iterates_borrowed_input_between_short_store_borrows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/scoped_hash.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/44972e3675d4ea36/out/scoped_hash-44972e3675d4ea36)
+
+running 4 tests
+test hash_streams_check_mutations_and_fuse_after_errors_or_exhaustion ... ok
+test fallible_hash_extension_uses_the_host_trap_boundary ... ok
+test scoped_hash_mutations_report_results_and_clear_in_bounded_steps ... ok
+test scoped_hash_streams_release_borrows_for_callbacks_and_input_adapters ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/scoped_ordered.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/c969d902bf2b89f8/out/scoped_ordered-c969d902bf2b89f8)
+
+running 3 tests
+test ordered_iterators_work_with_rust_adapters_and_release_borrows ... ok
+test node_iterators_are_fallible_key_only_and_fused ... ok
+test scoped_mutation_builders_preserve_source_placement_and_owned_attachments ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/scoped_radix.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/3e1adea40fb644d3/out/scoped_radix-3e1adea40fb644d3)
+
+running 3 tests
+test keys_skip_value_decode_and_value_errors_fuse_in_query_and_update_scopes ... ok
+test scoped_queries_support_ordered_streams_ranges_prefixes_and_reopen ... ok
+test update_streams_release_store_borrows_and_alias_mutations_invalidate_them ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/scoped_sequences.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/fbbbf7d530f3770e/out/scoped_sequences-fbbbf7d530f3770e)
+
+running 3 tests
+test fixture::scoped_blob_cursor_reads_caller_buffers_and_preserves_position_on_failed_seek ... ok
+test fixture::scoped_sequence_iterators_release_borrows_and_fuse_after_mutation_errors ... ok
+test fixture::scoped_sequences_support_rust_iteration_and_bounded_pages_in_both_arenas ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/sequence.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/b5507736e27276d2/out/sequence-b5507736e27276d2)
+
+running 11 tests
+test cursor_rejects_mutation_and_wrong_schema_owner ... ok
+test handle_codec_roundtrip_preserves_identity ... ok
+test large_and_empty_values_use_bounded_out_of_line_storage ... ok
+test ignored_codec_failure_still_aborts_the_whole_command ... ok
+test ring_sequence_exhaustion_rolls_back_without_eviction ... ok
+test history_eviction_releases_only_the_evicted_reference ... ok
+test stored_handles_retain_until_removed_not_until_copied ... ok
+test ring_sequences_survive_eviction_and_reopen ... ok
+test endpoints_and_prefix_pruning_reuse_chunks ... ok
+test ring_push_and_overwrite_invalidate_cursors_in_each_storage ... ok
+test deque_matches_vecdeque_in_both_directions_and_reopens ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/sequence_affinity.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/f5835b61c6d48bed/out/sequence_affinity-f5835b61c6d48bed)
+
+running 1 test
+test compiled_affinity_boundaries_reuse_reopen_and_retire_in_both_placements ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+
+     Running tests/sequence_header.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/1a840867a49aab9e/out/sequence_header-1a840867a49aab9e)
+
+running 3 tests
+test ring_reopens_through_wraps_on_both_sides_of_chunk_capacity ... ok
+test deque_reopens_at_every_first_slot_and_length_boundary ... ok
+test log_reopens_and_reappends_after_partial_and_complete_prefix_pruning ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running tests/sequence_index.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/aedea6f9ad2828a7/out/sequence_index-aedea6f9ad2828a7)
+
+running 5 tests
+test fixed_sequence_handles_can_be_nested_in_maps ... ok
+test indexed_history_survives_rollover_and_seek ... ok
+test index_paths_are_reclaimed_during_small_rolling_history ... ok
+test indexed_middle_and_seek_reads_do_not_walk_the_queue ... ok
+test front_growth_and_mixed_end_contraction_preserve_chunk_ordinals ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/sequence_windows.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/b0804eb392ac10e6/out/sequence_windows-b0804eb392ac10e6)
+
+running 4 tests
+test truncation_discards_leaf_values_and_publishes_once_within_a_chunk ... ok
+test truncation_releases_external_values_and_each_duplicate_reference ... ok
+test fixed_pages_fetch_bounded_chunk_windows_instead_of_one_window_per_entry ... ok
+test pages_cover_every_chunk_offset_and_representation_on_lending_and_copying_backends ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+
+     Running tests/spatial.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/31dc19aed19acfb9/out/spatial-31dc19aed19acfb9)
+
+running 9 tests
+test rectangle_validation_boundary_touching_and_codec ... ok
+test owner_kind_and_schema_are_checked_on_every_open ... ok
+test cursor_is_persistable_and_committed_mutations_invalidate_it ... ok
+test budgets_fail_safely_even_when_application_catches_mutation_error ... ok
+test matching_tree_histories_in_distinct_stores_do_not_share_cursors ... ok
+test removal_duplicate_pairs_reinsertion_and_root_collapse ... ok
+test random_splits_and_tiny_budget_queries_match_brute_force_after_reopen ... ok
+test isolated_queries_prune_and_retirement_reclaims_all_tree_nodes ... ok
+test collinear_points_and_lines_keep_point_search_local ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/spatial_condense.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/5b37099af8695310/out/spatial_condense-5b37099af8695310)
+
+running 3 tests
+test budget_exhaustion_during_condensing_rolls_back_and_preserves_cursors ... ok
+test every_budget_failure_during_multilevel_reinsertion_restores_the_tree ... ok
+test repeated_deletions_condense_every_level_and_shrink_after_reopen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/storage_scaling.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/fff46bfaede3066f/out/storage_scaling-fff46bfaede3066f)
+
+running 8 tests
+test disposal_intent_survives_repeated_and_later_aliases_until_final_release ... ok
+test owner_kind_indexes_survive_unlink_rollback_reopen_and_slot_reuse ... ok
+test rolled_back_disposal_does_not_turn_ordinary_release_into_collection ... ok
+test removing_and_reattaching_a_disposable_map_value_in_one_command_preserves_it ... ok
+test hybrid_disposal_keeps_shared_children_live_then_cascades_on_final_release ... ok
+test partial_plain_retirement_cannot_be_reinterpreted_as_graph_disposal ... ok
+test unrelated_allocations_preserve_checked_live_blocks ... ok
+test opening_does_not_scan_seventy_thousand_resources_or_retirement_backlogs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests/structural_schema.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/5097175bf6e05988/out/structural_schema-5097175bf6e05988)
+
+running 8 tests
+test field_name_type_and_bound_changes_are_incompatible_even_for_small_values ... ok
+test type_names_and_field_order_do_not_change_representation_or_metadata ... ok
+test variant_order_and_enum_type_name_do_not_change_representation ... ok
+test nested_representation_depends_on_child_shape_not_child_rust_type ... ok
+test nested_child_contract_changes_propagate_to_parent_representation ... ok
+test root_reopens_after_type_and_module_rename_with_unchanged_child_handles ... ok
+test a_structural_root_mismatch_is_read_only_and_never_resets_state ... ok
+test a_default_root_is_unique_regardless_of_rust_type_or_structural_schema ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/tree_access.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/afbb1441b35cc9fa/out/tree_access-afbb1441b35cc9fa)
+
+running 7 tests
+test map_search_uses_backend_lending_or_copying_without_reading_values ... ok
+test oversized_map_node_rejects_before_decoding ... ok
+test oversized_rtree_node_rejects_before_decoding ... ok
+test blob_selected_index_read_checks_header_child_identity_and_block_length ... ok
+test map_borrowed_node_decoding_keeps_header_length_and_count_checks ... ok
+test map_owned_cursor_and_reference_values_survive_both_storage_routes ... ok
+test blob_height_two_ranges_preserve_contents_and_copy_only_selected_index_rows ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/typed_projection.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/b7bcff0330a6bf8b/out/typed_projection-b7bcff0330a6bf8b)
+
+running 3 tests
+test fixed_fields_are_bounded_and_neighboring_state_survives ... ok
+test field_replacement_counts_aliases_and_move_does_not_retire_child ... ok
+test variable_fallback_growth_refreshes_aliases_in_one_frame_and_after_reopen ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/typed_sequence.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/78aefe952eceefa7/out/typed_sequence-78aefe952eceefa7)
+
+running 6 tests
+test cursors_reject_drained_repopulated_and_retired_resources ... ok
+test derived_record_and_enum_use_object_layout_across_sequence_families ... ok
+test fixed_enum_bool_and_zero_width_slots_survive_reopen_and_chunk_boundaries ... ok
+test variable_inline_lengths_survive_mixed_endpoint_reuse ... ok
+test pooled_ring_reuses_slots_at_capacities_around_chunk_boundaries ... ok
+test variable_external_log_values_survive_indexed_pruning_and_reuse ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/upgrade.rs (ver1/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/9a5a66c893c46702/out/upgrade-9a5a66c893c46702)
+
+running 13 tests
+test scalar_conversion_without_rebuilds_adopts_the_entire_child_memory ... ok
+test abort_after_first_map_completes_preserves_source_graph_and_adopted_cells ... ok
+test unused_rebuild_output_is_rejected_without_leaking_a_target_map ... ok
+test rebuilding_a_map_while_retaining_its_source_alias_is_rejected ... ok
+test atomic_named_root_publishes_once_and_reopens_cleanup_without_affecting_other_root ... ok
+test repeated_map_conversion_reuses_the_first_replacement ... ok
+test mapper_failure_rolls_back_written_entries_and_progress_then_retries ... ok
+test insufficient_budget_commits_no_progress_and_can_resume_with_more_budget ... ok
+test converter_identity_and_replayed_declaration_order_are_checked ... ok
+test atomic_conversion_failures_leave_source_writable_without_a_pending_job ... ok
+test nested_conversion_reopens_each_batch_and_preserves_adopted_children ... ok
+test wrong_store_rejects_begin_and_existing_job_before_mutation ... ok
+test empty_maps_exact_batches_and_variable_length_keys_finish_without_leaks ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

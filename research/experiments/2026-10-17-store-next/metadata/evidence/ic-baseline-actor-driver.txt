@@ -1,0 +1,4 @@
+
+thread 'main' (3224075) panicked at examples/pocket.rs:22:50:
+map_query: RejectResponse { reject_code: CanisterError, reject_message: "Error from Canister wqt2b-nl777-77777-aaaeq-cai: Canister called `ic0.trap` with message: 'invalid or excessive Candid arguments'\nCanister Backtrace:\ncdk_rsx::api::trap::<&str>\ncdk_rsx::wasm::argument::<(alloc::vec::Vec<u8>, u32, bool, u32, u64)>\ncanister_query map_query\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly", error_code: CanisterCalledTrap, certified: false }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

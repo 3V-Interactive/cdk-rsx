@@ -1,0 +1,76 @@
+{
+  "scope": "IC source review for real RRT engine experiments. Source inspection supports mechanisms, not an inference of exact qualification build source equivalence.",
+  "qualified_binary": {
+    "path": "/srv/shared/code/icrustmem/playground/sdk-entry-20261022/server/pocket-ic",
+    "sha256": "2e1dae35a83d8169533630c06fb0a7cb4086f71fa10fa60a5fd4137ea5f3672f",
+    "explain": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/pocket-ic-explain.json"
+  },
+  "local_read_only_checkout": {
+    "path": "/srv/shared/ic",
+    "head": "ee8086a9773725fd1058832a9400297cf0990112",
+    "dirty": true,
+    "warning": "Local checkout includes instrumentation changes. Exact pinned binary rules/execution ledgers are authoritative for measured results; current checkout is mechanism review only.",
+    "selected_files": [
+      {
+        "path": "rs/memory_tracker/src/deterministic.rs",
+        "sha256": "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c"
+      },
+      {
+        "path": "rs/config/src/subnet_config.rs",
+        "sha256": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+      },
+      {
+        "path": "rs/embedders/src/wasm_utils/system_api_replacements.rs",
+        "sha256": "bcd14591d712e72cdb38a0813b5e72c3007efc43e9a18dbf36c376c464c38a42"
+      },
+      {
+        "path": "rs/embedders/src/wasmtime_embedder/system_api/stable_memory.rs",
+        "sha256": "befaefeaff353473924a25e6340b0e3654b71f5e00fd0350669758f349301390"
+      },
+      {
+        "path": "rs/embedders/src/wasmtime_embedder/system_api_complexity.rs",
+        "sha256": "5088046458dfa282f5efe526ce1f3ae0f1d57d6ba29b844c409bb86aaf886a43"
+      },
+      {
+        "path": "rs/replicated_state/src/page_map.rs",
+        "sha256": "7ca2d59c0465e843c96d38acc7d19fb5911b7d58aac9912718300272934af6d3"
+      },
+      {
+        "path": "rs/canister_sandbox/src/dts.rs",
+        "sha256": "d2ac291d787d295e56587c4f1f011b9713ada0e0217a140578a933a019204789"
+      }
+    ]
+  },
+  "verified_mechanisms": [
+    "Capacity growth uses 64 KiB pages. Stable read eligibility tracks 4 KiB logical source granules. Heap and mapped stable tracking groups aligned 64 KiB regions on the checked Linux build.",
+    "At 5,000 instructions per 4 KiB OS page, first access of a tracked 64 KiB region charges 80,000; first dirtying adds 80,000 independently. Repeated accesses within one physical execution do not repeat those region fees.",
+    "Every update, timer, self-call and reply/reject callback is a fresh physical execution. A DTS pause resumes the same tracking state; a restarted attempt is separate.",
+    "Stable64Read checks every requested source granule: only a wholly untouched range uses the PageMap first-read helper. A repeated or mixed range uses the mapped source and may open a stable region. The first-read helper still copies into the heap and can open or dirty its destination region.",
+    "Each nonempty stable read or write pays 20 + length for API copying, plus injected and static work. Stable writes copy from the heap to mapped stable memory. Keep API/copy costs, stable page fees and heap page fees separate.",
+    "The 500M scheduler cooperative cutoff includes earlier charged work in the same message. Final publication, arena flush and SDK cleanup are still part of the complete message ledger and may follow the last cutoff check.",
+    "Less retained heap allocation does not prove lower total cost if stable mapping, writes or copying increase. Buffering must save enough lookup, codec and API work to pay for its heap regions and extra copies."
+  ],
+  "lane_review": {
+    "minima_payloads": "Keep offset and length in retained memory before direct stable reads. Avoid a preliminary stable header read consuming untouched source granules. Stable writes charge mapped regions once per physical execution. Measure output heap copying as well.",
+    "exact_guards": "Compact transient scheduler slots may avoid allocations and heap region touches. Any other remaining region user preserves its page fee. Preserve monotonic logical IDs and reject stale tickets when slots are reused."
+  },
+  "bounded_profile": {
+    "artifact": "bd0064ee9be015333cb684dbe51a81d090d9cc23646392e097101227c63e66d0",
+    "path": "/srv/shared/code/icrustmem/playground/rrt-engine-20261022/hylix-rounds/baseline-profile/charges.json",
+    "processing_sample": {
+      "total": 181160524,
+      "static": 130719922,
+      "bulk": 32297999,
+      "other_api": 5239657,
+      "stable_api": 2182946,
+      "heap_page": 6400000,
+      "stable_page": 4320000,
+      "unexplained": 0
+    },
+    "limits": "Six first executions in one drainage round after four arrival rounds; this is not complete Heavy16 attribution. Ledgers reconcile with no adjustment or unexplained cost. Physical stacks and runtime origin tables are partial; flat static original-function allocation is complete and uses exact artifact symbols. The additional round 6 capture retains earlier rows and reports detail truncation. An unprofiled same-window companion was not measured, so this profile does not qualify a performance delta."
+  },
+  "primary_sources": [
+    "https://github.com/dfinity/ic/blob/ee8086a9773725fd1058832a9400297cf0990112/rs/embedders/src/wasm_utils/system_api_replacements.rs",
+    "https://github.com/dfinity/ic/blob/ee8086a9773725fd1058832a9400297cf0990112/rs/memory_tracker/src/deterministic.rs"
+  ]
+}

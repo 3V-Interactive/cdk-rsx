@@ -1,0 +1,232 @@
+{
+  "at": "2026-10-24T02:04:25.522Z",
+  "schemaPath": "experiments/app/results/current-winners-depth-candles-cdk32-20261023/showtime.wire.json",
+  "schemaSha256": "5c2d76f1e958d41c2e6b1fe1690c885a449144af815a7f70f3ddd6146cbe8827",
+  "runtimePath": "../icrustmem-showtime-sdk/ver1/crates/cdk-rsx-ic-wire/src/typescript/runtime.mjs",
+  "runtimeSha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076",
+  "adapterPath": "experiments/icwire-browser/baseline/wire.ts",
+  "adapterSha256": "2922391e082666b7c558ccf41d5f9fdaac9071886ab680b4b8403ab5e54846e6",
+  "bundleSha256": "1154c8557da177e3c622582db635afab6ff9acc170163b13c3e1f2646aa0fff5",
+  "initializationMs": 11.60339399999998,
+  "scope": "real Chromium codec/batcher CPU boundary; mock IC reply, no RTC/IC throughput or network latency qualification; no Rust/Wasm browser candidate exists",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+  "hardwareConcurrency": 64,
+  "cases": [
+    {
+      "count": 1,
+      "logicalActions": 1,
+      "packetBytes": 319,
+      "queryBytes": 356,
+      "inputDigest": "9ac83b4195b817ddff2faaf6cde12d91df9357f86bfdffe04e7de3cb0ed9ad8e",
+      "timings": {
+        "dtoPreparation": {
+          "p50Ms": 0.0008999999761581421,
+          "p95Ms": 0.0012999999523162842,
+          "minMs": 0.0008000000715255737,
+          "maxMs": 0.0012999999523162842,
+          "samples": 7
+        },
+        "envelopeDecode": {
+          "p50Ms": 0.010700000047683716,
+          "p95Ms": 0.0135,
+          "minMs": 0.010100000023841859,
+          "maxMs": 0.0135,
+          "samples": 7
+        },
+        "rawEncode": {
+          "p50Ms": 0.027,
+          "p95Ms": 0.029399999976158143,
+          "minMs": 0.023199999928474425,
+          "maxMs": 0.029399999976158143,
+          "samples": 7
+        },
+        "rawDecode": {
+          "p50Ms": 0.007800000071525573,
+          "p95Ms": 0.008899999976158143,
+          "minMs": 0.0075,
+          "maxMs": 0.008899999976158143,
+          "samples": 7
+        },
+        "nativeWireQueryEncodeDecode": {
+          "p50Ms": 0.044182621502209134,
+          "p95Ms": 0.05309734513274336,
+          "minMs": 0.04354136429608128,
+          "maxMs": 0.05309734513274336,
+          "samples": 7
+        },
+        "batchHash": {
+          "p50Ms": 0.014100000023841859,
+          "p95Ms": 0.026700000047683716,
+          "minMs": 0.013799999952316283,
+          "maxMs": 0.026700000047683716,
+          "samples": 7
+        },
+        "batcherCpuBoundary": {
+          "p50Ms": 0.07894736842105263,
+          "p95Ms": 0.08595988538681948,
+          "minMs": 0.07853403141361257,
+          "maxMs": 0.08595988538681948,
+          "samples": 7
+        }
+      }
+    },
+    {
+      "count": 100,
+      "logicalActions": 100,
+      "packetBytes": 319,
+      "queryBytes": 32135,
+      "inputDigest": "e40b9cdb8f5ff9f532db5d454a2bfe0baa52b16263c0d746bf0389714a7f9f02",
+      "timings": {
+        "dtoPreparation": {
+          "p50Ms": 0.03994673768308921,
+          "p95Ms": 0.05415162454873646,
+          "minMs": 0.03636363636363636,
+          "maxMs": 0.05415162454873646,
+          "samples": 7
+        },
+        "envelopeDecode": {
+          "p50Ms": 0.953125,
+          "p95Ms": 0.967741935483871,
+          "minMs": 0.9375,
+          "maxMs": 0.967741935483871,
+          "samples": 7
+        },
+        "rawEncode": {
+          "p50Ms": 0.42777777711550397,
+          "p95Ms": 0.45757575649203674,
+          "minMs": 0.3973684201115056,
+          "maxMs": 0.45757575649203674,
+          "samples": 7
+        },
+        "rawDecode": {
+          "p50Ms": 0.5769230769230769,
+          "p95Ms": 0.6711111121707493,
+          "minMs": 0.573584905210531,
+          "maxMs": 0.6711111121707493,
+          "samples": 7
+        },
+        "nativeWireQueryEncodeDecode": {
+          "p50Ms": 3.260000002384186,
+          "p95Ms": 3.2700000047683715,
+          "minMs": 3.25,
+          "maxMs": 3.2700000047683715,
+          "samples": 7
+        },
+        "batchHash": {
+          "p50Ms": 1.5789473684210527,
+          "p95Ms": 1.605263157894737,
+          "minMs": 1.5649999976158142,
+          "maxMs": 1.605263157894737,
+          "samples": 7
+        },
+        "batcherCpuBoundary": {
+          "p50Ms": 7.75,
+          "p95Ms": 9.024999976158142,
+          "minMs": 7.5,
+          "maxMs": 9.024999976158142,
+          "samples": 7
+        }
+      }
+    },
+    {
+      "count": 500,
+      "logicalActions": 500,
+      "packetBytes": 319,
+      "queryBytes": 160536,
+      "inputDigest": "d73570a8e8b42cec8cf93e4d75928e2374aa4bfe21d2b35226fcd9103c7dd0ac",
+      "timings": {
+        "dtoPreparation": {
+          "p50Ms": 0.30199999928474425,
+          "p95Ms": 0.32608695652173914,
+          "minMs": 0.20833333333333334,
+          "maxMs": 0.32608695652173914,
+          "samples": 7
+        },
+        "envelopeDecode": {
+          "p50Ms": 4.728571431977408,
+          "p95Ms": 4.914285710879734,
+          "minMs": 4.700000013623919,
+          "maxMs": 4.914285710879734,
+          "samples": 7
+        },
+        "rawEncode": {
+          "p50Ms": 1.9750000014901161,
+          "p95Ms": 1.9937500059604645,
+          "minMs": 1.96875,
+          "maxMs": 1.9937500059604645,
+          "samples": 7
+        },
+        "rawDecode": {
+          "p50Ms": 2.881818186153065,
+          "p95Ms": 2.9272727207704023,
+          "minMs": 2.8545454523780127,
+          "maxMs": 2.9272727207704023,
+          "samples": 7
+        },
+        "nativeWireQueryEncodeDecode": {
+          "p50Ms": 16.649999976158142,
+          "p95Ms": 16.94999998807907,
+          "minMs": 16.55000001192093,
+          "maxMs": 16.94999998807907,
+          "samples": 7
+        },
+        "batchHash": {
+          "p50Ms": 7.9000000059604645,
+          "p95Ms": 8,
+          "minMs": 7.8499999940395355,
+          "maxMs": 8,
+          "samples": 7
+        },
+        "batcherCpuBoundary": {
+          "p50Ms": 37.09999990463257,
+          "p95Ms": 37.200000047683716,
+          "minMs": 36.799999952316284,
+          "maxMs": 37.200000047683716,
+          "samples": 7
+        }
+      }
+    }
+  ],
+  "decoders": [
+    {
+      "name": "owner-512.wire",
+      "method": "owner_snapshot",
+      "bytes": 51332,
+      "timing": {
+        "p50Ms": 3.0700000047683718,
+        "p95Ms": 3.3333333333333335,
+        "minMs": 3.0399999976158143,
+        "maxMs": 3.3333333333333335,
+        "samples": 7
+      }
+    },
+    {
+      "name": "query-500-actions.wire",
+      "method": "query_verify_encrypted_packs",
+      "bytes": 36947,
+      "timing": {
+        "p50Ms": 1.0166666666666666,
+        "p95Ms": 1.0857142848627908,
+        "minMs": 1.003333334128062,
+        "maxMs": 1.0857142848627908,
+        "samples": 7
+      }
+    },
+    {
+      "name": "submit-500-actions.wire",
+      "method": "submit_encrypted_pack_block",
+      "bytes": 19234,
+      "timing": {
+        "p50Ms": 0.8416666686534882,
+        "p95Ms": 0.8685714312962123,
+        "minMs": 0.8361111117733849,
+        "maxMs": 0.8685714312962123,
+        "samples": 7
+      }
+    }
+  ],
+  "sink": 275,
+  "sentBytes": 10652110,
+  "noActualIcHttp": true,
+  "noRtc": true
+}

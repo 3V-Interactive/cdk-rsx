@@ -1,0 +1,43 @@
+{
+  "status": "all five experiment worktrees removed after evidence preservation",
+  "removed": [
+    {
+      "lane": "driver",
+      "head": "62cb8ca496cda7937c31211a403e5be2e92e1d3d",
+      "tracked_and_untracked_clean_before": true,
+      "removed": true,
+      "scope": "Clean isolated checkout and ignored build output; source/research integrated, compact evidence preserved in main."
+    },
+    {
+      "lane": "map",
+      "head": "a84456f138d5ca2e315bc08783f67e4ff4b97c19",
+      "tracked_and_untracked_clean_before": true,
+      "removed": true,
+      "scope": "Clean isolated checkout and ignored build output; source/research integrated, compact evidence preserved in main."
+    },
+    {
+      "lane": "hash",
+      "head": "a6ad72920435bedc4d74dbc93f33273f5364f8ad",
+      "tracked_and_untracked_clean_before": true,
+      "removed": true,
+      "scope": "Clean isolated checkout and ignored build output; source/research integrated, compact evidence preserved in main."
+    },
+    {
+      "lane": "allocator",
+      "head": "fe1f3c977f8e417adf1b53d1a80797bdf9fd19c5",
+      "tracked_and_untracked_clean_before": true,
+      "removed": true,
+      "scope": "Clean isolated checkout and ignored build output; final research review integrated and agent confirmed no unique ignored evidence."
+    },
+    {
+      "lane": "ic",
+      "head": "7fda0323324a6c95bebb69dea4aee1cb6b01b2f7",
+      "tracked_and_untracked_clean_before": true,
+      "removed": true,
+      "scope": "Clean isolated checkout and ignored build output; final research review integrated and agent confirmed no unique ignored evidence."
+    }
+  ],
+  "preserved_original_artifacts": 105,
+  "shared_caches_followed": false,
+  "completed_utc": "2026-10-18T01:22:26.324420+00:00"
+}

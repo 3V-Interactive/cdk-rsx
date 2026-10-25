@@ -1,0 +1,11 @@
+[package]
+name = "counted-ownership-probe"
+version = "0.1.0"
+edition = "2024"
+[workspace]
+resolver = "3"
+[dependencies]
+cdk-rsx-store = { path = "../../../crates/cdk-rsx-store" }
+[profile.release]
+lto = "thin"
+codegen-units = 1

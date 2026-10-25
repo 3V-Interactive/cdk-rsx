@@ -1,0 +1,37 @@
+{
+  "seconds": 2.649213052005507,
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "--locked",
+        "-p",
+        "cdk-rsx-store",
+        "--lib",
+        "singleton_replacement",
+        "-j16"
+      ],
+      "seconds": 1.5303478999994695,
+      "exit": 0
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "ver1/Cargo.toml",
+        "--locked",
+        "-p",
+        "cdk-rsx-store",
+        "--test",
+        "singleton_replacement",
+        "-j16"
+      ],
+      "seconds": 1.118740011996124,
+      "exit": 0
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+//! Typed Nyxus graph execution through borrowed actor-frame service views.
+//!
+//! One shared Reactor scheduler drives all workflows. Complete versioned owner
+//! records retain progress, requests, results and accounting; transient drivers
+//! are rebuilt at root binding. Actual lifecycle/performance qualification is
+//! tracked in the isolated experiment's evidence, separately from source tests.
+#![feature(arbitrary_self_types_pointers)]
+pub mod adapters;
+pub mod coordination;
+pub mod driver;
+mod engine;
+pub mod inspector;
+pub mod memory;
+mod ready;
+pub mod runtime;
+mod state;
+pub mod types;
+pub use engine::{
+    CallTicket, Engine, EngineView, ExecutionPage, HandlerTicket, HistoryMetadata, NodeSnapshot,
+    PreparedRequest, Run, Snapshot,
+};
+pub use runtime::Runtime;
+pub use types::*;

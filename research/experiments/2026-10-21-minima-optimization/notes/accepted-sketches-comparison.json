@@ -1,0 +1,4553 @@
+{
+  "status": "PASS_NO_ENDPOINT_OR_HEAP_FEE_REGRESSIONS",
+  "baselineMatchAudit": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/workspace/final-gates/accepted-baseline-match-audit.json",
+  "baselineResult": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/results/ic-sketches-v5/results.json",
+  "baselineResultSha256": "044abef8090f90e56479a1b2b183e35cf6a1e1da7beae711eadd004fc92e00d0",
+  "candidateResult": "/srv/shared/code/icrustmem/playground/minima-opt-20261021/results/workspace/final-gates/accepted-minima-sketches/results.json",
+  "candidateResultSha256": "41d35de7c2b3a1c46a5442bf97fdd5c4f0248097f8bb24ec9b0da02543a6cc06",
+  "rowsCompared": 150,
+  "instructionRegressions": 0,
+  "heapFeeRegressions": 0,
+  "heapFeeChanges": 0,
+  "instructionDeltaRange": [
+    -384005.0,
+    -49.0
+  ],
+  "instructionPercentRange": [
+    -7.405026945076628,
+    -0.006619339514873335
+  ],
+  "largestSavings": [
+    {
+      "label": "count-min-add-1000-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 5185734.0,
+          "candidateMean": 4801729.0,
+          "deltaMean": -384005.0,
+          "deltaPercent": -7.405026945076628
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-1000-sparse",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 5475626.0,
+          "candidateMean": 5381638.0,
+          "deltaMean": -93988.0,
+          "deltaPercent": -1.716479540421497
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-512-sparse",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 3637934.0,
+          "candidateMean": 3569050.0,
+          "deltaMean": -68884.0,
+          "deltaPercent": -1.8934922953522522
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-256-sparse",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2192572.0,
+          "candidateMean": 2150904.0,
+          "deltaMean": -41668.0,
+          "deltaPercent": -1.9004164971549395
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-128-default",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1591986.0,
+          "candidateMean": 1568702.0,
+          "deltaMean": -23284.0,
+          "deltaPercent": -1.462575675916748
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-128-sparse",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1591785.0,
+          "candidateMean": 1568501.0,
+          "deltaMean": -23284.0,
+          "deltaPercent": -1.4627603602245278
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    }
+  ],
+  "rows": [
+    {
+      "label": "count-min-1-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738469.9375,
+          "candidateMean": 738275.9375,
+          "deltaMean": -194.0,
+          "deltaPercent": -0.026270534540209365
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-1-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738465.5625,
+          "candidateMean": 738271.5625,
+          "deltaMean": -194.0,
+          "deltaPercent": -0.026270690178595835
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-1-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738467.75,
+          "candidateMean": 738273.75,
+          "deltaMean": -194.0,
+          "deltaPercent": -0.026270612359172083
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-100-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1061744.75,
+          "candidateMean": 1042542.75,
+          "deltaMean": -19202.0,
+          "deltaPercent": -1.808532606353834
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-100-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1061738.1875,
+          "candidateMean": 1042536.1875,
+          "deltaMean": -19202.0,
+          "deltaPercent": -1.8085437847171717
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-100-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1061707.5625,
+          "candidateMean": 1042505.5625,
+          "deltaMean": -19202.0,
+          "deltaPercent": -1.8085959522399089
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738396.125,
+          "candidateMean": 738347.125,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006636004488783037
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 743502.40625,
+          "candidateMean": 743405.40625,
+          "deltaMean": -97.0,
+          "deltaPercent": -0.013046359928979718
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-0miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740255.125,
+          "candidateMean": 740206.125,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006619339514873335
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-0miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 745361.40625,
+          "candidateMean": 745264.40625,
+          "deltaMean": -97.0,
+          "deltaPercent": -0.013013821105659105
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738321.4375,
+          "candidateMean": 738272.4375,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006636675777140766
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 741202.0,
+          "candidateMean": 741126.0,
+          "deltaMean": -76.0,
+          "deltaPercent": -0.010253615073893486
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-50miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740180.4375,
+          "candidateMean": 740131.4375,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006620007435686923
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-50miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 743061.0,
+          "candidateMean": 742985.0,
+          "deltaMean": -76.0,
+          "deltaPercent": -0.010227962441845286
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738245.46875,
+          "candidateMean": 738196.46875,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.0066373587206660385
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738566.34375,
+          "candidateMean": 738514.34375,
+          "deltaMean": -52.0,
+          "deltaPercent": -0.007040667428192702
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-99miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740104.46875,
+          "candidateMean": 740055.46875,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006620686952851208
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-1-99miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740425.34375,
+          "candidateMean": 740373.34375,
+          "deltaMean": -52.0,
+          "deltaPercent": -0.007022990290504896
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1494718.125,
+          "candidateMean": 1490016.125,
+          "deltaMean": -4702.0,
+          "deltaPercent": -0.314574361637583
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2797406.65625,
+          "candidateMean": 2787904.65625,
+          "deltaMean": -9502.0,
+          "deltaPercent": -0.33967174485591917
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-0miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 947609.25,
+          "candidateMean": 943226.75,
+          "deltaMean": -4382.5,
+          "deltaPercent": -0.4624796560396598
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-0miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2250240.90625,
+          "candidateMean": 2241058.40625,
+          "deltaMean": -9182.5,
+          "deltaPercent": -0.408067419559203
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1506684.21875,
+          "candidateMean": 1501982.21875,
+          "deltaMean": -4702.0,
+          "deltaPercent": -0.3120760104530032
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2122822.15625,
+          "candidateMean": 2115675.15625,
+          "deltaMean": -7147.0,
+          "deltaPercent": -0.336674458524839
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-50miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 940765.25,
+          "candidateMean": 936408.25,
+          "deltaMean": -4357.0,
+          "deltaPercent": -0.46313360320228664
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-50miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1556903.1875,
+          "candidateMean": 1550101.1875,
+          "deltaMean": -6802.0,
+          "deltaPercent": -0.43689293301032567
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1501190.03125,
+          "candidateMean": 1496488.03125,
+          "deltaMean": -4702.0,
+          "deltaPercent": -0.31321817372346744
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1515537.1875,
+          "candidateMean": 1510700.1875,
+          "deltaMean": -4837.0,
+          "deltaPercent": -0.31916075962339263
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-99miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 932997.15625,
+          "candidateMean": 928644.65625,
+          "deltaMean": -4352.5,
+          "deltaPercent": -0.46650731685978813
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-100-99miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 947344.3125,
+          "candidateMean": 942856.8125,
+          "deltaMean": -4487.5,
+          "deltaPercent": -0.47369261004562163
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-1-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 737980.625,
+          "candidateMean": 737929.125,
+          "deltaMean": -51.5,
+          "deltaPercent": -0.006978502992541302
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-1-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 743086.90625,
+          "candidateMean": 742987.40625,
+          "deltaMean": -99.5,
+          "deltaPercent": -0.013390089256467773
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-1-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738195.0,
+          "candidateMean": 738121.0,
+          "deltaMean": -74.0,
+          "deltaPercent": -0.010024451533808817
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-1-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740756.6875,
+          "candidateMean": 740658.6875,
+          "deltaMean": -98.0,
+          "deltaPercent": -0.013229715189037696
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-1-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738483.125,
+          "candidateMean": 738385.125,
+          "deltaMean": -98.0,
+          "deltaPercent": -0.013270445414714114
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-1-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738485.125,
+          "candidateMean": 738387.125,
+          "deltaMean": -98.0,
+          "deltaPercent": -0.013270409475072365
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-100-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1186309.0625,
+          "candidateMean": 1180871.0625,
+          "deltaMean": -5438.0,
+          "deltaPercent": -0.4583965656082982
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-100-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2488940.71875,
+          "candidateMean": 2478702.71875,
+          "deltaMean": -10238.0,
+          "deltaPercent": -0.4113396483441255
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-100-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1210975.65625,
+          "candidateMean": 1203463.15625,
+          "deltaMean": -7512.5,
+          "deltaPercent": -0.6203675491928371
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-100-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1812336.6875,
+          "candidateMean": 1802424.1875,
+          "deltaMean": -9912.5,
+          "deltaPercent": -0.5469458334297501
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-100-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1234191.90625,
+          "candidateMean": 1224684.40625,
+          "deltaMean": -9507.5,
+          "deltaPercent": -0.7703421122641964
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-100-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1239328.1875,
+          "candidateMean": 1229772.6875,
+          "deltaMean": -9555.5,
+          "deltaPercent": -0.7710225666113157
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738839.125,
+          "candidateMean": 738691.125,
+          "deltaMean": -148.0,
+          "deltaPercent": -0.020031424296865708
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 743945.40625,
+          "candidateMean": 743749.40625,
+          "deltaMean": -196.0,
+          "deltaPercent": -0.026346019258049556
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-0miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 742264.125,
+          "candidateMean": 742119.125,
+          "deltaMean": -145.0,
+          "deltaPercent": -0.019534825288774395
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-0miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 747370.40625,
+          "candidateMean": 747177.40625,
+          "deltaMean": -193.0,
+          "deltaPercent": -0.025823875067303683
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738831.125,
+          "candidateMean": 738683.125,
+          "deltaMean": -148.0,
+          "deltaPercent": -0.02003164119540849
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 741392.8125,
+          "candidateMean": 741220.8125,
+          "deltaMean": -172.0,
+          "deltaPercent": -0.023199577484439127
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-50miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 742256.125,
+          "candidateMean": 742111.125,
+          "deltaMean": -145.0,
+          "deltaPercent": -0.019535035834160344
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-50miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 744817.8125,
+          "candidateMean": 744648.8125,
+          "deltaMean": -169.0,
+          "deltaPercent": -0.022690112556887864
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738823.125,
+          "candidateMean": 738675.125,
+          "deltaMean": -148.0,
+          "deltaPercent": -0.020031858098648443
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 738825.125,
+          "candidateMean": 738677.125,
+          "deltaMean": -148.0,
+          "deltaPercent": -0.020031803872398085
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-99miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 742248.125,
+          "candidateMean": 742103.125,
+          "deltaMean": -145.0,
+          "deltaPercent": -0.019535246384084836
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-1-99miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 742250.125,
+          "candidateMean": 742105.125,
+          "deltaMean": -145.0,
+          "deltaPercent": -0.019535193746178216
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1269018.125,
+          "candidateMean": 1254416.125,
+          "deltaMean": -14602.0,
+          "deltaPercent": -1.1506533840877962
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2571658.53125,
+          "candidateMean": 2552256.53125,
+          "deltaMean": -19402.0,
+          "deltaPercent": -0.7544547522244065
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-0miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1081069.15625,
+          "candidateMean": 1078314.15625,
+          "deltaMean": -2755.0,
+          "deltaPercent": -0.2548403110080868
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-0miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2383700.8125,
+          "candidateMean": 2376145.8125,
+          "deltaMean": -7555.0,
+          "deltaPercent": -0.3169441383072063
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1268218.125,
+          "candidateMean": 1253616.125,
+          "deltaMean": -14602.0,
+          "deltaPercent": -1.1513792235069973
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1869579.15625,
+          "candidateMean": 1852577.15625,
+          "deltaMean": -17002.0,
+          "deltaPercent": -0.9094025221217482
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-50miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1081031.75,
+          "candidateMean": 1078266.25,
+          "deltaMean": -2765.5,
+          "deltaPercent": -0.25582042340569555
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-50miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1682392.78125,
+          "candidateMean": 1677227.28125,
+          "deltaMean": -5165.5,
+          "deltaPercent": -0.30703293889326416
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1267364.125,
+          "candidateMean": 1252762.125,
+          "deltaMean": -14602.0,
+          "deltaPercent": -1.152155068299728
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1272500.40625,
+          "candidateMean": 1257850.40625,
+          "deltaMean": -14650.0,
+          "deltaPercent": -1.1512766462034283
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-99miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1079330.53125,
+          "candidateMean": 1076581.53125,
+          "deltaMean": -2749.0,
+          "deltaPercent": -0.25469491693302826
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "binary-fuse-100-99miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1084466.8125,
+          "candidateMean": 1081669.8125,
+          "deltaMean": -2797.0,
+          "deltaPercent": -0.2579147621449227
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 737702.125,
+          "candidateMean": 737652.125,
+          "deltaMean": -50.0,
+          "deltaPercent": -0.006777803439294688
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 742808.40625,
+          "candidateMean": 742710.40625,
+          "deltaMean": -98.0,
+          "deltaPercent": -0.013193173256444956
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-0miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740169.125,
+          "candidateMean": 740120.125,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006620108613690149
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-0miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 745275.40625,
+          "candidateMean": 745178.40625,
+          "deltaMean": -97.0,
+          "deltaPercent": -0.013015322817114629
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 737644.5,
+          "candidateMean": 737594.5,
+          "deltaMean": -50.0,
+          "deltaPercent": -0.006778332923244192
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740525.0625,
+          "candidateMean": 740448.0625,
+          "deltaMean": -77.0,
+          "deltaPercent": -0.010398027548189836
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-50miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740111.5,
+          "candidateMean": 740062.5,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006620624054618798
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-50miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 742992.0625,
+          "candidateMean": 742916.0625,
+          "deltaMean": -76.0,
+          "deltaPercent": -0.01022891142931961
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 737585.84375,
+          "candidateMean": 737535.84375,
+          "deltaMean": -50.0,
+          "deltaPercent": -0.006778871967741721
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 737906.71875,
+          "candidateMean": 737853.71875,
+          "deltaMean": -53.0,
+          "deltaPercent": -0.007182479662169359
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-99miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740052.84375,
+          "candidateMean": 740003.84375,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006621148802254028
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-1-99miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740373.71875,
+          "candidateMean": 740321.71875,
+          "deltaMean": -52.0,
+          "deltaPercent": -0.007023479991671436
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 995318.125,
+          "candidateMean": 990516.125,
+          "deltaMean": -4802.0,
+          "deltaPercent": -0.48245881184972894
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2297949.78125,
+          "candidateMean": 2288347.78125,
+          "deltaMean": -9602.0,
+          "deltaPercent": -0.4178507327856776
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-0miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 932274.0625,
+          "candidateMean": 930800.0625,
+          "deltaMean": -1474.0,
+          "deltaPercent": -0.15810801343623138
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-0miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2234905.71875,
+          "candidateMean": 2228631.71875,
+          "deltaMean": -6274.0,
+          "deltaPercent": -0.2807277258885487
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 989120.28125,
+          "candidateMean": 984318.28125,
+          "deltaMean": -4802.0,
+          "deltaPercent": -0.485481906602044
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1605258.21875,
+          "candidateMean": 1598011.21875,
+          "deltaMean": -7247.0,
+          "deltaPercent": -0.45145384806957556
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-50miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 926407.03125,
+          "candidateMean": 924934.53125,
+          "deltaMean": -1472.5,
+          "deltaPercent": -0.15894741191818865
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-50miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1542544.96875,
+          "candidateMean": 1538627.46875,
+          "deltaMean": -3917.5,
+          "deltaPercent": -0.2539634227438143
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 982941.34375,
+          "candidateMean": 978139.34375,
+          "deltaMean": -4802.0,
+          "deltaPercent": -0.488533728948666
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 997288.5,
+          "candidateMean": 992351.5,
+          "deltaMean": -4937.0,
+          "deltaPercent": -0.4950423072160162
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-99miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 919744.3125,
+          "candidateMean": 918280.8125,
+          "deltaMean": -1463.5,
+          "deltaPercent": -0.15912030986329148
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-128k-100-99miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 934091.46875,
+          "candidateMean": 932492.96875,
+          "deltaMean": -1598.5,
+          "deltaPercent": -0.17112885123970895
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 737702.125,
+          "candidateMean": 737652.125,
+          "deltaMean": -50.0,
+          "deltaPercent": -0.006777803439294688
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 742808.40625,
+          "candidateMean": 742710.40625,
+          "deltaMean": -98.0,
+          "deltaPercent": -0.013193173256444956
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-0miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740171.125,
+          "candidateMean": 740122.125,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006620090725641317
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-0miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 745277.40625,
+          "candidateMean": 745180.40625,
+          "deltaMean": -97.0,
+          "deltaPercent": -0.013015287889656188
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 737630.40625,
+          "candidateMean": 737580.40625,
+          "deltaMean": -50.0,
+          "deltaPercent": -0.006778462435434615
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740192.09375,
+          "candidateMean": 740118.09375,
+          "deltaMean": -74.0,
+          "deltaPercent": -0.009997404812188323
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-50miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740099.40625,
+          "candidateMean": 740050.40625,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006620732240318562
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-50miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 742661.09375,
+          "candidateMean": 742588.09375,
+          "deltaMean": -73.0,
+          "deltaPercent": -0.00982951720702011
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 737561.0625,
+          "candidateMean": 737511.0625,
+          "deltaMean": -50.0,
+          "deltaPercent": -0.006779099730471468
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 737563.0625,
+          "candidateMean": 737513.0625,
+          "deltaMean": -50.0,
+          "deltaPercent": -0.006779081348044053
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-99miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740030.0625,
+          "candidateMean": 739981.0625,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006621352629171061
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-1-99miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 740032.0625,
+          "candidateMean": 739983.0625,
+          "deltaMean": -49.0,
+          "deltaPercent": -0.006621334734398755
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1455318.125,
+          "candidateMean": 1450516.125,
+          "deltaMean": -4802.0,
+          "deltaPercent": -0.3299622204595301
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-0miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2758008.84375,
+          "candidateMean": 2748406.84375,
+          "deltaMean": -9602.0,
+          "deltaPercent": -0.3481497175674167
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-0miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 934563.59375,
+          "candidateMean": 931247.59375,
+          "deltaMean": -3316.0,
+          "deltaPercent": -0.35481801582857775
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-0miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2237195.25,
+          "candidateMean": 2229079.25,
+          "deltaMean": -8116.0,
+          "deltaPercent": -0.36277566743448075
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1450665.84375,
+          "candidateMean": 1445863.84375,
+          "deltaMean": -4802.0,
+          "deltaPercent": -0.33102040836549473
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-50miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2052026.875,
+          "candidateMean": 2044824.875,
+          "deltaMean": -7202.0,
+          "deltaPercent": -0.3509700622220165
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-50miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 926884.1875,
+          "candidateMean": 923557.6875,
+          "deltaMean": -3326.5,
+          "deltaPercent": -0.35889057606778946
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-50miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1528245.21875,
+          "candidateMean": 1522518.71875,
+          "deltaMean": -5726.5,
+          "deltaPercent": -0.3747108075158177
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1448596.5,
+          "candidateMean": 1443794.5,
+          "deltaMean": -4802.0,
+          "deltaPercent": -0.3314932764230757
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-99miss-scalar-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1453732.78125,
+          "candidateMean": 1448882.78125,
+          "deltaMean": -4850.0,
+          "deltaPercent": -0.3336238999735358
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-99miss-batch-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 920351.65625,
+          "candidateMean": 917038.65625,
+          "deltaMean": -3313.0,
+          "deltaPercent": -0.3599711020784073
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "bloom-512k-100-99miss-batch-plus-exact",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 925487.9375,
+          "candidateMean": 922126.9375,
+          "deltaMean": -3361.0,
+          "deltaPercent": -0.3631597845649933
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "exact-set-1-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 741952.40625,
+          "candidateMean": 741902.40625,
+          "deltaMean": -50.0,
+          "deltaPercent": -0.006738976729344625
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "exact-set-1-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 744505.84375,
+          "candidateMean": 744431.84375,
+          "deltaMean": -74.0,
+          "deltaPercent": -0.00993947873226482
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "exact-set-1-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 747037.8125,
+          "candidateMean": 746939.8125,
+          "deltaMean": -98.0,
+          "deltaPercent": -0.013118479193447788
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "exact-set-100-0miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2052349.78125,
+          "candidateMean": 2047547.78125,
+          "deltaMean": -4802.0,
+          "deltaPercent": -0.23397571134659628
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "exact-set-100-50miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2553120.78125,
+          "candidateMean": 2545918.78125,
+          "deltaMean": -7202.0,
+          "deltaPercent": -0.2820861454299833
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "exact-set-100-99miss-scalar-only",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2871215.28125,
+          "candidateMean": 2861661.28125,
+          "deltaMean": -9554.0,
+          "deltaPercent": -0.3327510849635981
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-1-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 899741.0,
+          "candidateMean": 899352.0,
+          "deltaMean": -389.0,
+          "deltaPercent": -0.04323466419780803
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-1000-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 5185734.0,
+          "candidateMean": 4801729.0,
+          "deltaMean": -384005.0,
+          "deltaPercent": -7.405026945076628
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-32-default",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1108013.0,
+          "candidateMean": 1101193.0,
+          "deltaMean": -6820.0,
+          "deltaPercent": -0.6155162439429862
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-32-sparse",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1107812.0,
+          "candidateMean": 1100992.0,
+          "deltaMean": -6820.0,
+          "deltaPercent": -0.615627922427271
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-32-dense",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1587722.0,
+          "candidateMean": 1586182.0,
+          "deltaMean": -1540.0,
+          "deltaPercent": -0.09699431008703036
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-128-default",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1591986.0,
+          "candidateMean": 1568702.0,
+          "deltaMean": -23284.0,
+          "deltaPercent": -1.462575675916748
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-128-sparse",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1591785.0,
+          "candidateMean": 1568501.0,
+          "deltaMean": -23284.0,
+          "deltaPercent": -1.4627603602245278
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-128-dense",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1657602.0,
+          "candidateMean": 1656062.0,
+          "deltaMean": -1540.0,
+          "deltaPercent": -0.09290529330925035
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-256-default",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1751057.0,
+          "candidateMean": 1749517.0,
+          "deltaMean": -1540.0,
+          "deltaPercent": -0.08794688008442901
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-256-sparse",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2192572.0,
+          "candidateMean": 2150904.0,
+          "deltaMean": -41668.0,
+          "deltaPercent": -1.9004164971549395
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-256-dense",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1750864.0,
+          "candidateMean": 1749324.0,
+          "deltaMean": -1540.0,
+          "deltaPercent": -0.08795657458260607
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-512-default",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1937614.0,
+          "candidateMean": 1936074.0,
+          "deltaMean": -1540.0,
+          "deltaPercent": -0.07947919451449051
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-512-sparse",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 3637934.0,
+          "candidateMean": 3569050.0,
+          "deltaMean": -68884.0,
+          "deltaPercent": -1.8934922953522522
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-512-dense",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1937421.0,
+          "candidateMean": 1935881.0,
+          "deltaMean": -1540.0,
+          "deltaPercent": -0.07948711199063084
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-1000-default",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2293250.0,
+          "candidateMean": 2291710.0,
+          "deltaMean": -1540.0,
+          "deltaPercent": -0.06715360296522403
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-1000-sparse",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 5475626.0,
+          "candidateMean": 5381638.0,
+          "deltaMean": -93988.0,
+          "deltaPercent": -1.716479540421497
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-add-1000-dense",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2293057.0,
+          "candidateMean": 2291517.0,
+          "deltaMean": -1540.0,
+          "deltaPercent": -0.0671592550904753
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "count-min-merge",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 2204090.0,
+          "candidateMean": 2201783.0,
+          "deltaMean": -2307.0,
+          "deltaPercent": -0.10466904708972864
+        },
+        "heapFees": {
+          "baselineMean": 1040000.0,
+          "candidateMean": 1040000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 7.0,
+          "candidateMean": 7.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 6.0,
+          "candidateMean": 6.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-insert-1-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 898447.0,
+          "candidateMean": 898347.0,
+          "deltaMean": -100.0,
+          "deltaPercent": -0.011130317091603623
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-remove-1-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 898440.0,
+          "candidateMean": 898340.0,
+          "deltaMean": -100.0,
+          "deltaPercent": -0.011130403811050266
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-insert-1-batch",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 904696.1875,
+          "candidateMean": 904261.6875,
+          "deltaMean": -434.5,
+          "deltaPercent": -0.048027172657892955
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-remove-1-batch",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 904695.1875,
+          "candidateMean": 904260.6875,
+          "deltaMean": -434.5,
+          "deltaPercent": -0.04802722574447209
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-insert-32-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 4093285.0,
+          "candidateMean": 4090240.0,
+          "deltaMean": -3045.0,
+          "deltaPercent": -0.0743901291994083
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-remove-32-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 4092906.0,
+          "candidateMean": 4089861.0,
+          "deltaMean": -3045.0,
+          "deltaPercent": -0.07439701766910846
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-insert-32-batch",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 4307611.40625,
+          "candidateMean": 4293859.90625,
+          "deltaMean": -13751.5,
+          "deltaPercent": -0.31923724549637117
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "counting-remove-32-batch",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 4307243.53125,
+          "candidateMean": 4293492.03125,
+          "deltaMean": -13751.5,
+          "deltaPercent": -0.3192645110551526
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-insert-1-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 927362.34375,
+          "candidateMean": 927187.84375,
+          "deltaMean": -174.5,
+          "deltaPercent": -0.018816808896333838
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-remove-1-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 897456.375,
+          "candidateMean": 897337.375,
+          "deltaMean": -119.0,
+          "deltaPercent": -0.013259697442118008
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-insert-32-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1506418.46875,
+          "candidateMean": 1501146.96875,
+          "deltaMean": -5271.5,
+          "deltaPercent": -0.34993596463100984
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    },
+    {
+      "label": "cuckoo-remove-32-scalar",
+      "metrics": {
+        "instructions": {
+          "baselineMean": 1430996.0625,
+          "candidateMean": 1427455.5625,
+          "deltaMean": -3540.5,
+          "deltaPercent": -0.24741507630808035
+        },
+        "heapFees": {
+          "baselineMean": 720000.0,
+          "candidateMean": 720000.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "accessedHeapRegions": {
+          "baselineMean": 5.0,
+          "candidateMean": 5.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        },
+        "dirtyHeapRegions": {
+          "baselineMean": 4.0,
+          "candidateMean": 4.0,
+          "deltaMean": 0.0,
+          "deltaPercent": 0.0
+        }
+      }
+    }
+  ],
+  "businessRepliesEqualExcludingBodyCounter0": 4800,
+  "pageCountChanges": {
+    "accessedHeapRegions": 0,
+    "dirtyHeapRegions": 0
+  }
+}

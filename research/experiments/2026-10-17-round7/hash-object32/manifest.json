@@ -1,0 +1,16 @@
+{
+  "base": "cf3cede10a7d253714afdfe66b6c6769ceaaffb4",
+  "baseline_benchmark": "055802",
+  "patch_sha256": "158ba36b3f2745c46a5e879f3ce86ee500c9b404b7ee1c49e4b8eb6c0edf3b7a",
+  "files": {
+    "ver1/crates/cdk-rsx-collections/src/hash_map.rs": "fd9f9519e9810ac4b713772d496d3eefc05cfc14abae9ca240174c8b4ec96522",
+    "ver1/crates/cdk-rsx-collections/tests/hash_inline.rs": "32eaccbf0609fee766662dbbe7ed444cb7b86d191a1e5ed6702cac818fc35f1d"
+  },
+  "geometry": {
+    "branch_fanout": 16,
+    "leaf_capacity": 32,
+    "node_bytes": 776
+  },
+  "object_delta_sha256": "7bf5d4e74b216e12eb0b9aaad0252cb00f45ad945f498a2635185cae70fc779e",
+  "status": "object ABI successor source/test freeze; geometry selection pending; no builds by author"
+}

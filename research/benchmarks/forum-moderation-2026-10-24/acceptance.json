@@ -1,0 +1,188 @@
+{
+  "status": "ACCEPTED_SCOPED_MODERATION_EVIDENCE_NOT_FULL_LARGE_PROTOCOL_PASS",
+  "time": "2026-10-24T16:39:11.091317+00:00",
+  "source": {
+    "guestCommit": "61fc00f0f9c84f98895bb34a195659c918dbcca2",
+    "nativeQualifiedCommit": "d9fa3d6d762e5c4617fcbcfca3688d802027bb25",
+    "measuredFullSmallAndPartialLargeHost": "900155c41e1926465910747fe71b214e097a9056",
+    "fixedReservedActorAndIncrementalLedgerHost": "116d0445374178ac52dd0bece1570e45d42be567",
+    "guestSha256": "8baf0600b32e65ef9780022e15451e7685ed3ee7c3d4dbe5fa5888a206be59d7",
+    "serverSha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  },
+  "native": {
+    "defaultPassed": 185,
+    "rollbackFeaturePassed": 185,
+    "SDKChanges": false
+  },
+  "small": {
+    "status": "FULL_PRIMARY_RECOVERY_PASS",
+    "counts": {
+      "allRows": 189,
+      "primaryRows": 122,
+      "primarySamples": 1907,
+      "primaryPhysicalCalls": 2451,
+      "lifecycleChecks": 25,
+      "preservedPriorLogicalRows": 107,
+      "preservedPriorPhysicalCalls": 2147
+    },
+    "stableBytes": {
+      "status": "PASS_FULL_STABLE_BYTES",
+      "bytes": 9830400,
+      "sha256": "cd9cda91499ef69238046fef4d92d5c5b6f7c276b850eaca824a45a215b9826e"
+    },
+    "scope": "All122 primary rows and25 lifecycle checks; full allocated stable bytes match across same-artifact KEEP. No origin-profile qualification."
+  },
+  "large": {
+    "status": "NOT_FULL_PROTOCOL_PASS",
+    "originalOverallStatus": "FAIL",
+    "fixture": {
+      "users": "300000",
+      "categories": "64",
+      "topics": "100000",
+      "posts": "1000000",
+      "likes": "3000000"
+    },
+    "counts": {
+      "savedRows": 188,
+      "completedPrimaryRows": 121,
+      "primarySamples": 1906,
+      "primaryPhysicalCalls": 2450,
+      "allRowPhysicalCalls": 2855,
+      "newFeaturePrimaryRows": 15,
+      "completedStageEvidence": 24,
+      "originalPersistedLifecycleArrayLength": 0
+    },
+    "newFeaturePrimaryRowsCompleted": 15,
+    "criticalRecovery": "Two valid finalized-frame case traps and committed pre/postupgrade with later exact bounded snapshots;24-stage trace/control-flow evidence, not a recovered lifecycle array.",
+    "missingBeforeFollowup": [
+      "transition-first-post-after-idle-expiry"
+    ],
+    "failureFacts": {
+      "method": "set_follow",
+      "actor": 65536,
+      "actualRestriction": {
+        "some": {
+          "kinds": 63,
+          "until_ns": "0"
+        }
+      },
+      "actualError": "Restricted",
+      "cause": "Legacy recovery actor collided with deliberately permanent Abuse restriction. Enforcement correct; fixture collision."
+    },
+    "fullStableByteExport": "NOT_RUN"
+  },
+  "boundedFollowup": {
+    "status": "PASS_BOUNDED_WIDE_RECOVERY_ONLY",
+    "fixture": {
+      "users": "65537",
+      "categories": "64",
+      "topics": "6554",
+      "posts": "65540",
+      "likes": "196620"
+    },
+    "stages": 4,
+    "deniedActor": 65536,
+    "restrictionMask": 63,
+    "restrictionExpiry": 0,
+    "unrestrictedActor": 65535,
+    "newPostId": "65541",
+    "idleExpiryCalls": 1,
+    "scope": "Separate fresh wide-ID fixture, same guest/PIN. Preserves restriction, checks changed graph writes after KEEP and missing idle-expiry call. Not stitched into full300k protocol or performance statistics."
+  },
+  "RRTReuse": {
+    "receipt": {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-sdk-control-reuse-01.json",
+      "bytes": 309673,
+      "sha256": "b31687f126b9eeda819fd1c8e4473b02c26830236ec8e681014dafd209b6206f"
+    },
+    "policyInputs": 69,
+    "currentReachableSourceRecords": {
+      "nyxus": 705,
+      "hylix": 637
+    },
+    "packagesPerClosure": 146,
+    "scope": "Prior actual6a9Heavy16 unchanged guests/source outputs reused. No fresh Heavy16 or original current-live-path verifier PASS claim."
+  },
+  "diagnostics": "Post-primary instruction-origin profiles NOT_RUN; ordinary whole-call/page traces retain actual completeness. No source/physical attribution claim.",
+  "closure": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-small-01/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "f9de0d28fa5e15bb74f24889fac2f048f47cfc57e261b454a03ab304e852c0d5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-small-02/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "24e134303b027056c8fdc2898436de44e80f75efa89d9e4db0ccdcc8a8a2851f"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-small-03/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "fcd1c7f512e74d2edeb99ac2362cfb0fb13075f2e8914410b58cb7cc210b8020"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-300k-01/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "0f30edcf6b63e8211a939f3828a879f455bfa1f31017da2ca1ec9cb92068008a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-bounded-recovery-01/session/shutdown.json",
+      "bytes": 214,
+      "sha256": "4a5ec5fa1123b5e0d27c1e333e07811c5d81e6ffee9b7944e29ee7bd8c5bc3ef"
+    }
+  ],
+  "cleanup": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/cleanup-small-server-copies-01/receipt.json",
+    "bytes": 11025,
+    "sha256": "49ed3a7be4777943e71caa8cacf459dfa64b369e20a204e5124db9f8a1f1e3d0"
+  },
+  "leaseStatus": "Protected native/Wasm guard1700289 still held pending parent final publication; no builds or PIC active. Warm caches preserved.",
+  "inputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-small-03-acceptance.json",
+      "bytes": 8401,
+      "sha256": "09fa82fea58cdc2d7c42648755653e2ab732b66ae9dcac0924617973d45eb2f5"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-300k-01-completed-stage-evidence.json",
+      "bytes": 27207,
+      "sha256": "258b977be1a10944502e53c8ca5260b0b5a6520269278b6ab40f61d1199a8aae"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-bounded-recovery-01/results.json",
+      "bytes": 169697,
+      "sha256": "73dabee0bc922742fd3f01c092ef547ab68680e78f8e8359b66833ebc168ae52"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-bounded-recovery-01.process.json",
+      "bytes": 15356,
+      "sha256": "bbaba3d7fb22d30586701526b72f6e418a45440eaf9ef4216db029a560295b62"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/moderation-bounded-recovery-01/lifecycle-stages.jsonl",
+      "bytes": 37691,
+      "sha256": "a0e4e69cd6c108a6320df2a861db2b2ad8da1106d4ec1a48f19a26af3c6ad140"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/forum-compiled-policy-02/receipt.json",
+      "bytes": 81805,
+      "sha256": "d8664dc630cdf4e6ee75eeb59e654aee4fd55c4fdf5c5d8a9f9db4457d92b512"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/forum-native-06.receipt.json",
+      "bytes": 56199,
+      "sha256": "98b9bd1c23d3c06ca9389a9fd0ed50af56c2ba4b1a32022207375ff6651f5c0a"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/results/forum-wasm-01.receipt.json",
+      "bytes": 145334,
+      "sha256": "c12a0b6f0c8b8bb1454f34652ff88264eab35e44d71cc271448e8a0ef6b3b7b7"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/playground/forum-moderation-20261024/summarize-partial-large.py",
+      "bytes": 7052,
+      "sha256": "40fe5771ac90516e54e10562322602c92ea59b9df74d6d5c593534fefd3a7a40"
+    }
+  ],
+  "scope": "Composed, explicitly separated qualification. Root approved bounded completion of uncovered fixture path; original Large failure remains immutable. No combined fullLarge PASS, cross-schema upgrade/performance ratio, exhaustive Large memory/private enumeration or new SDK control runtime claim. Raw SDK/source archives local only."
+}

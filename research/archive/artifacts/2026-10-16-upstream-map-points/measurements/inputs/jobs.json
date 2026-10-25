@@ -1,0 +1,18 @@
+{
+  "jobs": [
+    {
+      "id": "upstream-direct",
+      "artifact": "research/artifacts/2026-10-16-upstream-map-points/inputs/upstream-direct.wasm",
+      "placement": "stable",
+      "trials": 3,
+      "provenance": "research/artifacts/2026-10-16-upstream-map-points/inputs/upstream-direct-build.json"
+    },
+    {
+      "id": "upstream-managed",
+      "artifact": "research/artifacts/2026-10-16-upstream-map-points/inputs/upstream-managed.wasm",
+      "placement": "stable",
+      "trials": 3,
+      "provenance": "research/artifacts/2026-10-16-upstream-map-points/inputs/upstream-managed-build.json"
+    }
+  ]
+}

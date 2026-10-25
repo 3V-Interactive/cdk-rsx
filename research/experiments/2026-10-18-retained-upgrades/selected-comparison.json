@@ -1,0 +1,4960 @@
+{
+  "status": "passed",
+  "source_commit": "827e275",
+  "sdk_tree_equal_to": "83ef596",
+  "baseline": {
+    "source": "5d7e001",
+    "nine_native_heap_cohorts": "qualification-links-heap/results.json",
+    "three_stable_cohorts": "qualification-cache-baseline-stable/results.json",
+    "v1_wasm_sha256": "4b7eee00e4d33500e0ea447bc530c8b4364d1ec212e7b6efced507e8d1962f36"
+  },
+  "selected_v1_wasm_sha256": "60c91e57a8778981539dee9f58108f327f439f9120f12481f32e7b29960f6d7a",
+  "size": 100000,
+  "trials": 3,
+  "cohorts": {
+    "native-map": {
+      "far32_separate_before": {
+        "body": 401602.5625,
+        "cycles": 9428425.9375,
+        "body_min": 336066,
+        "body_max": 496811
+      },
+      "far32_separate_selected": {
+        "body": 244039.21875,
+        "cycles": 9105041.9375,
+        "body_min": 176063,
+        "body_max": 257074
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 176237.65625,
+          "cycles": 8969438.8125,
+          "body_min": 176227,
+          "body_max": 176238
+        },
+        "near-keys-32": {
+          "body": 248973.90625,
+          "cycles": 9114911.3125,
+          "body_min": 176227,
+          "body_max": 256647
+        },
+        "far-keys-32": {
+          "body": 244039.21875,
+          "cycles": 9105041.9375,
+          "body_min": 176063,
+          "body_max": 257074
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 2336476,
+            "cycles": 13790486,
+            "hot_per_operation": 70198.21875
+          },
+          "selected": {
+            "body": 2193029,
+            "cycles": 13499260,
+            "hot_per_operation": 68222.8125
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 4846137,
+            "cycles": 34846528,
+            "hot_per_operation": 4639.8876953125
+          },
+          "selected": {
+            "body": 4846314,
+            "cycles": 34895080,
+            "hot_per_operation": 4718.009765625
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 336066,
+            "cycles": 9282560,
+            "hot_per_operation": 245933.0
+          },
+          "selected": {
+            "body": 255992,
+            "cycles": 9121802,
+            "hot_per_operation": 246115.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 417137,
+            "cycles": 9444702,
+            "hot_per_operation": 327004.0
+          },
+          "selected": {
+            "body": 257063,
+            "cycles": 9123944,
+            "hot_per_operation": 247186.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 256301,
+            "cycles": 9123030,
+            "hot_per_operation": 166168.0
+          },
+          "selected": {
+            "body": 176227,
+            "cycles": 8962272,
+            "hot_per_operation": 166350.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 336422,
+            "cycles": 9283272,
+            "hot_per_operation": 246289.0
+          },
+          "selected": {
+            "body": 256348,
+            "cycles": 9122514,
+            "hot_per_operation": 246471.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 1322023,
+            "cycles": 13324312,
+            "hot_per_operation": 8947.703125
+          },
+          "selected": {
+            "body": 1233315,
+            "cycles": 13134758,
+            "hot_per_operation": 8189.25
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 498673,
+            "cycles": 9609094,
+            "hot_per_operation": 413371.0
+          },
+          "selected": {
+            "body": 506901,
+            "cycles": 9625054,
+            "hot_per_operation": 421848.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 574386,
+            "cycles": 10266306,
+            "hot_per_operation": 15132.90625
+          },
+          "selected": {
+            "body": 510939,
+            "cycles": 10135080,
+            "hot_per_operation": 15657.5
+          }
+        },
+        "replace-one": {
+          "before": {
+            "body": 418044,
+            "cycles": 9447836,
+            "hot_per_operation": 332742.0
+          },
+          "selected": {
+            "body": 426312,
+            "cycles": 9463876,
+            "hot_per_operation": 341259.0
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 282437,
+            "cycles": 9684112,
+            "hot_per_operation": 5852.53125
+          },
+          "selected": {
+            "body": 202372,
+            "cycles": 9519536,
+            "hot_per_operation": 5852.4375
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 326826,
+            "cycles": 9771186,
+            "hot_per_operation": 7396.65625
+          },
+          "selected": {
+            "body": 263379,
+            "cycles": 9639960,
+            "hot_per_operation": 7921.25
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 8998384,
+            "cycles": 26589722,
+            "hot_per_operation": 89.03423
+          },
+          "selected": {
+            "body": 8998307,
+            "cycles": 26588954,
+            "hot_per_operation": 89.83423
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 2329554,
+            "cycles": 13777600,
+            "hot_per_operation": 1155.84375
+          },
+          "selected": {
+            "body": 2169489,
+            "cycles": 13453060,
+            "hot_per_operation": 1155.75
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 23283578,
+            "cycles": 71720516,
+            "hot_per_operation": 1124.0237426757812
+          },
+          "selected": {
+            "body": 23283755,
+            "cycles": 71769144,
+            "hot_per_operation": 1124.0235595703125
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 257157,
+            "cycles": 9125624,
+            "hot_per_operation": 1117.0
+          },
+          "selected": {
+            "body": 177081,
+            "cycles": 8964940,
+            "hot_per_operation": 1114.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 310198,
+            "cycles": 9738888,
+            "hot_per_operation": 852.53125
+          },
+          "selected": {
+            "body": 230133,
+            "cycles": 9574348,
+            "hot_per_operation": 852.4375
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 21299200,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6421151744,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              4159744
+            ],
+            [
+              "allocated_blocks",
+              113
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              5800960
+            ],
+            [
+              "retained_exposed_bytes",
+              4473344
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 22347776,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6420103168,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              4225280
+            ],
+            [
+              "allocated_blocks",
+              114
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              6849536
+            ],
+            [
+              "retained_exposed_bytes",
+              5521920
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 599330525,
+      "population_body_selected": 602059929
+    },
+    "heap-native-map": {
+      "far32_separate_before": {
+        "body": 312680.0625,
+        "cycles": 9247077.0625,
+        "body_min": 242144,
+        "body_max": 402889
+      },
+      "far32_separate_selected": {
+        "body": 225326.0625,
+        "cycles": 9067964.5625,
+        "body_min": 162346,
+        "body_max": 243361
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 162521,
+          "cycles": 8942354.4375,
+          "body_min": 162521,
+          "body_max": 162521
+        },
+        "near-keys-32": {
+          "body": 235260.875,
+          "cycles": 9087834.1875,
+          "body_min": 162521,
+          "body_max": 242934
+        },
+        "far-keys-32": {
+          "body": 225326.0625,
+          "cycles": 9067964.5625,
+          "body_min": 162346,
+          "body_max": 243361
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 2038549,
+            "cycles": 13190214,
+            "hot_per_operation": 63666.21875
+          },
+          "selected": {
+            "body": 2198695,
+            "cycles": 13505262,
+            "hot_per_operation": 68666.125
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 4282547,
+            "cycles": 34089132,
+            "hot_per_operation": 4180.9736328125
+          },
+          "selected": {
+            "body": 4362693,
+            "cycles": 34241338,
+            "hot_per_operation": 4259.095703125
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 242144,
+            "cycles": 9092084,
+            "hot_per_operation": 240914.0
+          },
+          "selected": {
+            "body": 242290,
+            "cycles": 9089506,
+            "hot_per_operation": 240911.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 323215,
+            "cycles": 9254226,
+            "hot_per_operation": 321985.0
+          },
+          "selected": {
+            "body": 243361,
+            "cycles": 9091648,
+            "hot_per_operation": 241982.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 162375,
+            "cycles": 8932546,
+            "hot_per_operation": 161145.0
+          },
+          "selected": {
+            "body": 162521,
+            "cycles": 8929968,
+            "hot_per_operation": 161142.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 242502,
+            "cycles": 9092800,
+            "hot_per_operation": 241272.0
+          },
+          "selected": {
+            "body": 242648,
+            "cycles": 9090222,
+            "hot_per_operation": 241269.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 1147304,
+            "cycles": 12971236,
+            "hot_per_operation": 8945.375
+          },
+          "selected": {
+            "body": 890683,
+            "cycles": 12450566,
+            "hot_per_operation": 6936.9375
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 324264,
+            "cycles": 9257606,
+            "hot_per_operation": 321968.0
+          },
+          "selected": {
+            "body": 324555,
+            "cycles": 9255166,
+            "hot_per_operation": 321800.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 436463,
+            "cycles": 9986042,
+            "hot_per_operation": 13601.03125
+          },
+          "selected": {
+            "body": 436609,
+            "cycles": 9981090,
+            "hot_per_operation": 13600.9375
+          }
+        },
+        "replace-one": {
+          "before": {
+            "body": 243635,
+            "cycles": 9096348,
+            "hot_per_operation": 241339.0
+          },
+          "selected": {
+            "body": 243966,
+            "cycles": 9093988,
+            "hot_per_operation": 241211.0
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 188787,
+            "cycles": 9492386,
+            "hot_per_operation": 5861.15625
+          },
+          "selected": {
+            "body": 188933,
+            "cycles": 9487648,
+            "hot_per_operation": 5861.0625
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 188787,
+            "cycles": 9490690,
+            "hot_per_operation": 5861.15625
+          },
+          "selected": {
+            "body": 188933,
+            "cycles": 9485738,
+            "hot_per_operation": 5861.0625
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 8504459,
+            "cycles": 25599118,
+            "hot_per_operation": 85.03431
+          },
+          "selected": {
+            "body": 8584604,
+            "cycles": 25756470,
+            "hot_per_operation": 85.83431
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 2075960,
+            "cycles": 13265986,
+            "hot_per_operation": 1166.21875
+          },
+          "selected": {
+            "body": 2236106,
+            "cycles": 13581168,
+            "hot_per_operation": 1166.125
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 22870768,
+            "cycles": 71264870,
+            "hot_per_operation": 1133.8413696289062
+          },
+          "selected": {
+            "body": 22950914,
+            "cycles": 71417118,
+            "hot_per_operation": 1133.8411865234375
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 163259,
+            "cycles": 8935190,
+            "hot_per_operation": 1145.0
+          },
+          "selected": {
+            "body": 163405,
+            "cycles": 8932468,
+            "hot_per_operation": 1142.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 216548,
+            "cycles": 9547162,
+            "hot_per_operation": 861.15625
+          },
+          "selected": {
+            "body": 216694,
+            "cycles": 9542344,
+            "hot_per_operation": 861.0625
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 505899971,
+      "population_body_selected": 504219510
+    },
+    "heap-btree-map": {
+      "far32_separate_before": {
+        "body": 47100.125,
+        "cycles": 21704586.5625,
+        "body_min": 1448,
+        "body_max": 162818
+      },
+      "far32_separate_selected": {
+        "body": 12100.125,
+        "cycles": 22618309.8125,
+        "body_min": 1448,
+        "body_max": 82113
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 4488,
+          "cycles": 22623085.5625,
+          "body_min": 1988,
+          "body_max": 81988
+        },
+        "near-keys-32": {
+          "body": 9501.3125,
+          "cycles": 22623112.1875,
+          "body_min": 1787,
+          "body_max": 82073
+        },
+        "far-keys-32": {
+          "body": 12100.125,
+          "cycles": 22618309.8125,
+          "body_min": 1448,
+          "body_max": 82113
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 275088,
+            "cycles": 22712088,
+            "hot_per_operation": 8572.8125
+          },
+          "selected": {
+            "body": 195088,
+            "cycles": 22876652,
+            "hot_per_operation": 6072.8125
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 1346136,
+            "cycles": 41261762,
+            "hot_per_operation": 1313.845703125
+          },
+          "selected": {
+            "body": 1266136,
+            "cycles": 41425888,
+            "hot_per_operation": 1235.720703125
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 1448,
+            "cycles": 21660086,
+            "hot_per_operation": 690.0
+          },
+          "selected": {
+            "body": 1448,
+            "cycles": 21984220,
+            "hot_per_operation": 690.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 2818,
+            "cycles": 21662826,
+            "hot_per_operation": 2060.0
+          },
+          "selected": {
+            "body": 2818,
+            "cycles": 21986960,
+            "hot_per_operation": 2060.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 1988,
+            "cycles": 21661166,
+            "hot_per_operation": 1230.0
+          },
+          "selected": {
+            "body": 81988,
+            "cycles": 22145300,
+            "hot_per_operation": 81230.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 2019,
+            "cycles": 21661228,
+            "hot_per_operation": 1261.0
+          },
+          "selected": {
+            "body": 82019,
+            "cycles": 22145362,
+            "hot_per_operation": 81261.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 257768,
+            "cycles": 24238104,
+            "hot_per_operation": 2009.4609375
+          },
+          "selected": {
+            "body": 257768,
+            "cycles": 24562254,
+            "hot_per_operation": 2009.4609375
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 2117,
+            "cycles": 21662726,
+            "hot_per_operation": 1560.0
+          },
+          "selected": {
+            "body": 82117,
+            "cycles": 22146884,
+            "hot_per_operation": 81560.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 31926,
+            "cycles": 22225764,
+            "hot_per_operation": 974.0
+          },
+          "selected": {
+            "body": 111926,
+            "cycles": 22710328,
+            "hot_per_operation": 3474.0
+          }
+        },
+        "replace-one": {
+          "before": {
+            "body": 1760,
+            "cycles": 21662012,
+            "hot_per_operation": 1203.0
+          },
+          "selected": {
+            "body": 81760,
+            "cycles": 22146170,
+            "hot_per_operation": 81203.0
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 31500,
+            "cycles": 22226548,
+            "hot_per_operation": 960.6875
+          },
+          "selected": {
+            "body": 111500,
+            "cycles": 22711112,
+            "hot_per_operation": 3460.6875
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 31500,
+            "cycles": 22224912,
+            "hot_per_operation": 960.6875
+          },
+          "selected": {
+            "body": 111500,
+            "cycles": 22709476,
+            "hot_per_operation": 3460.6875
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 7551305,
+            "cycles": 36742770,
+            "hot_per_operation": 75.5074
+          },
+          "selected": {
+            "body": 7471305,
+            "cycles": 36906896,
+            "hot_per_operation": 74.7074
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 308654,
+            "cycles": 22780128,
+            "hot_per_operation": 1072.8125
+          },
+          "selected": {
+            "body": 228654,
+            "cycles": 22945138,
+            "hot_per_operation": 1072.8125
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 19011603,
+            "cycles": 76591976,
+            "hot_per_operation": 1079.2299194335938
+          },
+          "selected": {
+            "body": 18931603,
+            "cycles": 76756540,
+            "hot_per_operation": 1079.2299194335938
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 2950,
+            "cycles": 21664006,
+            "hot_per_operation": 1230.0
+          },
+          "selected": {
+            "body": 82950,
+            "cycles": 22148578,
+            "hot_per_operation": 1230.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 61478,
+            "cycles": 22285776,
+            "hot_per_operation": 960.6875
+          },
+          "selected": {
+            "body": 141478,
+            "cycles": 22770786,
+            "hot_per_operation": 960.6875
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 169165753,
+      "population_body_selected": 164474456
+    },
+    "native-hash": {
+      "far32_separate_before": {
+        "body": 335786.90625,
+        "cycles": 9290046.625,
+        "body_min": 335763,
+        "body_max": 335967
+      },
+      "far32_separate_selected": {
+        "body": 95471.21875,
+        "cycles": 8808460,
+        "body_min": 95443,
+        "body_max": 95671
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 95501.5,
+          "cycles": 8808520.5625,
+          "body_min": 95500,
+          "body_max": 95548
+        },
+        "near-keys-32": {
+          "body": 95588.78125,
+          "cycles": 8808695.125,
+          "body_min": 95443,
+          "body_max": 96925
+        },
+        "far-keys-32": {
+          "body": 95471.21875,
+          "cycles": 8808460,
+          "body_min": 95443,
+          "body_max": 95671
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 3990685,
+            "cycles": 17092156,
+            "hot_per_operation": 121892.25
+          },
+          "selected": {
+            "body": 1999146,
+            "cycles": 13109884,
+            "hot_per_operation": 62163.96875
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 5607516,
+            "cycles": 36362538,
+            "hot_per_operation": 5383.3779296875
+          },
+          "selected": {
+            "body": 5277326,
+            "cycles": 35692072,
+            "hot_per_operation": 5139.044921875
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 335763,
+            "cycles": 9275206,
+            "hot_per_operation": 245630.0
+          },
+          "selected": {
+            "body": 95491,
+            "cycles": 8795466,
+            "hot_per_operation": 85593.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 335967,
+            "cycles": 9275614,
+            "hot_per_operation": 245834.0
+          },
+          "selected": {
+            "body": 95719,
+            "cycles": 8795922,
+            "hot_per_operation": 85821.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 335814,
+            "cycles": 9275308,
+            "hot_per_operation": 245681.0
+          },
+          "selected": {
+            "body": 95548,
+            "cycles": 8795580,
+            "hot_per_operation": 85650.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 175714,
+            "cycles": 8955108,
+            "hot_per_operation": 85581.0
+          },
+          "selected": {
+            "body": 95471,
+            "cycles": 8795426,
+            "hot_per_operation": 85573.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 10174717,
+            "cycles": 31022952,
+            "hot_per_operation": 78734.484375
+          },
+          "selected": {
+            "body": 8664552,
+            "cycles": 27996546,
+            "hot_per_operation": 66898.5546875
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 657220,
+            "cycles": 9919440,
+            "hot_per_operation": 571918.0
+          },
+          "selected": {
+            "body": 342091,
+            "cycles": 9290180,
+            "hot_per_operation": 256784.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 3514051,
+            "cycles": 16138888,
+            "hot_per_operation": 106997.4375
+          },
+          "selected": {
+            "body": 1842908,
+            "cycles": 12797408,
+            "hot_per_operation": 57281.53125
+          }
+        },
+        "replace-one": {
+          "before": {
+            "body": 417223,
+            "cycles": 9439446,
+            "hot_per_operation": 331921.0
+          },
+          "selected": {
+            "body": 262124,
+            "cycles": 9130246,
+            "hot_per_operation": 176817.0
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 346665,
+            "cycles": 9805820,
+            "hot_per_operation": 7858.25
+          },
+          "selected": {
+            "body": 103527,
+            "cycles": 9320252,
+            "hot_per_operation": 2766.90625
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 391552,
+            "cycles": 9893890,
+            "hot_per_operation": 9419.34375
+          },
+          "selected": {
+            "body": 160115,
+            "cycles": 9431822,
+            "hot_per_operation": 4694.25
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 15830970,
+            "cycles": 40248146,
+            "hot_per_operation": 157.35979
+          },
+          "selected": {
+            "body": 14240444,
+            "cycles": 37067896,
+            "hot_per_operation": 142.25631
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 3955632,
+            "cycles": 17023008,
+            "hot_per_operation": 331.15625
+          },
+          "selected": {
+            "body": 1949337,
+            "cycles": 13011238,
+            "hot_per_operation": 236.625
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 11868440,
+            "cycles": 48883492,
+            "hot_per_operation": 383.15179443359375
+          },
+          "selected": {
+            "body": 10093701,
+            "cycles": 45324188,
+            "hot_per_operation": 295.0458984375
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 336162,
+            "cycles": 9276886,
+            "hot_per_operation": 614.0
+          },
+          "selected": {
+            "body": 95843,
+            "cycles": 8797150,
+            "hot_per_operation": 543.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 357366,
+            "cycles": 9826476,
+            "hot_per_operation": 358.25
+          },
+          "selected": {
+            "body": 111275,
+            "cycles": 9335114,
+            "hot_per_operation": 266.90625
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 24444928,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6418006016,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              4223488
+            ],
+            [
+              "allocated_blocks",
+              65
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              8946688
+            ],
+            [
+              "retained_exposed_bytes",
+              7619072
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 24444928,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6418006016,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              4223488
+            ],
+            [
+              "allocated_blocks",
+              65
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              8946688
+            ],
+            [
+              "retained_exposed_bytes",
+              7619072
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 743410495,
+      "population_body_selected": 746462265
+    },
+    "heap-native-hash": {
+      "far32_separate_before": {
+        "body": 321844.90625,
+        "cycles": 9265736.625,
+        "body_min": 321821,
+        "body_max": 322025
+      },
+      "far32_separate_selected": {
+        "body": 161735.71875,
+        "cycles": 8945591.9375,
+        "body_min": 161709,
+        "body_max": 161937
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 161766,
+          "cycles": 8945652.5,
+          "body_min": 161766,
+          "body_max": 161766
+        },
+        "near-keys-32": {
+          "body": 161853.28125,
+          "cycles": 8945827.0625,
+          "body_min": 161709,
+          "body_max": 163191
+        },
+        "far-keys-32": {
+          "body": 161735.71875,
+          "cycles": 8945591.9375,
+          "body_min": 161709,
+          "body_max": 161937
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 3611917,
+            "cycles": 16338194,
+            "hot_per_operation": 110333.28125
+          },
+          "selected": {
+            "body": 1848795,
+            "cycles": 12811914,
+            "hot_per_operation": 55236.75
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 4235883,
+            "cycles": 33993666,
+            "hot_per_operation": 4135.3818359375
+          },
+          "selected": {
+            "body": 4143605,
+            "cycles": 33807506,
+            "hot_per_operation": 4045.298828125
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 321821,
+            "cycles": 9250896,
+            "hot_per_operation": 240569.0
+          },
+          "selected": {
+            "body": 161709,
+            "cycles": 8935696,
+            "hot_per_operation": 80490.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 322025,
+            "cycles": 9251304,
+            "hot_per_operation": 240773.0
+          },
+          "selected": {
+            "body": 161937,
+            "cycles": 8936152,
+            "hot_per_operation": 80718.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 321872,
+            "cycles": 9250998,
+            "hot_per_operation": 240620.0
+          },
+          "selected": {
+            "body": 161766,
+            "cycles": 8935810,
+            "hot_per_operation": 80547.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 161772,
+            "cycles": 8930798,
+            "hot_per_operation": 80520.0
+          },
+          "selected": {
+            "body": 161691,
+            "cycles": 8935660,
+            "hot_per_operation": 80472.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 7919462,
+            "cycles": 26516016,
+            "hot_per_operation": 61234.171875
+          },
+          "selected": {
+            "body": 7444705,
+            "cycles": 25562920,
+            "hot_per_operation": 57525.2578125
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 642009,
+            "cycles": 9892592,
+            "hot_per_operation": 560521.0
+          },
+          "selected": {
+            "body": 321982,
+            "cycles": 9257410,
+            "hot_per_operation": 240510.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 3295283,
+            "cycles": 15704926,
+            "hot_per_operation": 100438.46875
+          },
+          "selected": {
+            "body": 1932557,
+            "cycles": 12979438,
+            "hot_per_operation": 57854.3125
+          }
+        },
+        "replace-one": {
+          "before": {
+            "body": 402012,
+            "cycles": 9412598,
+            "hot_per_operation": 320524.0
+          },
+          "selected": {
+            "body": 242015,
+            "cycles": 9097476,
+            "hot_per_operation": 160543.0
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 332784,
+            "cycles": 9781632,
+            "hot_per_operation": 7860.375
+          },
+          "selected": {
+            "body": 169764,
+            "cycles": 9455310,
+            "hot_per_operation": 2767.03125
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 332784,
+            "cycles": 9779928,
+            "hot_per_operation": 7860.375
+          },
+          "selected": {
+            "body": 169764,
+            "cycles": 9453852,
+            "hot_per_operation": 2767.03125
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 14537013,
+            "cycles": 37663806,
+            "hot_per_operation": 144.55977
+          },
+          "selected": {
+            "body": 13026639,
+            "cycles": 34648026,
+            "hot_per_operation": 129.45629
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 3621813,
+            "cycles": 16358944,
+            "hot_per_operation": 333.28125
+          },
+          "selected": {
+            "body": 1855572,
+            "cycles": 12826358,
+            "hot_per_operation": 236.75
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 10529573,
+            "cycles": 46580152,
+            "hot_per_operation": 385.15203857421875
+          },
+          "selected": {
+            "body": 8959978,
+            "cycles": 43439408,
+            "hot_per_operation": 295.046142578125
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 322219,
+            "cycles": 9252574,
+            "hot_per_operation": 620.0
+          },
+          "selected": {
+            "body": 162041,
+            "cycles": 8937122,
+            "hot_per_operation": 547.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 343547,
+            "cycles": 9802412,
+            "hot_per_operation": 360.375
+          },
+          "selected": {
+            "body": 177510,
+            "cycles": 9470234,
+            "hot_per_operation": 267.03125
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 577296509,
+      "population_body_selected": 579949972
+    },
+    "heap-hash-map": {
+      "far32_separate_before": {
+        "body": 161196.46875,
+        "cycles": 8941375.75,
+        "body_min": 161195,
+        "body_max": 161242
+      },
+      "far32_separate_selected": {
+        "body": 161196.46875,
+        "cycles": 8941449.4375,
+        "body_min": 161195,
+        "body_max": 161242
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 161195,
+          "cycles": 8941446.5,
+          "body_min": 161195,
+          "body_max": 161195
+        },
+        "near-keys-32": {
+          "body": 158697.9375,
+          "cycles": 8936452.375,
+          "body_min": 81195,
+          "body_max": 161242
+        },
+        "far-keys-32": {
+          "body": 161196.46875,
+          "cycles": 8941449.4375,
+          "body_min": 161195,
+          "body_max": 161242
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 1845768,
+            "cycles": 12802832,
+            "hot_per_operation": 57656.21875
+          },
+          "selected": {
+            "body": 1765768,
+            "cycles": 12642796,
+            "hot_per_operation": 55156.21875
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 2874638,
+            "cycles": 31268112,
+            "hot_per_operation": 2806.5126953125
+          },
+          "selected": {
+            "body": 2874638,
+            "cycles": 31266508,
+            "hot_per_operation": 2806.5126953125
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 161195,
+            "cycles": 8926580,
+            "hot_per_operation": 160426.0
+          },
+          "selected": {
+            "body": 161195,
+            "cycles": 8931604,
+            "hot_per_operation": 160426.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 161195,
+            "cycles": 8926580,
+            "hot_per_operation": 160426.0
+          },
+          "selected": {
+            "body": 161195,
+            "cycles": 8931604,
+            "hot_per_operation": 160426.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 161195,
+            "cycles": 8926580,
+            "hot_per_operation": 160426.0
+          },
+          "selected": {
+            "body": 161195,
+            "cycles": 8931604,
+            "hot_per_operation": 160426.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 81169,
+            "cycles": 8766528,
+            "hot_per_operation": 80400.0
+          },
+          "selected": {
+            "body": 81169,
+            "cycles": 8771552,
+            "hot_per_operation": 80400.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 5632304,
+            "cycles": 21938636,
+            "hot_per_operation": 43997.9375
+          },
+          "selected": {
+            "body": 5632304,
+            "cycles": 21935054,
+            "hot_per_operation": 43997.9375
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 321018,
+            "cycles": 9247546,
+            "hot_per_operation": 320450.0
+          },
+          "selected": {
+            "body": 321018,
+            "cycles": 9252418,
+            "hot_per_operation": 320450.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 2005815,
+            "cycles": 13122926,
+            "hot_per_operation": 62657.6875
+          },
+          "selected": {
+            "body": 1925815,
+            "cycles": 12962890,
+            "hot_per_operation": 60157.6875
+          }
+        },
+        "replace-one": {
+          "before": {
+            "body": 240957,
+            "cycles": 9087424,
+            "hot_per_operation": 240389.0
+          },
+          "selected": {
+            "body": 240957,
+            "cycles": 9092296,
+            "hot_per_operation": 240389.0
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 165721,
+            "cycles": 9444442,
+            "hot_per_operation": 5154.75
+          },
+          "selected": {
+            "body": 165721,
+            "cycles": 9444160,
+            "hot_per_operation": 5154.75
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 165721,
+            "cycles": 9442738,
+            "hot_per_operation": 5154.75
+          },
+          "selected": {
+            "body": 165721,
+            "cycles": 9442702,
+            "hot_per_operation": 5154.75
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 7577553,
+            "cycles": 23741822,
+            "hot_per_operation": 75.76991
+          },
+          "selected": {
+            "body": 7577553,
+            "cycles": 23746790,
+            "hot_per_operation": 75.76991
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 1850004,
+            "cycles": 12812262,
+            "hot_per_operation": 156.21875
+          },
+          "selected": {
+            "body": 1770004,
+            "cycles": 12652158,
+            "hot_per_operation": 156.21875
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 5315917,
+            "cycles": 36149776,
+            "hot_per_operation": 150.0191650390625
+          },
+          "selected": {
+            "body": 5315917,
+            "cycles": 36148222,
+            "hot_per_operation": 150.0191650390625
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 161354,
+            "cycles": 8927780,
+            "hot_per_operation": 426.0
+          },
+          "selected": {
+            "body": 161354,
+            "cycles": 8932684,
+            "hot_per_operation": 426.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 169910,
+            "cycles": 9452074,
+            "hot_per_operation": 154.75
+          },
+          "selected": {
+            "body": 169910,
+            "cycles": 9451970,
+            "hot_per_operation": 154.75
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 371746947,
+      "population_body_selected": 371746342
+    },
+    "native-vec": {
+      "far32_separate_before": {
+        "body": 175491,
+        "cycles": 8976628.8125,
+        "body_min": 175491,
+        "body_max": 175491
+      },
+      "far32_separate_selected": {
+        "body": 95301.4375,
+        "cycles": 8813769.8125,
+        "body_min": 95253,
+        "body_max": 95303
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 95301.4375,
+          "cycles": 8813769.8125,
+          "body_min": 95253,
+          "body_max": 95303
+        },
+        "near-keys-32": {
+          "body": 95301.4375,
+          "cycles": 8813769.8125,
+          "body_min": 95253,
+          "body_max": 95303
+        },
+        "far-keys-32": {
+          "body": 95301.4375,
+          "cycles": 8813769.8125,
+          "body_min": 95253,
+          "body_max": 95303
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 1661216,
+            "cycles": 12440392,
+            "hot_per_operation": 49096.34375
+          },
+          "selected": {
+            "body": 1593481,
+            "cycles": 12302144,
+            "hot_per_operation": 49487.4375
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 1714459,
+            "cycles": 28583598,
+            "hot_per_operation": 1581.6435546875
+          },
+          "selected": {
+            "body": 1634539,
+            "cycles": 28412600,
+            "hot_per_operation": 1581.6396484375
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 175491,
+            "cycles": 8961836,
+            "hot_per_operation": 85358.0
+          },
+          "selected": {
+            "body": 95253,
+            "cycles": 8802108,
+            "hot_per_operation": 85424.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 175491,
+            "cycles": 8961836,
+            "hot_per_operation": 85358.0
+          },
+          "selected": {
+            "body": 95253,
+            "cycles": 8802108,
+            "hot_per_operation": 85424.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 175491,
+            "cycles": 8961836,
+            "hot_per_operation": 85358.0
+          },
+          "selected": {
+            "body": 95253,
+            "cycles": 8802108,
+            "hot_per_operation": 85424.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 95445,
+            "cycles": 8801744,
+            "hot_per_operation": 5312.0
+          },
+          "selected": {
+            "body": 15209,
+            "cycles": 8642020,
+            "hot_per_operation": 5380.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 346047,
+            "cycles": 11372786,
+            "hot_per_operation": 1949.3203125
+          },
+          "selected": {
+            "body": 350340,
+            "cycles": 11375860,
+            "hot_per_operation": 1949.3203125
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 336813,
+            "cycles": 9285800,
+            "hot_per_operation": 251511.0
+          },
+          "selected": {
+            "body": 340359,
+            "cycles": 9293592,
+            "hot_per_operation": 255306.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 221216,
+            "cycles": 9560392,
+            "hot_per_operation": 4096.34375
+          },
+          "selected": {
+            "body": 153481,
+            "cycles": 9422144,
+            "hot_per_operation": 4487.4375
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 178499,
+            "cycles": 9476662,
+            "hot_per_operation": 2605.59375
+          },
+          "selected": {
+            "body": 98331,
+            "cycles": 9313684,
+            "hot_per_operation": 2605.46875
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 221216,
+            "cycles": 9560392,
+            "hot_per_operation": 4096.34375
+          },
+          "selected": {
+            "body": 153481,
+            "cycles": 9422144,
+            "hot_per_operation": 4487.4375
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 7115142,
+            "cycles": 22823664,
+            "hot_per_operation": 70.20234
+          },
+          "selected": {
+            "body": 5535067,
+            "cycles": 19664190,
+            "hot_per_operation": 55.20395
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 1621085,
+            "cycles": 12361088,
+            "hot_per_operation": 105.59375
+          },
+          "selected": {
+            "body": 1540913,
+            "cycles": 12198006,
+            "hot_per_operation": 105.46875
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 3286550,
+            "cycles": 31726886,
+            "hot_per_operation": 97.030517578125
+          },
+          "selected": {
+            "body": 3206626,
+            "cycles": 31556108,
+            "hot_per_operation": 97.0302734375
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 175598,
+            "cycles": 8962932,
+            "hot_per_operation": 372.0
+          },
+          "selected": {
+            "body": 95354,
+            "cycles": 8803136,
+            "hot_per_operation": 368.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 181085,
+            "cycles": 9481088,
+            "hot_per_operation": 105.59375
+          },
+          "selected": {
+            "body": 100913,
+            "cycles": 9318006,
+            "hot_per_operation": 105.46875
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 20250624,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6422200320,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              2126592
+            ],
+            [
+              "allocated_blocks",
+              58
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              4752384
+            ],
+            [
+              "retained_exposed_bytes",
+              3424768
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 20250624,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6422200320,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              2126592
+            ],
+            [
+              "allocated_blocks",
+              58
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              4752384
+            ],
+            [
+              "retained_exposed_bytes",
+              3424768
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 50477254,
+      "population_body_selected": 50975891
+    },
+    "heap-native-vec": {
+      "far32_separate_before": {
+        "body": 156583,
+        "cycles": 8935801.5,
+        "body_min": 81583,
+        "body_max": 161583
+      },
+      "far32_separate_selected": {
+        "body": 156583,
+        "cycles": 8934718.5,
+        "body_min": 81583,
+        "body_max": 161583
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 161583,
+          "cycles": 8944718.5,
+          "body_min": 161583,
+          "body_max": 161583
+        },
+        "near-keys-32": {
+          "body": 161583,
+          "cycles": 8944718.5,
+          "body_min": 161583,
+          "body_max": 161583
+        },
+        "far-keys-32": {
+          "body": 156583,
+          "cycles": 8934718.5,
+          "body_min": 81583,
+          "body_max": 161583
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 1044652,
+            "cycles": 11203736,
+            "hot_per_operation": 30107.84375
+          },
+          "selected": {
+            "body": 1044652,
+            "cycles": 11203060,
+            "hot_per_operation": 30107.84375
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 1062860,
+            "cycles": 27650024,
+            "hot_per_operation": 1036.7763671875
+          },
+          "selected": {
+            "body": 1062860,
+            "cycles": 27645448,
+            "hot_per_operation": 1036.7763671875
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 81583,
+            "cycles": 8774936,
+            "hot_per_operation": 382.0
+          },
+          "selected": {
+            "body": 81583,
+            "cycles": 8774876,
+            "hot_per_operation": 382.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 161583,
+            "cycles": 8934936,
+            "hot_per_operation": 80382.0
+          },
+          "selected": {
+            "body": 161583,
+            "cycles": 8934876,
+            "hot_per_operation": 80382.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 161583,
+            "cycles": 8934936,
+            "hot_per_operation": 80382.0
+          },
+          "selected": {
+            "body": 161583,
+            "cycles": 8934876,
+            "hot_per_operation": 80382.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 81546,
+            "cycles": 8774862,
+            "hot_per_operation": 345.0
+          },
+          "selected": {
+            "body": 81546,
+            "cycles": 8774802,
+            "hot_per_operation": 345.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 330863,
+            "cycles": 11337142,
+            "hot_per_operation": 1949.0703125
+          },
+          "selected": {
+            "body": 330863,
+            "cycles": 11334668,
+            "hot_per_operation": 1949.0703125
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 321719,
+            "cycles": 9256464,
+            "hot_per_operation": 240337.0
+          },
+          "selected": {
+            "body": 321719,
+            "cycles": 9256316,
+            "hot_per_operation": 240337.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 164652,
+            "cycles": 9443736,
+            "hot_per_operation": 2607.84375
+          },
+          "selected": {
+            "body": 164652,
+            "cycles": 9443060,
+            "hot_per_operation": 2607.84375
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 164652,
+            "cycles": 9445272,
+            "hot_per_operation": 2607.84375
+          },
+          "selected": {
+            "body": 164652,
+            "cycles": 9444518,
+            "hot_per_operation": 2607.84375
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 164652,
+            "cycles": 9443736,
+            "hot_per_operation": 2607.84375
+          },
+          "selected": {
+            "body": 164652,
+            "cycles": 9443060,
+            "hot_per_operation": 2607.84375
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 6741222,
+            "cycles": 22075566,
+            "hot_per_operation": 66.60242
+          },
+          "selected": {
+            "body": 5241387,
+            "cycles": 19076954,
+            "hot_per_operation": 51.60407
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 1047296,
+            "cycles": 11210000,
+            "hot_per_operation": 107.84375
+          },
+          "selected": {
+            "body": 1047296,
+            "cycles": 11209238,
+            "hot_per_operation": 107.84375
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 2667713,
+            "cycles": 30859076,
+            "hot_per_operation": 99.031005859375
+          },
+          "selected": {
+            "body": 2667713,
+            "cycles": 30854310,
+            "hot_per_operation": 99.031005859375
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 161685,
+            "cycles": 8935990,
+            "hot_per_operation": 382.0
+          },
+          "selected": {
+            "body": 161685,
+            "cycles": 8935842,
+            "hot_per_operation": 382.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 167296,
+            "cycles": 9450000,
+            "hot_per_operation": 107.84375
+          },
+          "selected": {
+            "body": 167296,
+            "cycles": 9449238,
+            "hot_per_operation": 107.84375
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 44970992,
+      "population_body_selected": 43180495
+    },
+    "heap-vec": {
+      "far32_separate_before": {
+        "body": 78601,
+        "cycles": 8776463.8125,
+        "body_min": 1101,
+        "body_max": 81101
+      },
+      "far32_separate_selected": {
+        "body": 78601,
+        "cycles": 8774787.5,
+        "body_min": 1101,
+        "body_max": 81101
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 81101,
+          "cycles": 8779787.5,
+          "body_min": 81101,
+          "body_max": 81101
+        },
+        "near-keys-32": {
+          "body": 81101,
+          "cycles": 8779787.5,
+          "body_min": 81101,
+          "body_max": 81101
+        },
+        "far-keys-32": {
+          "body": 78601,
+          "cycles": 8774787.5,
+          "body_min": 1101,
+          "body_max": 81101
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 963302,
+            "cycles": 11037802,
+            "hot_per_operation": 30079.4375
+          },
+          "selected": {
+            "body": 1043302,
+            "cycles": 11196488,
+            "hot_per_operation": 32579.4375
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 1033734,
+            "cycles": 27269582,
+            "hot_per_operation": 1008.763671875
+          },
+          "selected": {
+            "body": 1033734,
+            "cycles": 27265094,
+            "hot_per_operation": 1008.763671875
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 1101,
+            "cycles": 8610918,
+            "hot_per_operation": 341.0
+          },
+          "selected": {
+            "body": 1101,
+            "cycles": 8610286,
+            "hot_per_operation": 341.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 81101,
+            "cycles": 8770918,
+            "hot_per_operation": 80341.0
+          },
+          "selected": {
+            "body": 81101,
+            "cycles": 8770286,
+            "hot_per_operation": 80341.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 81101,
+            "cycles": 8770918,
+            "hot_per_operation": 80341.0
+          },
+          "selected": {
+            "body": 81101,
+            "cycles": 8770286,
+            "hot_per_operation": 80341.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 1091,
+            "cycles": 8610898,
+            "hot_per_operation": 331.0
+          },
+          "selected": {
+            "body": 1091,
+            "cycles": 8610266,
+            "hot_per_operation": 331.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 168341,
+            "cycles": 11008666,
+            "hot_per_operation": 1310.796875
+          },
+          "selected": {
+            "body": 168341,
+            "cycles": 11005708,
+            "hot_per_operation": 1310.796875
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 160848,
+            "cycles": 8931668,
+            "hot_per_operation": 160289.0
+          },
+          "selected": {
+            "body": 160848,
+            "cycles": 8930948,
+            "hot_per_operation": 160289.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 83302,
+            "cycles": 9277802,
+            "hot_per_operation": 2579.4375
+          },
+          "selected": {
+            "body": 83302,
+            "cycles": 9276488,
+            "hot_per_operation": 2579.4375
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 83302,
+            "cycles": 9279338,
+            "hot_per_operation": 2579.4375
+          },
+          "selected": {
+            "body": 83302,
+            "cycles": 9277946,
+            "hot_per_operation": 2579.4375
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 83302,
+            "cycles": 9277802,
+            "hot_per_operation": 2579.4375
+          },
+          "selected": {
+            "body": 83302,
+            "cycles": 9276488,
+            "hot_per_operation": 2579.4375
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 2710810,
+            "cycles": 14011618,
+            "hot_per_operation": 27.10251
+          },
+          "selected": {
+            "body": 2790810,
+            "cycles": 14172060,
+            "hot_per_operation": 27.90251
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 964751,
+            "cycles": 11041676,
+            "hot_per_operation": 79.4375
+          },
+          "selected": {
+            "body": 1044751,
+            "cycles": 11200276,
+            "hot_per_operation": 79.4375
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 2169631,
+            "cycles": 29540722,
+            "hot_per_operation": 71.0311279296875
+          },
+          "selected": {
+            "body": 2169631,
+            "cycles": 29536110,
+            "hot_per_operation": 71.0311279296875
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 81184,
+            "cycles": 8771934,
+            "hot_per_operation": 341.0
+          },
+          "selected": {
+            "body": 81184,
+            "cycles": 8771214,
+            "hot_per_operation": 341.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 84751,
+            "cycles": 9281676,
+            "hot_per_operation": 79.4375
+          },
+          "selected": {
+            "body": 84751,
+            "cycles": 9280276,
+            "hot_per_operation": 79.4375
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 24079243,
+      "population_body_selected": 24319561
+    },
+    "stable-map": {
+      "far32_separate_before": {
+        "body": 114622.65625,
+        "cycles": 8851734.125,
+        "body_min": 111971,
+        "body_max": 191538
+      },
+      "far32_separate_selected": {
+        "body": 33511.46875,
+        "cycles": 8691859.8125,
+        "body_min": 30830,
+        "body_max": 111351
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 31062.59375,
+          "cycles": 8686962.0625,
+          "body_min": 31048,
+          "body_max": 31515
+        },
+        "near-keys-32": {
+          "body": 31016.625,
+          "cycles": 8686870.125,
+          "body_min": 30830,
+          "body_max": 31515
+        },
+        "far-keys-32": {
+          "body": 33511.46875,
+          "cycles": 8691859.8125,
+          "body_min": 30830,
+          "body_max": 111351
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 909191,
+            "cycles": 10933184,
+            "hot_per_operation": 25591.6875
+          },
+          "selected": {
+            "body": 828945,
+            "cycles": 10769370,
+            "hot_per_operation": 25585.0
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 22033258,
+            "cycles": 69218038,
+            "hot_per_operation": 21428.5810546875
+          },
+          "selected": {
+            "body": 21952834,
+            "cycles": 69049918,
+            "hot_per_operation": 21428.30078125
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 191538,
+            "cycles": 8990772,
+            "hot_per_operation": 101281.0
+          },
+          "selected": {
+            "body": 111351,
+            "cycles": 8834360,
+            "hot_per_operation": 101105.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 111613,
+            "cycles": 8830922,
+            "hot_per_operation": 21356.0
+          },
+          "selected": {
+            "body": 31426,
+            "cycles": 8674510,
+            "hot_per_operation": 21180.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 111702,
+            "cycles": 8831100,
+            "hot_per_operation": 21445.0
+          },
+          "selected": {
+            "body": 31515,
+            "cycles": 8674688,
+            "hot_per_operation": 21269.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 111143,
+            "cycles": 8829982,
+            "hot_per_operation": 20886.0
+          },
+          "selected": {
+            "body": 30956,
+            "cycles": 8673570,
+            "hot_per_operation": 20710.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 5316113,
+            "cycles": 21309760,
+            "hot_per_operation": 40825.78125
+          },
+          "selected": {
+            "body": 5446865,
+            "cycles": 21566058,
+            "hot_per_operation": 41847.2578125
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 522678,
+            "cycles": 9654372,
+            "hot_per_operation": 432265.0
+          },
+          "selected": {
+            "body": 523637,
+            "cycles": 9660446,
+            "hot_per_operation": 433259.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 989356,
+            "cycles": 11093514,
+            "hot_per_operation": 28096.84375
+          },
+          "selected": {
+            "body": 909110,
+            "cycles": 10929700,
+            "hot_per_operation": 28090.15625
+          }
+        },
+        "replace-one": {
+          "before": {
+            "body": 520018,
+            "cycles": 9649052,
+            "hot_per_operation": 429605.0
+          },
+          "selected": {
+            "body": 520930,
+            "cycles": 9655032,
+            "hot_per_operation": 430552.0
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 830822,
+            "cycles": 10778150,
+            "hot_per_operation": 23142.8125
+          },
+          "selected": {
+            "body": 750576,
+            "cycles": 10614568,
+            "hot_per_operation": 23136.125
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 830827,
+            "cycles": 10776456,
+            "hot_per_operation": 23142.8125
+          },
+          "selected": {
+            "body": 750581,
+            "cycles": 10612642,
+            "hot_per_operation": 23136.125
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 100172775,
+            "cycles": 208935772,
+            "hot_per_operation": 1000.82717
+          },
+          "selected": {
+            "body": 100091995,
+            "cycles": 208779468,
+            "hot_per_operation": 1000.81948
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 5799019,
+            "cycles": 20713798,
+            "hot_per_operation": 152832.875
+          },
+          "selected": {
+            "body": 5718773,
+            "cycles": 20550128,
+            "hot_per_operation": 152832.875
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 232163352,
+            "cycles": 489477332,
+            "hot_per_operation": 12826.402404785156
+          },
+          "selected": {
+            "body": 232082928,
+            "cycles": 489309482,
+            "hot_per_operation": 12826.402404785156
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 444568,
+            "cycles": 9497714,
+            "hot_per_operation": 333163.0
+          },
+          "selected": {
+            "body": 364381,
+            "cycles": 9341408,
+            "hot_per_operation": 333163.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 1242291,
+            "cycles": 11600342,
+            "hot_per_operation": 12884.0
+          },
+          "selected": {
+            "body": 1162045,
+            "cycles": 11436672,
+            "hot_per_operation": 12884.0
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 7667712,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536863244288,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              7087616
+            ],
+            [
+              "allocated_blocks",
+              8995
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              7079936
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              8946688
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              7667712
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 7667712,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536863244288,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              7087616
+            ],
+            [
+              "allocated_blocks",
+              8995
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              7079936
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              8946688
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              7667712
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 3737803940,
+      "population_body_selected": 3892831406
+    },
+    "stable-hash": {
+      "far32_separate_before": {
+        "body": 104051.90625,
+        "cycles": 8827518.625,
+        "body_min": 103551,
+        "body_max": 104924
+      },
+      "far32_separate_selected": {
+        "body": 23378.25,
+        "cycles": 8668519.375,
+        "body_min": 22877,
+        "body_max": 24250
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 23567,
+          "cycles": 8668896.875,
+          "body_min": 23567,
+          "body_max": 23567
+        },
+        "near-keys-32": {
+          "body": 23516.25,
+          "cycles": 8668795.375,
+          "body_min": 22877,
+          "body_max": 24296
+        },
+        "far-keys-32": {
+          "body": 23378.25,
+          "cycles": 8668519.375,
+          "body_min": 22877,
+          "body_max": 24250
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 811926,
+            "cycles": 10735580,
+            "hot_per_operation": 22543.9375
+          },
+          "selected": {
+            "body": 731208,
+            "cycles": 10570822,
+            "hot_per_operation": 22530.40625
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 12537604,
+            "cycles": 50223656,
+            "hot_per_operation": 12155.4970703125
+          },
+          "selected": {
+            "body": 12457210,
+            "cycles": 50055596,
+            "hot_per_operation": 12155.2255859375
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 103908,
+            "cycles": 8812438,
+            "hot_per_operation": 13397.0
+          },
+          "selected": {
+            "body": 23245,
+            "cycles": 8655074,
+            "hot_per_operation": 12989.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 104736,
+            "cycles": 8814094,
+            "hot_per_operation": 14225.0
+          },
+          "selected": {
+            "body": 24073,
+            "cycles": 8656730,
+            "hot_per_operation": 13817.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 104230,
+            "cycles": 8813082,
+            "hot_per_operation": 13719.0
+          },
+          "selected": {
+            "body": 23567,
+            "cycles": 8655718,
+            "hot_per_operation": 13311.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 104348,
+            "cycles": 8813318,
+            "hot_per_operation": 13837.0
+          },
+          "selected": {
+            "body": 23685,
+            "cycles": 8655954,
+            "hot_per_operation": 13429.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 11438148,
+            "cycles": 33550756,
+            "hot_per_operation": 88654.5546875
+          },
+          "selected": {
+            "body": 11558338,
+            "cycles": 33785930,
+            "hot_per_operation": 89591.796875
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 346844,
+            "cycles": 9299630,
+            "hot_per_operation": 256498.0
+          },
+          "selected": {
+            "body": 347250,
+            "cycles": 9304598,
+            "hot_per_operation": 256691.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 656342,
+            "cycles": 10424412,
+            "hot_per_operation": 17681.9375
+          },
+          "selected": {
+            "body": 575624,
+            "cycles": 10259654,
+            "hot_per_operation": 17668.40625
+          }
+        },
+        "replace-one": {
+          "before": {
+            "body": 345741,
+            "cycles": 9297424,
+            "hot_per_operation": 255395.0
+          },
+          "selected": {
+            "body": 346069,
+            "cycles": 9302236,
+            "hot_per_operation": 255510.0
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 577961,
+            "cycles": 10269354,
+            "hot_per_operation": 15232.6875
+          },
+          "selected": {
+            "body": 497243,
+            "cycles": 10104828,
+            "hot_per_operation": 15219.15625
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 577966,
+            "cycles": 10267660,
+            "hot_per_operation": 15232.6875
+          },
+          "selected": {
+            "body": 497248,
+            "cycles": 10102902,
+            "hot_per_operation": 15219.15625
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 126321222,
+            "cycles": 261229592,
+            "hot_per_operation": 1262.30908
+          },
+          "selected": {
+            "body": 125862885,
+            "cycles": 260318174,
+            "hot_per_operation": 1258.52826
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 3046630,
+            "cycles": 15205946,
+            "hot_per_operation": 69860.25
+          },
+          "selected": {
+            "body": 2965912,
+            "cycles": 15041332,
+            "hot_per_operation": 69860.25
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 137259778,
+            "cycles": 299667110,
+            "hot_per_operation": 7613.516662597656
+          },
+          "selected": {
+            "body": 137179384,
+            "cycles": 299499320,
+            "hot_per_operation": 7613.516662597656
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 351761,
+            "cycles": 9309026,
+            "hot_per_operation": 247828.0
+          },
+          "selected": {
+            "body": 271098,
+            "cycles": 9151768,
+            "hot_per_operation": 247828.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 818710,
+            "cycles": 10750106,
+            "hot_per_operation": 7549.0
+          },
+          "selected": {
+            "body": 737992,
+            "cycles": 10585492,
+            "hot_per_operation": 7549.0
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 7667712,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536863244288,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              6346496
+            ],
+            [
+              "allocated_blocks",
+              1594
+            ],
+            [
+              "private_slots",
+              7707
+            ],
+            [
+              "private_slot_bytes",
+              5980632
+            ],
+            [
+              "pool_reserved_bytes",
+              6316032
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              8946688
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              7667712
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 7667712,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536863244288,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              6346496
+            ],
+            [
+              "allocated_blocks",
+              1594
+            ],
+            [
+              "private_slots",
+              7707
+            ],
+            [
+              "private_slot_bytes",
+              5980632
+            ],
+            [
+              "pool_reserved_bytes",
+              6316032
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              8946688
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              7667712
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 1970321528,
+      "population_body_selected": 2040265428
+    },
+    "stable-deque": {
+      "far32_separate_before": {
+        "body": 134490.3125,
+        "cycles": 8888845.4375,
+        "body_min": 95936,
+        "body_max": 257053
+      },
+      "far32_separate_selected": {
+        "body": 53842.625,
+        "cycles": 8729898.125,
+        "body_min": 15484,
+        "body_max": 176399
+      },
+      "sequences": {
+        "same-key-32": {
+          "body": 96398.71875,
+          "cycles": 8815010.3125,
+          "body_min": 96390,
+          "body_max": 96399
+        },
+        "near-keys-32": {
+          "body": 96398.71875,
+          "cycles": 8815010.3125,
+          "body_min": 96390,
+          "body_max": 96399
+        },
+        "far-keys-32": {
+          "body": 53842.625,
+          "cycles": 8729898.125,
+          "body_min": 15484,
+          "body_max": 176399
+        }
+      },
+      "operations": {
+        "far-keys-point-get-32": {
+          "before": {
+            "body": 906150,
+            "cycles": 10924478,
+            "hot_per_operation": 25501.03125
+          },
+          "selected": {
+            "body": 825251,
+            "cycles": 10759358,
+            "hot_per_operation": 25484.46875
+          }
+        },
+        "get-1024": {
+          "before": {
+            "body": 4295620,
+            "cycles": 33740138,
+            "hot_per_operation": 4106.9111328125
+          },
+          "selected": {
+            "body": 4214699,
+            "cycles": 33571024,
+            "hot_per_operation": 4106.3828125
+          }
+        },
+        "get-first": {
+          "before": {
+            "body": 95936,
+            "cycles": 8796944,
+            "hot_per_operation": 5919.0
+          },
+          "selected": {
+            "body": 15484,
+            "cycles": 8640002,
+            "hot_per_operation": 5611.0
+          }
+        },
+        "get-last": {
+          "before": {
+            "body": 95953,
+            "cycles": 8796978,
+            "hot_per_operation": 5936.0
+          },
+          "selected": {
+            "body": 15501,
+            "cycles": 8640036,
+            "hot_per_operation": 5628.0
+          }
+        },
+        "get-middle": {
+          "before": {
+            "body": 176842,
+            "cycles": 8958756,
+            "hot_per_operation": 86825.0
+          },
+          "selected": {
+            "body": 96390,
+            "cycles": 8801814,
+            "hot_per_operation": 86517.0
+          }
+        },
+        "get-miss": {
+          "before": {
+            "body": 93696,
+            "cycles": 8792464,
+            "hot_per_operation": 3915.0
+          },
+          "selected": {
+            "body": 13033,
+            "cycles": 8635100,
+            "hot_per_operation": 3496.0
+          }
+        },
+        "insert-128": {
+          "before": {
+            "body": 1116282,
+            "cycles": 12907474,
+            "hot_per_operation": 8020.75
+          },
+          "selected": {
+            "body": 1200685,
+            "cycles": 13071074,
+            "hot_per_operation": 8678.1015625
+          }
+        },
+        "insert-one": {
+          "before": {
+            "body": 336117,
+            "cycles": 9278626,
+            "hot_per_operation": 246491.0
+          },
+          "selected": {
+            "body": 336535,
+            "cycles": 9283618,
+            "hot_per_operation": 246678.0
+          }
+        },
+        "near-keys-point-get-32": {
+          "before": {
+            "body": 427945,
+            "cycles": 9968068,
+            "hot_per_operation": 10557.125
+          },
+          "selected": {
+            "body": 347046,
+            "cycles": 9802948,
+            "hot_per_operation": 10540.5625
+          }
+        },
+        "same-key-get-32": {
+          "before": {
+            "body": 427940,
+            "cycles": 9969762,
+            "hot_per_operation": 10557.125
+          },
+          "selected": {
+            "body": 347041,
+            "cycles": 9804874,
+            "hot_per_operation": 10540.5625
+          }
+        },
+        "same-key-point-get-32": {
+          "before": {
+            "body": 427945,
+            "cycles": 9968068,
+            "hot_per_operation": 10557.125
+          },
+          "selected": {
+            "body": 347046,
+            "cycles": 9802948,
+            "hot_per_operation": 10540.5625
+          }
+        },
+        "scan": {
+          "before": {
+            "body": 20774438,
+            "cycles": 50136474,
+            "hot_per_operation": 206.84856
+          },
+          "selected": {
+            "body": 20693775,
+            "cycles": 49980404,
+            "hot_per_operation": 206.84437
+          }
+        },
+        "warm-far-keys-32": {
+          "before": {
+            "body": 1477643,
+            "cycles": 12068422,
+            "hot_per_operation": 17884.90625
+          },
+          "selected": {
+            "body": 1396744,
+            "cycles": 11903446,
+            "hot_per_operation": 17884.90625
+          }
+        },
+        "warm-get-16384": {
+          "before": {
+            "body": 52301842,
+            "cycles": 129751688,
+            "hot_per_operation": 2931.1465454101562
+          },
+          "selected": {
+            "body": 52220921,
+            "cycles": 129582844,
+            "hot_per_operation": 2931.1465454101562
+          }
+        },
+        "warm-same-key-1": {
+          "before": {
+            "body": 339765,
+            "cycles": 9285484,
+            "hot_per_operation": 163220.0
+          },
+          "selected": {
+            "body": 259313,
+            "cycles": 9128648,
+            "hot_per_operation": 163220.0
+          }
+        },
+        "warm-same-key-32": {
+          "before": {
+            "body": 521233,
+            "cycles": 10155602,
+            "hot_per_operation": 2941.0
+          },
+          "selected": {
+            "body": 440334,
+            "cycles": 9990626,
+            "hot_per_operation": 2941.0
+          }
+        }
+      },
+      "empty_memory": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              29184
+            ],
+            [
+              "allocated_blocks",
+              50
+            ],
+            [
+              "private_slots",
+              0
+            ],
+            [
+              "private_slot_bytes",
+              0
+            ],
+            [
+              "pool_reserved_bytes",
+              0
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 0,
+          "revision": 1
+        }
+      },
+      "populated_memory_before": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              975616
+            ],
+            [
+              "allocated_blocks",
+              282
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "populated_memory_selected": {
+        "main_bytes": 18153472,
+        "main_limit_bytes": 6442450944,
+        "main_remaining_to_platform_limit": 6424297472,
+        "stable_bytes": 1376256,
+        "stable_limit_bytes": 536870912000,
+        "stable_remaining_to_platform_limit": 536869535744,
+        "state": {
+          "counters": [
+            [
+              "allocated_block_bytes",
+              975616
+            ],
+            [
+              "allocated_blocks",
+              282
+            ],
+            [
+              "private_slots",
+              3230
+            ],
+            [
+              "private_slot_bytes",
+              878560
+            ],
+            [
+              "pool_reserved_bytes",
+              946176
+            ],
+            [
+              "group_reserved_bytes",
+              0
+            ],
+            [
+              "live_resources",
+              14
+            ],
+            [
+              "retired_resources",
+              0
+            ],
+            [
+              "store_high_water_bytes",
+              2655232
+            ],
+            [
+              "retained_exposed_bytes",
+              1327616
+            ],
+            [
+              "stable_exposed_bytes",
+              1376256
+            ]
+          ],
+          "length": 100000,
+          "revision": 1
+        }
+      },
+      "population_body_before": 432400807,
+      "population_body_selected": 499090709
+    }
+  }
+}

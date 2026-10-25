@@ -1,0 +1,30 @@
+{
+  "variant": "sequence-object-only",
+  "started_unix_ms": 1792276367656,
+  "temporary": "/srv/shared/code/icrustmem/tmp/p1-u8wk9t_4",
+  "pid": 3339570,
+  "exit_code": 0,
+  "status": "complete",
+  "report_sha256": "a59ec2087f6196c474278f634b076405afa697f71b20afb3aee4654cfce6e51d",
+  "runner_sha256": "1512577340fced534d22228a0883a3c48b6fa88dc4ed75a7bd7506283e1587a2",
+  "driver_cleanup": {
+    "pid": 3339570,
+    "signals": [],
+    "reaped": true,
+    "exit_code": 0
+  },
+  "server_cleanup": [
+    {
+      "pid": 3339606,
+      "start": "37627736",
+      "signals": [
+        "SIGTERM"
+      ],
+      "final_state": "gone",
+      "stopped": true
+    }
+  ],
+  "remaining_owned_servers": 0,
+  "temporary_removed": true,
+  "finished_unix_ms": 1792276374403
+}

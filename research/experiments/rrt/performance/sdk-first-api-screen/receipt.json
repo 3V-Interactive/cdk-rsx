@@ -1,0 +1,39 @@
+{
+  "baseline": "59e3bfa1",
+  "candidate": "218c01366856b853c7bde3b34ab79e088bb1adc4",
+  "commits": [
+    "789c8b2d",
+    "a9462a02",
+    "218c0136"
+  ],
+  "scope": "1024 encoded collection API cases, 26 placement/family cohorts, size100, one trial; native retained RRT benefit is separate",
+  "baseline_run": "bench/results/2026-10-18-220826",
+  "candidate_run": "rrt/tmp/perf-round1/worktrees/sdk/bench/results/2026-10-18-222702",
+  "discarded_samples": 0,
+  "failed_launches_before_measurement": [
+    {
+      "run": "2026-10-18-221639",
+      "cause": "All workers rejected nested checkout temporary path before starting; no measurement."
+    },
+    {
+      "run": "2026-10-18-222442",
+      "cause": "Retry launched before short in-repository temporary-directory link existed; no measurement."
+    }
+  ],
+  "environment_fix": "bench/tmp symlink to /srv/shared/code/icrustmem/tmp/rrt-api-sdk; pinned PocketIC path linked to main binary. No harness/source changes.",
+  "comparison_reader": "research/experiments/2026-10-18-candid-allocation/api-qualification/compare.py",
+  "files": {
+    "baseline-parallel-plan.json.gz": "9b42d3b3981fa3217446eadae3501246516223f7de67f062b7dd5ac52c1d7ab5",
+    "baseline-execution.json.gz": "b92dbf3f439cfdac8f0dc3803742c451d409ab2aef7913d3702e058814734165",
+    "candidate-compiler-input-audit.json.gz": "1c6d8a1e1788fcd36f7dbb56f14fe83cc7c54427092c7a2a5a06c1fbb714f801",
+    "cases.csv.gz": "541fb907aaf68aff0af6113a5ce67d667e161f9fc7bd2a6b722fa81df9ec65ac",
+    "baseline-compiler-input-audit.json.gz": "e71c4d72c6e52dd5aba332fa69ab8b65a823e6718f4a5293f19dee1e432a1875",
+    "candidate-source-before-build.json.gz": "0786788b4187307cdd584201ade5af51e8d75032583303e1acaf76105d539f8d",
+    "summary.json.gz": "5784ef6d747ed34331d3caafe434d6eadd372eec23ad36a2b94f672d88b5152d",
+    "baseline.json.gz": "9ab5c3c3230df5aea3c04ccf0cc973acbb5d3f4b270a80f3309a9065d43457c5",
+    "baseline-source-before-build.json.gz": "3dd4f02c8d860d3918266b4127b58b46dd6d3b8a71b197f61c7af2d1c0b32d9a",
+    "candidate-parallel-plan.json.gz": "8d1cd414c10a0255a9f5fb55f86a00cd9ba4d3fef76c608c2028f51b66e71654",
+    "candidate.json.gz": "b46cf296fe2dce557a5fc935f04d461ac064b59a8480589a3466ff940219faea",
+    "candidate-execution.json.gz": "95178dcca08992af4f2014ac72f34ee7e27c275939c9f55ef592609d58c26212"
+  }
+}

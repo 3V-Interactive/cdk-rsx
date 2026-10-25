@@ -1,0 +1,48 @@
+{
+  "command": [
+    "python3",
+    "ver1/research/experiments/build-parallel/build-parallel.py",
+    "--manifest-path",
+    "rrt/bench/fourcans/Cargo.toml",
+    "--package",
+    "rrt-fourcans-canister",
+    "--name",
+    "rrt-fourcans-canister",
+    "--locked",
+    "--offline",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/canonical",
+    "--native-target",
+    "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target",
+    "--frozen-inputs",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/frozen-inputs.json",
+    "--source-root",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-wire-saved",
+    "--evidence",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/body-inline-fourcans-canonical/stages"
+  ],
+  "cwd": "/srv/shared/code/icrustmem/rrt/tmp/perf-round3/worktrees/reactor-wire-saved",
+  "source": "bb90e18b0ebbb07bf39947aa1aaae4e5a4bf61af",
+  "body_runtime": [
+    "7e7f9601",
+    "584133b4",
+    "44babe7b"
+  ],
+  "selected_runtime_base": "8b239b71",
+  "excluded_candidates": [
+    "saved-wire e8b70cb4",
+    "compact-value",
+    "native-writer",
+    "e210 descriptor prototype"
+  ],
+  "qualification": "Fresh canonical native root::candid and raw Wasm in parallel; no cached DID or old memory image.",
+  "started_at": "2026-10-19T06:01:27.553211+00:00",
+  "environment": {
+    "CARGO_TARGET_DIR": "/srv/shared/code/icrustmem/rrt/tmp/native-fourcans-target",
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content",
+    "CARGO_HOME": "/srv/shared/code/icrustmem/ver1/.cargo-home",
+    "RUSTUP_HOME": "/srv/shared/code/icrustmem/ver1/.rustup"
+  }
+}

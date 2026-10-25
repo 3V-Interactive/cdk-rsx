@@ -1,0 +1,173 @@
+{
+  "status": "PASS",
+  "checks": [
+    "running image cannot bypass old-code quiescence with skip_pre_upgrade",
+    "forgotten Global Vec and Box permit KEEP; only Runtime ownership is recovered and all retained values survive",
+    "late restore error rolls back recovered page ownership, forgotten payload bytes and old executable; old state remains writable",
+    "subsequent KEEP succeeds after failed conversion without forging counters or old-code Runtime reset",
+    "repeated forgotten-byte recovery returns Runtime ownership to the same baseline without growing the memory high-water"
+  ],
+  "rejections": [
+    {
+      "name": "skip-pre-upgrade lacks quiescent marker",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister trapped: unreachable.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped. Reject code: CanisterError. Error code: CanisterTrapped. Certified: true"
+    },
+    {
+      "name": "late restore error after target save",
+      "message": "Error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'root rebind: IntentionalAfterSave'\nCanister Backtrace:\ncdk_rsx::api::trap::<alloc::string::String>\nroot_authoring_probe_canister::root::__cdk_rsx_post_upgrade::{closure#0}\ncanister_post_upgrade\nunknown function at index 448\n.\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true"
+    }
+  ],
+  "snapshots": [
+    {
+      "label": "initial-runtime",
+      "committed_pages": "257",
+      "runtime_pages": "1",
+      "store_pages": "1",
+      "leaked_bytes": "0",
+      "vector_address": "0",
+      "boxed_address": "0",
+      "vector_owned": false,
+      "boxed_owned": false,
+      "payload_valid": true
+    },
+    {
+      "label": "forgotten-Vec-and-Box",
+      "committed_pages": "257",
+      "runtime_pages": "25",
+      "store_pages": "1",
+      "leaked_bytes": "1572864",
+      "vector_address": "2293760",
+      "boxed_address": "3080192",
+      "vector_owned": true,
+      "boxed_owned": true,
+      "payload_valid": true
+    },
+    {
+      "label": "after-skip-rejection",
+      "committed_pages": "257",
+      "runtime_pages": "25",
+      "store_pages": "1",
+      "leaked_bytes": "1572864",
+      "vector_address": "2293760",
+      "boxed_address": "3080192",
+      "vector_owned": true,
+      "boxed_owned": true,
+      "payload_valid": true
+    },
+    {
+      "label": "after-byte-only-leak-KEEP",
+      "committed_pages": "257",
+      "runtime_pages": "1",
+      "store_pages": "1",
+      "leaked_bytes": "0",
+      "vector_address": "0",
+      "boxed_address": "0",
+      "vector_owned": false,
+      "boxed_owned": false,
+      "payload_valid": true
+    },
+    {
+      "label": "before-late-restore-error",
+      "committed_pages": "257",
+      "runtime_pages": "25",
+      "store_pages": "1",
+      "leaked_bytes": "1572864",
+      "vector_address": "2293760",
+      "boxed_address": "3080192",
+      "vector_owned": true,
+      "boxed_owned": true,
+      "payload_valid": true
+    },
+    {
+      "label": "after-late-restore-error",
+      "committed_pages": "257",
+      "runtime_pages": "25",
+      "store_pages": "1",
+      "leaked_bytes": "1572864",
+      "vector_address": "2293760",
+      "boxed_address": "3080192",
+      "vector_owned": true,
+      "boxed_owned": true,
+      "payload_valid": true
+    },
+    {
+      "label": "after-retry-KEEP",
+      "committed_pages": "257",
+      "runtime_pages": "1",
+      "store_pages": "1",
+      "leaked_bytes": "0",
+      "vector_address": "0",
+      "boxed_address": "0",
+      "vector_owned": false,
+      "boxed_owned": false,
+      "payload_valid": true
+    },
+    {
+      "label": "reuse-leak-0",
+      "committed_pages": "257",
+      "runtime_pages": "25",
+      "store_pages": "1",
+      "leaked_bytes": "1572864",
+      "vector_address": "2293760",
+      "boxed_address": "3080192",
+      "vector_owned": true,
+      "boxed_owned": true,
+      "payload_valid": true
+    },
+    {
+      "label": "reuse-KEEP-0",
+      "committed_pages": "257",
+      "runtime_pages": "1",
+      "store_pages": "1",
+      "leaked_bytes": "0",
+      "vector_address": "0",
+      "boxed_address": "0",
+      "vector_owned": false,
+      "boxed_owned": false,
+      "payload_valid": true
+    },
+    {
+      "label": "reuse-leak-1",
+      "committed_pages": "257",
+      "runtime_pages": "25",
+      "store_pages": "1",
+      "leaked_bytes": "1572864",
+      "vector_address": "2293760",
+      "boxed_address": "3080192",
+      "vector_owned": true,
+      "boxed_owned": true,
+      "payload_valid": true
+    },
+    {
+      "label": "reuse-KEEP-1",
+      "committed_pages": "257",
+      "runtime_pages": "1",
+      "store_pages": "1",
+      "leaked_bytes": "0",
+      "vector_address": "0",
+      "boxed_address": "0",
+      "vector_owned": false,
+      "boxed_owned": false,
+      "payload_valid": true
+    }
+  ],
+  "server": {
+    "path": "/srv/shared/code/showtime/.benchmark-tools/pocketic/360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67/pocket-ic",
+    "sha256": "360cc26cccf9d90d38070ed8d7104f4b4a2ca4e586b197af6f1cdd47e9c9fd67"
+  },
+  "ownedInstance": "/instances/1",
+  "artifacts": {
+    "normal": {
+      "commit": "e5726ef3de4cb792cf64862b813381dfc2b09331",
+      "wasm_sha256": "e2b2ed66f38dbcda7e13bb52625ac3c80c66cec9bc86c51ef122088314b738e5",
+      "files_checked": 441
+    },
+    "trap-after-save": {
+      "commit": "e5726ef3de4cb792cf64862b813381dfc2b09331",
+      "wasm_sha256": "e9ec6c202b8348f0ebeb29e79a39c23ebf591e751386b282d4c51527e43f7879",
+      "files_checked": 441
+    }
+  },
+  "runner_sha256": "46b3ccba35057691ee3310e3abc6f1de6915a6c80bee9dbeea5d030754a4f262",
+  "scope": "Two byte-only ordinary Global owners, exact retained scalar values and Runtime/Store ownership counts. No persistent-pointer escape, retained leak collection or destructor synthesis."
+}

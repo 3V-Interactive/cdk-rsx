@@ -1,0 +1,11 @@
+{
+  "tracked_path": "ver1/tests/apps/report.json",
+  "tracked_sha256": "b04a657a71d541eef5c92344c32b3800c93b9aff425becba1215e86511e54b35",
+  "archived_path": "research/experiments/2026-10-17-trial-fixes/cleanup/final-format10/artifacts/canonical/report.json",
+  "archived_sha256": "b04a657a71d541eef5c92344c32b3800c93b9aff425becba1215e86511e54b35",
+  "written_by": "successful existing canonical PocketIC runner",
+  "copied_by": "qualify.sh cp after successful runner exit",
+  "source_id": "b2adedc802cc78ca6602f2f2705ecbc373388e0d9a6b7b6a8c9fc62fb6d2be05",
+  "old_format9_report_path": "research/experiments/2026-10-17-trial-fixes/cleanup/artifacts/canonical/report.json",
+  "old_format9_report_sha256": "a6e78f1d7f754bf1ff2bf6ee73f68fffe5e965bfadfdea85e8230f7895290364"
+}

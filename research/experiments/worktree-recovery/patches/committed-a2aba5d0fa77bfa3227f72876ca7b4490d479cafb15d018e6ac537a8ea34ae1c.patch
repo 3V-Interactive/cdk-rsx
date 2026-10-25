@@ -1,0 +1,2702 @@
+diff --git a/hrrt/Cargo.lock b/hrrt/Cargo.lock
+index 34c9ebb6d2ca1b1a899708b1f052e614d3c8ae6d..f5839ffe9cef6c6aeaa090768e257060929d30ef 100644
+--- a/hrrt/Cargo.lock
++++ b/hrrt/Cargo.lock
+@@ -111,6 +111,7 @@ dependencies = [
+  "ic-wire-derive",
+  "postcard",
+  "serde",
++ "serde_derive",
+  "serde_json",
+ ]
+ 
+@@ -149,8 +150,10 @@ dependencies = [
+  "cdk-rsx-macros",
+  "ic_principal",
+  "serde",
++ "serde_derive",
+  "serde_bytes",
+  "serde_json",
++ "sha2",
+ ]
+ 
+ [[package]]
+diff --git a/hrrt/tools/wasm/Cargo.lock b/hrrt/tools/wasm/Cargo.lock
+index 718fee4bdcd5ac1670434762001a1fb20a2ad819..3297b45ada065e32743f7e800338bf4a1adb9846 100644
+--- a/hrrt/tools/wasm/Cargo.lock
++++ b/hrrt/tools/wasm/Cargo.lock
+@@ -40,6 +40,7 @@ dependencies = [
+  "ic-wire-derive",
+  "postcard",
+  "serde",
++ "serde_derive",
+  "serde_json",
+ ]
+ 
+@@ -106,8 +107,10 @@ dependencies = [
+  "cdk-rsx-macros",
+  "ic_principal",
+  "serde",
++ "serde_derive",
+  "serde_bytes",
+  "serde_json",
++ "sha2",
+ ]
+ 
+ [[package]]
+diff --git a/rrt/Cargo.lock b/rrt/Cargo.lock
+index fa0294bfe398267e7ebc9be98b3c1a9fe5b552b1..548d8ffba2865783af84fe8f65be5c5f70e47459 100644
+--- a/rrt/Cargo.lock
++++ b/rrt/Cargo.lock
+@@ -203,6 +203,7 @@ dependencies = [
+  "ic-wire-derive",
+  "postcard",
+  "serde",
++ "serde_derive",
+  "serde_json",
+ ]
+ 
+@@ -322,11 +323,22 @@ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx-executor",
+  "cdk-rsx-memory",
++ "cdk-rsx-memory-abi",
+  "cdk-rsx-platform",
+  "cdk-rsx-stable",
++ "cdk-rsx-store-derive",
+  "sha2",
+ ]
+ 
++[[package]]
++name = "cdk-rsx-store-derive"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
+ [[package]]
+ name = "cdk-rsx-sys"
+ version = "0.1.0"
+@@ -381,8 +393,10 @@ dependencies = [
+  "cdk-rsx-macros",
+  "ic_principal",
+  "serde",
++ "serde_derive",
+  "serde_bytes",
+  "serde_json",
++ "sha2",
+ ]
+ 
+ [[package]]
+diff --git a/rrt/bench/fourcans/src/admissions/memory/mod.rs b/rrt/bench/fourcans/src/admissions/memory/mod.rs
+index 4e4b0ead94627eb2cecfa7ac152794a203467dae..afd62e72245da4468aeba6f9900b58aeefaf7ec1 100644
+--- a/rrt/bench/fourcans/src/admissions/memory/mod.rs
++++ b/rrt/bench/fourcans/src/admissions/memory/mod.rs
+@@ -1,8 +1,8 @@
+ pub mod v1;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ pub fn new<'s>(scope: &Scope<'s>, owner: cdk_rsx::Principal) -> Result<Detached<'s, Memory>> {
+     Ok(scope.create(
+         &KEY,
+diff --git a/rrt/bench/fourcans/src/admissions/memory/v1.rs b/rrt/bench/fourcans/src/admissions/memory/v1.rs
+index ea8c5161a898bedb142dae3494ca25b1555e929e..b2653a903f1f3477f0c4c587e377d5c632a5fba9 100644
+--- a/rrt/bench/fourcans/src/admissions/memory/v1.rs
++++ b/rrt/bench/fourcans/src/admissions/memory/v1.rs
+@@ -61,25 +61,5 @@ pub struct Data {
+     pub(in crate::admissions) next_to_start: usize,
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::admissions)]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! { static DIGEST: std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)}; }
+-// SAFETY: the complete version record admits retained data only, with no child
+-// owners or process-local bindings. Its actual cell graph is const certified.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = Data;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/admissions/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|c| {
+-            if let Some(d) = c.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                c.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+diff --git a/rrt/bench/fourcans/src/config/memory/mod.rs b/rrt/bench/fourcans/src/config/memory/mod.rs
+index c63824307abec37f1c13accdd8e4db838a9403bc..3327ddc7af6bc688a4824ff55e6d1dba86831c1f 100644
+--- a/rrt/bench/fourcans/src/config/memory/mod.rs
++++ b/rrt/bench/fourcans/src/config/memory/mod.rs
+@@ -1,8 +1,8 @@
+ pub mod v1;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ pub fn new<'s>(scope: &Scope<'s>) -> Result<Detached<'s, Memory>> {
+     Ok(scope.create(&KEY, v1::Data::default())?)
+ }
+diff --git a/rrt/bench/fourcans/src/config/memory/v1.rs b/rrt/bench/fourcans/src/config/memory/v1.rs
+index 5e8db9a92725b33a04a1e8fdcd1a6192c1d5765c..2e2c948dfe0f4cf0de40234b2160daa9d6321058 100644
+--- a/rrt/bench/fourcans/src/config/memory/v1.rs
++++ b/rrt/bench/fourcans/src/config/memory/v1.rs
+@@ -16,25 +16,5 @@ pub struct Data {
+     pub(in crate::config) counters: (u64, u64),
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::config)]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! { static DIGEST: std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)}; }
+-// SAFETY: the complete version record admits retained data only, with no child
+-// owners or process-local bindings. Its actual cell graph is const certified.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = Data;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/config/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|c| {
+-            if let Some(d) = c.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                c.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+diff --git a/rrt/bench/fourcans/src/flows/memory/v1.rs b/rrt/bench/fourcans/src/flows/memory/v1.rs
+index 1ef25f9e901b8bbb40fa7553c95af6fa1c379053..7295b62e011782df8a35003c501e31c1e92d0be3 100644
+--- a/rrt/bench/fourcans/src/flows/memory/v1.rs
++++ b/rrt/bench/fourcans/src/flows/memory/v1.rs
+@@ -1,5 +1,5 @@
+ //! Complete owning composition for one shared Takt runtime and seven engines.
+-use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, PhysicalModule};
++use cdk_rsx_store::ChildSlot;
+ #[repr(C)]
+ #[derive(cdk_rsx_collections::RetainedData)]
+ pub struct Data {
+@@ -15,24 +15,5 @@ cdk_rsx_store::module_children! {pub struct Children{
+     pub(in crate::flows) fanout:ChildSlot<crate::workflows::fanout::memory::v1::Memory>,
+     pub(in crate::flows) relay:ChildSlot<crate::workflows::relay::memory::v1::Memory>,
+ }}
++#[cdk_rsx_store::memory(owner = crate::flows, children = Children)]
+ pub struct Memory;
+-pub(in crate::flows) const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-thread_local! {static PHYSICAL:std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)};}
+-unsafe impl ModuleMemory for Memory {
+-    type Data = Data;
+-    type Children = Children;
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/flows/memory/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        PHYSICAL.with(|cache| {
+-            if let Some(d) = cache.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                cache.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+diff --git a/rrt/bench/fourcans/src/ledger/memory/mod.rs b/rrt/bench/fourcans/src/ledger/memory/mod.rs
+index d07a46feb9bdf5e043b373d36e34cd4b8496a063..e4bf82c123efcba649173be946121ff9c0270eee 100644
+--- a/rrt/bench/fourcans/src/ledger/memory/mod.rs
++++ b/rrt/bench/fourcans/src/ledger/memory/mod.rs
+@@ -1,8 +1,8 @@
+ pub mod v1;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ pub fn new<'s>(scope: &Scope<'s>, owner: cdk_rsx::Principal) -> Result<Detached<'s, Memory>> {
+     Ok(scope.create(
+         &KEY,
+diff --git a/rrt/bench/fourcans/src/ledger/memory/v1.rs b/rrt/bench/fourcans/src/ledger/memory/v1.rs
+index 8dded2a738fc18db788822e0cc9647265337bf94..d906c78d78cf6e58b4c39cbe0b6a6b43aed6a7aa 100644
+--- a/rrt/bench/fourcans/src/ledger/memory/v1.rs
++++ b/rrt/bench/fourcans/src/ledger/memory/v1.rs
+@@ -11,25 +11,5 @@ pub struct Data {
+     pub(in crate::ledger) last_caller: Principal,
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::ledger)]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! { static DIGEST: std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)}; }
+-// SAFETY: the complete version record admits retained data only, with no child
+-// owners or process-local bindings. Its actual cell graph is const certified.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = Data;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/ledger/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|c| {
+-            if let Some(d) = c.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                c.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+diff --git a/rrt/bench/fourcans/src/root/admission.rs b/rrt/bench/fourcans/src/root/admission.rs
+index f91805d5be18d0c61d3cab4e991d94281292434e..d26df22b2caf8423ce82d86dea689e53afbc3fc7 100644
+--- a/rrt/bench/fourcans/src/root/admission.rs
++++ b/rrt/bench/fourcans/src/root/admission.rs
+@@ -1,80 +1,8 @@
+-//! Closed actual-target catalog; runs before any allocator/directory pointer.
+-use super::memory;
+-use cdk_rsx_memory_abi::{Physical, catalog_digest, physical, physical_type};
+-use cdk_rsx_store::{ModuleMemory, PhysicalModule};
++//! Closed actual-target catalog derived from the frozen owning module graph.
+ include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
+-const DIRECTORY: Physical = physical::<cdk_rsx_store::PhysicalDirectory>();
+-const HEAP: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[0]);
+-const SLAB: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[1]);
+-const PAGE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[2]);
+-const FREE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[3]);
+-const ROOT: Physical = physical::<PhysicalModule<memory::Memory>>();
+-const FLOWS: Physical = physical::<PhysicalModule<crate::flows::memory::Memory>>();
+-const REACTOR_RUNTIME: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::RuntimeMemory>>();
+-const REACTOR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::ReactorMemory>>();
+-const RECHAIN: Physical = physical::<PhysicalModule<cdk_rsx_rechain::memory::Memory>>();
+-const REPLAY: Physical = physical::<PhysicalModule<cdk_rsx_rechain::idempotency::memory::Memory>>();
+-const WORK: Physical = physical::<PhysicalModule<crate::ledger::memory::Memory>>();
+-const CONFIG: Physical = physical::<PhysicalModule<crate::config::memory::Memory>>();
+-const ADMISSIONS: Physical = physical::<PhysicalModule<crate::admissions::memory::Memory>>();
+-const TAKT_RUNTIME: Physical = physical::<PhysicalModule<cdk_rsx_takt::memory::v1::RuntimeMemory>>();
+-const LOCAL: Physical = physical::<PhysicalModule<crate::workflows::local::memory::v1::Memory>>();
+-const PARALLEL: Physical =
+-    physical::<PhysicalModule<crate::workflows::parallel::memory::v1::Memory>>();
+-const SEQUENCE: Physical =
+-    physical::<PhysicalModule<crate::workflows::sequence::memory::v1::Memory>>();
+-const SCHEDULED: Physical =
+-    physical::<PhysicalModule<crate::workflows::scheduled::memory::v1::Memory>>();
+-const CHILD: Physical = physical::<PhysicalModule<crate::workflows::child::memory::v1::Memory>>();
+-const FANOUT: Physical = physical::<PhysicalModule<crate::workflows::fanout::memory::v1::Memory>>();
+-const RELAY: Physical = physical::<PhysicalModule<crate::workflows::relay::memory::v1::Memory>>();
++const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<super::memory::v1::Memory>();
+ pub fn catalog() -> [u8; 32] {
+-    catalog_digest(
+-        &[
+-            &DIRECTORY,
+-            &HEAP,
+-            &SLAB,
+-            &PAGE,
+-            &FREE,
+-            &ROOT,
+-            &FLOWS,
+-            &REACTOR_RUNTIME,
+-            &REACTOR,
+-            &RECHAIN,
+-            &REPLAY,
+-            &WORK,
+-            &CONFIG,
+-            &ADMISSIONS,
+-            &TAKT_RUNTIME,
+-            &LOCAL,
+-            &PARALLEL,
+-            &SEQUENCE,
+-            &SCHEDULED,
+-            &CHILD,
+-            &FANOUT,
+-            &RELAY,
+-        ],
+-        &[
+-            memory::Memory::CONTRACT,
+-            crate::flows::memory::Memory::CONTRACT,
+-            cdk_rsx_reactor::memory::RuntimeMemory::CONTRACT,
+-            cdk_rsx_reactor::memory::ReactorMemory::CONTRACT,
+-            cdk_rsx_rechain::memory::Memory::CONTRACT,
+-            cdk_rsx_rechain::idempotency::memory::Memory::CONTRACT,
+-            crate::ledger::memory::Memory::CONTRACT,
+-            crate::config::memory::Memory::CONTRACT,
+-            crate::admissions::memory::Memory::CONTRACT,
+-            cdk_rsx_takt::memory::v1::RuntimeMemory::CONTRACT,
+-            crate::workflows::local::memory::v1::Memory::CONTRACT,
+-            crate::workflows::parallel::memory::v1::Memory::CONTRACT,
+-            crate::workflows::sequence::memory::v1::Memory::CONTRACT,
+-            crate::workflows::scheduled::memory::v1::Memory::CONTRACT,
+-            crate::workflows::child::memory::v1::Memory::CONTRACT,
+-            crate::workflows::fanout::memory::v1::Memory::CONTRACT,
+-            crate::workflows::relay::memory::v1::Memory::CONTRACT,
+-        ],
+-        &[cdk_rsx_memory::ALLOCATOR_POLICY, cdk_rsx_collections::COLLECTIONS_POLICY, cdk_rsx_store::MODULE_POLICY, GRAPH_POLICY],
+-    )
++    CATALOG.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY, GRAPH_POLICY])
+ }
+ thread_local! {static ADMITTED:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
+ #[unsafe(export_name = "__cdk_rsx_memory_abi_admit")]
+diff --git a/rrt/bench/fourcans/src/root/memory/mod.rs b/rrt/bench/fourcans/src/root/memory/mod.rs
+index 37bcf3f375752de203f832f5104d834b61fdc0ee..a762f786841bb2d22b1072563c4b286731da12a0 100644
+--- a/rrt/bench/fourcans/src/root/memory/mod.rs
++++ b/rrt/bench/fourcans/src/root/memory/mod.rs
+@@ -1,2 +1,10 @@
+ pub mod v1;
+ pub use v1::Memory;
++
++#[cfg(test)]
++#[test]
++fn complete_library_and_seven_workflow_catalog_is_compiled() {
++    const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<v1::Memory>();
++    assert_eq!(CATALOG.module_count(), 17);
++    assert_ne!(CATALOG.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY]), [0; 32]);
++}
+diff --git a/rrt/bench/fourcans/src/root/memory/v1.rs b/rrt/bench/fourcans/src/root/memory/v1.rs
+index d8ff8acb1af9539e70ffb28bc3805d6444879ac6..f59f534fff91e50ab19e33c0597ecea74eee33ba 100644
+--- a/rrt/bench/fourcans/src/root/memory/v1.rs
++++ b/rrt/bench/fourcans/src/root/memory/v1.rs
+@@ -1,6 +1,6 @@
+ //! Complete actor root: immutable admitted configuration and opaque module owners.
+ use cdk_rsx::Principal;
+-use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, PhysicalModule};
++use cdk_rsx_store::ChildSlot;
+ #[repr(C)]
+ #[derive(Clone, Copy, cdk_rsx_collections::RetainedData)]
+ pub struct Data {
+@@ -10,33 +10,14 @@ pub struct Data {
+     pub(in crate::root) settings: cdk_rsx_reactor::memory::v1::Settings,
+ }
+ cdk_rsx_store::module_children! {pub struct Children{
+-    pub(in crate::root) reactor_runtime:ChildSlot<cdk_rsx_reactor::memory::RuntimeMemory>,
+-    pub(in crate::root) reactor:ChildSlot<cdk_rsx_reactor::memory::ReactorMemory>,
+-    pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::memory::Memory>,
+-    pub(in crate::root) replay:ChildSlot<cdk_rsx_rechain::idempotency::memory::Memory>,
+-    pub(in crate::root) work:ChildSlot<crate::ledger::memory::Memory>,
+-    pub(in crate::root) config:ChildSlot<crate::config::memory::Memory>,
+-    pub(in crate::root) admissions:ChildSlot<crate::admissions::memory::Memory>,
+-    pub(in crate::root) flows:ChildSlot<crate::flows::memory::Memory>,
++    pub(in crate::root) reactor_runtime:ChildSlot<cdk_rsx_reactor::memory::v1::RuntimeMemory>,
++    pub(in crate::root) reactor:ChildSlot<cdk_rsx_reactor::memory::v1::ReactorMemory>,
++    pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::memory::v1::Memory>,
++    pub(in crate::root) replay:ChildSlot<cdk_rsx_rechain::idempotency::memory::v1::Memory>,
++    pub(in crate::root) work:ChildSlot<crate::ledger::memory::v1::Memory>,
++    pub(in crate::root) config:ChildSlot<crate::config::memory::v1::Memory>,
++    pub(in crate::root) admissions:ChildSlot<crate::admissions::memory::v1::Memory>,
++    pub(in crate::root) flows:ChildSlot<crate::flows::memory::v1::Memory>,
+ }}
++#[cdk_rsx_store::memory(owner = crate::root, children = Children)]
+ pub struct Memory;
+-pub(in crate::root) const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-thread_local! {static PHYSICAL:std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)};}
+-unsafe impl ModuleMemory for Memory {
+-    type Data = Data;
+-    type Children = Children;
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/root/memory/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        PHYSICAL.with(|cache| {
+-            if let Some(d) = cache.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                cache.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/memory/mod.rs b/rrt/crates/cdk-rsx-reactor/src/transport/memory/mod.rs
+index 603006d0046f4ba72efb761ed002898f137f2061..afeb442567ecaa3107a6fb60b3c6592e44d522dc 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/memory/mod.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/memory/mod.rs
+@@ -2,10 +2,9 @@
+ pub mod v1;
+ use cdk_rsx::Principal;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, Scope};
++use cdk_rsx_store::{Detached, Scope};
+ pub use v1::{ReactorMemory, RuntimeMemory};
+-pub(in crate::transport) const RUNTIME_KEY: MemoryKey<RuntimeMemory> = unsafe { MemoryKey::new() };
+-pub(in crate::transport) const REACTOR_KEY: MemoryKey<ReactorMemory> = unsafe { MemoryKey::new() };
++pub(in crate::transport) use v1::{RUNTIME_KEY, REACTOR_KEY};
+ pub fn new_runtime<'s>(
+     scope: &Scope<'s>,
+     canister: Principal,
+diff --git a/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs b/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs
+index 0c4cac60b3aef305f72040e101bd6e8101d0588f..45fcffd6f6cc6a55de310b4bfbcf1d79a0c54b58 100644
+--- a/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs
++++ b/rrt/crates/cdk-rsx-reactor/src/transport/memory/v1.rs
+@@ -385,49 +385,7 @@ impl State {
+     }
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::transport, data = Indexes, key = RUNTIME_KEY)]
+ pub struct RuntimeMemory;
++#[cdk_rsx_store::memory(owner = crate::transport, data = State, key = REACTOR_KEY)]
+ pub struct ReactorMemory;
+-pub const RUNTIME_ABI: cdk_rsx_memory_abi::Physical =
+-    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<RuntimeMemory>>();
+-pub const REACTOR_ABI: cdk_rsx_memory_abi::Physical =
+-    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<ReactorMemory>>();
+-thread_local! {
+-    static RUNTIME_DIGEST: std::cell::Cell<Option<[u8;32]>> = const { std::cell::Cell::new(None) };
+-    static REACTOR_DIGEST: std::cell::Cell<Option<[u8;32]>> = const { std::cell::Cell::new(None) };
+-}
+-// SAFETY: the complete schemas contain retained data only and no hidden module
+-// attachments. Their actual allocated cell graphs are const-certified above.
+-unsafe impl cdk_rsx_store::ModuleMemory for RuntimeMemory {
+-    type Data = Indexes;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("cdk-rsx-reactor/runtime/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        RUNTIME_DIGEST.with(|cached| {
+-            if let Some(digest) = cached.get() {
+-                digest
+-            } else {
+-                let digest = RUNTIME_ABI.digest();
+-                cached.set(Some(digest));
+-                digest
+-            }
+-        })
+-    }
+-}
+-unsafe impl cdk_rsx_store::ModuleMemory for ReactorMemory {
+-    type Data = State;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("cdk-rsx-reactor/transport/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        REACTOR_DIGEST.with(|cached| {
+-            if let Some(digest) = cached.get() {
+-                digest
+-            } else {
+-                let digest = REACTOR_ABI.digest();
+-                cached.set(Some(digest));
+-                digest
+-            }
+-        })
+-    }
+-}
+diff --git a/rrt/crates/cdk-rsx-rechain/src/idempotency/memory/mod.rs b/rrt/crates/cdk-rsx-rechain/src/idempotency/memory/mod.rs
+index cd2a3c82dc5fb5736d6ca097029c203c58094322..adff51e9a9de099ab5f8b096e40b307d403eb528 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/idempotency/memory/mod.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/idempotency/memory/mod.rs
+@@ -1,9 +1,9 @@
+ //! Participant replay owner boundary. The key never leaves this memory folder.
+ pub mod v1;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ 
+ pub fn new<'s>(scope: &Scope<'s>, chain: u8, max_records: u64) -> Result<Detached<'s, Memory>> {
+     scope
+diff --git a/rrt/crates/cdk-rsx-rechain/src/idempotency/memory/v1.rs b/rrt/crates/cdk-rsx-rechain/src/idempotency/memory/v1.rs
+index c24460f4fb128902a86c87a8bf9720c9d662c1c4..5d834354e9832bd1557eb57fd3d13a1643dd8ac8 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/idempotency/memory/v1.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/idempotency/memory/v1.rs
+@@ -20,29 +20,5 @@ pub struct Data {
+     pub(in crate::idempotency) records: Map<[u8; 32], Record>,
+     pub(in crate::idempotency) expiration: Set<ExpiryKey>,
+ }
++#[cdk_rsx_store::memory(owner = crate::idempotency::memory, sources = [include_str!("../identity.rs")])]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! {
+-    static DIGEST: std::cell::Cell<Option<[u8; 32]>> = const { std::cell::Cell::new(None) };
+-}
+-// SAFETY: all state is admitted scalar/retained container data; there are no
+-// owning module handles. The const certificate follows both private trees.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = Data;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+-        "cdk-rsx-rechain/idempotency/v1",
+-        &[include_str!("v1.rs"), include_str!("../identity.rs")],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|cached| {
+-            if let Some(digest) = cached.get() {
+-                digest
+-            } else {
+-                let digest = ABI.digest();
+-                cached.set(Some(digest));
+-                digest
+-            }
+-        })
+-    }
+-}
+diff --git a/rrt/crates/cdk-rsx-rechain/src/memory/mod.rs b/rrt/crates/cdk-rsx-rechain/src/memory/mod.rs
+index 2196a6820dbe7f26a6d2e916f0b8e75efb3363a3..703bd3b0346f6f4feeafa0e4b3ce81f90604441c 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/memory/mod.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/memory/mod.rs
+@@ -1,9 +1,9 @@
+ //! Owner-private state construction and projection. Parents attach Memory only.
+ pub mod v1;
+ use crate::{ChainConfig, Result};
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ 
+ pub(crate) fn limits(value: crate::Limits) -> v1::SavedLimits {
+     v1::SavedLimits {
+diff --git a/rrt/crates/cdk-rsx-rechain/src/memory/v1.rs b/rrt/crates/cdk-rsx-rechain/src/memory/v1.rs
+index 72cc43f91758d26bb8c4d509f61486726803f2c0..bbd96771e0e79193c7fce7580762694d479c5dc2 100644
+--- a/rrt/crates/cdk-rsx-rechain/src/memory/v1.rs
++++ b/rrt/crates/cdk-rsx-rechain/src/memory/v1.rs
+@@ -53,29 +53,5 @@ pub struct Data {
+     pub(crate) chains: Map<u8, ChainState>,
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::memory, sources = [include_str!("../block.rs")])]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! {
+-    static DIGEST: std::cell::Cell<Option<[u8; 32]>> = const { std::cell::Cell::new(None) };
+-}
+-// SAFETY: Data contains only admitted retained values, with no module owners or
+-// executable pointers. The const physical graph covers the complete module cell.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = Data;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+-        "cdk-rsx-rechain/history/v1",
+-        &[include_str!("v1.rs"), include_str!("../block.rs")],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|cached| {
+-            if let Some(digest) = cached.get() {
+-                digest
+-            } else {
+-                let digest = ABI.digest();
+-                cached.set(Some(digest));
+-                digest
+-            }
+-        })
+-    }
+-}
+diff --git a/rrt/crates/cdk-rsx-takt/src/memory/v1.rs b/rrt/crates/cdk-rsx-takt/src/memory/v1.rs
+index 2938c80530056d14f9df269d8d6776584b298a83..afd7a931cf9e370cb412b29ca438c0e4f5a15e3a 100644
+--- a/rrt/crates/cdk-rsx-takt/src/memory/v1.rs
++++ b/rrt/crates/cdk-rsx-takt/src/memory/v1.rs
+@@ -47,12 +47,9 @@ scalar_contract!(
+ );
+ 
+ /// Opaque owner contract for one complete typed workflow memory.
+-pub struct Workflow<D: PayloadContract, E: PayloadContract>(
+-    std::marker::PhantomData<fn() -> (D, E)>,
+-);
++#[cdk_rsx_store::memory(owner = crate::memory, data = State<D, E>, sources = [include_str!("cell.rs"), include_str!("node_table.rs")], dependencies = [D::CONTRACT, E::CONTRACT])]
++pub struct Workflow<D: PayloadContract, E: PayloadContract>;
+ impl<D: PayloadContract, E: PayloadContract> Workflow<D, E> {
+-    const KEY: cdk_rsx_store::MemoryKey<Self> = unsafe { cdk_rsx_store::MemoryKey::new() };
+-    const PHYSICAL: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Self>>();
+     pub fn create<'s>(
+         scope: &cdk_rsx_store::Scope<'s>,
+     ) -> cdk_rsx_store::Result<cdk_rsx_store::Detached<'s, Self>> {
+@@ -64,24 +61,6 @@ impl<D: PayloadContract, E: PayloadContract> Workflow<D, E> {
+         cdk_rsx_store::binding::Memory::bind(reference, &Self::KEY)
+     }
+ }
+-// SAFETY: complete data is admitted below, owns no child attachments, and uses
+-// its compiler-reflected full physical closure plus frozen payload dependencies.
+-unsafe impl<D: PayloadContract, E: PayloadContract> cdk_rsx_store::ModuleMemory for Workflow<D, E> {
+-    type Data = State<D, E>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+-        "takt/workflow/memory/v1",
+-        &[
+-            include_str!("v1.rs"),
+-            include_str!("cell.rs"),
+-            include_str!("node_table.rs"),
+-        ],
+-        &[D::CONTRACT, E::CONTRACT],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        Self::PHYSICAL.digest()
+-    }
+-}
+ 
+ /// Private versioned cell layout. Capability-gated borrow methods and guards
+ /// live in `memory::cell`; the complete saved carrier stays in this version.
+@@ -449,10 +428,9 @@ impl Default for RuntimeState {
+     }
+ }
+ /// Opaque owner contract for the one shared canister-wide Takt Runtime.
++#[cdk_rsx_store::memory(owner = crate::memory, data = RuntimeState, key = associated, sources = [include_str!("cell.rs"), include_str!("node_table.rs")])]
+ pub struct RuntimeMemory;
+ impl RuntimeMemory {
+-    const KEY: cdk_rsx_store::MemoryKey<Self> = unsafe { cdk_rsx_store::MemoryKey::new() };
+-    const PHYSICAL: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Self>>();
+     pub fn create<'s>(
+         scope: &cdk_rsx_store::Scope<'s>,
+     ) -> cdk_rsx_store::Result<cdk_rsx_store::Detached<'s, Self>> {
+@@ -464,20 +442,3 @@ impl RuntimeMemory {
+         cdk_rsx_store::binding::Memory::bind(reference, &Self::KEY)
+     }
+ }
+-// SAFETY: this complete data-only record has no module children or callbacks.
+-unsafe impl cdk_rsx_store::ModuleMemory for RuntimeMemory {
+-    type Data = RuntimeState;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+-        "takt/runtime/memory/v1",
+-        &[
+-            include_str!("v1.rs"),
+-            include_str!("cell.rs"),
+-            include_str!("node_table.rs"),
+-        ],
+-        &[],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        Self::PHYSICAL.digest()
+-    }
+-}
+diff --git a/rrt/crates/cdk-rsx-takt/tests/state-contract/Cargo.lock b/rrt/crates/cdk-rsx-takt/tests/state-contract/Cargo.lock
+index 17f6dab7bcd7a31e8be29d16a3587aee80011e7c..5c957d8321df932e6069776cbec27e0651645b9b 100644
+--- a/rrt/crates/cdk-rsx-takt/tests/state-contract/Cargo.lock
++++ b/rrt/crates/cdk-rsx-takt/tests/state-contract/Cargo.lock
+@@ -67,6 +67,7 @@ dependencies = [
+  "ic-wire-derive",
+  "postcard",
+  "serde",
++ "serde_derive",
+  "serde_json",
+ ]
+ 
+@@ -188,8 +189,10 @@ dependencies = [
+  "cdk-rsx-macros",
+  "ic_principal",
+  "serde",
++ "serde_derive",
+  "serde_bytes",
+  "serde_json",
++ "sha2",
+ ]
+ 
+ [[package]]
+diff --git a/rrt/examples/chat/src/chat/memory/v1.rs b/rrt/examples/chat/src/chat/memory/v1.rs
+index 4401c01a204b236b38a09e53713699238e616371..a498fc4f68871ce9b7ba2b92bd0b805d72eb25df 100644
+--- a/rrt/examples/chat/src/chat/memory/v1.rs
++++ b/rrt/examples/chat/src/chat/memory/v1.rs
+@@ -1,7 +1,7 @@
+ //! Complete reducer-owned first representation, with no external owning handles.
+ use cdk_rsx::Principal;
+ use cdk_rsx_collections::{Map, RetainedData, SharedSlice};
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleMemory, ModuleRef, PhysicalModule, Scope};
++use cdk_rsx_store::{Detached, ModuleRef, Scope};
+ #[repr(C)]
+ #[derive(RetainedData)]
+ pub struct History {
+@@ -78,18 +78,8 @@ pub struct State {
+     pub(in crate::chat) counts: Counts,
+     pub(in crate::chat) latency: Latency,
+ }
++#[cdk_rsx_store::memory(owner = crate::chat, data = State)]
+ pub struct Memory;
+-pub const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-unsafe impl ModuleMemory for Memory {
+-    type Data = State;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("chat/reducer/memory/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        ABI.digest()
+-    }
+-}
+ pub fn new<'s>(
+     scope: &Scope<'s>,
+     owner: Principal,
+diff --git a/rrt/examples/chat/src/root/admission.rs b/rrt/examples/chat/src/root/admission.rs
+index d522ca1db9bb11a3d4b186bff9d6755be7f0c05e..7ffd604740faf01b8cf188f36dea01418d9628a9 100644
+--- a/rrt/examples/chat/src/root/admission.rs
++++ b/rrt/examples/chat/src/root/admission.rs
+@@ -1,57 +1,9 @@
+-use cdk_rsx_memory_abi::{Physical, catalog_digest, physical, physical_type};
+-use cdk_rsx_store::{ModuleMemory, PhysicalModule};
+-const DIRECTORY: Physical = physical::<cdk_rsx_store::PhysicalDirectory>();
+-const HEAP: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[0]);
+-const SLAB: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[1]);
+-const PAGE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[2]);
+-const FREE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[3]);
+-const ROOT: Physical = physical::<PhysicalModule<super::Mem::Memory>>();
+-const RUNTIME: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::RuntimeMemory>>();
+-const REACTOR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::ReactorMemory>>();
+-const RECHAIN: Physical = physical::<PhysicalModule<cdk_rsx_rechain::memory::Memory>>();
+-const CHAT: Physical = physical::<PhysicalModule<crate::chat::memory::current::Memory>>();
+-const SEND: Physical =
+-    physical::<PhysicalModule<crate::workflows::send::memory::current::Memory>>();
+-const FLOW: Physical = physical::<PhysicalModule<cdk_rsx_takt::memory::v1::RuntimeMemory>>();
+-const ENGINE: Physical = physical::<
+-    PhysicalModule<
+-        cdk_rsx_takt::memory::v1::Workflow<
+-            crate::workflows::send::memory::current::Progress,
+-            crate::workflows::send::memory::current::Error,
+-        >,
+-    >,
+->();
++//! Complete catalog of the frozen owning module graph.
++const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<super::memory::v1::Memory>();
+ const GRAPH: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+-    "chat/send/definition",
+-    &[include_str!("../workflows/send/send.takt.json")],
++    "chat/send/definition", &[include_str!("../workflows/send/send.takt.json")],
+ );
+-fn catalog() -> [u8; 32] {
+-    catalog_digest(
+-        &[
+-            &DIRECTORY, &HEAP, &SLAB, &PAGE, &FREE, &ROOT, &RUNTIME, &REACTOR, &RECHAIN, &CHAT,
+-            &SEND, &FLOW, &ENGINE,
+-        ],
+-        &[
+-            super::Mem::Memory::CONTRACT,
+-            cdk_rsx_reactor::memory::RuntimeMemory::CONTRACT,
+-            cdk_rsx_reactor::memory::ReactorMemory::CONTRACT,
+-            cdk_rsx_rechain::memory::Memory::CONTRACT,
+-            crate::chat::memory::current::Memory::CONTRACT,
+-            crate::workflows::send::memory::current::Memory::CONTRACT,
+-            cdk_rsx_takt::memory::v1::RuntimeMemory::CONTRACT,
+-            <cdk_rsx_takt::memory::v1::Workflow<
+-                crate::workflows::send::memory::current::Progress,
+-                crate::workflows::send::memory::current::Error,
+-            >>::CONTRACT,
+-        ],
+-        &[
+-            cdk_rsx_memory::ALLOCATOR_POLICY,
+-            cdk_rsx_collections::COLLECTIONS_POLICY,
+-            cdk_rsx_store::MODULE_POLICY,
+-            GRAPH,
+-        ],
+-    )
+-}
++fn catalog() -> [u8; 32] { CATALOG.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY, GRAPH]) }
+ thread_local! {static ADMITTED:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
+ #[unsafe(export_name = "__cdk_rsx_memory_abi_admit")]
+ pub extern "C" fn admit(upgrade: i32) -> i32 {
+diff --git a/rrt/examples/chat/src/root/memory/v1.rs b/rrt/examples/chat/src/root/memory/v1.rs
+index 6f61b2cfa7199f3625323f8f2b4bb24ee0103a3b..c87e01c439c607c0c7dadbb72be106395c7b0a85 100644
+--- a/rrt/examples/chat/src/root/memory/v1.rs
++++ b/rrt/examples/chat/src/root/memory/v1.rs
+@@ -1,6 +1,6 @@
+ //! Immutable configuration and opaque owned child attachments.
+ use cdk_rsx_collections::RetainedData;
+-use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, PhysicalModule};
++use cdk_rsx_store::{ChildSlot};
+ #[repr(C)]
+ #[derive(Clone, Copy, RetainedData)]
+ pub struct Data {
+@@ -10,22 +10,12 @@ pub struct Data {
+     pub(in crate::root) settings: cdk_rsx_reactor::memory::v1::Settings,
+ }
+ cdk_rsx_store::module_children! {pub struct Children{
+- pub(in crate::root) runtime:ChildSlot<cdk_rsx_reactor::memory::RuntimeMemory>,
+- pub(in crate::root) reactor:ChildSlot<cdk_rsx_reactor::memory::ReactorMemory>,
+- pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::memory::Memory>,
++ pub(in crate::root) runtime:ChildSlot<cdk_rsx_reactor::memory::v1::RuntimeMemory>,
++ pub(in crate::root) reactor:ChildSlot<cdk_rsx_reactor::memory::v1::ReactorMemory>,
++ pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::memory::v1::Memory>,
+  pub(in crate::root) flow:ChildSlot<cdk_rsx_takt::memory::v1::RuntimeMemory>,
+- pub(in crate::root) chat:ChildSlot<crate::chat::memory::current::Memory>,
+- pub(in crate::root) send:ChildSlot<crate::workflows::send::memory::current::Memory>,
++ pub(in crate::root) chat:ChildSlot<crate::chat::memory::v1::Memory>,
++ pub(in crate::root) send:ChildSlot<crate::workflows::send::memory::v1::Memory>,
+ }}
++#[cdk_rsx_store::memory(owner = crate::root, children = Children)]
+ pub struct Memory;
+-pub const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-unsafe impl ModuleMemory for Memory {
+-    type Data = Data;
+-    type Children = Children;
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("chat/root/memory/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        ABI.digest()
+-    }
+-}
+diff --git a/rrt/examples/chat/src/workflows/send/memory/v1.rs b/rrt/examples/chat/src/workflows/send/memory/v1.rs
+index bfda2cb4dc0d990be66168d23e63a49b4971a7c0..f3eb1c64488304b0659e44f66988a134a29364c9 100644
+--- a/rrt/examples/chat/src/workflows/send/memory/v1.rs
++++ b/rrt/examples/chat/src/workflows/send/memory/v1.rs
+@@ -3,7 +3,7 @@ use cdk_rsx::Principal;
+ use cdk_rsx_collections::{RetainedData, SharedSlice, SharedString};
+ use cdk_rsx_common::PayloadSize;
+ use cdk_rsx_store::{
+-    ChildSlot, Detached, MemoryKey, ModuleMemory, ModuleRef, PhysicalModule, Scope,
++    ChildSlot, Detached, ModuleRef, Scope,
+ };
+ #[repr(transparent)]
+ #[derive(Clone, Debug, PartialEq, Eq, RetainedData)]
+@@ -82,18 +82,8 @@ pub struct State {
+     pub(in crate::workflows::send) rejected: u64,
+ }
+ cdk_rsx_store::module_children! {pub struct Children{pub(in crate::workflows::send) engine:ChildSlot<cdk_rsx_takt::memory::v1::Workflow<Progress,Error>>,}}
++#[cdk_rsx_store::memory(owner = crate::workflows::send, data = State, children = Children)]
+ pub struct Memory;
+-pub const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-unsafe impl ModuleMemory for Memory {
+-    type Data = State;
+-    type Children = Children;
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("chat/send/memory/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        ABI.digest()
+-    }
+-}
+ pub fn settings(concurrent: u32) -> cdk_rsx_takt::Settings {
+     cdk_rsx_takt::Settings {
+         max_pending: 20_000,
+diff --git a/rrt/examples/rechain-basic/src/counter/memory/v1.rs b/rrt/examples/rechain-basic/src/counter/memory/v1.rs
+index fb95c9409eec050e1bccaf56140b8ab4fdd883ea..1e6282629eb9fd9b4ae6d9a51e5e3d3ddf5e2494 100644
+--- a/rrt/examples/rechain-basic/src/counter/memory/v1.rs
++++ b/rrt/examples/rechain-basic/src/counter/memory/v1.rs
+@@ -1,25 +1,13 @@
+ //! Complete initial persisted contract owned by counter.
+ use cdk_rsx_collections::RetainedData;
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleMemory, ModuleRef, PhysicalModule, Scope};
++use cdk_rsx_store::{Detached, ModuleRef, Scope};
+ #[repr(C)]
+ #[derive(RetainedData)]
+ pub struct State {
+     pub(in crate::counter) value: cdk_rsx_collections::SharedSlice<u8>,
+ }
++#[cdk_rsx_store::memory(owner = crate::counter, data = State)]
+ pub struct Memory;
+-pub const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-unsafe impl ModuleMemory for Memory {
+-    type Data = State;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+-        "rechain-basic/counter/memory/v1",
+-        &[include_str!("v1.rs")],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        ABI.digest()
+-    }
+-}
+ pub fn new<'s>(scope: &Scope<'s>) -> cdk_rsx_store::Result<Detached<'s, Memory>> {
+     scope.create(
+         &KEY,
+diff --git a/rrt/examples/rechain-basic/src/objects/memory/v1.rs b/rrt/examples/rechain-basic/src/objects/memory/v1.rs
+index c943f42afeb939f98e304742d72e222737fc0d45..8748106a40e2fbc6135a1fb03a72ead65fefc5cf 100644
+--- a/rrt/examples/rechain-basic/src/objects/memory/v1.rs
++++ b/rrt/examples/rechain-basic/src/objects/memory/v1.rs
+@@ -1,6 +1,6 @@
+ //! The object reducer owns its complete initial representation.
+ use cdk_rsx_collections::{Map, RetainedData, SharedString};
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleMemory, ModuleRef, PhysicalModule, Scope};
++use cdk_rsx_store::{Detached, ModuleRef, Scope};
+ #[repr(C)]
+ #[derive(RetainedData)]
+ pub struct Object {
+@@ -12,20 +12,8 @@ pub struct Object {
+ pub struct State {
+     pub(in crate::objects) objects: Map<[u8; 17], Object>,
+ }
++#[cdk_rsx_store::memory(owner = crate::objects, data = State)]
+ pub struct Memory;
+-pub const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-unsafe impl ModuleMemory for Memory {
+-    type Data = State;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+-        "rechain-basic/objects/memory/v1",
+-        &[include_str!("v1.rs")],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        ABI.digest()
+-    }
+-}
+ pub fn new<'s>(scope: &Scope<'s>) -> cdk_rsx_store::Result<Detached<'s, Memory>> {
+     scope.create(
+         &KEY,
+diff --git a/rrt/examples/rechain-basic/src/root/admission.rs b/rrt/examples/rechain-basic/src/root/admission.rs
+index 739af04585fc8e589122ebbe87bf6a731b4d1247..0cb12cbdd98143a19ad04c9e2ad165a134921fec 100644
+--- a/rrt/examples/rechain-basic/src/root/admission.rs
++++ b/rrt/examples/rechain-basic/src/root/admission.rs
+@@ -1,37 +1,6 @@
+-use cdk_rsx_memory_abi::{Physical, catalog_digest, physical, physical_type};
+-use cdk_rsx_store::{ModuleMemory, PhysicalModule};
+-const DIRECTORY: Physical = physical::<cdk_rsx_store::PhysicalDirectory>();
+-const HEAP: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[0]);
+-const SLAB: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[1]);
+-const PAGE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[2]);
+-const FREE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[3]);
+-const ROOT: Physical = physical::<PhysicalModule<super::Mem::Memory>>();
+-const RUNTIME: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::RuntimeMemory>>();
+-const REACTOR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::ReactorMemory>>();
+-const RECHAIN: Physical = physical::<PhysicalModule<cdk_rsx_rechain::memory::Memory>>();
+-const COUNTER: Physical = physical::<PhysicalModule<crate::counter::memory::current::Memory>>();
+-const OBJECTS: Physical = physical::<PhysicalModule<crate::objects::memory::current::Memory>>();
+-fn catalog() -> [u8; 32] {
+-    catalog_digest(
+-        &[
+-            &DIRECTORY, &HEAP, &SLAB, &PAGE, &FREE, &ROOT, &RUNTIME, &REACTOR, &RECHAIN, &COUNTER,
+-            &OBJECTS,
+-        ],
+-        &[
+-            super::Mem::Memory::CONTRACT,
+-            cdk_rsx_reactor::memory::RuntimeMemory::CONTRACT,
+-            cdk_rsx_reactor::memory::ReactorMemory::CONTRACT,
+-            cdk_rsx_rechain::memory::Memory::CONTRACT,
+-            crate::counter::memory::current::Memory::CONTRACT,
+-            crate::objects::memory::current::Memory::CONTRACT,
+-        ],
+-        &[
+-            cdk_rsx_memory::ALLOCATOR_POLICY,
+-            cdk_rsx_collections::COLLECTIONS_POLICY,
+-            cdk_rsx_store::MODULE_POLICY,
+-        ],
+-    )
+-}
++//! Complete catalog of the frozen owning module graph.
++const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<super::memory::v1::Memory>();
++fn catalog() -> [u8; 32] { CATALOG.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY]) }
+ thread_local! {static ADMITTED:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
+ #[unsafe(export_name = "__cdk_rsx_memory_abi_admit")]
+ pub extern "C" fn admit(upgrade: i32) -> i32 {
+diff --git a/rrt/examples/rechain-basic/src/root/memory/v1.rs b/rrt/examples/rechain-basic/src/root/memory/v1.rs
+index 398734627ab94a5f358d1203e95426e2ae32196e..c8b1d6f4b079f58739fe7f1ee3589ef0339bc071 100644
+--- a/rrt/examples/rechain-basic/src/root/memory/v1.rs
++++ b/rrt/examples/rechain-basic/src/root/memory/v1.rs
+@@ -1,6 +1,6 @@
+ //! Root attachments and immutable startup configuration.
+ use cdk_rsx_collections::RetainedData;
+-use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, PhysicalModule};
++use cdk_rsx_store::{ChildSlot};
+ #[repr(C)]
+ #[derive(Clone, Copy, RetainedData)]
+ pub struct Data {
+@@ -8,23 +8,11 @@ pub struct Data {
+     pub(in crate::root) settings: cdk_rsx_reactor::memory::v1::Settings,
+ }
+ cdk_rsx_store::module_children! {pub struct Children{
+- pub(in crate::root) runtime:ChildSlot<cdk_rsx_reactor::memory::RuntimeMemory>,
+- pub(in crate::root) reactor:ChildSlot<cdk_rsx_reactor::memory::ReactorMemory>,
+- pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::memory::Memory>,
+- pub(in crate::root) counter:ChildSlot<crate::counter::memory::current::Memory>,
+- pub(in crate::root) objects:ChildSlot<crate::objects::memory::current::Memory>,
++ pub(in crate::root) runtime:ChildSlot<cdk_rsx_reactor::memory::v1::RuntimeMemory>,
++ pub(in crate::root) reactor:ChildSlot<cdk_rsx_reactor::memory::v1::ReactorMemory>,
++ pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::memory::v1::Memory>,
++ pub(in crate::root) counter:ChildSlot<crate::counter::memory::v1::Memory>,
++ pub(in crate::root) objects:ChildSlot<crate::objects::memory::v1::Memory>,
+ }}
++#[cdk_rsx_store::memory(owner = crate::root, children = Children)]
+ pub struct Memory;
+-pub const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-unsafe impl ModuleMemory for Memory {
+-    type Data = Data;
+-    type Children = Children;
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+-        "rechain-basic/root/memory/v1",
+-        &[include_str!("v1.rs")],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        ABI.digest()
+-    }
+-}
+diff --git a/rrt/tests/arena-probe/src/admission.rs b/rrt/tests/arena-probe/src/admission.rs
+index 3a0cbf9dbc5ecd6abd577364a92e5bc209d91de0..29182c72bd8e3893aa3ee9e6fa507172e0c86f6c 100644
+--- a/rrt/tests/arena-probe/src/admission.rs
++++ b/rrt/tests/arena-probe/src/admission.rs
+@@ -1,54 +1,9 @@
+-//! Allocation-free admission of a complete closed source/target catalog.
+-use crate::{branch, leaf, root};
+-use cdk_rsx_memory_abi::{Physical, catalog_digest, physical, physical_type};
+-use cdk_rsx_store::ModuleMemory;
++//! Compile the exact frozen source/target owning graphs before saved access.
+ use std::cell::Cell;
+-const DIRECTORY: Physical = physical::<cdk_rsx_store::PhysicalDirectory>();
+-const HEAP: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[0]);
+-const SLAB: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[1]);
+-const PAGE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[2]);
+-const FREE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[3]);
+-
+-pub fn v1() -> [u8; 32] {
+-    catalog_digest(
+-        &[
+-            &DIRECTORY,
+-            &HEAP,
+-            &SLAB,
+-            &PAGE,
+-            &FREE,
+-            &root::memory::v1::ABI,
+-            &branch::memory::v1::ABI,
+-            &leaf::memory::v1::ABI,
+-        ],
+-        &[
+-            root::memory::v1::Memory::CONTRACT,
+-            branch::memory::v1::Memory::CONTRACT,
+-            leaf::memory::v1::Memory::CONTRACT,
+-        ],
+-        &[cdk_rsx_memory::ALLOCATOR_POLICY, cdk_rsx_collections::COLLECTIONS_POLICY, cdk_rsx_store::MODULE_POLICY],
+-    )
+-}
+-pub fn v2() -> [u8; 32] {
+-    catalog_digest(
+-        &[
+-            &DIRECTORY,
+-            &HEAP,
+-            &SLAB,
+-            &PAGE,
+-            &FREE,
+-            &root::memory::v2::ABI,
+-            &branch::memory::v2::ABI,
+-            &leaf::memory::v2::ABI,
+-        ],
+-        &[
+-            root::memory::v2::Memory::CONTRACT,
+-            branch::memory::v2::Memory::CONTRACT,
+-            leaf::memory::v2::Memory::CONTRACT,
+-        ],
+-        &[cdk_rsx_memory::ALLOCATOR_POLICY, cdk_rsx_collections::COLLECTIONS_POLICY, cdk_rsx_store::MODULE_POLICY],
+-    )
+-}
++const V1: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<crate::root::memory::v1::Memory>();
++const V2: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<crate::root::memory::v2::Memory>();
++pub fn v1() -> [u8; 32] { V1.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY]) }
++pub fn v2() -> [u8; 32] { V2.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY]) }
+ fn target() -> [u8; 32] {
+     if cfg!(feature = "revision-two") {
+         v2()
+diff --git a/rrt/tests/arena-probe/src/branch/memory/v1.rs b/rrt/tests/arena-probe/src/branch/memory/v1.rs
+index 19be26ea956602bf7c2e8a52ac359c2110f58238..27792ee4659a925ebf6281958dd9c5277887414d 100644
+--- a/rrt/tests/arena-probe/src/branch/memory/v1.rs
++++ b/rrt/tests/arena-probe/src/branch/memory/v1.rs
+@@ -10,6 +10,5 @@ cdk_rsx_store::module_children! {
+         pub(in crate::branch) nested:cdk_rsx_store::ChildSlot<Memory>,
+     }
+ }
+-version!(State, Children, "probe.branch.v1", "v1.rs");
+-pub(in crate::branch) const KEY: cdk_rsx_store::MemoryKey<Memory> =
+-    unsafe { cdk_rsx_store::MemoryKey::new() };
++#[cdk_rsx_store::memory(owner = crate::branch, data = State, children = Children)]
++pub struct Memory;
+diff --git a/rrt/tests/arena-probe/src/branch/memory/v2.rs b/rrt/tests/arena-probe/src/branch/memory/v2.rs
+index f448cb77c7d07f5b96dc62027fb4e3b2525663b9..126a3d4c4fdea4f39396142adaeaaf07d5e4d942 100644
+--- a/rrt/tests/arena-probe/src/branch/memory/v2.rs
++++ b/rrt/tests/arena-probe/src/branch/memory/v2.rs
+@@ -11,6 +11,5 @@ cdk_rsx_store::module_children! {
+         pub(in crate::branch) nested:cdk_rsx_store::ChildSlot<Memory>,
+     }
+ }
+-version!(State, Children, "probe.branch.v2", "v2.rs");
+-pub(in crate::branch) const KEY: cdk_rsx_store::MemoryKey<Memory> =
+-    unsafe { cdk_rsx_store::MemoryKey::new() };
++#[cdk_rsx_store::memory(owner = crate::branch, data = State, children = Children)]
++pub struct Memory;
+diff --git a/rrt/tests/arena-probe/src/leaf/memory/v1.rs b/rrt/tests/arena-probe/src/leaf/memory/v1.rs
+index c86e7521246d7b8d6f606494e57544020a2375c4..38d6d292cd99e2e891d02c1fb4db0d2ee85c9014 100644
+--- a/rrt/tests/arena-probe/src/leaf/memory/v1.rs
++++ b/rrt/tests/arena-probe/src/leaf/memory/v1.rs
+@@ -5,6 +5,5 @@ pub struct State {
+     pub(in crate::leaf) value: u64,
+     pub(in crate::leaf) bytes: Rc<Vec<u8>>,
+ }
+-version!(State, (), "probe.leaf.v1", "v1.rs");
+-pub(in crate::leaf) const KEY: cdk_rsx_store::MemoryKey<Memory> =
+-    unsafe { cdk_rsx_store::MemoryKey::new() };
++#[cdk_rsx_store::memory(owner = crate::leaf, data = State)]
++pub struct Memory;
+diff --git a/rrt/tests/arena-probe/src/leaf/memory/v2.rs b/rrt/tests/arena-probe/src/leaf/memory/v2.rs
+index ce507b182f94a331dc36f53663cc38085e4be08b..bc5f0ca159e8cbf805db2cd4b9ee60ad9818001a 100644
+--- a/rrt/tests/arena-probe/src/leaf/memory/v2.rs
++++ b/rrt/tests/arena-probe/src/leaf/memory/v2.rs
+@@ -6,6 +6,5 @@ pub struct State {
+     pub(in crate::leaf) bytes: Rc<Vec<u8>>,
+     pub(in crate::leaf) added: u64,
+ }
+-version!(State, (), "probe.leaf.v2", "v2.rs");
+-pub(in crate::leaf) const KEY: cdk_rsx_store::MemoryKey<Memory> =
+-    unsafe { cdk_rsx_store::MemoryKey::new() };
++#[cdk_rsx_store::memory(owner = crate::leaf, data = State)]
++pub struct Memory;
+diff --git a/rrt/tests/arena-probe/src/lib.rs b/rrt/tests/arena-probe/src/lib.rs
+index 92f7ede692877beaf65e0aa90c7138ae24da9779..6c95ee6aa38a6a4b16de1b518c0247f0f7ec9d68 100644
+--- a/rrt/tests/arena-probe/src/lib.rs
++++ b/rrt/tests/arena-probe/src/lib.rs
+@@ -1,8 +1,6 @@
+ //! Real nested-root version/allocator/lifecycle fixture. This is separate from
+ //! the ordinary Fourcans workload; no diagnostic method changes its work.
+ #![cfg_attr(not(target_family = "wasm"), allow(dead_code))]
+-#[macro_use]
+-mod memory_macro;
+ #[cfg(target_family = "wasm")]
+ mod admission;
+ pub mod branch;
+diff --git a/rrt/tests/arena-probe/src/memory_macro.rs b/rrt/tests/arena-probe/src/memory_macro.rs
+deleted file mode 100644
+index bc16702232911887d3ecba9863a062fbb1d1355d..0000000000000000000000000000000000000000
+--- a/rrt/tests/arena-probe/src/memory_macro.rs
++++ /dev/null
+@@ -1,22 +0,0 @@
+-// Kept with the frozen memory declarations; no application business code here.
+-macro_rules! version {
+-    ($data:ty, $children:ty, $name:literal, $file:literal) => {
+-        pub struct Memory;
+-        pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-        std::thread_local! { static PHYSICAL: std::cell::Cell<Option<[u8;32]>> = const { std::cell::Cell::new(None) }; }
+-        unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-            type Data = $data;
+-            type Children = $children;
+-            const CONTRACT: [u8;32] = cdk_rsx_memory_abi::semantic_source($name, &[
+-                include_str!($file),
+-                include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/memory_macro.rs")),
+-            ]);
+-            fn physical_contract() -> [u8;32] {
+-                PHYSICAL.with(|cache| match cache.get() {
+-                    Some(value) => value,
+-                    None => { let value=ABI.digest(); cache.set(Some(value)); value }
+-                })
+-            }
+-        }
+-    };
+-}
+diff --git a/rrt/tests/arena-probe/src/root/memory/v1.rs b/rrt/tests/arena-probe/src/root/memory/v1.rs
+index 65f80cffe523ebed2231f05643fc4397444a4159..ea1fd8cea949a8e7bdfc1ee6ed8e986c353fbd4b 100644
+--- a/rrt/tests/arena-probe/src/root/memory/v1.rs
++++ b/rrt/tests/arena-probe/src/root/memory/v1.rs
+@@ -15,6 +15,5 @@ cdk_rsx_store::module_children! {
+         pub(in crate::root) scratch:cdk_rsx_store::ChildSlot<crate::branch::memory::v1::Memory>,
+     }
+ }
+-version!(State, Children, "probe.root.v1", "v1.rs");
+-pub(in crate::root) const KEY: cdk_rsx_store::MemoryKey<Memory> =
+-    unsafe { cdk_rsx_store::MemoryKey::new() };
++#[cdk_rsx_store::memory(owner = crate::root, data = State, children = Children)]
++pub struct Memory;
+diff --git a/rrt/tests/arena-probe/src/root/memory/v2.rs b/rrt/tests/arena-probe/src/root/memory/v2.rs
+index 12bc5260dbb4190c5f8da34248ad00447befc0f8..be830696f075edc040e68fe8bf07062214445761 100644
+--- a/rrt/tests/arena-probe/src/root/memory/v2.rs
++++ b/rrt/tests/arena-probe/src/root/memory/v2.rs
+@@ -16,6 +16,5 @@ cdk_rsx_store::module_children! {
+         pub(in crate::root) scratch:cdk_rsx_store::ChildSlot<crate::branch::memory::v2::Memory>,
+     }
+ }
+-version!(State, Children, "probe.root.v2", "v2.rs");
+-pub(in crate::root) const KEY: cdk_rsx_store::MemoryKey<Memory> =
+-    unsafe { cdk_rsx_store::MemoryKey::new() };
++#[cdk_rsx_store::memory(owner = crate::root, data = State, children = Children)]
++pub struct Memory;
+diff --git a/rrt/tests/callback-probe/src/admission.rs b/rrt/tests/callback-probe/src/admission.rs
+index e2dfe3276800d8b12bf788799902422942d44f24..efaa6fad1175b8b9d47cfd1d7d95ccf3224ea470 100644
+--- a/rrt/tests/callback-probe/src/admission.rs
++++ b/rrt/tests/callback-probe/src/admission.rs
+@@ -1,42 +1,6 @@
+-//! Closed admission runs after fresh static replay and before any retained pointer.
+-use cdk_rsx_memory_abi::{Physical, catalog_digest, physical, physical_type};
+-use cdk_rsx_store::{ModuleMemory, PhysicalModule};
+-const DIRECTORY: Physical = physical::<cdk_rsx_store::PhysicalDirectory>();
+-const HEAP: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[0]);
+-const SLAB: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[1]);
+-const PAGE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[2]);
+-const FREE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[3]);
+-const RR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::RuntimeMemory>>();
+-const REACTOR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::ReactorMemory>>();
+-const TR: Physical = physical::<PhysicalModule<cdk_rsx_takt::memory::v1::RuntimeMemory>>();
+-const WORKFLOW: Physical = physical::<PhysicalModule<cdk_rsx_takt::memory::v1::Workflow<u64, u32>>>();
+-
+-fn target() -> [u8; 32] {
+-    catalog_digest(
+-        &[
+-            &DIRECTORY,
+-            &HEAP,
+-            &SLAB,
+-            &PAGE,
+-            &FREE,
+-            &crate::root::memory::current::ABI,
+-            &crate::memory::current::ABI,
+-            &RR,
+-            &REACTOR,
+-            &TR,
+-            &WORKFLOW,
+-        ],
+-        &[
+-            crate::root::memory::current::Memory::CONTRACT,
+-            crate::memory::current::Memory::CONTRACT,
+-            cdk_rsx_reactor::memory::RuntimeMemory::CONTRACT,
+-            cdk_rsx_reactor::memory::ReactorMemory::CONTRACT,
+-            cdk_rsx_takt::memory::v1::RuntimeMemory::CONTRACT,
+-            <cdk_rsx_takt::memory::v1::Workflow<u64, u32>>::CONTRACT,
+-        ],
+-        &[cdk_rsx_memory::ALLOCATOR_POLICY, cdk_rsx_collections::COLLECTIONS_POLICY, cdk_rsx_store::MODULE_POLICY],
+-    )
+-}
++//! Closed admission of the root's complete declared module closure.
++const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<crate::root::memory::v1::Memory>();
++fn target() -> [u8; 32] { CATALOG.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY]) }
+ thread_local! { static ADMITTED:std::cell::Cell<bool>=const{std::cell::Cell::new(false)}; }
+ #[unsafe(export_name = "__cdk_rsx_memory_abi_admit")]
+ pub extern "C" fn admit(upgrade: i32) -> i32 {
+diff --git a/rrt/tests/callback-probe/src/memory/v1.rs b/rrt/tests/callback-probe/src/memory/v1.rs
+index e2cca12487890ed8a55d372c87c3ccf5cc73e8b9..3daa82279f96a5da3d849c3be1153e80a349dd66 100644
+--- a/rrt/tests/callback-probe/src/memory/v1.rs
++++ b/rrt/tests/callback-probe/src/memory/v1.rs
+@@ -1,7 +1,6 @@
+ //! Complete test-observer memory. Fault controls are fixture-only.
+ use cdk_rsx::Principal;
+ use cdk_rsx_collections::{Map, RetainedData, Vec};
+-use cdk_rsx_store::{MemoryKey, ModuleMemory};
+ 
+ #[repr(C)]
+ #[derive(RetainedData)]
+@@ -21,18 +20,9 @@ pub struct State {
+     pub(crate) delivered: Vec<u8>,
+     pub(crate) native_calls: Map<u64, u64>,
+ }
++#[cdk_rsx_store::memory(owner = crate, data = State)]
+ pub struct Memory;
+-pub(crate) const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-unsafe impl ModuleMemory for Memory {
+-    type Data = State;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("callback-probe/observer/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        ABI.digest()
+-    }
+-}
++
+ impl State {
+     pub(crate) fn new() -> Self {
+         Self {
+diff --git a/rrt/tests/callback-probe/src/root/memory/v1.rs b/rrt/tests/callback-probe/src/root/memory/v1.rs
+index 1f63c21d433a97998bd471b11322e47f5611cf65..752ca8e345d5e94ffe91c9b007b8211966537712 100644
+--- a/rrt/tests/callback-probe/src/root/memory/v1.rs
++++ b/rrt/tests/callback-probe/src/root/memory/v1.rs
+@@ -1,31 +1,12 @@
+-use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory};
++use cdk_rsx_store::{ChildSlot};
++#[cdk_rsx_store::memory(owner = crate::root, data = (), children = Children)]
+ pub struct Memory;
+ cdk_rsx_store::module_children! {
+     pub struct Children {
+         pub(crate) observer: ChildSlot<crate::memory::v1::Memory>,
+-        pub(crate) reactor_runtime: ChildSlot<cdk_rsx_reactor::memory::RuntimeMemory>,
+-        pub(crate) reactor: ChildSlot<cdk_rsx_reactor::memory::ReactorMemory>,
++        pub(crate) reactor_runtime: ChildSlot<cdk_rsx_reactor::memory::v1::RuntimeMemory>,
++        pub(crate) reactor: ChildSlot<cdk_rsx_reactor::memory::v1::ReactorMemory>,
+         pub(crate) takt_runtime: ChildSlot<cdk_rsx_takt::memory::v1::RuntimeMemory>,
+         pub(crate) workflow: ChildSlot<cdk_rsx_takt::memory::v1::Workflow<u64,u32>>,
+     }
+ }
+-pub(crate) const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-unsafe impl ModuleMemory for Memory {
+-    type Data = ();
+-    type Children = Children;
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+-        "callback-probe/root/v1",
+-        &[include_str!("v1.rs")],
+-        &[
+-            crate::memory::v1::Memory::CONTRACT,
+-            cdk_rsx_reactor::memory::RuntimeMemory::CONTRACT,
+-            cdk_rsx_reactor::memory::ReactorMemory::CONTRACT,
+-            cdk_rsx_takt::memory::v1::RuntimeMemory::CONTRACT,
+-            <cdk_rsx_takt::memory::v1::Workflow<u64, u32>>::CONTRACT,
+-        ],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        ABI.digest()
+-    }
+-}
+diff --git a/rrts/Cargo.lock b/rrts/Cargo.lock
+index 8b02ab355cfba5a788945a70ec1921055b4227c1..34160c82c69f0fcf2a3d16e8f822c45ac445bc24 100644
+--- a/rrts/Cargo.lock
++++ b/rrts/Cargo.lock
+@@ -184,6 +184,7 @@ dependencies = [
+  "ic-wire-derive",
+  "postcard",
+  "serde",
++ "serde_derive",
+  "serde_json",
+ ]
+ 
+@@ -366,11 +367,22 @@ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx-executor",
+  "cdk-rsx-memory",
++ "cdk-rsx-memory-abi",
+  "cdk-rsx-platform",
+  "cdk-rsx-stable",
++ "cdk-rsx-store-derive",
+  "sha2",
+ ]
+ 
++[[package]]
++name = "cdk-rsx-store-derive"
++version = "0.1.0"
++dependencies = [
++ "proc-macro2",
++ "quote",
++ "syn 2.0.119",
++]
++
+ [[package]]
+ name = "cdk-rsx-sys"
+ version = "0.1.0"
+@@ -393,8 +405,10 @@ dependencies = [
+  "cdk-rsx-macros",
+  "ic_principal",
+  "serde",
++ "serde_derive",
+  "serde_bytes",
+  "serde_json",
++ "sha2",
+ ]
+ 
+ [[package]]
+diff --git a/rrts/bench/fourcans/src/admissions/memory/mod.rs b/rrts/bench/fourcans/src/admissions/memory/mod.rs
+index f1facd90751e9ee00704982546ee9b566639449d..c6ffe63eef88a395c4882dc9fd88bb0d32997fcb 100644
+--- a/rrts/bench/fourcans/src/admissions/memory/mod.rs
++++ b/rrts/bench/fourcans/src/admissions/memory/mod.rs
+@@ -1,8 +1,8 @@
+ pub mod v1;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, stable::binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, stable::binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ pub fn new<'s>(scope: &Scope<'s>, owner: cdk_rsx::Principal) -> Result<Detached<'s, Memory>> {
+     Ok(cdk_rsx_store::stable::create(scope, 
+         &KEY,
+diff --git a/rrts/bench/fourcans/src/admissions/memory/v1.rs b/rrts/bench/fourcans/src/admissions/memory/v1.rs
+index a40867fd990a29b98cd0d85ed13c99230a4ea5be..c4066d56bcc4cf39cd21ff87ab80a47a489fa568 100644
+--- a/rrts/bench/fourcans/src/admissions/memory/v1.rs
++++ b/rrts/bench/fourcans/src/admissions/memory/v1.rs
+@@ -61,28 +61,5 @@ pub struct Data {
+     pub(in crate::admissions) next_to_start: usize,
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::admissions, stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! { static DIGEST: std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)}; }
+-// SAFETY: the complete version record admits retained data only, with no child
+-// owners or process-local bindings. Its actual cell graph is const certified.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = cdk_rsx_store::stable::Record<Data>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/admissions/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|c| {
+-            if let Some(d) = c.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                c.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+-
+-// SAFETY: this marker selects the complete fixed stable record above.
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for Memory { type StableData = Data; }
+diff --git a/rrts/bench/fourcans/src/config/memory/mod.rs b/rrts/bench/fourcans/src/config/memory/mod.rs
+index 16dbcc943c508eadd1dac5d56e14f5960c710148..332e47501b2c6ef72853f588329ee6e437cd9e3a 100644
+--- a/rrts/bench/fourcans/src/config/memory/mod.rs
++++ b/rrts/bench/fourcans/src/config/memory/mod.rs
+@@ -1,8 +1,8 @@
+ pub mod v1;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, stable::binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, stable::binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ pub fn new<'s>(scope: &Scope<'s>) -> Result<Detached<'s, Memory>> {
+     Ok(cdk_rsx_store::stable::create(scope, &KEY, v1::Data::default())?)
+ }
+diff --git a/rrts/bench/fourcans/src/config/memory/v1.rs b/rrts/bench/fourcans/src/config/memory/v1.rs
+index 1560d615997d5231e85f8c40caa6910dde200e2a..199173bee809831c80e8788349347cc3d7ab984d 100644
+--- a/rrts/bench/fourcans/src/config/memory/v1.rs
++++ b/rrts/bench/fourcans/src/config/memory/v1.rs
+@@ -16,28 +16,5 @@ pub struct Data {
+     pub(in crate::config) counters: (u64, u64),
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::config, stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! { static DIGEST: std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)}; }
+-// SAFETY: the complete version record admits retained data only, with no child
+-// owners or process-local bindings. Its actual cell graph is const certified.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = cdk_rsx_store::stable::Record<Data>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/config/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|c| {
+-            if let Some(d) = c.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                c.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+-
+-// SAFETY: this marker selects the complete fixed stable record above.
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for Memory { type StableData = Data; }
+diff --git a/rrts/bench/fourcans/src/flows/memory/v1.rs b/rrts/bench/fourcans/src/flows/memory/v1.rs
+index 948f587bed1dc204569ea105b49ddcf807d5d12c..49fafa033b270041d6793d668a314aea08910e68 100644
+--- a/rrts/bench/fourcans/src/flows/memory/v1.rs
++++ b/rrts/bench/fourcans/src/flows/memory/v1.rs
+@@ -1,5 +1,5 @@
+ //! Complete owning composition for one shared Takt runtime and seven engines.
+-use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, PhysicalModule};
++use cdk_rsx_store::ChildSlot;
+ #[repr(C)]
+ #[derive(cdk_rsx_common::stable::StableValue, cdk_rsx_stable::Codec)]
+ pub struct Data {
+@@ -15,27 +15,5 @@ cdk_rsx_store::module_children! {pub struct Children{
+     pub(in crate::flows) fanout:ChildSlot<crate::workflows::fanout::memory::v1::Memory>,
+     pub(in crate::flows) relay:ChildSlot<crate::workflows::relay::memory::v1::Memory>,
+ }}
++#[cdk_rsx_store::memory(owner = crate::flows, children = Children, stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct Memory;
+-pub(in crate::flows) const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-thread_local! {static PHYSICAL:std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)};}
+-unsafe impl ModuleMemory for Memory {
+-    type Data = cdk_rsx_store::stable::Record<Data>;
+-    type Children = Children;
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/flows/memory/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        PHYSICAL.with(|cache| {
+-            if let Some(d) = cache.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                cache.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+-
+-// SAFETY: this marker selects the complete fixed stable record above.
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for Memory { type StableData = Data; }
+diff --git a/rrts/bench/fourcans/src/ledger/memory/mod.rs b/rrts/bench/fourcans/src/ledger/memory/mod.rs
+index 172c039aaa31a2f89d5eb2707c65bda8d2b4d702..3326cfe52edae86142f137b55d81dbf8c210fb05 100644
+--- a/rrts/bench/fourcans/src/ledger/memory/mod.rs
++++ b/rrts/bench/fourcans/src/ledger/memory/mod.rs
+@@ -1,8 +1,8 @@
+ pub mod v1;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, stable::binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, stable::binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ pub fn new<'s>(scope: &Scope<'s>, owner: cdk_rsx::Principal) -> Result<Detached<'s, Memory>> {
+     Ok(cdk_rsx_store::stable::create(scope, 
+         &KEY,
+diff --git a/rrts/bench/fourcans/src/ledger/memory/v1.rs b/rrts/bench/fourcans/src/ledger/memory/v1.rs
+index ad33f9d0bec2a239d2d93d21ad13926b5f26ad20..632edfc98d75f3cdca1d3be2170d0aae181c5b5c 100644
+--- a/rrts/bench/fourcans/src/ledger/memory/v1.rs
++++ b/rrts/bench/fourcans/src/ledger/memory/v1.rs
+@@ -11,28 +11,5 @@ pub struct Data {
+     pub(in crate::ledger) last_caller: Principal,
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::ledger, stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! { static DIGEST: std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)}; }
+-// SAFETY: the complete version record admits retained data only, with no child
+-// owners or process-local bindings. Its actual cell graph is const certified.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = cdk_rsx_store::stable::Record<Data>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/ledger/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|c| {
+-            if let Some(d) = c.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                c.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+-
+-// SAFETY: this marker selects the complete fixed stable record above.
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for Memory { type StableData = Data; }
+diff --git a/rrts/bench/fourcans/src/root/admission.rs b/rrts/bench/fourcans/src/root/admission.rs
+index 8d35c760f304b2d259d0416d44013547020cfd94..d26df22b2caf8423ce82d86dea689e53afbc3fc7 100644
+--- a/rrts/bench/fourcans/src/root/admission.rs
++++ b/rrts/bench/fourcans/src/root/admission.rs
+@@ -1,80 +1,8 @@
+-//! Closed actual-target catalog; runs before any allocator/directory pointer.
+-use super::memory;
+-use cdk_rsx_memory_abi::{Physical, catalog_digest, physical, physical_type};
+-use cdk_rsx_store::{ModuleMemory, PhysicalModule};
++//! Closed actual-target catalog derived from the frozen owning module graph.
+ include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
+-const DIRECTORY: Physical = physical::<cdk_rsx_store::PhysicalDirectory>();
+-const HEAP: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[0]);
+-const SLAB: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[1]);
+-const PAGE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[2]);
+-const FREE: Physical = physical_type(cdk_rsx_memory::allocator_layout_types()[3]);
+-const ROOT: Physical = physical::<PhysicalModule<memory::Memory>>();
+-const FLOWS: Physical = physical::<PhysicalModule<crate::flows::memory::Memory>>();
+-const REACTOR_RUNTIME: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::RuntimeMemory>>();
+-const REACTOR: Physical = physical::<PhysicalModule<cdk_rsx_reactor::memory::ReactorMemory>>();
+-const RECHAIN: Physical = physical::<PhysicalModule<cdk_rsx_rechain::memory::Memory>>();
+-const REPLAY: Physical = physical::<PhysicalModule<cdk_rsx_rechain::idempotency::memory::Memory>>();
+-const WORK: Physical = physical::<PhysicalModule<crate::ledger::memory::Memory>>();
+-const CONFIG: Physical = physical::<PhysicalModule<crate::config::memory::Memory>>();
+-const ADMISSIONS: Physical = physical::<PhysicalModule<crate::admissions::memory::Memory>>();
+-const TAKT_RUNTIME: Physical = physical::<PhysicalModule<cdk_rsx_takt::memory::v1::RuntimeMemory>>();
+-const LOCAL: Physical = physical::<PhysicalModule<crate::workflows::local::memory::v1::Memory>>();
+-const PARALLEL: Physical =
+-    physical::<PhysicalModule<crate::workflows::parallel::memory::v1::Memory>>();
+-const SEQUENCE: Physical =
+-    physical::<PhysicalModule<crate::workflows::sequence::memory::v1::Memory>>();
+-const SCHEDULED: Physical =
+-    physical::<PhysicalModule<crate::workflows::scheduled::memory::v1::Memory>>();
+-const CHILD: Physical = physical::<PhysicalModule<crate::workflows::child::memory::v1::Memory>>();
+-const FANOUT: Physical = physical::<PhysicalModule<crate::workflows::fanout::memory::v1::Memory>>();
+-const RELAY: Physical = physical::<PhysicalModule<crate::workflows::relay::memory::v1::Memory>>();
++const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<super::memory::v1::Memory>();
+ pub fn catalog() -> [u8; 32] {
+-    catalog_digest(
+-        &[
+-            &DIRECTORY,
+-            &HEAP,
+-            &SLAB,
+-            &PAGE,
+-            &FREE,
+-            &ROOT,
+-            &FLOWS,
+-            &REACTOR_RUNTIME,
+-            &REACTOR,
+-            &RECHAIN,
+-            &REPLAY,
+-            &WORK,
+-            &CONFIG,
+-            &ADMISSIONS,
+-            &TAKT_RUNTIME,
+-            &LOCAL,
+-            &PARALLEL,
+-            &SEQUENCE,
+-            &SCHEDULED,
+-            &CHILD,
+-            &FANOUT,
+-            &RELAY,
+-        ],
+-        &[
+-            memory::Memory::CONTRACT,
+-            crate::flows::memory::Memory::CONTRACT,
+-            cdk_rsx_reactor::memory::RuntimeMemory::CONTRACT,
+-            cdk_rsx_reactor::memory::ReactorMemory::CONTRACT,
+-            cdk_rsx_rechain::memory::Memory::CONTRACT,
+-            cdk_rsx_rechain::idempotency::memory::Memory::CONTRACT,
+-            crate::ledger::memory::Memory::CONTRACT,
+-            crate::config::memory::Memory::CONTRACT,
+-            crate::admissions::memory::Memory::CONTRACT,
+-            cdk_rsx_takt::memory::v1::RuntimeMemory::CONTRACT,
+-            crate::workflows::local::memory::v1::Memory::CONTRACT,
+-            crate::workflows::parallel::memory::v1::Memory::CONTRACT,
+-            crate::workflows::sequence::memory::v1::Memory::CONTRACT,
+-            crate::workflows::scheduled::memory::v1::Memory::CONTRACT,
+-            crate::workflows::child::memory::v1::Memory::CONTRACT,
+-            crate::workflows::fanout::memory::v1::Memory::CONTRACT,
+-            crate::workflows::relay::memory::v1::Memory::CONTRACT,
+-        ],
+-        &[cdk_rsx_memory::ALLOCATOR_POLICY, cdk_rsx_common::stable::COLLECTIONS_POLICY, cdk_rsx_store::MODULE_POLICY, cdk_rsx_stable::STABLE_POLICY, cdk_rsx_common::stable::CARRIER_POLICY, GRAPH_POLICY],
+-    )
++    CATALOG.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY, GRAPH_POLICY])
+ }
+ thread_local! {static ADMITTED:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
+ #[unsafe(export_name = "__cdk_rsx_memory_abi_admit")]
+diff --git a/rrts/bench/fourcans/src/root/memory/mod.rs b/rrts/bench/fourcans/src/root/memory/mod.rs
+index 37bcf3f375752de203f832f5104d834b61fdc0ee..a762f786841bb2d22b1072563c4b286731da12a0 100644
+--- a/rrts/bench/fourcans/src/root/memory/mod.rs
++++ b/rrts/bench/fourcans/src/root/memory/mod.rs
+@@ -1,2 +1,10 @@
+ pub mod v1;
+ pub use v1::Memory;
++
++#[cfg(test)]
++#[test]
++fn complete_library_and_seven_workflow_catalog_is_compiled() {
++    const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<v1::Memory>();
++    assert_eq!(CATALOG.module_count(), 17);
++    assert_ne!(CATALOG.digest(&[cdk_rsx_collections::COLLECTIONS_POLICY]), [0; 32]);
++}
+diff --git a/rrts/bench/fourcans/src/root/memory/v1.rs b/rrts/bench/fourcans/src/root/memory/v1.rs
+index bef702553348f4e93a2e70afa69b9995141c49b1..a6f8373c8f7f10b8d477097fbe80d0c1c207e52d 100644
+--- a/rrts/bench/fourcans/src/root/memory/v1.rs
++++ b/rrts/bench/fourcans/src/root/memory/v1.rs
+@@ -1,6 +1,6 @@
+ //! Complete actor root: immutable admitted configuration and opaque module owners.
+ use cdk_rsx::Principal;
+-use cdk_rsx_store::{ChildSlot, MemoryKey, ModuleMemory, PhysicalModule};
++use cdk_rsx_store::ChildSlot;
+ #[repr(C)]
+ #[derive(Clone, Copy, cdk_rsx_common::stable::StableValue, cdk_rsx_stable::Codec)]
+ pub struct Data {
+@@ -10,36 +10,14 @@ pub struct Data {
+     pub(in crate::root) settings: cdk_rsx_reactor::memory::v1::Settings,
+ }
+ cdk_rsx_store::module_children! {pub struct Children{
+-    pub(in crate::root) reactor_runtime:ChildSlot<cdk_rsx_reactor::memory::RuntimeMemory>,
+-    pub(in crate::root) reactor:ChildSlot<cdk_rsx_reactor::memory::ReactorMemory>,
+-    pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::memory::Memory>,
+-    pub(in crate::root) replay:ChildSlot<cdk_rsx_rechain::idempotency::memory::Memory>,
+-    pub(in crate::root) work:ChildSlot<crate::ledger::memory::Memory>,
+-    pub(in crate::root) config:ChildSlot<crate::config::memory::Memory>,
+-    pub(in crate::root) admissions:ChildSlot<crate::admissions::memory::Memory>,
+-    pub(in crate::root) flows:ChildSlot<crate::flows::memory::Memory>,
++    pub(in crate::root) reactor_runtime:ChildSlot<cdk_rsx_reactor::memory::v1::RuntimeMemory>,
++    pub(in crate::root) reactor:ChildSlot<cdk_rsx_reactor::memory::v1::ReactorMemory>,
++    pub(in crate::root) rechain:ChildSlot<cdk_rsx_rechain::memory::v1::Memory>,
++    pub(in crate::root) replay:ChildSlot<cdk_rsx_rechain::idempotency::memory::v1::Memory>,
++    pub(in crate::root) work:ChildSlot<crate::ledger::memory::v1::Memory>,
++    pub(in crate::root) config:ChildSlot<crate::config::memory::v1::Memory>,
++    pub(in crate::root) admissions:ChildSlot<crate::admissions::memory::v1::Memory>,
++    pub(in crate::root) flows:ChildSlot<crate::flows::memory::v1::Memory>,
+ }}
++#[cdk_rsx_store::memory(owner = crate::root, children = Children, stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct Memory;
+-pub(in crate::root) const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<PhysicalModule<Memory>>();
+-thread_local! {static PHYSICAL:std::cell::Cell<Option<[u8;32]>>=const{std::cell::Cell::new(None)};}
+-unsafe impl ModuleMemory for Memory {
+-    type Data = cdk_rsx_store::stable::Record<Data>;
+-    type Children = Children;
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("fourcans/root/memory/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        PHYSICAL.with(|cache| {
+-            if let Some(d) = cache.get() {
+-                d
+-            } else {
+-                let d = ABI.digest();
+-                cache.set(Some(d));
+-                d
+-            }
+-        })
+-    }
+-}
+-
+-// SAFETY: this marker selects the complete fixed stable record above.
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for Memory { type StableData = Data; }
+diff --git a/rrts/crates/cdk-rsx-rrts-common/src/stable.rs b/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
+index d4439ca6f08cd488a63466d02a6f9b0fbcf2e8af..922ec70da9d3f67dbd93cb666a921b46d90b3356 100644
+--- a/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
++++ b/rrts/crates/cdk-rsx-rrts-common/src/stable.rs
+@@ -13,7 +13,15 @@ pub mod profile;
+ pub use cdk_rsx_collections::stable::{Map, Queue, Set, Vec, retire, replace};
+ pub use cdk_rsx_stable::StableValue;
+ pub use cdk_rsx_collections::COLLECTIONS_POLICY;
+-pub const CARRIER_POLICY:[u8;32]=cdk_rsx_memory_abi::semantic_source("rrts/stable-carriers/v1", &[include_str!("stable.rs")]);
++pub const CARRIER_POLICY: [u8; 32] = carrier_policy(cdk_rsx::wire::WIRE_POLICY);
++
++const fn carrier_policy(wire_policy: [u8; 32]) -> [u8; 32] {
++    cdk_rsx_memory_abi::semantic_contract(
++        "rrts/stable-carriers/v1",
++        &[include_str!("stable.rs")],
++        &[wire_policy],
++    )
++}
+ 
+ /// # Safety
+ /// A decoded snapshot has no additional owning edges. Callers must keep it
+@@ -299,3 +307,56 @@ impl<T> ReadOptionExt<T> for Option<cdk_rsx_collections::stable::Read<'_,T>> {
+  fn copied(self)->Option<T> where T:Copy { self.map(|value|*value) }
+  fn cloned(self)->Option<T> where T:Clone { self.map(|value|(*value).clone()) }
+ }
++
++#[cfg(test)]
++mod policy_tests {
++    use super::{CARRIER_POLICY, carrier_policy};
++    use cdk_rsx_memory_abi::CatalogSpec;
++    use cdk_rsx_stable::Codec;
++    use cdk_rsx_store::{Catalog, ChildSlot, ModuleMemory, catalog};
++
++    const fn selected_carrier_policy(changed: bool) -> [u8; 32] {
++        if changed {
++            let mut wire = cdk_rsx::wire::WIRE_POLICY;
++            wire[0] ^= 1;
++            carrier_policy(wire)
++        } else {
++            CARRIER_POLICY
++        }
++    }
++
++    #[cdk_rsx_store::memory(
++        owner = crate::stable::policy_tests,
++        data = super::Payload<u64>,
++        stable,
++        dependencies = [selected_carrier_policy(CHANGED)]
++    )]
++    struct Memory<const CHANGED: bool>;
++
++    #[cdk_rsx_store::memory(
++        owner = crate::stable::policy_tests,
++        data = (),
++        children = ChildSlot<Memory<CHANGED>>,
++        dependencies = [[0; 32]]
++    )]
++    struct Root<const CHANGED: bool>;
++
++    #[test]
++    fn changed_wire_interpretation_rejects_equal_size_carriers_through_the_root() {
++        const CURRENT: Catalog = catalog::<Root<false>>();
++        const CHANGED: Catalog = catalog::<Root<true>>();
++        assert_eq!(CARRIER_POLICY, carrier_policy(cdk_rsx::wire::WIRE_POLICY));
++        assert_ne!(CARRIER_POLICY, selected_carrier_policy(true));
++        assert_eq!(Memory::<false>::STABLE_SIZE, Some(super::Payload::<u64>::SIZE as u64));
++        assert_eq!(Memory::<false>::STABLE_SIZE, Memory::<true>::STABLE_SIZE);
++        assert_eq!(Memory::<false>::physical_contract(), Memory::<true>::physical_contract());
++        assert_ne!(Memory::<false>::CONTRACT, Memory::<true>::CONTRACT);
++        // The root's own declaration and bytes are identical. Only its child's
++        // Wire dependency changes, and closed traversal must carry that change.
++        assert_eq!(Root::<false>::physical_contract(), Root::<true>::physical_contract());
++        assert_eq!(Root::<false>::CONTRACT, Root::<true>::CONTRACT);
++        assert_eq!(CURRENT.module_count(), 2);
++        assert_eq!(CHANGED.module_count(), 2);
++        assert_ne!(CURRENT.digest(&[]), CHANGED.digest(&[]));
++    }
++}
+diff --git a/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/mod.rs b/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/mod.rs
+index f2da22f217e402f330230bdf7a0c17d8d3f51b7f..97e46dbfec983783987bbee93f9e53a38b873d18 100644
+--- a/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/mod.rs
++++ b/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/mod.rs
+@@ -2,10 +2,9 @@
+ pub mod v1;
+ use cdk_rsx::Principal;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, Scope};
++use cdk_rsx_store::{Detached, Scope};
+ pub use v1::{ReactorMemory, RuntimeMemory};
+-pub(in crate::transport) const RUNTIME_KEY: MemoryKey<RuntimeMemory> = unsafe { MemoryKey::new() };
+-pub(in crate::transport) const REACTOR_KEY: MemoryKey<ReactorMemory> = unsafe { MemoryKey::new() };
++pub(in crate::transport) use v1::{RUNTIME_KEY, REACTOR_KEY};
+ pub fn new_runtime<'s>(
+     scope: &Scope<'s>,
+     canister: Principal,
+diff --git a/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/v1.rs b/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/v1.rs
+index 462aa0b12020fc609ccb5d64d223c469072d1ede..131d5575a91ab1b569be8ff3b81fc728a0d6fa2b 100644
+--- a/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/v1.rs
++++ b/rrts/crates/cdk-rsx-rrts-reactor/src/transport/memory/v1.rs
+@@ -385,58 +385,10 @@ impl State {
+     }
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::transport, data = Indexes, key = RUNTIME_KEY, stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct RuntimeMemory;
++#[cdk_rsx_store::memory(owner = crate::transport, data = State, key = REACTOR_KEY, stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct ReactorMemory;
+-pub const RUNTIME_ABI: cdk_rsx_memory_abi::Physical =
+-    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<RuntimeMemory>>();
+-pub const REACTOR_ABI: cdk_rsx_memory_abi::Physical =
+-    cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<ReactorMemory>>();
+-thread_local! {
+-    static RUNTIME_DIGEST: std::cell::Cell<Option<[u8;32]>> = const { std::cell::Cell::new(None) };
+-    static REACTOR_DIGEST: std::cell::Cell<Option<[u8;32]>> = const { std::cell::Cell::new(None) };
+-}
+-// SAFETY: the complete schemas contain retained data only and no hidden module
+-// attachments. Their actual allocated cell graphs are const-certified above.
+-unsafe impl cdk_rsx_store::ModuleMemory for RuntimeMemory {
+-    type Data = cdk_rsx_store::stable::Record<Indexes>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("cdk-rsx-reactor/runtime/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        RUNTIME_DIGEST.with(|cached| {
+-            if let Some(digest) = cached.get() {
+-                digest
+-            } else {
+-                let digest = RUNTIME_ABI.digest();
+-                cached.set(Some(digest));
+-                digest
+-            }
+-        })
+-    }
+-}
+-unsafe impl cdk_rsx_store::ModuleMemory for ReactorMemory {
+-    type Data = cdk_rsx_store::stable::Record<State>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] =
+-        cdk_rsx_memory_abi::semantic_source("cdk-rsx-reactor/transport/v1", &[include_str!("v1.rs")]);
+-    fn physical_contract() -> [u8; 32] {
+-        REACTOR_DIGEST.with(|cached| {
+-            if let Some(digest) = cached.get() {
+-                digest
+-            } else {
+-                let digest = REACTOR_ABI.digest();
+-                cached.set(Some(digest));
+-                digest
+-            }
+-        })
+-    }
+-}
+-
+-// SAFETY: this marker selects the complete fixed stable record above.
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for ReactorMemory { type StableData = State; }
+-
+-// SAFETY: this marker selects the complete fixed stable record above.
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for RuntimeMemory { type StableData = Indexes; }
+ 
+ 
+ 
+diff --git a/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/mod.rs b/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/mod.rs
+index 07e830bd858f97f6d923bf667f9748af5ce9ea86..f563d392939a591ba8f96dce0f1726cb4c0c8fbd 100644
+--- a/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/mod.rs
++++ b/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/mod.rs
+@@ -1,9 +1,9 @@
+ //! Participant replay owner boundary. The key never leaves this memory folder.
+ pub mod v1;
+ use cdk_rsx_common::Result;
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, stable::binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, stable::binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ 
+ pub fn new<'s>(scope: &Scope<'s>, chain: u8, max_records: u64) -> Result<Detached<'s, Memory>> {
+     cdk_rsx_store::stable::create(scope, 
+diff --git a/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/v1.rs b/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/v1.rs
+index 8783521801964749f83ef733cc861924e28558d0..e9d8d1df2d7c58dbbd768f489557366fbff0016e 100644
+--- a/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/v1.rs
++++ b/rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/memory/v1.rs
+@@ -20,32 +20,5 @@ pub struct Data {
+     pub(in crate::idempotency) records: Map<[u8; 32], Record>,
+     pub(in crate::idempotency) expiration: Set<ExpiryKey>,
+ }
++#[cdk_rsx_store::memory(owner = crate::idempotency::memory, sources = [include_str!("../identity.rs")], stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! {
+-    static DIGEST: std::cell::Cell<Option<[u8; 32]>> = const { std::cell::Cell::new(None) };
+-}
+-// SAFETY: all state is admitted scalar/retained container data; there are no
+-// owning module handles. The const certificate follows both private trees.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = cdk_rsx_store::stable::Record<Data>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+-        "cdk-rsx-rechain/idempotency/v1",
+-        &[include_str!("v1.rs"), include_str!("../identity.rs")],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|cached| {
+-            if let Some(digest) = cached.get() {
+-                digest
+-            } else {
+-                let digest = ABI.digest();
+-                cached.set(Some(digest));
+-                digest
+-            }
+-        })
+-    }
+-}
+-
+-// SAFETY: this marker selects the complete fixed stable record above.
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for Memory { type StableData = Data; }
+diff --git a/rrts/crates/cdk-rsx-rrts-rechain/src/memory/mod.rs b/rrts/crates/cdk-rsx-rrts-rechain/src/memory/mod.rs
+index 94b04bade61e874754b000a6c6fd610382ffaca2..99213608aa090b1a0c71f185524a3ec543a54372 100644
+--- a/rrts/crates/cdk-rsx-rrts-rechain/src/memory/mod.rs
++++ b/rrts/crates/cdk-rsx-rrts-rechain/src/memory/mod.rs
+@@ -1,9 +1,9 @@
+ //! Owner-private state construction and projection. Parents attach Memory only.
+ pub mod v1;
+ use crate::{ChainConfig, Result};
+-use cdk_rsx_store::{Detached, MemoryKey, ModuleRef, Scope, stable::binding::Memory as Binding};
++use cdk_rsx_store::{Detached, ModuleRef, Scope, stable::binding::Memory as Binding};
+ pub use v1::Memory;
+-const KEY: MemoryKey<Memory> = unsafe { MemoryKey::new() };
++use v1::KEY;
+ 
+ pub(crate) fn limits(value: crate::Limits) -> v1::SavedLimits {
+     v1::SavedLimits {
+diff --git a/rrts/crates/cdk-rsx-rrts-rechain/src/memory/v1.rs b/rrts/crates/cdk-rsx-rrts-rechain/src/memory/v1.rs
+index cbd34556c8b290e9bb53282e1e18ebfaacba4a03..54f50b5dc930df496359a20cda57f810458707b8 100644
+--- a/rrts/crates/cdk-rsx-rrts-rechain/src/memory/v1.rs
++++ b/rrts/crates/cdk-rsx-rrts-rechain/src/memory/v1.rs
+@@ -53,32 +53,5 @@ pub struct Data {
+     pub(crate) chains: Map<u8, ChainState>,
+ }
+ 
++#[cdk_rsx_store::memory(owner = crate::memory, sources = [include_str!("../block.rs")], stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct Memory;
+-pub const ABI: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Memory>>();
+-thread_local! {
+-    static DIGEST: std::cell::Cell<Option<[u8; 32]>> = const { std::cell::Cell::new(None) };
+-}
+-// SAFETY: Data contains only admitted retained values, with no module owners or
+-// executable pointers. The const physical graph covers the complete module cell.
+-unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+-    type Data = cdk_rsx_store::stable::Record<Data>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_source(
+-        "cdk-rsx-rechain/history/v1",
+-        &[include_str!("v1.rs"), include_str!("../block.rs")],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        DIGEST.with(|cached| {
+-            if let Some(digest) = cached.get() {
+-                digest
+-            } else {
+-                let digest = ABI.digest();
+-                cached.set(Some(digest));
+-                digest
+-            }
+-        })
+-    }
+-}
+-
+-// SAFETY: this marker selects the complete fixed stable record above.
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for Memory { type StableData = Data; }
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs b/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs
+index 1b661fe91c72066571fceceb6cefa053e968f2a3..9e2fd115888629e85452bd0475efa105d2fe80c7 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs
++++ b/rrts/crates/cdk-rsx-rrts-takt/src/memory/v1.rs
+@@ -47,12 +47,9 @@ scalar_contract!(
+ );
+ 
+ /// Opaque owner contract for one complete typed workflow memory.
+-pub struct Workflow<D: PayloadContract, E: PayloadContract>(
+-    std::marker::PhantomData<fn() -> (D, E)>,
+-);
++#[cdk_rsx_store::memory(owner = crate::memory, data = State<D, E>, sources = [include_str!("cell.rs"), include_str!("node_table.rs")], dependencies = [D::CONTRACT, E::CONTRACT, cdk_rsx_common::stable::CARRIER_POLICY], stable)]
++pub struct Workflow<D: PayloadContract, E: PayloadContract>;
+ impl<D: PayloadContract, E: PayloadContract> Workflow<D, E> {
+-    const KEY: cdk_rsx_store::MemoryKey<Self> = unsafe { cdk_rsx_store::MemoryKey::new() };
+-    const PHYSICAL: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Self>>();
+     pub fn create<'s>(
+         scope: &cdk_rsx_store::Scope<'s>,
+     ) -> cdk_rsx_store::Result<cdk_rsx_store::Detached<'s, Self>> {
+@@ -64,24 +61,6 @@ impl<D: PayloadContract, E: PayloadContract> Workflow<D, E> {
+         cdk_rsx_store::stable::binding::Memory::bind(reference, &Self::KEY)
+     }
+ }
+-// SAFETY: complete data is admitted below, owns no child attachments, and uses
+-// its compiler-reflected full physical closure plus frozen payload dependencies.
+-unsafe impl<D: PayloadContract, E: PayloadContract> cdk_rsx_store::ModuleMemory for Workflow<D, E> {
+-    type Data = cdk_rsx_store::stable::Record<State<D, E>>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+-        "takt/workflow/memory/v1",
+-        &[
+-            include_str!("v1.rs"),
+-            include_str!("cell.rs"),
+-            include_str!("node_table.rs"),
+-        ],
+-        &[D::CONTRACT, E::CONTRACT],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        Self::PHYSICAL.digest()
+-    }
+-}
+ 
+ /// Unique stable interior cell. Temporary Rc aliases do not own this cell.
+ #[repr(transparent)]
+@@ -444,10 +423,9 @@ impl Default for RuntimeState {
+     }
+ }
+ /// Opaque owner contract for the one shared canister-wide Takt Runtime.
++#[cdk_rsx_store::memory(owner = crate::memory, data = RuntimeState, key = associated, sources = [include_str!("cell.rs"), include_str!("node_table.rs")], stable, dependencies = [cdk_rsx_common::stable::CARRIER_POLICY])]
+ pub struct RuntimeMemory;
+ impl RuntimeMemory {
+-    const KEY: cdk_rsx_store::MemoryKey<Self> = unsafe { cdk_rsx_store::MemoryKey::new() };
+-    const PHYSICAL: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<cdk_rsx_store::PhysicalModule<Self>>();
+     pub fn create<'s>(
+         scope: &cdk_rsx_store::Scope<'s>,
+     ) -> cdk_rsx_store::Result<cdk_rsx_store::Detached<'s, Self>> {
+@@ -459,27 +437,11 @@ impl RuntimeMemory {
+         cdk_rsx_store::stable::binding::Memory::bind(reference, &Self::KEY)
+     }
+ }
+-// SAFETY: this complete data-only record has no module children or callbacks.
+-unsafe impl cdk_rsx_store::ModuleMemory for RuntimeMemory {
+-    type Data = cdk_rsx_store::stable::Record<RuntimeState>;
+-    type Children = ();
+-    const CONTRACT: [u8; 32] = cdk_rsx_memory_abi::semantic_contract(
+-        "takt/runtime/memory/v1",
+-        &[
+-            include_str!("v1.rs"),
+-            include_str!("cell.rs"),
+-            include_str!("node_table.rs"),
+-        ],
+-        &[],
+-    );
+-    fn physical_contract() -> [u8; 32] {
+-        Self::PHYSICAL.digest()
+-    }
+-}
++
+ 
+ // SAFETY: these opaque markers select their complete stable records.
+-unsafe impl<D: PayloadContract, E: PayloadContract> cdk_rsx_store::stable::ModuleMemory for Workflow<D,E> { type StableData = State<D,E>; }
+-unsafe impl cdk_rsx_store::stable::ModuleMemory for RuntimeMemory { type StableData = RuntimeState; }
++
++
+ 
+ impl Clone for SavedRequest { fn clone(&self)->Self { unsafe { cdk_rsx_common::stable::snapshot(self) } } }
+ 
+diff --git a/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/Cargo.lock b/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/Cargo.lock
+index e7126e1609f5c5811b5c792f6066b9ed9b13110b..cb5e3d4f3df59660c729b468aa148115a163ecb3 100644
+--- a/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/Cargo.lock
++++ b/rrts/crates/cdk-rsx-rrts-takt/tests/state-contract/Cargo.lock
+@@ -61,6 +61,7 @@ dependencies = [
+  "ic-wire-derive",
+  "postcard",
+  "serde",
++ "serde_derive",
+  "serde_json",
+ ]
+ 
+@@ -217,8 +218,10 @@ dependencies = [
+  "cdk-rsx-macros",
+  "ic_principal",
+  "serde",
++ "serde_derive",
+  "serde_bytes",
+  "serde_json",
++ "sha2",
+ ]
+ 
+ [[package]]
+diff --git a/ver1/Cargo.lock b/ver1/Cargo.lock
+index e17421c27d9093b1ba25a7378e7032a928765ffc..79fd8a34d2886268190191d9ae39c9c0577a35ab 100644
+--- a/ver1/Cargo.lock
++++ b/ver1/Cargo.lock
+@@ -252,6 +252,7 @@ dependencies = [
+  "ic-wire-derive",
+  "postcard",
+  "serde",
++ "serde_derive",
+  "serde_json",
+ ]
+ 
+@@ -420,8 +421,10 @@ dependencies = [
+  "ic-wire",
+  "ic_principal",
+  "serde",
++ "serde_derive",
+  "serde_bytes",
+  "serde_json",
++ "sha2",
+ ]
+ 
+ [[package]]
+diff --git a/ver1/crates/cdk-rsx-ic-wire/Cargo.toml b/ver1/crates/cdk-rsx-ic-wire/Cargo.toml
+index 0be67d880d8fdf0f3ec62896579fb428618a34a3..bb678c508c239a8f862729b3abea7de72fe19849 100644
+--- a/ver1/crates/cdk-rsx-ic-wire/Cargo.toml
++++ b/ver1/crates/cdk-rsx-ic-wire/Cargo.toml
+@@ -16,7 +16,8 @@ typescript = ["dep:serde_json"]
+ [dependencies]
+ ic-wire-derive = "=0.5.0"
+ postcard = { version = "=1.1.3", default-features = false, features = ["alloc"] }
+-serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }
++serde = { version = "=1.0.229", default-features = false, features = ["derive", "alloc"] }
++serde_derive = "=1.0.229"
+ serde_json = { version = "1.0", optional = true }
+ 
+ [lints.rust]
+diff --git a/ver1/crates/cdk-rsx-memory-abi/src/rooted.rs b/ver1/crates/cdk-rsx-memory-abi/src/rooted.rs
+index 2fb156df5d681252925a29b12fa98cc6207283bf..6a58ec33da0b527e2da9476a26970700e1c8cac9 100644
+--- a/ver1/crates/cdk-rsx-memory-abi/src/rooted.rs
++++ b/ver1/crates/cdk-rsx-memory-abi/src/rooted.rs
+@@ -8,21 +8,21 @@ use core::{
+ };
+ use sha2::{Digest, Sha256};
+ 
+-const MAX_MODULES: usize = 256;
++const MAX_MODULES: usize = 1024;
+ const MAX_ATTACHMENTS: usize = 1024;
+ 
+ /// Zero-size declaration witness emitted by `cdk_rsx_store::memory`.
+ /// It describes types, never an instance or a retained pointer.
+ #[doc(hidden)]
+-pub struct Declaration<D, C>(PhantomData<(D, C)>);
++pub struct Declaration<D, C, P = ()>(PhantomData<(D, C, P)>);
+ trait Witness {}
+-impl<D, C> Witness for Declaration<D, C> {}
++impl<D, C, P> Witness for Declaration<D, C, P> {}
+ 
+ /// Compiled module certificate. Implement through the Store memory attribute.
+ ///
+ /// # Safety
+ /// Self must be an opaque one-field marker containing exactly
+-/// `Declaration<NativeData, Children>`. The physical certificate must describe
++/// `Declaration<NativeData, Children, Parameters>`. The physical certificate must describe
+ /// its actual Store cell. These raw receiver methods must not dereference Self.
+ /// Semantic dependencies must cover custom interpretation code/configuration.
+ #[doc(hidden)]
+diff --git a/ver1/crates/cdk-rsx-store-derive/src/lib.rs b/ver1/crates/cdk-rsx-store-derive/src/lib.rs
+index 03e6197e53763d10183503815b853762abde0f7f..186864197574fbd94335ed5bb19829cc1176fff1 100644
+--- a/ver1/crates/cdk-rsx-store-derive/src/lib.rs
++++ b/ver1/crates/cdk-rsx-store-derive/src/lib.rs
+@@ -2,11 +2,13 @@
+ use proc_macro::TokenStream;
+ use quote::{format_ident, quote};
+ use syn::{
+-    Expr, Fields, ItemStruct, LitStr, Path, Type, parse_macro_input, parse_quote, spanned::Spanned,
++    Expr, Fields, GenericParam, ItemStruct, LitStr, Path, Type, parse_macro_input, parse_quote,
++    spanned::Spanned,
+ };
+ 
+ /// Declare one frozen module version. Data defaults to Data, Children to ().
+-/// Identity and source default to the declaration's module path and source file.
++/// Identity defaults to the module path plus marker name; source is the
++/// declaration's source file. Generic markers require explicit semantic inputs.
+ #[proc_macro_attribute]
+ pub fn memory(attributes: TokenStream, input: TokenStream) -> TokenStream {
+     expand(attributes.into(), parse_macro_input!(input as ItemStruct))
+@@ -26,6 +28,7 @@ fn expand(
+     let mut sources = Vec::<Expr>::new();
+     let mut dependencies = Vec::<Expr>::new();
+     let mut stable = false;
++    let mut key: Option<syn::Ident> = None;
+     let parser = syn::meta::parser(|meta| {
+         if meta.path.is_ident("owner") {
+             owner = Some(meta.value()?.parse()?);
+@@ -39,6 +42,8 @@ fn expand(
+             contract = Some(meta.value()?.parse()?);
+         } else if meta.path.is_ident("stable") {
+             stable = true;
++        } else if meta.path.is_ident("key") {
++            key = Some(meta.value()?.parse()?);
+         } else if meta.path.is_ident("sources") {
+             let values: syn::ExprArray = meta.value()?.parse()?;
+             sources = values.elems.into_iter().collect();
+@@ -47,19 +52,37 @@ fn expand(
+             dependencies = values.elems.into_iter().collect();
+         } else {
+             return Err(meta.error(
+-                "expected owner, data, children, stable, source, sources, contract or dependencies",
++                "expected owner, data, children, stable, key, source, sources, contract or dependencies",
+             ));
+         }
+         Ok(())
+     });
+     syn::parse::Parser::parse2(parser, attributes)?;
+-    if !matches!(input.fields, Fields::Unit)
+-        || !input.generics.params.is_empty()
+-        || input.generics.where_clause.is_some()
+-    {
++    if !matches!(input.fields, Fields::Unit) {
+         return Err(syn::Error::new(
+             input.span(),
+-            "memory expects a non-generic unit marker; persisted generics belong to Data",
++            "memory expects a unit marker; persisted fields belong to Data",
++        ));
++    }
++    for parameter in &input.generics.params {
++        if let GenericParam::Lifetime(parameter) = parameter {
++            return Err(syn::Error::new(
++                parameter.span(),
++                "memory markers are static; use owned type/const parameters rather than lifetimes",
++            ));
++        }
++    }
++    let generic = !input.generics.params.is_empty();
++    if generic && key.as_ref().is_some_and(|key| key != "associated") {
++        return Err(syn::Error::new(
++            key.as_ref().unwrap().span(),
++            "generic memory uses an owner-private associated KEY; named module keys require a concrete marker",
++        ));
++    }
++    if generic && dependencies.is_empty() {
++        return Err(syn::Error::new(
++            input.ident.span(),
++            "generic memory requires explicit semantic dependencies = [..]; qualify saved type/const interpretation without relying on type names",
+         ));
+     }
+     let owner = owner.ok_or_else(|| {
+@@ -86,12 +109,31 @@ fn expand(
+             LitStr::new(&filename.to_string_lossy(), input.ident.span())
+         }
+     };
++    let name = &input.ident;
+     let identity = contract
+         .map(|v| quote!(#v))
+-        .unwrap_or_else(|| quote!(module_path!()));
+-    let name = &input.ident;
++        .unwrap_or_else(|| quote!(concat!(module_path!(), "::", stringify!(#name))));
+     let visibility = &input.vis;
+     let attributes = &input.attrs;
++    let generics = &input.generics;
++    let (implementation, arguments, predicates) = generics.split_for_impl();
++    let parameters = generics
++        .type_params()
++        .map(|parameter| &parameter.ident)
++        .collect::<Vec<_>>();
++    let witness = quote!((#(::core::marker::PhantomData<#parameters>,)*));
++    let associated_key = generic || key.as_ref().is_some_and(|key| key == "associated");
++    let private_key = if associated_key {
++        quote!(pub(in #owner) const KEY: ::cdk_rsx_store::MemoryKey<Self> = unsafe { ::cdk_rsx_store::MemoryKey::new() };)
++    } else {
++        quote!()
++    };
++    let module_key = if associated_key {
++        quote!()
++    } else {
++        let key = key.unwrap_or_else(|| format_ident!("KEY"));
++        quote!(pub(in #owner) const #key: ::cdk_rsx_store::MemoryKey<#name> = unsafe { ::cdk_rsx_store::MemoryKey::new() };)
++    };
+     let cache = format_ident!("__CDK_RSX_PHYSICAL_{}", name);
+     let native = if stable {
+         quote!(::cdk_rsx_store::stable::Record<#data>)
+@@ -100,7 +142,7 @@ fn expand(
+     };
+     let stable_impl = if stable {
+         quote! {
+-            unsafe impl ::cdk_rsx_store::stable::ModuleMemory for #name { type StableData = #data; }
++            unsafe impl #implementation ::cdk_rsx_store::stable::ModuleMemory for #name #arguments #predicates { type StableData = #data; }
+         }
+     } else {
+         quote!()
+@@ -115,40 +157,55 @@ fn expand(
+     } else {
+         quote!(None)
+     };
++    let cache_declaration = if generic {
++        quote!()
++    } else {
++        quote! {
++            ::std::thread_local! {
++                #[allow(non_upper_case_globals)]
++                static #cache: ::std::cell::Cell<Option<[u8; 32]>> = const { ::std::cell::Cell::new(None) };
++            }
++        }
++    };
++    let physical_digest = if generic {
++        quote!(Self::__CDK_RSX_ABI.digest())
++    } else {
++        quote! {
++            #cache.with(|cache| match cache.get() {
++                Some(digest) => digest,
++                None => { let digest = Self::__CDK_RSX_ABI.digest(); cache.set(Some(digest)); digest }
++            })
++        }
++    };
+     Ok(quote! {
+         #(#attributes)*
+-        #visibility struct #name(::cdk_rsx_store::__private::Declaration<#native, #children>);
+-        impl #name {
++        #visibility struct #name #generics (::cdk_rsx_store::__private::Declaration<#native, #children, #witness>) #predicates;
++        impl #implementation #name #arguments #predicates {
++            #private_key
+             const __CDK_RSX_ABI: ::cdk_rsx_store::__private::Physical =
+                 ::cdk_rsx_store::__private::physical::<::cdk_rsx_store::PhysicalModule<Self>>();
+         }
+-        ::std::thread_local! {
+-            #[allow(non_upper_case_globals)]
+-            static #cache: ::std::cell::Cell<Option<[u8; 32]>> = const { ::std::cell::Cell::new(None) };
+-        }
++        #cache_declaration
+         // SAFETY: the actual Data/Children bounds and full cell certificate are
+         // checked by the compiler; KEY is visible only within the owner.
+-        unsafe impl ::cdk_rsx_store::ModuleMemory for #name {
++        unsafe impl #implementation ::cdk_rsx_store::ModuleMemory for #name #arguments #predicates {
+             type Data = #native;
+             type Children = #children;
+             const CONTRACT: [u8; 32] = ::cdk_rsx_store::__private::semantic_contract(
+                 #identity, &[include_str!(#source), #(#sources),*], &[#stable_policy #(#dependencies),*]
+             );
+             fn physical_contract() -> [u8; 32] {
+-                #cache.with(|cache| match cache.get() {
+-                    Some(digest) => digest,
+-                    None => { let digest = Self::__CDK_RSX_ABI.digest(); cache.set(Some(digest)); digest }
+-                })
++                #physical_digest
+             }
+         }
+         #stable_impl
+         // SAFETY: the marker's sole field is the generated declaration witness;
+         // these metadata methods never read a marker or retained pointer.
+-        unsafe impl ::cdk_rsx_store::__private::CatalogSpec for #name {
++        unsafe impl #implementation ::cdk_rsx_store::__private::CatalogSpec for #name #arguments #predicates {
+             const PHYSICAL: &'static ::cdk_rsx_store::__private::Physical = &Self::__CDK_RSX_ABI;
+             const SEMANTIC: [u8; 32] = <Self as ::cdk_rsx_store::ModuleMemory>::CONTRACT;
+             const STABLE_SIZE: Option<u64> = #stable_size;
+         }
+-        pub(in #owner) const KEY: ::cdk_rsx_store::MemoryKey<#name> = unsafe { ::cdk_rsx_store::MemoryKey::new() };
++        #module_key
+     })
+ }
+diff --git a/ver1/crates/cdk-rsx-store/src/lib.rs b/ver1/crates/cdk-rsx-store/src/lib.rs
+index 48eeaca84acaabe247632d3a8974a4ad8193ff9d..f5b2f2227cb72817c264017405e717d963bf7106 100644
+--- a/ver1/crates/cdk-rsx-store/src/lib.rs
++++ b/ver1/crates/cdk-rsx-store/src/lib.rs
+@@ -20,13 +20,19 @@ pub use cdk_rsx_memory::{Retained, RetainedData};
+ /// Generate one owner-private frozen memory version.
+ ///
+ /// `#[memory(owner = crate::inventory)] pub struct Memory;` uses the local Data,
+-/// no children, module_path!() identity and the declaration's source file.
++/// no children, module path plus marker name as identity, and the declaration's
++/// source file.
+ /// Add `children = Children` for owning attachments, `data = ()` for a root,
+ /// or `stable` to store Data through the ordinary Store's stable Record adapter.
+ /// Additional interpretation sources and compiled configuration dependencies
+ /// use `sources = [include_str!(...)]` and `dependencies = [digest, ...]`.
+ /// Source capture does not infer arbitrary Ord/Drop/codec equivalence or active
+ /// cfg values. Those remain explicit semantic authoring obligations.
++/// Generic unit markers support type/const parameters, defaults and where
++/// clauses, and require nonempty explicit semantic dependencies. Their KEY is
++/// an owner-private associated constant (`Memory::<T>::KEY`). Concrete markers
++/// can select `key = NAME` or `key = associated` when a version has several
++/// owners. Scope/view lifetimes remain outside static memory declarations.
+ pub use cdk_rsx_store_derive::memory;
+ pub use children::{ChildMap, ChildSlot, ModuleChildren};
+ 
+diff --git a/ver1/crates/cdk-rsx-store/tests/catalog.rs b/ver1/crates/cdk-rsx-store/tests/catalog.rs
+index 0348c62da51185a515e73139a5799b401530d34f..480d0f2a0482d75ed711c41212f232a8c8e057f8 100644
+--- a/ver1/crates/cdk-rsx-store/tests/catalog.rs
++++ b/ver1/crates/cdk-rsx-store/tests/catalog.rs
+@@ -49,6 +49,67 @@ mod stable_wider {
+     pub struct Memory;
+ }
+ 
++mod generic {
++    pub trait Meaning: cdk_rsx_store::RetainedData {
++        const CONTRACT: [u8; 32];
++    }
++    #[repr(C)]
++    pub struct First(pub u64);
++    #[repr(C)]
++    pub struct Changed(pub u64);
++    unsafe impl cdk_rsx_store::RetainedData for First {}
++    unsafe impl cdk_rsx_store::RetainedData for Changed {}
++    impl Meaning for First {
++        const CONTRACT: [u8; 32] = [1; 32];
++    }
++    impl Meaning for Changed {
++        const CONTRACT: [u8; 32] = [2; 32];
++    }
++
++    #[cdk_rsx_store::memory(owner = crate::generic, data = T, dependencies = [T::CONTRACT])]
++    pub struct Memory<T>
++    where
++        T: Meaning;
++
++    // A parameter can affect interpretation without being physically saved.
++    #[cdk_rsx_store::memory(owner = crate::generic, data = u64, dependencies = [T::CONTRACT])]
++    pub struct Interpreted<T: Meaning>;
++
++    #[cdk_rsx_store::memory(owner = crate::generic, data = [T; N], dependencies = [T::CONTRACT])]
++    pub struct Array<T: Meaning = First, const N: usize = 2>;
++
++    pub fn install(store: &cdk_rsx_store::Store) -> cdk_rsx_store::Actor<Memory<First>> {
++        store
++            .install(&Memory::<First>::KEY, |scope| {
++                scope.create(&Memory::<First>::KEY, First(17))
++            })
++            .unwrap()
++    }
++    pub fn value(actor: &cdk_rsx_store::Actor<Memory<First>>) -> u64 {
++        actor
++            .read(|scope, root| Ok(root.read(scope, &Memory::<First>::KEY)?.0))
++            .unwrap()
++    }
++}
++
++mod stable_generic {
++    pub trait Meaning: cdk_rsx_stable::StableValue {
++        const CONTRACT: [u8; 32];
++    }
++    // Unsigned scalar meaning is the same; actual byte widths are certified
++    // separately, even when the selected semantic dependency is equal.
++    impl Meaning for u64 {
++        const CONTRACT: [u8; 32] = [0; 32];
++    }
++    impl Meaning for u128 {
++        const CONTRACT: [u8; 32] = [0; 32];
++    }
++    #[cdk_rsx_store::memory(owner = crate::stable_generic, data = T, stable, dependencies = [T::CONTRACT])]
++    pub struct Memory<T>
++    where
++        T: Meaning;
++}
++
+ #[test]
+ fn declaration_is_opaque_and_zero_size() {
+     const LAYOUT: cdk_rsx_memory_abi::Physical = cdk_rsx_memory_abi::physical::<leaf::Memory>();
+@@ -92,3 +153,38 @@ fn stable_format_size_participates_beyond_equal_native_descriptors() {
+     );
+     assert_ne!(FIRST.digest(&[]), WIDER.digest(&[]));
+ }
++
++#[test]
++fn generic_keys_bind_exact_owner_and_monomorphized_layouts() {
++    let store = cdk_rsx_store::Store::default();
++    let actor = generic::install(&store);
++    assert_eq!(generic::value(&actor), 17);
++    const ARRAY: Catalog = catalog::<generic::Array>();
++    assert_eq!(ARRAY.module_count(), 1);
++    assert_ne!(
++        generic::Array::<generic::First, 2>::physical_contract(),
++        generic::Array::<generic::First, 3>::physical_contract()
++    );
++}
++
++#[test]
++fn generic_semantic_dependencies_change_equal_physical_contracts() {
++    type First = generic::Memory<generic::First>;
++    type Changed = generic::Memory<generic::Changed>;
++    const FIRST: Catalog = catalog::<First>();
++    const CHANGED: Catalog = catalog::<Changed>();
++    assert_eq!(First::physical_contract(), Changed::physical_contract());
++    assert_ne!(FIRST.digest(&[]), CHANGED.digest(&[]));
++    const INTERPRETED: Catalog = catalog::<generic::Interpreted<generic::First>>();
++    assert_eq!(INTERPRETED.module_count(), 1);
++}
++
++#[test]
++fn generic_stable_record_size_is_not_the_native_descriptor_size() {
++    type First = stable_generic::Memory<u64>;
++    type Wider = stable_generic::Memory<u128>;
++    const FIRST: Catalog = catalog::<First>();
++    const WIDER: Catalog = catalog::<Wider>();
++    assert_eq!(First::physical_contract(), Wider::physical_contract());
++    assert_ne!(FIRST.digest(&[]), WIDER.digest(&[]));
++}
+diff --git a/ver1/crates/cdk-rsx-wire/Cargo.toml b/ver1/crates/cdk-rsx-wire/Cargo.toml
+index 2c766c5893be47038f0566c8f7cf25c005e237d5..5cba41cd3aef0aa4adee54b321f685439b187459 100644
+--- a/ver1/crates/cdk-rsx-wire/Cargo.toml
++++ b/ver1/crates/cdk-rsx-wire/Cargo.toml
+@@ -8,11 +8,16 @@ publish = false
+ 
+ [dependencies]
+ ic-wire = { package = "cdk-rsx-ic-wire", path = "../cdk-rsx-ic-wire", version = "=0.5.0" }
+-serde = { version = "1", features = ["derive"] }
+-serde_bytes = "0.11"
+-ic_principal = { version = "0.1.5", features = ["serde"] }
++serde = { version = "=1.0.229", features = ["derive"] }
++# Serde fixes serde_core, but its serde_derive requirement permits newer releases.
++serde_derive = "=1.0.229"
++serde_bytes = "=0.11.19"
++ic_principal = { version = "=0.1.5", features = ["serde"] }
+ cdk-rsx-macros = { path = "../cdk-rsx-macros" }
+ 
++[build-dependencies]
++sha2 = "0.10"
++
+ [target.'cfg(not(target_family = "wasm"))'.dependencies]
+ serde_json = "1"
+ ic-wire = { package = "cdk-rsx-ic-wire", path = "../cdk-rsx-ic-wire", version = "=0.5.0", features = ["typescript"] }
+diff --git a/ver1/crates/cdk-rsx-wire/build.rs b/ver1/crates/cdk-rsx-wire/build.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dc3b5b094d32c01d0b4d751336127803a2903aba
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-wire/build.rs
+@@ -0,0 +1,66 @@
++//! Source-qualified Wire interpretation. All filesystem work runs on the build host.
++use sha2::{Digest, Sha256};
++use std::{
++    env, fs,
++    path::{Path, PathBuf},
++};
++
++fn rust_sources(directory: &Path, paths: &mut Vec<PathBuf>) {
++    for entry in fs::read_dir(directory).expect("Wire policy source directory") {
++        let path = entry.expect("Wire policy source entry").path();
++        if path.is_dir() {
++            rust_sources(&path, paths);
++        } else if path.extension().is_some_and(|extension| extension == "rs") {
++            paths.push(path);
++        }
++    }
++}
++
++fn field(hash: &mut Sha256, name: &str, bytes: &[u8]) {
++    hash.update((name.len() as u64).to_le_bytes());
++    hash.update(name.as_bytes());
++    hash.update((bytes.len() as u64).to_le_bytes());
++    hash.update(bytes);
++}
++
++fn main() {
++    let mut hash = Sha256::new();
++    hash.update(b"cdk-rsx-wire-source-policy-v1\0");
++    // Serde pins its core exactly; the manifests fix derive explicitly too.
++    // They also pin Principal, serde_bytes, Postcard and IC Wire derive.
++    let mut paths = vec![
++        PathBuf::from("Cargo.toml"),
++        PathBuf::from("build.rs"),
++        PathBuf::from("../cdk-rsx-ic-wire/Cargo.toml"),
++        PathBuf::from("../cdk-rsx/Cargo.toml"),
++        PathBuf::from("../cdk-rsx/src/wire.rs"),
++    ];
++    for directory in ["src", "../cdk-rsx-ic-wire/src"] {
++        // Watching directories also catches newly added Rust implementation files.
++        println!("cargo:rerun-if-changed={directory}");
++        rust_sources(Path::new(directory), &mut paths);
++    }
++    paths.sort();
++    for path in paths {
++        let name = path.to_str().expect("Wire source path");
++        println!("cargo:rerun-if-changed={name}");
++        let bytes =
++            fs::read(&path).unwrap_or_else(|error| panic!("Wire policy source {name}: {error}"));
++        field(&mut hash, name, &bytes);
++    }
++    // Freeze selected cfg/feature branches as well as their source expressions.
++    // No host paths, environment secrets or runtime filesystem inputs enter the
++    // policy. Cargo supplies this configuration for the compiled Wire crate.
++    let mut configuration: Vec<_> = env::vars()
++        .filter(|(name, _)| name.starts_with("CARGO_CFG_") || name.starts_with("CARGO_FEATURE_"))
++        .collect();
++    configuration.sort();
++    for (name, value) in configuration {
++        field(&mut hash, &name, value.as_bytes());
++    }
++    let digest: [u8; 32] = hash.finalize().into();
++    fs::write(
++        PathBuf::from(env::var_os("OUT_DIR").unwrap()).join("source_policy.rs"),
++        format!("/// Exact Wire source, selected target and dependency interpretation policy. Compose it into contracts for persisted Wire bytes.\npub const WIRE_POLICY: [u8; 32] = {digest:?};\n"),
++    ).unwrap();
++}
+diff --git a/ver1/crates/cdk-rsx-wire/src/lib.rs b/ver1/crates/cdk-rsx-wire/src/lib.rs
+index 79d4fe04b490c741d86ec20fb32bfb4a0a951e9d..9328dd204774013ede4b9c460c8b5bbde711a6ee 100644
+--- a/ver1/crates/cdk-rsx-wire/src/lib.rs
++++ b/ver1/crates/cdk-rsx-wire/src/lib.rs
+@@ -3,6 +3,8 @@
+ //! Consumers own protocol identities, deterministic field order, admission limits,
+ //! authentication and exact retained retry bytes. No Candid reader is provided.
+ 
++include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
++
+ pub use ic_wire::native::{
+     decode, decode_request, decode_response, encode, encode_into, encode_request,
+     encode_request_into, encode_response, encode_response_into, encoded_frame_len, encoded_len,
+diff --git a/ver1/crates/cdk-rsx/src/wire.rs b/ver1/crates/cdk-rsx/src/wire.rs
+index a5aa785c756220b444ca0bdda79b909a0b8ff4bf..dbca4a8a54404843c9762097e96a23ed7e4bc75a 100644
+--- a/ver1/crates/cdk-rsx/src/wire.rs
++++ b/ver1/crates/cdk-rsx/src/wire.rs
+@@ -2,7 +2,7 @@
+ //! Owned results may leave the allocation scope, including across await.
+ 
+ use cdk_rsx_page_profile::scope_block;
+-pub use cdk_rsx_wire::{DEFAULT_LIMITS, Error, Int, Limits, Nat, assert_limits, bytes};
++pub use cdk_rsx_wire::{DEFAULT_LIMITS, Error, Int, Limits, Nat, WIRE_POLICY, assert_limits, bytes};
+ #[cfg(not(target_family = "wasm"))]
+ pub use cdk_rsx_wire::{Registry, Schema, WireBytesType, WireType, bytes_schema, serde_json};
+ use serde::{Deserialize, Serialize};
+diff --git a/ver1/tests/fixtures/wire-app/Cargo.lock b/ver1/tests/fixtures/wire-app/Cargo.lock
+index 5e8bde38145e9f86e9ef81dee07cef44fcb67374..f6d50d0e371913b681e6b2295c729d39f439c726 100644
+--- a/ver1/tests/fixtures/wire-app/Cargo.lock
++++ b/ver1/tests/fixtures/wire-app/Cargo.lock
+@@ -52,6 +52,7 @@ dependencies = [
+  "ic-wire-derive",
+  "postcard",
+  "serde",
++ "serde_derive",
+  "serde_json",
+ ]
+ 
+@@ -119,8 +120,10 @@ dependencies = [
+  "cdk-rsx-macros",
+  "ic_principal",
+  "serde",
++ "serde_derive",
+  "serde_bytes",
+  "serde_json",
++ "sha2",
+ ]
+ 
+ [[package]]
+diff --git a/ver1/tools/test-memory-authoring.py b/ver1/tools/test-memory-authoring.py
+index 4e1dec08a0228d66c980a37195378a0f923eb209..98875592b59e148e295cc864850ca0435e91f226 100644
+--- a/ver1/tools/test-memory-authoring.py
++++ b/ver1/tools/test-memory-authoring.py
+@@ -18,6 +18,13 @@ OWNER = '''mod owner {
+     pub struct Memory;
+ }
+ '''
++GENERIC = '''mod owner {
++    pub trait Meaning: cdk_rsx_store::RetainedData { const CONTRACT: [u8; 32]; }
++    impl Meaning for u64 { const CONTRACT: [u8; 32] = [8; 32]; }
++    #[cdk_rsx_store::memory(owner = crate::owner, data = T, dependencies = [T::CONTRACT])]
++    pub struct Memory<T> where T: Meaning;
++}
++'''
+ MANUAL = '''mod child {
+     pub struct Memory;
+     unsafe impl cdk_rsx_store::ModuleMemory for Memory {
+@@ -29,6 +36,38 @@ MANUAL = '''mod child {
+ }
+ '''
+ CASES = {
++    'valid-generic': (GENERIC + '''const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<owner::Memory<u64>>();
++fn main() { assert_eq!(CATALOG.module_count(), 1); }
++''', None),
++    'private-generic-key': (GENERIC + 'fn main() { let _ = &owner::Memory::<u64>::KEY; }', 'associated constant `KEY` is private'),
++    'opaque-generic-marker': (GENERIC + 'fn main() { let _ = owner::Memory::<u64>; }', 'tuple struct constructor `Memory` is private'),
++    'wrong-generic-key': ('''mod owner {
++    pub trait Meaning: cdk_rsx_store::RetainedData { const CONTRACT: [u8; 32]; }
++    impl Meaning for u32 { const CONTRACT: [u8; 32] = [4; 32]; }
++    #[cdk_rsx_store::memory(owner = crate::owner, data = T, dependencies = [T::CONTRACT])]
++    pub struct Memory<T: Meaning>;
++    fn wrong(scope: &cdk_rsx_store::Scope<'_>) { let _ = scope.create(&Memory::<u32>::KEY, 7u64); }
++}
++fn main() {}
++''', 'mismatched types'),
++    'generic-named-module-key': ('''mod owner {
++    #[cdk_rsx_store::memory(owner = crate::owner, data = T, key = WRONG)]
++    pub struct Memory<T: cdk_rsx_store::RetainedData>;
++}
++fn main() {}
++''', 'generic memory uses an owner-private associated KEY'),
++    'borrowed-generic-marker': ('''mod owner {
++    #[cdk_rsx_store::memory(owner = crate::owner, data = u64)]
++    pub struct Memory<'a>;
++}
++fn main() {}
++''', 'memory markers are static'),
++    'missing-generic-semantics': ('''mod owner {
++    #[cdk_rsx_store::memory(owner = crate::owner, data = T)]
++    pub struct Memory<T: cdk_rsx_store::RetainedData>;
++}
++fn main() {}
++''', 'generic memory requires explicit semantic dependencies'),
+     'valid': (OWNER + '''const CATALOG: cdk_rsx_store::Catalog = cdk_rsx_store::catalog::<owner::Memory>();
+ fn main() { assert_eq!(CATALOG.module_count(), 1); }
+ ''', None),

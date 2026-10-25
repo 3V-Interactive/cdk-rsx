@@ -1,0 +1,289 @@
+{
+  "description": "Diagnostic spans inserted into fresh acbb2d7 Store files, not copied from previous experimental source. Inclusive phase totals are nested and must not be summed; exclusive times partition measured execution. Repeated function labels cover both read and write scope implementations; callbacks under byte-lending spans can contain collection spans. No production changes or algorithm changes.",
+  "baseline_commit": "acbb2d7b46bbf7d06575b63801cc26e57fffd836",
+  "baseline_source_sha256": {
+    "storage.rs": "4155f43c6118bddc479812f6805f7f78b62151476925de2d36b9c2e6214fdaf0",
+    "storage/pool.rs": "091e68d1668874f58a7f749331b76698c8959df63076e973f81f76f10c0d451c",
+    "storage/placement.rs": "c980c7a6b555ee10e093b1daa42bfee2518a682ed09c9de537e0f471735eadc9",
+    "storage/graph.rs": "06079ce80646f9141bcf1cd2c65860a6d2155605b79a8ee3ec752b9d3e71a038",
+    "storage/directory.rs": "bac09bd1ab5ffa80677e0d0127721652f398b939cd52091e619123a7e5e94dc5"
+  },
+  "locations": [
+    {
+      "file": "storage.rs",
+      "function": "descriptor_field",
+      "phase": "StoreDescriptor",
+      "source_line_before_instrumentation": 966
+    },
+    {
+      "file": "storage.rs",
+      "function": "object",
+      "phase": "StoreObjectAdmission",
+      "source_line_before_instrumentation": 1004
+    },
+    {
+      "file": "storage.rs",
+      "function": "write",
+      "phase": "StoreWriteScope",
+      "source_line_before_instrumentation": 1244
+    },
+    {
+      "file": "storage.rs",
+      "function": "descriptor_slot",
+      "phase": "StoreDescriptorLoad",
+      "source_line_before_instrumentation": 1348
+    },
+    {
+      "file": "storage.rs",
+      "function": "raw_block",
+      "phase": "StoreBlockDecode",
+      "source_line_before_instrumentation": 1434
+    },
+    {
+      "file": "storage.rs",
+      "function": "with_scratch",
+      "phase": "StoreCheckedRead",
+      "source_line_before_instrumentation": 1539
+    },
+    {
+      "file": "storage.rs",
+      "function": "with_private",
+      "phase": "StorePrivateRead",
+      "source_line_before_instrumentation": 1597
+    },
+    {
+      "file": "storage.rs",
+      "function": "read_private_block",
+      "phase": "StorePrivateRead",
+      "source_line_before_instrumentation": 1633
+    },
+    {
+      "file": "storage.rs",
+      "function": "read_block",
+      "phase": "StoreCheckedRead",
+      "source_line_before_instrumentation": 1672
+    },
+    {
+      "file": "storage.rs",
+      "function": "read_private_block",
+      "phase": "StorePrivateRead",
+      "source_line_before_instrumentation": 1735
+    },
+    {
+      "file": "storage.rs",
+      "function": "read_block",
+      "phase": "StoreCheckedRead",
+      "source_line_before_instrumentation": 1774
+    },
+    {
+      "file": "storage.rs",
+      "function": "object",
+      "phase": "StoreObjectAdmission",
+      "source_line_before_instrumentation": 1820
+    },
+    {
+      "file": "storage.rs",
+      "function": "descriptor_field",
+      "phase": "StoreDescriptor",
+      "source_line_before_instrumentation": 1870
+    },
+    {
+      "file": "storage.rs",
+      "function": "block_access_in_storage",
+      "phase": "StoreBlockAdmission",
+      "source_line_before_instrumentation": 1904
+    },
+    {
+      "file": "storage.rs",
+      "function": "save_descriptor",
+      "phase": "StoreDescriptorWrite",
+      "source_line_before_instrumentation": 1960
+    },
+    {
+      "file": "storage.rs",
+      "function": "save_allocation_head",
+      "phase": "StoreDescriptorWrite",
+      "source_line_before_instrumentation": 1973
+    },
+    {
+      "file": "storage.rs",
+      "function": "take_free_chunk",
+      "phase": "StoreBuddyAllocate",
+      "source_line_before_instrumentation": 2078
+    },
+    {
+      "file": "storage.rs",
+      "function": "initialize_payload",
+      "phase": "StoreInitialize",
+      "source_line_before_instrumentation": 2137
+    },
+    {
+      "file": "storage.rs",
+      "function": "alloc_raw",
+      "phase": "StoreAllocate",
+      "source_line_before_instrumentation": 2198
+    },
+    {
+      "file": "storage.rs",
+      "function": "allocate_initialized",
+      "phase": "StoreAllocate",
+      "source_line_before_instrumentation": 2249
+    },
+    {
+      "file": "storage.rs",
+      "function": "free_member",
+      "phase": "StoreFree",
+      "source_line_before_instrumentation": 2265
+    },
+    {
+      "file": "storage.rs",
+      "function": "publish_blocks_checked",
+      "phase": "StorePublish",
+      "source_line_before_instrumentation": 2470
+    },
+    {
+      "file": "storage.rs",
+      "function": "finalize_disposals",
+      "phase": "StoreFinalize",
+      "source_line_before_instrumentation": 2586
+    },
+    {
+      "file": "storage.rs",
+      "function": "request_disposal",
+      "phase": "StoreRetirement",
+      "source_line_before_instrumentation": 2607
+    },
+    {
+      "file": "storage.rs",
+      "function": "retire_with_policy",
+      "phase": "StoreRetirement",
+      "source_line_before_instrumentation": 2634
+    },
+    {
+      "file": "storage.rs",
+      "function": "reclaim",
+      "phase": "StoreRetirement",
+      "source_line_before_instrumentation": 2701
+    },
+    {
+      "file": "storage.rs",
+      "function": "write_object_bytes",
+      "phase": "StoreObjectWrite",
+      "source_line_before_instrumentation": 2812
+    },
+    {
+      "file": "storage.rs",
+      "function": "fresh_token",
+      "phase": "StoreFreshToken",
+      "source_line_before_instrumentation": 2856
+    },
+    {
+      "file": "storage.rs",
+      "function": "Store::u64",
+      "phase": "StoreHeaderRead"
+    },
+    {
+      "file": "storage.rs",
+      "function": "Read::block",
+      "phase": "StoreBlockAdmission"
+    },
+    {
+      "file": "storage.rs",
+      "function": "Write::publish_blocks_checked payload write loop",
+      "phase": "StoreWriteBlocks"
+    },
+    {
+      "file": "storage.rs",
+      "function": "Write::publish_blocks_checked metadata/revision publication tail",
+      "phase": "StoreDescriptorWrite"
+    },
+    {
+      "file": "storage/pool.rs",
+      "function": "pool_control",
+      "phase": "StorePoolLookup",
+      "source_line_before_instrumentation": 83
+    },
+    {
+      "file": "storage/pool.rs",
+      "function": "pool_slab",
+      "phase": "StorePoolSlab",
+      "source_line_before_instrumentation": 133
+    },
+    {
+      "file": "storage/pool.rs",
+      "function": "allocate_private",
+      "phase": "StorePrivateAllocate",
+      "source_line_before_instrumentation": 171
+    },
+    {
+      "file": "storage/pool.rs",
+      "function": "release_private",
+      "phase": "StoreFree",
+      "source_line_before_instrumentation": 245
+    },
+    {
+      "file": "storage/placement.rs",
+      "function": "group",
+      "phase": "StoreGroupAdmission",
+      "source_line_before_instrumentation": 58
+    },
+    {
+      "file": "storage/placement.rs",
+      "function": "group_in_storage",
+      "phase": "StoreGroupAdmission",
+      "source_line_before_instrumentation": 68
+    },
+    {
+      "file": "storage/placement.rs",
+      "function": "allocate_in",
+      "phase": "StoreGroupAllocate",
+      "source_line_before_instrumentation": 128
+    },
+    {
+      "file": "storage/placement.rs",
+      "function": "trim_allocation_group",
+      "phase": "StoreFree",
+      "source_line_before_instrumentation": 180
+    },
+    {
+      "file": "storage/graph.rs",
+      "function": "retain_resource",
+      "phase": "StoreReferences",
+      "source_line_before_instrumentation": 183
+    },
+    {
+      "file": "storage/graph.rs",
+      "function": "remove_edge",
+      "phase": "StoreReferences",
+      "source_line_before_instrumentation": 300
+    },
+    {
+      "file": "storage/directory.rs",
+      "function": "index_get",
+      "phase": "StoreDirectory",
+      "source_line_before_instrumentation": 103
+    },
+    {
+      "file": "storage/directory.rs",
+      "function": "owner_metadata",
+      "phase": "StoreDirectory",
+      "source_line_before_instrumentation": 136
+    },
+    {
+      "file": "storage/directory.rs",
+      "function": "set_index",
+      "phase": "StoreDirectory",
+      "source_line_before_instrumentation": 221
+    },
+    {
+      "file": "storage.rs",
+      "function": "Store::open",
+      "phase": "StoreOpen"
+    },
+    {
+      "file": "storage.rs",
+      "function": "Store::read",
+      "phase": "StoreReadScope"
+    }
+  ]
+}

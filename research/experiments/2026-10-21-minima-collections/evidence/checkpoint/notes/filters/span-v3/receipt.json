@@ -1,0 +1,107 @@
+{
+  "candidate_commit": "38acc7ef9bc78de9fefc7ebb3a024c3a0f4c4c53",
+  "parent_implementation_commit": "3fff615a",
+  "scope": "Isolated experiment; no main integration or IC improvement claim",
+  "api": "unchanged",
+  "native": {
+    "command": "cargo test --manifest-path ver1/Cargo.toml -p cdk-rsx-collections-minima --offline --locked",
+    "exit_code": 0,
+    "unit_tests_passed": 28,
+    "compile_fail_doctests_passed": 1,
+    "compiler": "1.101.0-nightly 7df81381d027710708209f36b98d11b1c88f8d2e",
+    "target_dir": "/srv/shared/code/icrustmem/playground/minima-collections-20261021/targets/filters",
+    "note": "Successful output observed in tool transcript; counters are asserted by checked-in tests."
+  },
+  "span_fixtures": {
+    "bitmap_mixed_three_pages": {
+      "node_relative_offset_and_length": [
+        [
+          10,
+          4
+        ],
+        [
+          37,
+          1
+        ],
+        [
+          0,
+          4096
+        ]
+      ],
+      "candidate_bytes": 4101,
+      "full_node_baseline_bytes": 12288,
+      "answers": "BTreeSet exact model including absent bits, duplicate IDs; both zero and 0xff poisoned workspace"
+    },
+    "bitmap_partial_bound": {
+      "candidate_bytes": 1,
+      "full_node_baseline_bytes": 4096,
+      "note": "known-false out-of-domain tail excluded from span"
+    },
+    "bloom_unordered_blocks_two_pages": {
+      "block_order": [
+        [
+          12,
+          10,
+          11,
+          12
+        ],
+        [
+          240,
+          200,
+          240
+        ]
+      ],
+      "node_relative_offset_and_length": [
+        [
+          320,
+          96
+        ],
+        [
+          2304,
+          1312
+        ]
+      ],
+      "candidate_bytes": 1408,
+      "full_node_baseline_bytes": 8192,
+      "answers": "Inserted blocks positive; untouched blocks exactly false; both zero and 0xff poisoned workspace"
+    },
+    "bloom_repeated_one_block": {
+      "probe_count": 32,
+      "candidate_bytes": 32,
+      "full_node_baseline_bytes": 4096
+    },
+    "bloom_partial_last_node": {
+      "split_blocks": 129,
+      "queried_blocks": [
+        127,
+        128
+      ],
+      "node_relative_offset_and_length": [
+        [
+          4064,
+          32
+        ],
+        [
+          0,
+          32
+        ]
+      ],
+      "candidate_bytes": 64,
+      "full_node_baseline_bytes": 8192
+    }
+  },
+  "source_page_property": "Every grouped provider read is nonempty, at most4096B, stays within one logical4KiB source page, and reads no physical source page more than once per batch.",
+  "preflight": "Output length, bitmap ID ordering, Bloom page ordering and foreign owner/generation rejection remain before payload reads or output mutation.",
+  "review": {
+    "agent": "/root/minima_review",
+    "result": "PASS",
+    "summary": "Checked bitmap bounded tails/byte arithmetic; Bloom min/max over unsorted within-page blocks, complete split blocks, relative offsets; poison exclusion and preflight."
+  },
+  "source_sha256": {
+    "bitmap_set.rs": "edf92afa01c84286f03b38d9c934bc98c6097caffb441e3020ec3444876e3470",
+    "bitmap_set_tests.rs": "97ccb2816681a8b8d617fb4cecd2e4de654daea4d0233ae324a339a4a2b3211c",
+    "bloom_filter.rs": "98b3d8d7cd208bbf55a1e2931bc9805b946f12cd283bae44a12283e9bb08f61c",
+    "bloom_filter_tests.rs": "09e04ff03f81238f4a9f28bd63245a222ed6da2daaef7e49b1297decd9864df1"
+  },
+  "acceptance": "Parent must compare matched actual wasm64 v3 against v2/core cases. Native copy-byte savings do not establish an instruction or latency win; only integrate if actual matched gate improves selected cases without core regressions."
+}

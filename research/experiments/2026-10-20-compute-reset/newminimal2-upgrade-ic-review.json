@@ -1,0 +1,334 @@
+{
+  "status": "PASS: independent frozen-source, receipt, runner and negative-case audit; bounded actual-IC typed-root lifecycle qualification",
+  "checked_utc": "2026-10-20T04:24:00.384000+00:00",
+  "source_commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+  "scope": "Closed compiled source/target catalog, explicit root/child V1-to-V2 conversion, full drain and registered old-code transient teardown. No pending async work, arbitrary std ABI, whole-RRT or Heavy16 performance claim.",
+  "review_method": {
+    "new_builds": 0,
+    "new_IC_runs": 0,
+    "verifyBuild_all_four_manifests": true,
+    "frozen_git_source_pin_comparison": "592/592 match on each of four variants; all 603 source/output/server records checked per manifest",
+    "runner_feature_assertions": "Exact [] / business-two / revision-two / incompatible-layout per variant; native interface and Wasm commands use matching features. Raw and prepared business outputs differ from V1.",
+    "archived_packet_matches_run2": true
+  },
+  "receipt": {
+    "path": "rrt/tmp/perf-round12/minimal-upgrades/ic-run2/result.json",
+    "sha256": "474443dc736a4aa7ea7d3b3e2fbb46278764b15ce80b91c43d1916f4abfeda44",
+    "bytes": 8640
+  },
+  "archived_receipt": {
+    "path": "research/experiments/2026-10-20-minimal-upgrades/ic-evidence/result.json",
+    "sha256": "474443dc736a4aa7ea7d3b3e2fbb46278764b15ce80b91c43d1916f4abfeda44",
+    "bytes": 8640
+  },
+  "runner": {
+    "path": "research/experiments/2026-10-20-minimal-upgrades/lifecycle.mjs",
+    "sha256": "1aa5a0f4c5848d75c4e8f9f6078c0999a06a7d2e4b98831aa9bb5f7b4d2221f7",
+    "bytes": 9914
+  },
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c",
+    "url": "http://127.0.0.1:42653"
+  },
+  "run_started_at": "2026-10-20T04:18:47.246Z",
+  "run_finished_at": "2026-10-20T04:18:49.292Z",
+  "checks": {
+    "four_source_built_variants_verified": true,
+    "v1_install_has_one_nested_root_and_inventoried_alias": true,
+    "child_move_cycle_rejection_forgotten_ticket_retirement_and_stale_binding": true,
+    "ordinary_ic_trap_rolls_back_native_allocations_and_payloads": true,
+    "changed_business_wasm_preserves_native_addresses_and_payloads": true,
+    "repeated_keep_drops_transient_cycle_and_retained_alias_before_static_reset": true,
+    "clean_marker_cannot_be_reused_by_skip_pre_upgrade": true,
+    "changed_physical_layout_rejected_without_reinterpreting_saved_state": true,
+    "nested_conversion_trap_restores_old_code_memory_allocator_and_services": true,
+    "root_and_children_convert_without_copying_unchanged_payload_buffers": true,
+    "already_converted_root_reopens_without_reapplying_v1_conversion": true,
+    "converted_modules_continue_to_mutate_and_manage_nested_owners": true,
+    "fresh_v2_install_needs_no_historical_root": true
+  },
+  "artifacts": {
+    "v1": {
+      "directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/probe-v1-qualified",
+      "manifest_sha256": "b6a6e658a03f1fbdcf047189ed0421a0837f4e0126979ba22ae1eff671d6758c",
+      "files_checked": 603,
+      "wasm_sha256": "de950b8b8d77a145a01209ea115ab969129b7d2c27d27bd11c87797bd0bad18a",
+      "raw_sha256": "aa35e2c575be7a170cb612c4db8156382b42ccd6e1d2413d4a5de55aae1ea737",
+      "wasm_bytes": 268992,
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "features": [],
+      "source_pins_matching_frozen_commit": 592,
+      "source_mismatches": 0,
+      "verifyBuild_files_checked_independently": 603,
+      "archived_manifest_matches": true,
+      "source_before": {
+        "path": "rrt/tmp/perf-round12/minimal-upgrades/probe-v1-qualified/source-before.json",
+        "sha256": "c496a9973c36f2be3d786cf651dfd02824684bd731ccca33dec133534f2e4db3",
+        "bytes": 159728
+      },
+      "memory_manifest": {
+        "path": "rrt/tmp/perf-round12/minimal-upgrades/probe-v1-qualified/reactor_cell.memory.json",
+        "sha256": "38c4a506d442c594754616589728aee8dce68f0416ebc6977d998b3b08625585",
+        "bytes": 1048
+      }
+    },
+    "business": {
+      "directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/probe-business-two",
+      "manifest_sha256": "8bafe34667104f5d69fa01ddf9b75d87134a0788ca164a5c70f399a30dd376f0",
+      "files_checked": 603,
+      "wasm_sha256": "00202d8038d152d530b7b2d48b2add64a284e69cbb6e67767820f998e4f1e7ab",
+      "raw_sha256": "b06991d6b561068445b9573a66cce758cbbf9dd9f79aacfbe4829b753c489294",
+      "wasm_bytes": 268992,
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "features": [
+        "business-two"
+      ],
+      "source_pins_matching_frozen_commit": 592,
+      "source_mismatches": 0,
+      "verifyBuild_files_checked_independently": 603,
+      "archived_manifest_matches": true,
+      "source_before": {
+        "path": "rrt/tmp/perf-round12/minimal-upgrades/probe-business-two/source-before.json",
+        "sha256": "c496a9973c36f2be3d786cf651dfd02824684bd731ccca33dec133534f2e4db3",
+        "bytes": 159728
+      },
+      "memory_manifest": {
+        "path": "rrt/tmp/perf-round12/minimal-upgrades/probe-business-two/reactor_cell.memory.json",
+        "sha256": "38c4a506d442c594754616589728aee8dce68f0416ebc6977d998b3b08625585",
+        "bytes": 1048
+      }
+    },
+    "v2": {
+      "directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/probe-v2",
+      "manifest_sha256": "1dbe4376f2f6af0a18381c5fdf94167c99c0e69bcd4ad4e75d5a2b3655273e74",
+      "files_checked": 603,
+      "wasm_sha256": "fca8c665f426113f1cc7ca73fb0485f098fde2fd51e78042b30da20745af5ce0",
+      "raw_sha256": "f3eda3fe5a8b00d0b5310f7f4875d74c3b67e6473bddbae16c24e44c137bccc7",
+      "wasm_bytes": 306363,
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "features": [
+        "revision-two"
+      ],
+      "source_pins_matching_frozen_commit": 592,
+      "source_mismatches": 0,
+      "verifyBuild_files_checked_independently": 603,
+      "archived_manifest_matches": true,
+      "source_before": {
+        "path": "rrt/tmp/perf-round12/minimal-upgrades/probe-v2/source-before.json",
+        "sha256": "c496a9973c36f2be3d786cf651dfd02824684bd731ccca33dec133534f2e4db3",
+        "bytes": 159728
+      },
+      "memory_manifest": {
+        "path": "rrt/tmp/perf-round12/minimal-upgrades/probe-v2/reactor_cell.memory.json",
+        "sha256": "787afb90f4a4f5724227134c72f05c86b141a14bf3e6fe5ad23f729a2cbbfcf1",
+        "bytes": 1048
+      }
+    },
+    "incompatible": {
+      "directory": "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/probe-incompatible",
+      "manifest_sha256": "738f80489a8b25af9a7407a7f848ce2be1db2703dc10a258623ba316ddb4e27d",
+      "files_checked": 603,
+      "wasm_sha256": "f87c7f442097457272e0bd04b252acd8857783971c1f2027f87534a419bd136a",
+      "raw_sha256": "ffe2ef391d16164c9a4066708943ef5e085ffec5e0ed8b81a6501d5746197dcf",
+      "wasm_bytes": 269054,
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "features": [
+        "incompatible-layout"
+      ],
+      "source_pins_matching_frozen_commit": 592,
+      "source_mismatches": 0,
+      "verifyBuild_files_checked_independently": 603,
+      "archived_manifest_matches": true,
+      "source_before": {
+        "path": "rrt/tmp/perf-round12/minimal-upgrades/probe-incompatible/source-before.json",
+        "sha256": "c496a9973c36f2be3d786cf651dfd02824684bd731ccca33dec133534f2e4db3",
+        "bytes": 159728
+      },
+      "memory_manifest": {
+        "path": "rrt/tmp/perf-round12/minimal-upgrades/probe-incompatible/reactor_cell.memory.json",
+        "sha256": "38c4a506d442c594754616589728aee8dce68f0416ebc6977d998b3b08625585",
+        "bytes": 1048
+      }
+    }
+  },
+  "native_address_and_payload_check": {
+    "before": {
+      "schema": 1,
+      "business": 2,
+      "value": "161",
+      "len": "156",
+      "checksum": "15333124441841173413",
+      "buffer": "2240544",
+      "leaf": {
+        "value": "171",
+        "len": "2048",
+        "checksum": "3672178547022291732",
+        "strong": "2",
+        "buffer": "2236448",
+        "added": "0"
+      },
+      "branch": "55",
+      "added": "0",
+      "fail_upgrade": false
+    },
+    "converted": {
+      "schema": 2,
+      "business": 1,
+      "value": "161",
+      "len": "156",
+      "checksum": "15333124441841173413",
+      "buffer": "2240544",
+      "leaf": {
+        "value": "171",
+        "len": "2048",
+        "checksum": "3672178547022291732",
+        "strong": "2",
+        "buffer": "2236448",
+        "added": "700"
+      },
+      "branch": "55",
+      "added": "900",
+      "fail_upgrade": false
+    },
+    "final": {
+      "schema": 2,
+      "business": 1,
+      "value": "417",
+      "len": "412",
+      "checksum": "7264597098654098469",
+      "buffer": "2261024",
+      "leaf": {
+        "value": "427",
+        "len": "2048",
+        "checksum": "3672178547022291732",
+        "strong": "2",
+        "buffer": "2236448",
+        "added": "700"
+      },
+      "branch": "55",
+      "added": "900",
+      "fail_upgrade": false
+    },
+    "preserved_root_vec_address": "2240544",
+    "preserved_leaf_vec_address": "2236448",
+    "independent_expected_checksum_before": "15333124441841173413",
+    "independent_expected_checksum_final": "7264597098654098469",
+    "independent_expected_leaf_checksum": "3672178547022291732",
+    "method": "Recomputed from seeds and only successful append counts with wrapping-u64 fold31; exact snapshot equality across KEEP and expected V2 field changes; addresses returned from actual native Vec pointers. Payload evidence is expected lengths/checksums plus source-reviewed ownership moves, not exported byte-for-byte dumps."
+  },
+  "negative_case_audit": {
+    "ordinary_late_trap": "trap_after_append first performs a retained Vec append of 4096 elements and leaf update, then explicit IC trap; old snapshot unchanged and subsequent append succeeds.",
+    "missing_old_shutdown": "After four successful business KEEP calls, skip_pre_upgrade KEEP rejects. Clean marker is checked and consumed in raw Wasm before any Rust call; current old state remains equal.",
+    "incompatible_layout": "Source feature adds u64 to root State. Same frozen source/compiler/build transform and bootstrap profile, actual physical graph changes. Typed catalog rejects before Image::reopen; actual rejection is unreachable, with attribution established by source ordering and the successful same-layout business control.",
+    "late_nested_conversion": "Exact certified IC trap message/backtrace points to root::upgrade children callback after items, branch and optional scratch conversions/reattachments. Old actor state equals pre-attempt snapshot including fail flag, addresses, schema/business and Rc count; a new 9-element append then succeeds.",
+    "post_conversion": "Two more V2 KEEP calls preserve complete converted snapshot; root::restore selects V2 by saved contract rather than re-running V1 conversion. Further append and ownership probe pass. Fresh V2 install succeeds without historical state."
+  },
+  "startup_order_source_audit": "Raw bootstrap and clean-marker check/consume precede static reset/replay. Allocation-free admit(1) compares the saved digest with the closed target catalog (or explicitly compiled V1 source catalog for V2). Only after acceptance can original post_upgrade reopen retained allocator/directory/root; target digest is published after successful root conversion and runtime installation.",
+  "teardown_source_audit": "Inventoried APP drops Actor and explicitly breaks its transient Rc self-cycle; HELD drops a retained Rc<Vec<u8>> alias. Mandatory SDK shutdown releases timer/executor backing, rechecks inventory and zero default-Global live blocks before clean marker. Repeated KEEP snapshot strong_count==2 supports one owner plus one rebuilt inventoried alias, without an accumulating leaked alias.",
+  "build_policy": "Frozen builder requires content fingerprints and checksum freshness, clean selected source before/after, locked offline full metadata, same features for generated Wire and Wasm, -Zbuild-std=std,panic_abort, and canonical --typed-root transformation. Host-streamed source-policy hashes use the same framed semantic_source bytes and include the generator source. Source/before-after identity alone is not treated as evidence of arbitrary unrecorded build environments.",
+  "limitations": [
+    "Runtime results establish this closed bounded nested fixture and the pinned PocketIC binary. They do not establish universal Rust private-layout stability or independent reproduction of the PocketIC release from replica source.",
+    "No observer proves every instruction executed before catalog rejection; that ordering is checked in frozen transformer/admission/lifecycle source, paired with meaningful successful and rejected actual upgrades.",
+    "Ordinary forgotten retained values or strong retained cycles remain leaks; only declared TLS owners and module Detached tickets have the reviewed reclamation mechanisms.",
+    "Branch V2 added field is not exported in Snapshot; its conversion assignment is source-reviewed, while the observable branch sum, nested ownership and leaf payload are asserted.",
+    "No asynchronous transport/callback retention or final full port parity/performance qualification is included."
+  ],
+  "source_snapshots": [
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "ver1/crates/cdk-rsx-wasm/src/lib.rs",
+      "bytes": 39146,
+      "sha256": "6077d88db5ffd4fd8e1f223ac64a25667e578fd52ca587fa270e1fa566e42ce5"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-cdk/src/transient.rs",
+      "bytes": 8333,
+      "sha256": "300802a0e3f5294097b5f8639ece2bbf47405139d1ba88ddfa2568bc55d4418a"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-cdk/src/lib.rs",
+      "bytes": 4163,
+      "sha256": "ea37557a722cb639773739918d4dc65027ae71c5137cc09007a46aecf41bdbf5"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/build.py",
+      "bytes": 8754,
+      "sha256": "da642e0d4424c0f2d85ac423e18cd498e9b78723193f8bfaa6adbe5259f3097c"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs",
+      "bytes": 2374,
+      "sha256": "9001341484c5c808f3088c7d87609dd37e503bc46bf36503387dd0c5bb64f760"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/admission.rs",
+      "bytes": 2566,
+      "sha256": "2734303b3aff27b0b484b2677dbb0021162e22ace57a022cac3a24d73d479827"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/lib.rs",
+      "bytes": 2400,
+      "sha256": "8e2df447fdc0f39bb838fa08b1b4c15c3d717d916e974145dac1656b4af25fe5"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/root/mod.rs",
+      "bytes": 12294,
+      "sha256": "56d4facf9eb98c63fa857faae162a43cdf52971f7bd351eae81d4c5318d41721"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/root/memory/v1.rs",
+      "bytes": 808,
+      "sha256": "c45ec52d6f193c0856131b304a8220de9926ec5b2b2c41cafaef361d17e89c7d"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/root/memory/v2.rs",
+      "bytes": 844,
+      "sha256": "7c58432d647f324cc7df6abe08019a6124d1745384ac4498611fa77d2b2a48bd"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/leaf/mod.rs",
+      "bytes": 2603,
+      "sha256": "095d46420661d7d20110335274e7981a9a8e07834b0c0bc2a2334c4ef0b90f6b"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/branch/mod.rs",
+      "bytes": 2258,
+      "sha256": "587861ac53f78d424c8e3a1864d38a13127590677b02a265bccb4f3d0d73b2c1"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/runtime.rs",
+      "bytes": 1961,
+      "sha256": "f4dec10c47838097880191f71e4883b011fef2fbf43657edd0368177bcfd9826"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/memory_macro.rs",
+      "bytes": 1051,
+      "sha256": "947482893c270c1d6592a30c5f1438ae07ca43c0ebc3d2f7637ff876e5f3ace2"
+    },
+    {
+      "commit": "e8b99fba97d7d20db44c974c7993faf4d7dbddd7",
+      "path": "research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/src/business.rs",
+      "bytes": 148,
+      "sha256": "6bdc0eb74a36cd59123a4cf8331d92907f0f049c8e55076c3d11be511917aa25"
+    }
+  ],
+  "related_reviews": [
+    "minimal2-module-review.md",
+    "minimal2-allocator-review.md",
+    "minimal2-teardown-review.md"
+  ]
+}

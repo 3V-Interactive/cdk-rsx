@@ -1,0 +1,768 @@
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock b/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock
+index 96aa2e92e57ae85d73097c15d65000a40da6ece9..414fb9b3d89d5d45bfc2054966e4c2c7efd4d74a 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/Cargo.lock
+@@ -1022,6 +1022,8 @@ name = "srrt-callback-probe-canister"
+ version = "0.1.0"
+ dependencies = [
+  "cdk-rsx-platform",
++ "cdk-rsx-sys",
++ "cdk-rsx-timers",
+  "serde",
+  "sha2",
+  "srrt-abi",
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs
+index 31ff9a75b9a97cc00b2cc9aa3f9af61be968ed3b..499c632bbbeccb714c05873f0eb3c3d4eefe37d2 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/arena-probe/build.rs
+@@ -25,10 +25,11 @@ fn main() {
+     let root = manifest.join("../../../../../..");
+     let paths = |names: &[&str]| names.iter().map(|name| root.join(name)).collect::<Vec<_>>();
+     let allocator = source(
+-        "probe.allocator-provider.v2",
++        "probe.allocator-provider.v3",
+         &paths(&[
+             "ver1/crates/cdk-rsx-platform/src/transient.rs",
+             "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/allocator.rs",
++            "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/shared.rs",
+             "ver1/crates/cdk-rsx-platform/src/profile.rs",
+             "ver1/crates/cdk-rsx-platform/src/wasm.rs",
+             "ver1/crates/cdk-rsx-platform/src/runtime_heap.rs",
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/Cargo.toml b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/Cargo.toml
+index 325942ffda11fa87e72c9b6793739e41f0c977c5..d2fd9e5af76f58ceb8e6702cc276cd1c494230d7 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/Cargo.toml
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/Cargo.toml
+@@ -14,6 +14,8 @@ path = "src/bin/wire.rs"
+ 
+ [dependencies]
+ cdk-rsx.workspace = true
++cdk-rsx-timers.workspace = true
++cdk-rsx-sys = { path = "../../../../../../ver1/crates/cdk-rsx-sys" }
+ srrt-store.workspace = true
+ srrt-common = { path = "../../crates/srrt-common" }
+ srrt-arena = { path = "../../crates/srrt-arena" }
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs
+index 7612e50680a9ce84b82ec594fa51d0aada0a44c5..c60da5d06e50d79f8cb555821e6a4733161e3e04 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/build.rs
+@@ -25,10 +25,11 @@ fn main() {
+     let root = manifest.join("../../../../../..");
+     let paths = |names: &[&str]| names.iter().map(|name| root.join(name)).collect::<Vec<_>>();
+     let allocator = source(
+-        "callback-probe.allocator-provider.v1",
++        "callback-probe.allocator-provider.v2",
+         &paths(&[
+             "ver1/crates/cdk-rsx-platform/src/transient.rs",
+             "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/allocator.rs",
++            "research/experiments/2026-10-20-minimal-runtime/prototype/crates/srrt-arena/src/shared.rs",
+             "ver1/crates/cdk-rsx-platform/src/profile.rs",
+             "ver1/crates/cdk-rsx-platform/src/wasm.rs",
+             "ver1/crates/cdk-rsx-platform/src/runtime_heap.rs",
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/src/lib.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/src/lib.rs
+index 8f1abf3fd7c6fd65e81581185bb6baf5889bb190..6b43e6c97e60c345030b85cb900abb1dc3c06cc6 100644
+--- a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/src/lib.rs
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/src/lib.rs
+@@ -8,6 +8,7 @@ mod memory;
+ mod probe;
+ mod root;
+ mod runtime;
++mod timers;
+ use cdk_rsx::{Principal, query, update};
+ use serde::{Deserialize, Serialize};
+ #[cfg(target_family = "wasm")]
+diff --git a/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/src/timers.rs b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/src/timers.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..acf13fa1322b4a2f81b8806f9978253ebf7093d3
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/prototype/bench/callback-probe/src/timers.rs
+@@ -0,0 +1,153 @@
++//! Bounded physical-timer and cancellation probes; never compiled into Fourcans.
++use cdk_rsx::{Principal, query, update};
++use cdk_rsx_timers::{TimerId, clear_timer};
++#[cfg(target_family = "wasm")]
++use cdk_rsx_timers::{set_timer, set_timer_interval, set_timer_interval_serial};
++use serde::{Deserialize, Serialize};
++use std::cell::Cell;
++#[cfg(target_family = "wasm")]
++use std::time::Duration;
++
++#[derive(Clone, Copy, Default, Serialize, Deserialize, cdk_rsx::WireType)]
++pub struct Counts {
++    started: u64,
++    finished: u64,
++    drops: u64,
++    registered: bool,
++}
++thread_local! {
++    // These contain only numbers/non-owning generation keys; SDK registrations
++    // and physical callbacks own every future/capture and enforce full drain.
++    static COUNTS: Cell<Counts> = const { Cell::new(Counts { started: 0, finished: 0, drops: 0, registered: false }) };
++    static REGISTRATION: Cell<Option<TimerId>> = const { Cell::new(None) };
++}
++fn change(f: impl FnOnce(&mut Counts)) {
++    COUNTS.with(|counts| {
++        let mut value = counts.get();
++        f(&mut value);
++        counts.set(value);
++    });
++}
++fn reset() {
++    assert!(REGISTRATION.get().is_none());
++    let counts = COUNTS.get();
++    assert_eq!(counts.started, counts.finished);
++    COUNTS.set(Counts::default());
++}
++// The IC has no getter. Read and restore its exact previous deadline in this
++// one synchronous update, so the probe leaves physical scheduling unchanged.
++fn physical_timer() -> u64 {
++    let previous = cdk_rsx_sys::global_timer_set(0);
++    if previous != 0 {
++        cdk_rsx_sys::global_timer_set(previous);
++    }
++    previous
++}
++struct CountDrop;
++impl Drop for CountDrop {
++    fn drop(&mut self) {
++        change(|counts| counts.drops += 1);
++    }
++}
++struct CancelOther(TimerId);
++impl Drop for CancelOther {
++    fn drop(&mut self) {
++        clear_timer(self.0);
++        change(|counts| counts.drops += 1);
++    }
++}
++
++#[update]
++fn timer_cancel_probe() -> Vec<u64> {
++    reset();
++    assert_eq!(
++        physical_timer(),
++        0,
++        "idle startup must leave no physical timer"
++    );
++    let now = cdk_rsx::api::time();
++    let first = set_timer(Duration::from_secs(60), async {});
++    let last = set_timer(Duration::from_secs(120), async {});
++    let initial = physical_timer();
++    assert_eq!(initial, now + 60_000_000_000);
++    clear_timer(first);
++    let later = physical_timer();
++    assert_eq!(later, now + 120_000_000_000);
++    clear_timer(last);
++    let disabled = physical_timer();
++    assert_eq!(disabled, 0);
++
++    let target_capture = CountDrop;
++    let target = set_timer(Duration::from_secs(120), async move {
++        drop(target_capture);
++    });
++    let cancel_capture = CancelOther(target);
++    let reentrant = set_timer(Duration::from_secs(60), async move {
++        drop(cancel_capture);
++    });
++    clear_timer(reentrant);
++    assert_eq!(COUNTS.get().drops, 2);
++    assert_eq!(physical_timer(), 0);
++
++    let first = set_timer(Duration::from_secs(60), async {});
++    let same_time = set_timer(Duration::from_secs(60), async {});
++    clear_timer(first);
++    let equal = physical_timer();
++    assert_eq!(equal, now + 60_000_000_000);
++    clear_timer(same_time);
++    assert_eq!(physical_timer(), 0);
++    vec![initial, later, disabled, equal, COUNTS.get().drops]
++}
++
++async fn invoke(peer: Principal, tag: u64) {
++    let _capture = CountDrop;
++    change(|counts| counts.started += 1);
++    let response = cdk_rsx::call::Call::unbounded_wait(peer, "native_echo")
++        .with_raw_args(&tag.to_le_bytes())
++        .await
++        .expect("timer probe native call");
++    assert_eq!(response.into_bytes(), tag.to_le_bytes());
++    change(|counts| counts.finished += 1);
++}
++#[update]
++fn timer_run(peer: Principal, kind: u8, tag: u64) {
++    reset();
++    let interval = Duration::from_secs(1);
++    let id = match kind {
++        0 => set_timer(interval, invoke(peer, tag)),
++        1 => set_timer_interval(interval, move || invoke(peer, tag)),
++        2 => set_timer_interval_serial(interval, async move || invoke(peer, tag).await),
++        _ => panic!("unknown timer mode"),
++    };
++    REGISTRATION.set(Some(id));
++    change(|counts| counts.registered = true);
++}
++#[update]
++fn timer_cancel() -> Counts {
++    clear_timer(REGISTRATION.take().expect("timer probe registration"));
++    change(|counts| counts.registered = false);
++    assert_eq!(physical_timer(), 0);
++    COUNTS.get()
++}
++#[query]
++fn timer_counts() -> Counts {
++    COUNTS.get()
++}
++#[update]
++fn timer_deadline() -> u64 {
++    physical_timer()
++}
++
++#[update]
++fn timer_trap_probe() {
++    reset();
++    let capture = CountDrop;
++    let target = set_timer(Duration::from_secs(60), async move {
++        drop(capture);
++    });
++    let cancel = CancelOther(target);
++    set_timer(Duration::ZERO, async move {
++        let _capture = cancel;
++        cdk_rsx::trap("intentional one-shot timer trap before reply");
++    });
++}
+diff --git a/research/experiments/2026-10-20-minimal-runtime/timer-cancellation.mjs b/research/experiments/2026-10-20-minimal-runtime/timer-cancellation.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..336921b273513b9d50a34029975ba7061ca2dc12
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-runtime/timer-cancellation.mjs
+@@ -0,0 +1,104 @@
++// Physical timer/real callback qualification; no benchmark endpoint changes.
++import assert from 'node:assert/strict';
++import {readFile, writeFile, mkdir} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {gzipSync} from 'node:zlib';
++import {resolve, join} from 'node:path';
++import {pathToFileURL} from 'node:url';
++const [artifactArg, outputArg, sourceArg='/srv/shared/code/icrustmem'] = process.argv.slice(2);
++assert.ok(artifactArg && outputArg, 'usage: timer-cancellation.mjs ARTIFACT_DIR OUTPUT_DIR [TOOLS_ROOT]');
++const artifact=resolve(artifactArg), output=resolve(outputArg), source=resolve(sourceArg);
++assert.ok(output.startsWith('/srv/shared/code/icrustmem/rrt/tmp/perf-round12/'));
++const load=relative=>import(pathToFileURL(join(source,relative)));
++const {createSession}=await load('rrt/bench/chat-rsx/bench/session.mjs');
++const {createWireActor,encodeWireInit}=await load('ver1/tools/wire-client.mjs');
++const {verifyBuild}=await load('rrt/bench/chat-rsx/scripts/verify-build.mjs');
++const {readRawTrace}=await load('rrt/bench/fourcans-rsx/bench/native-memory-trace.mjs');
++const {manifest,filesChecked}=await verifyBuild(join(artifact,'manifest.json'));
++assert.equal(manifest.app,'callback-probe');
++const iface=JSON.parse(await readFile(join(artifact,'reactor_cell.wire.json'),'utf8'));
++const wasm=await readFile(join(artifact,'reactor_cell.wasm'));
++const init=encodeWireInit(iface,[]);
++process.env.RRT_PIC_SERVER_URL='http://127.0.0.1:42653';
++const session=await createSession({binary:manifest.server.path,subnets:1});
++const {pic}=session, checks=[], rejections=[], snapshots={};
++const stringify=value=>JSON.stringify(value,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n';
++const record=name=>{checks.push(name); console.log(name);};
++await mkdir(output,{recursive:false});
++console.log(JSON.stringify({owned_instance:pic.client.instancePath,server:process.env.RRT_PIC_SERVER_URL}));
++async function until(name,test) {
++  for(let round=0;round<160;round++) { if(await test()) return; await pic.tick(); }
++  throw new Error(`timer gate did not settle: ${name}`);
++}
++async function install() {
++  const id=await pic.createCanister({cycles:100_000_000_000_000n});
++  await pic.installCode({canisterId:id,wasm:gzipSync(wasm),arg:init});
++  return {id,actor:createWireActor({pic,canisterId:id,interface:iface})};
++}
++const traceBody=id=>({canister_id:Buffer.from(id.toUint8Array()).toString('base64')});
++const keep=cell=>pic.upgradeCanister({canisterId:cell.id,wasm:gzipSync(wasm),arg:init,
++  upgradeModeOptions:{skip_pre_upgrade:[],wasm_memory_persistence:[{keep:null}]}});
++const control=(cell,hold)=>cell.actor.controls(false,hold,false,false);
++const calls=(state,input)=>state.native_calls.find(([key])=>key===input)?.[1]??0n;
++let sender,peer;
++try {
++  sender=await install(); peer=await install();
++  await pic.client.post('/update/start_memory_access_tracing',traceBody(sender.id));
++  snapshots.cancel=await sender.actor.timer_cancel_probe();
++  assert.equal(snapshots.cancel[2],0n); assert.equal(snapshots.cancel[4],2n);
++  await pic.advanceTime(180_000); for(let i=0;i<8;i++) await pic.tick();
++  const {trace,raw}=await readRawTrace(pic,sender.id);
++  await writeFile(join(output,'cancelled-timer-trace.json.gz'),gzipSync(Buffer.from(raw)));
++  assert.equal(trace.executions.filter(row=>/global.?timer/i.test(row.api_type)).length,0,
++    'cancelling the last registration must not leave an empty global-timer tick');
++  await pic.client.post('/update/stop_memory_access_tracing',traceBody(sender.id));
++  assert.equal((await sender.actor.timer_counts()).started,0n);
++  record('earliest cancellation moves the physical deadline; last/reentrant cancellation disables it with no empty global tick');
++
++  for(const [kind,name] of [[0,'once'],[1,'repeated'],[2,'serial']]) {
++    const tag=101n+BigInt(kind);
++    await control(peer,true);
++    await sender.actor.timer_run(peer.id,kind,tag);
++    await pic.advanceTime(1_000);
++    await until(`${name} native call is live`,async()=>
++      (await sender.actor.timer_counts()).started===1n && calls(await peer.actor.state(),tag)===1n);
++    const cancelled=snapshots[`${name}Cancelled`]=await sender.actor.timer_cancel();
++    assert.deepEqual(cancelled,{started:1n,finished:0n,drops:0n,registered:false});
++    await assert.rejects(()=>keep(sender),error=>{
++      rejections.push(String(error)); return /requires drained callbacks and executor tasks/.test(String(error));
++    });
++    assert.deepEqual(await sender.actor.timer_counts(),cancelled);
++    await pic.advanceTime(2_000); for(let i=0;i<8;i++) await pic.tick();
++    assert.deepEqual(await sender.actor.timer_counts(),cancelled);
++    assert.equal(calls(await peer.actor.state(),tag),1n);
++    await control(peer,false);
++    await until(`${name} physical callback returns`,async()=>{
++      const counts=await sender.actor.timer_counts(); return counts.finished===1n && counts.drops===1n;
++    });
++    for(let i=0;i<4;i++) await pic.tick();
++    await keep(sender);
++    assert.deepEqual(await sender.actor.timer_counts(),{started:0n,finished:0n,drops:0n,registered:false});
++    assert.equal(await sender.actor.timer_deadline(),0n);
++    record(`${name} cancellation stops future dispatch without freeing its live native callback; drained KEEP succeeds`);
++  }
++
++  await sender.actor.timer_trap_probe();
++  await until('one-shot trap terminal cleanup drops/cancels both captures',async()=>
++    (await sender.actor.timer_counts()).drops===2n);
++  for(let i=0;i<8;i++) await pic.tick();
++  snapshots.trap=await sender.actor.timer_counts();
++  assert.deepEqual(snapshots.trap,{started:0n,finished:0n,drops:2n,registered:false});
++  assert.equal(await sender.actor.timer_deadline(),0n);
++  await keep(sender);
++  assert.equal(await sender.actor.timer_deadline(),0n);
++  record('a real one-shot timer trap rolls back execution then terminal cleanup cancels another timer exactly once');
++  await writeFile(join(output,'actual-ic.json'),stringify({checks,rejections,snapshots,
++    source_commit:manifest.commit,wasm_sha256:manifest.wasmSha256,filesChecked,
++    server:manifest.server,serverUrl:process.env.RRT_PIC_SERVER_URL,ownedInstance:pic.client.instancePath,
++    runner_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex')}));
++} catch(error) {
++  await writeFile(join(output,'failure.json'),stringify({error:String(error),stack:error.stack,checks,rejections,snapshots,
++    sender:sender?await sender.actor.timer_counts().catch(String):null,
++    peer:peer?await peer.actor.state().catch(String):null}));
++  throw error;
++} finally { await session.shutdown(); }
+diff --git a/research/experiments/2026-10-20-minimal-upgrades/timer-trap-logs.mjs b/research/experiments/2026-10-20-minimal-upgrades/timer-trap-logs.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d997d26a5a151f871be15459a9a8c40f5db605ba
+--- /dev/null
++++ b/research/experiments/2026-10-20-minimal-upgrades/timer-trap-logs.mjs
+@@ -0,0 +1,51 @@
++// Read-only IC log evidence around the frozen timer runner and Wasm artifact.
++import assert from 'node:assert/strict';
++import {readFile,writeFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import {resolve,join} from 'node:path';
++import {pathToFileURL} from 'node:url';
++const output=resolve(process.argv[3]);
++const tools=resolve(process.argv[4]??'/srv/shared/code/icrustmem');
++const load=relative=>import(pathToFileURL(join(tools,relative)));
++const {PocketIc}=await load('rrt/bench/chat-rsx/node_modules/@dfinity/pic/dist/index.js');
++const {Principal}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/principal/index.js');
++const {IDL}=await load('rrt/bench/chat-rsx/node_modules/@icp-sdk/core/lib/esm/candid/index.js');
++const records=new Map();
++const originalQuery=PocketIc.prototype.queryCall;
++const originalTearDown=PocketIc.prototype.tearDown;
++PocketIc.prototype.queryCall=async function(request) {
++  const response=await originalQuery.call(this,request);
++  if(request.method==='timer_counts') {
++    const reply=await this.client.queryCall({canisterId:Principal.managementCanister(),sender:Principal.anonymous(),
++      effectivePrincipal:{canisterId:request.canisterId},method:'fetch_canister_logs',
++      payload:new Uint8Array(IDL.encode([IDL.Record({canister_id:IDL.Principal})],[{canister_id:request.canisterId}]))});
++    const rows=IDL.decode([IDL.Record({canister_log_records:IDL.Vec(IDL.Record({
++      idx:IDL.Nat64,timestamp_nanos:IDL.Nat64,content:IDL.Vec(IDL.Nat8),
++    }))})],reply.body)[0].canister_log_records;
++    for(const row of rows) {
++      const canister=request.canisterId.toText();
++      records.set(`${canister}/${row.idx}`,{canister,index:String(row.idx),time:String(row.timestamp_nanos),
++        text:new TextDecoder().decode(row.content)});
++    }
++  }
++  return response;
++};
++PocketIc.prototype.tearDown=async function(...args) {
++  try {
++    const logs=[...records.values()];
++    const expected='intentional one-shot timer trap before reply';
++    const matching=logs.filter(row=>row.text.startsWith('[TRAP]:') && row.text.includes(expected));
++    const rejected=logs.filter(row=>row.text.startsWith('[cdk-rsx-timers] timer failed (code 5):') && row.text.includes(expected));
++    await writeFile(join(output,'timer-trap-logs.json'),JSON.stringify({logs,
++      expected,trap_count:matching.length,terminal_rejection_count:rejected.length,
++      collector_sha256:createHash('sha256').update(await readFile(import.meta.filename)).digest('hex'),
++      scope:'Read-only IC management logs after timer-count observations; exact artifact identity is bound by adjacent actual-ic.json.',
++    },null,2)+'\n');
++    assert.equal(matching.length,1,'the intended one-shot timer future trapped exactly once');
++    assert.equal(rejected.length,1,'the SDK received its terminal rejection exactly once');
++    assert.match(matching[0].text,/poll_all/,'trap must come from polling the future');
++    assert.match(matching[0].text,/timer_executor/,'trap must run in the SDK timer executor');
++    console.log('IC canister log proves the intended timer future trapped during timer_executor polling');
++  } finally { await originalTearDown.apply(this,args); }
++};
++await import('../2026-10-20-minimal-runtime/timer-cancellation.mjs');
+diff --git a/ver1/crates/cdk-rsx-executor/src/lifecycle.rs b/ver1/crates/cdk-rsx-executor/src/lifecycle.rs
+index 0385e0ac042d29c4e920fdcae48cb5aecbc8c50e..80469b2719162a8e53fcec423857d5f5b1ebcb0e 100644
+--- a/ver1/crates/cdk-rsx-executor/src/lifecycle.rs
++++ b/ver1/crates/cdk-rsx-executor/src/lifecycle.rs
+@@ -20,6 +20,17 @@ impl<T> Reclaimable<T> {
+     pub fn take(&self) -> Option<T> {
+         self.0.borrow_mut().take()
+     }
++    /// Try to borrow existing backing without recreating a released value.
++    pub fn try_borrow_mut_if_initialized(
++        &self,
++    ) -> Result<Option<RefMut<'_, T>>, std::cell::BorrowMutError> {
++        Ok(
++            match RefMut::filter_map(self.0.try_borrow_mut()?, Option::as_mut) {
++                Ok(value) => Some(value),
++                Err(_) => None,
++            },
++        )
++    }
+ }
+ impl<T> Default for Reclaimable<T> {
+     fn default() -> Self {
+diff --git a/ver1/crates/cdk-rsx-timers/src/global_timer.rs b/ver1/crates/cdk-rsx-timers/src/global_timer.rs
+index 7f87dd71c2faabc526aeb53a9765747d8c33b020..852625cf372a3f169670318ecca78f0603f3f6cd 100644
+--- a/ver1/crates/cdk-rsx-timers/src/global_timer.rs
++++ b/ver1/crates/cdk-rsx-timers/src/global_timer.rs
+@@ -1,4 +1,4 @@
+-use std::{collections::BinaryHeap, ops::ControlFlow, time::Duration};
++use std::{ops::ControlFlow, time::Duration};
+ 
+ use cdk_rsx_executor::MethodHandle;
+ use cdk_rsx_executor::lifecycle::ReclaimableKey as _;
+@@ -6,13 +6,15 @@ use slotmap::Key;
+ 
+ use crate::state::{self, ALL_CALLS, TASKS, TIMERS, Task, TaskId, Timer};
+ 
+-fn reschedule_timer(timers: &mut BinaryHeap<Timer>, id: TaskId, base: u64, interval: Duration) {
++fn reschedule_timer(id: TaskId, base: u64, interval: Duration) {
+     match base.checked_add(interval.as_nanos() as u64) {
+         Some(time) => {
+-            timers.push(Timer {
+-                task: id,
+-                time,
+-                counter: state::next_counter(),
++            TIMERS.with_borrow_mut(|timers| {
++                timers.push(Timer {
++                    task: id,
++                    time,
++                    counter: state::next_counter(),
++                });
+             });
+         }
+         None => cdk_rsx_sys::debug_print(
+@@ -40,52 +42,47 @@ extern "C" fn global_timer() {
+         // This allows us to use the minimum number of execution rounds, as well as avoid any race conditions.
+         // The only thing that can happen interleavedly is canceling a task, which is seamless by design.
+         let now = cdk_rsx_sys::time();
+-        TIMERS.with_borrow_mut(|timers| {
+-            let mut to_reschedule = Vec::new();
+-            let mut insn_count = 0;
+-            let mut first = true;
+-            // pop every timer that should have been completed by `now`, and get ready to run its task if it exists
+-            loop {
+-                if first {
+-                    first = false;
+-                } else if insn_count == 0 {
+-                    insn_count = cdk_rsx_sys::performance_counter(0);
+-                } else if insn_count * 3 + cdk_rsx_sys::performance_counter(0) > 40_000_000_000 {
+-                    cdk_rsx_sys::debug_print(
+-                        b"[cdk-rsx-timers] canister_global_timer: approaching instruction limit, \
+-                        deferring remaining timers to next round",
+-                    );
+-                    break;
++        let mut insn_count = 0;
++        let mut first = true;
++        // Pop in timestamp/insertion order against the one captured `now`.
++        // Release the heap before dispatch: error cleanup may drop captures
++        // whose destructors schedule or cancel another registration.
++        loop {
++            if first {
++                first = false;
++            } else if insn_count == 0 {
++                insn_count = cdk_rsx_sys::performance_counter(0);
++            } else if insn_count * 3 + cdk_rsx_sys::performance_counter(0) > 40_000_000_000 {
++                cdk_rsx_sys::debug_print(
++                    b"[cdk-rsx-timers] canister_global_timer: approaching instruction limit, \
++                    deferring remaining timers to next round",
++                );
++                break;
++            }
++            let timer = TIMERS.with_borrow_mut(|timers| {
++                if timers.peek().is_some_and(|timer| timer.time <= now) {
++                    timers.pop()
++                } else {
++                    None
+                 }
+-                if let Some(timer) = timers.peek()
+-                    && timer.time <= now
+-                {
+-                    let timer: Timer = timers.pop().unwrap();
+-                    match do_timer(timer, canister_self, now, timers) {
+-                        ControlFlow::Continue(()) => continue,
+-                        ControlFlow::Break(reschedule) => {
+-                            if let Some(t) = reschedule {
+-                                to_reschedule.push(t);
+-                            }
+-                            break;
+-                        }
++            });
++            let Some(timer) = timer else { break };
++            match do_timer(timer, canister_self, now) {
++                ControlFlow::Continue(()) => continue,
++                ControlFlow::Break(reschedule) => {
++                    if let Some(timer) = reschedule {
++                        TIMERS.with_borrow_mut(|timers| timers.push(timer));
+                     }
++                    break;
+                 }
+-                break;
+             }
+-            timers.extend(to_reschedule);
+-        });
++        }
+ 
+         state::update_ic0_timer_clean();
+     });
+ }
+ 
+-fn do_timer(
+-    timer: Timer,
+-    canister_self: &[u8],
+-    now: u64,
+-    timers: &mut BinaryHeap<Timer>,
+-) -> ControlFlow<Option<Timer>> {
++fn do_timer(timer: Timer, canister_self: &[u8], now: u64) -> ControlFlow<Option<Timer>> {
+     let timer_scheduled_time = timer.time;
+     if TASKS.with_borrow(|tasks| tasks.contains_key(timer.task)) {
+         let task_id = timer.task;
+@@ -122,13 +119,13 @@ fn do_timer(
+                             );
+                             // Reschedule based on `now`, not `timer_scheduled_time`,
+                             // intentionally skipping intermediate executions.
+-                            reschedule_timer(timers, task_id, now, *interval);
++                            reschedule_timer(task_id, now, *interval);
+                             return true; // skip
+                         }
+                     }
+                     // 3. Check serial timer is available
+                     Task::RepeatedSerialBusy { interval } => {
+-                        reschedule_timer(timers, task_id, timer_scheduled_time, *interval);
++                        reschedule_timer(task_id, timer_scheduled_time, *interval);
+                         return true; // skip
+                     }
+                     _ => (),
+@@ -220,7 +217,7 @@ fn do_timer(
+                 if let Task::Repeated { interval, .. } | Task::RepeatedSerial { interval, .. } =
+                     task
+                 {
+-                    reschedule_timer(timers, task_id, timer_scheduled_time, *interval);
++                    reschedule_timer(task_id, timer_scheduled_time, *interval);
+                 }
+             })
+         }
+diff --git a/ver1/crates/cdk-rsx-timers/src/lib.rs b/ver1/crates/cdk-rsx-timers/src/lib.rs
+index 773b8b0cd14494dec8ceaf55ea636d506153f6ce..caef0025c4bbe6dd2f79e9579d1e50dce684601d 100644
+--- a/ver1/crates/cdk-rsx-timers/src/lib.rs
++++ b/ver1/crates/cdk-rsx-timers/src/lib.rs
+@@ -205,7 +205,11 @@ pub fn set_timer_interval_serial(interval: Duration, func: impl AsyncFnMut() + '
+ /// cdk_rsx_timers::clear_timer(timer_id);
+ /// ```
+ pub fn clear_timer(id: TimerId) {
+-    TASKS.with_borrow_mut(|tasks| tasks.remove(id));
++    let removed = TASKS.with_borrow_mut(|tasks| tasks.remove(id));
++    // A future's captures may cancel other registrations. Never run them while
++    // holding either the task table or the timer heap.
++    drop(removed);
++    state::update_ic0_timer();
+ }
+ 
+ fn get_scheduled_time(delay: Duration) -> u64 {
+diff --git a/ver1/crates/cdk-rsx-timers/src/state.rs b/ver1/crates/cdk-rsx-timers/src/state.rs
+index d92a51d18d5b307f1851c08f0ba876950c84e170..dd0ac8ad8eac4bfc43f735a7574d0e02b53a4a2a 100644
+--- a/ver1/crates/cdk-rsx-timers/src/state.rs
++++ b/ver1/crates/cdk-rsx-timers/src/state.rs
+@@ -88,28 +88,52 @@ pub(crate) fn next_counter() -> u128 {
+     })
+ }
+ 
+-/// Calls `ic0.global_timer_set` with the soonest timer in [`TIMERS`]. This is needed after inserting a timer, and after executing one.
++/// Reconcile the physical timer with the earliest registration still present.
+ pub(crate) fn update_ic0_timer() {
+-    TIMERS.with_borrow(|timers| {
+-        let soonest_timer = timers.peek().map(|timer| timer.time);
+-        let should_change = match (soonest_timer, MOST_RECENT.get()) {
+-            (Some(timer), Some(recent)) => timer < recent,
+-            (Some(_), None) => true,
+-            _ => false,
++    reconcile_ic0_timer(false);
++}
++
++/// Like [`update_ic0_timer`], but forces updating unconditionally. Should only be called from canister_global_timer.
++pub(crate) fn update_ic0_timer_clean() {
++    reconcile_ic0_timer(true);
++}
++
++fn reconcile_ic0_timer(force: bool) {
++    TIMERS.with(|slot| {
++        // do_timer can release method contexts whose destructors cancel another
++        // registration. Its heap borrow ends before the mandatory clean update.
++        let Ok(Some(mut timers)) = slot.try_borrow_mut_if_initialized() else {
++            return;
+         };
+-        if should_change {
+-            cdk_rsx_sys::global_timer_set(soonest_timer.unwrap());
++        TASKS.with_borrow(|tasks| {
++            while timers
++                .peek()
++                .is_some_and(|timer| !tasks.contains_key(timer.task))
++            {
++                timers.pop();
++            }
++        });
++        let soonest_timer = timers.peek().map(|timer| timer.time);
++        if force || soonest_timer != MOST_RECENT.get() {
++            set_ic0_timer(soonest_timer.unwrap_or(0));
+             MOST_RECENT.set(soonest_timer);
+         }
+     });
+ }
+ 
+-/// Like [`update_ic0_timer`], but forces updating unconditionally. Should only be called from canister_global_timer.
+-pub(crate) fn update_ic0_timer_clean() {
+-    MOST_RECENT.set(None);
+-    update_ic0_timer();
++fn set_ic0_timer(time: u64) {
++    #[cfg(not(test))]
++    cdk_rsx_sys::global_timer_set(time);
++    #[cfg(test)]
++    TEST_IC0_TIMER.with(|timer| {
++        let (_, calls) = timer.get();
++        timer.set((time, calls + 1));
++    });
+ }
+ 
++#[cfg(test)]
++thread_local! { static TEST_IC0_TIMER: Cell<(u64, u64)> = const { Cell::new((0, 0)) }; }
++
+ impl Task {
+     pub(crate) fn increment_concurrent(&mut self) {
+         if let Task::Repeated {
+@@ -160,6 +184,119 @@ pub(crate) fn shutdown() -> Result<(), &'static str> {
+     Ok(())
+ }
+ 
++#[cfg(test)]
++mod cancellation_tests {
++    use super::*;
++    use std::rc::Rc;
++
++    fn reset() {
++        shutdown().unwrap();
++        TEST_IC0_TIMER.set((0, 0));
++    }
++    fn schedule(time: u64, task: Task) -> TaskId {
++        let task = TASKS.with_borrow_mut(|tasks| tasks.insert(task));
++        TIMERS.with_borrow_mut(|timers| {
++            timers.push(Timer {
++                task,
++                time,
++                counter: next_counter(),
++            });
++        });
++        update_ic0_timer();
++        task
++    }
++    fn once(time: u64) -> TaskId {
++        schedule(time, Task::Once(Box::pin(async {})))
++    }
++
++    #[test]
++    fn cancellation_moves_to_next_live_head_and_disables_the_last() {
++        reset();
++        let first = once(10);
++        let middle = once(20);
++        let last = once(30);
++        assert_eq!(TEST_IC0_TIMER.get(), (10, 1));
++        crate::clear_timer(middle);
++        assert_eq!(TEST_IC0_TIMER.get(), (10, 1));
++        crate::clear_timer(first);
++        assert_eq!(TEST_IC0_TIMER.get(), (30, 2));
++        crate::clear_timer(first);
++        assert_eq!(TEST_IC0_TIMER.get(), (30, 2));
++        crate::clear_timer(last);
++        assert_eq!(TEST_IC0_TIMER.get(), (0, 3));
++        assert!(TIMERS.with_borrow(BinaryHeap::is_empty));
++        reset();
++    }
++
++    #[test]
++    fn equal_deadline_survives_cancellation_and_forced_rearm() {
++        reset();
++        let first = once(10);
++        let second = once(10);
++        crate::clear_timer(first);
++        assert_eq!(TEST_IC0_TIMER.get(), (10, 1));
++        assert_eq!(
++            TIMERS.with_borrow(|timers| timers.peek().unwrap().task),
++            second
++        );
++        update_ic0_timer_clean();
++        assert_eq!(TEST_IC0_TIMER.get(), (10, 2));
++        crate::clear_timer(second);
++        reset();
++    }
++
++    #[test]
++    fn busy_heap_defers_cancellation_sync_until_clean_update() {
++        reset();
++        let first = once(10);
++        let last = once(20);
++        TIMERS.with_borrow_mut(|_| crate::clear_timer(first));
++        assert_eq!(TEST_IC0_TIMER.get(), (10, 1));
++        assert_eq!(MOST_RECENT.get(), Some(10));
++        update_ic0_timer_clean();
++        assert_eq!(TEST_IC0_TIMER.get(), (20, 2));
++        crate::clear_timer(last);
++        reset();
++    }
++
++    #[test]
++    fn capture_drop_can_cancel_another_registration_outside_borrows() {
++        struct Cancel(TaskId, Rc<Cell<u32>>);
++        impl Drop for Cancel {
++            fn drop(&mut self) {
++                assert!(TIMERS.with(|slot| slot.try_borrow_mut_if_initialized().is_ok()));
++                crate::clear_timer(self.0);
++                self.1.set(self.1.get() + 1);
++            }
++        }
++        reset();
++        let drops = Rc::new(Cell::new(0));
++        let last = once(20);
++        let capture = Cancel(last, drops.clone());
++        let first = schedule(
++            10,
++            Task::Once(Box::pin(async move {
++                drop(capture);
++            })),
++        );
++        crate::clear_timer(first);
++        assert_eq!(drops.get(), 1);
++        assert_eq!(TEST_IC0_TIMER.get().0, 0);
++        assert!(TIMERS.with_borrow(BinaryHeap::is_empty));
++        reset();
++    }
++
++    #[test]
++    fn reconciliation_does_not_recreate_released_backing() {
++        reset();
++        update_ic0_timer();
++        update_ic0_timer_clean();
++        assert!(TIMERS.inspect(|value| value.is_none()));
++        assert!(TASKS.inspect(|value| value.is_none()));
++        assert_eq!(TEST_IC0_TIMER.get(), (0, 0));
++    }
++}
++
+ #[cfg(test)]
+ mod shutdown_tests {
+     use super::*;

@@ -1,0 +1,133 @@
+{
+  "retained-v1.SHA256SUMS": "77119d410569ca63bb18087993cb1a094f95ff086d49195b975a23fcfeefc07b  retained-v1.wasm\nc0fa4b38a129b5911a7ac1723d1bfb4ff3cc1eaa453ab7d158a4a25111fe0d7f  retained-v1.did\n6fe7617774b06d80b075793e29d29db1f42c1a23a5a5e898fef3862fdbba835d  retained-v1.memory.json\n75ae9cd6127b865579878f205822acbbc317fd063bbad201e5c1c614916f49cb  retained-v1.inspect.json\nb1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  retained-v1.toolchain.txt\n021f2e7a04b8b0cf5034de91ded0358c925060af07943d406c49a7972ba05ba2  retained-v1.build.json\n",
+  "retained-v1.build.json": {
+    "manifest_path": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/artifacts/allocator-baseline/build-inputs/Cargo.toml",
+    "package": "bulk-migration-allocator-probe",
+    "library": "bulk_migration_allocator_probe",
+    "features": [],
+    "feature_options": [],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/ver1/target/wasm64-unknown-unknown/release/bulk_migration_allocator_probe.wasm",
+    "raw_wasm_sha256": "188377c11352756ba0f397dc02ae85c12dc753673022a74c4e3332d8deebb8f1",
+    "wasm_tool_sha256": "eb74f395ebfdca6ca95dedf9c03234a8e91310beaed97fdc6b2746c2e35cb03b",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib"
+  },
+  "retained-v1.did": "service : () -> {\n  handoff : (nat8) -> (vec nat64);\n  setup : (nat8) -> ();\n  state : () -> (vec nat64) query;\n  stats : () -> (vec nat64) query;\n  trim : (nat64) -> (vec nat64);\n  wrong_owner : () -> ();\n}\n",
+  "retained-v1.inspect.json": {
+    "bytes": 806883,
+    "operators": 249468,
+    "simd_operators": 5686
+  },
+  "retained-v1.memory.json": {
+    "active_data_segments": 2,
+    "address_limit": 6442450944,
+    "durable_begin": 16777216,
+    "heap_base": 1111456,
+    "memory64": true,
+    "pointer_width": 64,
+    "profile": "icrustmem-retained-wasm64-v1",
+    "stack_bytes": 1048576,
+    "startup": "passive-reinitialize-runtime-zone",
+    "static_limit": 2097152,
+    "transient_begin": 2097152,
+    "transient_end": 16777216,
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "retained-v1.toolchain.txt": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+  "stable-v1.SHA256SUMS": "02db053e959d70f77a7f95648373947e376b985c3237669b3805562fe6285cbe  stable-v1.wasm\nc0fa4b38a129b5911a7ac1723d1bfb4ff3cc1eaa453ab7d158a4a25111fe0d7f  stable-v1.did\n6fe7617774b06d80b075793e29d29db1f42c1a23a5a5e898fef3862fdbba835d  stable-v1.memory.json\n75ae9cd6127b865579878f205822acbbc317fd063bbad201e5c1c614916f49cb  stable-v1.inspect.json\nb1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451  stable-v1.toolchain.txt\n54072ba1b9fe3d69abc2410d4854e4ba5ef51ba50b522dd7026b1beb9b8edd72  stable-v1.build.json\n",
+  "stable-v1.build.json": {
+    "manifest_path": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/research/experiments/2026-10-17-bulk-migration/ic/artifacts/allocator-baseline/build-inputs/Cargo.toml",
+    "package": "bulk-migration-allocator-probe",
+    "library": "bulk_migration_allocator_probe",
+    "features": [
+      "stable"
+    ],
+    "feature_options": [
+      "--features",
+      "stable"
+    ],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/tmp/2026-10-17-bulk-migration/worktrees/ic/ver1/target/wasm64-unknown-unknown/release/bulk_migration_allocator_probe.wasm",
+    "raw_wasm_sha256": "8368afc8005b6638a882dcac94211682535dee12f2df82e75072195cad3ed892",
+    "wasm_tool_sha256": "eb74f395ebfdca6ca95dedf9c03234a8e91310beaed97fdc6b2746c2e35cb03b",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib"
+  },
+  "stable-v1.did": "service : () -> {\n  handoff : (nat8) -> (vec nat64);\n  setup : (nat8) -> ();\n  state : () -> (vec nat64) query;\n  stats : () -> (vec nat64) query;\n  trim : (nat64) -> (vec nat64);\n  wrong_owner : () -> ();\n}\n",
+  "stable-v1.inspect.json": {
+    "bytes": 806883,
+    "operators": 249468,
+    "simd_operators": 5686
+  },
+  "stable-v1.memory.json": {
+    "active_data_segments": 2,
+    "address_limit": 6442450944,
+    "durable_begin": 16777216,
+    "heap_base": 1111456,
+    "memory64": true,
+    "pointer_width": 64,
+    "profile": "icrustmem-retained-wasm64-v1",
+    "stack_bytes": 1048576,
+    "startup": "passive-reinitialize-runtime-zone",
+    "static_limit": 2097152,
+    "transient_begin": 2097152,
+    "transient_end": 16777216,
+    "upgrade_option": "wasm_memory_persistence=keep",
+    "validator": "cdk-rsx-wasm/0.1.0 wasmparser/0.262.0"
+  },
+  "stable-v1.toolchain.txt": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n"
+}

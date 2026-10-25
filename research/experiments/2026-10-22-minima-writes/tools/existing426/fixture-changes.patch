@@ -1,0 +1,24 @@
+diff --git a/bench/minima-papers/src/lab/mod.rs b/bench/minima-papers/src/lab/mod.rs
+index 05ef9fc0..9829b15e 100644
+--- a/bench/minima-papers/src/lab/mod.rs
++++ b/bench/minima-papers/src/lab/mod.rs
+@@ -154,6 +154,19 @@ impl Storage for MeasuredStorage<'_> {
+     fn allocate(&mut self, id: CollectionId) -> cdk_rsx_engine_minima::Result<Block> {
+         self.inner.allocate(id)
+     }
++    fn allocate_collection<'a>(
++        &mut self,
++        collection: &'a cdk_rsx_engine_minima::Collection,
++    ) -> cdk_rsx_engine_minima::Result<cdk_rsx_engine_minima::CollectionAllocation<'a>> {
++        self.inner.allocate_collection(collection)
++    }
++    fn grow_collection(
++        &mut self,
++        collection: &mut cdk_rsx_engine_minima::Collection,
++        blocks: usize,
++    ) -> cdk_rsx_engine_minima::Result<()> {
++        self.inner.grow_collection(collection, blocks)
++    }
+     fn validate(&self, id: CollectionId) -> cdk_rsx_engine_minima::Result<()> {
+         self.inner.validate(id)
+     }

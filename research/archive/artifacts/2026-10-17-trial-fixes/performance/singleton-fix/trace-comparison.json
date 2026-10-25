@@ -1,0 +1,143 @@
+{
+  "scope": "Native Memory byte-address trace, not an IC charge trace; 65536-byte regions are address bins",
+  "results": {
+    "old-object": {
+      "sha256": "80246ed5a9caf3808dff41131b4e1cda58feb7cc80f027b7244a5765f158ba8e",
+      "allocation": {
+        "allocation": [
+          57856,
+          16384
+        ],
+        "len": 10000
+      },
+      "allocated_before": 51968,
+      "allocated_after": 19200,
+      "event_count": 19,
+      "read_regions": [
+        0
+      ],
+      "write_regions": [
+        0
+      ],
+      "remote_payload_events": []
+    },
+    "current": {
+      "sha256": "5316e20a0743bc44b38cef397f6373bb1fd9a9254b03c2e90f0455c2aa4d921b",
+      "allocation": {
+        "allocation": [
+          57856,
+          16320
+        ],
+        "len": 10000
+      },
+      "allocated_before": 35584,
+      "allocated_after": 19200,
+      "event_count": 30,
+      "read_regions": [
+        0,
+        1
+      ],
+      "write_regions": [
+        0
+      ],
+      "remote_payload_events": [
+        {
+          "at": 74288,
+          "bytes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "kind": "read",
+          "len": 16
+        },
+        {
+          "at": 74288,
+          "bytes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "kind": "read",
+          "len": 16
+        },
+        {
+          "at": 74280,
+          "bytes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "kind": "read",
+          "len": 8
+        },
+        {
+          "at": 74272,
+          "bytes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "kind": "read",
+          "len": 8
+        }
+      ]
+    },
+    "fixed": {
+      "sha256": "65bfa981aaf73ed93d897d91712569038db9ece5ab276b1363e57916316840f8",
+      "allocation": {
+        "allocation": [
+          57856,
+          16320
+        ],
+        "len": 10000
+      },
+      "allocated_before": 35584,
+      "allocated_after": 19200,
+      "event_count": 25,
+      "read_regions": [
+        0
+      ],
+      "write_regions": [
+        0
+      ],
+      "remote_payload_events": []
+    }
+  }
+}

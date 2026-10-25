@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "source_entries": 20,
+  "intervals": 12,
+  "measured_updates": 12288,
+  "all_observer_counts_exact": true,
+  "source_before_after_equal": true
+}

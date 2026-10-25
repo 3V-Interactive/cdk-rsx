@@ -1,0 +1,2 @@
+2026-10-17T04:11:29.339217Z  INFO pocket_ic_server: The PocketIC server is listening on port 40653
+PASS selected-retained: 30 actual query observations, trap/retry and KEEP

@@ -1,0 +1,14 @@
+[package]
+name = "hrrt-takt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+instruction-profile = ["hrrt-reactor/instruction-profile"]
+
+[dependencies]
+hrrt-common = { path = "../hrrt-common" }
+hrrt-reactor = { path = "../hrrt-reactor" }
+serde.workspace = true
+cdk-rsx.workspace = true

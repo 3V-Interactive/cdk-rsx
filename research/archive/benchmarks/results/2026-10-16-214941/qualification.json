@@ -1,0 +1,21 @@
+{
+  "status": "pass",
+  "samples": 668,
+  "messages": 670,
+  "cohorts": 18,
+  "requested_jobs": 8,
+  "effective_jobs": 8,
+  "observed_max_concurrent_workers": 8,
+  "execution_status": "complete",
+  "full_sha256": "820b56a4fd8623569051edfa947f06322434c2d2695ac9b4338cfa63dc3953ab",
+  "smoke_sha256": "320b1c28a8dcf8dccab49197187826e917959dc2518892ea967d97973843cb78",
+  "execution_sha256": "394e3c5c0043308a5abf6854b24e27d8cf6a2e631f71f75cf92d6ca4c0686cd7",
+  "comparison": "All sample fields match full-matrix size100 trial1 exactly; all18Wasm artifacts identical.",
+  "phase_times": {
+    "phase-reported": "2026-10-16T21:50:01Z",
+    "phase-started": "2026-10-16T21:49:41Z",
+    "phase-built": "2026-10-16T21:49:50Z",
+    "phase-measured": "2026-10-16T21:50:00Z"
+  },
+  "command_elapsed_seconds": 20.0
+}

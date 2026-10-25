@@ -1,0 +1,15 @@
+{
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-retained.d": "8d06b7e2029f5a3c2775e4e9278954e9b94d45b79f41858c773aa488e9b04ca7",
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-retained.did": "f6decc4e4197ce01834ca3d802098160ba9e8dce637c2c753b309cb9d486d37c",
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-retained.inspect.json": "639e4648261bfa1d7da6f48e43e386dd97c37061234631b9d5a1f3b8235a2b95",
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-retained.memory.json": "4b217c6d6f8db8c1db59a65e8b441025d906d7a953e2069d6895e30adeb4c02c",
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-retained.wasm": "3129419c826ac873b7776ae1569da536101b7c1c78bdc87d40113c83e3dbdd70",
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-stable.d": "8d06b7e2029f5a3c2775e4e9278954e9b94d45b79f41858c773aa488e9b04ca7",
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-stable.did": "f6decc4e4197ce01834ca3d802098160ba9e8dce637c2c753b309cb9d486d37c",
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-stable.inspect.json": "a03ccc58aa802b1932e0a6b044e0842db4bcc94d02ad4c3c741dcc651117493d",
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-stable.memory.json": "4b217c6d6f8db8c1db59a65e8b441025d906d7a953e2069d6895e30adeb4c02c",
+  "research/artifacts/2026-10-17-round4/collection-qualification/wasm/pooling-stable.wasm": "4d6b422bb51d727393b2735d94859717fc5dea1021d5128bb8c2af610415d746",
+  "research/artifacts/2026-10-17-round4/collection-qualification/runner.bin": "829a4c64f603a68584694e1ccf38ec0208a46915de29af57b72362ea04d23055",
+  "research/artifacts/2026-10-17-round4/collection-qualification/cdk-rsx-wasm.bin": "6c3d9d368bbc90fb980eb87d995b5a283d29d04e38ae942010799bc36e65f43f",
+  "research/artifacts/2026-10-17-round4/collection-qualification/toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+}

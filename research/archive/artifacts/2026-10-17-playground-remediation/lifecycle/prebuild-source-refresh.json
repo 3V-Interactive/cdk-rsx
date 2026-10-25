@@ -1,0 +1,17 @@
+{
+  "refreshed_unix_ns": 1792250980260750967,
+  "reason": "Parent confirmed final test-only Store assertions and codec checker source frozen before any build.",
+  "added": [],
+  "removed": [],
+  "changed": {
+    "ver1/crates/cdk-rsx-collections/tests/contracts.rs": {
+      "before": "2b720de67a1bdc647eac8cb6c7628190287cff3c561a08683e342f35901f98dd",
+      "after": "23d44ece57025e1adbaa1946b873ec698db26a0e68590df0fdeff6eee7e35b2a"
+    },
+    "ver1/tools/check-codec-contracts.py": {
+      "before": "9f8ba8d310d041730fb88c0f57a1bc771bf8971af9d7d0e672af81dad5de37c1",
+      "after": "a48c0d6b54ac30e75f0f6d75a9bf288c7f60068006334903109200e72e925b98"
+    }
+  },
+  "source_manifest_sha256": "dbc39447a8df78784892b1b4ed69e989936233f88e42564c6fcec3762db53e9f"
+}

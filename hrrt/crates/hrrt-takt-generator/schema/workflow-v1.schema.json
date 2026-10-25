@@ -1,0 +1,1268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Neutrinomic/takt/main/generator/schema/workflow-v1.schema.json",
+  "title": "Takt workflow document, format 1",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "FormatVersion": {
+      "const": 1
+    },
+    "Workflow": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "Version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "Id",
+        "Version"
+      ],
+      "additionalProperties": false
+    },
+    "Tracing": {
+      "type": "boolean",
+      "description": "Enable bounded debugging history for newly admitted executions. Defaults to false; current state remains inspectable without tracing."
+    },
+    "Modules": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(\\./|\\.\\./|mo:)[^\\s\"\\\\]+$"
+      }
+    },
+    "Types": {
+      "type": "object",
+      "properties": {
+        "Data": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+        },
+        "Error": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+        },
+        "Memory": {
+          "$ref": "#/$defs/symbol",
+          "description": "Workflow memory contract. Its module owns Data, Error and all Progress payload types and exports VERSION and new(settings). Generated code aliases its carrier and memory."
+        },
+        "Operations": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+        }
+      },
+      "required": [
+        "Data",
+        "Error",
+        "Memory",
+        "Operations"
+      ],
+      "additionalProperties": false
+    },
+    "Progress": {
+      "description": "Persisted variant tags and concrete Motoko payload types owned by Types.Memory. Generates typed Ports over the selected memory carrier; the compiler checks its exact variant shape.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 128,
+      "propertyNames": {
+        "pattern": "^[A-Z][A-Za-z0-9_]*$",
+        "maxLength": 128
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/symbol"
+      }
+    },
+    "Defaults": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "TimeoutMillis": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "default": 30000
+            },
+            "CallTimeoutMillis": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300000,
+              "default": 10000,
+              "description": "Native ICP best-effort transport timeout, rounded up to whole seconds; separate from the logical task timeout. Reactor batches use shared transport settings."
+            },
+            "OnExhausted": {
+              "enum": [
+                "Fail",
+                "Pause"
+              ],
+              "default": "Fail"
+            },
+            "Retry": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/retry"
+              },
+              "maxItems": 16
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Storage": {
+      "description": "Bound each stored payload/error. Shared types use CandidX conservative size estimates; stable non-shared types supply truthful typed upper bounds.",
+      "type": "object",
+      "properties": {
+        "MaxDataBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536,
+          "default": 16384
+        },
+        "MaxErrorBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096,
+          "default": 1024
+        },
+        "DataBytes": {
+          "$ref": "#/$defs/symbol"
+        },
+        "ErrorBytes": {
+          "$ref": "#/$defs/symbol"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Inspection": {
+      "type": "object",
+      "properties": {
+        "Tag": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9_]*$",
+          "maxLength": 128,
+          "not": {
+            "const": "Catalog"
+          }
+        },
+        "Authorize": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Details": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Error": {
+          "$ref": "#/$defs/symbol"
+        },
+        "StatusType": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Status": {
+          "$ref": "#/$defs/symbol"
+        },
+        "AuthorizeArchive": {
+          "$ref": "#/$defs/symbol"
+        },
+        "ArchiveAccess": {
+          "const": "CurrentOwner",
+          "description": "Authorize historical revisions through the retained typed current execution. Use only when migrations preserve ownership."
+        }
+      },
+      "not": {
+        "properties": {
+          "AuthorizeArchive": {},
+          "ArchiveAccess": {}
+        },
+        "required": [
+          "AuthorizeArchive",
+          "ArchiveAccess"
+        ]
+      },
+      "required": [
+        "Tag",
+        "Authorize",
+        "Details",
+        "Error",
+        "StatusType",
+        "Status"
+      ],
+      "additionalProperties": false
+    },
+    "StartAt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "States": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 128,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "Remote"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Operation": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+              },
+              "Handler": {
+                "$ref": "#/$defs/symbol"
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Output": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Next": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "End": {
+                "const": true
+              },
+              "Retry": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/retry"
+                },
+                "maxItems": 16
+              },
+              "Catch": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/catch"
+                },
+                "maxItems": 128
+              },
+              "TimeoutMillis": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "CallTimeoutMillis": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300000,
+                "default": 10000,
+                "description": "Native ICP best-effort transport timeout, rounded up to whole seconds; separate from the logical task timeout. Not supported on Call.Reactor."
+              },
+              "OnExhausted": {
+                "enum": [
+                  "Pause",
+                  "Fail"
+                ]
+              },
+              "Contract": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+              },
+              "SafeUntil": {
+                "$ref": "#/$defs/symbol",
+                "description": "Pure Input -> ?Int returning the saved absolute replay deadline in nanoseconds. Rechecked before automatic and manual retries; no new request identity after expiry."
+              },
+              "Call": {
+                "$ref": "#/$defs/callRecipe"
+              }
+            },
+            "required": [
+              "Type",
+              "Contract"
+            ],
+            "allOf": [
+              {
+                "$ref": "#/$defs/effectBinding"
+              },
+              {
+                "if": {
+                  "properties": {
+                    "Call": {"type": "object", "properties": {"Reactor": {}}, "required": ["Reactor"]}
+                  },
+                  "required": ["Call"]
+                },
+                "then": {"properties": {"CallTimeoutMillis": false}}
+              }
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "Next"
+                ],
+                "not": {
+                  "required": [
+                    "End"
+                  ],
+                  "properties": {
+                    "End": {}
+                  }
+                },
+                "properties": {
+                  "Next": {}
+                }
+              },
+              {
+                "required": [
+                  "End"
+                ],
+                "not": {
+                  "required": [
+                    "Next"
+                  ],
+                  "properties": {
+                    "Next": {}
+                  }
+                },
+                "properties": {
+                  "End": {}
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "Local"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Operation": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+              },
+              "Handler": {
+                "$ref": "#/$defs/symbol"
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Output": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Next": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "End": {
+                "const": true
+              },
+              "Retry": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/retry"
+                },
+                "maxItems": 16
+              },
+              "Catch": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/catch"
+                },
+                "maxItems": 128
+              },
+              "TimeoutMillis": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "CallTimeoutMillis": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300000,
+                "default": 10000,
+                "description": "Native ICP best-effort transport timeout, rounded up to whole seconds; separate from the logical task timeout. Reactor batches use shared transport settings."
+              },
+              "OnExhausted": {
+                "enum": [
+                  "Pause",
+                  "Fail"
+                ]
+              },
+              "Capabilities": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "Read",
+                    "Dispatch",
+                    "Claims",
+                    "Clock",
+                    "State"
+                  ]
+                }
+              },
+              "SafeUntil": {
+                "$ref": "#/$defs/symbol",
+                "description": "Pure Input -> ?Int returning the saved absolute replay deadline in nanoseconds. Rechecked before automatic and manual retries; no new request identity after expiry."
+              },
+              "Dispatch": {
+                "$ref": "#/$defs/dispatchRecipe"
+              }
+            },
+            "required": [
+              "Type",
+              "Capabilities"
+            ],
+            "allOf": [
+              {
+                "$ref": "#/$defs/effectBinding"
+              }
+            ],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "Next"
+                ],
+                "not": {
+                  "required": [
+                    "End"
+                  ],
+                  "properties": {
+                    "End": {}
+                  }
+                },
+                "properties": {
+                  "Next": {}
+                }
+              },
+              {
+                "required": [
+                  "End"
+                ],
+                "not": {
+                  "required": [
+                    "Next"
+                  ],
+                  "properties": {
+                    "Next": {}
+                  }
+                },
+                "properties": {
+                  "End": {}
+                }
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "Transform"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Operation": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+              },
+              "Next": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Handler": {
+                "$ref": "#/$defs/symbol"
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Output": {
+                "$ref": "#/$defs/progressTag"
+              }
+            },
+            "required": [
+              "Type",
+              "Next"
+            ],
+            "additionalProperties": false,
+            "allOf": [
+              {
+                "$ref": "#/$defs/operationBinding"
+              }
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "Read"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Operation": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+              },
+              "Handler": {
+                "$ref": "#/$defs/symbol"
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Output": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Next": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Capabilities": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "Read",
+                    "Clock"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "Type",
+              "Next",
+              "Capabilities"
+            ],
+            "allOf": [
+              {
+                "$ref": "#/$defs/operationBinding"
+              }
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "Choice"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Routes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "Select": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+                    },
+                    "Next": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "Label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "Select",
+                    "Next"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "Type",
+              "Input",
+              "Routes"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "AwaitEvent"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Next": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Event": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+              }
+            },
+            "required": [
+              "Type",
+              "Input",
+              "Event",
+              "Next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "Wait"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Delay": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+              },
+              "Next": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "Type",
+              "Input",
+              "Delay",
+              "Next"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "Parallel"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Next": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Branches": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "StartAt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "Result": {
+                      "$ref": "#/$defs/progressTag"
+                    },
+                    "Merge": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+                    }
+                  },
+                  "required": [
+                    "StartAt",
+                    "Result",
+                    "Merge"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "Type",
+              "Input",
+              "Next",
+              "Branches"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "Succeed"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              }
+            },
+            "required": [
+              "Type",
+              "Input"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "Fail"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Error": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+              }
+            },
+            "required": [
+              "Type",
+              "Input",
+              "Error"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "Type": {
+                "const": "ScheduleWorkflow"
+              },
+              "Label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Input": {
+                "$ref": "#/$defs/progressTag"
+              },
+              "Next": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "Retry": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/retry"
+                },
+                "maxItems": 16
+              },
+              "Catch": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/catch"
+                },
+                "maxItems": 128
+              },
+              "OnExhausted": {
+                "enum": [
+                  "Pause",
+                  "Fail"
+                ]
+              },
+              "Child": {
+                "$ref": "#/$defs/symbol"
+              }
+            },
+            "required": [
+              "Type",
+              "Input",
+              "Child",
+              "Next"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "Coordination": {
+      "type": "object",
+      "properties": {
+        "Reactor": {
+          "$ref": "#/$defs/symbol"
+        }
+      },
+      "required": ["Reactor"],
+      "additionalProperties": false
+    },
+    "Receive": {
+      "description": "Generated typed Reactor child endpoint; authenticates the sender and subscribes before child admission.",
+      "type": "object",
+      "properties": {
+        "Input": {
+          "$ref": "#/$defs/progressTag"
+        },
+        "WireType": {
+          "description": "Independent wire input type used by the generated client and receiver; must be assignable to the stored Input stage when Map is omitted.",
+          "$ref": "#/$defs/symbol"
+        },
+        "Map": {
+          "description": "Pure synchronous function from WireType to the stored Input stage. Called after authorization, topic validation and subscription, immediately before admission.",
+          "$ref": "#/$defs/symbol"
+        },
+        "Authorize": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Topic": {
+          "$ref": "#/$defs/symbol"
+        }
+      },
+      "required": [
+        "Input",
+        "Authorize",
+        "Topic"
+      ],
+      "dependentRequired": {"Map": ["WireType"]},
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "FormatVersion",
+    "Workflow",
+    "Modules",
+    "Types",
+    "StartAt",
+    "States",
+    "Progress"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "progressTag": {
+      "description": "A tag in the workflow's canonical Progress declaration.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9_]*$",
+      "maxLength": 128
+    },
+    "operationBinding": {
+      "description": "Use a prebuilt typed Operation, or generate typed registration from a Handler and canonical Progress tags.",
+      "type": "object",
+      "properties": {
+        "Operation": {},
+        "Handler": {},
+        "Input": {},
+        "Output": {}
+      },
+      "oneOf": [
+        {
+          "required": [
+            "Operation"
+          ],
+          "properties": {
+            "Operation": {}
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "Handler"
+                ],
+                "properties": {
+                  "Handler": {}
+                }
+              },
+              {
+                "required": [
+                  "Input"
+                ],
+                "properties": {
+                  "Input": {}
+                }
+              },
+              {
+                "required": [
+                  "Output"
+                ],
+                "properties": {
+                  "Output": {}
+                }
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "Handler",
+            "Input",
+            "Output"
+          ],
+          "properties": {
+            "Handler": {},
+            "Input": {},
+            "Output": {}
+          },
+          "not": {
+            "required": [
+              "Operation"
+            ],
+            "properties": {
+              "Operation": {}
+            }
+          }
+        }
+      ]
+    },
+    "effectBinding": {
+      "description": "Use exactly one prebuilt Operation, Handler, remote Call or local Dispatch. Generated forms require canonical Input/Output tags and may supply SafeUntil.",
+      "type": "object",
+      "properties": {
+        "Operation": {},
+        "Handler": {},
+        "Call": {},
+        "Dispatch": {},
+        "Input": {},
+        "Output": {},
+        "SafeUntil": {}
+      },
+      "oneOf": [
+        {
+          "required": [
+            "Operation"
+          ],
+          "properties": {
+            "Operation": {}
+          }
+        },
+        {
+          "required": [
+            "Handler"
+          ],
+          "properties": {
+            "Handler": {}
+          }
+        },
+        {
+          "required": [
+            "Call"
+          ],
+          "properties": {
+            "Call": {}
+          }
+        },
+        {
+          "required": [
+            "Dispatch"
+          ],
+          "properties": {
+            "Dispatch": {}
+          }
+        }
+      ],
+      "if": {
+        "required": [
+          "Operation"
+        ],
+        "properties": {
+          "Operation": {}
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "Input"
+              ],
+              "properties": {
+                "Input": {}
+              }
+            },
+            {
+              "required": [
+                "Output"
+              ],
+              "properties": {
+                "Output": {}
+              }
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "Input",
+          "Output"
+        ],
+        "properties": {
+          "Input": {},
+          "Output": {}
+        }
+      },
+      "dependentSchemas": {
+        "SafeUntil": {
+          "not": {
+            "required": [
+              "Operation"
+            ],
+            "properties": {
+              "Operation": {}
+            }
+          }
+        }
+      }
+    },
+    "symbol": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+    },
+    "retry": {
+      "type": "object",
+      "properties": {
+        "When": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+        },
+        "Backoff": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "IntervalMillis": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "Backoff": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "default": 2
+                },
+                "MaxDelayMillis": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "MaxRetries": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "default": 3
+                }
+              },
+              "required": [
+                "IntervalMillis",
+                "MaxDelayMillis"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "When",
+        "Backoff"
+      ],
+      "additionalProperties": false
+    },
+    "catch": {
+      "type": "object",
+      "properties": {
+        "When": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+        },
+        "Map": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)+$"
+        },
+        "Next": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "Label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "Recovery": {
+          "type": "boolean",
+          "default": false
+        },
+        "Capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "Read",
+              "Clock"
+            ]
+          }
+        }
+      },
+      "required": [
+        "When",
+        "Map",
+        "Next"
+      ],
+      "additionalProperties": false
+    },
+    "callRecipe": {
+      "oneOf": [
+        {"$ref": "#/$defs/nativeCallRecipe"},
+        {"$ref": "#/$defs/reactorCallRecipe"}
+      ]
+    },
+    "nativeCallRecipe": {
+      "description": "One generated remote call with exact method argument/reply types. Request builds a typed RemotePlan; Reply interprets the concrete participant reply. The exact plan, destination and arguments persist before sending.",
+      "type": "object",
+      "properties": {
+        "Interface": {
+          "$ref": "#/$defs/symbol"
+        },
+        "RequestType": {
+          "$ref": "#/$defs/symbol"
+        },
+        "ReplyType": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Request": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Reply": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Method": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "MethodKind": {
+          "enum": [
+            "Update",
+            "Query"
+          ],
+          "default": "Update"
+        }
+      },
+      "required": [
+        "Interface",
+        "Method",
+        "RequestType",
+        "ReplyType",
+        "Request",
+        "Reply"
+      ],
+      "additionalProperties": false
+    },
+    "reactorCallRecipe": {
+      "description": "One typed Reactor request or preflight Reply. The shared Reactor retains the exact request bytes and durable response address.",
+      "type": "object",
+      "properties": {
+        "Reactor": {"$ref": "#/$defs/symbol"},
+        "Endpoint": {"$ref": "#/$defs/symbol"},
+        "Caller": {"$ref": "#/$defs/symbol"},
+        "RequestType": {"$ref": "#/$defs/symbol"},
+        "ReplyType": {"$ref": "#/$defs/symbol"},
+        "Request": {"$ref": "#/$defs/symbol"},
+        "Reply": {"$ref": "#/$defs/symbol"},
+        "SendError": {"$ref": "#/$defs/symbol"},
+        "Priority": {"enum": ["Interactive", "Maintenance"], "default": "Interactive"}
+      },
+      "required": ["Reactor", "Endpoint", "Caller", "RequestType", "ReplyType", "Request", "Reply", "SendError"],
+      "additionalProperties": false
+    },
+    "dispatchRecipe": {
+      "description": "One synchronous Rechain dispatch. Plan returns Dispatch/Done/Reject; Submit dispatches the typed action and Error maps its typed rejection.",
+      "type": "object",
+      "properties": {
+        "ActionType": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Plan": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Submit": {
+          "$ref": "#/$defs/symbol"
+        },
+        "Error": {
+          "$ref": "#/$defs/symbol"
+        }
+      },
+      "required": [
+        "ActionType",
+        "Plan",
+        "Submit",
+        "Error"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "source/bench/artifacts/source-manifest.json": "28030409a167cd8b35bab1e4f2e2547e4295223a52ee0944ddc9175e41ef1d31",
+  "source/bench/artifacts/toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+  "source/bench/artifacts/collections/history-ring-stable.wasm": "fb32e9435f3627aec5e7e367b6a162be365220d2df2b90c8aa1d76d63b372de1",
+  "source/bench/artifacts/collections/history-ring.did": "e819d14aca6829d045859c4a1d86a77356129884366f59a610296365e6169304",
+  "source/bench/artifacts/collections/history-ring-retained.wasm": "c88d24921c9c4c1e6c5c531fcd780811d21aed05cf6714e712cc22e36f887a13",
+  "source/bench/artifacts/collections/history-ring-stable.memory.json": "32d242a1bf6f2ff15481ef298fc577a059e9d7ce7daec7520f3a7ba12680ab6a",
+  "source/bench/artifacts/collections/deque-stable.memory.json": "32d242a1bf6f2ff15481ef298fc577a059e9d7ce7daec7520f3a7ba12680ab6a",
+  "source/bench/artifacts/collections/history-ring-retained.memory.json": "32d242a1bf6f2ff15481ef298fc577a059e9d7ce7daec7520f3a7ba12680ab6a",
+  "source/bench/artifacts/collections/append-log-stable.wasm": "36de18a70a90efee1f88f046e3188c0ddac508972f755af7dbb22fe573584405",
+  "source/bench/artifacts/collections/deque-stable.wasm": "271f4485d508ed2e90525c59b7b297d50acef92d6232e4145f00b506f3be03e5",
+  "source/bench/artifacts/collections/append-log.did": "e819d14aca6829d045859c4a1d86a77356129884366f59a610296365e6169304",
+  "source/bench/artifacts/collections/append-log-retained.wasm": "0003a67151f79ec9ac503137fb9302a5c5bb7d35b067a32707f1191b5157edff",
+  "source/bench/artifacts/collections/deque-retained.wasm": "6655b69f9b9c767e18c838790f39498aa4fe9240600cc81db603fbaf379bbb0c",
+  "source/bench/artifacts/collections/append-log-stable.memory.json": "32d242a1bf6f2ff15481ef298fc577a059e9d7ce7daec7520f3a7ba12680ab6a",
+  "source/bench/artifacts/collections/deque.did": "e819d14aca6829d045859c4a1d86a77356129884366f59a610296365e6169304",
+  "source/bench/artifacts/collections/deque-retained.memory.json": "32d242a1bf6f2ff15481ef298fc577a059e9d7ce7daec7520f3a7ba12680ab6a",
+  "source/bench/artifacts/collections/append-log-retained.memory.json": "32d242a1bf6f2ff15481ef298fc577a059e9d7ce7daec7520f3a7ba12680ab6a",
+  "wasm-tool": "6c3d9d368bbc90fb980eb87d995b5a283d29d04e38ae942010799bc36e65f43f",
+  "candid-tool": "c9201a945fed0dd8a71ed3320d122c6c6aca6bee20feaa2cc641b54e88cfa265",
+  "build.sh": "32f88d582740280ab92f00e2d99c1ac13d6d2957c3450a15b7fce6cc2ff7cd81",
+  "source-before-build.json": "28030409a167cd8b35bab1e4f2e2547e4295223a52ee0944ddc9175e41ef1d31"
+}

@@ -1,0 +1,173 @@
+{
+  "after_fresh_operations": {
+    "counters": [
+      [
+        "allocated_block_bytes",
+        4357120
+      ],
+      [
+        "allocated_blocks",
+        118
+      ],
+      [
+        "private_slots",
+        0
+      ],
+      [
+        "private_slot_bytes",
+        0
+      ],
+      [
+        "pool_reserved_bytes",
+        0
+      ],
+      [
+        "group_reserved_bytes",
+        0
+      ],
+      [
+        "live_resources",
+        14
+      ],
+      [
+        "retired_resources",
+        0
+      ],
+      [
+        "store_high_water_bytes",
+        6849536
+      ],
+      [
+        "retained_exposed_bytes",
+        5521920
+      ],
+      [
+        "stable_exposed_bytes",
+        1376256
+      ]
+    ],
+    "length": 101024,
+    "revision": 1
+  },
+  "after_rejection": {
+    "counters": [
+      [
+        "allocated_block_bytes",
+        4226048
+      ],
+      [
+        "allocated_blocks",
+        116
+      ],
+      [
+        "private_slots",
+        0
+      ],
+      [
+        "private_slot_bytes",
+        0
+      ],
+      [
+        "pool_reserved_bytes",
+        0
+      ],
+      [
+        "group_reserved_bytes",
+        0
+      ],
+      [
+        "live_resources",
+        14
+      ],
+      [
+        "retired_resources",
+        0
+      ],
+      [
+        "store_high_water_bytes",
+        6849536
+      ],
+      [
+        "retained_exposed_bytes",
+        5521920
+      ],
+      [
+        "stable_exposed_bytes",
+        1376256
+      ]
+    ],
+    "length": 100000,
+    "revision": 1
+  },
+  "all_100000_map_records_verified": true,
+  "before": {
+    "counters": [
+      [
+        "allocated_block_bytes",
+        4226048
+      ],
+      [
+        "allocated_blocks",
+        116
+      ],
+      [
+        "private_slots",
+        0
+      ],
+      [
+        "private_slot_bytes",
+        0
+      ],
+      [
+        "pool_reserved_bytes",
+        0
+      ],
+      [
+        "group_reserved_bytes",
+        0
+      ],
+      [
+        "live_resources",
+        14
+      ],
+      [
+        "retired_resources",
+        0
+      ],
+      [
+        "store_high_water_bytes",
+        6849536
+      ],
+      [
+        "retained_exposed_bytes",
+        5521920
+      ],
+      [
+        "stable_exposed_bytes",
+        1376256
+      ]
+    ],
+    "length": 100000,
+    "revision": 1
+  },
+  "child_allocation_detach_reclamation": true,
+  "error": "RejectResponse { reject_code: CanisterError, reject_message: \"Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'storage mutation failed: SchemaMismatch'\\nCanister Backtrace:\\ncdk_rsx_platform::wasm::abort_storage\\n<cdk_rsx_platform::wasm::StableMemory as cdk_rsx_store::memory::Memory>::abort\\n<cdk_rsx_store::memory::HybridMemory<cdk_rsx_platform::wasm::RetainedMemory, cdk_rsx_platform::wasm::StableMemory> as cdk_rsx_store::memory::Memory>::abort\\ncanister_post_upgrade\\nunknown function at index 1717\\n.\\nConsider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly\", error_code: CanisterCalledTrap, certified: true }",
+  "fresh_1024_inserts": true,
+  "fresh_entity_mutation": true,
+  "late_trap_rollback": true,
+  "latest_entity_before_upgrade": [
+    54321,
+    99999,
+    154320
+  ],
+  "new_format": 4,
+  "new_source": "8a8afd1",
+  "new_wasm_sha256": "d3b00602b4088c9bd09369b47e3a544928cb1554f8f6e43e410d8afb387eb831",
+  "old_format": 3,
+  "old_module_hash_preserved": true,
+  "old_source": "ba7ee2e",
+  "old_wasm_sha256": "b7e5357777a963cd9102d5a94546a6360e21ae714d76c7ef2fffa3a16952fe7c",
+  "pocketic_sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792",
+  "root_resource_ids": "not exported by these frozen benchmark artifacts; combined qualifier covers IDs",
+  "status": "passed"
+}

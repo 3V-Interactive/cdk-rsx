@@ -1,0 +1,26 @@
+{
+  "command": [
+    "python3",
+    "ver1/research/experiments/provisional-interface/build-screen.py",
+    "--manifest-path",
+    "rrt/bench/fourcans/Cargo.toml",
+    "--package",
+    "rrt-fourcans-canister",
+    "--name",
+    "rrt-fourcans-canister",
+    "--locked",
+    "--offline",
+    "--out-dir",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase5-fourcans",
+    "--frozen-interface",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/phase5-fourcans/frozen-interface.json",
+    "--source-root",
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round2/worktrees/singleton"
+  ],
+  "started_at": "2026-10-19T00:37:33.269422+00:00",
+  "jobs": 16,
+  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/sdk-app-target",
+  "checksum": "true",
+  "fingerprint": "content",
+  "qualification": "explicit provisional screen; no native application/descriptor compilation"
+}

@@ -1,0 +1,25 @@
+# Diagnostic cohort: deferred entry-payload consumption
+
+This initial cohort is preserved as diagnostic evidence. Its mo:fast entry iteration passes tuple references into the result without consuming their fields inside the interval; RSX decodes its entry fields inside the interval. **Do not treat its Entries measurements as matched consumed-row costs.** The corrected cohort is `../2026-10-16-map-100k-consumed/`, which adds an observable checksum of every returned key/value inside timing. Point, keys and predicate observations remain valid for their recorded semantics.
+
+`results.json` is the completed PocketIC 16 cohort: 15 fresh installations, 552 measured calls, 184 case groups, three identical instruction observations per case. Each call begins by restoring the same fully populated snapshot. Construction is outside the reported operation intervals.
+
+The transformed deterministic trace has 100,000 spaced keys across both unsigned `u64` halves. It differs from the older contiguous-half benchmark trace and is not a before/after comparison with that cohort. Each stored value is `ordinal(key)`.
+
+- Eight distributed single hits; four single absent-key lookups; eight single new-key insertions. Every insertion starts at 100,000 and ends at 100,001 entries.
+- Inclusive lower-bound seek and streaming of 32 or 128 entries or keys, at quarter/three-quarter positions, an interior gap, the gap between unsigned halves, a partial tail of 17 rows, and an empty past-end case.
+- Ascending predicate find at first, middle, last, and absent interior key `1`. The last and miss cases examine 100,000 entries; the middle case examines 50,001. These are predicate searches, not exact-key indexed lookups or a checksum-consuming full scan.
+
+`summary` separates repeated-trial min/median/max for each case. `point_distributions` separately aggregates per-key medians across different locations; it does not confuse different key positions with trial variation. Partial/empty seek results remain separate, with actual returned counts and no division by zero.
+
+All 100,000 baseline key/value pairs were verified once per installation outside timing. Every returned seek key/value, predicate result and examined count was checked. Each insertion checks the new value, size 100,001, and eight unchanged adjacent/distributed baseline keys. It does not rescan all 100,001 post-insert rows. The RSX probes had zero net allocated-block and capacity growth. These counters do not trace allocation calls or prove which internal events occurred; this is not a qualified worst-case splitting-insertion benchmark.
+
+Counters are source-level `performance_counter(0)` deltas. Body intervals include root/scoped acquisition; inner intervals begin inside the acquired capability. They exclude request decoding, method-entry work before the first counter, reply encoding, and later runtime work. They are not whole-message billed instructions. Output allocation and cursor construction/first advance are timed. Point methods compare lookup results with expected values while timing and assert the saved checks afterward, consistently across implementations. Full predicate miss compares every visited key with an absent key; it is not an always-false predicate.
+
+The archived upstream comparator ABI exposes point operations, not this new search endpoint; omission of upstream range measurements is not a statement about `ic-stable-structures` range support. The upstream Wasms were reused byte-for-byte from their qualified historical build. See `upstream-original-provenance.json` for original report, source archive, manifest hashes and compiler information. The new `source.tar.gz` freezes the new RSX benchmark and runner, shared protocol addition, and unchanged neighboring upstream sources; it is not an exact original upstream rebuild snapshot.
+
+`inputs/` contains the exact installed Wasms, typed RSX Candid/inspection outputs, compiler output, complete mo:fast comparator source/compiler/plugin manifest, and upstream binary provenance. The comparator plugin manifest records a dirty build; exact compiler, RTS and plugin hashes pin it rather than an assumed clean release tag. Every installed module hash was checked. `results.json` pins every input and the runner binary; the source manifest is identical before build, after build and after execution. `verification.json` records those checks.
+
+The initial preparation attempt was intentionally rejected by the source fingerprint guard after the requested predicate-miss change arrived during compilation. No benchmark calls were executed from that attempt. `initial-build-rejected.log` preserves the rejection; `run.log` is the subsequent complete frozen build and run.
+
+The current `bash bench/run-map-search.sh` reproduces the corrected consumed-row cohort. Reproducing this historical diagnostic requires its archived source snapshot. It writes only inside this repository and reads the already qualified upstream binary controls. The raw runner is `map-search-runner`; its compiled manifest directory points to this benchmark workspace, avoiding reuse of a historical runner's embedded path.

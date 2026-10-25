@@ -1,0 +1,17 @@
+{
+  "status": "PASS_POST_RUN_HISTORICAL_SOURCE_LOCATOR_AND_COMPLETE_LEDGER_REAUDIT",
+  "recordedUtc": "2026-10-23T00:36:46.431533+00:00",
+  "auditor": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/audit-heavy-historical-rehost.mjs",
+    "sha256": "38b3a22266f17343ba44e7856efa756fa9f279a6cc2fe513810c5934e85b592b"
+  },
+  "audit": {
+    "path": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/hylix-heavy-current/heavy16-audit.json",
+    "sha256": "74015c20f6b47bad4ed9f56b0a89ef29e0ac0064f143cd62f74912e985785abf"
+  },
+  "strictFailurePreserved": "/srv/shared/code/icrustmem/playground/forum-growth-20261023/rrt-ic/hylix-heavy-current/strict-audit-v1-failure.json",
+  "freshGuestWorkloadReplayed": false,
+  "differencesFromPriorControl": [],
+  "exactHistoricalRehostSourceLocators": 1,
+  "notes": "The completed actual guest run/source guard is unchanged. Only a separate offline auditor now validates the exact preexisting historical README locator receipt before repeating every original workload/ledger assertion."
+}

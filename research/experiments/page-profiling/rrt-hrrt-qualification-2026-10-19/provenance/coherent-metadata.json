@@ -1,0 +1,107 @@
+{
+  "source": "da571347bfbe8a8ba549edd74e3218c1e7de775f",
+  "rows": [
+    {
+      "command": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration/rrt/Cargo.toml",
+        "--format-version",
+        "1",
+        "--locked",
+        "--offline",
+        "--filter-platform",
+        "x86_64-unknown-linux-gnu",
+        "--features",
+        "page-profile"
+      ],
+      "returncode": 0,
+      "output": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/metadata/rrt-coherent-x86_64-unknown-linux-gnu.json",
+      "sha256": "f10f208e127d8b1c25d55b5344d01f6ceca59d1064abeb7aeda55d7ecd42dc49"
+    },
+    {
+      "command": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration/rrt/Cargo.toml",
+        "--format-version",
+        "1",
+        "--locked",
+        "--offline",
+        "--filter-platform",
+        "wasm64-unknown-unknown",
+        "--features",
+        "page-profile"
+      ],
+      "returncode": 0,
+      "output": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/metadata/rrt-coherent-wasm64-unknown-unknown.json",
+      "sha256": "a7a7a629af1110916fe9b42e7f78e53f58036cc9f28168ba77a32c3596db64df"
+    },
+    {
+      "command": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration/hrrt/Cargo.toml",
+        "--format-version",
+        "1",
+        "--locked",
+        "--offline",
+        "--filter-platform",
+        "x86_64-unknown-linux-gnu",
+        "--features",
+        "codec-locality,page-profile"
+      ],
+      "returncode": 0,
+      "output": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/metadata/hrrt-coherent-x86_64-unknown-linux-gnu.json",
+      "sha256": "c56733c64bfd2a88840589e82d4f5e9bafc58ff5e884172e99937bdd9cb8828d"
+    },
+    {
+      "command": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration/hrrt/Cargo.toml",
+        "--format-version",
+        "1",
+        "--locked",
+        "--offline",
+        "--filter-platform",
+        "wasm64-unknown-unknown",
+        "--features",
+        "codec-locality,page-profile"
+      ],
+      "returncode": 0,
+      "output": "/srv/shared/code/icrustmem/rrt/tmp/page-profile/integration/metadata/hrrt-coherent-wasm64-unknown-unknown.json",
+      "sha256": "d3af6d01114ac2d45aa58a3f8a35988604431dc251fa11621f0742e3beb7e0b8"
+    },
+    {
+      "command": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration/ver1/Cargo.toml",
+        "--format-version",
+        "1",
+        "--locked",
+        "--offline"
+      ],
+      "returncode": 0
+    },
+    {
+      "command": [
+        "cargo",
+        "metadata",
+        "--manifest-path",
+        "/srv/shared/code/icrustmem/rrt/tmp/page-profile/worktrees/integration/hrrt/tools/wasm/Cargo.toml",
+        "--format-version",
+        "1",
+        "--locked",
+        "--offline"
+      ],
+      "returncode": 0
+    }
+  ]
+}

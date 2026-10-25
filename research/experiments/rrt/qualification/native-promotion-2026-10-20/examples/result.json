@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "checks": [
+    "basic public rejection, reducer commits, blocks and object survive drained KEEP; fresh dispatch works",
+    "chat public population and Takt local send retain exact message bytes through drained KEEP; fresh workflow works"
+  ],
+  "ownedInstance": "/instances/111",
+  "server": {
+    "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+    "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+  },
+  "artifacts": {
+    "chat": {
+      "commit": "b27e72543de5a6f9615cdaad559c7472a661f359",
+      "wasm_sha256": "dd5b7177a216a1c3f064e217a30227a2551bb9a2369eeff4b2f276c04cd5e4ec",
+      "files_checked": 596
+    },
+    "basic": {
+      "commit": "b27e72543de5a6f9615cdaad559c7472a661f359",
+      "wasm_sha256": "5ddd4b11b199150ce88a860ebf017320806b422dcadf6ec94fc6072adf229bc5",
+      "files_checked": 596
+    }
+  },
+  "runner_sha256": "9761c2a46664ab0cb5982d936a9754cf3b263e8b92779cc3ab81a560b8b8cf0e"
+}

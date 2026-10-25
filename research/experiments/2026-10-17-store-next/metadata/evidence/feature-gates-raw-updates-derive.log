@@ -1,0 +1,13 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v2.0.119
+   Compiling cdk-rsx-store-derive v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store-derive)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/icrustmem/ver1/crates/cdk-rsx-collections)
+    Finished `test` profile [unoptimized] target(s) in 8.18s
+     Running tests/raw_updates.rs (target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-collections/19f794565157924c/out/raw_updates-19f794565157924c)
+
+running 1 test
+test raw_root_and_child_snapshots_can_construct_and_edit_independent_resources ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

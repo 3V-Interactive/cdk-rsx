@@ -1,0 +1,998 @@
+[
+  {
+    "trace": "baseline-deque-retained-256-first-pop.csv",
+    "label": "baseline",
+    "storage": "retained",
+    "case": "sequence-pop-offset-0",
+    "physical_stats": {
+      "variant": "baseline",
+      "collection": "deque",
+      "storage": "retained",
+      "size": "256",
+      "operation": "first-pop",
+      "before_blocks": "12918",
+      "after_blocks": "12918",
+      "before_bytes": "10023424",
+      "after_bytes": "10023424"
+    },
+    "ic_body_median": 190554,
+    "ic_inner_median": 93782,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1116,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 7,
+        "writes": 2,
+        "read_bytes": 649,
+        "write_bytes": 56,
+        "regions64k": [
+          "r:256"
+        ],
+        "read_regions64k": [
+          "r:256"
+        ],
+        "write_regions64k": [
+          "r:256"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 35,
+      "writes": 2,
+      "read_bytes": 1765,
+      "write_bytes": 56,
+      "regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "write_regions64k": [
+        "r:256"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "baseline-deque-retained-241-chunk-boundary-pop.csv",
+    "label": "baseline",
+    "storage": "retained",
+    "case": "sequence-pop-offset-15",
+    "physical_stats": {
+      "variant": "baseline",
+      "collection": "deque",
+      "storage": "retained",
+      "size": "241",
+      "operation": "chunk-boundary-pop",
+      "before_blocks": "12918",
+      "after_blocks": "12917",
+      "before_bytes": "10023424",
+      "after_bytes": "10022912"
+    },
+    "ic_body_median": 367344,
+    "ic_inner_median": 270561,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1116,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 21,
+        "writes": 16,
+        "read_bytes": 1246,
+        "write_bytes": 514,
+        "regions64k": [
+          "r:256",
+          "r:258"
+        ],
+        "read_regions64k": [
+          "r:256"
+        ],
+        "write_regions64k": [
+          "r:256",
+          "r:258"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 49,
+      "writes": 16,
+      "read_bytes": 2362,
+      "write_bytes": 514,
+      "regions64k": [
+        "r:256",
+        "r:258",
+        "s:0"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "write_regions64k": [
+        "r:256",
+        "r:258"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "baseline-deque-retained-0-drained-reuse.csv",
+    "label": "baseline",
+    "storage": "retained",
+    "case": "sequence-drained-reuse",
+    "physical_stats": {
+      "variant": "baseline",
+      "collection": "deque",
+      "storage": "retained",
+      "size": "0",
+      "operation": "drained-reuse",
+      "before_blocks": "12908",
+      "after_blocks": "12909",
+      "before_bytes": "10018304",
+      "after_bytes": "10018816"
+    },
+    "ic_body_median": 198228,
+    "ic_inner_median": 101445,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1116,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 17,
+        "writes": 15,
+        "read_bytes": 723,
+        "write_bytes": 562,
+        "regions64k": [
+          "r:256"
+        ],
+        "read_regions64k": [
+          "r:256"
+        ],
+        "write_regions64k": [
+          "r:256"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 45,
+      "writes": 15,
+      "read_bytes": 1839,
+      "write_bytes": 562,
+      "regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "write_regions64k": [
+        "r:256"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "baseline-deque-stable-256-first-pop.csv",
+    "label": "baseline",
+    "storage": "stable",
+    "case": "sequence-pop-offset-0",
+    "physical_stats": {
+      "variant": "baseline",
+      "collection": "deque",
+      "storage": "stable",
+      "size": "256",
+      "operation": "first-pop",
+      "before_blocks": "12918",
+      "after_blocks": "12918",
+      "before_bytes": "10023424",
+      "after_bytes": "10023424"
+    },
+    "ic_body_median": 352524,
+    "ic_inner_median": 255291,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1116,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 9,
+        "writes": 2,
+        "read_bytes": 665,
+        "write_bytes": 56,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": [
+          "r:256",
+          "s:0"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 37,
+      "writes": 2,
+      "read_bytes": 1781,
+      "write_bytes": 56,
+      "regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "write_regions64k": [
+        "r:256",
+        "s:0"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "baseline-deque-stable-241-chunk-boundary-pop.csv",
+    "label": "baseline",
+    "storage": "stable",
+    "case": "sequence-pop-offset-15",
+    "physical_stats": {
+      "variant": "baseline",
+      "collection": "deque",
+      "storage": "stable",
+      "size": "241",
+      "operation": "chunk-boundary-pop",
+      "before_blocks": "12918",
+      "after_blocks": "12917",
+      "before_bytes": "10023424",
+      "after_bytes": "10022912"
+    },
+    "ic_body_median": 367895,
+    "ic_inner_median": 270642,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1116,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 23,
+        "writes": 15,
+        "read_bytes": 1262,
+        "write_bytes": 506,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": [
+          "r:256",
+          "s:0"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 51,
+      "writes": 15,
+      "read_bytes": 2378,
+      "write_bytes": 506,
+      "regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "write_regions64k": [
+        "r:256",
+        "s:0"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "baseline-deque-stable-0-drained-reuse.csv",
+    "label": "baseline",
+    "storage": "stable",
+    "case": "sequence-drained-reuse",
+    "physical_stats": {
+      "variant": "baseline",
+      "collection": "deque",
+      "storage": "stable",
+      "size": "0",
+      "operation": "drained-reuse",
+      "before_blocks": "12908",
+      "after_blocks": "12909",
+      "before_bytes": "10018304",
+      "after_bytes": "10018816"
+    },
+    "ic_body_median": 359643,
+    "ic_inner_median": 262171,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1116,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 19,
+        "writes": 16,
+        "read_bytes": 739,
+        "write_bytes": 570,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": [
+          "r:256",
+          "s:0"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 47,
+      "writes": 16,
+      "read_bytes": 1855,
+      "write_bytes": 570,
+      "regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "s:0"
+      ],
+      "write_regions64k": [
+        "r:256",
+        "s:0"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "final-deque-retained-256-first-pop.csv",
+    "label": "final",
+    "storage": "retained",
+    "case": "sequence-pop-offset-0",
+    "physical_stats": {
+      "variant": "final",
+      "collection": "deque",
+      "storage": "retained",
+      "size": "256",
+      "operation": "first-pop",
+      "before_blocks": "12912",
+      "after_blocks": "12912",
+      "before_bytes": "10027008",
+      "after_bytes": "10027008"
+    },
+    "ic_body_median": 270815,
+    "ic_inner_median": 173915,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1132,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 7,
+        "writes": 2,
+        "read_bytes": 681,
+        "write_bytes": 56,
+        "regions64k": [
+          "r:256",
+          "r:258"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "r:258"
+        ],
+        "write_regions64k": [
+          "r:256"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 35,
+      "writes": 2,
+      "read_bytes": 1813,
+      "write_bytes": 56,
+      "regions64k": [
+        "r:256",
+        "r:258",
+        "s:0"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "r:258",
+        "s:0"
+      ],
+      "write_regions64k": [
+        "r:256"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "final-deque-retained-241-chunk-boundary-pop.csv",
+    "label": "final",
+    "storage": "retained",
+    "case": "sequence-pop-offset-15",
+    "physical_stats": {
+      "variant": "final",
+      "collection": "deque",
+      "storage": "retained",
+      "size": "241",
+      "operation": "chunk-boundary-pop",
+      "before_blocks": "12912",
+      "after_blocks": "12912",
+      "before_bytes": "10027008",
+      "after_bytes": "10027008"
+    },
+    "ic_body_median": 361783,
+    "ic_inner_median": 264872,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1132,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 17,
+        "writes": 10,
+        "read_bytes": 1235,
+        "write_bytes": 176,
+        "regions64k": [
+          "r:256",
+          "r:258"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "r:258"
+        ],
+        "write_regions64k": [
+          "r:256",
+          "r:258"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 45,
+      "writes": 10,
+      "read_bytes": 2367,
+      "write_bytes": 176,
+      "regions64k": [
+        "r:256",
+        "r:258",
+        "s:0"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "r:258",
+        "s:0"
+      ],
+      "write_regions64k": [
+        "r:256",
+        "r:258"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "final-deque-retained-0-drained-reuse.csv",
+    "label": "final",
+    "storage": "retained",
+    "case": "sequence-drained-reuse",
+    "physical_stats": {
+      "variant": "final",
+      "collection": "deque",
+      "storage": "retained",
+      "size": "0",
+      "operation": "drained-reuse",
+      "before_blocks": "12912",
+      "after_blocks": "12912",
+      "before_bytes": "10027008",
+      "after_bytes": "10027008"
+    },
+    "ic_body_median": 361259,
+    "ic_inner_median": 264348,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1132,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 19,
+        "writes": 10,
+        "read_bytes": 1571,
+        "write_bytes": 432,
+        "regions64k": [
+          "r:256",
+          "r:258"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "r:258"
+        ],
+        "write_regions64k": [
+          "r:256",
+          "r:258"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 47,
+      "writes": 10,
+      "read_bytes": 2703,
+      "write_bytes": 432,
+      "regions64k": [
+        "r:256",
+        "r:258",
+        "s:0"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "r:258",
+        "s:0"
+      ],
+      "write_regions64k": [
+        "r:256",
+        "r:258"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "final-deque-stable-256-first-pop.csv",
+    "label": "final",
+    "storage": "stable",
+    "case": "sequence-pop-offset-0",
+    "physical_stats": {
+      "variant": "final",
+      "collection": "deque",
+      "storage": "stable",
+      "size": "256",
+      "operation": "first-pop",
+      "before_blocks": "12912",
+      "after_blocks": "12912",
+      "before_bytes": "10027008",
+      "after_bytes": "10027008"
+    },
+    "ic_body_median": 352780,
+    "ic_inner_median": 255419,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1132,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 9,
+        "writes": 2,
+        "read_bytes": 697,
+        "write_bytes": 56,
+        "regions64k": [
+          "r:256",
+          "s:0",
+          "s:2"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0",
+          "s:2"
+        ],
+        "write_regions64k": [
+          "r:256",
+          "s:0"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 37,
+      "writes": 2,
+      "read_bytes": 1829,
+      "write_bytes": 56,
+      "regions64k": [
+        "r:256",
+        "s:0",
+        "s:2"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "s:0",
+        "s:2"
+      ],
+      "write_regions64k": [
+        "r:256",
+        "s:0"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "final-deque-stable-241-chunk-boundary-pop.csv",
+    "label": "final",
+    "storage": "stable",
+    "case": "sequence-pop-offset-15",
+    "physical_stats": {
+      "variant": "final",
+      "collection": "deque",
+      "storage": "stable",
+      "size": "241",
+      "operation": "chunk-boundary-pop",
+      "before_blocks": "12912",
+      "after_blocks": "12912",
+      "before_bytes": "10027008",
+      "after_bytes": "10027008"
+    },
+    "ic_body_median": 522873,
+    "ic_inner_median": 425492,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1132,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 19,
+        "writes": 10,
+        "read_bytes": 1251,
+        "write_bytes": 176,
+        "regions64k": [
+          "r:256",
+          "s:0",
+          "s:2"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0",
+          "s:2"
+        ],
+        "write_regions64k": [
+          "r:256",
+          "s:0",
+          "s:2"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 47,
+      "writes": 10,
+      "read_bytes": 2383,
+      "write_bytes": 176,
+      "regions64k": [
+        "r:256",
+        "s:0",
+        "s:2"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "s:0",
+        "s:2"
+      ],
+      "write_regions64k": [
+        "r:256",
+        "s:0",
+        "s:2"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  },
+  {
+    "trace": "final-deque-stable-0-drained-reuse.csv",
+    "label": "final",
+    "storage": "stable",
+    "case": "sequence-drained-reuse",
+    "physical_stats": {
+      "variant": "final",
+      "collection": "deque",
+      "storage": "stable",
+      "size": "0",
+      "operation": "drained-reuse",
+      "before_blocks": "12912",
+      "after_blocks": "12912",
+      "before_bytes": "10027008",
+      "after_bytes": "10027008"
+    },
+    "ic_body_median": 522407,
+    "ic_inner_median": 424807,
+    "phases": {
+      "1": {
+        "reads": 28,
+        "writes": 0,
+        "read_bytes": 1132,
+        "write_bytes": 0,
+        "regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0"
+        ],
+        "write_regions64k": []
+      },
+      "2": {
+        "reads": 21,
+        "writes": 10,
+        "read_bytes": 1587,
+        "write_bytes": 432,
+        "regions64k": [
+          "r:256",
+          "s:0",
+          "s:2"
+        ],
+        "read_regions64k": [
+          "r:256",
+          "s:0",
+          "s:2"
+        ],
+        "write_regions64k": [
+          "r:256",
+          "s:0",
+          "s:2"
+        ]
+      },
+      "3": {
+        "reads": 0,
+        "writes": 0,
+        "read_bytes": 0,
+        "write_bytes": 0,
+        "regions64k": [],
+        "read_regions64k": [],
+        "write_regions64k": []
+      }
+    },
+    "all_requests": {
+      "reads": 49,
+      "writes": 10,
+      "read_bytes": 2719,
+      "write_bytes": 432,
+      "regions64k": [
+        "r:256",
+        "s:0",
+        "s:2"
+      ],
+      "read_regions64k": [
+        "r:256",
+        "s:0",
+        "s:2"
+      ],
+      "write_regions64k": [
+        "r:256",
+        "s:0",
+        "s:2"
+      ]
+    },
+    "matches_all_three_ic_physical_counter_samples": true
+  }
+]

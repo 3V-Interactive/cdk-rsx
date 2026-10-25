@@ -1,0 +1,55 @@
+[workspace]
+members = [
+    "crates/cdk-rsx-common",
+    "crates/cdk-rsx-dcid",
+    "crates/cdk-rsx-reactor",
+    "crates/cdk-rsx-rechain",
+    "crates/cdk-rsx-takt",
+    "crates/cdk-rsx-takt-generator",
+    "examples/chat",
+    "examples/rechain-basic",
+    "tests/arena-probe",
+    "tests/callback-probe",
+    "tests/pending-local-probe",
+    "tests/fourcans-wire-verify",
+    "bench/fourcans",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+cdk-rsx-sys = { path = "../cdk-rsx/ver1/crates/cdk-rsx-sys" }
+cdk-rsx-platform = { path = "../cdk-rsx/ver1/crates/cdk-rsx-platform" }
+cdk-rsx-engine-nyxus = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus" }
+cdk-rsx-memory-abi = { path = "../cdk-rsx/ver1/crates/cdk-rsx-memory-abi" }
+cdk-rsx-common = { path = "crates/cdk-rsx-common" }
+cdk-rsx-wire = { path = "../cdk-rsx/ver1/crates/cdk-rsx-wire" }
+cdk-rsx = { path = "../cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "../cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "../cdk-rsx/ver1/crates/cdk-rsx-collections" }
+cdk-rsx-timers = { path = "../cdk-rsx/ver1/crates/cdk-rsx-timers" }
+cdk-rsx-reactor = { path = "crates/cdk-rsx-reactor" }
+cdk-rsx-rechain = { path = "crates/cdk-rsx-rechain" }
+cdk-rsx-takt = { path = "crates/cdk-rsx-takt" }
+cdk-rsx-takt-generator = { path = "crates/cdk-rsx-takt-generator" }
+candid = { package = "cdk-rsx-candid", path = "../cdk-rsx/ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false

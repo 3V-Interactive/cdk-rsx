@@ -1,0 +1,24 @@
+{
+  "command": [
+    "bun",
+    "bench/benchmark.mjs",
+    "--canisters=16",
+    "--workload=heavy",
+    "--rates=1000",
+    "--arrival-rounds=30",
+    "--round-ms=600",
+    "--batches=1024",
+    "--budget=500000000",
+    "--concurrency=4096",
+    "--callbacks=40",
+    "--max-rounds=1000",
+    "--results-dir=/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans-16"
+  ],
+  "artifact": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans",
+  "results": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans-16",
+  "startedAt": "2026-10-19T00:07:28.680250+00:00",
+  "compilationPerformed": false,
+  "returncode": 0,
+  "processHostSeconds": 187.1901902089594,
+  "finishedAt": "2026-10-19T00:10:35.870586+00:00"
+}

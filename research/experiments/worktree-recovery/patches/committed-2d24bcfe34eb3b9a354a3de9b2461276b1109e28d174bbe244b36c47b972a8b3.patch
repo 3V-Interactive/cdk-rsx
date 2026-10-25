@@ -1,0 +1,800 @@
+diff --git a/bench/run-collections.sh b/bench/run-collections.sh
+index 0b9439001b1980928b3f7b17f0587b082f26a085..38d0db2da94b4929ea6edd52b0666bc09fb3aa9b 100644
+--- a/bench/run-collections.sh
++++ b/bench/run-collections.sh
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+ BENCH_ROOT="$(cd "$(dirname "$0")" && pwd)"
++export RSX_BENCH_ROOT="$BENCH_ROOT"
+ source "$BENCH_ROOT/../ver1/tools/env.sh"
+ export CARGO_TARGET_DIR="$BENCH_ROOT/target" TMPDIR="$BENCH_ROOT/tmp"
+ mkdir -p "$TMPDIR" "$BENCH_ROOT/results" "$BENCH_ROOT/artifacts"
+diff --git a/bench/run-map-control.sh b/bench/run-map-control.sh
+index 5b8ff2178379aa392732568c86029a04cadfb78e..182060b388f9737c87110626a39a197d13e1b9be 100755
+--- a/bench/run-map-control.sh
++++ b/bench/run-map-control.sh
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+ BENCH_ROOT="$(cd "$(dirname "$0")" && pwd)"
++export RSX_BENCH_ROOT="$BENCH_ROOT"
+ source "$BENCH_ROOT/../ver1/tools/env.sh"
+ export CARGO_TARGET_DIR="$BENCH_ROOT/target"
+ export TMPDIR="$BENCH_ROOT/tmp"
+diff --git a/bench/run-map-search.sh b/bench/run-map-search.sh
+index e3b3fade195ec8cb53128b69b5553dc98e646e6b..133c087b151b78e612355510493dc6a404842ad1 100755
+--- a/bench/run-map-search.sh
++++ b/bench/run-map-search.sh
+@@ -2,6 +2,7 @@
+ # Focused matched 100k Map lookup / seek-stream / predicate / single-insert cohort.
+ set -euo pipefail
+ BENCH_ROOT="$(cd "$(dirname "$0")" && pwd)"
++export RSX_BENCH_ROOT="$BENCH_ROOT"
+ RSX_ROOT="$(cd "$BENCH_ROOT/.." && pwd)"
+ ARCHIVE="${MAP_SEARCH_ARCHIVE:-$RSX_ROOT/research/artifacts/$(date -u +%Y-%m-%d-%H%M%S)-map-100k}"
+ ARCHIVE="$(realpath -m "$ARCHIVE")"
+diff --git a/bench/run.sh b/bench/run.sh
+index 1cdd28a3bf3db2fb2ff74cc8c4100b4ff3547470..28d6c225ddefca4de58182103de98e58601b092e 100755
+--- a/bench/run.sh
++++ b/bench/run.sh
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env bash
+ set -euo pipefail
+ BENCH_ROOT="$(cd "$(dirname "$0")" && pwd)"
++export RSX_BENCH_ROOT="$BENCH_ROOT"
+ BENCH_TARGET="${CARGO_TARGET_DIR:-$BENCH_ROOT/target}"
+ BENCH_TEMP="${TMPDIR:-$BENCH_ROOT/tmp}"
+ source "$BENCH_ROOT/../ver1/tools/env.sh"
+diff --git a/bench/runner/src/bin/api.rs b/bench/runner/src/bin/api.rs
+index 9b9c7a8eb8b902dd5f982354d3ae6f81a80467df..91a38377faae5834517fe6b2fef6441df61c9fb8 100644
+--- a/bench/runner/src/bin/api.rs
++++ b/bench/runner/src/bin/api.rs
+@@ -8,7 +8,7 @@ use pocket_ic::{PocketIc, PocketIcBuilder};
+ use serde_json::{Value, json};
+ use sha2::{Digest, Sha256};
+ use std::io::Write;
+-use std::path::{Path, PathBuf};
++use std::path::Path;
+ 
+ const KINDS: &[&str] = &[
+     "map",
+@@ -328,10 +328,7 @@ fn run() {
+         emit_catalog();
+         return;
+     }
+-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+-        .parent()
+-        .unwrap()
+-        .to_path_buf();
++    let root = cdk_rsx_map_bench_runner::bench_root();
+     let output = root.join(
+         std::env::var("BENCH_OUT")
+             .expect("run bench/run.sh; BENCH_OUT must name a timestamped run"),
+@@ -896,10 +893,7 @@ fn main() {
+         if let Ok(output) = std::env::var("BENCH_OUT")
+             && RUN_STARTED.load(std::sync::atomic::Ordering::Relaxed)
+         {
+-            let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+-                .parent()
+-                .unwrap()
+-                .to_path_buf();
++            let root = cdk_rsx_map_bench_runner::bench_root();
+             let path = root.join(output);
+             if let Ok(bytes) = std::fs::read(&path) {
+                 if let Ok(mut report) = serde_json::from_slice::<Value>(&bytes) {
+diff --git a/bench/runner/src/bin/collections.rs b/bench/runner/src/bin/collections.rs
+index 844224a8dbec0beb31e2250bda234f1a4a3baea2..17a0e980675a43cb2abefff4170cbc6fd0d780f9 100644
+--- a/bench/runner/src/bin/collections.rs
++++ b/bench/runner/src/bin/collections.rs
+@@ -10,7 +10,7 @@ use map_bench_protocol::{
+ use pocket_ic::{PocketIc, PocketIcBuilder};
+ use serde_json::{Value, json};
+ use sha2::{Digest, Sha256};
+-use std::path::{Path, PathBuf};
++use std::path::Path;
+ 
+ fn hash(bytes: &[u8]) -> String {
+     format!("{:x}", Sha256::digest(bytes))
+@@ -126,10 +126,7 @@ fn check_values(
+     );
+ }
+ fn main() {
+-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+-        .parent()
+-        .unwrap()
+-        .to_path_buf();
++    let root = cdk_rsx_map_bench_runner::bench_root();
+     let manifest = source_manifest(&root);
+     let sizes: Vec<u64> = std::env::var("BENCH_SIZES")
+         .unwrap_or_else(|_| "100,10000,100000".into())
+diff --git a/bench/runner/src/bin/map-points.rs b/bench/runner/src/bin/map-points.rs
+index 2318738f491591b85cbd87101067531a3635d7ea..dbcdb02aa830d32cea38eb2e8025fdb4d5fd56b8 100644
+--- a/bench/runner/src/bin/map-points.rs
++++ b/bench/runner/src/bin/map-points.rs
+@@ -375,11 +375,7 @@ fn main() {
+     let placement = args[2].to_str().unwrap();
+     assert!(matches!(placement, "retained" | "stable"));
+     let output = PathBuf::from(&args[3]);
+-    let bench = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+-        .parent()
+-        .unwrap()
+-        .canonicalize()
+-        .unwrap();
++    let bench = cdk_rsx_map_bench_runner::bench_root();
+     let repo = bench.parent().unwrap();
+     std::fs::create_dir_all(output.parent().unwrap()).unwrap();
+     assert!(
+diff --git a/bench/runner/src/bin/map-search.rs b/bench/runner/src/bin/map-search.rs
+index e2c8237b7aa7b8faa6cad32b067eafb6febab790..252fef6e5cfa9a6ecb32b219d2cd11da886f8306 100644
+--- a/bench/runner/src/bin/map-search.rs
++++ b/bench/runner/src/bin/map-search.rs
+@@ -309,11 +309,7 @@ fn point_distributions(summary: &Value) -> Value {
+ 
+ fn main() {
+     let started = unix_ms();
+-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+-        .parent()
+-        .unwrap()
+-        .canonicalize()
+-        .unwrap();
++    let root = cdk_rsx_map_bench_runner::bench_root();
+     let repo = root.parent().unwrap();
+     let archive = PathBuf::from(
+         std::env::var_os("MAP_SEARCH_ARCHIVE")
+diff --git a/bench/runner/src/lib.rs b/bench/runner/src/lib.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..86ee2559189a8f3fb77df900bef9c32d2cb32124
+--- /dev/null
++++ b/bench/runner/src/lib.rs
+@@ -0,0 +1,14 @@
++//! Host-side benchmark context. Artifacts belong to the checkout being run,
++//! which can differ from the checkout that compiled a shared runner binary.
++use std::path::PathBuf;
++
++pub fn bench_root() -> PathBuf {
++    let root = std::env::var_os("RSX_BENCH_ROOT")
++        .map(PathBuf::from)
++        .unwrap_or_else(|| std::env::current_dir().expect("benchmark working directory"));
++    assert!(
++        root.join("runner/Cargo.toml").is_file(),
++        "run from bench/ or set RSX_BENCH_ROOT to the benchmark checkout"
++    );
++    root.canonicalize().expect("benchmark checkout directory")
++}
+diff --git a/bench/runner/src/main.rs b/bench/runner/src/main.rs
+index 91b573e4894ca77bc938a4d23cb7cbc78cb0ebc9..3e3f0fede1cba8d34e82683a45f0562cbb88b290 100644
+--- a/bench/runner/src/main.rs
++++ b/bench/runner/src/main.rs
+@@ -8,7 +8,7 @@ use map_bench_protocol::{
+ use pocket_ic::{PocketIc, PocketIcBuilder};
+ use serde_json::{Value, json};
+ use sha2::{Digest, Sha256};
+-use std::path::{Path, PathBuf};
++use std::path::Path;
+ 
+ fn hash(bytes: &[u8]) -> String {
+     format!("{:x}", Sha256::digest(bytes))
+@@ -92,10 +92,7 @@ fn unix_ms() -> u128 {
+ }
+ fn main() {
+     let started_unix_ms = unix_ms();
+-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+-        .parent()
+-        .unwrap()
+-        .to_path_buf();
++    let root = cdk_rsx_map_bench_runner::bench_root();
+     let manifest = source_manifest(&root);
+     let sizes: Vec<u64> = std::env::var("BENCH_SIZES")
+         .unwrap_or_else(|_| "100,1000,10000,100000".to_owned())
+diff --git a/bench/tools/build-api.sh b/bench/tools/build-api.sh
+index 820dae1c929aa41dfe759dfccc59f34fd49fba03..73a38fc4d3149a8c7dc692a520a4941e11e78ca8 100644
+--- a/bench/tools/build-api.sh
++++ b/bench/tools/build-api.sh
+@@ -16,19 +16,39 @@ IFS=',' read -r -a kinds <<< "${BENCH_KINDS:-map,set,deque,history-ring,append-l
+ IFS=',' read -r -a placements <<< "${BENCH_PLACEMENTS:-retained,stable}"
+ for kind in "${kinds[@]}"; do
+     case "$kind" in map|set|deque|history-ring|append-log|node-store|rtree|cell|blob|radix-map|hash-map|hash-set|bloom-filter) ;; *) echo "Unsupported collection: $kind" >&2; exit 1;; esac
+-    for placement in "${placements[@]}"; do
+-        case "$placement" in retained|stable) ;; *) echo "Unsupported placement: $placement" >&2; exit 1;; esac
+-        features=()
++done
++for placement in "${placements[@]}"; do
++    case "$placement" in retained|stable) ;; *) echo "Unsupported placement: $placement" >&2; exit 1;; esac
++done
++for placement in "${placements[@]}"; do
++    # Cargo schedules the independent canister crates in parallel and resolves
++    # their shared dependencies once. Placement features belong to each package;
++    # do not enable stable on the retained batch or on shared SDK dependencies.
++    packages=()
++    features=()
++    for kind in "${kinds[@]}"; do
++        if [[ "$kind" == map ]]; then
++            package="cdk-rsx-bench-map-$placement"
++        else
++            package="cdk-rsx-bench-$kind"
++            if [[ "$placement" == stable ]]; then
++                features+=(--features "$package/stable")
++            fi
++        fi
++        packages+=(-p "$package")
++    done
++    cargo build --locked -Zbuild-std=std,panic_abort "${packages[@]}" "${features[@]}" --release --target "wasm64-unknown-unknown"
++    # Capture every artifact and its exact dependency closure before the next
++    # placement can overwrite Cargo's unsuffixed package output paths.
++    for kind in "${kinds[@]}"; do
+         if [[ "$kind" == map ]]; then
+             package="cdk-rsx-bench-map-$placement"
+             candid_kind="$placement"
+         else
+             package="cdk-rsx-bench-$kind"
+             candid_kind="$kind"
+-            if [[ "$placement" == stable ]]; then features=(--features stable); fi
+         fi
+         "$CANDID_TOOL" "$candid_kind" > "artifacts/api/$kind-$placement.did"
+-        cargo build --locked -Zbuild-std=std,panic_abort -p "$package" "${features[@]}" --release --target "wasm64-unknown-unknown"
+         cp "target/wasm64-unknown-unknown/release/${package//-/_}.d" "artifacts/api/dep-info/$kind-$placement.d"
+         output="artifacts/api/$kind-$placement.wasm"
+         "$WASM_TOOL" prepare "target/wasm64-unknown-unknown/release/${package//-/_}.wasm" "$output" --candid "artifacts/api/$kind-$placement.did"
+diff --git a/bench/tools/run-api-shards.py b/bench/tools/run-api-shards.py
+index 5afcbe4f035b400e020a3c634e162250b578cd5b..7da5d7f81271cd2d99695f52ac4ce41b7fa71d9d 100644
+--- a/bench/tools/run-api-shards.py
++++ b/bench/tools/run-api-shards.py
+@@ -226,7 +226,7 @@ def execute(worker, index, context, cancel):
+         result["temporary_directory"] = str(temporary)
+         require(len(os.fsencode(temporary)) <= 60, "benchmark checkout path is too long for IC sockets")
+         environment = os.environ.copy()
+-        environment.update({"BENCH_OUT": str(directory / "api.json"),
++        environment.update({"RSX_BENCH_ROOT": str(root), "BENCH_OUT": str(directory / "api.json"),
+             "BENCH_KINDS": ",".join(worker["kinds"]), "BENCH_PLACEMENTS": ",".join(worker["placements"]),
+             "BENCH_SIZES": ",".join(map(str, worker["sizes"])), "BENCH_TRIALS": str(worker["trials"]),
+             # A regular file cannot hold a tee pipe open. Retain actual server
+diff --git a/ver1/crates/cdk-rsx-platform/src/wasm.rs b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+index 82714198e2723ceced410144cab7ef67b631870d..3ce22e4da1b397e077d20fbc6494a7d5a5d13de8 100644
+--- a/ver1/crates/cdk-rsx-platform/src/wasm.rs
++++ b/ver1/crates/cdk-rsx-platform/src/wasm.rs
+@@ -339,10 +339,18 @@ unsafe impl Memory for StableMemory {
+ /// Origin-based release/reallocation preserve escaping values across scopes.
+ /// The 1-GiB address span excludes the fixed bootstrap anchor.
+ pub struct RuntimeAllocator;
++// Keep all mutable allocator controls on one OS page, which also lies wholly
++// inside one IC 64-KiB tracking region. Bin selection and top allocation then
++// share the page already dirtied by ordinary codec allocation.
++#[repr(align(4096))]
+ struct RuntimeHeap {
+     heap: UnsafeCell<CodecHeap>,
+     codec: Cell<bool>,
+ }
++const _: () = {
++    assert!(core::mem::size_of::<RuntimeHeap>() == 4096);
++    assert!(core::mem::align_of::<RuntimeHeap>() == 4096);
++};
+ // SAFETY: the IC executes Wasm on one thread, without reentrant allocator calls.
+ // These methods never invoke user code or allocate while holding this state.
+ unsafe impl Sync for RuntimeHeap {}
+diff --git a/ver1/crates/cdk-rsx-store/src/module/actor.rs b/ver1/crates/cdk-rsx-store/src/module/actor.rs
+index b50e95a4723de12b05e43aa0c722ccb863f55a4b..4c41e0bdbc5cbf6159918dbe96653b11af88d022 100644
+--- a/ver1/crates/cdk-rsx-store/src/module/actor.rs
++++ b/ver1/crates/cdk-rsx-store/src/module/actor.rs
+@@ -57,6 +57,7 @@ pub fn initialize_actor<R: ActorMemory, M: Memory>(
+         store.designate_actor(module_owner("")?)?;
+         let root = Module::create(store, init)?;
+         drain_root(store, root.owner())?;
++        store.release_startup_admissions();
+         Ok(root)
+     })
+ }
+@@ -75,6 +76,7 @@ pub fn open_actor<R: MemoryContract, M: Memory>(store: &mut Store<M>) -> Result<
+             return Err(Error::Busy);
+         }
+         drain_root(store, root.owner())?;
++        store.release_startup_admissions();
+         Ok(root)
+     })
+ }
+diff --git a/ver1/crates/cdk-rsx-store/src/storage.rs b/ver1/crates/cdk-rsx-store/src/storage.rs
+index 228f8030faa037ed7fc68efbb4030559b2909845..837ea116f2c2dbaaa80525b387136a1bc38b9fa0 100644
+--- a/ver1/crates/cdk-rsx-store/src/storage.rs
++++ b/ver1/crates/cdk-rsx-store/src/storage.rs
+@@ -1053,6 +1053,246 @@ impl Descriptor {
+     }
+ }
+ 
++// Bounded checked descriptors under the backing's unique Memory capability.
++// A full key distinguishes collisions; normal validation still checks serial,
++// owner and liveness on every hit. The directory and each group allocate only
++// when their indices are first used.
++// No pointers into the backing or persistent ownership pins are retained.
++#[derive(Default)]
++struct DescriptorCache {
++    entries: Option<Box<DescriptorDirectory>>,
++}
++type DescriptorGroup = [Option<(u64, Descriptor)>; 8];
++type DescriptorDirectory = [Option<Box<DescriptorGroup>>; 8];
++// Keep the selected transient footprint explicit on native64 and Wasm64. This
++// is a cost guard, not a persisted layout or resource-size restriction.
++#[cfg(target_pointer_width = "64")]
++const _: () = {
++    assert!(std::mem::size_of::<DescriptorCache>() == 8);
++    assert!(std::mem::size_of::<DescriptorDirectory>() == 64);
++    assert!(std::mem::size_of::<DescriptorGroup>() == 2_304);
++    assert!(std::mem::align_of::<DescriptorGroup>() == 8);
++};
++#[cfg(test)]
++mod descriptor_cache_layout {
++    use super::*;
++    #[test]
++    fn groups_allocate_only_when_their_indices_are_used() {
++        let mut cache = DescriptorCache::default();
++        assert!(cache.entries.is_none());
++        for key in 0..8 {
++            cache.insert(
++                key,
++                Descriptor {
++                    serial: key + 1,
++                    ..Descriptor::default()
++                },
++            );
++        }
++        let directory = cache.entries.as_ref().unwrap();
++        assert_eq!(directory.iter().filter(|group| group.is_some()).count(), 1);
++        assert_eq!(cache.len(), 8);
++        assert!(cache.get(&8).is_none());
++        assert!(cache.get_mut(&8).is_none());
++        cache.get_mut(&0).unwrap().serial = 41;
++        assert_eq!(cache.get(&0).unwrap().serial, 41);
++        cache.insert(
++            64,
++            Descriptor {
++                serial: 42,
++                ..Descriptor::default()
++            },
++        );
++        assert!(cache.get(&0).is_none());
++        assert_eq!(cache.get(&64).unwrap().serial, 42);
++        assert_eq!(cache.len(), 8);
++        assert_eq!(
++            cache
++                .entries
++                .as_ref()
++                .unwrap()
++                .iter()
++                .filter(|group| group.is_some())
++                .count(),
++            1
++        );
++    }
++
++    #[test]
++    fn every_original_index_stays_available() {
++        let mut cache = DescriptorCache::default();
++        for key in 0..64 {
++            cache.insert(
++                key,
++                Descriptor {
++                    serial: key + 1,
++                    ..Descriptor::default()
++                },
++            );
++        }
++        assert_eq!(cache.len(), 64);
++        assert!(
++            cache
++                .entries
++                .as_ref()
++                .unwrap()
++                .iter()
++                .all(|group| group.is_some())
++        );
++        for key in 0..64 {
++            assert_eq!(cache.get(&key).unwrap().serial, key + 1);
++            cache.get_mut(&key).unwrap().serial += 64;
++            assert_eq!(cache.get(&key).unwrap().serial, key + 65);
++        }
++    }
++
++    #[test]
++    fn boxed_cache_footprint() {
++        assert_eq!(std::mem::size_of::<DescriptorCache>(), 8);
++        println!(
++            "descriptor={}, cache={}, entries={}, align={}, store_vec={}",
++            std::mem::size_of::<Descriptor>(),
++            std::mem::size_of::<DescriptorCache>(),
++            std::mem::size_of::<DescriptorGroup>(),
++            std::mem::align_of::<DescriptorGroup>(),
++            std::mem::size_of::<Store<crate::VecMemory>>()
++        );
++    }
++}
++
++#[cfg(test)]
++mod descriptor_cache_lifecycle {
++    use super::*;
++    use crate::module::{ActorMemory, initialize_actor};
++
++    mod v1 {
++        #[derive(crate::Persistent, crate::MemoryContract)]
++        pub struct Memory {
++            pub value: u64,
++        }
++        crate::actor_memory!(Memory);
++    }
++
++    mod v2 {
++        #[derive(crate::Persistent, crate::MemoryContract)]
++        pub struct Memory {
++            pub value: u64,
++            pub doubled: u64,
++        }
++        fn convert(
++            _: &mut crate::module::UpgradeContext<'_>,
++            previous: &super::v1::Memory,
++        ) -> crate::Result<Memory> {
++            Ok(Memory {
++                value: previous.value,
++                doubled: previous.value * 2,
++            })
++        }
++        crate::actor_memory!(Memory, from super::v1::Memory => convert);
++    }
++
++    #[test]
++    fn installation_releases_scratch_and_ordinary_scopes_reuse_the_cache() -> Result<()> {
++        let mut store = Store::format(crate::VecMemory::new())?;
++        let root = initialize_actor(&mut store, |_| Ok(v1::Memory { value: 7 }))?;
++        assert!(store.write_descriptors.entries.is_none());
++        assert_eq!(root.read(&store, |_, saved| Ok(saved.value))?, 7);
++        assert!(store.write_descriptors.entries.is_none());
++
++        root.update(&mut store, |_, saved| {
++            saved.value += 1;
++            Ok(())
++        })?;
++        let cache = store.write_descriptors.entries.as_deref().unwrap().as_ptr();
++        root.update(&mut store, |_, saved| {
++            saved.value += 1;
++            Ok(())
++        })?;
++        assert_eq!(
++            store.write_descriptors.entries.as_deref().unwrap().as_ptr(),
++            cache
++        );
++        let before = store.memory().as_bytes().to_vec();
++        let stats = store.stats()?;
++        store.release_startup_admissions();
++        assert!(store.write_descriptors.entries.is_none());
++        assert_eq!(store.memory().as_bytes(), before);
++        assert_eq!(store.stats()?, stats);
++        assert_eq!(root.read(&store, |_, saved| Ok(saved.value))?, 9);
++        Ok(())
++    }
++
++    #[test]
++    fn conversion_and_same_version_installation_release_only_derived_admissions() -> Result<()> {
++        let mut store = Store::format(crate::VecMemory::new())?;
++        let old = initialize_actor(&mut store, |_| Ok(v1::Memory { value: 11 }))?;
++        old.update(&mut store, |_, saved| {
++            saved.value += 1;
++            Ok(())
++        })?;
++        assert!(store.write_descriptors.entries.is_some());
++        let root = v2::Memory::install(&mut store)?;
++        assert!(store.write_descriptors.entries.is_none());
++        assert_eq!(
++            root.read(&store, |_, saved| Ok((saved.value, saved.doubled)))?,
++            (12, 24)
++        );
++        root.update(&mut store, |_, saved| {
++            saved.value += 1;
++            Ok(())
++        })?;
++        assert!(store.write_descriptors.entries.is_some());
++        let same = v2::Memory::install(&mut store)?;
++        assert!(store.write_descriptors.entries.is_none());
++        assert_eq!(
++            same.read(&store, |_, saved| Ok((saved.value, saved.doubled)))?,
++            (13, 24)
++        );
++        Ok(())
++    }
++}
++
++impl DescriptorCache {
++    fn index(key: u64) -> usize {
++        key as usize & 63
++    }
++    fn get(&self, key: &u64) -> Option<&Descriptor> {
++        let index = Self::index(*key);
++        let group = self.entries.as_ref()?[index / 8].as_ref()?;
++        let (cached, descriptor) = group[index % 8].as_ref()?;
++        (*cached == *key).then_some(descriptor)
++    }
++    fn get_mut(&mut self, key: &u64) -> Option<&mut Descriptor> {
++        let index = Self::index(*key);
++        let group = self.entries.as_mut()?[index / 8].as_mut()?;
++        let (cached, descriptor) = group[index % 8].as_mut()?;
++        (*cached == *key).then_some(descriptor)
++    }
++    fn insert(&mut self, key: u64, descriptor: Descriptor) {
++        let entries = self
++            .entries
++            .get_or_insert_with(|| Box::new(std::array::from_fn(|_| None)));
++        let index = Self::index(key);
++        let group =
++            entries[index / 8].get_or_insert_with(|| Box::new(std::array::from_fn(|_| None)));
++        group[index % 8] = Some((key, descriptor));
++    }
++    #[cfg(test)]
++    fn len(&self) -> usize {
++        self.entries.as_ref().map_or(0, |entries| {
++            entries
++                .iter()
++                .flatten()
++                .map(|group| group.iter().filter(|entry| entry.is_some()).count())
++                .sum()
++        })
++    }
++    #[cfg(test)]
++    fn contains_key(&self, key: &u64) -> bool {
++        self.get(key).is_some()
++    }
++}
++
+ /// A tiny scope needs no allocator traffic; larger working sets retain ordered
+ /// logarithmic lookup. The first entry stays hot until explicitly invalidated.
+ struct InlineCache<K, V> {
+@@ -1076,6 +1316,7 @@ impl<K: Ord, V> InlineCache<K, V> {
+         }
+         self.rest.get(key)
+     }
++    #[cfg(test)]
+     fn get_mut(&mut self, key: &K) -> Option<&mut V> {
+         if let Some((first, value)) = &mut self.first {
+             if first == key {
+@@ -1129,6 +1370,7 @@ pub struct Store<M: Memory> {
+     // Allocation liveness is mutable and remains independently checked.
+     arena_counts: [u64; 2],
+     controls: RefCell<control::ControlCache>,
++    write_descriptors: DescriptorCache,
+ }
+ /// An immutable command-local view. Header caches cannot outlive this borrow.
+ pub struct Read<'a, M: Memory> {
+@@ -1289,7 +1531,7 @@ impl<'a, M: Memory> Read<'a, M> {
+ pub struct Write<'a, M: Memory> {
+     store: &'a mut Store<M>,
+     owner: OwnerId,
+-    descriptors: RefCell<InlineCache<u64, Descriptor>>,
++    descriptors: RefCell<DescriptorCache>,
+     block_reads: RefCell<InlineCache<(ResourceId, BlockId), (u64, u64)>>,
+     object_reads: RefCell<InlineCache<ResourceId, ObjectAccess>>,
+     scratch: RefCell<Vec<u8>>,
+@@ -1343,6 +1585,7 @@ impl<M: Memory> Store<M> {
+             descriptor_pages: RefCell::new(InlineCache::default()),
+             owner_records: RefCell::new(InlineCache::default()),
+             controls: RefCell::new(control::ControlCache::default()),
++            write_descriptors: DescriptorCache::default(),
+             arena_counts: [0; 2],
+         })
+     }
+@@ -1357,6 +1600,7 @@ impl<M: Memory> Store<M> {
+             descriptor_pages: RefCell::new(InlineCache::default()),
+             owner_records: RefCell::new(InlineCache::default()),
+             controls: RefCell::new(control::ControlCache::default()),
++            write_descriptors: DescriptorCache::default(),
+             arena_counts: [0; 2],
+         };
+         let mut magic = [0; 8];
+@@ -1532,10 +1776,11 @@ impl<M: Memory> Store<M> {
+         if self.actor_owner.is_some_and(|actor| actor != owner) {
+             self.memory.abort(Error::WrongOwner);
+         }
++        let descriptors = std::mem::take(&mut self.write_descriptors);
+         let mut write = Write {
+             store: self,
+             owner,
+-            descriptors: RefCell::new(InlineCache::default()),
++            descriptors: RefCell::new(descriptors),
+             block_reads: RefCell::new(InlineCache::default()),
+             object_reads: RefCell::new(InlineCache::default()),
+             scratch: RefCell::new(Vec::new()),
+@@ -1550,9 +1795,19 @@ impl<M: Memory> Store<M> {
+         if let Err(error) = write.finalize_disposals() {
+             write.abort(error);
+         }
++        // Only decoded descriptor facts survive this successfully finalized
++        // ownership scope. Every other admission and disposal set stays fresh.
++        write.store.write_descriptors = write.descriptors.into_inner();
+         Ok(value)
+     }
+ 
++    /// Release constructor/conversion scratch before actor services start.
++    /// Completed write scopes have already finalized ownership. This drops only
++    /// decoded descriptors; the first ordinary write can populate a fresh cache.
++    pub(crate) fn release_startup_admissions(&mut self) {
++        self.write_descriptors = DescriptorCache::default();
++    }
++
+     /// Resolve the first active resource of this owner's kind through persisted
+     /// metadata. Cost depends on the owner/kind index depth, never resource count.
+     pub fn find_resource(
+@@ -2606,9 +2861,6 @@ impl<M: Memory> Write<'_, M> {
+         self.validate_descriptor(id, &d, allow_retired)?;
+         let value = select(&d);
+         let mut cache = self.descriptors.borrow_mut();
+-        if cache.len() >= 64 {
+-            cache.pop_first();
+-        }
+         cache.insert(id.slot, d);
+         Ok(value)
+     }
+@@ -2718,9 +2970,6 @@ impl<M: Memory> Write<'_, M> {
+         // publish their statically known metadata ranges directly.
+         self.write(self.store.desc_offset(id.slot)?, &d.encode())?;
+         let cache = self.descriptors.get_mut();
+-        if cache.len() >= 64 && !cache.contains_key(&id.slot) {
+-            cache.pop_first();
+-        }
+         cache.insert(id.slot, d.clone());
+         Ok(())
+     }
+diff --git a/ver1/crates/cdk-rsx-store/tests/write_descriptor_cache.rs b/ver1/crates/cdk-rsx-store/tests/write_descriptor_cache.rs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d9f609fb4fdd47bae6232db35bc7db102a79a905
+--- /dev/null
++++ b/ver1/crates/cdk-rsx-store/tests/write_descriptor_cache.rs
+@@ -0,0 +1,155 @@
++//! Descriptor admission reuse must preserve scope, identity and placement checks.
++mod support;
++use cdk_rsx_store::{
++    Error, HybridMemory, OwnerId, Result, Storage, Store, StoreRead, StoreWrite, VecMemory,
++};
++const OWNER: OwnerId = OwnerId(46_731);
++const OTHER: OwnerId = OwnerId(46_732);
++
++#[test]
++fn colliding_descriptors_keep_current_roots_revisions_and_storage_between_scopes() -> Result<()> {
++    let mut store = Store::format(HybridMemory::new(VecMemory::new(), VecMemory::new()))?;
++    let ids = store.write(OWNER, |tx| {
++        (0..128u64)
++            .map(|index| {
++                let storage = if index < 64 {
++                    Storage::Retained
++                } else {
++                    Storage::Stable
++                };
++                tx.with_storage(storage, |tx| {
++                    let id = tx.create(19, 23)?;
++                    let root = tx.alloc_initialized(id, 8, &index.to_le_bytes())?;
++                    let mut meta = tx.meta(id)?;
++                    meta.root = Some(root);
++                    meta.len = index;
++                    tx.set_meta(id, meta)?;
++                    Ok(id)
++                })
++            })
++            .collect::<Result<Vec<_>>>()
++    })?;
++    let a = ids[0];
++    let b = ids[64];
++    assert_eq!(a.slot() & 63, b.slot() & 63);
++    let other = store.write(OTHER, |tx| tx.create(29, 31))?;
++    assert_eq!(other.slot() & 63, a.slot() & 63);
++    let initial = store.read(OWNER, |read| Ok((read.meta(a)?, read.meta(b)?)))?;
++    for _ in 0..32 {
++        store.write(OWNER, |tx| {
++            let mut ma = tx.meta(a)?;
++            let mut mb = tx.meta(b)?;
++            assert_eq!(tx.storage(a)?, Storage::Retained);
++            assert_eq!(tx.storage(b)?, Storage::Stable);
++            ma.len += 1;
++            mb.len += 1;
++            tx.set_meta(a, ma)?;
++            tx.set_meta(b, mb)
++        })?;
++        store.write(OTHER, |tx| {
++            assert_eq!(tx.meta(other)?.len, 0);
++            assert_eq!(tx.meta(a), Err(Error::WrongOwner));
++            Ok(())
++        })?;
++        assert_eq!(
++            store.write(OWNER, |tx| Ok(tx.meta(other)))?,
++            Err(Error::WrongOwner)
++        );
++    }
++    assert_eq!(
++        store.write(OTHER, |tx| Ok(tx.meta(a)))?,
++        Err(Error::WrongOwner)
++    );
++    assert_eq!(
++        store.write(OTHER, |tx| Ok(tx.meta(b)))?,
++        Err(Error::WrongOwner)
++    );
++    store.write(OWNER, |tx| {
++        let mut ma = tx.meta(a)?;
++        let previous = ma.root.unwrap();
++        let next = tx.alloc_initialized(a, 8, &991u64.to_le_bytes())?;
++        // Allocation changed the revision. Read it after the colliding access.
++        tx.meta(b)?;
++        ma = tx.meta(a)?;
++        ma.root = Some(next);
++        tx.set_meta(a, ma)?;
++        tx.free(a, previous)
++    })?;
++    store.read(OWNER, |read| {
++        let ma = read.meta(a)?;
++        let mb = read.meta(b)?;
++        assert_eq!(ma.len, initial.0.len + 32);
++        assert_eq!(mb.len, initial.1.len + 32);
++        assert_eq!(ma.revision, initial.0.revision + 35);
++        assert_eq!(mb.revision, initial.1.revision + 32);
++        let mut bytes = [0; 8];
++        read.read_block(a, ma.root.unwrap(), 0, &mut bytes)?;
++        assert_eq!(u64::from_le_bytes(bytes), 991);
++        read.read_block(b, mb.root.unwrap(), 0, &mut bytes)?;
++        assert_eq!(u64::from_le_bytes(bytes), 64);
++        Ok(())
++    })?;
++    // Owning edges cross both a cache collision and the two storage arenas.
++    store.write(OWNER, |tx| {
++        tx.retain(a, b)?;
++        tx.retain(a, b)?;
++        tx.release(a, b)
++    })?;
++    assert_eq!(store.write(OWNER, |tx| tx.inbound_refs(b))?, 1);
++    store.write(OWNER, |tx| tx.release(a, b))?;
++    assert_eq!(store.write(OWNER, |tx| tx.inbound_refs(b))?, 0);
++    Ok(())
++}
++
++#[test]
++fn warmed_admissions_do_not_extend_disposed_or_reused_resource_lifetimes() -> Result<()> {
++    let mut store = Store::format(VecMemory::new())?;
++    let (parent, child) = store.write(OWNER, |tx| {
++        let parent = tx.create_ranked(1, 1, 1)?;
++        let child = tx.create_ranked(2, 2, 0)?;
++        tx.retain(parent, child)?;
++        tx.dispose(child)?;
++        Ok((parent, child))
++    })?;
++    store.write(OWNER, |tx| {
++        tx.meta(child)?;
++        Ok(())
++    })?;
++    store.write(OWNER, |tx| {
++        tx.release(parent, child)?;
++        tx.retain(parent, child)
++    })?;
++    assert_eq!(store.write(OWNER, |tx| tx.inbound_refs(child))?, 1);
++    store.write(OWNER, |tx| tx.release(parent, child))?;
++    assert_eq!(
++        store.write(OWNER, |tx| Ok(tx.meta(child)))?,
++        Err(Error::Retired)
++    );
++    assert!(!store.reclaim(OWNER, 1)?.pending);
++    let next = store.write(OWNER, |tx| tx.create_ranked(2, 2, 0))?;
++    assert_eq!(next.slot(), child.slot());
++    assert_ne!(next.serial(), child.serial());
++    assert_eq!(
++        store.write(OWNER, |tx| Ok(tx.meta(child)))?,
++        Err(Error::StaleHandle)
++    );
++    store.write(OWNER, |tx| {
++        tx.meta(next)?;
++        Ok(())
++    })?;
++    let error: Result<()> = support::write(&mut store, OWNER, |tx| {
++        let mut m = tx.meta(next)?;
++        m.len = 77;
++        tx.set_meta(next, m)?;
++        Err(Error::InvalidInput("abort"))
++    });
++    assert_eq!(error, Err(Error::InvalidInput("abort")));
++    assert_eq!(store.write(OWNER, |tx| Ok(tx.meta(next)?.len))?, 0);
++    let mut reopened = Store::open(store.into_memory())?;
++    assert_eq!(
++        reopened.write(OWNER, |tx| Ok(tx.meta(child)))?,
++        Err(Error::StaleHandle)
++    );
++    assert_eq!(reopened.write(OWNER, |tx| Ok(tx.meta(next)?.len))?, 0);
++    Ok(())
++}

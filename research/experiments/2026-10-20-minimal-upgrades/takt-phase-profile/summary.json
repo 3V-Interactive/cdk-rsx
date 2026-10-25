@@ -1,0 +1,200 @@
+{
+  "diagnostic": true,
+  "instrumentation": true,
+  "source_commit": "e28bf4f00b7920e52b93b588e1c1a2c1625c12f7",
+  "features": [
+    "instruction-profile"
+  ],
+  "wasm_sha256": "0bb2bd5193d2fa853169b55fe8e57378c89625159052deea31b895f62516132e",
+  "build_source_unchanged": true,
+  "run_receipt": {
+    "diagnostic": true,
+    "instrumentation": true,
+    "exit_code": 0,
+    "wall_seconds": 171.30431405606214,
+    "source_unchanged": true,
+    "changed": [],
+    "guarded_files": 44
+  },
+  "work": {
+    "rounds": 51,
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "taskAttempts": "202800",
+    "processedEndpointMessages": "180000",
+    "traps": 0
+  },
+  "phases_count_instructions": {
+    "ControllerTurn": [
+      493,
+      65684413173
+    ],
+    "WorkflowCommand": [
+      792000,
+      25862361674
+    ],
+    "PrefixStorage": [
+      360000,
+      21525437389
+    ],
+    "AcknowledgementRemoval": [
+      2328,
+      10677854554
+    ],
+    "Router": [
+      180000,
+      2493899505
+    ],
+    "WireEncode": [
+      2328,
+      1689279671
+    ],
+    "SchedulerReconcile": [
+      48133,
+      718266109
+    ],
+    "WireDecode": [
+      2328,
+      46148291
+    ],
+    "FrameRead": [
+      0,
+      0
+    ]
+  },
+  "operations_count_entry_body_exit": {
+    "WorkflowStep": [
+      792000,
+      158400000,
+      27384110082,
+      158400000
+    ],
+    "Receive": [
+      2328,
+      465600,
+      24336688611,
+      465600
+    ],
+    "Process": [
+      360000,
+      72000000,
+      15588082875,
+      72000000
+    ],
+    "Finish": [
+      2328,
+      465600,
+      12487881869,
+      465600
+    ],
+    "WorkflowCompletion": [
+      178800,
+      35760000,
+      11973150402,
+      35760000
+    ],
+    "Prepare": [
+      2328,
+      465600,
+      2952435888,
+      465600
+    ],
+    "WorkflowReadiness": [
+      243678,
+      48735600,
+      543137575,
+      48735600
+    ],
+    "Fanout": [
+      1200,
+      240000,
+      15744390,
+      240000
+    ],
+    "WorkflowNativeReply": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "native_entries": [
+    {
+      "api": "update",
+      "function": "canister_update <cdk-rsx internal> timer_executor",
+      "count": 856,
+      "instructions": 69429913139,
+      "included_page_instructions": 16678480000,
+      "residual": 52751433139
+    },
+    {
+      "api": "update",
+      "function": "canister_update reactor_receive",
+      "count": 2328,
+      "instructions": 29464225511,
+      "included_page_instructions": 23512240000,
+      "residual": 5951985511
+    },
+    {
+      "api": "reply callback",
+      "function": "callback (table index 2237)",
+      "count": 2328,
+      "instructions": 27586503518,
+      "included_page_instructions": 26615440000,
+      "residual": 971063518
+    },
+    {
+      "api": "update",
+      "function": "canister_update start",
+      "count": 18000,
+      "instructions": 21621862413,
+      "included_page_instructions": 21280560000,
+      "residual": 341302413
+    },
+    {
+      "api": "global timer",
+      "function": "canister_global_timer",
+      "count": 493,
+      "instructions": 402394668,
+      "included_page_instructions": 390400000,
+      "residual": 11994668
+    },
+    {
+      "api": "reply callback",
+      "function": "callback (table index 2253)",
+      "count": 856,
+      "instructions": 550276383,
+      "included_page_instructions": 547840000,
+      "residual": 2436383
+    }
+  ],
+  "native_replicated": {
+    "executions": 24861,
+    "instructions": 149055175632,
+    "pageAccessInstructions": 89024960000,
+    "access64": 573706,
+    "dirty64": 539106,
+    "errors": 0
+  },
+  "external_files": {
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/takt-hotstate/profile-heavy16-1/launch.json": {
+      "bytes": 1571,
+      "sha256": "d02c33b6b9c3d61af6117f1c173bf48801e29d1a475f5a3838b872607d732983"
+    },
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/takt-hotstate/profile-heavy16-1/process-receipt.json": {
+      "bytes": 176,
+      "sha256": "759f23ea29ece70f5d5cf8043b877783bb26f9bd1078704fd95fcc837bdff87a"
+    },
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/takt-hotstate/profile-heavy16-1/heavy-sustained-30rounds-1000rps-16can-same-600ms-500000000-concurrency4096-batches1024-bytes1900000-callbacks40-0bb2bd51-native-trace-complete-pic1fc9e6f5-rounddefault-nddefault.json": {
+      "bytes": 1031185,
+      "sha256": "a102ff6580ec9743cf7df3c9143ced0ed0d55b28434c108a110ff57191ef517f"
+    },
+    "/srv/shared/code/icrustmem/rrt/tmp/perf-round12/minimal-upgrades/takt-profile-build1/manifest.json": {
+      "bytes": 187680,
+      "sha256": "60c5600f2cec2de1b7375d08ea5031b702a68baecedb170b92480a8935cf53bb"
+    }
+  },
+  "scope": "Existing instruction-profile attribution and complete native-entry trace; probes affect costs and scheduling. Nested phases/operations overlap and must not be added. Residual after included page charge is not a pure CPU measure. Only unprofiled matched Heavy16 selects optimization."
+}

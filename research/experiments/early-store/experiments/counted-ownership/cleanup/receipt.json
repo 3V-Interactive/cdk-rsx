@@ -1,0 +1,37 @@
+{
+  "scope": "Remove proven-unreachable last-detach branch after counted partial edge release; no other runtime delta from a889.",
+  "base_runtime": "a88936bb09381b041c1ee86312a5c6eaab9356ce",
+  "graph_source_sha256": "181076265c58cd5caf5a831c952f004b24c815241a246ef53c5b4710ff210de2",
+  "invariant": "validate_incoming proves old inbound>=old edge.count; count<old edge.count in partial release, hence new inbound>0. Last-edge disposal remains.",
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "ver1/Cargo.toml",
+    "-p",
+    "cdk-rsx-store",
+    "--test",
+    "counted_ownership",
+    "--locked",
+    "--offline"
+  ],
+  "target": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/sdk-valueslot-ic/ver1/target",
+  "environment": {
+    "CARGO_BUILD_JOBS": "16",
+    "CARGO_INCREMENTAL": "0",
+    "CARGO_UNSTABLE_CHECKSUM_FRESHNESS": "true",
+    "CARGO_BUILD_FINGERPRINT": "content"
+  },
+  "test_cases_passed": 5,
+  "failed": 0,
+  "ignored": 0,
+  "compile_seconds": 7.41,
+  "test_seconds": 0.25,
+  "native_output_sha256": "cf922ac4f0561152bf603113aff90a2527cf05e073eea14c09814689eb038370",
+  "source_patch_sha256": "8b934d5192d447489d7b6d72902567b220c066ff7c890627a3b336bf838df5f9",
+  "boundaries": [
+    "Focused native tests only; prior broad888 and SDK96 results remain at exact a889.",
+    "No lifetime/count/revision/allocator/reclaim behavior change claimed.",
+    "No IC performance or lifecycle result at cleanup source yet."
+  ]
+}

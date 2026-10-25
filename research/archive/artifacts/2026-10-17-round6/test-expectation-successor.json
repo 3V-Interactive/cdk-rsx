@@ -1,0 +1,32 @@
+{
+  "status": "source successor applied after all benchmark and dedicated14 guards closed",
+  "parent_source": {
+    "path": "research/artifacts/2026-10-17-round6/qualification-final/source.json",
+    "sha256": "0dceed7e6784227e724e7cf16b5689b2394c380f5327da13f53a7d2d3febab38"
+  },
+  "final_source": {
+    "path": "research/artifacts/2026-10-17-round6/qualification-final-retry/source.json",
+    "sha256": "05eea397501359982ef5b2bfb4f9f5fb776812c9988f0ef9058f279033caab74"
+  },
+  "parent_composition_sha256": "31c8838bffb6636a2e1e5333064c7e2de166a716309d7f6398d45511bb1ee751",
+  "final_composition_sha256": "29314bcd70aeed81e45aac431018990230aa0fde2800a0eb6dc372480e00d54f",
+  "test_only_delta": {
+    "path": "ver1/crates/cdk-rsx-collections/tests/tree_access.rs",
+    "before": "67e28cd9bdec820bd8a8573440ce340e2c0af52f15b12dc753bdd7301a0ad459",
+    "after": "952449f069deb5a6c02cceacc33ae297781a085f30d0b4b5d0ee640ac89494d7",
+    "patch_sha256": "37eb6a12a8c203a00387bd1b04aede5f172f43073316e97ad4869f699b9e7c9b"
+  },
+  "unchanged_ver1_inputs": 339,
+  "helper_relocation_byte_identical": true,
+  "benchmark_run": "bench/results/2026-10-17-055802",
+  "measured_production_unchanged": true,
+  "dedicated14_execution": [
+    "research/artifacts/2026-10-17-round6/new-collection-qualification/execution.json",
+    "research/artifacts/2026-10-17-round6/clear-qualification/execution.json"
+  ],
+  "failed_native_attempt": {
+    "path": "research/artifacts/2026-10-17-round6/qualification-final/build-execution.json",
+    "sha256": "a324561039c31f6fe531ee549391a92e83e544fe87819af068c5e2b111631349"
+  },
+  "scope": "Only exact error-message expectations change; same six corruptions, both placements and both decoders. No production, benchmark, fixture or compiled Wasm input changes; no benchmark or dedicated14 rerun."
+}

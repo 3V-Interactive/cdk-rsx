@@ -1,0 +1,140 @@
+{
+  "format": "rrt-fourcans-rsx-artifacts-v1",
+  "implementation": "cdk-rsx",
+  "packagedAt": "2026-10-19T00:05:36.735Z",
+  "provenance": "Canonical build-app.py outputs verified against its publication marker. This packages existing outputs; source capture timing and any unchanged-source build guard are recorded separately.",
+  "canonicalBuild": {
+    "manifest_path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/worktrees/integrated/rrt/bench/fourcans/Cargo.toml",
+    "package": "rrt-fourcans-canister",
+    "library": "rrt_fourcans_canister",
+    "features": [],
+    "feature_options": [],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1048576",
+      "-Clink-arg=--initial-memory=1075904512",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end"
+    ],
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/icrustmem/rrt/tmp/native-chat-target/wasm64-unknown-unknown/release/rrt_fourcans_canister.wasm",
+    "raw_wasm_sha256": "b679f8e5f50991c1a7cb8866c7e3d7a3651e7ae470b1fe64058b8fd6ae861a73",
+    "wasm_tool_sha256": "00bd1f12c74ef82d84601fb91299b63cb8262f637587bbccd534619c206114b0",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "candid_source": "root::candid() from the application's native rlib",
+    "cargo_fingerprint": "content"
+  },
+  "sourceSnapshot": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/source.json",
+      "bytes": 52903,
+      "sha256": "e6bfc53deecafd7452537483bb47c6b7b64516ba61137087aa079cc8686f19ea"
+    },
+    "snapshot": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/source.json.gz",
+      "bytes": 758289,
+      "sha256": "d2b42829248b952e05c8cfd2d1669c5935bcead0a8e7244d222219a85caef54b"
+    },
+    "scope": "Exact SDK, RRT and application source plus pinned build tools/configuration captured before candidate canonical build, verified unchanged afterwards; integration tests excluded. External dependencies are pinned by lockfiles.",
+    "capturedAt": "2026-10-18T23:54:48.856257+00:00",
+    "files": 334
+  },
+  "sourceBuildReceipt": {
+    "metadata": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/source-build-receipt.json",
+      "bytes": 455,
+      "sha256": "f5f13e1034bbf01207778bc23b6f288fbe08c97acf8c0b6c10678df1d6d8b1d9"
+    },
+    "source_snapshot_sha256": "d2b42829248b952e05c8cfd2d1669c5935bcead0a8e7244d222219a85caef54b",
+    "source_files": 334,
+    "source_unchanged_during_build": true,
+    "wasm_sha256": "7008dad6af2541132faa95e36f46649290cddf9ad9ac5ecdae8feb49d257e08e",
+    "wasm_bytes": 6039265,
+    "gitHead": "3a2c1606ce0dbcf23fadbaeb92777dd63c060ead",
+    "gitDiff": "?? bench-2026-10-18-234000-app-scenarios.md\n?? bench-2026-10-18-235502-app-scenarios.md\n",
+    "features": []
+  },
+  "sourceOverlay": null,
+  "canonical": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/rrt-fourcans-canister.wasm",
+      "bytes": 6039265,
+      "sha256": "7008dad6af2541132faa95e36f46649290cddf9ad9ac5ecdae8feb49d257e08e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/rrt-fourcans-canister.did",
+      "bytes": 14927,
+      "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/rrt-fourcans-canister.memory.json",
+      "bytes": 626,
+      "sha256": "75f3c0adeef5c842282431b61f75ac30e26434dd494fab62213a994db6dac0f2"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/rrt-fourcans-canister.inspect.json",
+      "bytes": 61,
+      "sha256": "5ace4d46f7c9d488ac45b24cec25eaf535bc108d226d4ec283e48d613ec518cb"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/rrt-fourcans-canister.toolchain.txt",
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/rrt-fourcans-canister.build.json",
+      "bytes": 1408,
+      "sha256": "c2f6aa32f3fdb6eb72bb035e793a3813d498064e91f046ae95ae6267b7b1216d"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/rrt-fourcans-canister.SHA256SUMS",
+      "bytes": 587,
+      "sha256": "a3935761829477cc270217e7317b6cc2bb4041d845ee4cb8fc828f934177cf55"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/reactor_cell.wasm",
+      "bytes": 6039265,
+      "sha256": "7008dad6af2541132faa95e36f46649290cddf9ad9ac5ecdae8feb49d257e08e"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/reactor_cell.did",
+      "bytes": 14927,
+      "sha256": "dbca73f4f658e29917626ff0801ca62f7e8e7e5983762df6243f919bfd36c272"
+    },
+    {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round1/phase4-fourcans/reactor_cell.idl.mjs",
+      "bytes": 22386,
+      "sha256": "0fdf69c69e9427e3a979e006e59d9f44f20701b289f304a45e3876cd0f55618e"
+    }
+  ],
+  "server": {
+    "path": "/srv/shared/code/icrustmem/ver1/tmp/pocketic16/pocket-ic",
+    "bytes": 124304016,
+    "sha256": "69e324bdb68d32d878b7a9504b1379f08f8d1921272bacb065b0fabb3d0f3792"
+  },
+  "tools": {
+    "node": "v24.11.1",
+    "didc": "didc 0.5.3"
+  }
+}

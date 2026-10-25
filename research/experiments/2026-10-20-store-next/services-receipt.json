@@ -1,0 +1,69 @@
+{
+  "format": "store-next-services-qualification-v1",
+  "status": "PASS",
+  "source_commit": "9ab39c5bbda3882abe76fc0cb9c07b58fc980eed",
+  "service_commits": [
+    "8d013eff936e3ddc160a71412b25609bc64c3c29",
+    "358208c0a4ac77c2e282cb568088fa768e8531e7"
+  ],
+  "memory_dependency_original": "be1970976cefe9e322a3829ed23c32da8761556f",
+  "source_root": "/srv/shared/code/icrustmem/rrt/tmp/store-round2/worktrees/services",
+  "raw_output_root": "/srv/shared/code/icrustmem/rrt/tmp/store-round2/services",
+  "canonical_physical_target": "/srv/shared/code/icrustmem/ver1/target",
+  "native": {
+    "command": "cargo test --manifest-path ver1/Cargo.toml -p quickstart-canister -p shop-canister -p async-probe-canister -p cdk-rsx-macros -p cdk-rsx-store --offline --locked",
+    "log_sha256": "75adda819539b4947a3d0c0f1c45914ddc930cbff52cf3541f5a496f82bc9645",
+    "tests_passed": 42,
+    "doctests_passed": 16
+  },
+  "artifacts": {
+    "quickstart": {
+      "commit": "9ab39c5bbda3882abe76fc0cb9c07b58fc980eed",
+      "wasm_sha256": "ceeef9988d13de7b5342e8cac47581f68331be4cf4a81b7563decea635c0636f",
+      "wasm_bytes": 231525,
+      "manifest_sha256": "b07781992dd9a678cedfa883f96333a53298372315046171b5df5d6bd85e43f9",
+      "source_unchanged": true,
+      "verified_files": 303,
+      "canonical_build_seconds": 22.822504478972405
+    },
+    "shop": {
+      "commit": "9ab39c5bbda3882abe76fc0cb9c07b58fc980eed",
+      "wasm_sha256": "a03dce17ed5faaf361a3d6b8d10f2bdffc319b1e3d20160b44f06900bf8b4a52",
+      "wasm_bytes": 295929,
+      "manifest_sha256": "abd6493760832ce078ca3fd52bc5d972d239c86a0590e7e1daf3e4f4862f25e5",
+      "source_unchanged": true,
+      "verified_files": 303,
+      "canonical_build_seconds": 4.124948853976093
+    },
+    "async": {
+      "commit": "9ab39c5bbda3882abe76fc0cb9c07b58fc980eed",
+      "wasm_sha256": "9396947fd87946469faae7e1f213efe8e07b94be05ff4e243e45acab549a0d4b",
+      "wasm_bytes": 228935,
+      "manifest_sha256": "9ba0cafede61f90dbfa680d14b2b92f25dc140a2079ee2f146e69ad81fae77fc",
+      "source_unchanged": true,
+      "verified_files": 303,
+      "canonical_build_seconds": 2.83508674998302
+    }
+  },
+  "lifecycle": {
+    "checks": [
+      "quickstart map operations and exact-artifact KEEP preserve typed values",
+      "shop nested modules preserve stock and tax through KEEP and release a removed child",
+      "async native callback, update-trap rollback and drained KEEP retain counters and permit fresh calls"
+    ],
+    "result_sha256": "7280f2bf6f0f45e3836996b12bed58c9039ca76b4f0aa130ccad421ea4f4a8de",
+    "runner_sha256": "2911c870b56735480575650c433d242cff2438ee26510710f846b9de75a28eb9",
+    "server": {
+      "path": "/srv/shared/code/icrustmem/rrt/tmp/perf-round9/servers/1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c/pocket-ic",
+      "sha256": "1fc9e6f58f7b329a0deb0c1944306a74625293fa56decf9df653ba8ec41fa45c"
+    },
+    "server_mode": "independent spawned local server; RRT_PIC_SERVER_URL unset",
+    "client_version": "0.16.1",
+    "environment_receipt_sha256": "762371f0eeb41f87f5e54d23ba4bd8491c071784ee64960611ecaae43fa6c46d"
+  },
+  "limitations": [
+    "Actual application artifact uses the default Store error; custom error and extra transient roots are exercised by native generated-API tests.",
+    "Ordinary examples establish only Store-frame quiescence; asynchronous domain/transport drain remains an explicit application policy.",
+    "This is scoped authoring and lifecycle qualification, not a Heavy16 performance measurement or a heap-independent stable root."
+  ]
+}

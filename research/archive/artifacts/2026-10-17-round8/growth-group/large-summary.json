@@ -1,0 +1,1364 @@
+{
+  "status": "complete",
+  "stage": "large",
+  "execution_sha256": "3f062fd363acfa905c5a960a69513eebcf88baf8ebdff575b182b535d6428109",
+  "reports": {
+    "large-none-retained.json": "e6d24478be0d0afc86abe8d19978cb5f4b58b5fa98d5914660dc59f79b694edd",
+    "large-100k-retained.json": "3bef4f081f2bd6247a6943c1ed4363cfb4451bef5a5bd002874ec8dd0d875da0",
+    "large-1m-retained.json": "219cff56ba7ad29cdb8b5a7540ea6e71aad74f83be8ba0c54295e01bfbe986b2",
+    "large-none-stable.json": "3fc944bead869340728645fd39f1de63680f8fadcfab687a96b7e510a024340e",
+    "large-100k-stable.json": "04ea84c2d3b161097d81a115460f19316f4b94a9ffd75dd2429c936a5f264ac0",
+    "large-1m-stable.json": "930ccbaa35971078d755f252f68c0887cdf2e655e26cd3c5e6ecaaab6c6c6d61"
+  },
+  "timed_observations": 54,
+  "interleaved_observations": 0,
+  "same_artifacts_across_runtime_configs": true,
+  "empty_sparse_allocation_equal": true,
+  "accounting": "group-backed candidate: pool and group reserves can overlap; never add or subtract them globally",
+  "timings": [
+    {
+      "placement": "retained",
+      "entries": 1000000,
+      "operation": "lookup_hit",
+      "samples": {
+        "none": [
+          336093,
+          336093,
+          336093
+        ],
+        "100k": [
+          336093,
+          336093,
+          336093
+        ],
+        "1m": [
+          336093,
+          336093,
+          336093
+        ]
+      },
+      "median_instructions": {
+        "none": 336093,
+        "100k": 336093,
+        "1m": 336093
+      },
+      "change_percent": {
+        "100k": 0.0,
+        "1m": 0.0
+      }
+    },
+    {
+      "placement": "retained",
+      "entries": 1000000,
+      "operation": "lookup_miss",
+      "samples": {
+        "none": [
+          336441,
+          336441,
+          336441
+        ],
+        "100k": [
+          336441,
+          336441,
+          336441
+        ],
+        "1m": [
+          336441,
+          336441,
+          336441
+        ]
+      },
+      "median_instructions": {
+        "none": 336441,
+        "100k": 336441,
+        "1m": 336441
+      },
+      "change_percent": {
+        "100k": 0.0,
+        "1m": 0.0
+      }
+    },
+    {
+      "placement": "retained",
+      "entries": 1000000,
+      "operation": "put_new",
+      "samples": {
+        "none": [
+          514793,
+          514793,
+          514793
+        ],
+        "100k": [
+          514814,
+          514814,
+          514814
+        ],
+        "1m": [
+          514814,
+          514814,
+          514814
+        ]
+      },
+      "median_instructions": {
+        "none": 514793,
+        "100k": 514814,
+        "1m": 514814
+      },
+      "change_percent": {
+        "100k": 0.004079309547710963,
+        "1m": 0.004079309547710963
+      }
+    },
+    {
+      "placement": "stable",
+      "entries": 1000000,
+      "operation": "lookup_hit",
+      "samples": {
+        "none": [
+          183397,
+          183397,
+          183397
+        ],
+        "100k": [
+          183397,
+          183397,
+          183397
+        ],
+        "1m": [
+          183397,
+          183397,
+          183397
+        ]
+      },
+      "median_instructions": {
+        "none": 183397,
+        "100k": 183397,
+        "1m": 183397
+      },
+      "change_percent": {
+        "100k": 0.0,
+        "1m": 0.0
+      }
+    },
+    {
+      "placement": "stable",
+      "entries": 1000000,
+      "operation": "lookup_miss",
+      "samples": {
+        "none": [
+          183745,
+          183745,
+          183745
+        ],
+        "100k": [
+          183745,
+          183745,
+          183745
+        ],
+        "1m": [
+          183745,
+          183745,
+          183745
+        ]
+      },
+      "median_instructions": {
+        "none": 183745,
+        "100k": 183745,
+        "1m": 183745
+      },
+      "change_percent": {
+        "100k": 0.0,
+        "1m": 0.0
+      }
+    },
+    {
+      "placement": "stable",
+      "entries": 1000000,
+      "operation": "put_new",
+      "samples": {
+        "none": [
+          442146,
+          442146,
+          442146
+        ],
+        "100k": [
+          442167,
+          442167,
+          442167
+        ],
+        "1m": [
+          442167,
+          442167,
+          442167
+        ]
+      },
+      "median_instructions": {
+        "none": 442146,
+        "100k": 442167,
+        "1m": 442167
+      },
+      "change_percent": {
+        "100k": 0.0047495623617610505,
+        "1m": 0.0047495623617610505
+      }
+    }
+  ],
+  "population": [
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 0,
+      "instructions": 0
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 1,
+      "instructions": 192238
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 100,
+      "instructions": 2097216
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 257,
+      "instructions": 4741318
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "instructions": 70421736
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "instructions": 224319441
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "instructions": 2201865653
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "instructions": 49351751705
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 0,
+      "instructions": 0
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 1,
+      "instructions": 192245
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 100,
+      "instructions": 2101803
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 257,
+      "instructions": 4748968
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "instructions": 70635428
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "instructions": 226318548
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "instructions": 2207516608
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "instructions": 49408102166
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 0,
+      "instructions": 0
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 1,
+      "instructions": 192245
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 100,
+      "instructions": 2101803
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 257,
+      "instructions": 4748968
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "instructions": 70635428
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "instructions": 226318548
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "instructions": 2207516608
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "instructions": 49408102166
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 0,
+      "instructions": 0
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 1,
+      "instructions": 348329
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 100,
+      "instructions": 2366170
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 257,
+      "instructions": 5259418
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "instructions": 79752414
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "instructions": 246683761
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "instructions": 2517908078
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "instructions": 53301569700
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 0,
+      "instructions": 0
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 1,
+      "instructions": 348336
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 100,
+      "instructions": 2370437
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 257,
+      "instructions": 5267618
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "instructions": 80045639
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "instructions": 248315621
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "instructions": 2524680218
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "instructions": 53378472244
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 0,
+      "instructions": 0
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 1,
+      "instructions": 348336
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 100,
+      "instructions": 2370437
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 257,
+      "instructions": 5267618
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "instructions": 80045639
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "instructions": 248315621
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "instructions": 2524680218
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "instructions": 53378472244
+    }
+  ],
+  "memory": [
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 0,
+      "allocated_blocks": 30,
+      "allocated_bytes": 24064,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 1,
+      "allocated_blocks": 31,
+      "allocated_bytes": 25088,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 100,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 257,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "allocated_blocks": 87,
+      "allocated_bytes": 250624,
+      "private_slots": 272,
+      "private_slot_bytes": 211072,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 225280,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "allocated_blocks": 728,
+      "allocated_bytes": 2876160,
+      "private_slots": 3479,
+      "private_slot_bytes": 2699704,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 2850816,
+      "retained_logical_bytes": 3424768,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 20250624,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "allocated_blocks": 1569,
+      "allocated_bytes": 6320896,
+      "private_slots": 7685,
+      "private_slot_bytes": 5963560,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 6295552,
+      "retained_logical_bytes": 7619072,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 24444928,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "allocated_blocks": 14033,
+      "allocated_bytes": 57373440,
+      "private_slots": 70001,
+      "private_slot_bytes": 54320776,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 57348096,
+      "retained_logical_bytes": 58229248,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 75038720,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 0,
+      "allocated_blocks": 30,
+      "allocated_bytes": 24064,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 1,
+      "allocated_blocks": 31,
+      "allocated_bytes": 25088,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 100,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 257,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "allocated_blocks": 88,
+      "allocated_bytes": 250880,
+      "private_slots": 272,
+      "private_slot_bytes": 211072,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 212992,
+      "pool_reserved_bytes": 225280,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "allocated_blocks": 729,
+      "allocated_bytes": 2876416,
+      "private_slots": 3479,
+      "private_slot_bytes": 2699704,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 2834432,
+      "pool_reserved_bytes": 2850816,
+      "retained_logical_bytes": 3424768,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 20250624,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "allocated_blocks": 1570,
+      "allocated_bytes": 6321152,
+      "private_slots": 7685,
+      "private_slot_bytes": 5963560,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 6307840,
+      "pool_reserved_bytes": 6295552,
+      "retained_logical_bytes": 7619072,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 24444928,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "allocated_blocks": 14034,
+      "allocated_bytes": 57373696,
+      "private_slots": 70001,
+      "private_slot_bytes": 54320776,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 57360384,
+      "pool_reserved_bytes": 57348096,
+      "retained_logical_bytes": 58229248,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 75038720,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 0,
+      "allocated_blocks": 30,
+      "allocated_bytes": 24064,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 1,
+      "allocated_blocks": 31,
+      "allocated_bytes": 25088,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 100,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 257,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "allocated_blocks": 88,
+      "allocated_bytes": 250880,
+      "private_slots": 272,
+      "private_slot_bytes": 211072,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 212992,
+      "pool_reserved_bytes": 225280,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "allocated_blocks": 729,
+      "allocated_bytes": 2876416,
+      "private_slots": 3479,
+      "private_slot_bytes": 2699704,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 2834432,
+      "pool_reserved_bytes": 2850816,
+      "retained_logical_bytes": 3424768,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 20250624,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "allocated_blocks": 1570,
+      "allocated_bytes": 6321152,
+      "private_slots": 7685,
+      "private_slot_bytes": 5963560,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 6307840,
+      "pool_reserved_bytes": 6295552,
+      "retained_logical_bytes": 7619072,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 24444928,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "retained",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "allocated_blocks": 14034,
+      "allocated_bytes": 57373696,
+      "private_slots": 70001,
+      "private_slot_bytes": 54320776,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 57360384,
+      "pool_reserved_bytes": 57348096,
+      "retained_logical_bytes": 58229248,
+      "stable_logical_bytes": 512,
+      "wasm_capacity_bytes": 75038720,
+      "stable_capacity_bytes": 65536
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 0,
+      "allocated_blocks": 30,
+      "allocated_bytes": 24064,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 1,
+      "allocated_blocks": 31,
+      "allocated_bytes": 25088,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 100,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 257,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "allocated_blocks": 87,
+      "allocated_bytes": 250624,
+      "private_slots": 272,
+      "private_slot_bytes": 211072,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 225280,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "allocated_blocks": 728,
+      "allocated_bytes": 2876160,
+      "private_slots": 3479,
+      "private_slot_bytes": 2699704,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 2850816,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 3424768,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 3473408
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "allocated_blocks": 1569,
+      "allocated_bytes": 6320896,
+      "private_slots": 7685,
+      "private_slot_bytes": 5963560,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 6295552,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 7619072,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 7667712
+    },
+    {
+      "placement": "stable",
+      "config": "none",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "allocated_blocks": 14033,
+      "allocated_bytes": 57373440,
+      "private_slots": 70001,
+      "private_slot_bytes": 54320776,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 57348096,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 58229248,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 58261504
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 0,
+      "allocated_blocks": 30,
+      "allocated_bytes": 24064,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 1,
+      "allocated_blocks": 31,
+      "allocated_bytes": 25088,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 100,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 257,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "allocated_blocks": 88,
+      "allocated_bytes": 250880,
+      "private_slots": 272,
+      "private_slot_bytes": 211072,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 212992,
+      "pool_reserved_bytes": 225280,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "allocated_blocks": 729,
+      "allocated_bytes": 2876416,
+      "private_slots": 3479,
+      "private_slot_bytes": 2699704,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 2834432,
+      "pool_reserved_bytes": 2850816,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 3424768,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 3473408
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "allocated_blocks": 1570,
+      "allocated_bytes": 6321152,
+      "private_slots": 7685,
+      "private_slot_bytes": 5963560,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 6307840,
+      "pool_reserved_bytes": 6295552,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 7619072,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 7667712
+    },
+    {
+      "placement": "stable",
+      "config": "100k",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "allocated_blocks": 14034,
+      "allocated_bytes": 57373696,
+      "private_slots": 70001,
+      "private_slot_bytes": 54320776,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 57360384,
+      "pool_reserved_bytes": 57348096,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 58229248,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 58261504
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 0,
+      "allocated_blocks": 30,
+      "allocated_bytes": 24064,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 1,
+      "allocated_blocks": 31,
+      "allocated_bytes": 25088,
+      "private_slots": 0,
+      "private_slot_bytes": 0,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 0,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 100,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 257,
+      "allocated_blocks": 36,
+      "allocated_bytes": 41728,
+      "private_slots": 16,
+      "private_slot_bytes": 12416,
+      "allocation_groups": 0,
+      "group_reserved_bytes": 0,
+      "pool_reserved_bytes": 16384,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 4097,
+      "allocated_blocks": 88,
+      "allocated_bytes": 250880,
+      "private_slots": 272,
+      "private_slot_bytes": 211072,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 212992,
+      "pool_reserved_bytes": 225280,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 1327616,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 1376256
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 10000,
+      "allocated_blocks": 729,
+      "allocated_bytes": 2876416,
+      "private_slots": 3479,
+      "private_slot_bytes": 2699704,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 2834432,
+      "pool_reserved_bytes": 2850816,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 3424768,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 3473408
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 100000,
+      "allocated_blocks": 1570,
+      "allocated_bytes": 6321152,
+      "private_slots": 7685,
+      "private_slot_bytes": 5963560,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 6307840,
+      "pool_reserved_bytes": 6295552,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 7619072,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 7667712
+    },
+    {
+      "placement": "stable",
+      "config": "1m",
+      "scenario": "ordinary",
+      "entries": 1000000,
+      "allocated_blocks": 14034,
+      "allocated_bytes": 57373696,
+      "private_slots": 70001,
+      "private_slot_bytes": 54320776,
+      "allocation_groups": 1,
+      "group_reserved_bytes": 57360384,
+      "pool_reserved_bytes": 57348096,
+      "retained_logical_bytes": 1327616,
+      "stable_logical_bytes": 58229248,
+      "wasm_capacity_bytes": 18153472,
+      "stable_capacity_bytes": 58261504
+    }
+  ],
+  "interleaved": [],
+  "lifecycle": []
+}

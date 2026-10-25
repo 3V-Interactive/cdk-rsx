@@ -1,0 +1,60 @@
+{
+  "verdict": "PASS exact-work/provenance audit; lower ordinary cycles with slower drain, no instruction measurement.",
+  "runtime": "76a54fcf",
+  "control": "87e836c4",
+  "raw_hashes": {
+    "control": "908c334c176974790c0c1cacec35aef1bdef6419d3f42959b70b7f30807e6153",
+    "candidate": "0582bd530f91d9bd148d6f91633693b00043721a7e0e999db54e8b5a64ff7f63"
+  },
+  "harness_paths": 11,
+  "exact_work": {
+    "rootWorkflows": 18000,
+    "childWorkflows": 1200,
+    "totalWorkflows": 19200,
+    "workflowSteps": 594000,
+    "processedEndpointMessages": "180000",
+    "dispatches": 27600,
+    "wireItems": "360000",
+    "ingressSubmitted": 18000,
+    "ingressRejected": 0,
+    "traps": 0,
+    "taskAttempts": "202800",
+    "requestItems": "178800",
+    "resultItems": "178800",
+    "scheduleItems": "1200",
+    "eventItems": "1200",
+    "wireFramesOffered": "360000",
+    "reofferedFrames": "0",
+    "verifiedCanonicalBlocks": 1024
+  },
+  "ordinary_rounds": [
+    167,
+    174
+  ],
+  "ordinary_cycles": [
+    2403033040774,
+    2364756313120
+  ],
+  "cycle_change_percent": -1.5928506601670112,
+  "latency_before": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 78600,
+    "p95": 93600,
+    "maximum": 97200
+  },
+  "latency_after": {
+    "scope": "admission-to-completion",
+    "retainedExecutions": 19200,
+    "totalExecutions": 19200,
+    "p50": 85200,
+    "p95": 97800,
+    "maximum": 102600
+  },
+  "limits": [
+    "167\u2192174 rounds and higher latency retained; cycle decrease is not an instruction or throughput result.",
+    "Management logical Wasm allocation highwater reported5MiB lower; not live Store bytes or resident RAM.",
+    "Uses exact previously source-qualified canonical artifact; no new build, no whole observer at16."
+  ]
+}

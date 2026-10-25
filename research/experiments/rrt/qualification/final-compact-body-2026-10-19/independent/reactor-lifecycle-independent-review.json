@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS exact final623 production/source guard/canonical markers/host reuse and recorded actualIC checks.",
+  "runtime": "623f8d6b9ef538bf9663b2638b386f5bee713348",
+  "fixture": "bb88020cd29bd61ca2c36c7eff74b7d649f28fb8",
+  "source_files": 540,
+  "canonical_markers": 12,
+  "checks": {
+    "blocked_inbox_keep": true,
+    "isolated_peer_callback_trap": true,
+    "new_reader_keep": true,
+    "owed_publication_commit_rollback_lost_late_ack_two_keep": true,
+    "owed_reply_effect_once_rejection_lost_ack_sender_receiver_keep": true,
+    "saved_completion_completed_mailbox_keep": true,
+    "saved_completion_consume_once": true,
+    "saved_completion_post_scope_abort_retry": true,
+    "saved_completion_real_wire_prefix_before_process": true,
+    "sender_outbox_keep": true,
+    "shared_lost_and_late_ack": true,
+    "shared_partial_fanout_keep": true,
+    "shared_publication_rollback": true,
+    "three_application_subnets": true,
+    "unsent_outbox_keep": true
+  },
+  "build_wall_seconds_sum": 54.86556995799765,
+  "actual_ic_wall_seconds": 17.4619468380115,
+  "report_sha256": "643b9c84bbf16b82c7b849c3799a6ca76c08fe2011d6f8433d06b4411cc5136e",
+  "build_receipt_sha256": "8130442e97a6d2e185d8efd28ddf02670d815161ab599b1be13e299ba3737b7c",
+  "runner_build_receipt_sha256": "527de5e2e85aeb70ad83f844468a2508c6920611830aad48f9d59c5f47650200",
+  "limits": [
+    "Source-identical qualified host binary reused; every canister variant is fresh canonical. No build or IC run by reviewer.",
+    "New compact ABI rejection and large partial-join KEEP are separate gates, not implied by existing16.",
+    "Three owed-output fixture peers intentionally retain two publication events and one response; physical callbacks are zero. This is not an all-backlogs-zero fixture claim.",
+    "Old32 root rejection is attributable to Reactor body/map layout without ValueSlot fields; public snapshot/modulehash/memorysize and continued304B queue write checked, not raw-memory byte equality.",
+    "Existing positive unsent KEEP uses11B; tiny80-row exactwire/native boundaries separately cover new48/198 inline values."
+  ]
+}

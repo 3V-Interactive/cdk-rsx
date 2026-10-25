@@ -1,0 +1,94 @@
+{
+  "rrt/Cargo.lock": [
+    {
+      "before": {
+        "name": "cdk-rsx-executor",
+        "version": "0.1.0",
+        "dependencies": [
+          "cdk-rsx-sys",
+          "slotmap",
+          "smallvec"
+        ]
+      },
+      "after": {
+        "name": "cdk-rsx-executor",
+        "version": "0.1.0",
+        "dependencies": [
+          "cdk-rsx-store",
+          "cdk-rsx-sys",
+          "slotmap",
+          "smallvec"
+        ]
+      }
+    },
+    {
+      "before": {
+        "name": "cdk-rsx-store",
+        "version": "0.1.0",
+        "dependencies": [
+          "cdk-rsx-store-derive",
+          "getrandom 0.4.3",
+          "ic_principal",
+          "sha2-const-stable"
+        ]
+      },
+      "after": {
+        "name": "cdk-rsx-store",
+        "version": "0.1.0",
+        "dependencies": [
+          "cdk-rsx-store-derive",
+          "cdk-rsx-sys",
+          "getrandom 0.4.3",
+          "ic_principal",
+          "sha2-const-stable"
+        ]
+      }
+    }
+  ],
+  "ver1/Cargo.lock": [
+    {
+      "before": {
+        "name": "cdk-rsx-executor",
+        "version": "0.1.0",
+        "dependencies": [
+          "cdk-rsx-sys",
+          "slotmap",
+          "smallvec"
+        ]
+      },
+      "after": {
+        "name": "cdk-rsx-executor",
+        "version": "0.1.0",
+        "dependencies": [
+          "cdk-rsx-store",
+          "cdk-rsx-sys",
+          "slotmap",
+          "smallvec"
+        ]
+      }
+    },
+    {
+      "before": {
+        "name": "cdk-rsx-store",
+        "version": "0.1.0",
+        "dependencies": [
+          "cdk-rsx-store-derive",
+          "getrandom 0.4.3",
+          "ic_principal",
+          "sha2-const-stable"
+        ]
+      },
+      "after": {
+        "name": "cdk-rsx-store",
+        "version": "0.1.0",
+        "dependencies": [
+          "cdk-rsx-store-derive",
+          "cdk-rsx-sys",
+          "getrandom 0.4.3",
+          "ic_principal",
+          "sha2-const-stable"
+        ]
+      }
+    }
+  ]
+}
