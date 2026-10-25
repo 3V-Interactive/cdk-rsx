@@ -5,6 +5,9 @@ use cdk_rsx_crypto_bench_api::{Case, Operation, Params, Pattern};
 use cdk_rsx_crypto_hpke as h;
 use core::hint::black_box;
 
+#[cfg(feature = "experimental-batch-inversion")]
+mod cohort;
+
 const INFO: &[u8] = b"newstack.crypto.hpke.bench.v1";
 const AAD: &[u8] = b"newstack.crypto.hpke.record.v1";
 fn checksum(bytes: &[u8]) -> u64 {
@@ -140,6 +143,8 @@ pub fn cases() -> Vec<Case> {
         description: "one established receiver opens ordered cohort; valid inputs only",
         prepare: |p| prepare_single_session(p, false),
     });
+    #[cfg(feature = "experimental-batch-inversion")]
+    cases.extend(cohort::cases());
     cases
 }
 
@@ -179,6 +184,10 @@ struct Fixture {
 }
 
 fn prepare(p: &Params, mode: Mode) -> Result<Box<dyn Operation>, String> {
+    Ok(Box::new(prepare_fixture(p, mode)?))
+}
+
+fn prepare_fixture(p: &Params, mode: Mode) -> Result<Fixture, String> {
     if p.batch == 0
         || p.batch > 500
         || p.message_len > 1024 * 1024
@@ -276,12 +285,12 @@ fn prepare(p: &Params, mode: Mode) -> Result<Box<dyn Operation>, String> {
             ran: false,
         });
     }
-    Ok(Box::new(Fixture {
+    Ok(Fixture {
         mode,
         keys,
         info,
         records,
-    }))
+    })
 }
 
 impl Operation for Fixture {

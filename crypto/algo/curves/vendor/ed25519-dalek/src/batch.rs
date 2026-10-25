@@ -27,10 +27,10 @@ use rand_core::RngCore;
 
 use sha2::Sha512;
 
+use crate::VerifyingKey;
 use crate::errors::InternalError;
 use crate::errors::SignatureError;
 use crate::signature::InternalSignature;
-use crate::VerifyingKey;
 
 /// An implementation of `rand_core::RngCore` which does nothing. This is necessary because merlin
 /// demands an `Rng` as input to `TranscriptRngBuilder::finalize()`. Using this with `finalize()`
@@ -70,6 +70,34 @@ fn gen_u128<R: RngCore>(rng: &mut R) -> u128 {
     let mut buf = [0u8; 16];
     rng.fill_bytes(&mut buf);
     u128::from_le_bytes(buf)
+}
+
+/// Derive the exact deterministic coefficients used by [`verify_batch`].
+///
+/// Every ordered, full SHA-512 H(R || A || M) digest is appended first, then
+/// every encoded S. This helper performs no signature validation. A caller
+/// reusing decoded points must separately preserve the binding between these
+/// bytes and those points and enforce its chosen validation policy.
+pub fn batch_coefficients<'a>(
+    hrams: &[[u8; 64]],
+    signatures: impl IntoIterator<Item = &'a ed25519::Signature>,
+) -> Result<Vec<Scalar>, SignatureError> {
+    let mut transcript = Transcript::new(b"ed25519 batch verification");
+    for hram in hrams {
+        transcript.append_message(b"hram", hram);
+    }
+    let mut count = 0;
+    for sig in signatures {
+        transcript.append_message(b"sig.s", sig.s_bytes());
+        count += 1;
+    }
+    if count != hrams.len() {
+        return Err(InternalError::Verify.into());
+    }
+    let mut rng = transcript.build_rng().finalize(&mut ZeroRng);
+    Ok((0..count)
+        .map(|_| Scalar::from(gen_u128(&mut rng)))
+        .collect())
 }
 
 /// Verify a batch of `signatures` on `messages` with their respective `verifying_keys`.
@@ -154,9 +182,6 @@ pub fn verify_batch(
         .into());
     }
 
-    // Make a transcript which logs all inputs to this function
-    let mut transcript: Transcript = Transcript::new(b"ed25519 batch verification");
-
     // We make one optimization in the transcript: since we will end up computing H(R || A || M)
     // for each (R, A, M) triplet, we will feed _that_ into our transcript rather than each R, A, M
     // individually. Since R and A are fixed-length, this modification is secure so long as SHA-512
@@ -180,19 +205,7 @@ pub fn verify_batch(
         })
         .collect();
 
-    // Update transcript with the hashes above. This covers verifying_keys, messages, and the R
-    // half of signatures
-    for hram in hrams.iter() {
-        transcript.append_message(b"hram", hram);
-    }
-    // Update transcript with the rest of the data. This covers the s half of the signatures
-    for sig in signatures {
-        transcript.append_message(b"sig.s", sig.s_bytes());
-    }
-
-    // All function inputs have now been hashed into the transcript. Finalize it and use it as
-    // randomness for the batch verification.
-    let mut rng = transcript.build_rng().finalize(&mut ZeroRng);
+    let zs = batch_coefficients(&hrams, signatures)?;
 
     // Convert all signatures to `InternalSignature`
     let signatures = signatures
@@ -203,12 +216,6 @@ pub fn verify_batch(
     let hrams: Vec<Scalar> = hrams
         .iter()
         .map(Scalar::from_bytes_mod_order_wide)
-        .collect();
-
-    // Select a random 128-bit scalar for each signature.
-    let zs: Vec<Scalar> = signatures
-        .iter()
-        .map(|_| Scalar::from(gen_u128(&mut rng)))
         .collect();
 
     // Compute the basepoint coefficient, ∑ s[i]z[i] (mod l)

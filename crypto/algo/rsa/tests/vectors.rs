@@ -9,7 +9,7 @@ fn hex(s: &str) -> Vec<u8> {
 }
 
 #[test]
-fn complete_independent_pss_corpus_matches_both_kernels_and_key_forms() {
+fn complete_independent_pss_corpus_matches_all_kernels_and_key_forms() {
     let cases: serde_json::Value =
         serde_json::from_str(include_str!("vectors/corpus.json")).unwrap();
     let cases = cases.as_array().unwrap();
@@ -37,7 +37,12 @@ fn complete_independent_pss_corpus_matches_both_kernels_and_key_forms() {
         }
         let key = key.unwrap();
         let prepared = PreparedPublicKey::new(&key).unwrap();
-        for backend in [Backend::Baseline, Backend::Outer4] {
+        for backend in [
+            Backend::Baseline,
+            Backend::Outer4,
+            Backend::Public31,
+            Backend::Public31Compact,
+        ] {
             for actual in [
                 key.verify(&message, &signature, backend),
                 key.verify_digest(&digest, &signature, backend),
@@ -60,7 +65,12 @@ fn key_and_signature_encodings_are_strict() {
     let prepared = PreparedPublicKey::new(&key).unwrap();
     let signature = hex(f["signature"].as_str().unwrap());
     let message = hex(f["message"].as_str().unwrap());
-    for backend in [Backend::Baseline, Backend::Outer4] {
+    for backend in [
+        Backend::Baseline,
+        Backend::Outer4,
+        Backend::Public31,
+        Backend::Public31Compact,
+    ] {
         assert!(!key.verify(&message, &signature[..383], backend));
         assert!(!prepared.verify(&message, &n, backend));
         assert!(!key.verify(b"changed", &signature, backend));
@@ -74,7 +84,7 @@ fn key_and_signature_encodings_are_strict() {
 }
 
 #[test]
-fn public_benchmark_fixtures_are_valid_for_both_kernels() {
+fn public_benchmark_fixtures_are_valid_for_all_kernels() {
     for (size, bytes) in [
         (32, include_bytes!("../fixtures/repeated-32.bin").as_slice()),
         (
@@ -97,7 +107,12 @@ fn public_benchmark_fixtures_are_valid_for_both_kernels() {
         let key = PublicKey::from_modulus(&bytes[..384]).unwrap();
         let digest: &[u8; 32] = bytes[384 + size..416 + size].try_into().unwrap();
         let signature = &bytes[416 + size..];
-        for backend in [Backend::Baseline, Backend::Outer4] {
+        for backend in [
+            Backend::Baseline,
+            Backend::Outer4,
+            Backend::Public31,
+            Backend::Public31Compact,
+        ] {
             assert!(key.verify(&bytes[384..384 + size], signature, backend));
             assert!(key.verify_digest(digest, signature, backend));
         }
@@ -106,7 +121,12 @@ fn public_benchmark_fixtures_are_valid_for_both_kernels() {
     assert_eq!(cohort.len(), 500 * 1056);
     for row in cohort.chunks_exact(1056) {
         let key = PublicKey::from_modulus(&row[..384]).unwrap();
-        for backend in [Backend::Baseline, Backend::Outer4] {
+        for backend in [
+            Backend::Baseline,
+            Backend::Outer4,
+            Backend::Public31,
+            Backend::Public31Compact,
+        ] {
             assert!(key.verify(&row[384..640], &row[672..1056], backend));
         }
     }

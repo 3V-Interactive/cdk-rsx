@@ -16,7 +16,10 @@ pub(crate) mod scalar;
 mod dev;
 
 pub use field::FieldElement;
-pub use prepared::{NativeVerificationConstants, NativeVerificationTable};
+pub use prepared::{NativeVerificationBatchWorkspace, NativeVerificationConstants, NativeVerificationTable, PackedNativeVerificationBatchWorkspace};
+pub use prepared::{FreshQWindowBatchWorkspace, FreshQWindowTable, QWindowOperationCounts};
+pub use prepared::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
+pub use prepared::public_schnorr_lift_even_with_y;
 
 use self::{affine::AffinePoint, projective::ProjectivePoint, scalar::Scalar};
 use crate::Secp256k1;

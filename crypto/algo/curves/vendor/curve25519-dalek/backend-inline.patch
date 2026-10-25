@@ -1,0 +1,118 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -128,0 +129,5 @@
++[dependencies.fiat-crypto]
++version = "0.2.1"
++default-features = false
++optional = true
++
+@@ -130,0 +136,5 @@
++experimental-montgomery-inline-select = []
++dalek-serial32 = []
++dalek-serial64 = []
++dalek-fiat32 = ["dep:fiat-crypto"]
++dalek-fiat64 = ["dep:fiat-crypto"]
+--- a/build.rs
++++ b/build.rs
+@@ -6 +6 @@
+-#[derive(PartialEq, Debug)]
++#[derive(Clone, Copy, PartialEq, Debug)]
+@@ -30,3 +30,24 @@
+-    let curve25519_dalek_bits = match std::env::var("CARGO_CFG_CURVE25519_DALEK_BITS").as_deref() {
+-        Ok("32") => DalekBits::Dalek32,
+-        Ok("64") => DalekBits::Dalek64,
++    // Cargo features select this dependency only. Unlike global rustflags they
++    // do not change the SDK/standard-library build identities for each control.
++    let selected = selected_backend();
++    let explicit_bits = std::env::var("CARGO_CFG_CURVE25519_DALEK_BITS");
++    let explicit_backend = std::env::var("CARGO_CFG_CURVE25519_DALEK_BACKEND");
++    if let Some((backend, bits)) = selected {
++        if let Ok(value) = &explicit_bits {
++            assert_eq!(
++                value,
++                &bits.to_string(),
++                "Dalek feature conflicts with explicit limb cfg"
++            );
++        }
++        if let Ok(value) = &explicit_backend {
++            assert_eq!(
++                value, backend,
++                "Dalek feature conflicts with explicit backend cfg"
++            );
++        }
++    }
++    let curve25519_dalek_bits = match (selected, explicit_bits.as_deref()) {
++        (Some((_, bits)), _) => bits,
++        (_, Ok("32")) => DalekBits::Dalek32,
++        (_, Ok("64")) => DalekBits::Dalek64,
+@@ -58,12 +79,11 @@
+-    let curve25519_dalek_backend =
+-        match std::env::var("CARGO_CFG_CURVE25519_DALEK_BACKEND").as_deref() {
+-            Ok("fiat") => "fiat",
+-            Ok("serial") => "serial",
+-            Ok("simd") => {
+-                // simd can only be enabled on x86_64 & 64bit target_pointer_width
+-                match is_capable_simd(&target_arch, curve25519_dalek_bits) {
+-                    true => "simd",
+-                    // If override is not possible this must result to compile error
+-                    // See: issues/532
+-                    false => panic!("Could not override curve25519_dalek_backend to simd"),
+-                }
++    let curve25519_dalek_backend = match (selected, explicit_backend.as_deref()) {
++        (Some((backend, _)), _) => backend,
++        (_, Ok("fiat")) => "fiat",
++        (_, Ok("serial")) => "serial",
++        (_, Ok("simd")) => {
++            // simd can only be enabled on x86_64 & 64bit target_pointer_width
++            match is_capable_simd(&target_arch, curve25519_dalek_bits) {
++                true => "simd",
++                // If override is not possible this must result to compile error
++                // See: issues/532
++                false => panic!("Could not override curve25519_dalek_backend to simd"),
+@@ -71,6 +91,7 @@
+-            // default between serial / simd (if potentially capable)
+-            _ => match is_capable_simd(&target_arch, curve25519_dalek_bits) {
+-                true => "simd",
+-                false => "serial",
+-            },
+-        };
++        }
++        // default between serial / simd (if potentially capable)
++        _ => match is_capable_simd(&target_arch, curve25519_dalek_bits) {
++            true => "simd",
++            false => "serial",
++        },
++    };
+@@ -77,0 +99,25 @@
++}
++
++fn selected_backend() -> Option<(&'static str, DalekBits)> {
++    let mut selected = [
++        (
++            cfg!(feature = "dalek-serial32"),
++            "serial",
++            DalekBits::Dalek32,
++        ),
++        (
++            cfg!(feature = "dalek-serial64"),
++            "serial",
++            DalekBits::Dalek64,
++        ),
++        (cfg!(feature = "dalek-fiat32"), "fiat", DalekBits::Dalek32),
++        (cfg!(feature = "dalek-fiat64"), "fiat", DalekBits::Dalek64),
++    ]
++    .into_iter()
++    .filter(|(enabled, _, _)| *enabled);
++    let result = selected.next().map(|(_, backend, bits)| (backend, bits));
++    assert!(
++        selected.next().is_none(),
++        "select at most one Dalek backend feature"
++    );
++    result
+--- a/src/montgomery.rs
++++ b/src/montgomery.rs
+@@ -453,0 +454,4 @@
++    // Keep both selections of the default constant-time swap visible to the
++    // optimizer. Out-of-line selection materializes whole projective copies in
++    // some cross-crate ladder instantiations instead of selecting their limbs.
++    #[cfg_attr(feature = "experimental-montgomery-inline-select", inline(always))]

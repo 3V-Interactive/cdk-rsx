@@ -70,7 +70,7 @@ export async function main(argv = process.argv.slice(2)) {
         requestSha256: sha(bytes), requestBase64: Buffer.from(bytes).toString('base64'),
         instructions: turn.instructions, heapPageInstructions: turn.page_access_instructions,
         hostMillis: result.hostMillis, cycleDebit: result.metadata.cycleDebit,
-        attempt: turn.attempt, disposition: turn.disposition, tracePath: result.tracePath}};
+        attempt: turn.attempt, disposition: turn.disposition, executionAccounting: turn.executionAccounting, tracePath: result.tracePath}};
     }
     for (const [index, vector] of selected.entries()) {
       await actor.clear();

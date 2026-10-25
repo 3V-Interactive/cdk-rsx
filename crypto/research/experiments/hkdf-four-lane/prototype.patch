@@ -1,0 +1,1248 @@
+diff --git a/crypto/algo/hash/SHA256-FOUR.md b/crypto/algo/hash/SHA256-FOUR.md
+new file mode 100644
+index 00000000..7e8edf7d
+--- /dev/null
++++ b/crypto/algo/hash/SHA256-FOUR.md
+@@ -0,0 +1,102 @@
++# Four independent SHA-256 lanes
++
++This is an explicit measurement candidate. It changes no existing SHA, HMAC,
++HKDF or benchmark default and makes no IC performance claim from native tests.
++
++`sha256_four::compress256x4` applies the ordinary SHA-256 compression function
++to four independent states and blocks. A lane carries one word from each of
++four messages; messages are never concatenated or mixed. The existing
++constant-index, sixteen-word rolling schedule is retained, including its round
++constants and feed-forward. Only the word representation changes.
++
++`sha256_four::HkdfSha256x4` composes the standard RFC5869 operations for a
++common salt32, four independent IKM32 values, four infos of at most54 bytes,
++and four output32 values. A group performs six vector compressions: Extract
++inner/outer, each distinct PRK's inner/outer pad, then Expand inner/outer.
++The context retains only the salt's two scalar HMAC prefixes. Construct it
++inside the measured call to include both setup and destruction. No PRK,
++derived key or verification result is reused between records or groups.
++
++The info bound makes `info || 0x01` fit one SHA-256 padding block. Any lane
++exceeding that bound returns `InputTooLong` before changing any output. Typed
++IKM/salt/output widths avoid additional shape errors. This bounded API remains
++ordinary HKDF; the existing general HKDF API handles other input shapes.
++
++The selected backend uses `core::arch::wasm64` or `wasm32` intrinsics only when
++both `wasm-simd` and target feature `simd128` are enabled. Otherwise it uses a
++portable scalar model of the same four independent word lanes.
++`uses_wasm_simd()` reports the compile-time selection. The benchmark description
++explicitly identifies the scalar model when SIMD is not selected. No relaxed
++SIMD operation, secret-dependent branch, table lookup or address is used.
++
++Owned PRK/prefix/rolling-schedule buffers erase through pinned zeroize1.9.1.
++The compression working variables are explicitly erased after feed-forward.
++The temporary padded info arrays erase after loading. Callers own returned
++outputs and original input bytes; this does not promise removal of every
++compiler temporary or register copy. Explicitly zeroized contexts must be
++reconstructed before reuse.
++
++The SIMD raw loads/stores are limited to fixed borrowed arrays. They use
++unaligned128-bit accesses within checked16-byte groups. Input/output digest
++words use big-endian encoding; native-word state packing does not byte-swap.
++The4x4 transpose is its own inverse. SHA choose uses `v128_bitselect(f,g,e)`,
++which selects f bits where e is1 and g bits where e is0. The other SHA boolean
++and rotation operations retain the existing kernel's equations.
++
++Sources and notices:
++
++- Existing SHA rounds: `src/sha256.rs` from r2 snapshot3c9dc996,
++  SHA256 `59d5e5610be7ed0678453861c44fb096ef58bd6653a08ff53d0fc8b7d00293b1`;
++  Apache-2.0 WITH LLVM-exception, with existing MOTOKO-LICENSE/NOTICE and
++  `provenance/motoko.json` preserved. Standard algorithm: [FIPS180-4 section6.2](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf).
++- Existing lane transpose: `src/blake_candidates/lanes.rs`,
++  SHA256 `04e4c745c05b8c3dbaa8bd047b967791f312865eb9ac1c77eca3142a906a1078`;
++  its BLAKE3 1.8.7 source/provenance and license files remain under
++  `provenance/blake-candidates.json` and `vendor/blake3/`.
++- HKDF Extract/Expand: [RFC5869 sections2.2/2.3](https://www.rfc-editor.org/rfc/rfc5869.html), unchanged HMAC-SHA256.
++- Intrinsic semantics: official Rust `core::arch::wasm64` documentation for
++  `v128_bitselect`, `v128_load`, `v128_store` and fixed-index shuffle operations,
++  checked2026-10-25. This crate already enables the pinned compiler's wasm64
++  SIMD language gate; no new feature or dependency is added.
++
++## Exact user-key integration
++
++The private leaf adapter is
++`../../bench/cases/src/hash/user_key_simd.rs`. It preserves the exact input
++bytes from prerequisite619ef9ba: IKM32 from the existing xorshift fixture,
++salt `[0x31;32]`, and info `b"rsx.user-key.v1" || user_id32` (47 bytes).
++All paired variants use the same Item/Fixture allocation layout and independent
++RustCrypto expected outputs. Four distinct secrets are processed per group;
++N100 means25 groups in one `Operation::run`. Incomplete groups use the current
++scalar HKDF on each actual remaining record, with no dummy lane work counted
++as a logical operation. Scalar tails and their complete setup are timed.
++
++Salt setup/drop, secret-derived states, per-group output copies and temporary
++erasure are inside run. Every complete output is black-boxed, retained and
++compared to RustCrypto after timing. Saved fixture IKM/output/expected copies
++erase on fixture destruction; retaining them for check is part of this staged
++measurement contract. Input fixture construction differs from the older case
++by avoiding an intermediate secret Vec; use the paired rows for a matched
++layout comparison. This is an algorithm candidate, not an SDK/allocator change.
++
++The root integration owner should cherry-pick only the new SIMD candidate
++commit, after existing user-key prerequisite619ef9ba. Scalar follow-up3cae610
++changes different leaf files and composes without copying this worktree's
++older mac.rs. No workspace, lockfile, central registry or SDK edit is included.
++To register, declare `mod user_key_simd;` in hash.rs and extend its cases with
++`user_key_simd::cases()`. Add all four IDs to the driver's grouped policy:
++
++- `hkdf-sha256-user-key-distinct-paired-rustcrypto`
++- `hkdf-sha256-user-key-distinct-paired-scalar`
++- `hkdf-sha256-user-key-distinct-paired-salt-reused`
++- `hkdf-sha256-user-key-distinct-simd4`
++
++Native verification passed18 hash tests and7 focused fixture tests with four
++jobs and a35MiB private cache. Coverage includes arbitrary compression states,
++SHA padding boundaries,3,584 independent HKDF lane comparisons over info0..54,
++exact100 distinct secrets, rejected info55 leaving every output unchanged,
++explicit erasure, original-fixture checksums and complete output checks at
++N1/5/7/8/31/32/99/100/101/128/500, two seeds and both ID populations. Native
++tests execute the scalar lane model. The root owner must still build the
++canonical wasm64 SIMD artifact, run all-output checks on the actual installed
++code, and compare the paired N100 rows before making a performance claim.
+diff --git a/crypto/algo/hash/provenance/sha256-four.json b/crypto/algo/hash/provenance/sha256-four.json
+new file mode 100644
+index 00000000..c79ca4b2
+--- /dev/null
++++ b/crypto/algo/hash/provenance/sha256-four.json
+@@ -0,0 +1,65 @@
++{
++  "status": "Explicit candidate; existing defaults unchanged. Native correctness is not installed-Wasm qualification.",
++  "source_base": "3c9dc99631f7ae3f8aaaf8aaf0ad76fe21626ef0",
++  "user_fixture_prerequisite": "619ef9ba8764bc1f6d46c13d8466ca643fc5a422",
++  "sources": [
++    {
++      "kind": "Existing local SHA256 kernel",
++      "path": "src/sha256.rs",
++      "sha256": "59d5e5610be7ed0678453861c44fb096ef58bd6653a08ff53d0fc8b7d00293b1",
++      "license": "Apache-2.0 WITH LLVM-exception",
++      "use": "Exact64 constants, rotated variables, feed-forward and16-word rolling schedule adapted to four independent u32 lanes; original Motoko notices retained."
++    },
++    {
++      "kind": "Existing local BLAKE3 transpose candidate",
++      "path": "src/blake_candidates/lanes.rs",
++      "sha256": "04e4c745c05b8c3dbaa8bd047b967791f312865eb9ac1c77eca3142a906a1078",
++      "upstream": "BLAKE3 1.8.7 src/wasm32_simd.rs",
++      "upstream_registry_sha256": "bcb145f222cdd9e266c2be6e2cf6aff691fc7e521c944fb4447473d24582064d",
++      "license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
++      "notices": "vendor/blake3/LICENSE_CC0, LICENSE_A2 and LICENSE_A2LLVM",
++      "use": "Fixed4x4 word transpose and bounded unaligned load/store layout; new big-endian byte shuffle for SHA."
++    },
++    {
++      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
++      "section": "6.2",
++      "use": "Standard SHA256; no modified digest design."
++    },
++    {
++      "url": "https://www.rfc-editor.org/rfc/rfc5869.html",
++      "section": "2.2,2.3",
++      "use": "Unchanged HKDF Extract and single-block Expand construction."
++    },
++    {
++      "url": "https://doc.rust-lang.org/core/arch/wasm64/fn.v128_bitselect.html",
++      "use": "SHA choose bitmask semantics; checked2026-10-25."
++    },
++    {
++      "url": "https://doc.rust-lang.org/core/arch/wasm64/fn.v128_load.html",
++      "use": "16-byte readable range, no alignment requirement; checked2026-10-25."
++    }
++  ],
++  "selection": "Actual SIMD only for wasm32/wasm64 + wasm-simd + target_feature=simd128. Otherwise the same four-lane schedule runs as scalar words. No new dependencies or features.",
++  "security": "Four independent32-byte IKMs and PRKs; common salt prefixes only. Fixed secret-independent arithmetic, shifts and memory access. Owned PRK/state/schedule/info-tail buffers erased; caller inputs/outputs remain caller-owned. No claim about every compiler temporary/register.",
++  "error_contract": "Each info must be<=54 bytes. Any failing lane returns InputTooLong before output mutation. Inputs/output otherwise typed fixed width; no allocation.",
++  "validation": {
++    "hash_tests": 18,
++    "focused_fixture_tests": 7,
++    "native_cache_MiB": 35,
++    "jobs": 4,
++    "installed_simd": "Pending root canonical build and actual full-output check. No native timing performance claim."
++  },
++  "files": {
++    "src/sha256_four.rs": "c90421e65932b1f2665cd6bdad938d6dd86a1f0582d55967c80e6f9d8bc55ff3",
++    "src/sha256_four/lanes.rs": "e56837301f2cb1fbdc2fcc82293520cd46abdcb9d219b6e805bb458ee95d9602",
++    "src/sha256_four/tests.rs": "966f1ae416e73a98fb772180f96e50f720de049128efb82af0eae2c71cc1ceab",
++    "SHA256-FOUR.md": "4feacf6a7dd4e4cddb6b5ea408288262d48df5efd22a1e1922efa1a90ad30582"
++  },
++  "integration": "See SHA256-FOUR.md. New leaf adapters are not inserted into the central registry; root owns module registration and four grouped policy IDs.",
++  "baseline_pins": {
++    "sha2": "0.10.9",
++    "hmac": "0.12.1",
++    "hkdf": "0.12.4",
++    "zeroize": "1.9.1"
++  }
++}
+diff --git a/crypto/algo/hash/src/lib.rs b/crypto/algo/hash/src/lib.rs
+index be9c9bbe..9735adcf 100644
+--- a/crypto/algo/hash/src/lib.rs
++++ b/crypto/algo/hash/src/lib.rs
+@@ -11,6 +11,7 @@ mod blake;
+ pub mod blake_candidates;
+ mod mac;
+ mod sha256;
++pub mod sha256_four;
+ mod sha512;
+ 
+ pub use blake::{Blake2s, Blake2sKey, blake2s, blake2s_keyed};
+diff --git a/crypto/algo/hash/src/sha256_four.rs b/crypto/algo/hash/src/sha256_four.rs
+new file mode 100644
+index 00000000..4b7f75a0
+--- /dev/null
++++ b/crypto/algo/hash/src/sha256_four.rs
+@@ -0,0 +1,272 @@
++//! Four independent SHA-256 lanes and a bounded standard HKDF composition.
++//!
++//! The rolling-schedule rounds are adapted from this crate's existing
++//! allocation-free SHA-256 kernel (Apache-2.0 WITH LLVM-exception). The lane
++//! transpose follows its pinned BLAKE3 candidate. See SHA256-FOUR.md.
++//! No instruction or memory address depends on secret input values.
++
++use crate::{Error, INITIAL256, compress256};
++use zeroize::Zeroize;
++mod lanes;
++use lanes::Four;
++
++/// True only when this artifact selects the actual WebAssembly SIMD backend.
++pub const fn uses_wasm_simd() -> bool {
++    cfg!(all(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature = "simd128",
++        feature = "wasm-simd"
++    ))
++}
++
++struct State([Four; 8]);
++impl State {
++    fn broadcast(words: &[u32; 8]) -> Self {
++        Self(words.map(Four::splat))
++    }
++}
++impl Drop for State {
++    fn drop(&mut self) {
++        self.0.zeroize();
++    }
++}
++struct Block([Four; 16]);
++impl Block {
++    fn zero() -> Self {
++        Self([Four::splat(0); 16])
++    }
++    fn digest_tail(&mut self, digest: &State) {
++        self.0[..8].copy_from_slice(&digest.0);
++        self.0[8] = Four::splat(0x8000_0000);
++        self.0[9..15].fill(Four::splat(0));
++        self.0[15] = Four::splat((64 + 32) * 8);
++    }
++    fn key_pad(&mut self, key: &State, pad: u32) {
++        for (word, key) in self.0[..8].iter_mut().zip(&key.0) {
++            *word = key.xor(Four::splat(pad));
++        }
++        self.0[8..].fill(Four::splat(pad));
++    }
++}
++impl Drop for Block {
++    fn drop(&mut self) {
++        self.0.zeroize();
++    }
++}
++
++#[inline(always)]
++fn sigma0(x: Four) -> Four {
++    x.ror::<7>().xor(x.ror::<18>()).xor(x.shr::<3>())
++}
++#[inline(always)]
++fn sigma1(x: Four) -> Four {
++    x.ror::<17>().xor(x.ror::<19>()).xor(x.shr::<10>())
++}
++
++// One shared unrolled kernel, rather than six expanded copies in HKDF. Schedule
++// indices are constants, enabling Wasm locals for the rolling sixteen words.
++#[inline(never)]
++fn compress_words(state: &mut State, block: &mut Block) {
++    let w = &mut block.0;
++    let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = state.0;
++    macro_rules! round {
++        ($i:expr, $a:ident, $b:ident, $c:ident, $d:ident,
++            $e:ident, $f:ident, $g:ident, $h:ident, $k:expr) => {{
++            if $i >= 16 {
++                w[$i & 15] = sigma1(w[($i + 14) & 15])
++                    .add(w[($i + 9) & 15])
++                    .add(sigma0(w[($i + 1) & 15]))
++                    .add(w[$i & 15]);
++            }
++            let s1 = $e.ror::<6>().xor($e.ror::<11>()).xor($e.ror::<25>());
++            let choose = $e.choose($f, $g);
++            let t1 = $h.add(s1).add(choose).add(Four::splat($k)).add(w[$i & 15]);
++            let s0 = $a.ror::<2>().xor($a.ror::<13>()).xor($a.ror::<22>());
++            let majority = $a.xor($b).and($b.xor($c)).xor($b);
++            $d = $d.add(t1);
++            $h = t1.add(s0).add(majority);
++        }};
++    }
++
++    round!(0, a, b, c, d, e, f, g, h, 0x428a2f98);
++    round!(1, h, a, b, c, d, e, f, g, 0x71374491);
++    round!(2, g, h, a, b, c, d, e, f, 0xb5c0fbcf);
++    round!(3, f, g, h, a, b, c, d, e, 0xe9b5dba5);
++    round!(4, e, f, g, h, a, b, c, d, 0x3956c25b);
++    round!(5, d, e, f, g, h, a, b, c, 0x59f111f1);
++    round!(6, c, d, e, f, g, h, a, b, 0x923f82a4);
++    round!(7, b, c, d, e, f, g, h, a, 0xab1c5ed5);
++    round!(8, a, b, c, d, e, f, g, h, 0xd807aa98);
++    round!(9, h, a, b, c, d, e, f, g, 0x12835b01);
++    round!(10, g, h, a, b, c, d, e, f, 0x243185be);
++    round!(11, f, g, h, a, b, c, d, e, 0x550c7dc3);
++    round!(12, e, f, g, h, a, b, c, d, 0x72be5d74);
++    round!(13, d, e, f, g, h, a, b, c, 0x80deb1fe);
++    round!(14, c, d, e, f, g, h, a, b, 0x9bdc06a7);
++    round!(15, b, c, d, e, f, g, h, a, 0xc19bf174);
++    round!(16, a, b, c, d, e, f, g, h, 0xe49b69c1);
++    round!(17, h, a, b, c, d, e, f, g, 0xefbe4786);
++    round!(18, g, h, a, b, c, d, e, f, 0x0fc19dc6);
++    round!(19, f, g, h, a, b, c, d, e, 0x240ca1cc);
++    round!(20, e, f, g, h, a, b, c, d, 0x2de92c6f);
++    round!(21, d, e, f, g, h, a, b, c, 0x4a7484aa);
++    round!(22, c, d, e, f, g, h, a, b, 0x5cb0a9dc);
++    round!(23, b, c, d, e, f, g, h, a, 0x76f988da);
++    round!(24, a, b, c, d, e, f, g, h, 0x983e5152);
++    round!(25, h, a, b, c, d, e, f, g, 0xa831c66d);
++    round!(26, g, h, a, b, c, d, e, f, 0xb00327c8);
++    round!(27, f, g, h, a, b, c, d, e, 0xbf597fc7);
++    round!(28, e, f, g, h, a, b, c, d, 0xc6e00bf3);
++    round!(29, d, e, f, g, h, a, b, c, 0xd5a79147);
++    round!(30, c, d, e, f, g, h, a, b, 0x06ca6351);
++    round!(31, b, c, d, e, f, g, h, a, 0x14292967);
++    round!(32, a, b, c, d, e, f, g, h, 0x27b70a85);
++    round!(33, h, a, b, c, d, e, f, g, 0x2e1b2138);
++    round!(34, g, h, a, b, c, d, e, f, 0x4d2c6dfc);
++    round!(35, f, g, h, a, b, c, d, e, 0x53380d13);
++    round!(36, e, f, g, h, a, b, c, d, 0x650a7354);
++    round!(37, d, e, f, g, h, a, b, c, 0x766a0abb);
++    round!(38, c, d, e, f, g, h, a, b, 0x81c2c92e);
++    round!(39, b, c, d, e, f, g, h, a, 0x92722c85);
++    round!(40, a, b, c, d, e, f, g, h, 0xa2bfe8a1);
++    round!(41, h, a, b, c, d, e, f, g, 0xa81a664b);
++    round!(42, g, h, a, b, c, d, e, f, 0xc24b8b70);
++    round!(43, f, g, h, a, b, c, d, e, 0xc76c51a3);
++    round!(44, e, f, g, h, a, b, c, d, 0xd192e819);
++    round!(45, d, e, f, g, h, a, b, c, 0xd6990624);
++    round!(46, c, d, e, f, g, h, a, b, 0xf40e3585);
++    round!(47, b, c, d, e, f, g, h, a, 0x106aa070);
++    round!(48, a, b, c, d, e, f, g, h, 0x19a4c116);
++    round!(49, h, a, b, c, d, e, f, g, 0x1e376c08);
++    round!(50, g, h, a, b, c, d, e, f, 0x2748774c);
++    round!(51, f, g, h, a, b, c, d, e, 0x34b0bcb5);
++    round!(52, e, f, g, h, a, b, c, d, 0x391c0cb3);
++    round!(53, d, e, f, g, h, a, b, c, 0x4ed8aa4a);
++    round!(54, c, d, e, f, g, h, a, b, 0x5b9cca4f);
++    round!(55, b, c, d, e, f, g, h, a, 0x682e6ff3);
++    round!(56, a, b, c, d, e, f, g, h, 0x748f82ee);
++    round!(57, h, a, b, c, d, e, f, g, 0x78a5636f);
++    round!(58, g, h, a, b, c, d, e, f, 0x84c87814);
++    round!(59, f, g, h, a, b, c, d, e, 0x8cc70208);
++    round!(60, e, f, g, h, a, b, c, d, 0x90befffa);
++    round!(61, d, e, f, g, h, a, b, c, 0xa4506ceb);
++    round!(62, c, d, e, f, g, h, a, b, 0xbef9a3f7);
++    round!(63, b, c, d, e, f, g, h, a, 0xc67178f2);
++
++    for (word, value) in state.0.iter_mut().zip([a, b, c, d, e, f, g, h]) {
++        *word = word.add(value);
++    }
++    a.zeroize();
++    b.zeroize();
++    c.zeroize();
++    d.zeroize();
++    e.zeroize();
++    f.zeroize();
++    g.zeroize();
++    h.zeroize();
++}
++
++/// Apply one ordinary SHA-256 compression to four independent states/blocks.
++/// This is a compression primitive, with no padding or length interpretation.
++/// All scratch is bounded and erased before return; caller states are outputs.
++pub fn compress256x4(states: &mut [[u32; 8]; 4], blocks: [&[u8; 64]; 4]) {
++    let mut state = State(lanes::pack(states));
++    let mut block = Block::zero();
++    lanes::load(blocks, &mut block.0);
++    compress_words(&mut state, &mut block);
++    lanes::unpack(&state.0, states);
++}
++
++/// HKDF-SHA256 with four independent IKM32 inputs, a common salt32, and one
++/// output block per lane. Each info is at most54 bytes, so info||0x01 fits one
++/// SHA-256 tail block. This preserves RFC5869 exactly within these bounds.
++///
++/// Only salt HMAC prefixes are retained. Construct this context inside a call
++/// when measuring fresh-key derivation; no PRK or secret-dependent state is
++/// reused across rows or groups. All owned state erases on drop.
++pub struct HkdfSha256x4 {
++    inner: [u32; 8],
++    outer: [u32; 8],
++}
++impl HkdfSha256x4 {
++    pub fn new(salt: &[u8; 32]) -> Self {
++        let mut pad = [0x36; 64];
++        for (byte, key) in pad.iter_mut().zip(salt) {
++            *byte ^= key;
++        }
++        let mut inner = INITIAL256;
++        compress256(&mut inner, &pad);
++        for byte in &mut pad {
++            *byte ^= 0x6a;
++        }
++        let mut outer = INITIAL256;
++        compress256(&mut outer, &pad);
++        pad.zeroize();
++        Self { inner, outer }
++    }
++
++    /// Reject any oversized info before modifying any output. Lane lengths are
++    /// public bounds; secret values never control branches or memory indices.
++    pub fn derive32x4(
++        &self,
++        ikm: [&[u8; 32]; 4],
++        info: [&[u8]; 4],
++        output: &mut [[u8; 32]; 4],
++    ) -> Result<(), Error> {
++        if info.iter().any(|part| part.len() > 54) {
++            return Err(Error::InputTooLong);
++        }
++
++        // Extract: HMAC(salt, IKM32). No digest-to-byte-to-word round trip.
++        let mut block = Block::zero();
++        lanes::load(ikm, &mut block.0[..8]);
++        block.0[8] = Four::splat(0x8000_0000);
++        block.0[15] = Four::splat((64 + 32) * 8);
++        let mut inner = State::broadcast(&self.inner);
++        compress_words(&mut inner, &mut block);
++        block.digest_tail(&inner);
++        let mut prk = State::broadcast(&self.outer);
++        compress_words(&mut prk, &mut block);
++
++        // Prepare each lane's DISTINCT PRK for Expand. Only the public salt
++        // prefixes above are shared; these secret states are newly computed.
++        block.key_pad(&prk, 0x3636_3636);
++        inner.0 = INITIAL256.map(Four::splat);
++        compress_words(&mut inner, &mut block);
++        block.key_pad(&prk, 0x5c5c_5c5c);
++        let mut outer = State::broadcast(&INITIAL256);
++        compress_words(&mut outer, &mut block);
++        drop(prk);
++
++        // Expand's only block T1 = HMAC(PRK, info || 0x01). Variable public
++        // lengths permit different short infos in the four independent lanes.
++        let mut tail = [[0u8; 64]; 4];
++        for (bytes, info) in tail.iter_mut().zip(info) {
++            bytes[..info.len()].copy_from_slice(info);
++            bytes[info.len()] = 1;
++            bytes[info.len() + 1] = 0x80;
++            bytes[56..].copy_from_slice(&((64 + info.len() as u64 + 1) * 8).to_be_bytes());
++        }
++        lanes::load(core::array::from_fn(|i| &tail[i]), &mut block.0);
++        tail.zeroize();
++        compress_words(&mut inner, &mut block);
++        block.digest_tail(&inner);
++        compress_words(&mut outer, &mut block);
++        lanes::store(&outer.0, output);
++        Ok(())
++    }
++}
++impl Zeroize for HkdfSha256x4 {
++    fn zeroize(&mut self) {
++        self.inner.zeroize();
++        self.outer.zeroize();
++    }
++}
++impl Drop for HkdfSha256x4 {
++    fn drop(&mut self) {
++        self.zeroize();
++    }
++}
++
++#[cfg(test)]
++mod tests;
+diff --git a/crypto/algo/hash/src/sha256_four/lanes.rs b/crypto/algo/hash/src/sha256_four/lanes.rs
+new file mode 100644
+index 00000000..f38c6985
+--- /dev/null
++++ b/crypto/algo/hash/src/sha256_four/lanes.rs
+@@ -0,0 +1,198 @@
++//! Four independent SHA-256 words, one per lane. All lane indices and shifts
++//! are public constants. The portable model executes the same word operations.
++use zeroize::DefaultIsZeroes;
++
++#[cfg(not(all(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature = "simd128",
++    feature = "wasm-simd"
++)))]
++mod selected {
++    #[derive(Clone, Copy, Default)]
++    pub(crate) struct Four(pub [u32; 4]);
++
++    impl Four {
++        #[inline(always)]
++        pub(crate) fn splat(value: u32) -> Self {
++            Self([value; 4])
++        }
++        #[inline(always)]
++        pub(crate) fn add(self, rhs: Self) -> Self {
++            Self(core::array::from_fn(|i| self.0[i].wrapping_add(rhs.0[i])))
++        }
++        #[inline(always)]
++        pub(crate) fn xor(self, rhs: Self) -> Self {
++            Self(core::array::from_fn(|i| self.0[i] ^ rhs.0[i]))
++        }
++        #[inline(always)]
++        pub(crate) fn and(self, rhs: Self) -> Self {
++            Self(core::array::from_fn(|i| self.0[i] & rhs.0[i]))
++        }
++        #[inline(always)]
++        pub(crate) fn ror<const N: u32>(self) -> Self {
++            Self(self.0.map(|word| word.rotate_right(N)))
++        }
++        #[inline(always)]
++        pub(crate) fn shr<const N: u32>(self) -> Self {
++            Self(self.0.map(|word| word >> N))
++        }
++        #[inline(always)]
++        pub(crate) fn choose(self, yes: Self, no: Self) -> Self {
++            no.xor(self.and(yes.xor(no)))
++        }
++    }
++
++    pub(crate) fn pack(states: &[[u32; 8]; 4]) -> [Four; 8] {
++        core::array::from_fn(|w| Four(core::array::from_fn(|lane| states[lane][w])))
++    }
++    pub(crate) fn unpack(states: &[Four; 8], output: &mut [[u32; 8]; 4]) {
++        for (w, words) in states.iter().enumerate() {
++            for (lane, word) in words.0.iter().enumerate() {
++                output[lane][w] = *word;
++            }
++        }
++    }
++    pub(crate) fn load<const N: usize>(input: [&[u8; N]; 4], output: &mut [Four]) {
++        for (w, words) in output.iter_mut().enumerate() {
++            *words = Four(core::array::from_fn(|lane| {
++                u32::from_be_bytes(input[lane][4 * w..4 * w + 4].try_into().unwrap())
++            }));
++        }
++    }
++    pub(crate) fn store(states: &[Four; 8], output: &mut [[u8; 32]; 4]) {
++        for (w, words) in states.iter().enumerate() {
++            for (lane, word) in words.0.iter().enumerate() {
++                output[lane][4 * w..4 * w + 4].copy_from_slice(&word.to_be_bytes());
++            }
++        }
++    }
++}
++
++#[cfg(all(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature = "simd128",
++    feature = "wasm-simd"
++))]
++mod selected {
++    #[cfg(target_arch = "wasm32")]
++    use core::arch::wasm32::*;
++    #[cfg(target_arch = "wasm64")]
++    use core::arch::wasm64::*;
++
++    #[derive(Clone, Copy)]
++    pub(crate) struct Four(v128);
++
++    impl Default for Four {
++        fn default() -> Self {
++            Self::splat(0)
++        }
++    }
++    impl Four {
++        #[inline(always)]
++        pub(crate) fn splat(value: u32) -> Self {
++            Self(u32x4_splat(value))
++        }
++        #[inline(always)]
++        pub(crate) fn add(self, rhs: Self) -> Self {
++            Self(i32x4_add(self.0, rhs.0))
++        }
++        #[inline(always)]
++        pub(crate) fn xor(self, rhs: Self) -> Self {
++            Self(v128_xor(self.0, rhs.0))
++        }
++        #[inline(always)]
++        pub(crate) fn and(self, rhs: Self) -> Self {
++            Self(v128_and(self.0, rhs.0))
++        }
++        #[inline(always)]
++        pub(crate) fn ror<const N: u32>(self) -> Self {
++            Self(v128_or(u32x4_shr(self.0, N), u32x4_shl(self.0, 32 - N)))
++        }
++        #[inline(always)]
++        pub(crate) fn shr<const N: u32>(self) -> Self {
++            Self(u32x4_shr(self.0, N))
++        }
++        #[inline(always)]
++        pub(crate) fn choose(self, yes: Self, no: Self) -> Self {
++            Self(v128_bitselect(yes.0, no.0, self.0))
++        }
++    }
++
++    #[inline(always)]
++    fn transpose(rows: [v128; 4]) -> [v128; 4] {
++        let ab0 = i32x4_shuffle::<0, 4, 1, 5>(rows[0], rows[1]);
++        let ab1 = i32x4_shuffle::<2, 6, 3, 7>(rows[0], rows[1]);
++        let cd0 = i32x4_shuffle::<0, 4, 1, 5>(rows[2], rows[3]);
++        let cd1 = i32x4_shuffle::<2, 6, 3, 7>(rows[2], rows[3]);
++        [
++            i64x2_shuffle::<0, 2>(ab0, cd0),
++            i64x2_shuffle::<1, 3>(ab0, cd0),
++            i64x2_shuffle::<0, 2>(ab1, cd1),
++            i64x2_shuffle::<1, 3>(ab1, cd1),
++        ]
++    }
++    #[inline(always)]
++    fn swap_bytes(words: v128) -> v128 {
++        i8x16_shuffle::<3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12>(words, words)
++    }
++
++    pub(crate) fn pack(states: &[[u32; 8]; 4]) -> [Four; 8] {
++        let mut output = [Four::splat(0); 8];
++        for group in 0..2 {
++            // SAFETY: all four states contain eight u32 words. Each unaligned
++            // load reads exactly one of their two 16-byte halves.
++            let rows = core::array::from_fn(|lane| unsafe {
++                v128_load(states[lane].as_ptr().add(4 * group).cast())
++            });
++            for (i, vector) in transpose(rows).into_iter().enumerate() {
++                output[4 * group + i] = Four(vector);
++            }
++        }
++        output
++    }
++    pub(crate) fn unpack(states: &[Four; 8], output: &mut [[u32; 8]; 4]) {
++        for group in 0..2 {
++            let rows = transpose(core::array::from_fn(|i| states[4 * group + i].0));
++            for (lane, row) in rows.into_iter().enumerate() {
++                // SAFETY: each mutable state contains eight u32 words, and
++                // these stores cover its disjoint 16-byte halves.
++                unsafe { v128_store(output[lane].as_mut_ptr().add(4 * group).cast(), row) };
++            }
++        }
++    }
++    pub(crate) fn load<const N: usize>(input: [&[u8; N]; 4], output: &mut [Four]) {
++        assert!(output.len() % 4 == 0 && output.len() * 4 <= N);
++        for group in 0..output.len() / 4 {
++            // SAFETY: the public shape check above establishes that every
++            // selected 16-byte group lies within all four borrowed arrays.
++            // v128_load permits unaligned pointers.
++            let rows = core::array::from_fn(|lane| unsafe {
++                swap_bytes(v128_load(input[lane].as_ptr().add(16 * group).cast()))
++            });
++            for (i, vector) in transpose(rows).into_iter().enumerate() {
++                output[4 * group + i] = Four(vector);
++            }
++        }
++    }
++    pub(crate) fn store(states: &[Four; 8], output: &mut [[u8; 32]; 4]) {
++        for group in 0..2 {
++            let rows = transpose(core::array::from_fn(|i| states[4 * group + i].0));
++            for (lane, row) in rows.into_iter().enumerate() {
++                // SAFETY: each output has exactly two disjoint 16-byte halves.
++                // v128_store permits the byte pointer's alignment.
++                unsafe {
++                    v128_store(
++                        output[lane].as_mut_ptr().add(16 * group).cast(),
++                        swap_bytes(row),
++                    )
++                };
++            }
++        }
++    }
++}
++
++// Default is an all-zero valid value on both backends. zeroize's blanket
++// implementation uses volatile stores and a compiler fence for these copies.
++impl DefaultIsZeroes for selected::Four {}
++
++pub(crate) use selected::{Four, load, pack, store, unpack};
+diff --git a/crypto/algo/hash/src/sha256_four/tests.rs b/crypto/algo/hash/src/sha256_four/tests.rs
+new file mode 100644
+index 00000000..27653e51
+--- /dev/null
++++ b/crypto/algo/hash/src/sha256_four/tests.rs
+@@ -0,0 +1,202 @@
++use super::*;
++use crate::baseline;
++use std::{vec, vec::Vec};
++
++fn fill(seed: &mut u64, output: &mut [u8]) {
++    for byte in output {
++        *seed ^= *seed << 13;
++        *seed ^= *seed >> 7;
++        *seed ^= *seed << 17;
++        *byte = *seed as u8;
++    }
++}
++
++#[test]
++fn arbitrary_states_and_independent_blocks_match_rustcrypto_compression() {
++    let mut seed = 0x7941_bd38_ae01_cf29;
++    for _ in 0..256 {
++        let mut blocks = [[0; 64]; 4];
++        let mut initial = [[0u32; 8]; 4];
++        for lane in 0..4 {
++            fill(&mut seed, &mut blocks[lane]);
++            for word in &mut initial[lane] {
++                let mut bytes = [0; 4];
++                fill(&mut seed, &mut bytes);
++                *word = u32::from_le_bytes(bytes);
++            }
++        }
++        let mut expected = initial;
++        for lane in 0..4 {
++            baseline::compress256(&mut expected[lane], &blocks[lane]);
++        }
++        compress256x4(&mut initial, core::array::from_fn(|i| &blocks[i]));
++        assert_eq!(initial, expected);
++    }
++}
++
++#[test]
++fn full_padded_messages_match_rustcrypto_at_sha_boundaries() {
++    let mut seed = 0xe2ce_5139_4c0d_84ff;
++    for len in [0, 1, 31, 32, 47, 55, 56, 63, 64, 65, 127, 128, 129, 2048] {
++        let messages: [Vec<u8>; 4] = core::array::from_fn(|_| {
++            let mut input = vec![0; len];
++            fill(&mut seed, &mut input);
++            input
++        });
++        let padded: [Vec<u8>; 4] = core::array::from_fn(|lane| {
++            let mut bytes = messages[lane].clone();
++            bytes.push(0x80);
++            while bytes.len() % 64 != 56 {
++                bytes.push(0);
++            }
++            bytes.extend_from_slice(&(len as u64 * 8).to_be_bytes());
++            bytes
++        });
++        let mut states = [INITIAL256; 4];
++        for offset in (0..padded[0].len()).step_by(64) {
++            compress256x4(
++                &mut states,
++                core::array::from_fn(|i| padded[i][offset..offset + 64].try_into().unwrap()),
++            );
++        }
++        for lane in 0..4 {
++            let mut result = [0; 32];
++            for (word, bytes) in states[lane].iter().zip(result.chunks_exact_mut(4)) {
++                bytes.copy_from_slice(&word.to_be_bytes());
++            }
++            assert_eq!(result, baseline::sha256(&messages[lane]));
++        }
++    }
++}
++
++#[test]
++fn hkdf_four_independent_secrets_and_short_info_lengths_match_rustcrypto() {
++    let mut seed = 0xc02c_71d8_1c44_39b9;
++    for generation in 0..128 {
++        let mut salt = [0; 32];
++        fill(&mut seed, &mut salt);
++        if generation == 0 {
++            salt.fill(0);
++        } else if generation == 1 {
++            salt.fill(255);
++        }
++        let context = HkdfSha256x4::new(&salt);
++        let mut ikm = [[0; 32]; 4];
++        for input in &mut ikm {
++            fill(&mut seed, input);
++        }
++        if generation < 2 {
++            ikm[0].fill(0);
++            ikm[1].fill(255);
++        }
++        for len in [0, 1, 15, 32, 47, 48, 54] {
++            let mut infos = [[0; 54]; 4];
++            for info in &mut infos {
++                fill(&mut seed, info);
++            }
++            // Four distinct public lengths exercise independent padding.
++            let lengths = [len, len / 2, 54 - len, 54];
++            let info = core::array::from_fn(|i| &infos[i][..lengths[i]]);
++            let mut output = [[0; 32]; 4];
++            context
++                .derive32x4(core::array::from_fn(|i| &ikm[i]), info, &mut output)
++                .unwrap();
++            for lane in 0..4 {
++                let mut expected = [0; 32];
++                baseline::hkdf_sha256(Some(&salt), &ikm[lane], info[lane], &mut expected).unwrap();
++                assert_eq!(
++                    output[lane], expected,
++                    "generation{generation}, len{len}, lane{lane}"
++                );
++            }
++        }
++    }
++}
++
++#[test]
++fn primary100_uses_distinct_secrets_and_exact_47_byte_info() {
++    let salt = [0x31; 32];
++    let context = HkdfSha256x4::new(&salt);
++    for seed in [0u64, 1, 0x2468_1234, u64::MAX] {
++        let ikms: Vec<[u8; 32]> = (0..100u64)
++            .map(|i| {
++                let mut bytes = [0; 32];
++                let mut state = (seed ^ 0xc127_893e_568b_23a9).wrapping_add(i);
++                fill(&mut state, &mut bytes);
++                bytes
++            })
++            .collect();
++        let infos: Vec<[u8; 47]> = (0..100u64)
++            .map(|i| {
++                let mut info = [0; 47];
++                info[..15].copy_from_slice(b"rsx.user-key.v1");
++                info[15..23].copy_from_slice(&seed.to_be_bytes());
++                info[39..].copy_from_slice(&(i + 1).to_be_bytes());
++                info
++            })
++            .collect();
++        assert_eq!(
++            ikms.iter().collect::<std::collections::BTreeSet<_>>().len(),
++            100
++        );
++        for offset in (0..100).step_by(4) {
++            let mut output = [[0; 32]; 4];
++            context
++                .derive32x4(
++                    core::array::from_fn(|i| &ikms[offset + i]),
++                    core::array::from_fn(|i| infos[offset + i].as_slice()),
++                    &mut output,
++                )
++                .unwrap();
++            for lane in 0..4 {
++                let mut expected = [0; 32];
++                baseline::hkdf_sha256(
++                    Some(&salt),
++                    &ikms[offset + lane],
++                    &infos[offset + lane],
++                    &mut expected,
++                )
++                .unwrap();
++                assert_eq!(output[lane], expected);
++            }
++        }
++    }
++}
++
++#[test]
++fn info_overflow_is_atomic_for_each_lane_and_context_remains_reusable() {
++    let salt = [39; 32];
++    let input = [[71; 32], [89; 32], [127; 32], [255; 32]];
++    let context = HkdfSha256x4::new(&salt);
++    for bad_lane in 0..4 {
++        let mut output = [[0xa5; 32]; 4];
++        let infos: [&[u8]; 4] =
++            core::array::from_fn(|i| if i == bad_lane { &[0; 55][..] } else { &[][..] });
++        assert_eq!(
++            context.derive32x4(core::array::from_fn(|i| &input[i]), infos, &mut output),
++            Err(Error::InputTooLong)
++        );
++        assert_eq!(output, [[0xa5; 32]; 4]);
++        context
++            .derive32x4(core::array::from_fn(|i| &input[i]), [&[]; 4], &mut output)
++            .unwrap();
++        for lane in 0..4 {
++            let mut expected = [0; 32];
++            baseline::hkdf_sha256(Some(&salt), &input[lane], &[], &mut expected).unwrap();
++            assert_eq!(output[lane], expected);
++        }
++    }
++}
++
++#[test]
++fn explicit_erasure_clears_prefixes_and_lane_scratch() {
++    let mut context = HkdfSha256x4::new(&[171; 32]);
++    context.zeroize();
++    assert_eq!(context.inner, [0; 8]);
++    assert_eq!(context.outer, [0; 8]);
++    let mut state = State::broadcast(&[u32::MAX; 8]);
++    state.0.zeroize();
++    let mut words = [[u32::MAX; 8]; 4];
++    lanes::unpack(&state.0, &mut words);
++    assert_eq!(words, [[0; 8]; 4]);
++}
+diff --git a/crypto/bench/cases/src/hash/user_key_simd.rs b/crypto/bench/cases/src/hash/user_key_simd.rs
+new file mode 100644
+index 00000000..4fa012b0
+--- /dev/null
++++ b/crypto/bench/cases/src/hash/user_key_simd.rs
+@@ -0,0 +1,281 @@
++//! Matched-layout controls for four DISTINCT HKDF IKM32 inputs per SIMD group.
++//! No secret-derived context is staged or shared between logical records.
++use cdk_rsx_crypto_bench_api::{Case, Operation, Params};
++use cdk_rsx_crypto_hash as h;
++use std::hint::black_box;
++
++const DOMAIN: &[u8; 15] = b"rsx.user-key.v1";
++
++#[derive(Clone, Copy)]
++enum Kind {
++    RustCrypto,
++    ScalarFull,
++    ScalarSaltReused,
++    Four,
++}
++struct Item {
++    ikm: [u8; 32],
++    user_id: [u8; 32],
++    output: [u8; 32],
++    expected: [u8; 32],
++}
++struct Fixture {
++    kind: Kind,
++    salt: [u8; 32],
++    items: Vec<Item>,
++    ran: bool,
++}
++
++// Benchmark-owned secret copies must remain available until check(). This is
++// the byte-only volatile-store/compiler-fence pattern used by pinned zeroize;
++// no dependency or public crypto protocol is added for fixture destruction.
++fn erase(bytes: &mut [u8]) {
++    for byte in bytes {
++        // SAFETY: each byte is an initialized exclusively borrowed u8; zero
++        // is a valid value and the write remains within the borrowed slice.
++        unsafe { core::ptr::write_volatile(byte, 0) };
++    }
++    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
++}
++impl Drop for Item {
++    fn drop(&mut self) {
++        erase(&mut self.ikm);
++        erase(&mut self.output);
++        erase(&mut self.expected);
++    }
++}
++impl Drop for Fixture {
++    fn drop(&mut self) {
++        erase(&mut self.salt);
++    }
++}
++struct Output([[u8; 32]; 4]);
++impl Drop for Output {
++    fn drop(&mut self) {
++        for output in &mut self.0 {
++            erase(output);
++        }
++    }
++}
++
++fn user_info(id: &[u8; 32]) -> [u8; 47] {
++    let mut info = [0; 47];
++    info[..15].copy_from_slice(DOMAIN);
++    info[15..].copy_from_slice(id);
++    info
++}
++
++fn fixture(params: &Params, kind: Kind) -> Result<Fixture, String> {
++    if params.message_len != 32 || params.batch == 0 || params.batch > 500 {
++        return Err("user-key SIMD requires ID32 and 1..=500 actual records".into());
++    }
++    let salt = [0x31; 32];
++    let mut items = Vec::with_capacity(params.batch);
++    for index in 0..params.batch {
++        // Exactly hash::user_key's seed/IKM stream, without an intermediate
++        // secret Vec. All paired modes use this identical fixture layout.
++        let mut state = (params.seed ^ 0xc127_893e_568b_23a9).wrapping_add(index as u64);
++        let mut ikm = [0; 32];
++        for byte in &mut ikm {
++            state ^= state << 13;
++            state ^= state >> 7;
++            state ^= state << 17;
++            *byte = state as u8;
++        }
++        let mut user_id = [0; 32];
++        user_id[..8].copy_from_slice(&params.seed.to_be_bytes());
++        let user_index = if params.distinct { index as u64 } else { 0 };
++        user_id[24..].copy_from_slice(&(user_index + 1).to_be_bytes());
++        let mut expected = [0; 32];
++        h::baseline::hkdf_sha256(Some(&salt), &ikm, &user_info(&user_id), &mut expected)
++            .map_err(|error| format!("{error:?}"))?;
++        items.push(Item {
++            ikm,
++            user_id,
++            output: [0; 32],
++            expected,
++        });
++    }
++    Ok(Fixture {
++        kind,
++        salt,
++        items,
++        ran: false,
++    })
++}
++
++fn observe(checksum: &mut u64, item: &Item) {
++    let output = black_box(&item.output);
++    *checksum =
++        checksum.rotate_left(7) ^ u64::from_le_bytes(output[..8].try_into().expect("checksum"));
++}
++
++impl Operation for Fixture {
++    fn operations_per_run(&self) -> usize {
++        self.items.len()
++    }
++
++    fn run(&mut self, _iteration: u64) -> u64 {
++        let mut checksum = 0;
++        if matches!(self.kind, Kind::Four) {
++            // Only PUBLIC salt prefixes are shared and both their setup and
++            // destruction occur inside this call. Every group has four
++            // independent IKM/PRK/output values, including repeated-ID controls.
++            let salt = h::sha256_four::HkdfSha256x4::new(black_box(&self.salt));
++            let mut chunks = self.items.chunks_exact_mut(4);
++            for chunk in &mut chunks {
++                let infos: [[u8; 47]; 4] =
++                    core::array::from_fn(|i| user_info(black_box(&chunk[i].user_id)));
++                let mut output = Output([[0; 32]; 4]);
++                salt.derive32x4(
++                    core::array::from_fn(|i| black_box(&chunk[i].ikm)),
++                    core::array::from_fn(|i| black_box(infos[i].as_slice())),
++                    &mut output.0,
++                )
++                .expect("info47/output32");
++                black_box(&output.0);
++                for (item, output) in chunk.iter_mut().zip(&output.0) {
++                    item.output.copy_from_slice(output);
++                    observe(&mut checksum, item);
++                }
++                // Output's temporary copies erase here, before the next group.
++            }
++            // No dummy/duplicate lane work is charged as a distinct record.
++            // The primary N100 has25 complete groups and no scalar tail.
++            for item in chunks.into_remainder() {
++                let info = user_info(black_box(&item.user_id));
++                h::HkdfSha256::new(Some(black_box(&self.salt)), black_box(&item.ikm))
++                    .expand(black_box(&info), &mut item.output)
++                    .expect("output32");
++                observe(&mut checksum, item);
++            }
++        } else {
++            let salt = if matches!(self.kind, Kind::ScalarSaltReused) {
++                Some(h::PreparedHmacSha256::new(black_box(&self.salt)))
++            } else {
++                None
++            };
++            for item in &mut self.items {
++                let info = user_info(black_box(&item.user_id));
++                if matches!(self.kind, Kind::RustCrypto) {
++                    h::baseline::hkdf_sha256(
++                        Some(black_box(&self.salt)),
++                        black_box(&item.ikm),
++                        black_box(&info),
++                        &mut item.output,
++                    )
++                    .expect("output32");
++                } else if let Some(salt) = &salt {
++                    h::HkdfSha256::from_prepared_salt(salt, black_box(&item.ikm))
++                        .expand(black_box(&info), &mut item.output)
++                        .expect("output32");
++                } else {
++                    h::HkdfSha256::new(Some(black_box(&self.salt)), black_box(&item.ikm))
++                        .expand(black_box(&info), &mut item.output)
++                        .expect("output32");
++                }
++                observe(&mut checksum, item);
++            }
++        }
++        self.ran = true;
++        checksum
++    }
++
++    fn check(&mut self) -> Result<(), String> {
++        if !self.ran {
++            return Err("user-key SIMD operation has not run".into());
++        }
++        for (index, item) in self.items.iter().enumerate() {
++            if item.output != item.expected {
++                return Err(format!("user-key SIMD output mismatch at item{index}"));
++            }
++        }
++        Ok(())
++    }
++}
++
++fn rustcrypto(params: &Params) -> Result<Box<dyn Operation>, String> {
++    Ok(Box::new(fixture(params, Kind::RustCrypto)?))
++}
++fn scalar(params: &Params) -> Result<Box<dyn Operation>, String> {
++    Ok(Box::new(fixture(params, Kind::ScalarFull)?))
++}
++fn scalar_reused(params: &Params) -> Result<Box<dyn Operation>, String> {
++    Ok(Box::new(fixture(params, Kind::ScalarSaltReused)?))
++}
++fn four(params: &Params) -> Result<Box<dyn Operation>, String> {
++    Ok(Box::new(fixture(params, Kind::Four)?))
++}
++
++// Root owns the common registry: integrate by declaring this leaf module in
++// hash.rs and extending its returned cases, then add all four grouped IDs.
++pub fn cases() -> Vec<Case> {
++    vec![
++        Case {
++            id: "hkdf-sha256-user-key-distinct-paired-rustcrypto",
++            description: "Exact user-key32: RustCrypto HKDF per distinct IKM32, salt32, info47; matched four-lane fixture layout",
++            prepare: rustcrypto,
++        },
++        Case {
++            id: "hkdf-sha256-user-key-distinct-paired-scalar",
++            description: "Exact user-key32: current scalar HKDF per distinct IKM32, salt32, info47; matched four-lane fixture layout",
++            prepare: scalar,
++        },
++        Case {
++            id: "hkdf-sha256-user-key-distinct-paired-salt-reused",
++            description: "Exact user-key32: scalar PUBLIC salt prefixes once INSIDE run; full independent Extract/Expand per row; matched layout",
++            prepare: scalar_reused,
++        },
++        Case {
++            id: "hkdf-sha256-user-key-distinct-simd4",
++            description: if h::sha256_four::uses_wasm_simd() {
++                "Exact user-key32: four DISTINCT IKM32/PRK32 per SHA256 wasm128 group; PUBLIC salt prefixes once INSIDE run; scalar tails"
++            } else {
++                "Exact user-key32: SCALAR four-lane model (Wasm SIMD NOT selected); distinct IKM32/PRK32; PUBLIC salt prefixes INSIDE run; scalar tails"
++            },
++            prepare: four,
++        },
++    ]
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use cdk_rsx_crypto_bench_api::Pattern;
++
++    #[test]
++    fn paired100_has_distinct_secrets_and_retains_all_complete_outputs() {
++        let params = Params {
++            message_len: 32,
++            batch: 100,
++            seed: 0x2468_1234,
++            pattern: Pattern::Valid,
++            distinct: true,
++        };
++        let mut fixture = fixture(&params, Kind::Four).unwrap();
++        assert_eq!(fixture.operations_per_run(), 100);
++        assert_eq!(
++            fixture
++                .items
++                .iter()
++                .map(|row| row.ikm)
++                .collect::<std::collections::BTreeSet<_>>()
++                .len(),
++            100
++        );
++        assert!(fixture.check().is_err());
++        fixture.run(0);
++        fixture.check().unwrap();
++        fixture.items[99].output[31] ^= 1;
++        assert!(fixture.check().is_err());
++        fixture.run(1);
++        fixture.check().unwrap();
++    }
++
++    #[test]
++    fn byte_erasure_uses_all_slice_bytes() {
++        let mut bytes = [0x81; 32];
++        erase(&mut bytes);
++        assert_eq!(bytes, [0; 32]);
++    }
++}
+diff --git a/crypto/bench/cases/tests/hkdf_simd.rs b/crypto/bench/cases/tests/hkdf_simd.rs
+new file mode 100644
+index 00000000..f7472366
+--- /dev/null
++++ b/crypto/bench/cases/tests/hkdf_simd.rs
+@@ -0,0 +1,74 @@
++//! This focused test is also usable by a small private native harness with only
++//! hash+bench-api dependencies, avoiding compilation of unrelated algorithms.
++#[path = "../src/hash/user_key_simd.rs"]
++mod candidate;
++#[path = "../src/hash/user_key.rs"]
++mod original;
++
++// Exact original hash::fill dependency, for compiling its unchanged leaf.
++fn fill(seed: u64, size: usize) -> Vec<u8> {
++    let mut x = seed;
++    (0..size)
++        .map(|_| {
++            x ^= x << 13;
++            x ^= x >> 7;
++            x ^= x << 17;
++            x as u8
++        })
++        .collect()
++}
++
++#[test]
++fn paired_candidates_and_original_fixture_match_all_outputs_and_logical_counts() {
++    use cdk_rsx_crypto_bench_api::{Params, Pattern};
++    for batch in [1, 5, 7, 8, 31, 32, 99, 100, 101, 128, 500] {
++        for seed in [1u64, 0x2468_1234] {
++            for distinct in [false, true] {
++                let params = Params {
++                    message_len: 32,
++                    batch,
++                    seed,
++                    pattern: Pattern::Valid,
++                    distinct,
++                };
++                let baseline = original::cases()
++                    .into_iter()
++                    .find(|case| case.id == "hkdf-sha256-user-key-distinct-full")
++                    .unwrap();
++                let mut reference = (baseline.prepare)(&params).unwrap();
++                let expected_checksum = reference.run(0);
++                reference.check().unwrap();
++                for case in candidate::cases() {
++                    let mut operation = (case.prepare)(&params).unwrap();
++                    assert_eq!(operation.operations_per_run(), batch);
++                    for iteration in 0..2 {
++                        assert_eq!(
++                            operation.run(iteration),
++                            expected_checksum,
++                            "{}, N{batch}",
++                            case.id
++                        );
++                        operation.check().unwrap();
++                    }
++                }
++            }
++        }
++    }
++}
++
++#[test]
++fn candidate_bounds_reject_before_admitting_a_fixture() {
++    use cdk_rsx_crypto_bench_api::{Params, Pattern};
++    for (message_len, batch) in [(31, 100), (33, 100), (32, 0), (32, 501)] {
++        let params = Params {
++            message_len,
++            batch,
++            seed: 1,
++            pattern: Pattern::Valid,
++            distinct: true,
++        };
++        for case in candidate::cases() {
++            assert!((case.prepare)(&params).is_err());
++        }
++    }
++}

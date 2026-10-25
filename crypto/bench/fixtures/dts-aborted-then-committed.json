@@ -1,0 +1,140 @@
+{
+  "source": {
+    "traceSha256": "0cd3ed7572e36b89b495013151756fa408b1ce3f0d8ed6370ff13a83ab7482b7",
+    "scenario": "Actual RSA Public31Compact setup: aborted first DTS attempt, then completed two-slice attempt",
+    "canonicalWasmSha256": "cb71303a0d3d7c4da1684b15358fd19a5af9737f1145cdbc86d9c341724529e6"
+  },
+  "measurement": {
+    "summary": {
+      "instructionTotalsComplete": true
+    },
+    "trace": {
+      "executions": [
+        {
+          "sequence_number": "882",
+          "attempt": {
+            "attempt_id": "883",
+            "status": "aborted",
+            "slice_count": "1",
+            "total_round_instructions": "2000000074",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "paused_instruction_budget",
+                "instructions": "2000000074",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": false,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "883",
+            "state": "discarded",
+            "reason": "DTS attempt aborted; its provisional Wasm state is discarded"
+          },
+          "module_hash": "cb71303a0d3d7c4da1684b15358fd19a5af9737f1145cdbc86d9c341724529e6",
+          "module_hash_kind": "installed_uncompressed_sha256",
+          "detail_truncated": false,
+          "api_type": "update",
+          "function": "canister_update setup",
+          "call_context_id": "1490",
+          "time_nanos": "1620328630000001499",
+          "instructions": "2000000074",
+          "page_access_instructions": "1440000",
+          "outcome": "aborted",
+          "message": null,
+          "wasm_memory_size": "0",
+          "dirty_pages_tracked": false,
+          "accessed_pages": [],
+          "dirty_pages": [],
+          "stable_memory_size": "0",
+          "stable_pages_tracked": false,
+          "stable_accessed_pages": [],
+          "stable_dirty_pages": []
+        },
+        {
+          "sequence_number": "883",
+          "attempt": {
+            "attempt_id": "884",
+            "status": "completed",
+            "slice_count": "2",
+            "total_round_instructions": "2203652523",
+            "slices": [
+              {
+                "slice_index": "0",
+                "event": "paused_instruction_budget",
+                "instructions": "2000000074",
+                "instruction_kind": "round_instructions"
+              },
+              {
+                "slice_index": "1",
+                "event": "finished",
+                "instructions": "203652449",
+                "instruction_kind": "round_instructions"
+              }
+            ],
+            "slice_details_truncated": false,
+            "memory_details_available": true,
+            "instructions_available": true
+          },
+          "disposition": {
+            "logical_execution_id": "883",
+            "state": "committed",
+            "reason": "Wasm changes passed execution-environment checks and were applied to the returned replicated canister state"
+          },
+          "module_hash": "cb71303a0d3d7c4da1684b15358fd19a5af9737f1145cdbc86d9c341724529e6",
+          "module_hash_kind": "installed_uncompressed_sha256",
+          "detail_truncated": false,
+          "api_type": "update",
+          "function": "canister_update setup",
+          "call_context_id": "1490",
+          "time_nanos": "1620328630000001500",
+          "instructions": "2203652523",
+          "page_access_instructions": "2080000",
+          "outcome": "reply",
+          "message": null,
+          "wasm_memory_size": "257",
+          "dirty_pages_tracked": true,
+          "accessed_pages": [
+            [
+              "16",
+              "19"
+            ],
+            [
+              "25",
+              "27"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "43"
+            ]
+          ],
+          "dirty_pages": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "32",
+              "33"
+            ],
+            [
+              "34",
+              "43"
+            ]
+          ],
+          "stable_memory_size": "0",
+          "stable_pages_tracked": true,
+          "stable_accessed_pages": [],
+          "stable_dirty_pages": []
+        }
+      ]
+    }
+  }
+}

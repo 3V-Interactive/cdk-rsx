@@ -12,12 +12,23 @@ prepare inner/outer chaining states once; `.stream()` creates an independent
 direct context and `.tag()` performs a complete MAC. `.verify()` compares all
 tag bytes in constant time. Owned SHA/HMAC state erases on drop, without a
 promise about every compiler temporary or caller copy.
+The outer HMAC digest is compressed directly as words with fixed padding;
+finalization does not clone a stream or serialize and decode the inner digest.
+HMAC-SHA256 uses direct word schedules for 32-byte keys and messages. HKDF with
+32-byte IKM carries Extract's PRK words directly into Expand's key preparation.
+A single output block with at most 54 info bytes also uses direct final-block
+compression. Longer inputs and outputs retain the general streaming path.
+These paths use the same SHA rounds and erase their owned word buffers; only
+public lengths determine dispatch and indexing.
 
 `HkdfSha256::extract` returns the 32-byte PRK. `extract_parts` accepts borrowed
 IKM fragments. `new` performs Extract and prepares Expand; `from_prk` prepares
 a supplied 32-byte PRK. `expand` and `expand_parts` write at most 8160 bytes,
 reject larger outputs before writing, and accept empty output. Callers own any
 PRK bytes returned by Extract.
+`from_prepared_salt` reuses caller-owned HMAC prefixes for independent IKM under
+the same salt. Omitted salt uses compile-time compression results for the
+specified zero salt, with no runtime cache or caller-key content test.
 
 BLAKE2s keys are 0..=32 bytes; an empty key selects ordinary BLAKE2s. A
 `Blake2sKey` retains the upstream context for reuse. Its pinned implementation
@@ -35,11 +46,13 @@ explicit erasure support, not an automatic guarantee for every caller context.
 ## Source and licenses
 
 SHA-256's unrolled 16-word rolling schedule and fixed-length paths come from
-the Motoko plugin. SHA-512's borrowed batching follows its current runtime.
+the Motoko plugin. SHA-512's borrowed batching follows its current runtime;
+its scalar 80-round kernel applies the same constant-index rolling structure
+to [FIPS 180-4](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf).
 Their notices and Apache-2.0 WITH LLVM-exception are preserved in
 `MOTOKO-NOTICE`, `MOTOKO-LICENSE` and `provenance/motoko.json`. The SHA/HMAC
 Motoko Blob carriers and canonical serialization are omitted: Rust state is
-owned directly. SHA-512/HMAC compression retains `sha2 = 0.10.9`; BLAKE2s uses
+owned directly. Independent SHA controls retain `sha2 = 0.10.9`; BLAKE2s uses
 `blake2 = 0.10.6`. HMAC/HKDF controls use 0.12.1/0.12.4. Exact registry source
 identities, upstream commits and licenses are under `provenance/`.
 
@@ -65,5 +78,20 @@ Hasher call shapes. Whole hashing and raw compression are different workloads.
 Prepared fixture variants hold their native states in separate boxes; a raw
 hash fixture reserves only pointer/tag metadata for absent prepared state.
 This fixture-layout correction is not an algorithm instruction win.
+The `bulk-key`, `bulk-prk` and `full-bulk-salt` cases instead construct their
+shared context inside each measured call. Their matching fresh cases repeat
+setup for every item, using the same keys and messages. Distinct inputs in the
+shared-key/PRK pairs vary messages while keeping the shared key fixed. Each
+item still computes and checks its complete independent output. Prefix reuse
+follows [RFC 2104](https://www.rfc-editor.org/rfc/rfc2104.html#section-4), and
+HKDF retains the [RFC 5869](https://www.rfc-editor.org/rfc/rfc5869.html#section-2)
+Extract/Expand construction.
+The fixed-width user-key fixtures use IKM32, salt32, the 15-byte domain
+`rsx.user-key.v1` followed by ID32, and output32. The primary distinct-secret
+case performs full Extract and Expand for each user. Its separately named
+`distinct-salt-reused` variant prepares the common public salt once inside
+each call, while still extracting every distinct secret independently. The
+shared-master variants are a separate workload. All expected user keys come
+from the independent RustCrypto HKDF control.
 New source locations require fresh artifact qualification; old Motoko/Showtime
 instruction receipts do not qualify these crates.

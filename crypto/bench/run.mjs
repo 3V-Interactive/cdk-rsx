@@ -50,7 +50,8 @@ async function sources() {
 function compact(measurement, method) {
   const row = execution(measurement, method);
   return {instructions: row.instructions, heapPageInstructions: row.page_access_instructions,
-    roundInstructions: row.attempt.total_round_instructions, attempt: row.attempt,
+    roundInstructions: row.executionAccounting.allAttemptRoundInstructions, attempt: row.attempt,
+    executionAccounting: row.executionAccounting,
     disposition: row.disposition, moduleHash: row.module_hash,
     memoryDetailsAvailable: row.attempt.memory_details_available && !row.detail_truncated,
     accessedHeapRegions: row.accessed_pages, dirtyHeapRegions: row.dirty_pages,

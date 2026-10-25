@@ -22,8 +22,11 @@ const HELP = `node crypto/bench/fresh-wire.mjs --artifact DIR --out NEW_DIR --po
   --populations many-keys-distinct,one-key-distinct,same-tuple
   --backends direct,native    Primary fresh direct GLV/native controls
      Optional: native-call-reuse,native-jacobian,native-window8,native-constants
+     Fresh batch: batch-native,batch-jacobian,batch-window8
+     Packed batch: packed-native,packed-jacobian,packed-window8
+     Fixed G windows: packed-gwindow8,packed-gwindow10,packed-gwindow12
   --encodings compressed,uncompressed   --patterns valid,invalid,mixed
-  --hints ordinary,hinted    Hint-only backends3..5 run hinted requests only
+  --hints ordinary,hinted    Checked-hint candidates run hinted requests only
   --samples 3 --profiles 0   Profiles apply to first selected row only
   --corpus PATH         Reuse exact archived independent OpenSSL corpus
   --symbolize auto|none|PATH
@@ -87,7 +90,7 @@ export async function main(argv = process.argv.slice(2)) {
       return {raw: capture, value: {reply: capture.value, requestBytes: bytes.length, requestSha256: sha(bytes),
         requestBase64: Buffer.from(bytes).toString('base64'), instructions: turn.instructions,
         heapPageInstructions: turn.page_access_instructions, hostMillis: capture.hostMillis,
-        cycleDebit: capture.metadata.cycleDebit, attempt: turn.attempt, disposition: turn.disposition, tracePath: capture.tracePath}};
+        cycleDebit: capture.metadata.cycleDebit, attempt: turn.attempt, disposition: turn.disposition, executionAccounting: turn.executionAccounting, tracePath: capture.tracePath}};
     }
     for (const populationId of selectedPopulations) for (const count of batches)
       for (const encoding of encodings) for (const backendName of backends) for (const hintMode of hints) {

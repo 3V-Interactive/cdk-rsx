@@ -53,7 +53,13 @@ pub use elliptic_curve::{self, bigint::U256};
 pub use arithmetic::{affine::AffinePoint, projective::ProjectivePoint, scalar::Scalar};
 
 #[cfg(feature = "arithmetic")]
-pub use arithmetic::{NativeVerificationConstants, NativeVerificationTable};
+pub use arithmetic::{NativeVerificationBatchWorkspace, NativeVerificationConstants, NativeVerificationTable, PackedNativeVerificationBatchWorkspace};
+#[cfg(feature = "arithmetic")]
+pub use arithmetic::{FreshQWindowBatchWorkspace, FreshQWindowTable, QWindowOperationCounts};
+#[cfg(feature = "arithmetic")]
+pub use arithmetic::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
+#[cfg(feature = "arithmetic")]
+pub use arithmetic::public_schnorr_lift_even_with_y;
 
 #[cfg(feature = "expose-field")]
 pub use arithmetic::FieldElement;

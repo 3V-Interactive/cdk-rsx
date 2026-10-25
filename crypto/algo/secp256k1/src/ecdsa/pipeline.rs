@@ -4,14 +4,14 @@ use super::{LowSPolicy, NativePreparedEcdsaPublicKey};
 use crate::{Error, digest_scalar, nonzero_scalar};
 use k256::{Scalar, elliptic_curve::scalar::IsHigh};
 
-struct CheckedEquation {
-    r: Scalar,
-    u1: Scalar,
-    u2: Scalar,
+pub(super) struct CheckedEquation {
+    pub(super) r: Scalar,
+    pub(super) u1: Scalar,
+    pub(super) u2: Scalar,
 }
 
 impl CheckedEquation {
-    fn decode(
+    pub(super) fn decode(
         digest: &[u8],
         signature: &[u8],
         hint: &[u8],

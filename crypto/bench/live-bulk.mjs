@@ -77,7 +77,7 @@ export async function main(argv = process.argv.slice(2)) {
       return {raw: capture, value: {reply: capture.value, requestBytes: bytes.length, requestSha256: sha(bytes),
         requestBase64: Buffer.from(bytes).toString('base64'), instructions: turn.instructions,
         heapPageInstructions: turn.page_access_instructions, hostMillis: capture.hostMillis,
-        cycleDebit: capture.metadata.cycleDebit, attempt: turn.attempt, disposition: turn.disposition, tracePath: capture.tracePath}};
+        cycleDebit: capture.metadata.cycleDebit, attempt: turn.attempt, disposition: turn.disposition, executionAccounting: turn.executionAccounting, tracePath: capture.tracePath}};
     }
     for (const population of corpus.populations) for (const count of batches) {
       const label = `${population.id}-n${count}`;

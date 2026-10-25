@@ -5,7 +5,7 @@
 use super::{GENERATOR, NativeVerificationTable, ProjectivePoint, Scalar, decompose_scalar};
 use elliptic_curve::scalar::IsHigh;
 
-fn signed_wnaf_into(component: Scalar, digits: &mut [i8; 129]) {
+pub(super) fn signed_wnaf_into(component: Scalar, digits: &mut [i8; 129]) {
     let negative = bool::from(component.is_high());
     let magnitude = if negative { -component } else { component };
     let bytes = magnitude.to_bytes();
@@ -42,7 +42,7 @@ fn signed_wnaf_into(component: Scalar, digits: &mut [i8; 129]) {
     }
 }
 
-fn digits_into(k: &Scalar, l: &Scalar, result: &mut [[i8; 129]; 4]) {
+pub(super) fn digits_into(k: &Scalar, l: &Scalar, result: &mut [[i8; 129]; 4]) {
     let (k1, k2) = decompose_scalar(k);
     signed_wnaf_into(k1, &mut result[0]);
     signed_wnaf_into(k2, &mut result[1]);

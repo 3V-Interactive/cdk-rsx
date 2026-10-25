@@ -3,9 +3,9 @@
 //! r32 || s32 and recoverable ECDSA. This module does not implement HSS-rand.
 //! Every scalar/point is public; variable-time MSM must never process secrets.
 use crate::{BatchReport, Coefficients, CryptoRng, MAX_BATCH, RngCore, Workspace, msm, tagged};
-use k256::elliptic_curve::{PrimeField, bigint::U256, group::Group, ops::Reduce, scalar::IsHigh};
+use k256::elliptic_curve::{PrimeField, bigint::U256, ops::Reduce, scalar::IsHigh};
 use k256::sha2::Digest;
-use k256::{ProjectivePoint, PublicKey, Scalar};
+use k256::{AffinePoint, PublicKey, Scalar};
 use msm::{Algorithm, Term};
 
 #[derive(Clone, Copy)]
@@ -101,11 +101,11 @@ fn prepare(
         }
         policy_valid &= policy == LowSPolicy::AllowHighS || !bool::from(s.is_high());
         workspace.terms[2 * i] = Term {
-            point: r_point.to_projective(),
+            point: *r_point.as_affine(),
             scalar: s,
         };
         workspace.terms[2 * i + 1] = Term {
-            point: q.to_projective(),
+            point: *q.as_affine(),
             scalar: r,
         };
     }
@@ -131,16 +131,16 @@ fn aggregate(
         generator -= a * z;
     }
     workspace.terms[2 * items.len()] = Term {
-        point: ProjectivePoint::GENERATOR,
+        point: AffinePoint::GENERATOR,
         scalar: generator,
     };
-    let result = msm::weighted_msm_vartime(
+    let result = msm::weighted_msm_is_identity_vartime(
         &workspace.terms[..2 * items.len() + 1],
         &mut workspace.msm,
         algorithm,
     )
     .map_err(|_| Error::Workspace)?;
-    Ok(bool::from(result.is_identity()))
+    Ok(result)
 }
 
 /// Classical modified-ECDSA* aggregate equation with transcript-CSPRNG weights.
@@ -197,12 +197,13 @@ pub fn verify_single(
     let digest: &[u8; 32] = item.digest.try_into().unwrap();
     workspace.terms[1].scalar = -workspace.terms[1].scalar;
     workspace.terms[2] = Term {
-        point: ProjectivePoint::GENERATOR,
+        point: AffinePoint::GENERATOR,
         scalar: -<Scalar as Reduce<U256>>::reduce_bytes(digest.into()),
     };
-    let result = msm::weighted_msm_vartime(&workspace.terms[..3], &mut workspace.msm, algorithm)
-        .map_err(|_| Error::Workspace)?;
-    Ok(bool::from(result.is_identity()))
+    let result =
+        msm::weighted_msm_is_identity_vartime(&workspace.terms[..3], &mut workspace.msm, algorithm)
+            .map_err(|_| Error::Workspace)?;
+    Ok(result)
 }
 
 fn identify_after_aggregate(

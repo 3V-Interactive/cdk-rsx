@@ -2,23 +2,23 @@
   "copied_source": "PORT-SOURCE.json",
   "original_upstream_patch": "exact.patch",
   "additional_patch": "newstack.patch",
-  "additional_patch_sha256": "d3c3f2cb2fb0c9e050a361117893e21d8f593abadd5e83e861d725d0c615adb7",
+  "additional_patch_sha256": "59c9da030364d525a5357f8af5c2f96c520200c35d823df8484c05c8b656a5f1",
   "changed_since_copy": [
     {
       "path": "Cargo.toml",
       "original_sha256": "6c2479ee9660c565f655108786758dd627374a5f23d1a203c3aa71e7976c37ca",
-      "current_sha256": "adc9a4a8793ef3dc4d24671846a8df702a1cf0ca5378c46d4a8439b8afb59785"
+      "current_sha256": "1b383518086eb552eaa74a36559074600092f035789287588782e4034e850ad8"
     },
     {
       "path": "build.rs",
       "original_sha256": "c479ea95fa9cac8b3374564261c15cfcb110738ddcaa5e0852644b6083bd9189",
-      "current_sha256": "63da24dcea0de4a26623da4932e2e45fefc3b54f85a81e88d66e23531c792cca"
+      "current_sha256": "643ff6c68e64f70893a1156675d258901aa2fc3b6f62212ba89706cb78571715"
     },
     {
       "path": "src/montgomery.rs",
       "original_sha256": "49a75524b05076d053c67b49f9e9f082fb0c5ec9c723acc8e73611f3c955a812",
-      "current_sha256": "ae0cdbd920b8e2fc25c2620d0a8f1cb0a55362d9087a6b6d461b249dd61bec11"
+      "current_sha256": "a73e82639ee3255e09850ab7ed0d0281e7f30e8f3e5775d8fcf0f1187f669950"
     }
   ],
-  "note": "Workspace markers removed for embedding. Wasm64 defaults to32bit with explicit cfg overrides retained. Experimental Montgomery batch postpones affine conversion and uses caller scratch; ordinary ladder formulas are unchanged."
+  "note": "Workspace markers removed for embedding. Wasm64 defaults to 32-bit with explicit cfg overrides retained. Experimental caller-scratch Montgomery batches postpone only final affine inversion: one local key, independent scalar/peer pairs, or existing Edwards fixed-base public-key maps. Scalar multiplication formulas are unchanged. New APIs and tests are local changes; no additional upstream source was copied. Mutually exclusive dalek-serial32/serial64/fiat32/fiat64 Cargo features now select the same established backend cfg values locally, without global rustflags; contradictory controls reject. Fiat features activate an optional direct dependency, preserving explicit cfg dependency resolution as well. Arithmetic is unchanged by backend-control additions. The optional experimental-montgomery-inline-select feature forces only the existing projective conditional_select helper to inline, exposing the existing constant-time default swap to optimization without changing formulas or lookups. It is disabled by default pending matched compiled-Wasm qualification."
 }

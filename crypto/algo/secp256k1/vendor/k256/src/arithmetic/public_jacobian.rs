@@ -4,7 +4,7 @@
 //! This is a separate accumulator: existing complete homogeneous formulas and
 //! every secret-scalar operation remain unchanged. Coordinates represent
 //! x = X/Z^2 and y = Y/Z^3. The formulas are independently expressed from EFD
-//! `dbl-2009-l` (a=0) and `madd-2004-hmv`:
+//! `dbl-2009-l` (a=0), `madd-2004-hmv` and `add-1998-cmo-2`:
 //! <https://www.hyperelliptic.org/EFD/g1p/auto-shortw-jacobian-0.html>.
 //!
 //! The incomplete addition formula explicitly handles infinity, equal points
@@ -15,6 +15,7 @@ use super::{AffinePoint, FieldElement, Scalar};
 /// Private process-local public accumulator. The lazy-reduction invariants are
 /// X magnitude <= 6, Y <= 3, and Z <= 2. Every multiplication/square operand is
 /// consequently <= 8, including differences passed to a multiplication.
+#[derive(Clone, Copy)]
 pub(super) struct PublicJacobian {
     x: FieldElement,
     y: FieldElement,
@@ -29,6 +30,61 @@ impl PublicJacobian {
         z: FieldElement::ZERO,
         infinity: true,
     };
+
+    pub(super) fn is_identity(&self) -> bool {
+        self.infinity
+    }
+
+    pub(super) fn to_affine(&self) -> AffinePoint {
+        if self.infinity {
+            return AffinePoint::IDENTITY;
+        }
+        let inverse = self.z.invert().unwrap();
+        let square = inverse.square();
+        AffinePoint::new(
+            (self.x * square).normalize(),
+            (self.y * square * inverse).normalize(),
+        )
+    }
+
+    /// Public-input Jacobian addition,12M+4S. This is the same unscaled
+    /// Jacobian relation as add-1998-cmo-2. Both identities and the equal/opposite
+    /// exceptional cases are explicit; output magnitudes remain X<=6,Y<=3,Z<=2.
+    pub(super) fn add(&self, other: &Self) -> Self {
+        if self.infinity {
+            return *other;
+        }
+        if other.infinity {
+            return *self;
+        }
+        let z1z1 = self.z.square();
+        let z2z2 = other.z.square();
+        let u1 = self.x * z2z2;
+        let u2 = other.x * z1z1;
+        let s1 = self.y * other.z * z2z2;
+        let s2 = other.y * self.z * z1z1;
+        let h = u2 + u1.negate(1); // <=3
+        let r = s2 + s1.negate(1); // <=3
+        if bool::from(h.normalizes_to_zero()) {
+            return if bool::from(r.normalizes_to_zero()) {
+                self.double()
+            } else {
+                Self::IDENTITY
+            };
+        }
+        let hh = h.square();
+        let hhh = h * hh;
+        let v = u1 * hh;
+        let x = r.square() + hhh.negate(1) + v.double().negate(2); // <=6
+        let y = r * (v + x.negate(6)) + (s1 * hhh).negate(1); // <=3
+        let z = self.z * other.z * h;
+        Self {
+            x,
+            y,
+            z,
+            infinity: false,
+        }
+    }
 
     /// 2M + 5S. On the validated prime-order curve a finite point cannot have
     /// Y=0, so doubling a finite point cannot produce infinity.

@@ -1,0 +1,49 @@
+{
+  "status": "Explicit measurement candidates; selected defaults unchanged. Native correctness is not IC performance qualification.",
+  "sources": [
+    {
+      "source": "https://www.rfc-editor.org/rfc/rfc7693",
+      "sections": "2.5, 2.7, 3.1-3.3",
+      "use": "BLAKE2s-256 parameters, schedules, ARX and padded/final-block specification. The Rust kernels are authored locally from the algorithm, not copied from the RFC C appendices."
+    },
+    {
+      "source": "https://github.com/BLAKE3-team/BLAKE3/tree/1.8.7",
+      "crate_checksum": "6d9e454fc11f76977dc803893aff6304ed33d6a26efae8696573bea74baa27ae",
+      "files": [
+        "src/lib.rs",
+        "src/portable.rs",
+        "src/wasm32_simd.rs"
+      ],
+      "license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+      "retained_licenses": [
+        "../vendor/blake3/LICENSE_CC0",
+        "../vendor/blake3/LICENSE_A2",
+        "../vendor/blake3/LICENSE_A2LLVM"
+      ],
+      "use": "BLAKE3 flags and 7-round schedule; scalar ARX expression and SIMD byte rotations and 4x4 transpose adapted to a shared lane abstraction; independent-message two-chunk root construction.",
+      "registry_source_files": {
+        "src/lib.rs": "a187904c4b12ea7c100557c0f167cc91a034e391ddeb56c9db65f7d400a4b566",
+        "src/portable.rs": "85ed8cd8f601e6801c0a26358c7ac70e29759445cfe39c584f40af072a201601",
+        "src/wasm32_simd.rs": "bcb145f222cdd9e266c2be6e2cf6aff691fc7e521c944fb4447473d24582064d"
+      }
+    }
+  ],
+  "local_changes": [
+    "Keep existing Blake2s/Blake2sKey and all selected APIs unchanged. Add explicitly named candidates with borrowed full blocks and caller-provided four-output buffers.",
+    "BLAKE2s: scalar unrolled ten-round compression, empty-key equivalence, padded key block and a prepared post-key chaining state. Empty keyed messages retain their distinct finalized key-block result.",
+    "Packed four-lane kernels: each lane is an independent hash, including independent keys; no concatenated-message algorithm or output cache. Wasm uses simd128 when wasm-simd is enabled; other targets use a scalar lane model for correctness tests.",
+    "Final 32-byte blocks load exactly eight words per message and synthesize zero words without creating padded buffers. The rest of the message remains borrowed.",
+    "BLAKE3 packed paths cover equal lengths 0..2048; unequal or longer inputs fall back to existing upstream complete-message implementations. Prepared derive-key hashes the standard context once and uses DERIVE_KEY_MATERIAL for every input.",
+    "No current default changed, no allocator/runtime changes, and no native wall-clock performance claims."
+  ],
+  "validation": {
+    "known_answers": "Checked-in official BLAKE2s and BLAKE3 vectors, including BLAKE3 hash/keyed/derive modes.",
+    "differential": "0..260 bytes plus 511/512/513, 1023/1024/1025, 2047/2048/2049 and 8192; distinct lanes and keys, empty keys, 1/16/31/32-byte BLAKE2s keys; BLAKE3 portable stream partitions 1/63/64/65/511/1023.",
+    "benchmark": "15 separate cases with exact100 output checks at 0/32/64/128/512/1024/2048/8192, repeated/distinct; scalar tails and 500 maximum cohort."
+  },
+  "measurement_notes": [
+    "The existing hash.rs fixture stores 64-byte output slots and item metadata; this candidate module stores separate input/key/output vectors with 32-byte digest slots. Whole-endpoint comparisons therefore include the honest fixture/layout differences, not an isolated compression-only claim.",
+    "Packed APIs process four independent inputs; batch100 is 25 groups inside one Operation::run. Scalar tails preserve exact work for other admitted batches.",
+    "The SIMD implementation has not been executed by the native tests; the non-Wasm lane model checks schedules and independent-message construction. Actual installed wasm64 correctness/performance must be run before choosing defaults."
+  ]
+}

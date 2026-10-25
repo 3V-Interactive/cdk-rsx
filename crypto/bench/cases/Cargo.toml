@@ -20,5 +20,11 @@ cdk-rsx-crypto-fourq = { path = "../../algo/fourq" }
 cdk-rsx-crypto-batch = { path = "../../algo/batch" }
 
 [features]
+generator-window14 = ["cdk-rsx-crypto-secp256k1/generator-window14"]
 default = ["experimental-batch-inversion"]
-experimental-batch-inversion = ["cdk-rsx-crypto-curves/experimental-batch-inversion"]
+experimental-batch-inversion = ["cdk-rsx-crypto-curves/experimental-batch-inversion", "cdk-rsx-crypto-hpke/experimental-batch-inversion"]
+dalek-serial32 = ["cdk-rsx-crypto-curves/dalek-serial32"]
+dalek-serial64 = ["cdk-rsx-crypto-curves/dalek-serial64"]
+dalek-fiat32 = ["cdk-rsx-crypto-curves/dalek-fiat32"]
+dalek-fiat64 = ["cdk-rsx-crypto-curves/dalek-fiat64"]
+x25519-inline-select = ["cdk-rsx-crypto-curves/x25519-inline-select"]

@@ -37,11 +37,18 @@ fn complete_supported_nist_keygen_encapsulation_and_decapsulation_groups() {
                     let (ct, ss) = ek.encapsulate_from_seed(&m);
                     assert_eq!(ct.to_bytes().as_slice(), hex(case["c"].as_str().unwrap()));
                     assert_eq!(ss.as_bytes().as_slice(), hex(case["k"].as_str().unwrap()));
+                    let (expanded_ct, expanded_ss) = ek.prepare().encapsulate_from_seed(&m);
+                    assert_eq!(expanded_ct.as_bytes(), ct.as_bytes());
+                    assert_eq!(expanded_ss.as_bytes(), ss.as_bytes());
                 } else {
                     let dk = kem::DecapsulationKey::from_bytes(&hex($g["dk"].as_str().unwrap()))
                         .unwrap();
                     let ct =
                         kem::Ciphertext::from_bytes(&hex(case["c"].as_str().unwrap())).unwrap();
+                    assert_eq!(
+                        dk.prepare().decapsulate(&ct).unwrap().as_bytes(),
+                        dk.decapsulate(&ct).unwrap().as_bytes()
+                    );
                     assert_eq!(
                         dk.decapsulate(&ct).unwrap().as_bytes().as_slice(),
                         hex(case["k"].as_str().unwrap()),
@@ -118,6 +125,10 @@ macro_rules! vector {
             );
             assert_eq!(
                 kem::keygen(&mut FailedRng).err().map(|e| e),
+                Some(Error::Randomness)
+            );
+            assert_eq!(
+                pair.public.prepare().encapsulate(&mut FailedRng).err(),
                 Some(Error::Randomness)
             );
             assert_eq!(

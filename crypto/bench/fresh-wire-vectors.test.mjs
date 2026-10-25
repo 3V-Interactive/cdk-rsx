@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {encodeWireArgs} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
 import {populations} from './live-bulk-vectors.mjs';
-import {freshRecords, validateCorpus, validateFresh} from './fresh-wire-vectors.mjs';
+import {BACKENDS, freshRecords, validateCorpus, validateFresh} from './fresh-wire-vectors.mjs';
 
 function iface() {
   const byte = {k: 'u', bits: 8}, digest = {k: 'array', item: byte, max: 32};
@@ -46,8 +46,82 @@ test('fresh decoder admits500 complete wide keys/signatures/hints within128KiB',
 });
 test('fresh outputs cannot claim a prepared prior-call table or skip records', () => {
   const report = {ok: true, error: '', control: false, backend: 1, logical_operations: 100,
-    verified: Array(100).fill(true), item_errors: Array(100).fill(0), native_tables_built: 100, within_call_key_reuses: 0};
+    verified: Array(100).fill(true), item_errors: Array(100).fill(0), native_tables_built: 100, within_call_key_reuses: 0,
+    batch_workspace_capacity: 0, batch_workspace_bytes: 0n, batch_completed_tiles: 0, batch_error_index: null, batch_error_code: 0, fallback_used: false};
   validateFresh(report, 'many-keys-distinct', 100, 'valid', 1);
   assert.throws(() => validateFresh({...report, native_tables_built: 0}, 'many-keys-distinct', 100, 'valid', 1));
   assert.throws(() => validateFresh({...report, logical_operations: 1}, 'many-keys-distinct', 100, 'valid', 1));
+});
+
+test('wide-G IDs preserve complete packets and require actual call-local scratch and full fallback metadata', () => {
+  const names = ['packed-gwindow8', 'packed-gwindow10', 'packed-gwindow12'];
+  assert.deepEqual(names.map(name => BACKENDS[name]), [12, 13, 14]);
+  assert.equal(Object.hasOwn(BACKENDS, 'packed-gwindow14'), false);
+  const corpus = populations(100), population = corpus.populations.find(row => row.id === 'many-keys-distinct');
+  for (const encoding of ['compressed', 'uncompressed']) {
+    const supplied = freshRecords(population, 100, true, 'valid', encoding);
+    for (const backend of [12, 13, 14]) {
+      const packet = encodeWireArgs(iface(), 'fresh_verify_ecdsa', [supplied, backend, false]);
+      assert.equal(packet.length, encoding === 'compressed' ? 16403 : 19603);
+      const report = {ok: true, error: '', control: false, backend, logical_operations: 100,
+        verified: Array(100).fill(true), item_errors: Array(100).fill(0), native_tables_built: 100, within_call_key_reuses: 0,
+        batch_workspace_capacity: 100, batch_workspace_bytes: 173256n, batch_completed_tiles: 1,
+        batch_error_index: null, batch_error_code: 0, fallback_used: false};
+      validateFresh(report, 'many-keys-distinct', 100, 'valid', backend);
+      assert.throws(() => validateFresh({...report, native_tables_built: 0}, 'many-keys-distinct', 100, 'valid', backend));
+      assert.throws(() => validateFresh({...report, batch_completed_tiles: 0}, 'many-keys-distinct', 100, 'valid', backend));
+      const wrong = {...report, verified: Array(100).fill(false), item_errors: Array(100).fill(1),
+        batch_completed_tiles: 0, batch_error_index: {some: 0}, batch_error_code: 1, fallback_used: true};
+      validateFresh(wrong, 'many-keys-distinct', 100, 'wrong-hint', backend);
+      assert.throws(() => validateFresh({...wrong, fallback_used: false}, 'many-keys-distinct', 100, 'wrong-hint', backend));
+      const small = {...report, logical_operations: 1, verified: [true], item_errors: [0], native_tables_built: 1};
+      validateFresh(small, 'many-keys-distinct', 1, 'valid', backend);
+      assert.throws(() => validateFresh({...small, batch_workspace_capacity: 1}, 'many-keys-distinct', 1, 'valid', backend));
+      validateFresh({...report, logical_operations: 500, verified: Array(500).fill(true), item_errors: Array(500).fill(0),
+        native_tables_built: 500, batch_completed_tiles: 5}, 'many-keys-distinct', 500, 'valid', backend);
+    }
+  }
+});
+
+test('Q16..19 reuse the existing packet/corpus schema and report complete fresh work', () => {
+  assert.deepEqual(['packed-q3-g8', 'packed-q4-g8', 'packed-q5-g8', 'packed-q6-g8'].map(name => BACKENDS[name]), [16, 17, 18, 19]);
+  const corpus = populations(100), population = corpus.populations.find(row => row.id === 'many-keys-distinct');
+  for (const encoding of ['compressed', 'uncompressed']) {
+    const supplied = freshRecords(population, 100, true, 'valid', encoding);
+    const baseline = encodeWireArgs(iface(), 'fresh_verify_ecdsa', [supplied, 11, false]);
+    for (const [backend, bytes] of [[16, 48456n], [17, 90056n], [18, 173256n], [19, 339656n]]) {
+      const packet = encodeWireArgs(iface(), 'fresh_verify_ecdsa', [supplied, backend, false]);
+      assert.equal(packet.length, encoding === 'compressed' ? 16403 : 19603);
+      assert.deepEqual(packet.slice(0, -2), baseline.slice(0, -2));
+      assert.equal(packet.at(-2), backend); assert.equal(packet.at(-1), 0);
+      const report = {ok: true, error: '', control: false, backend, logical_operations: 100,
+        verified: Array(100).fill(true), item_errors: Array(100).fill(0), native_tables_built: 100, within_call_key_reuses: 0,
+        batch_workspace_capacity: 100, batch_workspace_bytes: bytes, batch_completed_tiles: 1,
+        batch_error_index: null, batch_error_code: 0, fallback_used: false};
+      validateFresh(report, 'many-keys-distinct', 100, 'valid', backend);
+      assert.throws(() => validateFresh({...report, native_tables_built: 0}, 'many-keys-distinct', 100, 'valid', backend));
+      assert.throws(() => validateFresh({...report, batch_completed_tiles: 0}, 'many-keys-distinct', 100, 'valid', backend));
+      validateFresh({...report, logical_operations: 500, verified: Array(500).fill(true), item_errors: Array(500).fill(0),
+        native_tables_built: 500, batch_completed_tiles: 5}, 'many-keys-distinct', 500, 'valid', backend);
+    }
+  }
+});
+
+test('Q wrong-hint fallback counts zero built tables and validates every one of100 verdicts', () => {
+  for (const backend of [16, 17, 18, 19]) {
+    const report = {ok: true, error: '', control: false, backend, logical_operations: 100,
+      verified: Array(100).fill(false), item_errors: Array(100).fill(1), native_tables_built: 0, within_call_key_reuses: 0,
+      batch_workspace_capacity: 100, batch_workspace_bytes: 48456n, batch_completed_tiles: 0,
+      batch_error_index: {some: 0}, batch_error_code: 1, fallback_used: true};
+    validateFresh(report, 'many-keys-distinct', 100, 'wrong-hint', backend);
+    assert.throws(() => validateFresh({...report, native_tables_built: 100}, 'many-keys-distinct', 100, 'wrong-hint', backend));
+    assert.throws(() => validateFresh({...report, verified: [false], item_errors: [1]}, 'many-keys-distinct', 100, 'wrong-hint', backend));
+    const skipped = {...report, item_errors: [...report.item_errors]}; skipped.item_errors[99] = 0;
+    assert.throws(() => validateFresh(skipped, 'many-keys-distinct', 100, 'wrong-hint', backend));
+    const accepted = {...report, verified: [...report.verified]}; accepted.verified[99] = true;
+    assert.throws(() => validateFresh(accepted, 'many-keys-distinct', 100, 'wrong-hint', backend));
+    const control = {...report, control: true, item_errors: Array(100).fill(0), batch_workspace_capacity: 0,
+      batch_workspace_bytes: 0n, batch_error_index: null, batch_error_code: 0, fallback_used: false};
+    validateFresh(control, 'many-keys-distinct', 100, 'wrong-hint', backend, {control: true});
+  }
 });

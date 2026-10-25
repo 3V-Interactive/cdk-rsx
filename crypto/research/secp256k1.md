@@ -1,5 +1,36 @@
 # secp256k1 source research and implementation scope
 
+The fresh-key factory candidate accepts all unknown keys in the same call and
+shares one field inversion across their odd-multiple tables. The bounded
+`FreshEcdsaWorkspace<N>` owns seven projectives and prefix fields per key,
+sixteen native affine output entries per key, and decoded public equations.
+Strict SEC133/65 decoding occurs in the call. Q is already affine, so the
+700 nontrivial Z coordinates for 100 keys produce all 800 odd multiples with
+one inverse; beta images are derived with the existing constant. Client inverse
+hints still satisfy an independently checked s*w=1 for every record. This shares
+coordinate normalization, never signature equations or acceptance probabilities.
+The Native/Jacobian/Window8 modes reuse their existing public point arithmetic.
+
+Every invocation invalidates previous tables before parsing input, including
+capacity/error exits. Reusing scratch therefore provides no prior-call key or
+proof cache. Admission validates all records before producing verdicts; a
+malformed row returns its index with no verdict writes. A caller that needs
+per-record errors must explicitly perform and charge a fallback, not report an
+atomic admission error as N completed verifications. Expensive changed-digest
+invalid/mixed cohorts still evaluate every independent equation. Native tests
+cover changed distinct cohorts, both SEC1 formats, 306 saved oracle rows,
+both S policies, wrong hints, error recovery, capacity and table lifetime.
+
+Scratch allocation is input-independent, but its constructor/copies/cleanup
+belong inside any endpoint that creates the workspace per call. A benchmark
+with an already allocated caller workspace must label that scope separately.
+The fixed-array factory intentionally retains projectives and native outputs
+simultaneously; its exact target-dependent byte count is exposed. Packed or
+streaming phase layouts can be compared separately without changing the math.
+The existing raw direct-projective path is a useful fresh control because it
+builds Q odd multiples without affine normalization. No source-level cost
+estimate substitutes for matched IC whole-call/body/page evidence.
+
 The reusable implementation is [algo/secp256k1](../algo/secp256k1/README.md).
 The [benchmark cases](../bench/cases/src/secp256k1.rs) stage synthetic deterministic
 keys, messages, signatures, parsed points and prepared tables before a later

@@ -1,0 +1,33 @@
+{
+  "scope": "Combined current compiled source from verified imported files plus independent public/secret arithmetic-preserving layers",
+  "importedSourceReceipt": "PORT-SOURCE.json",
+  "importedFilesVerified": 39,
+  "layers": [
+    {
+      "path": "newstack.patch",
+      "sha256": "f8d56ea0bcb4a3f3b697e0a44a751a32d77cd6a0d6266ecac0a5a89ecdf049a4"
+    },
+    {
+      "path": "ed-batch.patch",
+      "sha256": "b86fb32878d6fc756ed4e5c97ea88e08fa6607c7e8806c1f55140c202b57f767"
+    }
+  ],
+  "compiledFilesVerified": 13,
+  "compiledFileHashes": {
+    "Cargo.toml": "abeef06cd565c79a66775fcc908fcb8a3cc4592355ccf8e5ac1aa98b72e3b39f",
+    "Cargo.toml.orig": "1086d10b520d48fece15a5da12a5f3d8f1ea1de432294965d20a268b9875778b",
+    "LICENSE": "7a313964a6e050794d2ad57f4863c11f6bbe055c0ae6ce2cf3b9fc45150bada3",
+    "src/batch.rs": "051cec8bf37a445e794bfde1e2a6b466fb6caf3c82870782eef891985fc6b0e5",
+    "src/constants.rs": "95ae51f859483bf58654338e13b9c9bff90cce51ca0375657ff167be5935b19e",
+    "src/context.rs": "8df67feb4368b2b649ad2b654d6cb86f2eae9457f8e247e1edd5f023b281866a",
+    "src/errors.rs": "761f62273cbb2e58df922fc44eec988d532cde0bf28beb60ecc57bc2a0b35136",
+    "src/hazmat.rs": "9f1fe8f5d1e0f949d49e50a3202f699b6a425685341584fc61459a4c955f4847",
+    "src/lib.rs": "a419b059459147b7ba6a9e52aec77cac0eac6c3a667c6e92c15751ebac70bc5f",
+    "src/signature.rs": "1058f5119312e3521594a560ac1be6fb5d8016b9b010e4f281cefc304716d56c",
+    "src/signing.rs": "c5ce257ac1b05b4ac263d7bd06d9eb5a86efdcf9588f2b2c85c3bffa0587750b",
+    "src/verifying.rs": "baaf05c1503a2cd66785ca01c215e26781d09dd6db9545ebbb0f2c4242117848",
+    "src/verifying/stream.rs": "2a275173366251aaaa007af1f45b7e81bec3702a1cad17f6dd3165b0fb4c2b5a"
+  },
+  "historicalExperimentReceipt": "ED-BATCH.json",
+  "note": "ED-BATCH records its original experiment base; the current combined state is defined by this ordered replay and final file hashes."
+}

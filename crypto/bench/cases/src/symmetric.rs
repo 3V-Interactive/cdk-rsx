@@ -7,6 +7,14 @@ use cdk_rsx_crypto_bench_api::{Case, Operation, Params, Pattern};
 use cdk_rsx_crypto_symmetric as s;
 use std::hint::black_box;
 
+#[path = "symmetric_chacha.rs"]
+mod chacha_candidates;
+// The root build owner chooses candidate registration for matched IC runs.
+pub(crate) use chacha_candidates::cases as chacha_candidate_cases;
+#[path = "symmetric_cohort.rs"]
+mod chacha_cohort;
+pub(crate) use chacha_cohort::cases as chacha_cohort_cases;
+
 #[derive(Clone, Copy)]
 enum Algorithm {
     ChaCha,

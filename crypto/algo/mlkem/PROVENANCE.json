@@ -55,5 +55,53 @@
       "source_sha256": "4b5afd6c7075b1ffebc099a70dcf907b189daadd42921223127732e3ec83c333",
       "change": "all512/768 groups, omit1024, compactJSON"
     }
+  },
+  "local_package": "cdk-rsx-crypto-mlkem-portable",
+  "vendor_directory": "vendor/fips203",
+  "upstream_source_sha256": {
+    "src/byte_fns.rs": "d9b9b3a6ae62d93af08d763cd64be04208659cb0d78a607507540350b90f0afa",
+    "src/helpers.rs": "84408d018dda0f9416a8565fe2f4f7c0900b2936b5c467cf7c5396f27bb6ae9c",
+    "src/k_pke.rs": "0a7d2f2d740d7ea95d867de64b2b8bf2924bdd0f99b1ed19dd4130f83912dbd4",
+    "src/lib.rs": "38e44c15d74c84224ad3c718fca1fb41631c725f8b22f08025f631d0630648ec",
+    "src/ml_kem.rs": "ba4cfdf5d08ba836385c391e044fe6f79b5a69b1eee72e0be30656bf6efe3c9b",
+    "src/ntt.rs": "d9e3a23ef5453b71409eeba2776505056dc61a3adea1f4cd8e422244c5fa7d50",
+    "src/sampling.rs": "39aafae581ddcc66f3c5c0a6619d0774b4e05347c488f02179602803c685271e",
+    "src/traits.rs": "19ff8c6148c05b49f03b19218686b1c3381808d595d9b01bfd6d965cd1345155",
+    "src/types.rs": "f8a795681e3fcb7080563216d3df19fadfbce097aba8c320010065cb3ea48745"
+  },
+  "local_changes": [
+    "Cargo.toml: rename the copied package; default features remain disabled by its consumer.",
+    "src/types.rs: compute base_mul via the existing canonical mul and base_mul2 primitives, avoiding software-wide u128 multiplication; arithmetic ranges, secret-independent control flow and canonical output are preserved.",
+    "src/types.rs: add read-only AsRef array access for encoded keys and ciphertext; preserve zeroization on drop.",
+    "Wrapper: borrow public/ciphertext encodings, and copy explicit exports directly without cloning a zeroizing upstream object first.",
+    "Tests: retain untouched crates.io fips203 0.5.0 as a dev-only differential oracle.",
+    "src/k_pke.rs and src/helpers.rs: generate the same public A matrix one polynomial at a time and immediately use existing MultiplyNTTs accumulation, replacing K*K*512 bytes of source-level matrix storage with a single 512-byte polynomial; each output keeps its original accumulation order.",
+    "src/lib.rs: share the unchanged ByteDecode12 public-key validation through a borrowed-array helper so secret-key import does not copy, construct and zeroize a temporary embedded EncapsKey; validation order and acceptance remain the same.",
+    "src/prepared.rs and src/lib.rs: add opaque explicitly prepared key contexts using unchanged FIPS203 G/J, noise, NTT, encoding and constant-time implicit-rejection selection; cache the checked public polynomial, public matrix and hash, and decoded secret vector only in caller-owned contexts. All context fields zeroize on drop.",
+    "src/k_pke.rs: share the existing encryption and decryption bodies between fresh encoded keys and checked expanded contexts. The expanded matrix path performs the same per-output ascending MultiplyNTTs accumulation. The fresh path continues streaming public matrix polynomials.",
+    "Wrapper and cases: expose explicit preparation and measure it once inside each expanded-same-call-key cohort; no prepared context is retained between benchmark run invocations. Fresh-key contexts have no expanded scratch reservation. Test all NIST operations and byte-exact differential valid/arbitrary/corrupted ciphertexts through expanded contexts as well.",
+    "Integration: allow the SDK-injected nightly must_not_suspend feature attribute by dropping only the blanket unstable_features lint; all arithmetic, unsafe-code and other semantic lints remain."
+  ],
+  "integrated_source_files": {
+    "vendor/fips203/Cargo.toml": "b423b5bc1e588b4787d31d5d3aabbdb5fd3315e36f8359bc94edb0b389d2b481",
+    "vendor/fips203/LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+    "vendor/fips203/LICENSE-MIT": "d27687b51f2874822c1530976b7e837eac4f308d94bf3dd42047011b7d437b47",
+    "vendor/fips203/benches/benchmark.rs": "5de81530c84e7b035231cc59cb717997d069808f697569b441ec3c81b736db16",
+    "vendor/fips203/src/byte_fns.rs": "d9b9b3a6ae62d93af08d763cd64be04208659cb0d78a607507540350b90f0afa",
+    "vendor/fips203/src/helpers.rs": "ad7685f5af9575640f25e49afbde33beea0a95acf8c7bfbe612af758caa3afb1",
+    "vendor/fips203/src/k_pke.rs": "d3851007272ab1803abf084f896e8133494bb26bcd0562195431813feedc5f25",
+    "vendor/fips203/src/lib.rs": "888461ccc9cd33acce95c7ba86a968e647e8adbae305900d4b03b7a4a9a1762c",
+    "vendor/fips203/src/ml_kem.rs": "ba4cfdf5d08ba836385c391e044fe6f79b5a69b1eee72e0be30656bf6efe3c9b",
+    "vendor/fips203/src/ntt.rs": "d9e3a23ef5453b71409eeba2776505056dc61a3adea1f4cd8e422244c5fa7d50",
+    "vendor/fips203/src/prepared.rs": "f40a6d7159a5393d70992a4153c479a781df08efab75602e34e115afa2810c80",
+    "vendor/fips203/src/sampling.rs": "39aafae581ddcc66f3c5c0a6619d0774b4e05347c488f02179602803c685271e",
+    "vendor/fips203/src/traits.rs": "19ff8c6148c05b49f03b19218686b1c3381808d595d9b01bfd6d965cd1345155",
+    "vendor/fips203/src/types.rs": "86aca8c72a78341f0d8550a2e89d16845dda110c85cc59ccb911a218fbaf9053",
+    "vendor/fips203/tests/accumulated.rs": "a13c1ed1f442dab49ec6de8d711a07ee65f46945241a2d7291ac40097a4e10b3",
+    "vendor/fips203/tests/fails.rs": "6e49daf610791a67fde18d26608d266870211a062eff88e5dbc3e96dc5627737",
+    "vendor/fips203/tests/integration.rs": "c0596c98595e00b0d726e9c1c333d43985833d8eb5fbc5f2e012915f028c6a13",
+    "vendor/fips203/tests/native.rs": "96e9e2659aef56ea003c5c647e2dd32904049745575c2577839d8c3551d289e6",
+    "vendor/fips203/tests/negative.rs": "9d982a7f4d34f700ea40b6330d7d62a11934a707b38dc558c6df1b2adfb24cdf",
+    "vendor/fips203/tests/regressions.rs": "4b354547304a78cfdc741e35a1ef4861b0252dc32a218cdaeffa0f0db5ba2132"
   }
 }

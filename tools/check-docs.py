@@ -43,9 +43,10 @@ def current_paths():
     paths.extend((ROOT / "bench").glob("*/README.md"))
     paths.append(ROOT / "bench/four-way/instrument/README.md")
     paths.extend(ROOT / "crypto" / name for name in (
-        "README.md", "AGENTS.md", "TODO.md", "algo/README.md", "bench/README.md",
+        "README.md", "AGENTS.md", "TODO.md", "best.md", "BENCHMARKS.md", "algo/README.md", "bench/README.md",
     ))
-    paths.extend((ROOT / "crypto/algo").glob("*/README.md"))
+    paths.extend(path for path in (ROOT / "crypto/algo").glob("*/*.md")
+                 if not path.name.startswith("UPSTREAM-"))  # Frozen upstream snapshots keep original links.
     paths.extend((ROOT / "crypto/bench").glob("*.md"))
     paths.extend((ROOT / "crypto/research").glob("*.md"))
     paths.extend((ROOT / "tests/canisters").glob("*/README.md"))

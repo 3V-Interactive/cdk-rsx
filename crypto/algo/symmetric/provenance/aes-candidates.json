@@ -1,0 +1,57 @@
+{
+  "status": "Explicit unqualified optimization candidates; existing wrappers remain defaults",
+  "license": "MIT OR Apache-2.0",
+  "sources": [
+    {
+      "package": "polyval-0.6.2",
+      "repository": "https://github.com/RustCrypto/universal-hashes",
+      "commit": "4e7d04f7c8e44f634ada8c673c8cb1672a64d374",
+      "path": "polyval/src/backend/soft64.rs",
+      "sha256": "c51a6ebea44e3a74da58094b622266983ad21debd3974f2b9e0b2bd5bb5def91",
+      "upstream_credit": "BearSSL ghash_ctmul64.c at 4b6046412; Copyright (c) 2016 Thomas Pornin <pornin@bolet.org>",
+      "licenses": ["polyval-0.6.2-LICENSE-MIT", "polyval-0.6.2-LICENSE-APACHE"],
+      "local_changes": [
+        "Prepare reversed and nibble-masked key words once (192 bytes)",
+        "Borrow immutable prepared key while retaining only 16-byte hash state per operation",
+        "Preserve carryless multiplication, bit reversal and polynomial reduction",
+        "Use u64 pair for RFC 8452 GHASH conversion instead of u128 shifts",
+        "Zeroize prepared key and transient state on drop"
+      ]
+    },
+    {
+      "package": "aes-gcm-0.10.3",
+      "repository": "https://github.com/RustCrypto/AEADs",
+      "commit": "fa8197f11d79a079fcb1f6ef67fa9119ce6939b9",
+      "path": "aes-gcm/src/lib.rs",
+      "sha256": "9261306cb6e8ce08a3559d69b2c301b9c0474234b3ff4b92e3e3c8cd7937f479",
+      "licenses": ["aes-gcm-0.10.3-LICENSE-MIT", "aes-gcm-0.10.3-LICENSE-APACHE"],
+      "local_changes": [
+        "Fixed 96-bit nonce and detached 128-bit tag API only",
+        "Use prepared software GHASH and four counter blocks of bounded stack scratch",
+        "Authenticate ciphertext before decryption; clear body on authentication failure",
+        "Preserve existing wrapper's checked lengths"
+      ]
+    },
+    {
+      "package": "aes-gcm-siv-0.11.1",
+      "repository": "https://github.com/RustCrypto/AEADs",
+      "commit": "fb4a73b49e3a7fb5856c3648d0e3d4ca8e420d68",
+      "path": "aes-gcm-siv/src/lib.rs",
+      "sha256": "f6d6d5657c950071d9509099045eb30ab502aaf947e265ca90a9afad76896799",
+      "licenses": ["aes-gcm-siv-0.11.1-LICENSE-MIT", "aes-gcm-siv-0.11.1-LICENSE-APACHE"],
+      "local_changes": [
+        "Encrypt independent four/six derivation blocks in one encrypt_blocks invocation",
+        "Preserve per-nonce key derivation, half-block truncation and erasure",
+        "Use prepared software POLYVAL and four counter blocks of bounded stack scratch",
+        "Clear failed plaintext directly instead of re-encrypting then clearing",
+        "Preserve checked lengths, nonce/tag synthesis and constant-time tag equality"
+      ]
+    }
+  ],
+  "specifications": [
+    "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf",
+    "https://www.rfc-editor.org/rfc/rfc8452.html",
+    "https://bearssl.org/constanttime.html#ghash-for-gcm"
+  ],
+  "validation": "NIST GCM and RFC 8452 known answers; cross-backend differential lengths/AAD boundaries through 2048 bytes; all tag bits and changed input rejection with complete wiping; exact 100-record native case runs. IC qualification remains separate."
+}

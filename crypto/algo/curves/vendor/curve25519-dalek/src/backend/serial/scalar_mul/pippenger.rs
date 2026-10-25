@@ -61,6 +61,66 @@ use crate::traits::VartimeMultiscalarMul;
 /// This algorithm is adapted from section 4 of <https://eprint.iacr.org/2012/549.pdf>.
 pub struct Pippenger;
 
+/// Public-input Pippenger control with affine Niels additions and an explicit
+/// window. Decoded Edwards points have Z=1, so preparation skips inversion.
+/// This uses the same signed-radix and bucket summation as the upstream path.
+pub(crate) fn multiscalar_mul_affine<I, J>(scalars: I, points: J, w: usize) -> EdwardsPoint
+where
+    I: IntoIterator,
+    I::Item: Borrow<Scalar>,
+    J: IntoIterator,
+    J::Item: Borrow<EdwardsPoint>,
+{
+    use crate::traits::Identity;
+    assert!((4..=8).contains(&w));
+    let scalars = scalars.into_iter();
+    let points = points.into_iter();
+    let count = scalars.size_hint().0;
+    assert_eq!(scalars.size_hint(), (count, Some(count)));
+    assert_eq!(points.size_hint(), (count, Some(count)));
+    let pairs: Vec<_> = scalars
+        .zip(points)
+        .map(|(s, p)| {
+            (
+                s.borrow().as_radix_2w(w),
+                p.borrow().as_affine_niels_vartime(),
+            )
+        })
+        .collect();
+    let bucket_count = 1 << (w - 1);
+    let mut buckets = alloc::vec![EdwardsPoint::identity(); bucket_count];
+    let mut result = EdwardsPoint::identity();
+    for column in (0..Scalar::to_radix_2w_size_hint(w)).rev() {
+        buckets.fill(EdwardsPoint::identity());
+        for (digits, point) in &pairs {
+            let digit = digits[column] as i16;
+            match digit.cmp(&0) {
+                Ordering::Greater => {
+                    let b = (digit - 1) as usize;
+                    buckets[b] = (&buckets[b] + point).as_extended();
+                }
+                Ordering::Less => {
+                    let b = (-digit - 1) as usize;
+                    buckets[b] = (&buckets[b] - point).as_extended();
+                }
+                Ordering::Equal => {}
+            }
+        }
+        let mut running = buckets[bucket_count - 1];
+        let mut sum = running;
+        for bucket in buckets[..bucket_count - 1].iter().rev() {
+            running += bucket;
+            sum += running;
+        }
+        if column + 1 == Scalar::to_radix_2w_size_hint(w) {
+            result = sum;
+        } else {
+            result = result.mul_by_pow_2(w as u32) + sum;
+        }
+    }
+    result
+}
+
 impl VartimeMultiscalarMul for Pippenger {
     type Point = EdwardsPoint;
 

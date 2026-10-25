@@ -65,6 +65,26 @@ fn sha256_compression_matches_independent_kernel() {
     }
 }
 #[test]
+fn sha512_compression_matches_independent_kernel_with_arbitrary_states() {
+    for seed in [0, 1, 0x877623f728376723, u64::MAX] {
+        let mut random = seed;
+        let mut next = || {
+            random ^= random << 13;
+            random ^= random >> 7;
+            random ^= random << 17;
+            random
+        };
+        let mut ours = core::array::from_fn(|_| next());
+        let mut reference = ours;
+        for _ in 0..20 {
+            let block = core::array::from_fn(|_| next() as u8);
+            compress512(&mut ours, &block);
+            baseline::compress512(&mut reference, &block);
+            assert_eq!(ours, reference);
+        }
+    }
+}
+#[test]
 fn hmac_rfc4231_and_prepared_partitions() {
     let key = [0x0b; 20];
     assert_eq!(
@@ -118,6 +138,11 @@ fn hkdf_rfc5869_and_limits() {
             "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
         )
     );
+    let mut first_key = [0; 32];
+    HkdfSha256::from_prk(&prk)
+        .expand(&info, &mut first_key)
+        .unwrap();
+    assert_eq!(first_key, out[..32]);
     assert_eq!(
         HkdfSha256::extract_parts(Some(&salt), &[&ikm[..7], &ikm[7..]]).unwrap(),
         prk
@@ -137,6 +162,115 @@ fn hkdf_rfc5869_and_limits() {
         Err(Error::OutputTooLong)
     );
     assert!(invalid.iter().all(|&b| b == 0x91));
+}
+#[test]
+fn hkdf_reuses_caller_salt_and_omitted_salt_matches_zero_key() {
+    let salt = [0x31; 32];
+    let prepared_salt = PreparedHmacSha256::new(&salt);
+    for size in [0, 1, 32, 55, 56, 63, 64, 65, 128, 512, 2048] {
+        let input: Vec<_> = (0..size).map(|i| (i * 59 + 119) as u8).collect();
+        let omitted = HkdfSha256::extract(None, &input);
+        assert_eq!(omitted, baseline::hmac_sha256(&[0; 32], &input));
+        assert_eq!(omitted, HkdfSha256::extract(Some(&[]), &input));
+        assert_eq!(omitted, HkdfSha256::extract(Some(&[0; 32]), &input));
+        let split = size / 2;
+        assert_eq!(
+            omitted,
+            HkdfSha256::extract_parts(None, &[&input[..split], &[], &input[split..]]).unwrap()
+        );
+        let mut result = [0; 97];
+        let mut expected = [0; 97];
+        HkdfSha256::from_prepared_salt(&prepared_salt, &input)
+            .expand(b"same salt, independent IKM", &mut result)
+            .unwrap();
+        baseline::hkdf_sha256(
+            Some(&salt),
+            &input,
+            b"same salt, independent IKM",
+            &mut expected,
+        )
+        .unwrap();
+        assert_eq!(result, expected);
+    }
+}
+
+#[test]
+fn fixed32_hmac_matches_independent_tags_for_many_keys_and_messages() {
+    let mut state = 0x12a4_6c82_8f18_a721u64;
+    let mut bytes = || {
+        core::array::from_fn::<u8, 32, _>(|_| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state as u8
+        })
+    };
+    for _ in 0..1024 {
+        let key = bytes();
+        let input = bytes();
+        let prepared = PreparedHmacSha256::new(&key);
+        let expected = baseline::hmac_sha256(&key, &input);
+        assert_eq!(prepared.tag(&input), expected);
+        let mut stream = prepared.stream();
+        stream.update(&input[..13]).unwrap();
+        stream.update(&input[13..]).unwrap();
+        assert_eq!(stream.finalize(), expected);
+    }
+}
+
+#[test]
+fn hkdf_fixed_paths_match_independent_full_derivations_across_padding_boundaries() {
+    let mut state = 0xc932_189b_d733_2a77u64;
+    let mut bytes = |len| -> Vec<u8> {
+        (0..len)
+            .map(|_| {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                state as u8
+            })
+            .collect()
+    };
+    let mut compared = 0;
+    for _ in 0..8 {
+        for salt_len in [0, 1, 13, 31, 32, 33, 63, 64, 65, 129] {
+            let salt = bytes(salt_len);
+            let prepared_salt = PreparedHmacSha256::new(&salt);
+            for ikm_len in [0, 31, 32, 33, 64] {
+                let ikm = bytes(ikm_len);
+                let derived = HkdfSha256::new(Some(&salt), &ikm);
+                let reused = HkdfSha256::from_prepared_salt(&prepared_salt, &ikm);
+                assert_eq!(
+                    HkdfSha256::extract(Some(&salt), &ikm),
+                    baseline::hmac_sha256(&salt, &ikm)
+                );
+                for info_len in [
+                    0, 1, 2, 3, 4, 15, 31, 32, 33, 46, 47, 48, 53, 54, 55, 56, 57, 63, 64, 65, 128,
+                ] {
+                    let info = bytes(info_len);
+                    for output_len in [0, 1, 16, 31, 32, 33, 64] {
+                        let mut actual = vec![0xa5; output_len];
+                        let mut expected = vec![0; output_len];
+                        derived.expand(&info, &mut actual).unwrap();
+                        baseline::hkdf_sha256(Some(&salt), &ikm, &info, &mut expected).unwrap();
+                        assert_eq!(
+                            actual, expected,
+                            "salt{salt_len}/IKM{ikm_len}/info{info_len}/out{output_len}"
+                        );
+                        reused.expand_parts(&[&info], &mut actual).unwrap();
+                        assert_eq!(actual, expected);
+                        let split = info.len() / 2;
+                        derived
+                            .expand_parts(&[&info[..split], &[], &info[split..]], &mut actual)
+                            .unwrap();
+                        assert_eq!(actual, expected);
+                        compared += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(compared, 58_800);
 }
 #[test]
 fn blake2s_official_hash_and_keyed_corpus() {

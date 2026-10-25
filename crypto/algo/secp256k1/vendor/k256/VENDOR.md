@@ -1,5 +1,36 @@
 # Pinned k256 source and local performance patches
 
+The separate 2026-10-25 Schnorr hint experiment adds a checked finite-point lift
+in `prepared/schnorr_hints.rs`, with narrow module registration and reexports.
+It parses canonical field coordinates, requires even y and checks y²=x³+7
+before constructing the affine point. It neither computes a square root nor
+exposes an unchecked constructor. The enclosing batch crate compares this path
+with ordinary checked uncompressed SEC1 and standard BIP340 vectors, and keeps
+the complete original transcript. No signing, scalar, field backend or existing
+group formula is changed. Source hashes and native validation scope are recorded
+under `schnorr_coordinate_hints_20261025` in the batch crate's provenance.
+
+The 2026-10-25 public-input MSM candidate adds `prepared/msm.rs`, registered and
+re-exported through `prepared.rs`, `arithmetic.rs` and `lib.rs`. Its two narrow
+helpers call the existing GLV decomposition and apply the existing affine beta
+endomorphism, preserving identity and exposing no unchecked point constructor.
+The enclosing batch crate retains fresh strict decoding and owns all scratch.
+No signing, secret multiplication, field arithmetic or scalar arithmetic is
+changed by this extension. Candidate source hashes and native test scope are
+recorded in `crypto/algo/batch/PROVENANCE.json` at the factory root; canonical IC
+measurement remains separate. The original source/patch receipts below retain
+their original integration scope.
+
+A separate candidate adds the opaque `PublicMsmPoint` wrapper in that same
+module and extends the private public-verification Jacobian accumulator with
+addition, identity and affine-result conversion methods. Jacobian addition is
+independently expressed from EFD `add-1998-cmo-2`, with explicit identity, equal
+and opposite cases and the existing lazy-reduction magnitude bounds. Existing
+doubling, mixed addition and all secret multiplication paths retain their
+formulas. Native batch tests compare complete and Jacobian MSM at windows 2..8,
+exercise 2,048-step mixed/double/full-add chains and retain the signature vectors,
+coefficient policy, malformed-input checks and full failed-batch fallback.
+
 This is the complete published source of RustCrypto `k256` 0.13.4, including its
 original Apache-2.0 and MIT licenses. The `.cargo-ok` local extraction marker is
 omitted. The crate archive SHA-256 is

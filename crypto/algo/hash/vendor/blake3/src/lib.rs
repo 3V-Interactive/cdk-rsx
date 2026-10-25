@@ -929,6 +929,12 @@ pub fn hash(input: &[u8]) -> Hash {
     hash_all_at_once::<join::SerialJoin>(input, IV, 0).root_hash()
 }
 
+/// Complete-message hash with the explicitly selected portable backend.
+/// Newstack dispatch control; compression, flags and tree are unchanged.
+pub fn hash_portable(input: &[u8]) -> Hash {
+    hash_all_at_once_with_platform::<join::SerialJoin>(input, IV, 0, Platform::Portable).root_hash()
+}
+
 /// The keyed hash function.
 ///
 /// This is suitable for use as a message authentication code, for example to
@@ -957,6 +963,12 @@ pub fn hash(input: &[u8]) -> Hash {
 pub fn keyed_hash(key: &[u8; KEY_LEN], input: &[u8]) -> Hash {
     let key_words = platform::words_from_le_bytes_32(key);
     hash_all_at_once::<join::SerialJoin>(input, &key_words, KEYED_HASH).root_hash()
+}
+
+/// Complete-message keyed hash with the explicitly selected portable backend.
+pub fn keyed_hash_portable(key: &[u8; KEY_LEN], input: &[u8]) -> Hash {
+    let key_words = platform::words_from_le_bytes_32(key);
+    hash_all_at_once_with_platform::<join::SerialJoin>(input, &key_words, KEYED_HASH, Platform::Portable).root_hash()
 }
 
 /// The key derivation function.
@@ -1014,6 +1026,17 @@ pub fn derive_key(context: &str, key_material: &[u8]) -> [u8; OUT_LEN] {
     hash_all_at_once::<join::SerialJoin>(key_material, &context_key_words, DERIVE_KEY_MATERIAL)
         .root_hash()
         .0
+}
+
+/// Complete standard derive-key, including context hashing, pinned portable.
+pub fn derive_key_portable(context: &str, key_material: &[u8]) -> [u8; OUT_LEN] {
+    let context_key = hash_all_at_once_with_platform::<join::SerialJoin>(
+        context.as_bytes(), IV, DERIVE_KEY_CONTEXT, Platform::Portable,
+    ).root_hash();
+    let key_words = platform::words_from_le_bytes_32(context_key.as_bytes());
+    hash_all_at_once_with_platform::<join::SerialJoin>(
+        key_material, &key_words, DERIVE_KEY_MATERIAL, Platform::Portable,
+    ).root_hash().0
 }
 
 fn parent_node_output(

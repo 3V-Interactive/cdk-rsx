@@ -6,7 +6,8 @@
     "new workspace-family manifest and documentation",
     "library docstring describes integration/prototype scope",
     "MSM re-exports existing public point/scalar types for caller-owned buffers",
-    "source/test/vector bytes otherwise preserve reviewed algorithms; benchmark adapter is new"
+    "source/test/vector bytes otherwise preserve reviewed algorithms; benchmark adapter is new",
+    "2026-10-25 public-only MSM candidate retains affine inputs, uses mixed bucket addition, extracts windows in at most two byte reads, and skips public empty/first bucket additions; transcript, validation and secret arithmetic unchanged"
   ],
   "specification": {
     "bip340_url": "https://github.com/bitcoin/bips/blob/2885f13d3f37890e328683166dbcbc60b488d13a/bip-0340.mediawiki",
@@ -152,5 +153,535 @@
     "crypto/algo/batch/tests/vectors/independent-ecdsa.csv": "da01376295cb0453d3a18942279432f904de4931393dc7bf590091f800ff6ee5",
     "crypto/bench/cases/src/batch.rs": "a665bc34fd2ca6ed8f04d09764c7fcf9e47f4e202739dd30eb2f372312b71b22",
     "crypto/research/batch-verification.md": "889a16a3161ea243486fe8114eee29798377fc38c1e3b46f4ee900ff12b4ec67"
+  },
+  "affine_msm_candidate_20261025": {
+    "baseline_newstack": "2df170de4dec228cd35971ee33481e3122b7d0fc",
+    "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+    "upstream_code_copied": false,
+    "native_batch_command": "source tools/env.sh; CARGO_TARGET_DIR=$PWD/crypto/tmp/msm-target TMPDIR=$PWD/crypto/tmp/msm-temp cargo test --manifest-path crypto/Cargo.toml -p cdk-rsx-crypto-batch --offline --locked -j4 -- --nocapture",
+    "native_batch_passed": 14,
+    "native_adapter_command": "source tools/env.sh; CARGO_TARGET_DIR=$PWD/crypto/tmp/msm-target TMPDIR=$PWD/crypto/tmp/msm-temp cargo test --manifest-path crypto/Cargo.toml -p cdk-rsx-crypto-batch -p cdk-rsx-crypto-bench-cases --offline --locked -j4 batch -- --nocapture",
+    "native_adapter_batch_tests_passed": 3,
+    "point_bytes": 144,
+    "affine_point_bytes": 104,
+    "term_bytes": 136,
+    "primary_N100_window5_caller_bytes": 38232,
+    "max_N500_window8_caller_plus_verdict_bytes": 205388,
+    "fixed_stack": "additional and unmeasured",
+    "ic_build_or_measurement": false,
+    "source_sha256": {
+      "crypto/algo/batch/src/ecdsa_explicit.rs": "8aaeac71f27f30c48df507e4c2c350439bb9da8fe3e704f01131b071732f482e",
+      "crypto/algo/batch/src/ecdsa_tests.rs": "58717f684a36faf89520a9b364468cb81035d07fd768dcd78eabc8cb7e0b721d",
+      "crypto/algo/batch/src/lib.rs": "42533a47743c48b4cabc1420fc9bf6de301d35d24a6dbf43ae6ddf4c3a485c1a",
+      "crypto/algo/batch/src/msm.rs": "8ef81729f09fdfc9b0ed2beadb07deb0f3c7e9d1362f711de53148678c3bdf7f",
+      "crypto/algo/batch/src/tests.rs": "f4107bc0a0a9ef4f0c590f028cabcb0bd802e81d865598fa90a0c703ba1fc18a"
+    },
+    "native_log_sha256": {
+      "crypto/tmp/msm-native.log": "ceba723c18cd283d3e2b2ea521bbdb3f302d52b774b8981f4258f7dc9d2e352c",
+      "crypto/tmp/msm-batch.log": "671a4948542866d764805a506c16ddf1322cd917361dd91fa1c45111bb20b0d3"
+    }
+  },
+  "signed_msm_candidate_20261025": {
+    "baseline_newstack": "713a3f38",
+    "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+    "upstream_code_copied": false,
+    "changes": [
+      "public-only centered signed radix with complete final carry",
+      "signed Pippenger windows2..8",
+      "explicit signed-window4..7 benchmark cases for both signature families",
+      "same complete transcript and input validation"
+    ],
+    "native_batch_passed": 15,
+    "native_adapter_batch_tests_passed": 3,
+    "native_adapter_command": "source tools/env.sh; CARGO_TARGET_DIR=$PWD/crypto/tmp/msm-target TMPDIR=$PWD/crypto/tmp/msm-temp cargo test --manifest-path crypto/Cargo.toml -p cdk-rsx-crypto-bench-cases --offline --locked -j4 batch::tests -- --nocapture",
+    "counts": [
+      1,
+      8,
+      32,
+      100,
+      128,
+      500
+    ],
+    "patterns": [
+      "valid",
+      "invalid",
+      "mixed"
+    ],
+    "encoding_bytes": 33,
+    "term_bytes": 136,
+    "primary_N100_unsigned_window5_caller_bytes": 38433,
+    "primary_N100_signed_window6_caller_bytes": 38577,
+    "max_N500_unsigned_window8_caller_plus_verdict_bytes": 206389,
+    "new_case_count": 8,
+    "ic_build_or_measurement": false,
+    "source_sha256": {
+      "crypto/algo/batch/src/ecdsa_explicit.rs": "8aaeac71f27f30c48df507e4c2c350439bb9da8fe3e704f01131b071732f482e",
+      "crypto/algo/batch/src/ecdsa_tests.rs": "85b4508a52bab54400d9a12c18ebf5f260dc8add70d594432e7e37a35a01f1e4",
+      "crypto/algo/batch/src/lib.rs": "42533a47743c48b4cabc1420fc9bf6de301d35d24a6dbf43ae6ddf4c3a485c1a",
+      "crypto/algo/batch/src/msm.rs": "77a6ec70d530c726ecca4d63ce0b9c7c6e0152abb2f3ba4bb9d1eda5f40238a3",
+      "crypto/algo/batch/src/tests.rs": "3001f57d1ce0e27d5bcc64dc4d820d916fee82969661e2a6627268c26d69030a",
+      "crypto/bench/cases/src/batch.rs": "c99906b7fb6c28dad8c8b0823eb247233aef096de0fd113c69a4c2d9a11ce548"
+    },
+    "native_log_sha256": {
+      "crypto/tmp/msm-signed.log": "71407ad042c9ed3854da3acd5e2d4d769348543346a112c3ee01679563314fed",
+      "crypto/tmp/msm-signed-adapter.log": "995445ea2178a6b0ff1bfb685c352f7705e0dbc7ad154d876d5f97d9a29a21e3"
+    }
+  },
+  "glv_msm_candidate_20261025": {
+    "baseline_newstack": "3cea4705",
+    "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+    "upstream_code_copied": false,
+    "local_vendor_changes_authored_here": true,
+    "vendor_scope": "prepared/msm.rs public-only wrappers call established GLV split and beta endomorphism; module declarations and narrow reexports only; secret signing/multiplication and field/scalar arithmetic unchanged",
+    "native_batch_passed": 15,
+    "native_adapter_batch_tests_passed": 3,
+    "native_diagnostic_passed": 1,
+    "counts": [
+      1,
+      8,
+      32,
+      100,
+      128,
+      500
+    ],
+    "patterns": [
+      "valid",
+      "invalid",
+      "mixed"
+    ],
+    "native_diagnostic": "host timing of10complete fresh-parsing N100 distinct-signer calls per case; no IC performance or page-charge claim",
+    "native_diagnostic_results": [
+      {
+        "case": "batch.bip340.individual-fresh",
+        "mean_native_ms": 10.104
+      },
+      {
+        "case": "batch.bip340.transcript-pippenger-w4",
+        "mean_native_ms": 7.626
+      },
+      {
+        "case": "batch.bip340.transcript-pippenger-w5",
+        "mean_native_ms": 6.99
+      },
+      {
+        "case": "batch.bip340.transcript-pippenger-w6",
+        "mean_native_ms": 6.869
+      },
+      {
+        "case": "batch.bip340.transcript-pippenger-w7",
+        "mean_native_ms": 7.33
+      },
+      {
+        "case": "batch.bip340.transcript-signed-pippenger-w4",
+        "mean_native_ms": 7.502
+      },
+      {
+        "case": "batch.bip340.transcript-signed-pippenger-w5",
+        "mean_native_ms": 6.679
+      },
+      {
+        "case": "batch.bip340.transcript-signed-pippenger-w6",
+        "mean_native_ms": 6.262
+      },
+      {
+        "case": "batch.bip340.transcript-signed-pippenger-w7",
+        "mean_native_ms": 6.232
+      },
+      {
+        "case": "batch.bip340.transcript-glv-pippenger-w5",
+        "mean_native_ms": 6.65
+      },
+      {
+        "case": "batch.bip340.transcript-glv-pippenger-w6",
+        "mean_native_ms": 6.114
+      },
+      {
+        "case": "batch.bip340.transcript-glv-pippenger-w7",
+        "mean_native_ms": 5.736
+      },
+      {
+        "case": "batch.bip340.transcript-glv-pippenger-w8",
+        "mean_native_ms": 5.726
+      },
+      {
+        "case": "batch.bip340.transcript-straus",
+        "mean_native_ms": 13.204
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.individual-fresh",
+        "mean_native_ms": 18.811
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-pippenger-w4",
+        "mean_native_ms": 7.535
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-pippenger-w5",
+        "mean_native_ms": 6.947
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-pippenger-w6",
+        "mean_native_ms": 6.793
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-pippenger-w7",
+        "mean_native_ms": 7.3
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-signed-pippenger-w4",
+        "mean_native_ms": 7.507
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-signed-pippenger-w5",
+        "mean_native_ms": 6.686
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-signed-pippenger-w6",
+        "mean_native_ms": 6.237
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-signed-pippenger-w7",
+        "mean_native_ms": 6.205
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-glv-pippenger-w5",
+        "mean_native_ms": 6.668
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-glv-pippenger-w6",
+        "mean_native_ms": 6.099
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-glv-pippenger-w7",
+        "mean_native_ms": 5.749
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-glv-pippenger-w8",
+        "mean_native_ms": 5.749
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-straus",
+        "mean_native_ms": 13.03
+      }
+    ],
+    "encoding_bytes": 33,
+    "encodings_per_term": 2,
+    "term_bytes": 136,
+    "primary_N100_glv_window7_caller_bytes": 49818,
+    "max_N500_glv_window8_caller_plus_verdict_bytes": 221134,
+    "new_case_count": 8,
+    "ic_build_or_measurement": false,
+    "source_sha256": {
+      "crypto/algo/batch/src/ecdsa_explicit.rs": "8aaeac71f27f30c48df507e4c2c350439bb9da8fe3e704f01131b071732f482e",
+      "crypto/algo/batch/src/ecdsa_tests.rs": "93fc700cf6eede50afdc1b5d0a17103c300bae5192a46c5cef804b0f9924ee1e",
+      "crypto/algo/batch/src/lib.rs": "42533a47743c48b4cabc1420fc9bf6de301d35d24a6dbf43ae6ddf4c3a485c1a",
+      "crypto/algo/batch/src/msm.rs": "594dbb51542db44a1a35872de88b8ed555d0ffe28fb3d56090e452e5c3bf29a3",
+      "crypto/algo/batch/src/tests.rs": "723045aa11384dfcf798075e029f3b0fa1bacd2bd8e40b5b4cf6606fdd556c68",
+      "crypto/bench/cases/src/batch.rs": "4c1236e41687245bc99ae988e73f3866b513bca8b24f41063b3b15d2e74633cc",
+      "crypto/algo/secp256k1/vendor/k256/src/lib.rs": "cca7248880771b0a3e9934690eae0ee4397796e963552a376042b2b5423db1f9",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs": "4385dfef4189d82f68709ab5a4923737aaefc105480b24ac177bb2cf160922ed",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "3febd240eda7774d4c9ecb0d63162602db131b1f52772bc21a8c7ad9d598dbad",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/msm.rs": "a6bc7538bac19f8896689a944fd7c123f18c648e35d78cb21b85bee3b796c65e",
+      "crypto/algo/secp256k1/vendor/k256/VENDOR.md": "ae686f77208deeab6d3df3a265b890e78ff17b682a9c3fe532b954493bf27a01"
+    },
+    "native_log_sha256": {
+      "crypto/tmp/msm-glv.log": "6a25c16d778bca49b6612068c21381cfd960c7b37adb5df409f556a826a5f420",
+      "crypto/tmp/msm-glv-adapter.log": "8085fd7bd3a462820340c03061f4b12858207d9d48fff7aec20fcd1ad87a6906",
+      "crypto/tmp/msm-native-sweep.log": "428198609adc638c23f64195dd6db0c337579507929b8195984ca68c96794013"
+    }
+  },
+  "jacobian_msm_candidate_20261025": {
+    "baseline_newstack": "0b2a2595",
+    "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+    "upstream_code_copied": false,
+    "local_vendor_changes_authored_here": true,
+    "formula_reference": "https://www.hyperelliptic.org/EFD/g1p/auto-shortw-jacobian-0.html#addition-add-1998-cmo-2",
+    "vendor_scope": "opaque public-only accumulator wrapper; add identity/affine conversion/full Jacobian addition to existing private public accumulator; existing doubling, mixed addition, secret multiplication and field/scalar arithmetic unchanged",
+    "native_batch_passed": 16,
+    "native_adapter_batch_tests_passed": 3,
+    "native_diagnostic_passed": 1,
+    "native_secp_regression_results": [
+      "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "counts": [
+      1,
+      8,
+      32,
+      100,
+      128,
+      500
+    ],
+    "patterns": [
+      "valid",
+      "invalid",
+      "mixed"
+    ],
+    "native_diagnostic": "host timing of10complete fresh-parsing N100 distinct-signer calls per case; no IC performance or page-charge claim",
+    "native_diagnostic_results": [
+      {
+        "case": "batch.bip340.individual-fresh",
+        "mean_native_ms": 9.976
+      },
+      {
+        "case": "batch.bip340.transcript-pippenger-w4",
+        "mean_native_ms": 7.631
+      },
+      {
+        "case": "batch.bip340.transcript-pippenger-w5",
+        "mean_native_ms": 7.012
+      },
+      {
+        "case": "batch.bip340.transcript-pippenger-w6",
+        "mean_native_ms": 6.9
+      },
+      {
+        "case": "batch.bip340.transcript-pippenger-w7",
+        "mean_native_ms": 7.294
+      },
+      {
+        "case": "batch.bip340.transcript-signed-pippenger-w4",
+        "mean_native_ms": 7.542
+      },
+      {
+        "case": "batch.bip340.transcript-signed-pippenger-w5",
+        "mean_native_ms": 6.714
+      },
+      {
+        "case": "batch.bip340.transcript-signed-pippenger-w6",
+        "mean_native_ms": 6.234
+      },
+      {
+        "case": "batch.bip340.transcript-signed-pippenger-w7",
+        "mean_native_ms": 6.326
+      },
+      {
+        "case": "batch.bip340.transcript-glv-pippenger-w5",
+        "mean_native_ms": 6.742
+      },
+      {
+        "case": "batch.bip340.transcript-glv-pippenger-w6",
+        "mean_native_ms": 6.128
+      },
+      {
+        "case": "batch.bip340.transcript-glv-pippenger-w7",
+        "mean_native_ms": 5.887
+      },
+      {
+        "case": "batch.bip340.transcript-glv-pippenger-w8",
+        "mean_native_ms": 5.824
+      },
+      {
+        "case": "batch.bip340.transcript-jacobian-pippenger-w6",
+        "mean_native_ms": 5.364
+      },
+      {
+        "case": "batch.bip340.transcript-jacobian-pippenger-w7",
+        "mean_native_ms": 5.534
+      },
+      {
+        "case": "batch.bip340.transcript-jacobian-glv-pippenger-w7",
+        "mean_native_ms": 4.998
+      },
+      {
+        "case": "batch.bip340.transcript-jacobian-glv-pippenger-w8",
+        "mean_native_ms": 5.188
+      },
+      {
+        "case": "batch.bip340.transcript-straus",
+        "mean_native_ms": 13.465
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.individual-fresh",
+        "mean_native_ms": 18.892
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-pippenger-w4",
+        "mean_native_ms": 7.614
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-pippenger-w5",
+        "mean_native_ms": 6.946
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-pippenger-w6",
+        "mean_native_ms": 6.85
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-pippenger-w7",
+        "mean_native_ms": 7.244
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-signed-pippenger-w4",
+        "mean_native_ms": 7.513
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-signed-pippenger-w5",
+        "mean_native_ms": 6.66
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-signed-pippenger-w6",
+        "mean_native_ms": 6.19
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-signed-pippenger-w7",
+        "mean_native_ms": 6.189
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-glv-pippenger-w5",
+        "mean_native_ms": 6.765
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-glv-pippenger-w6",
+        "mean_native_ms": 6.113
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-glv-pippenger-w7",
+        "mean_native_ms": 5.823
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-glv-pippenger-w8",
+        "mean_native_ms": 5.767
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w6",
+        "mean_native_ms": 5.25
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w7",
+        "mean_native_ms": 5.41
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w7",
+        "mean_native_ms": 5.05
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w8",
+        "mean_native_ms": 5.154
+      },
+      {
+        "case": "batch.ecdsa-explicit-r.transcript-straus",
+        "mean_native_ms": 13.02
+      }
+    ],
+    "encoding_bytes": 33,
+    "term_bytes": 136,
+    "jacobian_point_bytes": 152,
+    "primary_N100_jacobian_glv_window7_caller_bytes": 50330,
+    "primary_N100_jacobian_signed_window6_caller_bytes": 38833,
+    "max_N500_jacobian_glv_window8_caller_plus_verdict_bytes": 222158,
+    "new_case_count": 8,
+    "total_family_cases": 40,
+    "ic_build_or_measurement": false,
+    "source_sha256": {
+      "crypto/algo/batch/src/ecdsa_explicit.rs": "2a392901ee7dcbe7615f9f6a05b4a3791a3c9f3efd0bf9b3129158e031f83595",
+      "crypto/algo/batch/src/ecdsa_tests.rs": "d158e7cc9d057ce1960e835c95083834b2cf454285018608ee73685fd1f45216",
+      "crypto/algo/batch/src/lib.rs": "d0d158755ca26b4470f9c35f1b6ffff298cc8bdf80e7ebb24196d6ca2a9404c5",
+      "crypto/algo/batch/src/msm.rs": "2f91e1c21867675dcd8e18c8522d97add9620275cbe1942b9ec4bcdfe66b478a",
+      "crypto/algo/batch/src/tests.rs": "baea0c2f1589ec5766f5498d67da870c347fbbd8c0ec410553ffed68a660f63a",
+      "crypto/bench/cases/src/batch.rs": "f6e1f5cc8602c67744adbb0a7ba25aac1a37de7b6b8401eb9e580ecc99f8286d",
+      "crypto/algo/secp256k1/vendor/k256/src/lib.rs": "7e5d14492a9ea312f05b53105eee65b6ec42dbf0a7d7351a86a815669175e06e",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs": "bb232416e505a82156e40f80eb52396a87e1c40d149a15ac44fa6b3fa702100a",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "c455c1473b2b9aece786794f418edaa73ecbb49eecf824c3bf83a81b7152ed10",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/msm.rs": "9fdfe3e5638a4b67ad8df65581799af97b203135a8f052850b84b3736dc6f073",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic/public_jacobian.rs": "ecc97f4c48e441ea2cf6d1ba6e638bb1bc160816fffde8fa2d1f4a595a19f0bc",
+      "crypto/algo/secp256k1/vendor/k256/VENDOR.md": "62efde54f3174a2c28e383b599f185341a296a4a982e07bb8346b66b01f36216"
+    },
+    "native_log_sha256": {
+      "crypto/tmp/msm-jacobian.log": "e2ff4e8a33ab456cf608bda467789efaa67e63079acb83ffffba8566e54a0cf7",
+      "crypto/tmp/msm-jacobian-adapter.log": "cd10b535440308b709e9918f5ea52d82d3fbb47f9ec38302b2a1a9d2c11104e3",
+      "crypto/tmp/msm-jacobian-native-sweep.log": "f26476c578652d8291ca9f0f929ec2eb84bee13e8db535ca717384c8115bc776",
+      "crypto/tmp/msm-secp-regression.log": "d9e0974ca79ac74034780a93459818eef3ed1c39d110a21bdf8503bf69ec7b48"
+    }
+  },
+  "schnorr_coordinate_hints_20261025": {
+    "baseline_newstack": "3c9dc99631f7ae3f8aaaf8aaf0ad76fe21626ef0",
+    "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+    "upstream_code_copied": false,
+    "variants": [
+      "mandatory checked even publicY; nonce decompressed normally in batch",
+      "checked even publicY+nonceY; no square-root decompression in batch",
+      "direct public field equation primary; checked uncompressed SEC1 control",
+      "efficient independent verification with original joint multiplication; checked nonce point comparison for P+R",
+      "full all-row fallback preserving and rechecking every supplied hint"
+    ],
+    "invariants": [
+      "standard public X32, signature R.X32||S32 and arbitrary message bytes unchanged",
+      "canonical x/y<p, even y, y\u00b2=x\u00b3+7; only validated finite curve points constructed",
+      "canonical s<n including zero",
+      "complete original framed transcript/challenge and deterministic/randomized coefficient contracts unchanged",
+      "all raw validation and point construction occur in verification call; no prior key or result cache",
+      "no changes to signing, scalar/field arithmetic, group formulas or SDK"
+    ],
+    "native_command": "source tools/env.sh; CARGO_TARGET_DIR=$PWD/crypto/tmp/schnorr-hints-target TMPDIR=$PWD/crypto/tmp/schnorr-hints-temp cargo test --manifest-path crypto/Cargo.toml -p cdk-rsx-crypto-batch -p cdk-rsx-crypto-secp256k1 --offline --locked -j4 -- --nocapture",
+    "native_results": [
+      "test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.37s",
+      "test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "counts": [
+      1,
+      8,
+      32,
+      100,
+      128,
+      500
+    ],
+    "primary_message_bytes": [
+      32,
+      256
+    ],
+    "additional_message_bytes": [
+      0,
+      1,
+      7,
+      31,
+      33,
+      63,
+      64,
+      65,
+      255,
+      257,
+      512,
+      2048,
+      8192
+    ],
+    "patterns": [
+      "valid",
+      "changed-message invalid",
+      "mixed",
+      "malformed/odd/noncanonical/bad coordinate hints"
+    ],
+    "ic_build_or_measurement": false,
+    "performance_claim": false,
+    "source_sha256": {
+      "crypto/algo/batch/src/lib.rs": "787f3c4b8dcfd4b362d82d8d87919aab43da713be0216437ae6dcdfbe762340a",
+      "crypto/algo/batch/src/schnorr_hints.rs": "1e617803b199ced88b611860e79bef3b8334dcdcfa802ccd129e9c2244eaa7fd",
+      "crypto/algo/batch/src/schnorr_hints/tests.rs": "2e82bf7aa5b0a025d73b0f3133f937083b49ecce5ecbbd83b52abf77a7f7b7a9",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_hints.rs": "1ef75709e9f18df446d265043024ca29fc000529df6626cbf999171e29cc4ecd",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "9b52d2c926e7c9eb9c9a45c53b941c266123feadbf3919b820ab0b3bac1b7a52",
+      "crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs": "f5495eb96548ae1b916bd3911cb805b1fe8f8c376f0dcdbf99e107f116a9ce37",
+      "crypto/algo/secp256k1/vendor/k256/src/lib.rs": "1db6586c313f11578fb7b9f8c3f8b13a4b34d585476c1f0017eeef21bd054bd6",
+      "crypto/algo/batch/README.md": "cd29b3615686e451b7dbdcb5b8a5c16b30354e00d0dada28ec765a842f49d3f2",
+      "crypto/algo/secp256k1/vendor/k256/VENDOR.md": "b6a71742a1d13cd37e4b9fe12669df76ec5077f4edfca39012c9778b015f05b5"
+    },
+    "native_log_sha256": "64a8c439a90801b8c0eeda0269679d96f69765d6fd8ffe2f6cb9547036fb4bbd"
+  },
+  "schnorr_fixed_challenge_tag_20261025": {
+    "baseline_newstack": "44097a449d5bf9d7f1e25dcd8548b3f3a6e25851",
+    "change": "reuse exact fixed BIP0340/challenge digest bytes from crypto/algo/secp256k1/src/schnorr.rs; do not recompute SHA256(tag) per record",
+    "semantics": "challenge prefix, original signed bytes, full batch transcript, weights and validation unchanged; no runtime constant validation",
+    "test": "literal SHA256 tag check, old/new challenge comparison at8message lengths, official BIP340 and full batch suite",
+    "native_results": [
+      "test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.37s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "native_log_sha256": "d4b67c9dfb364a37ce4718dbe84854dc248b2e5153b8521ddccc0357c8b8f756",
+    "source_sha256": {
+      "crypto/algo/batch/src/lib.rs": "628e47cea4d647632022c869c85a708356488641c37458a23404beffeb324ce1",
+      "crypto/algo/batch/src/tests.rs": "4865a387479d769a8a5f38542f997836bcbf764138875cfdbd6dad85ae1b5329"
+    },
+    "ic_build_or_measurement": false
   }
 }

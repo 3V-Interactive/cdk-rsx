@@ -126,6 +126,7 @@ use zeroize::Zeroize;
 use crate::constants;
 
 use crate::field::FieldElement;
+mod halving;
 use crate::scalar::{clamp_integer, Scalar};
 
 use crate::montgomery::MontgomeryPoint;
@@ -541,6 +542,20 @@ impl EdwardsPoint {
         }
     }
 
+    /// Affine conversion for public inputs; freshly decoded Edwards points
+    /// already have Z=1 and need no inversion.
+    pub(crate) fn as_affine_niels_vartime(&self) -> AffineNielsPoint {
+        if bool::from(self.Z.ct_eq(&FieldElement::ONE)) {
+            AffineNielsPoint {
+                y_plus_x: &self.Y + &self.X,
+                y_minus_x: &self.Y - &self.X,
+                xy2d: &self.T * &constants::EDWARDS_D2,
+            }
+        } else {
+            self.as_affine_niels()
+        }
+    }
+
     /// Convert this `EdwardsPoint` on the Edwards model to the
     /// corresponding `MontgomeryPoint` on the Montgomery model.
     ///
@@ -857,6 +872,28 @@ impl VartimeMultiscalarMul for EdwardsPoint {
         } else {
             crate::backend::pippenger_optional_multiscalar_mul(scalars, points)
         }
+    }
+}
+
+#[cfg(feature = "alloc")]
+impl EdwardsPoint {
+    /// Public-input serial Pippenger using affine Niels additions.
+    ///
+    /// The explicit window must be 4..=8. Input iterators must report exact,
+    /// equal lengths. Freshly decoded points need no field inversions during
+    /// preparation; other projective inputs are individually normalized. All
+    /// digit and bucket scratch allocation is included in this call. This
+    /// experimental control deliberately selects the serial backend.
+    pub fn vartime_multiscalar_mul_affine<I, J>(scalars: I, points: J, window: usize) -> Self
+    where
+        I: IntoIterator,
+        I::Item: Borrow<Scalar>,
+        J: IntoIterator,
+        J::Item: Borrow<EdwardsPoint>,
+    {
+        crate::backend::serial::scalar_mul::pippenger::multiscalar_mul_affine(
+            scalars, points, window,
+        )
     }
 }
 
@@ -1325,6 +1362,16 @@ impl EdwardsPoint {
     /// ```
     pub fn is_torsion_free(&self) -> bool {
         (self * constants::BASEPOINT_ORDER_PRIVATE).is_identity()
+    }
+
+    /// Test exact prime-subgroup membership using point halving.
+    ///
+    /// This is a variable-time alternative to [`Self::is_torsion_free`], for
+    /// public verification inputs only. It accepts the identity and rejects
+    /// every point with a nonzero torsion component. No random batch test or
+    /// cofactor-cleared acceptance is involved.
+    pub fn is_torsion_free_vartime(&self) -> bool {
+        halving::is_torsion_free(self)
     }
 }
 

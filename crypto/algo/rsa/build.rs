@@ -46,7 +46,10 @@ fn main() {
         .flag_if_supported("-fdata-sections")
         .file("src/baseline.c")
         .file("src/optimized.c")
-        .file("src/montmul.c");
+        .file("src/montmul.c")
+        .file("src/public.c")
+        .file("src/compact.c")
+        .file("src/public_montmul.c");
     if target.starts_with("wasm64") {
         build.compiler(wasm_compiler());
         build

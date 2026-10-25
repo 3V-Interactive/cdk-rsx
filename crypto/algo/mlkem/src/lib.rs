@@ -38,8 +38,15 @@ macro_rules! parameter_set {
             pub const SECRET_KEY_BYTES: usize = kem::DK_LEN;
             pub const CIPHERTEXT_BYTES: usize = kem::CT_LEN;
 
+            /// Explicit secret-key export carrier, erased when it is dropped.
+            pub type SecretKeyBytes = Zeroizing<[u8; SECRET_KEY_BYTES]>;
+
             pub struct EncapsulationKey(kem::EncapsKey);
             pub struct DecapsulationKey(kem::DecapsKey);
+            /// Expanded key for explicit reuse; includes the public matrix.
+            pub struct PreparedEncapsulationKey(kem::PreparedEncapsKey);
+            /// Expanded key for explicit reuse; secret fields erase on drop.
+            pub struct PreparedDecapsulationKey(kem::PreparedDecapsKey);
             #[derive(Clone)]
             pub struct Ciphertext(kem::CipherText);
             pub struct KeyPair {
@@ -68,6 +75,15 @@ macro_rules! parameter_set {
             }
 
             impl EncapsulationKey {
+                /// Expand an already validated key. Include this preparation in
+                /// the cost of a complete operation or same-call cohort.
+                pub fn prepare(&self) -> PreparedEncapsulationKey {
+                    PreparedEncapsulationKey(self.0.prepare())
+                }
+                /// Borrow the canonical public encoding without a copy or wipe.
+                pub fn as_bytes(&self) -> &[u8; PUBLIC_KEY_BYTES] {
+                    self.0.as_ref()
+                }
                 pub fn from_bytes(bytes: &[u8]) -> Result<Self, Error> {
                     let bytes = bytes.try_into().map_err(|_| Error::Length)?;
                     kem::EncapsKey::try_from_bytes(bytes)
@@ -75,7 +91,7 @@ macro_rules! parameter_set {
                         .map_err(|_| Error::InvalidKey)
                 }
                 pub fn to_bytes(&self) -> [u8; PUBLIC_KEY_BYTES] {
-                    self.0.clone().into_bytes()
+                    *self.as_bytes()
                 }
                 pub fn encapsulate<R: CryptoRng + RngCore>(
                     &self,
@@ -102,6 +118,10 @@ macro_rules! parameter_set {
             }
 
             impl DecapsulationKey {
+                /// Expand an already validated key into a context that wipes on drop.
+                pub fn prepare(&self) -> PreparedDecapsulationKey {
+                    PreparedDecapsulationKey(self.0.prepare())
+                }
                 pub fn from_bytes(bytes: &[u8]) -> Result<Self, Error> {
                     let bytes = bytes.try_into().map_err(|_| Error::Length)?;
                     kem::DecapsKey::try_from_bytes(bytes)
@@ -110,8 +130,8 @@ macro_rules! parameter_set {
                 }
                 /// Explicit sensitive export. The returned copy erases on drop;
                 /// this does not promise erasure of all compiler temporaries.
-                pub fn to_bytes(&self) -> Zeroizing<[u8; SECRET_KEY_BYTES]> {
-                    Zeroizing::new(self.0.clone().into_bytes())
+                pub fn to_bytes(&self) -> SecretKeyBytes {
+                    Zeroizing::new(*self.0.as_ref())
                 }
                 pub fn decapsulate(&self, ciphertext: &Ciphertext) -> Result<SharedSecret, Error> {
                     self.0
@@ -121,7 +141,46 @@ macro_rules! parameter_set {
                 }
             }
 
+            impl PreparedEncapsulationKey {
+                /// Each real encapsulation requires fresh caller-provided CSPRNG output.
+                pub fn encapsulate<R: CryptoRng + RngCore>(
+                    &self,
+                    rng: &mut R,
+                ) -> Result<(Ciphertext, SharedSecret), Error> {
+                    let (secret, ciphertext) = self
+                        .0
+                        .try_encaps_with_rng(rng)
+                        .map_err(|_| Error::Randomness)?;
+                    Ok((
+                        Ciphertext(ciphertext),
+                        SharedSecret(Zeroizing::new(secret.into_bytes())),
+                    ))
+                }
+                /// Deterministic FIPS primitive; public benchmark entropy is not secure.
+                pub fn encapsulate_from_seed(&self, m: &[u8; 32]) -> (Ciphertext, SharedSecret) {
+                    let (secret, ciphertext) = self.0.encaps_from_seed(m);
+                    (
+                        Ciphertext(ciphertext),
+                        SharedSecret(Zeroizing::new(secret.into_bytes())),
+                    )
+                }
+            }
+
+            impl PreparedDecapsulationKey {
+                /// Preserve implicit rejection: corrupt ciphertexts return a key.
+                pub fn decapsulate(&self, ciphertext: &Ciphertext) -> Result<SharedSecret, Error> {
+                    self.0
+                        .try_decaps(&ciphertext.0)
+                        .map(|s| SharedSecret(Zeroizing::new(s.into_bytes())))
+                        .map_err(|_| Error::Decapsulation)
+                }
+            }
+
             impl Ciphertext {
+                /// Borrow the exact ciphertext encoding without a copy or wipe.
+                pub fn as_bytes(&self) -> &[u8; CIPHERTEXT_BYTES] {
+                    self.0.as_ref()
+                }
                 pub fn from_bytes(bytes: &[u8]) -> Result<Self, Error> {
                     let bytes = bytes.try_into().map_err(|_| Error::Length)?;
                     kem::CipherText::try_from_bytes(bytes)
@@ -129,7 +188,7 @@ macro_rules! parameter_set {
                         .map_err(|_| Error::Length)
                 }
                 pub fn to_bytes(&self) -> [u8; CIPHERTEXT_BYTES] {
-                    self.0.clone().into_bytes()
+                    *self.as_bytes()
                 }
             }
         }

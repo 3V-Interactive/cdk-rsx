@@ -1,7 +1,10 @@
 //! Public Wire records; counters are exact unsigned integers.
 #[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
 #[serde(crate = "cdk_rsx::serde")]
-pub struct CaseInfo { pub id: String, pub description: String }
+pub struct CaseInfo {
+    pub id: String,
+    pub description: String,
+}
 
 #[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
 #[serde(crate = "cdk_rsx::serde")]
@@ -87,7 +90,9 @@ pub struct LiveBulkVerified {
     pub body_instructions: u64,
 }
 
-#[derive(Clone, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[derive(
+    Clone, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug,
+)]
 #[serde(crate = "cdk_rsx::serde")]
 pub struct FreshEcdsaItem {
     pub public_key: Vec<u8>,
@@ -109,5 +114,56 @@ pub struct FreshEcdsaReport {
     pub item_errors: Vec<u8>,
     pub native_tables_built: u16,
     pub within_call_key_reuses: u16,
+    pub batch_workspace_capacity: u16,
+    pub batch_workspace_bytes: u64,
+    pub batch_completed_tiles: u16,
+    pub batch_error_index: Option<u16>,
+    /// 0:none;1:wrong inverse;2:other atomic admission failure.
+    pub batch_error_code: u8,
+    pub fallback_used: bool,
+    pub body_instructions: u64,
+}
+
+#[derive(
+    Clone, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug,
+)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct FreshSchnorrItem {
+    pub public_x: [u8; 32],
+    pub message: [u8; 32],
+    pub signature: Vec<u8>,
+    pub public_y: Option<[u8; 32]>,
+    pub nonce_y: Option<[u8; 32]>,
+}
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct FreshSchnorrReport {
+    pub ok: bool,
+    pub error: String,
+    pub control: bool,
+    pub backend: u8,
+    pub logical_operations: u16,
+    /// Aggregate success marks every row accepted under the batch policy;
+    /// individual_checks says when exact single-row verification was performed.
+    pub verified: Vec<bool>,
+    /// 0:equation verdict;1:invalid/missing coordinate hint;2:crypto input.
+    pub item_errors: Vec<u8>,
+    pub aggregate_attempts: u16,
+    pub aggregate_accepted: Option<bool>,
+    /// 0:none;1:coordinate hint;2:crypto input;3:shape/workspace/other.
+    pub aggregate_error_code: u8,
+    pub aggregate_error_index: Option<u16>,
+    pub individual_checks: u16,
+    pub fallback_used: bool,
+    pub supplied_public_hints: u16,
+    pub supplied_nonce_hints: u16,
+    pub prior_call_preparation: bool,
+    pub workspace_terms: u16,
+    pub workspace_encodings: u16,
+    pub workspace_buckets: u16,
+    /// Requested backing storage for terms, encodings and selected buckets;
+    /// excludes input/descriptor/output buffers and allocator metadata.
+    pub workspace_bytes: u64,
     pub body_instructions: u64,
 }

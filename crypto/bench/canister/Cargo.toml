@@ -16,3 +16,14 @@ cdk-rsx-platform = { path = "../../../cdk-rsx/ver1/crates/cdk-rsx-platform" }
 cdk-rsx-crypto-bench-api = { path = "../api" }
 cdk-rsx-crypto-bench-cases = { path = "../cases" }
 cdk-rsx-crypto-secp256k1 = { path = "../../algo/secp256k1" }
+cdk-rsx-crypto-batch = { path = "../../algo/batch" }
+cdk-rsx-crypto-symmetric = { path = "../../algo/symmetric" }
+zeroize = { version = "=1.9.1", default-features = false }
+
+[features]
+generator-window14 = ["cdk-rsx-crypto-secp256k1/generator-window14", "cdk-rsx-crypto-bench-cases/generator-window14"]
+dalek-serial32 = ["cdk-rsx-crypto-bench-cases/dalek-serial32"]
+dalek-serial64 = ["cdk-rsx-crypto-bench-cases/dalek-serial64"]
+dalek-fiat32 = ["cdk-rsx-crypto-bench-cases/dalek-fiat32"]
+dalek-fiat64 = ["cdk-rsx-crypto-bench-cases/dalek-fiat64"]
+x25519-inline-select = ["cdk-rsx-crypto-bench-cases/x25519-inline-select"]

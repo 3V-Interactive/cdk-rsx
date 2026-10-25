@@ -7,12 +7,12 @@ pub const INITIAL256: [u32; 8] = [
 ];
 
 #[inline(always)]
-fn sigma0(x: u32) -> u32 {
+const fn sigma0(x: u32) -> u32 {
     x.rotate_right(7) ^ x.rotate_right(18) ^ (x >> 3)
 }
 
 #[inline(always)]
-fn sigma1(x: u32) -> u32 {
+const fn sigma1(x: u32) -> u32 {
     x.rotate_right(17) ^ x.rotate_right(19) ^ (x >> 10)
 }
 
@@ -23,6 +23,13 @@ pub fn compress256(state: &mut [u32; 8], block: &[u8; 64]) {
     for (word, bytes) in w.iter_mut().zip(block.chunks_exact(4)) {
         *word = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
     }
+    compress256_words(state, w);
+}
+
+// The word carrier also serves HMAC's fixed outer block without serializing
+// the inner digest to bytes only to decode those bytes again.
+#[inline(always)]
+pub(crate) const fn compress256_words(state: &mut [u32; 8], mut w: [u32; 16]) {
     let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = *state;
 
     // Constant indices and rotated variable names let LLVM keep the rolling
@@ -117,9 +124,14 @@ pub fn compress256(state: &mut [u32; 8], block: &[u8; 64]) {
     round!(62, c, d, e, f, g, h, a, b, 0xbef9a3f7);
     round!(63, b, c, d, e, f, g, h, a, 0xc67178f2);
 
-    for (current, next) in state.iter_mut().zip([a, b, c, d, e, f, g, h]) {
-        *current = current.wrapping_add(next);
-    }
+    state[0] = state[0].wrapping_add(a);
+    state[1] = state[1].wrapping_add(b);
+    state[2] = state[2].wrapping_add(c);
+    state[3] = state[3].wrapping_add(d);
+    state[4] = state[4].wrapping_add(e);
+    state[5] = state[5].wrapping_add(f);
+    state[6] = state[6].wrapping_add(g);
+    state[7] = state[7].wrapping_add(h);
 }
 
 // This leaf kernel keeps the padding buffer off the fixed-size and empty paths.
@@ -278,7 +290,8 @@ impl Sha256 {
                 return Ok(());
             }
             compress256(&mut self.words, &self.tail);
-            self.tail.fill(0);
+            // Future updates overwrite the next live prefix; finalize writes
+            // every padding byte. Drop still erases the entire owned buffer.
         }
         let mut blocks = input.chunks_exact(64);
         for block in &mut blocks {
@@ -287,7 +300,7 @@ impl Sha256 {
         self.tail[..blocks.remainder().len()].copy_from_slice(blocks.remainder());
         Ok(())
     }
-    pub fn finalize(mut self) -> [u8; 32] {
+    pub(crate) fn finalize_words(&mut self) -> &[u32; 8] {
         let used = self.length as usize % 64;
         self.tail[used] = 0x80;
         self.tail[used + 1..].fill(0);
@@ -297,8 +310,12 @@ impl Sha256 {
         }
         self.tail[56..].copy_from_slice(&(self.length * 8).to_be_bytes());
         compress256(&mut self.words, &self.tail);
+        &self.words
+    }
+    pub fn finalize(mut self) -> [u8; 32] {
+        let words = self.finalize_words();
         let mut out = [0; 32];
-        for (word, bytes) in self.words.iter().zip(out.chunks_exact_mut(4)) {
+        for (word, bytes) in words.iter().zip(out.chunks_exact_mut(4)) {
             bytes.copy_from_slice(&word.to_be_bytes());
         }
         out

@@ -43,6 +43,22 @@ independent ChaCha20Poly1305 object requires caller-owned unique 12-byte nonces;
 use distinct contexts for directions and purposes. It is not HPKE Seal and
 does not provide replay admission or transport ordering.
 
+The optional `experimental-batch-inversion` feature exposes caller-scratch
+cohorts in `experimental`. Each sender still derives an independent ephemeral
+key from its own supplied IKM, forms its exact KEM transcript and constructs its
+own non-cloneable sequence-zero context. Batched public generation shares one
+final Edwards-to-Montgomery inversion; independent DH ladders share a second
+final inversion. `import_recipients_batch` constructs matched recipient keys
+from raw secrets, and `setup_receivers_batch` accepts those checked keys or an
+explicit common epoch key. Each all-zero DH rejects only its own record.
+
+All slice lengths are checked before caller buffers change. Secret-derived
+curve scratch is cleared before return; sender secret slots are also cleared.
+Scratch remains private and synchronous. Outputs and buffers are caller-owned,
+and the primitives allocate no memory. These APIs remain experimental pending
+matched installed-Wasm measurements; they do not combine contexts, reuse
+ephemeral keys or change HPKE's ordered nonce semantics.
+
 ## Provenance and controls
 
 The fixed-suite port follows the HPKE 0.13.0 transcript and Showtime's prepared

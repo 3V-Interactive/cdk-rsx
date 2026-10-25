@@ -87,6 +87,56 @@ impl SecretKey {
 #[cfg(feature = "experimental-batch-inversion")]
 pub use curve25519_dalek::montgomery::MontgomeryBatchScratch as BatchScratch;
 
+/// Experimental independent public derivations sharing their final map
+/// inversion. The existing constant-time fixed-base multiplication is retained.
+/// Length failures leave outputs and scratch untouched; successful calls clear
+/// secret-derived scratch before returning.
+#[cfg(feature = "experimental-batch-inversion")]
+pub fn public_keys_batch_experimental<'a>(
+    secrets: impl ExactSizeIterator<Item = &'a SecretKey>,
+    output: &mut [[u8; 32]],
+    scratch: &mut [BatchScratch],
+) -> Result<(), Error> {
+    if secrets.len() != output.len() || output.len() != scratch.len() {
+        return Err(Error::Bounds);
+    }
+    curve25519_dalek::montgomery::MontgomeryPoint::mul_base_clamped_batch(
+        secrets.map(|secret| secret.0.to_bytes()),
+        scratch,
+        |i, bytes| output[i] = bytes,
+    );
+    Ok(())
+}
+
+/// Experimental independent local-secret/peer pairs with caller-owned scratch.
+/// Every all-zero result is checked separately. The synchronous consumer runs
+/// once per record, in reverse index order, and owns its checked shared secret.
+/// A length failure leaves scratch untouched and does not invoke the consumer.
+#[cfg(feature = "experimental-batch-inversion")]
+pub fn agree_batch_independent_experimental<'a>(
+    inputs: impl ExactSizeIterator<Item = (&'a SecretKey, PublicKey)>,
+    scratch: &mut [BatchScratch],
+    mut consume: impl FnMut(usize, Result<SharedSecret, Error>),
+) -> Result<(), Error> {
+    if inputs.len() != scratch.len() {
+        return Err(Error::Bounds);
+    }
+    curve25519_dalek::montgomery::MontgomeryPoint::mul_clamped_batch_independent(
+        inputs.map(|(secret, public)| (secret.0.to_bytes(), public.0)),
+        scratch,
+        |i, mut bytes| {
+            let shared = if bool::from(bytes.ct_eq(&[0u8; 32])) {
+                Err(Error::NonContributory)
+            } else {
+                Ok(SharedSecret(bytes))
+            };
+            bytes.zeroize();
+            consume(i, shared);
+        },
+    );
+    Ok(())
+}
+
 pub struct SharedSecret([u8; 32]);
 
 impl SharedSecret {
@@ -197,5 +247,70 @@ mod tests {
         secret
             .agree_batch_experimental(&[], &mut [], &mut [], &mut [])
             .unwrap();
+    }
+
+    #[cfg(feature = "experimental-batch-inversion")]
+    #[test]
+    fn independent_batches_match_hundred_fresh_scalar_operations() {
+        const N: usize = 100;
+        let secrets: [SecretKey; N] =
+            core::array::from_fn(|i| SecretKey::from_bytes([i as u8; 32]));
+        let mut public = [[0xa5; 32]; N];
+        let mut scratch: [BatchScratch; N] = core::array::from_fn(|_| BatchScratch::default());
+        public_keys_batch_experimental(secrets.iter(), &mut public, &mut scratch).unwrap();
+        for i in 0..N {
+            assert_eq!(&public[i], secrets[i].public_key().as_bytes());
+        }
+        // Include low-order, noncanonical, high-bit and twist encodings. RFC
+        // 7748 permits their bytes; each individual zero result must reject.
+        public[0] = [0; 32];
+        public[1] = [0; 32];
+        public[1][0] = 1;
+        public[2] = [0xff; 32];
+        public[2][0] = 0xed; // p, equivalent to zero.
+        public[2][31] = 0x7f;
+        public[3] = public[4];
+        public[3][31] ^= 0x80;
+        public[7] = [2; 32];
+        let mut calls = [false; N];
+        agree_batch_independent_experimental(
+            secrets
+                .iter()
+                .zip(public)
+                .map(|(secret, peer)| (secret, PublicKey::from_bytes(peer))),
+            &mut scratch,
+            |i, result| {
+                assert!(!calls[i]);
+                calls[i] = true;
+                match (result, secrets[i].agree(&PublicKey::from_bytes(public[i]))) {
+                    (Ok(batch), Ok(single)) => assert_eq!(batch.as_bytes(), single.as_bytes()),
+                    (Err(batch), Err(single)) => assert_eq!(batch, single),
+                    _ => panic!("different result at {i}"),
+                }
+            },
+        )
+        .unwrap();
+        assert!(calls.into_iter().all(|called| called));
+        let saved = public;
+        assert_eq!(
+            public_keys_batch_experimental(secrets[..N - 1].iter(), &mut public, &mut scratch),
+            Err(Error::Bounds)
+        );
+        assert_eq!(public, saved);
+        assert_eq!(
+            agree_batch_independent_experimental(
+                secrets[..N - 1]
+                    .iter()
+                    .map(|secret| (secret, PublicKey::from_bytes([0; 32]))),
+                &mut scratch,
+                |_, _| panic!("bounds consumer")
+            ),
+            Err(Error::Bounds)
+        );
+        public_keys_batch_experimental(core::iter::empty(), &mut [], &mut []).unwrap();
+        agree_batch_independent_experimental(core::iter::empty(), &mut [], |_, _| {
+            panic!("empty consumer")
+        })
+        .unwrap();
     }
 }

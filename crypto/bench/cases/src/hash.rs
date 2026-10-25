@@ -2,6 +2,7 @@
 use cdk_rsx_crypto_bench_api::{Case, Operation, Params, Pattern};
 use cdk_rsx_crypto_hash as h;
 use std::hint::black_box;
+mod user_key;
 
 const CONTEXT: &str = "newstack crypto benchmark 2026-10-25 key derivation";
 #[derive(Clone, Copy)]
@@ -14,6 +15,7 @@ enum Kind {
     Sha512,
     Sha512Reference,
     Compress512,
+    Compress512Reference,
     Blake3,
     Blake3Portable,
     Blake3Keyed,
@@ -28,12 +30,22 @@ enum Kind {
     Hmac256Reference,
     Hmac256Prepared,
     Hmac256Verify,
+    Hmac256SameKeyFresh,
+    Hmac256SameKeyBulk,
     Hmac512,
+    Hmac512Reference,
     Hmac512Prepared,
+    Hmac512SameKeyFresh,
+    Hmac512SameKeyBulk,
     HkdfExtract,
+    HkdfExtractNoSalt,
+    HkdfExtractNoSaltReference,
     HkdfFull,
+    HkdfFullBulkSalt,
     HkdfExpand,
     HkdfExpandPrepared,
+    HkdfExpandSamePrkFresh,
+    HkdfExpandSamePrkBulk,
 }
 enum Prepared {
     None,
@@ -90,10 +102,14 @@ fn compress256(input: &[u8], reference: bool) -> [u8; 32] {
     }
     out
 }
-fn compress512(input: &[u8]) -> [u8; 64] {
+fn compress512(input: &[u8], reference: bool) -> [u8; 64] {
     let mut state = h::INITIAL512;
     for block in input.chunks_exact(128) {
-        h::compress512(&mut state, block.try_into().expect("block"));
+        if reference {
+            h::baseline::compress512(&mut state, block.try_into().expect("block"));
+        } else {
+            h::compress512(&mut state, block.try_into().expect("block"));
+        }
     }
     let mut out = [0; 64];
     for (word, bytes) in state.iter().zip(out.chunks_mut(8)) {
@@ -117,7 +133,7 @@ fn prepare(params: &Params, kind: Kind) -> Result<Box<dyn Operation>, String> {
     {
         return Err("SHA-256 compression needs a positive multiple of 64 bytes".into());
     }
-    if matches!(kind, Kind::Compress512)
+    if matches!(kind, Kind::Compress512 | Kind::Compress512Reference)
         && (params.message_len == 0 || params.message_len % 128 != 0)
     {
         return Err("SHA-512 compression needs a positive multiple of 128 bytes".into());
@@ -128,7 +144,20 @@ fn prepare(params: &Params, kind: Kind) -> Result<Box<dyn Operation>, String> {
             .seed
             .wrapping_add(if params.distinct { i as u64 } else { 0 });
         let input = fill(seed, params.message_len);
-        let key: [u8; 32] = fill(seed ^ 0xa8a6f1932319, 32).try_into().expect("key");
+        let key_seed = if matches!(
+            kind,
+            Kind::Hmac256SameKeyFresh
+                | Kind::Hmac256SameKeyBulk
+                | Kind::Hmac512SameKeyFresh
+                | Kind::Hmac512SameKeyBulk
+                | Kind::HkdfExpandSamePrkFresh
+                | Kind::HkdfExpandSamePrkBulk
+        ) {
+            params.seed
+        } else {
+            seed
+        };
+        let key: [u8; 32] = fill(key_seed ^ 0xa8a6f1932319, 32).try_into().expect("key");
         let mut expected = [0; 64];
         match kind {
             Kind::Sha256 | Kind::Sha256Reference | Kind::Sha256Stream => {
@@ -138,7 +167,7 @@ fn prepare(params: &Params, kind: Kind) -> Result<Box<dyn Operation>, String> {
                 digest32(&mut expected, compress256(&input, true))
             }
             Kind::Sha512 | Kind::Sha512Reference => expected = h::baseline::sha512(&input),
-            Kind::Compress512 => expected = compress512(&input),
+            Kind::Compress512 | Kind::Compress512Reference => expected = compress512(&input, true),
             Kind::Blake3 | Kind::Blake3Portable => {
                 digest32(&mut expected, *h::blake3::hash(&input).as_bytes())
             }
@@ -157,18 +186,28 @@ fn prepare(params: &Params, kind: Kind) -> Result<Box<dyn Operation>, String> {
             Kind::Hmac256
             | Kind::Hmac256Reference
             | Kind::Hmac256Prepared
-            | Kind::Hmac256Verify => {
+            | Kind::Hmac256Verify
+            | Kind::Hmac256SameKeyFresh
+            | Kind::Hmac256SameKeyBulk => {
                 digest32(&mut expected, h::baseline::hmac_sha256(&key, &input))
             }
-            Kind::Hmac512 | Kind::Hmac512Prepared => {
-                expected = h::baseline::hmac_sha512(&key, &input)
-            }
+            Kind::Hmac512
+            | Kind::Hmac512Reference
+            | Kind::Hmac512Prepared
+            | Kind::Hmac512SameKeyFresh
+            | Kind::Hmac512SameKeyBulk => expected = h::baseline::hmac_sha512(&key, &input),
             Kind::HkdfExtract => digest32(&mut expected, h::baseline::hmac_sha256(&key, &input)),
-            Kind::HkdfFull => {
+            Kind::HkdfExtractNoSalt | Kind::HkdfExtractNoSaltReference => {
+                digest32(&mut expected, h::baseline::hmac_sha256(&[0; 32], &input))
+            }
+            Kind::HkdfFull | Kind::HkdfFullBulkSalt => {
                 h::baseline::hkdf_sha256(Some(&[0x31; 32]), &key, &input, &mut expected)
                     .map_err(|e| format!("{e:?}"))?
             }
-            Kind::HkdfExpand | Kind::HkdfExpandPrepared => {
+            Kind::HkdfExpand
+            | Kind::HkdfExpandPrepared
+            | Kind::HkdfExpandSamePrkFresh
+            | Kind::HkdfExpandSamePrkBulk => {
                 h::baseline::hkdf_expand_sha256(&key, &input, &mut expected)
                     .map_err(|e| format!("{e:?}"))?
             }
@@ -227,12 +266,58 @@ fn prepare(params: &Params, kind: Kind) -> Result<Box<dyn Operation>, String> {
         ran: false,
     }))
 }
+impl Fixture {
+    // The caller's context is constructed in run, used by every item, and
+    // dropped before run returns. Nothing from these contexts survives a call.
+    fn run_local_context(&mut self, mut calculate: impl FnMut(&mut Item)) -> u64 {
+        let mut checksum = 0u64;
+        for item in &mut self.items {
+            calculate(item);
+            let observed = black_box(item.output);
+            checksum = checksum.rotate_left(7)
+                ^ u64::from_le_bytes(observed[..8].try_into().expect("checksum"));
+        }
+        self.ran = true;
+        checksum
+    }
+}
 impl Operation for Fixture {
     fn operations_per_run(&self) -> usize {
         self.items.len()
     }
 
     fn run(&mut self, _iteration: u64) -> u64 {
+        match self.kind {
+            Kind::Hmac256SameKeyBulk => {
+                let key = h::PreparedHmacSha256::new(black_box(&self.items[0].key));
+                return self.run_local_context(|item| {
+                    digest32(&mut item.output, key.tag(black_box(&item.input)));
+                });
+            }
+            Kind::Hmac512SameKeyBulk => {
+                let key = h::PreparedHmacSha512::new(black_box(&self.items[0].key));
+                return self.run_local_context(|item| {
+                    item.output = key.tag(black_box(&item.input));
+                });
+            }
+            Kind::HkdfFullBulkSalt => {
+                let salt = h::PreparedHmacSha256::new(black_box(&[0x31; 32]));
+                return self.run_local_context(|item| {
+                    h::HkdfSha256::from_prepared_salt(&salt, black_box(&item.key))
+                        .expand(black_box(&item.input), &mut item.output)
+                        .expect("output bound");
+                });
+            }
+            Kind::HkdfExpandSamePrkBulk => {
+                let context = h::HkdfSha256::from_prk(black_box(&self.items[0].key));
+                return self.run_local_context(|item| {
+                    context
+                        .expand(black_box(&item.input), &mut item.output)
+                        .expect("output bound");
+                });
+            }
+            _ => {}
+        }
         let mut checksum = 0u64;
         for item in &mut self.items {
             let retained = match &mut self.common_prepared {
@@ -255,7 +340,8 @@ impl Operation for Fixture {
                 Kind::Compress256Reference => digest32(&mut item.output, compress256(input, true)),
                 Kind::Sha512 => item.output = h::sha512(input),
                 Kind::Sha512Reference => item.output = h::baseline::sha512(input),
-                Kind::Compress512 => item.output = compress512(input),
+                Kind::Compress512 => item.output = compress512(input, false),
+                Kind::Compress512Reference => item.output = compress512(input, true),
                 Kind::Blake3
                 | Kind::Blake3Portable
                 | Kind::Blake3Keyed
@@ -290,7 +376,7 @@ impl Operation for Fixture {
                     };
                     digest32(&mut item.output, key.tag(input));
                 }
-                Kind::Hmac256 => {
+                Kind::Hmac256 | Kind::Hmac256SameKeyFresh => {
                     digest32(&mut item.output, h::PreparedHmacSha256::new(key).tag(input))
                 }
                 Kind::Hmac256Reference => {
@@ -310,7 +396,10 @@ impl Operation for Fixture {
                     item.output[0] =
                         u8::from(key.verify(input, item.tag[..32].try_into().expect("tag")));
                 }
-                Kind::Hmac512 => item.output = h::PreparedHmacSha512::new(key).tag(input),
+                Kind::Hmac512 | Kind::Hmac512SameKeyFresh => {
+                    item.output = h::PreparedHmacSha512::new(key).tag(input)
+                }
+                Kind::Hmac512Reference => item.output = h::baseline::hmac_sha512(key, input),
                 Kind::Hmac512Prepared => {
                     let Prepared::Hmac512(key) = &*retained else {
                         unreachable!()
@@ -320,10 +409,16 @@ impl Operation for Fixture {
                 Kind::HkdfExtract => {
                     digest32(&mut item.output, h::HkdfSha256::extract(Some(key), input))
                 }
+                Kind::HkdfExtractNoSalt => {
+                    digest32(&mut item.output, h::HkdfSha256::extract(None, input))
+                }
+                Kind::HkdfExtractNoSaltReference => {
+                    digest32(&mut item.output, h::baseline::hmac_sha256(&[0; 32], input))
+                }
                 Kind::HkdfFull => h::HkdfSha256::new(Some(&[0x31; 32]), key)
                     .expand(input, &mut item.output)
                     .expect("output bound"),
-                Kind::HkdfExpand => h::HkdfSha256::from_prk(key)
+                Kind::HkdfExpand | Kind::HkdfExpandSamePrkFresh => h::HkdfSha256::from_prk(key)
                     .expand(input, &mut item.output)
                     .expect("output bound"),
                 Kind::HkdfExpandPrepared => {
@@ -334,6 +429,10 @@ impl Operation for Fixture {
                         .expand(input, &mut item.output)
                         .expect("output bound");
                 }
+                Kind::Hmac256SameKeyBulk
+                | Kind::Hmac512SameKeyBulk
+                | Kind::HkdfFullBulkSalt
+                | Kind::HkdfExpandSamePrkBulk => unreachable!("handled with call-local context"),
             }
             let observed = black_box(item.output);
             checksum = checksum.rotate_left(7)
@@ -358,7 +457,7 @@ impl Operation for Fixture {
 macro_rules! definitions {
     ($(($function:ident, $variant:ident, $id:literal, $description:literal)),* $(,)?) => {
         $(fn $function(p: &Params) -> Result<Box<dyn Operation>, String> { prepare(p, Kind::$variant) })*
-        pub fn cases() -> Vec<Case> { vec![$(Case { id: $id, description: $description, prepare: $function }),*] }
+        fn variable_message_cases() -> Vec<Case> { vec![$(Case { id: $id, description: $description, prepare: $function }),*] }
     }
 }
 definitions!(
@@ -396,7 +495,7 @@ definitions!(
         s512,
         Sha512,
         "sha512-borrowed",
-        "SHA-512 direct state with borrowed complete-block batches"
+        "SHA-512 scalar unrolled rolling schedule, borrowed complete-block batches"
     ),
     (
         s512r,
@@ -408,7 +507,13 @@ definitions!(
         c512,
         Compress512,
         "sha512-compress",
-        "Raw SHA-512 compression; positive whole 128-byte blocks, no padding"
+        "Raw scalar SHA-512 compression; positive whole 128-byte blocks, no padding"
+    ),
+    (
+        c512r,
+        Compress512Reference,
+        "sha512-compress-reference",
+        "Pinned RustCrypto raw SHA-512 compression, same whole blocks"
     ),
     (
         b3,
@@ -495,10 +600,28 @@ definitions!(
         "Prepared HMAC-SHA256 constant-time verification; valid/invalid/mixed tags"
     ),
     (
+        hm256sf,
+        Hmac256SameKeyFresh,
+        "hmac-sha256-bulk-key-fresh",
+        "Shared-key HMAC-SHA256 cohort; prepare key for every item inside the call"
+    ),
+    (
+        hm256sb,
+        Hmac256SameKeyBulk,
+        "hmac-sha256-bulk-key-reused",
+        "Shared-key HMAC-SHA256 cohort; prepare key once inside each call"
+    ),
+    (
         hm512,
         Hmac512,
         "hmac-sha512-fresh",
         "HMAC-SHA512 including key preparation"
+    ),
+    (
+        hm512r,
+        Hmac512Reference,
+        "hmac-sha512-reference",
+        "Pinned RustCrypto HMAC-SHA512 including key setup"
     ),
     (
         hm512p,
@@ -507,16 +630,46 @@ definitions!(
         "HMAC-SHA512 retained inner/outer chaining values"
     ),
     (
+        hm512sf,
+        Hmac512SameKeyFresh,
+        "hmac-sha512-bulk-key-fresh",
+        "Shared-key HMAC-SHA512 cohort; prepare key for every item inside the call"
+    ),
+    (
+        hm512sb,
+        Hmac512SameKeyBulk,
+        "hmac-sha512-bulk-key-reused",
+        "Shared-key HMAC-SHA512 cohort; prepare key once inside each call"
+    ),
+    (
         hkx,
         HkdfExtract,
         "hkdf-sha256-extract",
         "RFC 5869 Extract, message is IKM, fixed 32-byte salt"
     ),
     (
+        hkxn,
+        HkdfExtractNoSalt,
+        "hkdf-sha256-extract-no-salt",
+        "RFC 5869 Extract with omitted salt; compile-time zero-salt HMAC prefixes"
+    ),
+    (
+        hkxnr,
+        HkdfExtractNoSaltReference,
+        "hkdf-sha256-extract-no-salt-reference",
+        "RFC 5869 omitted-salt Extract, pinned RustCrypto HMAC with key setup"
+    ),
+    (
         hkf,
         HkdfFull,
         "hkdf-sha256-full",
         "RFC 5869 Extract plus 64-byte Expand; message is info"
+    ),
+    (
+        hkfs,
+        HkdfFullBulkSalt,
+        "hkdf-sha256-full-bulk-salt",
+        "RFC 5869 Extract plus 64-byte Expand; salt prepared once inside each call"
     ),
     (
         hke,
@@ -530,14 +683,32 @@ definitions!(
         "hkdf-sha256-expand-prepared",
         "HKDF 64-byte Expand with retained prepared PRK; message is info"
     ),
+    (
+        hkesf,
+        HkdfExpandSamePrkFresh,
+        "hkdf-sha256-expand-bulk-prk-fresh",
+        "Shared-PRK HKDF 64-byte Expand; prepare PRK for each item inside the call"
+    ),
+    (
+        hkesb,
+        HkdfExpandSamePrkBulk,
+        "hkdf-sha256-expand-bulk-prk-reused",
+        "Shared-PRK HKDF 64-byte Expand; prepare PRK once inside each call"
+    ),
 );
+
+pub fn cases() -> Vec<Case> {
+    let mut cases = variable_message_cases();
+    cases.extend(user_key::cases());
+    cases
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
     fn all_cases_check_repeated_and_distinct() {
-        for case in cases() {
+        for case in variable_message_cases() {
             for distinct in [false, true] {
                 for pattern in [Pattern::Valid, Pattern::Invalid, Pattern::Mixed] {
                     let mut fixture = (case.prepare)(&Params {
@@ -559,8 +730,8 @@ mod tests {
 
     #[test]
     fn driver_counts_each_hash_cohort_once_through_batch500() {
-        for count in [1, 8, 32, 128, 500] {
-            for case in cases() {
+        for count in [1, 8, 32, 100, 128, 500] {
+            for case in variable_message_cases() {
                 let mut fixture = (case.prepare)(&Params {
                     message_len: 128,
                     batch: count,
@@ -579,6 +750,49 @@ mod tests {
                     fixture
                         .check()
                         .unwrap_or_else(|e| panic!("{} batch{count}: {e}", case.id));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn call_local_context_pairs_do_all100_independent_outputs() {
+        let registered = cases();
+        for (fresh, reused) in [
+            ("hmac-sha256-bulk-key-fresh", "hmac-sha256-bulk-key-reused"),
+            ("hmac-sha512-bulk-key-fresh", "hmac-sha512-bulk-key-reused"),
+            ("hkdf-sha256-full", "hkdf-sha256-full-bulk-salt"),
+            (
+                "hkdf-sha256-expand-bulk-prk-fresh",
+                "hkdf-sha256-expand-bulk-prk-reused",
+            ),
+            (
+                "hkdf-sha256-extract-no-salt-reference",
+                "hkdf-sha256-extract-no-salt",
+            ),
+        ] {
+            for message_len in [32, 128, 512, 2048] {
+                for distinct in [false, true] {
+                    let params = Params {
+                        message_len,
+                        batch: 100,
+                        seed: 0x87383,
+                        pattern: Pattern::Valid,
+                        distinct,
+                    };
+                    let mut a =
+                        (registered.iter().find(|c| c.id == fresh).unwrap().prepare)(&params)
+                            .unwrap();
+                    let mut b =
+                        (registered.iter().find(|c| c.id == reused).unwrap().prepare)(&params)
+                            .unwrap();
+                    assert_eq!(a.operations_per_run(), 100);
+                    assert_eq!(b.operations_per_run(), 100);
+                    for call in 0..2 {
+                        assert_eq!(a.run(call), b.run(call), "{fresh}/{reused} {message_len}");
+                        a.check().unwrap();
+                        b.check().unwrap();
+                    }
                 }
             }
         }

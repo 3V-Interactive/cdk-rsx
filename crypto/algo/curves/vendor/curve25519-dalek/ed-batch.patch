@@ -1,0 +1,221 @@
+--- a/src/edwards.rs
++++ b/src/edwards.rs
+@@ -126,6 +126,7 @@
+ use crate::constants;
+ 
+ use crate::field::FieldElement;
++mod halving;
+ use crate::scalar::{clamp_integer, Scalar};
+ 
+ use crate::montgomery::MontgomeryPoint;
+@@ -538,6 +539,20 @@
+             y_plus_x: &y + &x,
+             y_minus_x: &y - &x,
+             xy2d,
++        }
++    }
++
++    /// Affine conversion for public inputs; freshly decoded Edwards points
++    /// already have Z=1 and need no inversion.
++    pub(crate) fn as_affine_niels_vartime(&self) -> AffineNielsPoint {
++        if bool::from(self.Z.ct_eq(&FieldElement::ONE)) {
++            AffineNielsPoint {
++                y_plus_x: &self.Y + &self.X,
++                y_minus_x: &self.Y - &self.X,
++                xy2d: &self.T * &constants::EDWARDS_D2,
++            }
++        } else {
++            self.as_affine_niels()
+         }
+     }
+ 
+@@ -857,6 +872,28 @@
+         } else {
+             crate::backend::pippenger_optional_multiscalar_mul(scalars, points)
+         }
++    }
++}
++
++#[cfg(feature = "alloc")]
++impl EdwardsPoint {
++    /// Public-input serial Pippenger using affine Niels additions.
++    ///
++    /// The explicit window must be 4..=8. Input iterators must report exact,
++    /// equal lengths. Freshly decoded points need no field inversions during
++    /// preparation; other projective inputs are individually normalized. All
++    /// digit and bucket scratch allocation is included in this call. This
++    /// experimental control deliberately selects the serial backend.
++    pub fn vartime_multiscalar_mul_affine<I, J>(scalars: I, points: J, window: usize) -> Self
++    where
++        I: IntoIterator,
++        I::Item: Borrow<Scalar>,
++        J: IntoIterator,
++        J::Item: Borrow<EdwardsPoint>,
++    {
++        crate::backend::serial::scalar_mul::pippenger::multiscalar_mul_affine(
++            scalars, points, window,
++        )
+     }
+ }
+ 
+@@ -1326,6 +1363,16 @@
+     pub fn is_torsion_free(&self) -> bool {
+         (self * constants::BASEPOINT_ORDER_PRIVATE).is_identity()
+     }
++
++    /// Test exact prime-subgroup membership using point halving.
++    ///
++    /// This is a variable-time alternative to [`Self::is_torsion_free`], for
++    /// public verification inputs only. It accepts the identity and rejects
++    /// every point with a nonzero torsion component. No random batch test or
++    /// cofactor-cleared acceptance is involved.
++    pub fn is_torsion_free_vartime(&self) -> bool {
++        halving::is_torsion_free(self)
++    }
+ }
+ 
+ // ------------------------------------------------------------------------
+--- a/src/backend/serial/scalar_mul/pippenger.rs
++++ b/src/backend/serial/scalar_mul/pippenger.rs
+@@ -60,6 +60,66 @@
+ ///
+ /// This algorithm is adapted from section 4 of <https://eprint.iacr.org/2012/549.pdf>.
+ pub struct Pippenger;
++
++/// Public-input Pippenger control with affine Niels additions and an explicit
++/// window. Decoded Edwards points have Z=1, so preparation skips inversion.
++/// This uses the same signed-radix and bucket summation as the upstream path.
++pub(crate) fn multiscalar_mul_affine<I, J>(scalars: I, points: J, w: usize) -> EdwardsPoint
++where
++    I: IntoIterator,
++    I::Item: Borrow<Scalar>,
++    J: IntoIterator,
++    J::Item: Borrow<EdwardsPoint>,
++{
++    use crate::traits::Identity;
++    assert!((4..=8).contains(&w));
++    let scalars = scalars.into_iter();
++    let points = points.into_iter();
++    let count = scalars.size_hint().0;
++    assert_eq!(scalars.size_hint(), (count, Some(count)));
++    assert_eq!(points.size_hint(), (count, Some(count)));
++    let pairs: Vec<_> = scalars
++        .zip(points)
++        .map(|(s, p)| {
++            (
++                s.borrow().as_radix_2w(w),
++                p.borrow().as_affine_niels_vartime(),
++            )
++        })
++        .collect();
++    let bucket_count = 1 << (w - 1);
++    let mut buckets = alloc::vec![EdwardsPoint::identity(); bucket_count];
++    let mut result = EdwardsPoint::identity();
++    for column in (0..Scalar::to_radix_2w_size_hint(w)).rev() {
++        buckets.fill(EdwardsPoint::identity());
++        for (digits, point) in &pairs {
++            let digit = digits[column] as i16;
++            match digit.cmp(&0) {
++                Ordering::Greater => {
++                    let b = (digit - 1) as usize;
++                    buckets[b] = (&buckets[b] + point).as_extended();
++                }
++                Ordering::Less => {
++                    let b = (-digit - 1) as usize;
++                    buckets[b] = (&buckets[b] - point).as_extended();
++                }
++                Ordering::Equal => {}
++            }
++        }
++        let mut running = buckets[bucket_count - 1];
++        let mut sum = running;
++        for bucket in buckets[..bucket_count - 1].iter().rev() {
++            running += bucket;
++            sum += running;
++        }
++        if column + 1 == Scalar::to_radix_2w_size_hint(w) {
++            result = sum;
++        } else {
++            result = result.mul_by_pow_2(w as u32) + sum;
++        }
++    }
++    result
++}
+ 
+ impl VartimeMultiscalarMul for Pippenger {
+     type Point = EdwardsPoint;
+--- /dev/null
++++ b/src/edwards/halving.rs
+@@ -0,0 +1,72 @@
++// Point-halving subgroup test adapted from crrl, copyright (c) 2022 Thomas Pornin.
++// The MIT license notice is retained in LICENSE-CRRL. See HALVING-SOURCE.json.
++// Mathematical reference: https://eprint.iacr.org/2022/1164
++
++use super::EdwardsPoint;
++use crate::{constants, field::FieldElement, traits::IsIdentity};
++
++/// Exact membership in the image of multiplication by eight. The map to
++/// u*w^2 = u^2 + A*u + B and its two degree-two isogenies are from Pornin's
++/// point-halving algorithm. We avoid inversions by tracking a curve isomorphism
++/// scale e, halve twice, then test whether a third halving exists.
++pub(super) fn is_torsion_free(point: &EdwardsPoint) -> bool {
++    // The birational map is exceptional on small-order points. Only the
++    // identity among them belongs to the prime-order subgroup.
++    if point.is_small_order() {
++        return point.is_identity();
++    }
++
++    let half = FieldElement::from_bytes(&[
++        0xf7, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
++        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
++        0xff, 0x3f,
++    ]);
++    // sqrt(i * Bp), with i = Dalek's SQRT_M1, a = -1, A = 2*(a+d),
++    // B = (a-d)^2 and Bp = A^2 - 4*B = 16*a*d.
++    let sqrt_i_bp = FieldElement::from_bytes(&[
++        0xac, 0xd1, 0x7a, 0x6e, 0x9b, 0x93, 0xde, 0x45, 0x5f, 0x2d, 0xaf, 0xc2, 0x3a, 0xa4, 0xcb,
++        0xa5, 0x36, 0x93, 0xd8, 0x90, 0x7e, 0x55, 0xfe, 0x17, 0x82, 0xc8, 0x1a, 0xc6, 0xf7, 0xe1,
++        0x80, 0x01,
++    ]);
++    let a_minus_d = &(-&FieldElement::ONE) - &constants::EDWARDS_D;
++    let a_plus_d = &constants::EDWARDS_D - &FieldElement::ONE;
++    let a0 = &a_plus_d + &a_plus_d;
++    let ap0 = -&(&a0 + &a0);
++
++    let z_minus_y = &point.Z - &point.Y;
++    let mut e = &point.X * &z_minus_y;
++    let mut u = &(&(&a_minus_d * &(&point.Z + &point.Y)) * &point.X) * &e;
++    let zw = &point.Z * &z_minus_y;
++    let mut w = &(&zw + &zw) - &FieldElement::ZERO;
++
++    for _ in 0..2 {
++        let two_u = &u + &u;
++        // Serial32 multiplication permits <1.752 excess limb bits. Four
++        // copies reach two excess bits, so carry-reduce before sqrt.
++        let us = &(&two_u + &two_u) - &FieldElement::ZERO;
++        let ws = &w + &w;
++        let (square, mut wp) = FieldElement::sqrt_ratio_i(&us, &FieldElement::ONE);
++        if !bool::from(square) {
++            return false;
++        }
++        let up = &(&(&us - &(&ap0 * &e.square())) - &(&wp * &ws)) * &half;
++
++        // Dalek returns sqrt(up) or sqrt(i*up). If up is nonsquare, use
++        // the other inverse-isogeny solution, after scaling by sqrt(i*up).
++        // This replaces crrl's sqrt_ext(up) convention (sqrt(±2*up)).
++        let (square, root) = FieldElement::sqrt_ratio_i(&up, &FieldElement::ONE);
++        if bool::from(square) {
++            w = root;
++        } else {
++            wp = &wp * &root;
++            w = &sqrt_i_bp * &e.square();
++            e = &e * &root;
++        }
++        u = &(&(&w.square() - &(&a0 * &e.square())) - &(&w * &wp)) * &half;
++        if !bool::from(square) {
++            w = -&w;
++        }
++    }
++
++    bool::from(FieldElement::sqrt_ratio_i(&u, &FieldElement::ONE).0)
++}
