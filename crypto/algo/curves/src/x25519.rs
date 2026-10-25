@@ -1,0 +1,201 @@
+//! RFC 7748 X25519. Public bytes retain their original encoding.
+
+use rand_core::{CryptoRng, RngCore};
+use subtle::ConstantTimeEq;
+use zeroize::{Zeroize, Zeroizing};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Error {
+    NonContributory,
+    Bounds,
+}
+
+/// An exact 32-byte input coordinate. Every encoding is accepted by RFC 7748;
+/// agreement, rather than parsing, rejects non-contributory inputs.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PublicKey([u8; 32]);
+
+impl PublicKey {
+    pub const fn from_bytes(bytes: [u8; 32]) -> Self {
+        Self(bytes)
+    }
+    pub const fn as_bytes(&self) -> &[u8; 32] {
+        &self.0
+    }
+}
+
+/// Caller-provisioned secret bytes. The scalar is clamped during multiplication.
+/// Secret state is neither Copy, Clone, Debug nor implicitly serializable.
+pub struct SecretKey(x25519_dalek::StaticSecret);
+
+impl SecretKey {
+    pub fn from_bytes(bytes: [u8; 32]) -> Self {
+        Self(bytes.into())
+    }
+
+    pub fn generate(rng: &mut (impl RngCore + CryptoRng)) -> Self {
+        let mut seed = Zeroizing::new([0u8; 32]);
+        rng.fill_bytes(seed.as_mut());
+        Self::from_bytes(*seed)
+    }
+
+    pub fn public_key(&self) -> PublicKey {
+        PublicKey(x25519_dalek::PublicKey::from(&self.0).to_bytes())
+    }
+
+    /// Rejects all-zero DH output without rejecting RFC-permitted encodings.
+    pub fn agree(&self, public: &PublicKey) -> Result<SharedSecret, Error> {
+        let shared = self
+            .0
+            .diffie_hellman(&x25519_dalek::PublicKey::from(public.0));
+        if bool::from(shared.as_bytes().ct_eq(&[0u8; 32])) {
+            return Err(Error::NonContributory);
+        }
+        Ok(SharedSecret(shared.to_bytes()))
+    }
+
+    /// Experimental constant-time ladders with one final field inversion for
+    /// the batch. Outputs remain independent; false validity means zero DH.
+    /// All slice lengths must match. Scratch is cleared before returning.
+    #[cfg(feature = "experimental-batch-inversion")]
+    pub fn agree_batch_experimental(
+        &self,
+        public: &[[u8; 32]],
+        output: &mut [[u8; 32]],
+        valid: &mut [bool],
+        scratch: &mut [BatchScratch],
+    ) -> Result<(), Error> {
+        if public.len() != output.len()
+            || public.len() != valid.len()
+            || public.len() != scratch.len()
+        {
+            return Err(Error::Bounds);
+        }
+        let secret = Zeroizing::new(self.0.to_bytes());
+        curve25519_dalek::montgomery::MontgomeryPoint::mul_clamped_batch(
+            *secret, public, output, scratch,
+        );
+        for (bytes, valid) in output.iter().zip(valid.iter_mut()) {
+            *valid = !bool::from(bytes.ct_eq(&[0u8; 32]));
+        }
+        Ok(())
+    }
+}
+
+/// Opaque, fully initialized caller-owned workspace. Contains secret-derived
+/// intermediate coordinates during the call; never persist or share it live.
+#[cfg(feature = "experimental-batch-inversion")]
+pub use curve25519_dalek::montgomery::MontgomeryBatchScratch as BatchScratch;
+
+pub struct SharedSecret([u8; 32]);
+
+impl SharedSecret {
+    pub fn as_bytes(&self) -> &[u8; 32] {
+        &self.0
+    }
+}
+
+impl Drop for SharedSecret {
+    fn drop(&mut self) {
+        self.0.zeroize();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hex_literal::hex;
+
+    #[test]
+    fn rfc7748_agreement_and_noncontributory_inputs() {
+        let alice = SecretKey::from_bytes(hex!(
+            "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a"
+        ));
+        let bob = SecretKey::from_bytes(hex!(
+            "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb"
+        ));
+        assert_eq!(
+            alice.public_key().0,
+            hex!("8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a")
+        );
+        assert_eq!(
+            bob.public_key().0,
+            hex!("de9edb7d7b7dc1b4d35b61c2ece435373f8343c85b78674dadfc7e146f882b4f")
+        );
+        let shared = hex!("4a5d9d5ba4ce2de1728e3bf480350f25e07e21c947d19e3376f09b3c1e161742");
+        assert_eq!(alice.agree(&bob.public_key()).unwrap().as_bytes(), &shared);
+        assert_eq!(bob.agree(&alice.public_key()).unwrap().as_bytes(), &shared);
+        for coordinate in [0, 1] {
+            let mut bytes = [0; 32];
+            bytes[0] = coordinate;
+            assert!(matches!(
+                alice.agree(&PublicKey(bytes)),
+                Err(Error::NonContributory)
+            ));
+        }
+        let mut alias = bob.public_key().0;
+        alias[31] ^= 0x80;
+        assert_eq!(alice.agree(&PublicKey(alias)).unwrap().as_bytes(), &shared);
+    }
+
+    #[test]
+    fn rfc7748_iteration_vectors() {
+        let mut k = [0; 32];
+        k[0] = 9;
+        let mut u = k;
+        for round in 0..1000 {
+            let old = k;
+            k = *SecretKey::from_bytes(k)
+                .agree(&PublicKey(u))
+                .unwrap()
+                .as_bytes();
+            u = old;
+            if round == 0 {
+                assert_eq!(
+                    k,
+                    hex!("422c8e7a6227d7bca1350b3e2bb7279f7897b87bb6854b783c60e80311ae3079")
+                );
+            }
+        }
+        assert_eq!(
+            k,
+            hex!("684cf59ba83309552800ef566f2f4d3c1c3887c49360e3875f2eb94d99532c51")
+        );
+    }
+
+    #[cfg(feature = "experimental-batch-inversion")]
+    #[test]
+    fn experimental_batch_preserves_each_result_including_zero_denominators() {
+        let secret = SecretKey::from_bytes([17; 32]);
+        let mut peers = [[0; 32]; 19];
+        for (i, peer) in peers.iter_mut().enumerate() {
+            *peer = SecretKey::from_bytes([i as u8; 32]).public_key().0;
+        }
+        peers[0] = [0; 32];
+        peers[7] = [0; 32];
+        peers[7][0] = 1;
+        peers[9][31] ^= 0x80;
+        let mut out = [[0xa5; 32]; 19];
+        let mut valid = [false; 19];
+        let mut scratch: [BatchScratch; 19] = core::array::from_fn(|_| BatchScratch::default());
+        secret
+            .agree_batch_experimental(&peers, &mut out, &mut valid, &mut scratch)
+            .unwrap();
+        for i in 0..peers.len() {
+            match secret.agree(&PublicKey(peers[i])) {
+                Ok(s) => {
+                    assert!(valid[i]);
+                    assert_eq!(&out[i], s.as_bytes());
+                }
+                Err(Error::NonContributory) => {
+                    assert!(!valid[i]);
+                    assert_eq!(out[i], [0; 32]);
+                }
+                Err(e) => panic!("unexpected {e:?}"),
+            }
+        }
+        secret
+            .agree_batch_experimental(&[], &mut [], &mut [], &mut [])
+            .unwrap();
+    }
+}

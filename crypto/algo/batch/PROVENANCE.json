@@ -1,0 +1,156 @@
+{
+  "status": "prototype building block; coefficient/API security policy under review; no IC qualification or performance claim",
+  "origin": "independently authored isolated playground/crypto-signature-batch native experiment, integrated with root source-review authorization",
+  "local_license": "Apache-2.0",
+  "local_changes_from_prototype": [
+    "new workspace-family manifest and documentation",
+    "library docstring describes integration/prototype scope",
+    "MSM re-exports existing public point/scalar types for caller-owned buffers",
+    "source/test/vector bytes otherwise preserve reviewed algorithms; benchmark adapter is new"
+  ],
+  "specification": {
+    "bip340_url": "https://github.com/bitcoin/bips/blob/2885f13d3f37890e328683166dbcbc60b488d13a/bip-0340.mediawiki",
+    "bip340_commit": "2885f13d3f37890e328683166dbcbc60b488d13a",
+    "downloaded_spec_sha256": "17d64d6dc6bc97f4ecf178697bf810b92aa2a9e41ef13db809c25bc44a9b8109",
+    "spec_license": "BSD-2-Clause",
+    "code_vectors_license": "BSD-2-Clause OR MIT OR CC0-1.0; copied vectors select CC0-1.0",
+    "ecdsa_explicit_format": "existing NONSTANDARD compressed SEC1 R33||s32, independent classical full-field weights; NOT HSS, standard compact, recoverable or ECDSA_rec"
+  },
+  "arithmetic_dependency": {
+    "name": "k256",
+    "version": "0.13.4",
+    "path": "../secp256k1/vendor/k256",
+    "license": "MIT OR Apache-2.0",
+    "source_provenance": "../secp256k1/PROVENANCE.json",
+    "vendor_source_receipt_sha256": "1a9acf9e67def47cd9dc5a849078f8ff146a98b1090192cf04c76a4afbd0beb7",
+    "integrated_projective_sha256": "bd029fa6203050858d554da98427b32e5197f4a27a66e54fb5e9f83848360e78",
+    "integrated_scalar_sha256": "6fd5bf6f2019fc30c5e239d2b52373bca17c839600637be225ef9f7a738ee685",
+    "local_vendor_changes_authored_here": false
+  },
+  "registry_dependencies": {
+    "chacha20": {
+      "version": "0.9.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "checksum": "c3613f74bd2eac03dad61bd53dbe620703d4371614fe0bc3b9f04dd36fe4e818"
+    },
+    "rand_core": {
+      "version": "0.6.4",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "checksum": "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
+    }
+  },
+  "vector_sources": {
+    "bip340.csv": {
+      "source": "../secp256k1/tests/vectors/bip340.csv",
+      "sha256": "01c8cabba63b4c9b2f44c975902990086a4fe56eee9d265b187d1e2c1d98ccfb"
+    },
+    "independent-ecdsa.csv": {
+      "source": "../secp256k1/tests/vectors/independent-ecdsa.csv",
+      "sha256": "da01376295cb0453d3a18942279432f904de4931393dc7bf590091f800ff6ee5"
+    }
+  },
+  "independent_ecdsa_original_source": {
+    "path": "/srv/shared/code/showtime/crypto/ecdsa/optimization/audit/correctness-results/corpus.json",
+    "sha256": "ff7c3212e07834a8f535c5903302f2eb5d6cf5ed4df6b915f2fe7d1165e6050f",
+    "note": "Exact rows from saved Python integer/affine oracle corpus, rendered as CSV without changing bytes of each hex input or expected verdict."
+  },
+  "primary_references": [
+    "https://github.com/bitcoin/bips/blob/2885f13d3f37890e328683166dbcbc60b488d13a/bip-0340.mediawiki#batch-verification",
+    "https://github.com/bitcoin-core/secp256k1/blob/master/src/ecmult_impl.h",
+    "https://eprint.iacr.org/2026/663",
+    "https://eprint.iacr.org/2012/582",
+    "https://doi.org/10.46586/tches.v2025.i3.493-515",
+    "https://github.com/mhgharieb/Faster-edDSA-Verification-hEEA_q/tree/f55c25693e96258b3b980b845ae265e7c544d6a6",
+    "https://cse.iitkgp.ac.in/~abhij/publications/ECDSA-RBV-SPACE2014.pdf",
+    "https://cse.iitkgp.ac.in/~abhij/publications/ECDSA-SP-ACNS2014.pdf",
+    "https://www.isical.ac.in/~skarati/pub_pdf/thesis.pdf",
+    "https://www.rfc-editor.org/rfc/rfc8032#section-7.1"
+  ],
+  "paper_access": {
+    "2026/663": "primary landing page verified; full PDF Cloudflare challenge; exact algorithms, wire format and code link unverified",
+    "2012/582": "primary landing page verified; exact PDF inaccessible; primary author follow-up papers and thesis downloaded",
+    "TCHES2025": "full PDF from German National Library https://d-nb.info/1378530225/34; author code at pinned GitHub commit",
+    "hss_precursor_review": "algebraic duplicate-challenge shared-U counterexample applies only to the2025 equations; no conclusion about unread2026 scheme"
+  },
+  "downloaded_primary_papers": {
+    "ECDSA-RBV-SPACE2014.pdf": "afc2b1e02772c00c55d06609acac8584ffd3270e15e17c4efca4762a15b6be11",
+    "ECDSA-SP-ACNS2014.pdf": "a4d8170e3dd70c448cd571deb1c7169c75a15cd449d847fffd8871b245d107ae",
+    "TCHES2025-halfsize.pdf": "92cbaf4fa4ce7289962664b8fb998449cdf3d8415af2ea95ffe8a5be36207513",
+    "author-karati-thesis.pdf": "bc197f7123fd2e77014a4dd49ea84fdaf689e089ed73d23147bae5039fdacb90"
+  },
+  "author_2025_code_commit": "f55c25693e96258b3b980b845ae265e7c544d6a6",
+  "hss_review_scope": "test-only Algorithm4 shared-U duplicate-challenge algebra from TCHES2025; no Ed25519 implementation, new proof or conclusion about inaccessible2026 scheme",
+  "native_validation": {
+    "command": "cargo test --manifest-path playground/crypto-signature-batch/Cargo.toml --offline --locked -- --nocapture",
+    "target_dir": "/srv/shared/code/newstack/playground/crypto-signature-batch/target",
+    "main_batch_compiled_as_dependency": true,
+    "main_adapter_included_as_test_module": true,
+    "prototype_core_tests": 14,
+    "actual_main_adapter_tests": 3,
+    "passed": 17,
+    "failed": 0,
+    "main_workspace_unit_test_invocation": "not run here; root owns shared workspace/lock/builds",
+    "counts": [
+      1,
+      8,
+      32,
+      100,
+      128,
+      500
+    ],
+    "primary_cases": 16,
+    "primary_count": 100,
+    "patterns": [
+      "valid",
+      "invalid with canonical full-work inputs",
+      "mixed"
+    ],
+    "signer_populations": [
+      "one signer",
+      "distinct signers"
+    ],
+    "official_bip_vectors": 19,
+    "independent_ecdsa_rows": 306,
+    "valid_x_ge_n_cases": 4,
+    "root_control_functions": [
+      "schnorr_verify",
+      "experimental::ExplicitRSignature::from_bytes + verify_prehash"
+    ],
+    "fallback_individual_backend": "selected prototype MSM, explicitly separate from fastest-root performance baseline",
+    "rustc": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "rustc_sha256": "e0f499c302dd85756cd712f6da9d122937559c320a3d73af073c4433589204c2",
+    "warnings": "10 existing k256 warnings retained; no local warnings",
+    "ic_build_or_measurement": false
+  },
+  "native_layout": {
+    "point_bytes": 144,
+    "term_bytes": 176,
+    "primary_N100_window5_caller_bytes": 46272,
+    "primary_N100_verdict_bytes": 100,
+    "primary_N100_per_run_descriptor_payload_bytes": 4800,
+    "max_N500_window8_caller_plus_verdict_bytes": 245428,
+    "fixed_stack": "additional and unmeasured",
+    "page_admissions": "not inferred from native backing bytes"
+  },
+  "integration_source_sha256": {
+    "crypto/algo/batch/Cargo.toml": "9455abd8fe05e3f51a0e1964b80a27ff73d1210e9b903afe364372d98572a6a2",
+    "crypto/algo/batch/LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5",
+    "crypto/algo/batch/LICENSING.md": "0a479aca2025b10debc1fc29e28665d2f271522193305a9bd035c96de3c9c2b9",
+    "crypto/algo/batch/README.md": "b8e602c7c3b0ff6b5ff6b734c52f6bd55538aeb2d834d6492139a0732ccd5c75",
+    "crypto/algo/batch/src/ecdsa_explicit.rs": "02365b2633e1bc4c0fbb652eb05f7851fec059a1162db1c16ae4207280a59582",
+    "crypto/algo/batch/src/ecdsa_tests.rs": "4a733b73450b3bef2b79eba6c8499b4deb1a97c65807f6c2c9e728de308427eb",
+    "crypto/algo/batch/src/lib.rs": "005843b0bd8077df062c61d60d69d699f200380b8ac0db7dfd8d2ff5c9ed09fa",
+    "crypto/algo/batch/src/msm.rs": "cd1c33ba0183a609f0c72c1effccebcab8a915cbed6003a2887ad67af062205e",
+    "crypto/algo/batch/src/tests.rs": "6dd95ef3c88afa4064f3d96ec542ea16b54d9ca7d7870022a9ecfea5a3354908",
+    "crypto/algo/batch/tests/evidence/native-integration.log": "8255d3b3a29b0829fee38fff690214444773a249e2179a2b8013642445b6044a",
+    "crypto/algo/batch/tests/evidence/origin-prototype-provenance.json": "ea5696a0aec61e02c510c1131dbb1fe9e2b6b8b5c84480fd2e85f67b6aaf4bef",
+    "crypto/algo/batch/tests/evidence/toolchain.txt": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451",
+    "crypto/algo/batch/tests/research/check_hss_precursor.py": "0d1d7289104cb17dbf6e5759c765ebbd60135046ee9d0df0a66d16d58a0446ad",
+    "crypto/algo/batch/tests/research/hss-precursor-counterexample.json": "82fd009beee9cd80f50f212afed1d224d09898b88395442d7c816dc8f621f8bf",
+    "crypto/algo/batch/tests/vectors/README.md": "1cfa71f806deb16852985ae59dbbfe94832e4dfacd9406cd483a72ba50e5681f",
+    "crypto/algo/batch/tests/vectors/bip340.csv": "01c8cabba63b4c9b2f44c975902990086a4fe56eee9d265b187d1e2c1d98ccfb",
+    "crypto/algo/batch/tests/vectors/independent-ecdsa.csv": "da01376295cb0453d3a18942279432f904de4931393dc7bf590091f800ff6ee5",
+    "crypto/bench/cases/src/batch.rs": "a665bc34fd2ca6ed8f04d09764c7fcf9e47f4e202739dd30eb2f372312b71b22",
+    "crypto/research/batch-verification.md": "889a16a3161ea243486fe8114eee29798377fc38c1e3b46f4ee900ff12b4ec67"
+  }
+}

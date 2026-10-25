@@ -1,0 +1,19 @@
+{
+  "notice": "MOTOKO-NOTICE",
+  "license": "Apache-2.0 WITH LLVM-exception",
+  "extraction_commit": "7b95f5589d75e2eb8277ca8579415fe5063a104a",
+  "files": {
+    "/srv/shared/code/motoko_experiments/plugins/plugins/sha256/runtime/src/lib.rs": {
+      "sha256": "981af382272002639ada6ed997248b4e41be79bc5a7760c70b6a3233e09ea6de"
+    },
+    "/srv/shared/code/motoko_experiments/plugins/plugins/sha512/runtime/src/lib.rs": {
+      "sha256": "4aa226a8e29ac2d77384ec4365f8403030838c4d2b1afb4af9e37d95292e491e"
+    },
+    "/srv/shared/code/motoko_experiments/plugins/plugins/hmac-sha2/runtime/src/lib.rs": {
+      "sha256": "d2b680ce0b6169a516cbd7f6b108bfa501af2055ffaa26b1aa9adcad75d82c2a"
+    },
+    "/srv/shared/code/motoko_experiments/plugins/plugins/blake3/runtime/src/lib.rs": {
+      "sha256": "dea19d7ab0fc23351cd306609cb82696a4042fdfe8474bd6b1d1d63416bd2c45"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "blake3",
+  "version": "1.8.7",
+  "crate_checksum": "6d9e454fc11f76977dc803893aff6304ed33d6a26efae8696573bea74baa27ae",
+  "source": "https://github.com/BLAKE3-team/BLAKE3/tree/1.8.7",
+  "registry_source_files": {
+    "Cargo.toml": "b10a23f248f27cef9b745adf8b25b2f4b7e0271f171fa268721df43f2bb25d25",
+    "build.rs": "9ec9b359db417071b525a459a191b810e3dd79b9708ae66be4085b2efd2ba7d9",
+    "src/lib.rs": "a187904c4b12ea7c100557c0f167cc91a034e391ddeb56c9db65f7d400a4b566",
+    "src/platform.rs": "954e3564bb976c333cfaa68fc672a8543afc2e021c8b89e8d9393816b0ad90d1",
+    "src/portable.rs": "85ed8cd8f601e6801c0a26358c7ac70e29759445cfe39c584f40af072a201601",
+    "src/wasm32_simd.rs": "bcb145f222cdd9e266c2be6e2cf6aff691fc7e521c944fb4447473d24582064d",
+    "LICENSE_CC0": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "LICENSE_A2": "00fcc7a934ddbc9ece2a7cc063ac788e284b703b1d705ccbba72d462aa97921e",
+    "LICENSE_A2LLVM": "a5695f57ea0c221e0e8b7d784ff774c35e88c3d3270353646a925880bb3492cc"
+  },
+  "vendored_files": {
+    "Cargo.toml": "b10a23f248f27cef9b745adf8b25b2f4b7e0271f171fa268721df43f2bb25d25",
+    "build.rs": "55516829b629805e960c1f1bc00fe35f4fa034fe266df6330de085beca80fc1e",
+    "src/lib.rs": "f130687d0afb4c4a6e91163de645bf3ac26c4fd10c592026d7cd01eddffdc2fb",
+    "src/platform.rs": "954e3564bb976c333cfaa68fc672a8543afc2e021c8b89e8d9393816b0ad90d1",
+    "src/portable.rs": "85ed8cd8f601e6801c0a26358c7ac70e29759445cfe39c584f40af072a201601",
+    "src/wasm32_simd.rs": "6f8cc71944249e79e3b0d6587d77ab476fb676fc0bf26a17fcf2909ce19abf93",
+    "LICENSE_CC0": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "LICENSE_A2": "00fcc7a934ddbc9ece2a7cc063ac788e284b703b1d705ccbba72d462aa97921e",
+    "LICENSE_A2LLVM": "a5695f57ea0c221e0e8b7d784ff774c35e88c3d3270353646a925880bb3492cc"
+  },
+  "changes": [
+    "build.rs: permit existing SIMD feature gate on wasm64",
+    "src/wasm32_simd.rs: select core::arch::wasm64 imports for wasm64",
+    "src/lib.rs: enable pinned-nightly simd_wasm64 only for this backend"
+  ],
+  "plugin_commit": "unavailable: sibling tree has no .git",
+  "plugin_files": {
+    "README.md": "0c5212bb92468b0348b654d970217cbaeb5b34d92cff4f70c093001aca86a54f",
+    "runtime/Cargo.toml": "2b5589896c59b5418b4bb5eb004646a5d2fdc23d4cec72430a5556432d206b3f",
+    "runtime/src/lib.rs": "dea19d7ab0fc23351cd306609cb82696a4042fdfe8474bd6b1d1d63416bd2c45",
+    "runtime/tests/official-vectors.txt": "e9a8ea1a5abd8aae441a3a79f29cdddf1e49940c4149577c62f02992d986fe5f"
+  },
+  "official_vectors_sha256": "e9a8ea1a5abd8aae441a3a79f29cdddf1e49940c4149577c62f02992d986fe5f"
+}

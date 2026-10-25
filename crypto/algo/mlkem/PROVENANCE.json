@@ -1,0 +1,59 @@
+{
+  "crate": "fips203",
+  "version": "0.5.0",
+  "source_commit": "5564559d13accac0a428adc496186d072aa61c58",
+  "crate_sha256": "602e37d80ffd53e1b6037a91bbc471d94bd18a6d1f86493b721b7ef4609a013c",
+  "source": "https://github.com/integritychain/fips203",
+  "files": {
+    "tests/vectors/keygen.json": {
+      "source": "fips203-0.5.0/tests/nist_vectors/ML-KEM-keyGen-FIPS203/internalProjection.json.gz",
+      "source_sha256": "d7a62a2c3476957f56dd8d24f9004ea6776ccfe995ffe71a65bb9506dc9c7b1b",
+      "change": "retain all512/768 groups; omit1024; compactJSON"
+    },
+    "tests/vectors/mlkem768-k.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem768-k.bin",
+      "sha256": "112e96545282948046d8bbd675b5554d0343999ba3d9c73de2a25f7fd9adbe60"
+    },
+    "tests/vectors/mlkem768-ek.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem768-ek.bin",
+      "sha256": "2d50c6c9908667afe27abe147d0f5277af75512a39024edc1bf893369ac69bca"
+    },
+    "tests/vectors/mlkem768-c.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem768-c.bin",
+      "sha256": "ac57163b80ead205b8323e1402b8ca66bece40d8df9994b12d43bbb4f6e19bf4"
+    },
+    "tests/vectors/mlkem512-c.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem512-c.bin",
+      "sha256": "dfbfda1e0c6dcb366f1acf1759d61f78e62ca4ec66014095867b4b053e58de35"
+    },
+    "tests/vectors/mlkem512-k.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem512-k.bin",
+      "sha256": "bc64db913f4317ae433f4540322f2aa86b7df664be957ffcdad6d6d3d3fb88ed"
+    },
+    "tests/vectors/mlkem512-ek.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem512-ek.bin",
+      "sha256": "63e127c0f7d1cc890c1ddaee2a66029efb92f3633615fa4f3c16fd1ccd69848a"
+    },
+    "tests/vectors/mlkem512-m.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem512-m.bin",
+      "sha256": "90b2c111cb448de6df6dc0717f338616a056490e7c814325aff2d80abac96551"
+    },
+    "tests/vectors/mlkem512-dk.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem512-dk.bin",
+      "sha256": "e1b2192a45dbdd970133362931cfbec466500833cab7b122c281740a20ed0868"
+    },
+    "tests/vectors/mlkem768-m.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem768-m.bin",
+      "sha256": "54693dfd19711b800b28fd993e010f388ffc77ab9b51c12118f699ab7e500c6b"
+    },
+    "tests/vectors/mlkem768-dk.bin": {
+      "source": "/srv/shared/code/showtime/crypto/mlkem/fixtures/mlkem768-dk.bin",
+      "sha256": "1d23c2c1d42c3b423b95f0ac134eba3d7cc6ef46a413d5af9ff354d24178921d"
+    },
+    "tests/vectors/encap-decap.json": {
+      "source": "https://raw.githubusercontent.com/integritychain/fips203/51a74b57e92f4444790ba72f305eae7b7038d959/tests/nist_vectors/ML-KEM-encapDecap-FIPS203/internalProjection.json",
+      "source_sha256": "4b5afd6c7075b1ffebc099a70dcf907b189daadd42921223127732e3ec83c333",
+      "change": "all512/768 groups, omit1024, compactJSON"
+    }
+  }
+}

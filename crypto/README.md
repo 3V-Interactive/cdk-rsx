@@ -1,0 +1,25 @@
+# Crypto building blocks
+
+Reusable Rust algorithms live in [algo](algo/README.md). The
+[benchmark](bench/README.md) measures their IC instruction and page costs using
+the pinned SDK. [TODO](TODO.md) tracks implementation and qualification;
+[source research](research/inventory.md) explains reuse and specifications.
+
+Algorithm crates do not depend on an application, persistence engine, Candid or
+IC random calls. Callers supply keys, randomness, nonces and buffers. Keep
+secret-key operations constant-time, validate external inputs, and distinguish
+standard formats from explicitly named research experiments.
+
+Use the harness's installed compiler environment, then run
+`cargo test --manifest-path crypto/Cargo.toml --workspace --locked`.
+Benchmark setup is separate from measured execution; a warm Rust context does
+not make a later IC message's pages free. No historical result is a fresh
+qualification of these crates.
+
+The primary signature workload verifies **100 records from different signers in
+one call**, with public keys, signatures and client-provided inverse hints
+arriving together. Parsing, validation and temporary tables belong inside that
+call. Reuse within the call is allowed; a key prepared in an earlier update is
+a separately labeled diagnostic, not the main result. See the
+[measurement contract](research/measurement.md) and
+[initial batch results](research/benchmarks/2026-10-25-initial-batches.md).

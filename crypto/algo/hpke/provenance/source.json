@@ -1,0 +1,20 @@
+{
+  "reference": "hpke 0.13.0 + Showtime prepared recipient patch",
+  "reference_path": "/srv/shared/code/showtime/crypto/envelope-rounds/round1/vendor/hpke",
+  "reference_files": {
+    "src/kem.rs": "50c7caff57c88f6c8dd16bf07ce03fd747198d69ba6144ef609f3f1cb2f15ed3",
+    "src/kem/dhkem.rs": "01077b61bc3aed19ea8f061bfb2b7924c5c00c508cb57f1f1fc5a51f20719b24",
+    "src/dhkex/x25519.rs": "7648874ffdd70f2867143480e0fbc9a1df5f53f62bf42e26988350ed2fc47b92",
+    "src/kdf.rs": "fcd491537642efc1c3307dade58ae3e0512277aba4cde3b8289e1f275ede6c59",
+    "src/setup.rs": "ddca02fe24b6f74972b2228b75fd21bd733aa505cc8befb33e5ee0dd0e922dab",
+    "src/aead.rs": "f949a6ee4f4e0f7554de4803648da02a4143389cea7961a8cc4fbcb1c2e8a603",
+    "test-vectors-5f503c5.json": "61fc662f01996cd06d713dacf5e133167bd309a1f329442d53f1e21a47b3ede6",
+    ".cargo_vcs_info.json": "a3ae4a1a2718252dc610f46dc59481b8f9a7dd2e48a5d4f317d08047b9b645b0"
+  },
+  "local_port": "Fixed X25519/HKDF-SHA256/ChaCha Base suite, reusing cached recipient public bytes and multipart labeled HKDF; shared hash crate supplies prepared HMAC/HKDF states.",
+  "licenses": [
+    "LICENSE-APACHE",
+    "LICENSE-MIT"
+  ],
+  "latest_stable_as_checked_2026_10_25": "hpke0.14.1; this is an explicitly historical reference pin"
+}

@@ -1,0 +1,20 @@
+{
+  "status": "shared-U precursor algebra accepts opposite duplicate-challenge residuals",
+  "tested_u_values": 128,
+  "batch_records": 4,
+  "individually_invalid_records": 2,
+  "aggregate_nonzero_residual": false,
+  "examples": [
+    {
+      "transcript_bound_u": false,
+      "rho_bits": 126,
+      "tau_bits": 125
+    },
+    {
+      "transcript_bound_u": true,
+      "rho_bits": 125,
+      "tau_bits": 124
+    }
+  ],
+  "scope": "TCHES2025 Section4.2 Algorithm4/Equations10-12 only; 2026/663 unread"
+}

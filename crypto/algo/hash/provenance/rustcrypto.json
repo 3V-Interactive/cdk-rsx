@@ -1,0 +1,99 @@
+{
+  "selection": "Existing qualified source pins reused; latest versions separately documented. No algorithm redesign.",
+  "packages": {
+    "sha2-0.10.9": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "f5b86209df69360114aaee67a66c3fcd31d8c840b8f34b9ad383aacd63cd15da",
+        "src/lib.rs": "b519427535b1855bbe8c3d0517b2f3d04a607cf0cb4327cc716cd5d90da5dbf1",
+        "LICENSE-MIT": "b4eb00df6e2a4d22518fcaa6a2b4646f249b3a3c9814509b22bd2091f1392ff1",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "82c36a428f8d6f05f3bfccdedb243e9d1f85359d"
+        },
+        "path_in_vcs": "sha2"
+      }
+    },
+    "blake2-0.10.6": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "44e9d8775828733264ddd041abf6faab096ddc25b4d6138c0274a5c98b000bda",
+        "src/lib.rs": "4014e33ab4dbe879ebf8168a4cbe88f71b837589e1cd238fd469e0579337f9ff",
+        "LICENSE-MIT": "9c768944eb4a0422ca2efc25ea9fb2fb9e7fbd3fdb04e86b87366339cb7466db",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "1f727ce37ff40fa0cce84eb8543a45bdd3ca4a4e"
+        },
+        "path_in_vcs": "blake2"
+      }
+    },
+    "hmac-0.12.1": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "b56253cfaec8c49b49ce90736dde78025f0b820f2a018edff569bba27e5a5080",
+        "src/lib.rs": "66ba692fd324d2b9d0fbb55ab96e978a2a72cc3bae7fc9efb14bba5534e79a16",
+        "LICENSE-MIT": "9e0dfd2dd4173a530e238cb6adb37aa78c34c6bc7444e0e10c1ab5d8881f63ba",
+        "LICENSE-APACHE": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "46797e3b44973a30edb9d7f3a3ebb41810061d90"
+        },
+        "path_in_vcs": "hmac"
+      }
+    },
+    "hkdf-0.12.4": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "3cacd9169194b4749073de74b303fd26c6a861b54a29cc5a470f5f0d4378dad2",
+        "src/lib.rs": "f0a1d6b58091b9690c168c8d772838c74f8c6937698af9fd81d2374a810bb07e",
+        "LICENSE-MIT": "d288f9c9b4590446ec18c22ead8f8b5a12a3d4025b68f62dc9015063eb9cca69",
+        "LICENSE-APACHE": "59013a5c8d3a19c26a457579105915a5d51bb0c09d579f8cdedf12e4203c3018"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "1ac16e8b9d4ee7a67613c9396c6cc1327652eaba"
+        },
+        "path_in_vcs": "hkdf"
+      }
+    },
+    "subtle-2.6.1": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "a3b9aefa358b0cd742de62e880ea080414ead838847a95892acaa58575dfc4cf",
+        "src/lib.rs": "ced6ebd3622af527cbbbb09feb57a2894751ff07e7ca8f97f22bad89401e5c8d"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "5457b5448b021d1da101ababbb854e6657233943"
+        },
+        "path_in_vcs": ""
+      }
+    },
+    "zeroize-1.9.1": {
+      "source": "crates.io registry package",
+      "license": "MIT OR Apache-2.0",
+      "files": {
+        "Cargo.toml": "71dd9b47dcf1ea92e55517d3543d1524448c76582a0a49d1d4c16c24a09f7cb0",
+        "src/lib.rs": "0ec1dcf0d7c33b0bab02f85d79d37f29bbb8f034f648513797859a7b37bca637",
+        "LICENSE-MIT": "8c7516d4b27b1e495be5e38b612298b63de48d05f49cdac94f70f3cd70f8864b",
+        "LICENSE-APACHE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "vcs": {
+        "git": {
+          "sha1": "34a6ebcb9b920ec7ae5809e470fce94fe7c0cb55"
+        },
+        "path_in_vcs": "zeroize"
+      }
+    }
+  }
+}

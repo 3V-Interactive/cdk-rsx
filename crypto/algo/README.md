@@ -1,0 +1,21 @@
+# Algorithm families
+
+Each family is an independent reusable crate. Its README owns API, source
+provenance, variants, validation and vector coverage. Benchmark fixtures and
+upstream comparison adapters belong in `../bench`, not in default algorithm
+APIs. Borrow inputs and caller-provided output; avoid concatenation and large
+temporary buffers when a streaming or in-place construction suffices.
+
+| Folder | Algorithms |
+| --- | --- |
+| `hash` | SHA-2, BLAKE3, BLAKE2s, HMAC and HKDF |
+| `symmetric` | ChaCha/HChaCha, Poly1305, AEADs, AES and Ascon |
+| `secp256k1` | ECDSA, Schnorr and explicit arithmetic experiments |
+| `curves` | X25519 and Ed25519 |
+| `hpke` | DHKEM and HPKE compositions |
+| `rsa` | RSA-PSS-3072 fixed-exponent verification |
+| `mlkem` | ML-KEM-512/768 |
+| `fourq` | Research-only FourQ ECDH |
+
+The [TODO](../TODO.md) records unimplemented variants. Empty scaffolds are not
+implementations and must not be reported as completed algorithms.

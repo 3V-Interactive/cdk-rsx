@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import test from 'node:test';
+import {gzipSync} from 'node:zlib';
+import {loadArtifact, sha} from './artifacts.mjs';
+
+async function fixture(directory) {
+  const stem = 'fixture', source = Buffer.from('archived source, not live checkout');
+  const sources = [{path: '/recorded/crypto/src/lib.rs', bytes: source.length, sha256: sha(source)}];
+  const archive = {format: 'cdk-rsx-exact-source-v1', recorded_build_root: '/recorded/crypto', commit: 'fixture',
+    files: [{path: 'src/lib.rs', bytes: source.length, sha256: sha(source), contents_base64: source.toString('base64')}]};
+  const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', constructor: null, types: {},
+    methods: ['cases', 'setup', 'run', 'clear', 'noop', 'footprint', 'live_prepare_ecdsa', 'live_verify_ecdsa', 'live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk'].map(name => ({name,
+      mode: ['cases', 'footprint'].includes(name) ? 'query' : 'update', request: {k: 'unit'}, response: {k: 'unit'},
+      requestBytes: name.startsWith('live_') ? 512 : 4096, requestAllocation: 65536, requestNodes: 1024, requestDepth: 12,
+      responseBytes: name.startsWith('live_') ? 4096 : 262144, responseAllocation: 4194304, responseNodes: 131072, responseDepth: 16}))};
+  const canonicalBuild = {target: 'wasm64-unknown-unknown', runtime: 'typed-root', features: [], debug_artifacts: false};
+  const texts = {'wasm': Buffer.from('test-only module bytes'), 'raw.wasm': Buffer.from('raw'),
+    'wire.json': Buffer.from(JSON.stringify(iface)), 'wire.ts': Buffer.from('bindings'),
+    'memory.json': Buffer.from(JSON.stringify({memory64: true, pointer_width: 64})),
+    'inspect.json': Buffer.from('{}'), 'toolchain.txt': Buffer.from('pinned'),
+    'build.json': Buffer.from(JSON.stringify(canonicalBuild)), 'metadata.json.gz': gzipSync('{}'),
+    'source-before.json': Buffer.from(JSON.stringify(sources)), 'source-archive.json.gz': gzipSync(JSON.stringify(archive)),
+    'wasm-tool': Buffer.from('tool'), 'wire.runtime.ts': Buffer.from('runtime'), 'wire.runtime.mjs': Buffer.from('runtime')};
+  const outputs = [];
+  for (const [suffix, bytes] of Object.entries(texts)) {
+    const path = join(directory, `${stem}.${suffix}`); await writeFile(path, bytes);
+    outputs.push({path, bytes: bytes.length, sha256: sha(bytes)});
+  }
+  const manifest = {format: 'cdk-rsx-typed-root-artifacts-v1', sourceUnchangedDuringBuild: true,
+    canonicalBuild, features: [], commit: 'fixture', sources, outputs, wasmSha256: sha(texts.wasm)};
+  const path = join(directory, `${stem}.manifest.json`); await writeFile(path, JSON.stringify(manifest));
+  return {path, manifest};
+}
+
+test('generic crypto artifact proof verifies archived sources without requiring a collection package', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'crypto-artifact-test-'));
+  try {
+    const {path} = await fixture(directory);
+    const artifact = await loadArtifact(path);
+    assert.equal(artifact.receipt.archivedSourceFiles, 1);
+    assert.equal(artifact.init.length, 0);
+    assert.equal(artifact.iface.methods.length, 10);
+    await writeFile(join(directory, 'fixture.raw.wasm'), 'tampered');
+    await assert.rejects(() => loadArtifact(path));
+  } finally {await rm(directory, {recursive: true, force: true});}
+});
+test('omitted canonical artifacts and a different memory profile cannot qualify', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'crypto-artifact-test-'));
+  try {
+    const {path, manifest} = await fixture(directory);
+    const complete = await readFile(path);
+    manifest.outputs = manifest.outputs.filter(row => !row.path.endsWith('.raw.wasm'));
+    await writeFile(path, JSON.stringify(manifest));
+    await assert.rejects(() => loadArtifact(path), /Missing raw.wasm/);
+    await writeFile(path, complete);
+    const changed = JSON.parse(complete); changed.canonicalBuild.target = 'wasm32-unknown-unknown';
+    await writeFile(path, JSON.stringify(changed));
+    await assert.rejects(() => loadArtifact(path));
+  } finally {await rm(directory, {recursive: true, force: true});}
+});

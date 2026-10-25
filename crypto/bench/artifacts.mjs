@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile, readdir, stat} from 'node:fs/promises';
+import {basename, dirname, isAbsolute, join, resolve} from 'node:path';
+import {gunzipSync} from 'node:zlib';
+import {verifyArchivedSources} from '../../bench/minima-graph/artifacts.mjs';
+import {encodeWireInit} from '../../cdk-rsx/ver1/tools/wire-client.mjs';
+
+export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+export async function loadArtifact(path) {
+  path = resolve(path);
+  if ((await stat(path)).isDirectory()) {
+    const names = (await readdir(path)).filter(name => name.endsWith('.manifest.json'));
+    assert.equal(names.length, 1, 'Artifact directory requires exactly one canonical manifest');
+    path = join(path, names[0]);
+  }
+  assert.ok(path.endsWith('.manifest.json'));
+  const raw = await readFile(path), manifest = JSON.parse(raw);
+  assert.equal(manifest.format, 'cdk-rsx-typed-root-artifacts-v1');
+  assert.equal(manifest.sourceUnchangedDuringBuild, true);
+  assert.equal(manifest.canonicalBuild.target, 'wasm64-unknown-unknown');
+  assert.equal(manifest.canonicalBuild.runtime, 'typed-root');
+  assert.deepEqual(manifest.features, manifest.canonicalBuild.features);
+  const outputs = new Map();
+  for (const record of manifest.outputs) {
+    assert.ok(isAbsolute(record.path));
+    assert.equal(dirname(record.path), dirname(path));
+    assert.ok(!outputs.has(basename(record.path)), 'Duplicate canonical artifact output');
+    const bytes = await readFile(record.path);
+    assert.equal(bytes.length, record.bytes, record.path);
+    assert.equal(sha(bytes), record.sha256, record.path);
+    outputs.set(basename(record.path), bytes);
+  }
+  const stem = basename(path).slice(0, -'.manifest.json'.length);
+  const required = suffix => {const value = outputs.get(`${stem}.${suffix}`); assert.ok(value, `Missing ${suffix}`); return value;};
+  for (const suffix of ['wasm', 'raw.wasm', 'wire.json', 'wire.ts', 'memory.json', 'inspect.json',
+    'toolchain.txt', 'build.json', 'metadata.json.gz', 'source-before.json', 'source-archive.json.gz',
+    'wasm-tool', 'wire.runtime.ts', 'wire.runtime.mjs']) required(suffix);
+  if (manifest.canonicalBuild.debug_artifacts) {
+    for (const suffix of ['stripped.raw.wasm', 'origin.json', 'debug-sources.json.gz']) required(suffix);
+  }
+  const wasm = required('wasm'), iface = JSON.parse(required('wire.json'));
+  assert.equal(sha(wasm), manifest.wasmSha256);
+  assert.deepEqual(JSON.parse(required('source-before.json')), manifest.sources);
+  const archive = JSON.parse(gunzipSync(required('source-archive.json.gz')));
+  assert.equal(archive.commit, manifest.commit);
+  const sources = verifyArchivedSources(manifest.sources, archive);
+  assert.deepEqual(JSON.parse(required('build.json')), manifest.canonicalBuild);
+  const memory = JSON.parse(required('memory.json'));
+  assert.equal(memory.memory64, true); assert.equal(memory.pointer_width, 64);
+  const names = ['cases', 'setup', 'run', 'clear', 'noop', 'footprint', 'live_prepare_ecdsa', 'live_verify_ecdsa', 'live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk'];
+  assert.deepEqual(iface.methods.map(method => method.name).sort(), names.sort());
+  for (const method of iface.methods) {
+    assert.equal(method.mode, ['cases', 'footprint'].includes(method.name) ? 'query' : 'update');
+    if (['live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk'].includes(method.name)) {
+      assert.ok(method.requestBytes <= 131072 && method.responseBytes <= 65536);
+    } else {
+      assert.ok(method.requestBytes <= 4096 && method.responseBytes <= 262144);
+      if (method.name.startsWith('live_')) assert.ok(method.requestBytes <= 512 && method.responseBytes <= 4096);
+    }
+  }
+  return {wasm, iface, init: encodeWireInit(iface, []), manifest, manifestPath: path,
+    receipt: {manifestPath: path, manifestSha256: sha(raw), wasmSha256: sha(wasm),
+      interfaceSha256: sha(required('wire.json')), archivedSourceFiles: sources.files.size,
+      canonicalBuild: manifest.canonicalBuild, factoryCommit: manifest.commit,
+      sourceVerification: 'Every canonical output and archived source matched its original hash; no live source reinterpretation.',
+      debugArtifacts: manifest.canonicalBuild.debug_artifacts === true}};
+}

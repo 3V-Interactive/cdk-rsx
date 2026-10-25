@@ -1,0 +1,10 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -61,6 +61,7 @@
+ harness = false
+ 
+ [dependencies.curve25519-dalek]
++path = "../curve25519-dalek"
+ version = "4"
+ default-features = false
+ 

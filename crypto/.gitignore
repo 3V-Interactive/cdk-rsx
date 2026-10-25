@@ -1,0 +1,9 @@
+/target/
+/tmp/
+/bench/results/
+/bench/artifacts/
+
+# Frozen binary known-answer fixtures are source inputs, not build products.
+!/algo/rsa/fixtures/*.bin
+!/algo/mlkem/tests/vectors/*.bin
+!/algo/**/vendor/**/Cargo.toml.orig

@@ -12,6 +12,7 @@ repository root with `source tools/env.sh`.
 | Source | Purpose |
 | --- | --- |
 | [ForumX](https://github.com/Neutrinomic/forumx) | Standalone forum application with its own populated workloads, lifecycle tests and endpoint measurements |
+| [Crypto](../crypto/bench/README.md) | Algorithm kernels, complete compositions, reusable contexts and IC instruction/page accounting |
 | [Minima](minima/README.md), [paper additions](minima-papers/README.md), [writes](minima-writes/README.md) | Fixed-width collections, sketches and complete mutation/build workloads |
 | [Minima graphs](minima-graph/README.md), [Nyxus graphs](nyxus-graph/README.md) | Exact graph work, lifecycle checks and bounded measurement scopes |
 | [Allocator affinity](allocator-affinity/README.md) | Explicit allocation-priority workload and profiles |

@@ -1,0 +1,72 @@
+{
+  "baseline_factory_commit": "03e7bfd0688a7551dd164fbb83fa025e7459dbf4",
+  "sdk_commit": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "source_files": {
+    "crypto/algo/secp256k1/src/ecdsa.rs": "795433450cef036f10b1480ef6cf6e2147d624bbefc9ab25ba53157298becb89",
+    "crypto/algo/secp256k1/src/lib.rs": "1a6935524531a5b80a5feccba15899a256cf07612a8af050adb0d3d28fc07376",
+    "crypto/algo/secp256k1/src/tests.rs": "2e2b62476a9d867daf3a6e3be0986a1c1f8e4e2b8cb42e7eaba4b739fd3fe747",
+    "crypto/algo/secp256k1/vendor/k256/src/lib.rs": "60d43ec9bb68a348daab69b3c1446f18d4dd9fbbfe509eda7a86ed7aa41af717",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs": "a09d3eaf5554a7680b7913e8be13bf611109500de4c7597613429cb05aaa931f",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/mul.rs": "cfad0cf1d77e5398235bb7bdcc406949f8b45df8aa70a243641a592e4941ea0d",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "482a4f733551003240595ff933be9657161d35fc092b966cf2f8a408f97c66ad",
+    "crypto/bench/cases/src/secp256k1.rs": "85b0d5b11d6185d13c88269dc7c5b8763099277e84519e0fe03c1a1faa51f520"
+  },
+  "support_fixture_source": "/srv/shared/code/newstack/crypto/algo/rsa/fixtures",
+  "support_fixtures": {
+    "cohort.bin": {
+      "bytes": 528000,
+      "sha256": "73b55ac31d71f4b64a2b8df72009bf8bfc63d4e9946b2237115f50e5e7331c51"
+    },
+    "repeated-128.bin": {
+      "bytes": 928,
+      "sha256": "771f908bde1f03e680cfd1ebd1a0ae5c49e4a448b4bdb17f2e1df8b49e54b19d"
+    },
+    "repeated-2048.bin": {
+      "bytes": 2848,
+      "sha256": "bc0ca7fcb2df7629fd7bdf5498ac617db323bb4e5cf7692c198b864faa5fbd0d"
+    },
+    "repeated-256.bin": {
+      "bytes": 1056,
+      "sha256": "db7f7319fe95a0b9d880e1fb709860e0f56a6992e521dab09a8e11caa7f71fae"
+    },
+    "repeated-32.bin": {
+      "bytes": 832,
+      "sha256": "fac2917841bb280160a901d786fce3f7fea5e68beda03da24e25e68e05400bb5"
+    },
+    "repeated-512.bin": {
+      "bytes": 1312,
+      "sha256": "05dce45f71af666acdec5fbfd2fba2b94520183a858ef25d0ca7b463e9cee3b8"
+    }
+  },
+  "native_tests": [
+    {
+      "package": "cdk-rsx-crypto-secp256k1",
+      "test": "shared_constant_pool_matches_all_oracle_inputs_and_checked_hint_failures",
+      "status": "PASS",
+      "prepared_oracle_rows": 267,
+      "s_policies": 2
+    },
+    {
+      "package": "cdk-rsx-crypto-bench-cases",
+      "test": "constant_pool_arms_verify_one_hundred_complete_records_once",
+      "status": "PASS",
+      "records_per_actual_kernel_loop": 100,
+      "populations": 3,
+      "patterns": 3,
+      "paired_arms": 2
+    },
+    {
+      "package": "cdk-rsx-crypto-secp256k1",
+      "test": "full package unit suite and doc tests",
+      "status": "PASS",
+      "unit_tests": 9
+    }
+  ],
+  "candidate_cases": [
+    "secp256k1.ecdsa.verify-native-hint-pool-baseline",
+    "secp256k1.ecdsa.verify-native-hint-pool-borrowed"
+  ],
+  "ic_measurements": "pending; no Wasm build or server run in this lane",
+  "case_id_bytes": 48,
+  "native_target_bytes_limit": 250000000
+}

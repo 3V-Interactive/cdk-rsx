@@ -1,0 +1,101 @@
+{
+  "integration_base_factory_commit": "b21ab0d2b25e2857fa9c15e3aa44cd07fe0da58d",
+  "sdk_commit": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "reviewed_original_commits": [
+    "f22c7a65",
+    "4a3a961f",
+    "a8a5ecf9",
+    "3a0d76f2"
+  ],
+  "local_cherry_picks": [
+    "50ef576f",
+    "dc37dd0c",
+    "77aa3ded",
+    "7d092ccd"
+  ],
+  "variants": [
+    "Control",
+    "DecodeOnce",
+    "Pipeline",
+    "Jacobian",
+    "JacobianW8",
+    "PoolBaseline",
+    "PoolBorrowed"
+  ],
+  "grouped_cases": [
+    "secp256k1.ecdsa.verify-native-hint-cohort",
+    "secp256k1.ecdsa.verify-native-hint-decode-once",
+    "secp256k1.ecdsa.verify-native-hint-pipeline",
+    "secp256k1.ecdsa.verify-native-hint-jacobian-cohort",
+    "secp256k1.ecdsa.verify-native-hint-jacobian-window8-cohort",
+    "secp256k1.ecdsa.verify-native-hint-pool-baseline-cohort",
+    "secp256k1.ecdsa.verify-native-hint-pool-borrowed-cohort",
+    "secp256k1.ecdsa.verify-native-hint-tuple-repeat",
+    "secp256k1.ecdsa.verify-native-hint-decode-once-tuple-repeat",
+    "secp256k1.ecdsa.verify-native-hint-pipeline-tuple-repeat",
+    "secp256k1.ecdsa.verify-native-hint-jacobian-tuple-repeat",
+    "secp256k1.ecdsa.verify-native-hint-jacobian-window8-tuple-repeat",
+    "secp256k1.ecdsa.verify-native-hint-pool-baseline-tuple-repeat",
+    "secp256k1.ecdsa.verify-native-hint-pool-borrowed-tuple-repeat"
+  ],
+  "scalar_diagnostic_cases": [
+    "secp256k1.ecdsa.verify-native-hint-jacobian",
+    "secp256k1.ecdsa.verify-native-hint-jacobian-window8",
+    "secp256k1.ecdsa.verify-native-hint-pool-baseline",
+    "secp256k1.ecdsa.verify-native-hint-pool-borrowed"
+  ],
+  "source_files": {
+    "crypto/algo/secp256k1/src/ecdsa/pipeline.rs": "a017c634f9d208fd32b7bdd214f8d409f4dd0b02ed6f122159e490a6423a7869",
+    "crypto/algo/secp256k1/src/ecdsa.rs": "74281f0eb9252471ab726798fa370ae3135c5ef75313584153e75d56df4c22d8",
+    "crypto/algo/secp256k1/src/experimental.rs": "b8a112f4b7aa73fdc819026bbac8ac13bfae8a94b9b049e8d37a51acfa37e7a9",
+    "crypto/algo/secp256k1/src/lib.rs": "1a6935524531a5b80a5feccba15899a256cf07612a8af050adb0d3d28fc07376",
+    "crypto/algo/secp256k1/src/schnorr.rs": "20b4d2904a16b9412138edd7b07b2b0b59cb9fc2408cf5e72e023fdcbca9f927",
+    "crypto/algo/secp256k1/src/tests/window8_tests.rs": "f2e02fa4710032dab258cb13ef2c6f7ddeb4a0e1bc033fe53b8ef5ce41c1b647",
+    "crypto/algo/secp256k1/src/tests.rs": "25d5e1a2b0056126fac6e3a4f1c19653c4272d9f86c9fa694b3f3d2cac065108",
+    "crypto/algo/secp256k1/vendor/k256/Cargo.toml": "40a7922904b93e95d91012872e0db1a01cf00198a64942eaaab2c2ef25f5ef5a",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/mul.rs": "cfad0cf1d77e5398235bb7bdcc406949f8b45df8aa70a243641a592e4941ea0d",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/pipeline.rs": "65d6d1a63092e7705a26d3f2613887b9141e83dd1f708771c3f444f12da7ca5a",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/window8.rs": "96da2162084a0479d2f8d052fd1c8baa57a5326821c12da1e4a0d005b42eae44",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/window8_recode.rs": "831b9da883ae64a40d8c37d563a9cc5bb42644b93d5c914dbc0e1cf1db95c8ea",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/window8_table.rs": "de6355f54bf2a3639e738e3116ee3ebd35566b4c4001b52980efcf0ab76edb13",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "252246f3fb531670f56f9b0e47df2d08102e780fdc62027167691b3da8e42ade",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/public_jacobian.rs": "ed2b9691b168c8f210d8b334f3a0774f28f89bbb927d0c762328815f24098fb1",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs": "9356a5b3c88967906d43594d8dfa9a0b41e92450ccc869b2ef8a13bac711a0d2",
+    "crypto/algo/secp256k1/vendor/k256/src/lib.rs": "60d43ec9bb68a348daab69b3c1446f18d4dd9fbbfe509eda7a86ed7aa41af717",
+    "crypto/bench/cases/src/secp256k1/pipeline.rs": "dcbc3549c83cea86043e8cb03d2cbfb7eac06f923149399efa513892731fd7af",
+    "crypto/bench/cases/src/secp256k1.rs": "e4dc555e80c815b9d87be2c92b049072acd3d221c13f8e81c95688154fa8bbc8",
+    "crypto/bench/canister/src/driver/registry_tests.rs": "2f4cddde86a79c8d9bf1e419b334d988110294638c66489d7dde5ed0807a2170"
+  },
+  "merged_vendor_patch": {
+    "path": "VENDOR-INTEGRATION.patch",
+    "sha256": "5062437d803ced37f792fe37873fefc70556b9acc1afa075e2a5eabd44fb0a89",
+    "format": "Unified diff with zero context; apply with git apply --unidiff-zero -p0 from crate root",
+    "original_files_verified": 47,
+    "integrated_files_verified": 52
+  },
+  "native_checks": {
+    "secp_algorithm_tests": 17,
+    "secp_adapter_tests": 8,
+    "status": "PASS",
+    "offline": true,
+    "locked_after_local_workspace_resolution": true,
+    "primary_cohort": 100,
+    "all_variants_all_three_topologies_all_patterns": true,
+    "wasm_or_ic_qualification": false
+  },
+  "policy_check": "All14 grouped ECDSA variants and4 scalar diagnostics have explicit, unambiguous driver policy entries; existing registry length remains unconstrained.",
+  "protected_sources_unchanged_from_base": [
+    "crypto/algo/hash/src",
+    "crypto/algo/symmetric/src",
+    "crypto/bench/canister/src/api.rs",
+    "crypto/bench/canister/src/lib.rs",
+    "crypto/bench/canister/src/driver/mod.rs",
+    "crypto/bench/canister/src/root",
+    "crypto/algo/batch",
+    "crypto/bench/cases/src/batch.rs"
+  ],
+  "lock_resolution_note": "Existing algo/batch workspace package required a local lock stanza. No package version or registry checksum changed.",
+  "sdk_modified": false,
+  "default_promoted": false,
+  "wasm_or_server_started": false
+}

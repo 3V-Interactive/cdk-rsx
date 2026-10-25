@@ -1,0 +1,103 @@
+//! Bounded Wire endpoints over the ordinary, prepared SDK runtime.
+pub mod api;
+mod driver;
+pub mod root;
+
+const REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 4096, allocation: 65536, nodes: 1024, depth: 12,
+};
+const RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 262144, allocation: 4194304, nodes: 131072, depth: 16,
+};
+const LIVE_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 512, allocation: 8192, nodes: 512, depth: 12,
+};
+const LIVE_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 4096, allocation: 65536, nodes: 4096, depth: 12,
+};
+const BULK_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    // Native Serde encoding admits four nodes per visited value: a hinted
+    // record visits134 values and the outer tuple visits four more.
+    bytes: 131072, allocation: 4194304, nodes: 4 * (500 * 134 + 4), depth: 16,
+};
+const BULK_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 65536, allocation: 1048576, nodes: 65536, depth: 16,
+};
+
+#[cdk_rsx::query(request_limits=REQUEST,response_limits=RESPONSE)]
+fn cases() -> Vec<api::CaseInfo> {
+    cdk_rsx_crypto_bench_cases::cases().iter().map(|case| api::CaseInfo {
+        id: case.id.to_owned(), description: case.description.to_owned(),
+    }).collect()
+}
+
+#[cdk_rsx::update(request_limits=REQUEST,response_limits=RESPONSE)]
+fn setup(case_id: String, message_len: u32, batch: u16, seed: u64, pattern: u8, distinct: bool) -> api::Setup {
+    root::with(|app| app.bench().setup(&case_id, message_len, batch, seed, pattern, distinct))
+}
+
+/// mode 0: no same-message warmup; 1: full same-message warmup; 2: loop control.
+#[cdk_rsx::update(request_limits=REQUEST,response_limits=RESPONSE)]
+fn run(fixture_id: u64, mode: u8) -> api::Report {
+    let entered = driver::instructions();
+    root::with(|app| app.bench().run(fixture_id, mode, entered))
+}
+
+#[cdk_rsx::update(request_limits=REQUEST,response_limits=RESPONSE)]
+fn clear() {
+    root::with(|app| app.bench().clear());
+}
+
+#[cdk_rsx::update(request_limits=REQUEST,response_limits=RESPONSE)]
+fn noop() {}
+
+#[cdk_rsx::query(request_limits=REQUEST,response_limits=RESPONSE)]
+fn footprint() -> api::Footprint {
+    root::read(|app| app.bench().footprint())
+}
+
+#[cdk_rsx::update(request_limits=LIVE_REQUEST,response_limits=LIVE_RESPONSE)]
+fn live_prepare_ecdsa(public_key: Vec<u8>) -> api::LivePrepared {
+    root::with(|app| app.bench().live_prepare_ecdsa(&public_key))
+}
+
+#[cdk_rsx::update(request_limits=LIVE_REQUEST,response_limits=LIVE_RESPONSE)]
+fn live_verify_ecdsa(key_id: u64, digest: [u8; 32], signature: Vec<u8>, hint: Option<[u8; 32]>) -> api::LiveVerified {
+    root::with(|app| app.bench().live_verify_ecdsa(key_id, &digest, &signature, hint.as_ref()))
+}
+
+#[cdk_rsx::update(request_limits=BULK_REQUEST,response_limits=BULK_RESPONSE)]
+fn live_prepare_ecdsa_keys(public_keys: Vec<Vec<u8>>) -> api::LivePrepared {
+    root::with(|app| app.bench().live_prepare_ecdsa_keys(&public_keys))
+}
+
+#[cdk_rsx::update(request_limits=BULK_REQUEST,response_limits=BULK_RESPONSE)]
+fn live_verify_ecdsa_bulk(generation: u64, items: Vec<api::LiveItem>, control: bool) -> api::LiveBulkVerified {
+    root::with(|app| app.bench().live_verify_ecdsa_bulk(generation, &items, control))
+}
+
+#[cfg(test)]
+mod wire_limits_tests {
+    use super::*;
+    #[test]
+    fn bulk_wire_admits_all_500_maximum_width_records_and_key_inputs() {
+        let keys = vec![vec![255u8; 65]; 500];
+        let encoded = cdk_rsx::wire::encode(&(keys,), BULK_REQUEST).unwrap();
+        let (decoded,): (Vec<Vec<u8>>,) = cdk_rsx::wire::decode(&encoded, BULK_REQUEST).unwrap();
+        assert_eq!(decoded.len(), 500);
+        let items = (0..500).map(|_| api::LiveItem { key_index: u16::MAX, digest: [255; 32],
+            signature: vec![255; 64], hint: Some([255; 32]) }).collect::<Vec<_>>();
+        let request = (u64::MAX, items, true);
+        let one_node_short = cdk_rsx::wire::Limits { nodes: BULK_REQUEST.nodes - 1, ..BULK_REQUEST };
+        assert!(cdk_rsx::wire::encode(&request, one_node_short).is_err(), "500 full records require exactly268016 native encode nodes");
+        let encoded = cdk_rsx::wire::encode(&request, BULK_REQUEST).unwrap();
+        assert!(encoded.len() <= 131072);
+        let (_, decoded, control): (u64, Vec<api::LiveItem>, bool) = cdk_rsx::wire::decode(&encoded, BULK_REQUEST).unwrap();
+        assert!(control); assert_eq!(decoded.len(), 500);
+        let reply = api::LiveBulkVerified { ok: true, error: String::new(), control: false, logical_operations: 500,
+            verified: vec![true; 500], item_errors: vec![2; 500], body_instructions: u64::MAX };
+        let encoded = cdk_rsx::wire::encode(&reply, BULK_RESPONSE).unwrap();
+        let decoded: api::LiveBulkVerified = cdk_rsx::wire::decode(&encoded, BULK_RESPONSE).unwrap();
+        assert_eq!(decoded.verified.len(), 500);
+    }
+}

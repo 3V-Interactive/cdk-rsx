@@ -1,0 +1,14 @@
+{
+  "base_receipt": "UPSTREAM.showtime.json",
+  "additional_changes": [
+    "src/lib.rs: add explicit portable Hasher constructors for regular, keyed and derive-key controls; each pins its chunk-state platform, retained by updates, resets and parent merges. No compression, tree, flags, bytes or output contract changed.",
+    "src/lib.rs: parameterize only backend selection in the complete-message helper, so portable derive-key context hashing uses the same complete-message call shape as selected derivation."
+  ],
+  "modified_files": {
+    "build.rs": "55516829b629805e960c1f1bc00fe35f4fa034fe266df6330de085beca80fc1e",
+    "src/lib.rs": "482f04f8404786045b4b43520f81adca6cb348d043b4612697b15d9c940a1771",
+    "src/portable.rs": "85ed8cd8f601e6801c0a26358c7ac70e29759445cfe39c584f40af072a201601",
+    "src/platform.rs": "954e3564bb976c333cfaa68fc672a8543afc2e021c8b89e8d9393816b0ad90d1",
+    "src/wasm32_simd.rs": "6f8cc71944249e79e3b0d6587d77ab476fb676fc0bf26a17fcf2909ce19abf93"
+  }
+}

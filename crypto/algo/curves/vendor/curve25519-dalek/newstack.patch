@@ -1,0 +1,122 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -127,6 +127,7 @@
+ version = "0.4.0"
+ 
+ [features]
++experimental-montgomery-batch = []
+ alloc = ["zeroize?/alloc"]
+ default = [
+     "alloc",
+@@ -153,5 +154,3 @@
+ 
+ [target."cfg(target_arch = \"x86_64\")".dependencies.cpufeatures]
+ version = "0.2.6"
+-
+-[workspace]
+--- a/build.rs
++++ b/build.rs
+@@ -30,6 +30,10 @@
+     let curve25519_dalek_bits = match std::env::var("CARGO_CFG_CURVE25519_DALEK_BITS").as_deref() {
+         Ok("32") => DalekBits::Dalek32,
+         Ok("64") => DalekBits::Dalek64,
++        // Prior matched IC measurements favor the existing serial32 arithmetic
++        // on wasm64. Explicit word-size/backend overrides still select every
++        // control, unlike the historical forced-selection experiment.
++        _ if target_arch == "wasm64" => DalekBits::Dalek32,
+         _ => deterministic::determine_curve25519_dalek_bits(&target_arch),
+     };
+ 
+--- a/src/montgomery.rs
++++ b/src/montgomery.rs
+@@ -159,6 +159,12 @@
+     /// [here](https://neilmadden.blog/2020/05/28/whats-the-curve25519-clamping-all-about/).
+     /// When in doubt, use [`Self::mul_clamped`].
+     pub fn mul_bits_be(&self, bits: impl Iterator<Item = bool>) -> MontgomeryPoint {
++        self.mul_bits_be_projective(bits).as_affine()
++    }
++
++    // Preserve the existing ladder; only postpone affine conversion for the
++    // optional caller-scratch batch entry below.
++    fn mul_bits_be_projective(&self, bits: impl Iterator<Item = bool>) -> ProjectivePoint {
+         // Algorithm 8 of Costello-Smith 2017
+         let affine_u = FieldElement::from_bytes(&self.0);
+         let mut x0 = ProjectivePoint::identity();
+@@ -185,7 +191,54 @@
+         #[cfg(feature = "zeroize")]
+         prev_bit.zeroize();
+ 
+-        x0.as_affine()
++        x0
++    }
++
++    /// Experimental independent clamped multiplications sharing only the final
++    /// inversion. This does not batch, reduce or combine secret scalars.
++    ///
++    /// All slices must have equal lengths. Inputs may include zero denominators;
++    /// their output remains zero. Scratch is caller-owned and cleared on return
++    /// when `zeroize` is enabled. No allocation or variable-time field branch.
++    #[cfg(feature = "experimental-montgomery-batch")]
++    pub fn mul_clamped_batch(
++        bytes: [u8; 32],
++        points: &[[u8; 32]],
++        output: &mut [[u8; 32]],
++        scratch: &mut [MontgomeryBatchScratch],
++    ) {
++        assert_eq!(points.len(), output.len());
++        assert_eq!(points.len(), scratch.len());
++        if points.is_empty() { return; }
++        let mut scalar = Scalar { bytes: clamp_integer(bytes) };
++        let mut acc = FieldElement::ONE;
++        for (point, slot) in points.iter().zip(scratch.iter_mut()) {
++            slot.point = MontgomeryPoint(*point)
++                .mul_bits_be_projective(scalar.bits_le().rev().skip(1));
++            slot.prefix = acc;
++            acc.conditional_assign(&(&acc * &slot.point.W), !slot.point.W.is_zero());
++        }
++        acc = acc.invert();
++        for (slot, out) in scratch.iter_mut().zip(output.iter_mut()).rev() {
++            let nz = !slot.point.W.is_zero();
++            let next = &acc * &slot.point.W;
++            let mut inverse = FieldElement::ZERO;
++            inverse.conditional_assign(&(&acc * &slot.prefix), nz);
++            acc.conditional_assign(&next, nz);
++            *out = (&slot.point.U * &inverse).as_bytes();
++            #[cfg(feature = "zeroize")]
++            {
++                inverse.zeroize();
++                slot.point.U.zeroize();
++                slot.point.W.zeroize();
++                slot.prefix.zeroize();
++            }
++        }
++        #[cfg(feature = "zeroize")]
++        {
++            acc.zeroize();
++            scalar.zeroize();
++        }
+     }
+ 
+     /// View this `MontgomeryPoint` as an array of bytes.
+@@ -282,6 +335,21 @@
+ struct ProjectivePoint {
+     pub U: FieldElement,
+     pub W: FieldElement,
++}
++
++/// Fully initialized opaque workspace for experimental batched affine output.
++/// Each slot holds one projective point and a prefix product, with no pointers.
++#[cfg(feature = "experimental-montgomery-batch")]
++pub struct MontgomeryBatchScratch {
++    point: ProjectivePoint,
++    prefix: FieldElement,
++}
++
++#[cfg(feature = "experimental-montgomery-batch")]
++impl Default for MontgomeryBatchScratch {
++    fn default() -> Self {
++        Self { point: ProjectivePoint::identity(), prefix: FieldElement::ZERO }
++    }
+ }
+ 
+ impl Identity for ProjectivePoint {
