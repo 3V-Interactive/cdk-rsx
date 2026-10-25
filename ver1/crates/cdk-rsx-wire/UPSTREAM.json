@@ -1,0 +1,24 @@
+{
+  "registryPackage": "ic-wire",
+  "version": "0.4.4",
+  "upstreamCommit": "3c578862cb46da2ab33f25bf6c085b7a549e3f1f",
+  "source": "Local cdk-rsx-ic-wire fork; see ../cdk-rsx-ic-wire/UPSTREAM.json for exact original source hashes and maintained patch.",
+  "registryCrateSha256": {
+    "ic-wire": "f5f81fa5f7be767885a3f1909f8482ad8f99d9c0b72d6d0415ec9b1092fdd82a",
+    "ic-wire-derive": "c2d4d14fdd8a9ac755b0c0d5fccf3aa2f51d3397a076fe53f335369d25ac3e77"
+  },
+  "sourceVcs": {
+    "ic-wire": {
+      "git": {
+        "sha1": "3c578862cb46da2ab33f25bf6c085b7a549e3f1f"
+      },
+      "path_in_vcs": "crates/ic-wire"
+    },
+    "ic-wire-derive": {
+      "git": {
+        "sha1": "3c578862cb46da2ab33f25bf6c085b7a549e3f1f"
+      },
+      "path_in_vcs": "crates/ic-wire-derive"
+    }
+  }
+}

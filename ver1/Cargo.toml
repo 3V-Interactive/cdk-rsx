@@ -1,0 +1,45 @@
+[workspace]
+members = [
+    "crates/cdk-rsx-wasm",
+    "crates/cdk-rsx-candid",
+    "crates/cdk-rsx-candid-derive",
+    "crates/cdk-rsx-management-types",
+    "crates/cdk-rsx-store",
+    "crates/cdk-rsx-store-derive",
+    "crates/cdk-rsx-const-sha256",
+    "crates/cdk-rsx-source-policy",
+    "crates/cdk-rsx-collections",
+    "crates/cdk-rsx-collections-minima",
+    "crates/cdk-rsx-graph-nyxus",
+    "crates/cdk-rsx-engine-nyxus",
+    "crates/cdk-rsx-engine-nyxus-derive",
+    "crates/cdk-rsx-engine-hylix",
+    "crates/cdk-rsx-engine-minima",
+    "crates/cdk-rsx-engine-hylix-derive",
+    "crates/cdk-rsx-memory-abi",
+    "crates/cdk-rsx-memory-abi-derive",
+    "crates/cdk-rsx-platform",
+    "crates/cdk-rsx",
+    "crates/cdk-rsx-wire",
+    "crates/cdk-rsx-page-profile",
+    "crates/cdk-rsx-ic-wire",
+    "crates/cdk-rsx-macros",
+    "crates/cdk-rsx-executor",
+    "crates/cdk-rsx-sys",
+    "crates/cdk-rsx-timers",
+    "crates/cdk-rsx-management",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[profile.bench]
+lto = "thin"

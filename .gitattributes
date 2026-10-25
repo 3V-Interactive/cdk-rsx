@@ -1,0 +1,2 @@
+# Preserve generated CSV evidence byte-for-byte, including standard CRLF endings.
+*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol

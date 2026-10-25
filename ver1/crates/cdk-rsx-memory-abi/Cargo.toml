@@ -1,0 +1,28 @@
+[package]
+name = "cdk-rsx-memory-abi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+sha2 = "0.10"
+cdk-rsx-const-sha256 = { path = "../cdk-rsx-const-sha256" }
+cdk-rsx-memory-abi-derive = { path = "../cdk-rsx-memory-abi-derive" }
+
+[build-dependencies]
+sha2 = "0.10"
+
+[features]
+business-two = []
+changed-layout = []
+
+[[example]]
+name = "abi-probe"
+path = "examples/abi_probe.rs"
+crate-type = ["cdylib"]
+
+[dev-dependencies]
+cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
+cdk-rsx-collections = { path = "../cdk-rsx-collections" }
+cdk-rsx-store = { path = "../cdk-rsx-store" }

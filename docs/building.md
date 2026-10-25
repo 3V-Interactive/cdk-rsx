@@ -1,0 +1,101 @@
+# Build an application
+
+Install the pinned compiler once, then use the canonical manifest-based builder:
+
+```sh
+bash /path/to/cdk-rsx/ver1/tools/wasm-retain/setup.sh
+source /path/to/cdk-rsx/ver1/tools/env.sh
+python3 /path/to/cdk-rsx/ver1/tools/build-app.py \
+  --manifest-path /path/to/app/Cargo.toml \
+  --out-dir /path/to/app/artifacts --offline --locked
+```
+
+The builder requires an existing `Cargo.lock` and cached dependencies for the
+application and SDK. Prepare those before the locked offline build.
+
+The canister library has `crate-type = ["cdylib", "rlib"]` and exposes
+`root::wire_interface()` through the SDK root declaration. SDK crates are local
+path dependencies, for example:
+
+```toml
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+cdk-rsx = { path = "/path/to/cdk-rsx/ver1/crates/cdk-rsx" }
+cdk-rsx-store = { path = "/path/to/cdk-rsx/ver1/crates/cdk-rsx-store" }
+cdk-rsx-collections = { path = "/path/to/cdk-rsx/ver1/crates/cdk-rsx-collections" }
+```
+
+Follow the inline [owner, service and root examples](convention.md) for
+memory/catalog/lifecycle wiring. For a workspace manifest, select `--package`.
+Features select the application metadata graph and are passed equally to native
+descriptors and Wasm; transport DTOs must remain target-independent. Repeated
+`--features`, `--all-features` and `--no-default-features` apply to all three.
+Metadata retains dependencies for every platform so native and Wasm sources are
+covered together. Nyxus and Hylix memories share the same root and
+lifecycle; select each complete record's engine in its Memory declaration.
+Canisters default to wasm64. Select memory32 explicitly with
+`--wasm-target wasm32-unknown-unknown`; native descriptors and the Wasm tool
+still build for the host. The prepared module's profile must match the requested
+target. See [target memory profiles](runtime-memory.md#target-memory-profiles)
+for limits and retained-image separation.
+
+The builder resolves full locked offline metadata, uses checksum/content freshness,
+source-builds the pinned standard library and captures exact local package,
+configuration and generator inputs before/after compilation. This includes
+optional local dependencies enabled by the selected features, with their
+manifests, build scripts and package assets in the source archive. It creates a fresh
+native typed Wire descriptor, builds raw Wasm for the selected target, then runs `cdk-rsx-wasm prepare`,
+`inspect`, `check-wire` and client generation. Prepare always installs the checked
+native-root startup; there is no ordinary/exact-artifact fallback. Deploy the
+prepared `.wasm`, never the raw Cargo output.
+
+When a package contains earlier artifacts, benchmark results or other target
+caches, exclude those output trees with repeated `--generated-dir PATH` options,
+for example `--generated-dir /path/to/app/artifacts`,
+`--generated-dir /path/to/app/playground` and `--generated-dir /path/to/app/target`.
+These canonical paths are recorded in the
+build receipt and excluded from both source snapshots and their archives,
+including debug bundles. A generated root cannot overlap package/workspace
+manifests, Cargo configuration, Rust target source directories, build scripts or
+canonical builder helpers. Declare any needed input inside an excluded tree
+with `--source-file PATH`; it is still captured and checked. Debug bundles also
+retain Cargo-reported generated Rust used by the build.
+
+Before qualifying an endpoint, test its largest valid request with its actual
+[Wire decode limits](wire.md#limits-and-owned-values). Encoded-byte admission
+alone does not establish sufficient native visitor allowance.
+
+Outputs include the prepared and raw Wasm, Wire JSON/client codecs, memory/inspect
+metadata, compiler facts, source archive, build receipt and SHA256SUMS. Publication
+is coordinated with output locks and the completion marker is written last.
+A failed build must not leave an older successful marker. Use separate names or
+output directories for revisions you need to retain. Do not delete live locks.
+
+Checksum freshness alone does not qualify generated source-policy constants.
+Qualification compares the outputs actually used with their declared sources
+and configuration; retain that audit with the artifact. See
+[testing](testing.md#native-and-tooling-checks) for crate-local checks and the
+boundaries they exercise.
+
+The root catalog admits the current or exact supported source representation
+before retained pointers are opened. Upgrades use management
+`wasm_memory_persistence = keep`, registered old-code transient teardown and
+explicit owner-local conversion. Drain application work and remote handlers
+before upgrading. See [lifecycle and pending work](upgrades.md#lifecycle-and-pending-work)
+for the required checks. Unknown images reject rather than reformat.
+
+KEEP admission includes the compiler/ABI class, including exact compiler flags
+and path remappings. Build compatible upgrade and diagnostic images with the
+same profile, debug options and build paths. `--debug-artifacts` changes this
+class even though deployed debug sections are stripped; mixing debug and
+non-debug companions correctly rejects admission.
+Changing the target never converts an existing retained native heap. Start a
+fresh canister for the other architecture; do not KEEP-open its saved pointers.
+
+Preserve source receipts and actual IC evidence. Compare prepared
+artifact hashes when reproducing a build: matching source hashes alone do not
+establish binary identity. A changed binary needs its own
+qualification, since layout can affect charged pages even when Rust algorithms
+are unchanged.

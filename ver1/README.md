@@ -1,0 +1,19 @@
+# cdk-rsx SDK workspace
+
+This product workspace contains the wasm64/wasm32 SDK, Store, Nyxus persistent
+heap engine, Hylix stable engine, collections, Wire codecs and artifact tools.
+Native targets support crate-local tests and tooling.
+
+The [crates](crates/) own implementation and their local tests. [Tools](tools/)
+own the pinned compiler environment, canonical builder and client generation.
+Current guidance lives in the product [docs](../docs/README.md):
+[conventions](../docs/convention.md), [building](../docs/building.md),
+[testing](../docs/testing.md), [upgrades](../docs/upgrades.md) and
+[status](../docs/status.md). Deploy prepared artifacts from the canonical builder.
+
+The [memory conventions](../docs/convention.md) include examples of owner-private
+records, scoped services and root wiring. Start with the
+[SDK facade](crates/cdk-rsx/README.md),
+[Store](crates/cdk-rsx-store/README.md) and
+[collections](crates/cdk-rsx-collections/README.md) for package APIs.
+All documented source paths and crate-local checks are available in this checkout.

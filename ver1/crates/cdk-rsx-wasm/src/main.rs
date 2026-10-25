@@ -1,0 +1,94 @@
+use anyhow::{Context, Result, bail};
+use std::{fs, path::PathBuf};
+fn main() -> Result<()> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("prepare") if args.len() >= 3 => {
+            let input = fs::read(&args[1]).context("read input Wasm")?;
+            let mut did = None;
+            let mut index = 3;
+            while index < args.len() {
+                match args[index].as_str() {
+                    "--wire-interface" if did.is_none() && index + 1 < args.len() => {
+                        did = Some(fs::read_to_string(&args[index + 1])?);
+                        index += 2;
+                    }
+                    _ => bail!(
+                        "unknown, duplicate or incomplete prepare option: {}",
+                        args[index]
+                    ),
+                }
+            }
+            let (out, manifest) = cdk_rsx_wasm::transform(&input, did.as_deref())?;
+            let path = PathBuf::from(&args[2]);
+            if let Some(parent) = path.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            fs::write(&path, &out)?;
+            fs::write(
+                path.with_extension("memory.json"),
+                serde_json::to_string_pretty(&manifest)? + "\n",
+            )?;
+            println!(
+                "validated and prepared {} ({} bytes)",
+                path.display(),
+                out.len()
+            );
+        }
+        Some("profile-pages") if args.len() == 3 => {
+            // Generic artifact diagnostic, also used by raw calibration fixtures.
+            // Production canisters use server-side tracing without rewriting.
+            let (out, receipt) = cdk_rsx_wasm::page_profile::instrument(&fs::read(&args[1])?)?;
+            cdk_rsx_wasm::page_profile::check_final(&out)?;
+            let path = PathBuf::from(&args[2]);
+            if let Some(parent) = path.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            fs::write(&path, out)?;
+            fs::write(
+                path.with_extension("pages.json"),
+                serde_json::to_vec_pretty(&receipt)?,
+            )?;
+            println!("prepared page diagnostic {}", path.display());
+        }
+        Some("check-wire") if args.len() == 3 => {
+            cdk_rsx_wasm::check_wire(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
+            println!("PASS: typed Wire metadata matches {}", args[1]);
+        }
+        Some("wire-bindings") if args.len() == 3 => {
+            let output = PathBuf::from(&args[2]);
+            let name = output
+                .file_stem()
+                .context("bindings file name")?
+                .to_str()
+                .context("bindings UTF-8 name")?;
+            let source = cdk_rsx_wasm::wire_bindings(&fs::read(&args[1])?)?
+                .replace("./wire-runtime.js", &format!("./{name}.runtime.js"));
+            fs::write(&args[2], source)?;
+            let parent = PathBuf::from(&args[2]).parent().unwrap().to_owned();
+            fs::write(
+                parent.join(format!("{name}.runtime.ts")),
+                cdk_rsx_wire::typescript::RUNTIME,
+            )?;
+            fs::write(
+                parent.join(format!("{name}.runtime.mjs")),
+                cdk_rsx_wire::typescript::RUNTIME_JS,
+            )?;
+        }
+        Some("inspect") if args.len() == 2 => {
+            println!("{}", cdk_rsx_wasm::inspect(&fs::read(&args[1])?)?)
+        }
+        Some("origin-map") if args.len() == 4 => {
+            let map =
+                cdk_rsx_wasm::origin::sdk_origin_map(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
+            fs::write(&args[3], serde_json::to_string_pretty(&map)? + "\n")?;
+        }
+        Some("check-debug-strip") if args.len() == 3 => {
+            cdk_rsx_wasm::origin::verify_debug_strip(&fs::read(&args[1])?, &fs::read(&args[2])?)?;
+        }
+        _ => bail!(
+            "usage: cdk-rsx-wasm prepare <input> <output> [--wire-interface <wire.json>] | profile-pages <input> <output> | check-wire <wasm> <wire.json> | wire-bindings <wire.json> <wire.ts> | inspect <wasm> | origin-map <raw-debug.wasm> <installed.wasm> <output.json> | check-debug-strip <raw-debug.wasm> <stripped.wasm>"
+        ),
+    }
+    Ok(())
+}

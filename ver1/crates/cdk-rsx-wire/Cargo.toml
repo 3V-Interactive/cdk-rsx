@@ -1,0 +1,26 @@
+[package]
+name = "cdk-rsx-wire"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+ic-wire = { package = "cdk-rsx-ic-wire", path = "../cdk-rsx-ic-wire", version = "=0.5.0" }
+serde = { version = "=1.0.229", features = ["derive"] }
+# Serde fixes serde_core, but its serde_derive requirement permits newer releases.
+serde_derive = "=1.0.229"
+serde_bytes = "=0.11.19"
+ic_principal = { version = "=0.1.5", features = ["serde"] }
+cdk-rsx-macros = { path = "../cdk-rsx-macros" }
+
+[build-dependencies]
+sha2 = "0.10"
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+serde_json = "1"
+ic-wire = { package = "cdk-rsx-ic-wire", path = "../cdk-rsx-ic-wire", version = "=0.5.0", features = ["typescript"] }
+
+[dev-dependencies]
+upstream-ic-wire = { package = "ic-wire", version = "=0.5.0" }

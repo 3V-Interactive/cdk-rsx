@@ -1,0 +1,235 @@
+# Application memory conventions
+
+Use these rules when adding an owner, wiring an actor root or changing a memory
+contract. [Engines](engines.md) explains storage choices; [upgrades](upgrades.md)
+defines admission and conversion; [status](status.md) records current limits.
+
+## Owner folders and versions
+
+Every stateful owner, including the actor root, has its own memory folder:
+
+```text
+src/
+  root/
+    mod.rs
+    memory/{mod.rs,v1.rs,v2.rs}
+  inventory/
+    mod.rs
+    memory/{mod.rs,v1.rs,v2.rs}
+```
+
+`memory/vN.rs` owns the complete persisted `Data`, any `Children`, and its opaque
+`Memory` marker. Keep fields and `MemoryKey` private to that owner subtree.
+Parents receive the marker and intentional constructors/converters; they do not
+import child records for business access.
+
+`memory/mod.rs` selects `current` and exposes the owner's construction surface:
+
+```rust
+pub mod v1;
+pub use v1 as current;
+```
+
+Active service code uses `memory::current`. Frozen parents pin exact child
+`memory::vN::Memory` types, so changing `current` cannot retarget an old contract.
+Freeze supported upgrade inputs; remove abandoned prototype formats instead of
+adding compatibility readers.
+
+## Declare the record
+
+For example, `src/scores/memory/v1.rs` can declare a Nyxus score map:
+
+```rust
+use cdk_rsx_collections::nyxus::{Map, NyxusData};
+
+#[repr(C)]
+#[derive(NyxusData)]
+pub struct Data {
+    pub(in crate::scores) scores: Map<u64, u32>,
+}
+
+#[cdk_rsx_store::memory(owner = crate::scores)]
+pub struct Memory;
+```
+
+The [memory attribute](../ver1/crates/cdk-rsx-store-derive/src/lib.rs) generates
+`ModuleMemory`, an owner-private `KEY`, and physical and source contracts.
+`data = ()` declares an owner without fields;
+`children = Children` adds attachments. Nyxus is the default engine. `hylix`
+selects Hylix for the complete record; derive `Codec` and `HylixValue` on its
+`Data` type instead.
+One service may compose several private memories with different engines at any
+depth beneath the root.
+
+Persistent fields must use admitted engine carriers; ordinary Global-owned
+`std::String`, `Vec`, `Box` and `Rc` remain transient. See
+[collections](collections.md) for supported carriers and explicit conversion.
+Declare extra codec, comparator, drop and configuration inputs through `sources`
+and `dependencies`; see [upgrade contracts](upgrades.md#contract-admission).
+
+## Bind services once, borrow access per call
+
+Declare the service beside its business methods. The service attribute generates
+its private binding, `bind(ModuleRef)`, `view(access)` and borrowed view:
+
+```rust
+pub mod memory;
+use cdk_rsx_store::{Access, Detached, Result, Scope};
+use memory::current as Mem;
+
+#[cdk_rsx::service(memory = Mem, view = View)]
+pub struct Scores;
+
+pub(crate) fn create<'s>(scope: &Scope<'s>) -> Result<Detached<'s, Mem::Memory>> {
+    scope.create(&Mem::KEY, Mem::Data {
+        scores: cdk_rsx_collections::nyxus::Map::new(),
+    })
+}
+
+impl<A: Access> View<'_, A> {
+    pub fn get(&self, player: u64) -> Result<Option<u32>> {
+        Ok(self.memory.read()?.scores.get(&player).copied())
+    }
+}
+impl View<'_, Scope<'_>> {
+    pub fn put(&self, player: u64, score: u32) -> Result<()> {
+        self.memory.write()?.scores.insert(player, score);
+        Ok(())
+    }
+}
+```
+
+Bind from a `ModuleRef` once during startup. Share services through their public
+interfaces or transient `std::rc::Rc`. A composition service declares its actual
+dependencies as `#[service]` fields; generated accessors borrow their views in
+the caller's frame. For example, the root's `#[service] scores` field below
+exposes `app.scores()` without opening another Store frame. See the
+[service macro](../ver1/crates/cdk-rsx-macros/src/service.rs) and
+[Store binding API](../ver1/crates/cdk-rsx-store/src/binding.rs).
+
+A `#[service]` field generates a dependency accessor. Keep implementation-only
+children, such as a private text store, in ordinary private fields and call their
+views inside the owner. Bind their opaque attachments during startup without
+exposing a path that bypasses the owner's public methods.
+
+For synchronous processing of large values, the owner can keep its data guard
+and lend a read-only projection through a callback instead of cloning a DTO.
+A signature such as `impl for<'row> FnOnce(&'row str)` prevents the lent text
+from escaping the callback. This exposes selected data, not the private record
+or memory key. The callback can still call other services; existing borrow
+checks handle aliases, and its signature does not prove it has no side effects.
+
+Queries enter through `root::read`, which lends `ReadScope`; updates enter through
+`root::with`, which lends `Scope`. The bound scores service is called in those
+scopes:
+
+```rust
+let score = root::read(|app| app.scores().get(player));
+root::with(|app| app.scores().put(player, new_score));
+```
+
+Public business methods take domain arguments, without Store parameters or
+ancestor forwarding closures. Read scopes cannot write. Release mutable guards
+before callbacks or another service that may access the same memory. Scopes, views, guards and borrowed
+values stay inside their actor frame and never cross `await`; carry owned DTOs
+and acquire a fresh scope in the continuation. Validate business rejections
+before mutation: returned errors still finalize write scopes, while traps rely
+on IC rollback.
+
+## Account for child ownership
+
+Put owning attachments in `module_children!`, separately from `Data`:
+
+```rust
+cdk_rsx_store::module_children! {
+    pub struct Children {
+        pub(in crate::root) scores:
+            cdk_rsx_store::ChildSlot<crate::scores::memory::v1::Memory>,
+    }
+}
+#[cdk_rsx_store::memory(owner = crate::root, data = (), children = Children)]
+pub struct Memory;
+```
+
+Use `ChildSlot<M>` for a single attachment and `ChildMap<K, M>` for dynamic
+children. Create and take return move-only `Detached` tickets. Attach the ticket
+inside the same write scope; an unconsumed ticket retires its module during
+finalization. Keep create/move/attach sequences in one `root::with` call.
+Each child has one persistent owner. `ModuleRef` and transient service `Rc`
+references do not retain it. Parents manage attachments and call child services
+without accessing child fields.
+
+## Keep the root declarative
+
+`root/` contains persistent attachment composition, construction, upgrade
+delegation and startup dependency wiring. Stateful modules own business methods,
+dynamic child management and their tests. Constructors create empty domain state
+unless application configuration requires initial values.
+
+Mark the root's memory module and declare the actor field on the bound app:
+
+```rust
+#[cdk_rsx::root(state = App, init = install, restore = reopen)]
+pub mod memory;
+
+#[cdk_rsx::service(actor = actor)]
+pub(crate) struct App {
+    actor: cdk_rsx_store::Actor<memory::current::Memory>,
+    #[service]
+    scores: crate::scores::Scores,
+}
+
+fn bind(actor: cdk_rsx_store::Actor<memory::current::Memory>)
+    -> cdk_rsx_store::Result<()>
+{
+    let scores = actor.read(|scope, root| {
+        root.children(scope, &memory::current::KEY)?
+            .scores.reference(scope)?
+            .ok_or(cdk_rsx_store::Error::NotInstalled)
+    })?;
+    save(App::new(actor, crate::scores::Scores::bind(scores)));
+    Ok(())
+}
+```
+
+In the `install(_: ()) -> cdk_rsx_store::Result<()>` callback, use
+`Store::initialize()` on Wasm and `Store::default()` on native. Call
+`store.install(&memory::current::KEY, ...)` to create the root with
+`scope.create(&memory::current::KEY, ())`, create the scores child with
+`crate::scores::create(scope)`, attach it through the root's `scores` slot in the
+same scope, and return the root ticket. Pass the resulting actor to `bind`.
+
+The `reopen() -> cdk_rsx_store::Result<()>` callback opens the admitted Wasm
+Store with `unsafe { Store::reopen()? }`, then opens the typed root with
+`store.open(&memory::current::KEY)?` and passes it to `bind`. This unsafe call
+requires the canonical startup guard to have admitted the saved representation;
+it is only valid inside the generated restoration lifecycle. Rebuild transient
+services after any required owner-local conversion.
+
+The [root attribute](../ver1/crates/cdk-rsx-macros/src/root.rs) generates app
+storage, `save`, endpoint-facing `read/with` and teardown registration. Domain
+drain and shutdown use explicit `check`/`shutdown` callbacks; registered extra transient
+roots use `transients = [CACHE]`. See [upgrades](upgrades.md) for lifecycle rules,
+[runtime memory](runtime-memory.md) for transient lifetimes and
+[Store construction](../ver1/crates/cdk-rsx-store/src/backend.rs) for the
+installation and reopening APIs.
+
+## Keep endpoint data typed
+
+Public DTOs are target-independent:
+
+```rust
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct Score {
+    pub player: u64,
+    pub value: u32,
+}
+```
+
+Their declaration order is their Wire contract. Return owned DTOs from services;
+do not expose persistent carriers, keys or guard references. See the
+[Wire guide](wire.md).
+
+Use [building](building.md) and [testing](testing.md) for qualification commands;
+the [kernel](kernel.md) owns the architectural explanation.

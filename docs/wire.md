@@ -1,0 +1,162 @@
+# Bounded Wire interfaces
+
+Ordinary `#[cdk_rsx::update]` and `#[cdk_rsx::query]` endpoints use the pinned
+`ic-wire` native Serde/Postcard codec. There is one public format and no Candid
+reader, fallback, schema negotiation, or saved-request conversion. Fixed external
+IC protocols such as management calls, HTTP transforms and HTTP gateway
+envelopes retain the Candid bytes required by the IC; ordinary Wire applications
+do not add that codec to the core SDK dependency graph.
+
+```rust,ignore
+use cdk_rsx::{Principal, WireType};
+use serde::{Serialize, Deserialize};
+#[derive(Serialize, Deserialize, WireType)]
+pub struct Transfer { pub destination: Principal, pub amount: u64 }
+#[cdk_rsx::update]
+fn transfer(request: Transfer) -> Result<u64, String> { /* application */ }
+```
+
+A request encodes the function's parameter tuple: `(request,)`, `(a, b)`, or
+`()`. A response encodes the declared return value directly. The IC method name
+selects the contract, so public payloads have no redundant method envelope.
+Struct fields and enum indices follow their Serde declaration order. Changing
+that order changes the protocol. Peers update contracts together and preserve
+exact retained retry bytes; no compatibility reader is generated.
+
+`WireType` emits native-only interface metadata, not runtime Wasm type tables.
+Use `cdk_rsx_wire::WireType` for shared DTO crates without the IC SDK. The derive
+supports ordinary structs, tuples, enums, renames, and byte-buffer adapters.
+Public integer fields must use explicit fixed-width types such as u32/u64 or
+i32/i64. `usize` and `isize`, including nested aliases, have no `WireType`
+implementation: their Wasm32 value ranges would disagree with the native
+descriptor's 64-bit ranges. Internal indexes and persistent native fields may
+still use pointer-sized types under their own target representation contracts.
+Unsupported Serde representation changes fail metadata generation; custom
+serializers need an explicit truthful `WireType` implementation or field
+`#[wire(as = ActualWireType)]` declaration. This is a build-time contract, not
+runtime inference. `Principal` uses its bounded raw bytes; `wire::Nat` and
+`wire::Int` use canonical little-endian magnitude bytes (zero empty), with a sign
+for Int. Negative zero and nonminimal magnitudes are rejected.
+
+### Payloads outside typed methods
+
+An HTTP body or another explicitly bounded binary payload may need a client
+schema without being a typed canister endpoint. Register that payload only in
+the host descriptor build:
+
+```rust,ignore
+#[cfg(not(target_family = "wasm"))]
+cdk_rsx::interface::inventory::submit! {
+    cdk_rsx::interface::PayloadType {
+        package: concat!(env!("CARGO_PKG_NAME"), "@", env!("CARGO_PKG_VERSION"), ":", env!("CARGO_MANIFEST_DIR")),
+        name: "PublicSnapshot",
+        schema: <PublicSnapshot as cdk_rsx::wire::WireType>::wire_type,
+    }
+}
+```
+
+The descriptor exports that named alias in its existing `types` map. It adds no
+method, poll, Wasm registry or runtime protocol branch. Registration is scoped
+to the exact application package; duplicate names, conflicts with registered
+types, invalid client identifiers and invalid schemas reject descriptor
+generation. Method and constructor schemas are collected first, so registering
+a payload does not renumber their existing reflected type identities.
+
+## Limits and owned values
+
+`wire::DEFAULT_LIMITS` allows 2 MiB encoded bytes, 64 MiB conservative decode allocation
+accounting, 9,437,184 visited nodes, and depth 64. These are SDK defaults, not a
+claim that every IC context has the same transport cap. Override them explicitly:
+
+```rust,ignore
+const RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 3 * 1024 * 1024,
+    allocation: 64 * 1024 * 1024,
+    nodes: 4 * 1024 * 1024,
+    depth: 64,
+};
+#[cdk_rsx::query(response_limits = RESPONSE)]
+fn download() -> Vec<u8> { /* bounded application result */ }
+```
+
+`request_limits` and `response_limits` must be constant expressions. Invalid
+budgets fail compilation. Input byte admission precedes the IC argument copy;
+reply encoding completes under its budget before appending any reply bytes.
+Encoding bounds output allocation requests and encoded length by the byte cap,
+plus traversal nodes and depth. It does not charge already-live input references
+as new allocations. Decoding retains conservative allocation accounting before
+visitor allocations. Neither budget is actual total heap/RSS or an instruction
+budget. Custom Serde implementations remain trusted for work outside visited values.
+The default numerical allowances fit both memory profiles. Allocation accounting
+uses checked arithmetic and the actual target's visited value sizes; it is not
+a promise that native, memory32 and memory64 objects allocate identical bytes.
+The defaults admit an ordinary `Vec<u8>` near the encoded byte ceiling. A
+plain vector still visits each element; use `#[serde(with = "cdk_rsx::wire::bytes")]` for byte-buffer DTO fields.
+
+Keep finite business-count, encoded-byte, allocation, node and depth limits.
+Fitting the encoded byte cap does not establish native decode admission: a
+vector can exhaust conservative visitor accounting before business code runs.
+An allocation allowance is an accounting ceiling, not a preallocated buffer.
+Test the largest valid request against the endpoint's actual decode limits and
+configure the producer's traversal allowance separately. Use the
+[Wire crate](../ver1/crates/cdk-rsx-wire/README.md) and its
+[codec tests](../ver1/crates/cdk-rsx-wire/src/lib.rs) for the bounded codec
+contract. Request and response limits may differ for a method that accepts a
+small request and returns a bounded page of larger results.
+
+Generated arguments require `DeserializeOwned`. Their input buffer can be
+released while the decoded value remains owned across `await`. Codec allocation
+scopes never reset or invalidate escaped values. Decode checks full consumption
+and traversal bounds without a canonicalizing re-encode.
+
+## Calls, clients, and artifacts
+
+`Call::with_args(&tuple)` and `with_arg(value)` encode bounded Wire.
+`with_args_with_limits` selects a peer-specific request budget.
+`with_response_limits` caps successful callback bytes before copying them and
+sets the subsequent decoding budget. `Response::wire::<Return>()` decodes the
+actual return value. A locally oversized response is an uncertain successful
+peer execution, not a clean rejection authorizing a replacement effect.
+Raw calls preserve exact supplied bytes, including required management messages.
+
+`root::wire_interface()` generates `.wire.json`. Canonical `build-app.py` embeds
+it in `icp:public cdk-rsx:wire`, validates methods/modes against exports, and
+publishes `.wire.ts` plus application-named runtime files. No `.did` is generated
+for our canisters. The Wasm tool commands are `prepare --wire-interface`,
+`check-wire`, and `wire-bindings`. TypeScript uses the same native-only schema;
+the plain JavaScript runtime is generated from its TypeScript source.
+
+The generic client codec uses arrays for tuples, objects for records,
+`{tag, value}` for enums, `null`/`{some}` for options, `{ok}`/`{err}` for results,
+`bigint` for wide integers and Nat/Int, and byte arrays for principals and bytes.
+Transport adapters can turn only `k: "principal"` nodes into their Principal
+object type. Unit is `null`. The JSON schema preserves the semantic difference
+between principals and ordinary bytes.
+
+The JavaScript runtime handles plain `u8` lists and fixed arrays in bulk while
+charging every scalar node and the same child depth. It still validates every
+encoded byte, rejects sparse arrays, and returns owned ordinary arrays when
+decoding those schemas. Scalar constraints, custom validators and references
+retain the generic traversal. This optimization changes neither the native
+Postcard bytes nor the distinction between byte-buffer and scalar-list DTOs.
+Alias resolution follows only referenced types and rejects cycles locally;
+it does not enumerate unrelated registry entries for each value. Generated
+metadata and custom validators must leave the registry stable during one alias
+resolution. Separate calls can use a changed registry.
+
+## Explicit controlled frames
+
+`wire::encode`/`decode` are unframed and accept explicit `Limits`.
+`encode_request`/`decode_request` and response counterparts add/check the existing
+11-byte `IW`, method ID, direction envelope for controlled peer protocols.
+Authentication and durable effect identity remain application responsibilities.
+Use `#[update(raw, max_arg_bytes = CONST)]` on exactly `Vec<u8> -> Vec<u8>` when
+that explicit contract owns its framing. The macro checks byte size before copy;
+the handler must perform bounded Wire decoding and encode a bounded response.
+Raw methods have separate compiler metadata and are excluded from the typed
+interface. Custom typed `decode_with`/`encode_with` shortcuts are removed.
+
+Raw lifecycle adapters retain their explicit `init_decode`/`init_max_arg_bytes`
+and `upgrade_decode`/`upgrade_max_arg_bytes` contract. Otherwise initialization
+and upgrade arguments use the ordinary bounded Wire tuple. Outer management
+`install_code` messages remain the fixed IC protocol.

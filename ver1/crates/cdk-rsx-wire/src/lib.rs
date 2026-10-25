@@ -1,0 +1,278 @@
+//! Ordinary IC Wire payloads and method frames shared by controlled Rust peers.
+//!
+//! Consumers own protocol identities, deterministic field order, admission limits,
+//! authentication and exact retained retry bytes. No Candid reader is provided.
+
+include!(concat!(env!("OUT_DIR"), "/source_policy.rs"));
+
+pub use ic_wire::native::{
+    decode, decode_request, decode_response, encode, encode_into, encode_request,
+    encode_request_into, encode_response, encode_response_into, encoded_frame_len, encoded_len,
+    with_encoded,
+};
+pub use ic_wire::{Error, Limits};
+/// Serialize byte buffers as bytes rather than a sequence of individual integers.
+pub use serde_bytes as bytes;
+
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error as _};
+
+/// Arbitrary unsigned integer: minimal little-endian magnitude; zero is empty.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Nat(Vec<u8>);
+impl Nat {
+    pub fn from_le_bytes(bytes: Vec<u8>) -> Result<Self, Error> {
+        if bytes.last() == Some(&0) {
+            return Err(Error::Noncanonical);
+        }
+        Ok(Self(bytes))
+    }
+    pub fn as_le_bytes(&self) -> &[u8] {
+        &self.0
+    }
+    pub fn into_le_bytes(self) -> Vec<u8> {
+        self.0
+    }
+    pub fn try_to_u64(&self) -> Option<u64> {
+        let mut bytes = [0; 8];
+        bytes.get_mut(..self.0.len())?.copy_from_slice(&self.0);
+        Some(u64::from_le_bytes(bytes))
+    }
+    pub fn try_to_u128(&self) -> Option<u128> {
+        let mut bytes = [0; 16];
+        bytes.get_mut(..self.0.len())?.copy_from_slice(&self.0);
+        Some(u128::from_le_bytes(bytes))
+    }
+}
+impl From<u64> for Nat {
+    fn from(value: u64) -> Self {
+        let mut bytes = value.to_le_bytes().to_vec();
+        while bytes.last() == Some(&0) {
+            bytes.pop();
+        }
+        Self(bytes)
+    }
+}
+impl From<u32> for Nat {
+    fn from(value: u32) -> Self {
+        Self::from(u64::from(value))
+    }
+}
+impl From<u128> for Nat {
+    fn from(value: u128) -> Self {
+        let mut bytes = value.to_le_bytes().to_vec();
+        while bytes.last() == Some(&0) {
+            bytes.pop();
+        }
+        Self(bytes)
+    }
+}
+impl Serialize for Nat {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_bytes(&self.0)
+    }
+}
+impl<'de> Deserialize<'de> for Nat {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let bytes = serde_bytes::ByteBuf::deserialize(deserializer)?.into_vec();
+        Self::from_le_bytes(bytes).map_err(D::Error::custom)
+    }
+}
+
+/// Arbitrary signed integer: sign followed by an unsigned magnitude.
+/// A negative zero is invalid.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Int {
+    negative: bool,
+    magnitude: Nat,
+}
+impl Int {
+    pub fn new(negative: bool, magnitude: Nat) -> Result<Self, Error> {
+        if negative && magnitude.as_le_bytes().is_empty() {
+            return Err(Error::Noncanonical);
+        }
+        Ok(Self {
+            negative,
+            magnitude,
+        })
+    }
+    pub fn is_negative(&self) -> bool {
+        self.negative
+    }
+    pub fn magnitude(&self) -> &Nat {
+        &self.magnitude
+    }
+    pub fn into_parts(self) -> (bool, Nat) {
+        (self.negative, self.magnitude)
+    }
+    pub fn try_to_i64(&self) -> Option<i64> {
+        let magnitude = self.magnitude.try_to_u64()?;
+        if self.negative {
+            if magnitude == 1 << 63 {
+                Some(i64::MIN)
+            } else {
+                i64::try_from(magnitude).ok()?.checked_neg()
+            }
+        } else {
+            i64::try_from(magnitude).ok()
+        }
+    }
+    pub fn try_to_u64(&self) -> Option<u64> {
+        if self.negative {
+            None
+        } else {
+            self.magnitude.try_to_u64()
+        }
+    }
+}
+impl From<u64> for Int {
+    fn from(value: u64) -> Self {
+        Self {
+            negative: false,
+            magnitude: value.into(),
+        }
+    }
+}
+impl From<i64> for Int {
+    fn from(value: i64) -> Self {
+        Self {
+            negative: value < 0,
+            magnitude: value.unsigned_abs().into(),
+        }
+    }
+}
+impl Serialize for Int {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        (&self.negative, &self.magnitude).serialize(serializer)
+    }
+}
+impl<'de> Deserialize<'de> for Int {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let (negative, magnitude) = <(bool, Nat)>::deserialize(deserializer)?;
+        Self::new(negative, magnitude).map_err(D::Error::custom)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const LIMITS: Limits = Limits {
+        bytes: 1024,
+        allocation: 32768,
+        nodes: 256,
+        depth: 16,
+    };
+
+    #[test]
+    fn method_identity_direction_and_complete_consumption_are_preserved() {
+        let data = (17u64, "owned".to_owned(), vec![1u32, 2, 3]);
+        let bytes = encode_request(7, &data, LIMITS).unwrap();
+        assert_eq!(
+            decode_request::<(u64, String, Vec<u32>)>(7, &bytes, LIMITS).unwrap(),
+            data
+        );
+        assert_eq!(
+            decode_request::<(u64, String, Vec<u32>)>(8, &bytes, LIMITS),
+            Err(Error::Identity)
+        );
+        assert_eq!(
+            decode_response::<(u64, String, Vec<u32>)>(7, &bytes, LIMITS),
+            Err(Error::Identity)
+        );
+        let mut trailing = bytes;
+        trailing.push(0);
+        assert_eq!(
+            decode_request::<(u64, String, Vec<u32>)>(7, &trailing, LIMITS),
+            Err(Error::Trailing)
+        );
+    }
+
+    #[test]
+    fn arbitrary_integer_range_and_minimal_magnitude_are_preserved() {
+        let huge = Nat::from_le_bytes(vec![255; 80]).unwrap();
+        let bytes = encode(&huge, LIMITS).unwrap();
+        assert_eq!(decode::<Nat>(&bytes, LIMITS).unwrap(), huge);
+        assert_eq!(huge.try_to_u128(), None);
+        assert_eq!(Nat::from(u128::MAX).try_to_u128(), Some(u128::MAX));
+        assert_eq!(Nat::from_le_bytes(vec![0]), Err(Error::Noncanonical));
+        assert_eq!(Int::new(true, Nat::default()), Err(Error::Noncanonical));
+        for value in [i64::MIN, -1, 0, 1, i64::MAX] {
+            let int = Int::from(value);
+            assert_eq!(
+                decode::<Int>(&encode(&int, LIMITS).unwrap(), LIMITS).unwrap(),
+                int
+            );
+            assert_eq!(int.try_to_i64(), Some(value));
+        }
+    }
+}
+
+/// Default public endpoint budget. Allocation bounds conservative decode
+/// accounting and encoded output requests, not arbitrary user serializers or
+/// total process memory. The node and allocation allowances also admit an ordinary near-2MiB `Vec<u8>`; bulk
+/// byte adapters remain preferable for byte-buffer fields.
+pub const DEFAULT_LIMITS: Limits = Limits {
+    bytes: 2 * 1024 * 1024,
+    allocation: 64 * 1024 * 1024,
+    nodes: 9 * 1024 * 1024,
+    depth: 64,
+};
+pub use cdk_rsx_macros::WireTypeStandalone as WireType;
+#[cfg(not(target_family = "wasm"))]
+mod schema;
+#[cfg(not(target_family = "wasm"))]
+pub use ic_wire::typescript;
+#[cfg(not(target_family = "wasm"))]
+pub use schema::{Registry, Schema, WireBytesType, WireType, bytes_schema};
+#[cfg(not(target_family = "wasm"))]
+#[doc(hidden)]
+pub use serde_json;
+
+impl PartialOrd for Nat {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for Nat {
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
+        self.0
+            .len()
+            .cmp(&other.0.len())
+            .then_with(|| self.0.iter().rev().cmp(other.0.iter().rev()))
+    }
+}
+macro_rules! nat_from { ($($t:ty),*) => {$(impl From<$t> for Nat { fn from(value:$t)->Self {Self::from(value as u128)} })*}; }
+nat_from!(u8, u16, usize);
+macro_rules! int_from_signed { ($($t:ty),*) => {$(impl From<$t> for Int { fn from(value:$t)->Self { let v=value as i128; Self {negative:v<0,magnitude:Nat::from(v.unsigned_abs())} } })*}; }
+macro_rules! int_from_unsigned { ($($t:ty),*) => {$(impl From<$t> for Int { fn from(value:$t)->Self { Self {negative:false,magnitude:Nat::from(value as u128)} } })*}; }
+int_from_signed!(i8, i16, i32, i128, isize);
+int_from_unsigned!(u8, u16, u32, u128, usize);
+
+impl PartialOrd for Int {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for Int {
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
+        match (self.negative, other.negative) {
+            (true, false) => core::cmp::Ordering::Less,
+            (false, true) => core::cmp::Ordering::Greater,
+            (true, true) => other.magnitude.cmp(&self.magnitude),
+            (false, false) => self.magnitude.cmp(&other.magnitude),
+        }
+    }
+}
+
+/// Validate a compiled endpoint budget before the canister can be built.
+pub const fn assert_limits(limits: Limits) -> Limits {
+    assert!(limits.bytes > 0, "Wire byte limit must be positive");
+    assert!(
+        limits.allocation >= limits.bytes,
+        "Wire allocation allowance must cover its byte allowance"
+    );
+    assert!(
+        limits.nodes > 0 && limits.depth > 0,
+        "Wire traversal limits must be positive"
+    );
+    limits
+}
