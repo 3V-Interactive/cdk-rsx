@@ -12,10 +12,12 @@ async function fixture(directory) {
   const archive = {format: 'cdk-rsx-exact-source-v1', recorded_build_root: '/recorded/crypto', commit: 'fixture',
     files: [{path: 'src/lib.rs', bytes: source.length, sha256: sha(source), contents_base64: source.toString('base64')}]};
   const iface = {format: 'cdk-rsx-wire-v1', encoding: 'postcard', constructor: null, types: {},
-    methods: ['cases', 'setup', 'run', 'clear', 'noop', 'footprint', 'live_prepare_ecdsa', 'live_verify_ecdsa', 'live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk'].map(name => ({name,
+    methods: ['cases', 'setup', 'run', 'clear', 'noop', 'footprint', 'live_prepare_ecdsa', 'live_verify_ecdsa', 'live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk', 'fresh_verify_ecdsa'].map(name => ({name,
       mode: ['cases', 'footprint'].includes(name) ? 'query' : 'update', request: {k: 'unit'}, response: {k: 'unit'},
-      requestBytes: name.startsWith('live_') ? 512 : 4096, requestAllocation: 65536, requestNodes: 1024, requestDepth: 12,
-      responseBytes: name.startsWith('live_') ? 4096 : 262144, responseAllocation: 4194304, responseNodes: 131072, responseDepth: 16}))};
+      requestBytes: name === 'fresh_verify_ecdsa' ? 131072 : name.startsWith('live_') ? 512 : 4096,
+      requestAllocation: 65536, requestNodes: 1024, requestDepth: 12,
+      responseBytes: name === 'fresh_verify_ecdsa' ? 65536 : name.startsWith('live_') ? 4096 : 262144,
+      responseAllocation: 4194304, responseNodes: 131072, responseDepth: 16}))};
   const canonicalBuild = {target: 'wasm64-unknown-unknown', runtime: 'typed-root', features: [], debug_artifacts: false};
   const texts = {'wasm': Buffer.from('test-only module bytes'), 'raw.wasm': Buffer.from('raw'),
     'wire.json': Buffer.from(JSON.stringify(iface)), 'wire.ts': Buffer.from('bindings'),
@@ -42,7 +44,7 @@ test('generic crypto artifact proof verifies archived sources without requiring 
     const artifact = await loadArtifact(path);
     assert.equal(artifact.receipt.archivedSourceFiles, 1);
     assert.equal(artifact.init.length, 0);
-    assert.equal(artifact.iface.methods.length, 10);
+    assert.equal(artifact.iface.methods.length, 11);
     await writeFile(join(directory, 'fixture.raw.wasm'), 'tampered');
     await assert.rejects(() => loadArtifact(path));
   } finally {await rm(directory, {recursive: true, force: true});}

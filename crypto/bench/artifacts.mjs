@@ -48,11 +48,11 @@ export async function loadArtifact(path) {
   assert.deepEqual(JSON.parse(required('build.json')), manifest.canonicalBuild);
   const memory = JSON.parse(required('memory.json'));
   assert.equal(memory.memory64, true); assert.equal(memory.pointer_width, 64);
-  const names = ['cases', 'setup', 'run', 'clear', 'noop', 'footprint', 'live_prepare_ecdsa', 'live_verify_ecdsa', 'live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk'];
+  const names = ['cases', 'setup', 'run', 'clear', 'noop', 'footprint', 'live_prepare_ecdsa', 'live_verify_ecdsa', 'live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk', 'fresh_verify_ecdsa'];
   assert.deepEqual(iface.methods.map(method => method.name).sort(), names.sort());
   for (const method of iface.methods) {
     assert.equal(method.mode, ['cases', 'footprint'].includes(method.name) ? 'query' : 'update');
-    if (['live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk'].includes(method.name)) {
+    if (['live_prepare_ecdsa_keys', 'live_verify_ecdsa_bulk', 'fresh_verify_ecdsa'].includes(method.name)) {
       assert.ok(method.requestBytes <= 131072 && method.responseBytes <= 65536);
     } else {
       assert.ok(method.requestBytes <= 4096 && method.responseBytes <= 262144);
