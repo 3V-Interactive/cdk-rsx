@@ -1,0 +1,60 @@
+{
+  "date": "2026-10-25",
+  "status": "Explicit unqualified cohort-open candidates; existing defaults unchanged",
+  "source_base": "3c9dc996",
+  "license": "MIT OR Apache-2.0",
+  "sources": [
+    {
+      "file": "src/chacha_cohort/poly2.rs",
+      "arithmetic_source": "src/poly1305_wide.rs, adapted from RustCrypto poly1305 0.8.0 src/backend/soft.rs",
+      "upstream_commit": "47a72962e8898fc70ab79d4ab40949efe61a23d2",
+      "upstream_sha256": "fd77a8c9b0b35bb1514d8ce812caa2c89b8a1ccccb2394558e8471fb3201bf74",
+      "licenses": [
+        "poly1305-0.8.0-LICENSE-MIT",
+        "poly1305-0.8.0-LICENSE-APACHE"
+      ],
+      "changes": [
+        "Pack two independent accumulators in u64x2 lanes",
+        "Unpack two 16-byte blocks with fixed shuffles and unsigned lane extension",
+        "Preserve clamping, 26-bit carries, independent padding/lengths and branchless final reduction",
+        "Run identical vector arithmetic natively with scalar lanes for differential testing",
+        "Erase addressable r/s/pad/accumulator vectors on drop"
+      ]
+    },
+    {
+      "file": "src/chacha_cohort/simd.rs",
+      "source": "Locally authored four-record adaptation of existing RFC 8439 SIMD rounds",
+      "changes": [
+        "Different key/nonce per lane instead of different counters",
+        "Parallel block zero derives each record's independent one-time Poly1305 key",
+        "Reuse prepared initial words through all payload blocks",
+        "Verify every complete tag before writing plaintext; failed lanes are wiped without writing unauthenticated plaintext",
+        "One shared raw key is decoded within the cohort call, rather than an earlier message"
+      ]
+    }
+  ],
+  "specifications": [
+    "https://www.rfc-editor.org/rfc/rfc8439#section-2.5",
+    "https://www.rfc-editor.org/rfc/rfc8439#section-2.8"
+  ],
+  "carry_bounds": {
+    "invariant": "After each block h0/h2/h3/h4 < 2^26; h1 < 2^26 + 2^12",
+    "after_input": "Each limb < 2^28, including the high AEAD block bit",
+    "key": "Each r < 2^26 and each 5*r < 2^29",
+    "products": "Each product < 2^57; sum of five products < 2^60",
+    "propagation": "Adding a preceding carry preserves d_i < 2^61",
+    "fold": "d4 >> 26 < 2^35; folded h0 < 2^38; its carry < 2^12 restores the invariant",
+    "final": "Only branchless conditional subtraction deliberately wraps; all product/carry additions remain below 2^64. SIMD operations carry only within each lane."
+  },
+  "api": {
+    "keys": "ChaChaKeySet::Shared(&[u8;32]) or Distinct(&[[u8;32]])",
+    "records": "Borrowed nonce/AAD/mutable body/tag per record",
+    "results": "One Result<(), Error> per record; count/length errors precede all mutation",
+    "fallback": "Unequal sizes and tails use existing per-record SIMD4 Wide"
+  },
+  "qualification": {
+    "native": "27 symmetric tests and 44 fixture tests pass; one pre-existing ignored fixture test. Paired arithmetic covers public RFC AEAD framing, arbitrary/partial lengths, all-ones keys/messages and long carries. Exact 100-record groups cover primary sizes, shared/distinct keys, valid/invalid/mixed verdicts and complete wiping.",
+    "wasm": "Not executed by family agent. Root central build must check actual SIMD load/shuffle outputs and compare observed whole-call/body/page fees.",
+    "memory": "Algorithm uses bounded stack scratch, no heap. Timed benchmark carrier Vec and ciphertext restoration are included in all matched variants. Source-level scratch is not a measured stack high-water mark."
+  }
+}

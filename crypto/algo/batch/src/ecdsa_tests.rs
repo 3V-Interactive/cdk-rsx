@@ -1,8 +1,12 @@
-use crate::tests::{FailedRng, TestRng, hex, pippenger, with_workspace};
+use crate::tests::{
+    FailedRng, TestRng, glv_pippenger, hex, jacobian_glv_pippenger, jacobian_pippenger, pippenger,
+    signed_pippenger, with_workspace,
+};
 use crate::{ecdsa_explicit as e, *};
 use cdk_rsx_crypto_secp256k1::{LowSPolicy as RootPolicy, experimental::ExplicitRSignature};
-use k256::elliptic_curve::bigint::Encoding;
+use k256::ProjectivePoint;
 use k256::elliptic_curve::sec1::ToEncodedPoint;
+use k256::elliptic_curve::{bigint::Encoding, group::Group};
 use std::{vec, vec::Vec};
 
 struct Row {
@@ -102,7 +106,14 @@ fn explicit_r_matches_all_independent_producer_verdicts_and_low_s_policy() {
             let expected = producer
                 .verify_prehash(&row.key, &row.digest, root_policy)
                 .unwrap();
-            for algorithm in [pippenger(5), msm::Algorithm::BinaryStraus] {
+            for algorithm in [
+                pippenger(5),
+                signed_pippenger(6),
+                glv_pippenger(7),
+                jacobian_pippenger(6),
+                jacobian_glv_pippenger(7),
+                msm::Algorithm::BinaryStraus,
+            ] {
                 with_workspace(1, |w| {
                     assert_eq!(
                         e::verify_single(item, w, algorithm, policy),
@@ -477,6 +488,7 @@ fn explicit_r_transcript_strict_ranges_low_s_and_failure_recovery() {
             msm: msm::Workspace {
                 encodings: &mut *w.msm.encodings,
                 buckets: &mut *w.msm.buckets,
+                jacobian_buckets: &mut [],
             },
         };
         assert!(old_len >= 3);

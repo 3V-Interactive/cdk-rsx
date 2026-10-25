@@ -1,12 +1,18 @@
 //! Allocation-free hash, MAC and KDF building blocks. No state is serialized or
 //! retained behind pointers. Callers own their buffers, keys and contexts.
 #![no_std]
+#![cfg_attr(
+    all(target_arch = "wasm64", feature = "wasm-simd"),
+    feature(simd_wasm64)
+)]
 #![allow(deprecated)] // Pinned RustCrypto 0.10 compression uses generic-array.
 
 mod blake;
+pub mod blake_candidates;
 mod mac;
 mod sha256;
 mod sha512;
+pub mod user_kdf;
 
 pub use blake::{Blake2s, Blake2sKey, blake2s, blake2s_keyed};
 pub use blake3;
@@ -74,6 +80,12 @@ pub mod baseline {
     }
     pub fn compress256(state: &mut [u32; 8], block: &[u8; 64]) {
         sha2::compress256(
+            state,
+            core::slice::from_ref(sha2::digest::generic_array::GenericArray::from_slice(block)),
+        );
+    }
+    pub fn compress512(state: &mut [u64; 8], block: &[u8; 128]) {
+        sha2::compress512(
             state,
             core::slice::from_ref(sha2::digest::generic_array::GenericArray::from_slice(block)),
         );

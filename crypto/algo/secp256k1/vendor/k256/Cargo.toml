@@ -152,6 +152,7 @@ version = "0.10"
 default-features = false
 
 [features]
+generator-window14 = []
 alloc = [
     "ecdsa-core?/alloc",
     "elliptic-curve/alloc",

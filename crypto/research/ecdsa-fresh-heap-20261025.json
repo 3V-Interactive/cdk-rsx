@@ -1,0 +1,91 @@
+{
+  "base_factory_commit": "2df170de4dec228cd35971ee33481e3122b7d0fc",
+  "prerequisite_original_commit": "c7c9515f6170061799c7f553677847b664b46551",
+  "prerequisite_local_commit": "2871badd",
+  "api": [
+    "PackedFreshEcdsaWorkspace<N>::default/storage_bytes",
+    "verify_fresh_packed_batch_prehash_with_hints(items,policy,workspace,output,FreshEcdsaArithmetic)"
+  ],
+  "arithmetic_modes": [
+    "Native",
+    "Jacobian",
+    "JacobianWindow8"
+  ],
+  "source_files": {
+    "crypto/algo/secp256k1/src/ecdsa.rs": "bd3005c2abd8546dbdc1a0346e84ff8d5d168cc0bd281e2807ec73c7a09baa3c",
+    "crypto/algo/secp256k1/src/lib.rs": "ad7d7cb22fa213197773adb219dca9da5cb199488ff178efb875939e1d7a5871",
+    "crypto/algo/secp256k1/src/ecdsa/fresh_packed.rs": "85b28e11da1da86118e496dc1f4f0046a81a10d4a04e38570f888aee2aa03d46",
+    "crypto/algo/secp256k1/src/ecdsa/fresh_packed/tests.rs": "dcecd69a9604751038caa1623d9eb7f0cd7daf203d8e03a7595c33088b2ebcfc",
+    "crypto/algo/secp256k1/vendor/k256/Cargo.toml": "40a7922904b93e95d91012872e0db1a01cf00198a64942eaaab2c2ef25f5ef5a",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/mul.rs": "cfad0cf1d77e5398235bb7bdcc406949f8b45df8aa70a243641a592e4941ea0d",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_packed.rs": "c03efa18b0f50a2e9f744d5f116114dbcb9d5a90895d1025156b3fe5c67cfdab",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_tables.rs": "64870c26687242afe4c0262c12a8719ed5c721df2581bd1b0ec748afc37f2850",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/pipeline.rs": "65d6d1a63092e7705a26d3f2613887b9141e83dd1f708771c3f444f12da7ca5a",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/window8.rs": "96da2162084a0479d2f8d052fd1c8baa57a5326821c12da1e4a0d005b42eae44",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/window8_recode.rs": "831b9da883ae64a40d8c37d563a9cc5bb42644b93d5c914dbc0e1cf1db95c8ea",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/window8_table.rs": "de6355f54bf2a3639e738e3116ee3ebd35566b4c4001b52980efcf0ab76edb13",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "4d7990be9ca993296a1affaef600244a53fb8ac987e6561ddbbe2fdd252ee08f",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/public_jacobian.rs": "ed2b9691b168c8f210d8b334f3a0774f28f89bbb927d0c762328815f24098fb1",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs": "d53df8d7d8a80e42375831f7c068c7c59b8c06ca41315ca408421489503f6bf9",
+    "crypto/algo/secp256k1/vendor/k256/src/lib.rs": "8bcb58a7d8c893fb4915aa7c28fd7b587d1ce2cc7ad6dd5f20546e353dc069cc"
+  },
+  "merged_vendor_patch": {
+    "path": "VENDOR-INTEGRATION.patch",
+    "sha256": "3c755e8c9512b179cc09a129bb5f4ece3cf9d54a282d26a363b4f174b6ce9729",
+    "format": "Unified diff with zero context; apply with git apply --unidiff-zero -p0 from crate root",
+    "original_files_verified": 47,
+    "integrated_files_verified": 54
+  },
+  "native_tests": {
+    "status": "PASS",
+    "tests": 4,
+    "scope": "N100 distinct keys over two generations/both SEC1 encodings/three arithmetic modes/both S policies;306oracles with malformed hints;partial admission atomicity/recovery;capacity/empty/table visibility/zero terms"
+  },
+  "ic_source_root": "/srv/shared/ic",
+  "ic_base_commit": "ee8086a9773725fd1058832a9400297cf0990112",
+  "matched_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "matched_catalog": {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/fresh-wire-baseline100-20261025/session/computation-catalog.json",
+    "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+  },
+  "matched_ic_source_files": {
+    "rs/memory_tracker/src/deterministic.rs": "e9377f7f1585506be3bf76d33aaa38815b4fd2b0b9165249cec6cf2c096a546c",
+    "rs/embedders/src/wasm_utils/instrumentation.rs": "da5f8f0637fe34d611755b5d89d6497458846aa15f8f9f148fa28318592c02da",
+    "rs/embedders/src/wasm_executor.rs": "2a33e779141971322262ff5dbba2cb4d67a27b0362812801e060286dda09dd4f",
+    "rs/config/src/subnet_config.rs": "e168eb929b47908879c25267334fb7105be7239f18590875760f3e27508ac4d6"
+  },
+  "fresh_baseline": {
+    "artifact_sha256": "200500e8332521d0bc019da7a1de3136c9321433f679faa82b361a32717714df",
+    "population": "100 many incoming compressed public keys, signatures and client hints; no prior key cache",
+    "direct_hinted_whole_instructions": 214796464,
+    "direct_hinted_page_instructions": 720000,
+    "direct_hinted_request_bytes": 16403,
+    "ordinary_regions_accessed": [
+      16,
+      26,
+      34
+    ],
+    "ordinary_regions_dirty": [
+      16,
+      34
+    ],
+    "hinted_regions_accessed": [
+      16,
+      26,
+      32,
+      34,
+      35
+    ],
+    "hinted_regions_dirty": [
+      16,
+      32,
+      34,
+      35
+    ]
+  },
+  "native_target_limit_mib": 250,
+  "cargo_jobs": 4,
+  "sdk_modified": false,
+  "wasm_or_server_started": false,
+  "performance_claim": "No candidate IC measurement yet. Source layout opportunity only; bulk memory-copy cost is explicit."
+}

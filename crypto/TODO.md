@@ -36,7 +36,8 @@ checked implementation is not a claim that every listed variant is optimized.
 - [x] ECDSA ordinary, checked inverse hint, distinct inverse-encoded format.
 - [x] Scalar batch inversion, safegcd versus existing inversion/addition chain.
 - [x] Public projective final comparison, joint multiplication and GLV candidates.
-- [ ] Qualify Jacobian/window/table candidates on fresh 100-signer calls.
+- [x] Qualify Jacobian/window-eight/table candidates on fresh 100-signer calls.
+- [x] Qualify wider-generator and Q-window challengers on the same incoming corpus.
 - [x] Cached validated public keys and per-signer prepared tables.
 - [ ] Explicit 32/64-bit and Fiat/handwritten curve arithmetic controls.
 - [x] X25519 batched final inversions with caller-owned scratch.
@@ -67,10 +68,14 @@ checked implementation is not a claim that every listed variant is optimized.
 ## Current workload priority
 
 - [x] Fresh SEC1 parsing and checked hints measured for 100 different signers.
-- [ ] Full uncached Wire ingress: keys, signatures and hints in the same call.
-- [ ] Compare 33-byte compressed and 65-byte uncompressed SEC1 inputs.
-- [ ] Share temporary key preparation within that call; include its full cost.
-- [x] Initial 100-operation IC screen of all208 registered cases.
+- [x] Full uncached Wire ingress: keys, signatures and hints in the same call.
+- [x] Compare 33-byte compressed and 65-byte uncompressed SEC1 inputs.
+- [x] Share temporary key preparation within that call; include its full cost.
+- [x] Initial 100-operation IC screen and first optimization screen of all 383 cases.
+- [x] Qualify fresh Wire Schnorr coordinate hints and live AEAD inputs.
+- [x] Measure exact user-key32 derivation and qualify the standard BLAKE3 protocol.
+- [ ] Optimize BLAKE3 fixed secret32 + user-ID32 derivation and reduce its page fees.
+      HKDF remains a compatibility primitive; further HKDF work is stopped.
 - [ ] Complete the remaining size, error-pattern and capacity sweeps.
 
 Prior-call prepared keys and exact-batch reuse remain explicitly labeled

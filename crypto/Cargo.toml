@@ -2,6 +2,7 @@
 resolver = "3"
 members = ["algo/*", "bench/api", "bench/cases", "bench/canister"]
 exclude = [
+    "algo/mlkem/vendor/fips203",
     "algo/secp256k1/vendor/k256",
     "algo/curves/vendor/curve25519-dalek",
     "algo/curves/vendor/ed25519-dalek",

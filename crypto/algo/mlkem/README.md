@@ -1,7 +1,13 @@
 # ML-KEM-512 and ML-KEM-768
 
-This allocation-free `no_std` wrapper pins final-standard `fips203=0.5.0` with
-default features disabled. Choose the `mlkem512` or `mlkem768` module. It supplies
+This allocation-free `no_std` wrapper uses a local copy of final-standard
+`fips203=0.5.0` with default features disabled. The local package retains upstream
+validation, secret wiping and implicit rejection. Polynomial products compose
+its existing canonical arithmetic without a software-wide `u128` multiply;
+public and ciphertext byte views avoid cloning a zeroizing object for export.
+Public matrix generation streams one polynomial through multiplication, reducing
+source-level matrix scratch from 2048/4608 bytes to 512 bytes for 512/768. This
+is a storage bound, not a measured Wasm peak-stack or page claim. Choose the `mlkem512` or `mlkem768` module. It supplies
 KEM primitives, not sender authentication or an application encryption envelope.
 
 ```rust
@@ -37,6 +43,30 @@ copy. This is not a guarantee that every compiler spill or earlier copy erases.
 origins, with [MIT](LICENSE-MIT) and [Apache](LICENSE-APACHE) licenses retained.
 [Tests](tests/vectors.rs) execute all 120 supported NIST keygen/encapsulation/
 decapsulation cases in [the vector directory](tests/vectors), plus boundary,
-mutation, round-trip and failing-RNG cases. The [research note](../../research/alternatives.md)
+mutation, round-trip and failing-RNG cases. [Differential tests](tests/differential.rs)
+compare 32 distinct key/encapsulation cohorts for each parameter set with the
+untouched registry pin, including byte-exact implicit-rejection outputs. The [research note](../../research/alternatives.md)
 describes implicit rejection, protocol limits and pending compiled-Wasm
 constant-time/performance qualification.
+
+
+The benchmark registers fresh-key encapsulation/decapsulation, which import and
+validate each record's encoded key inside the measured call, and same-call-key
+controls, which import one key inside the call and reuse it across all records.
+Distinct input mode gives the latter one key and distinct encapsulation seeds/
+ciphertexts. Separate public/secret decode cases measure checked key import.
+Prior-setup validated-key cases are diagnostics. They are not the primary
+complete-operation costs. Key generation and explicit-seed encapsulation use
+public deterministic entropy only for the benchmark. Every cohort executes once
+for its requested batch and retains every complete output for post-kernel checks.
+
+The expanded-same-call-key controls additionally precompute the public matrix,
+public-key hash and decoded polynomial coefficients once inside each call.
+`EncapsulationKey::prepare()` and `DecapsulationKey::prepare()` create the
+explicit contexts; callers still supply fresh entropy for each encapsulation.
+Contexts retain no ciphertext verdict or successful-operation cache, and all
+fields erase on drop. Encoded-key and expanded-key operations have identical
+ciphertexts, shared secrets and implicit-rejection keys. Native64 context sizes
+are 3136/4224 bytes for 512 public/secret contexts and 6208/7808 bytes for 768;
+these are object layouts, not peak-stack measurements. See [optimization notes](OPTIMIZATION.md)
+for the source analysis and qualification scope.

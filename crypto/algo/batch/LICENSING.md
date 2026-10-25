@@ -1,11 +1,13 @@
 # Source and licensing
 
-The local API wrappers, unsigned bucket MSM and binary Straus control were
+The local API wrappers, unsigned/signed bucket MSM and binary Straus control were
 independently authored in the isolated native experiment and integrated here
 under Apache-2.0; see [LICENSE-APACHE](LICENSE-APACHE). No author HSS, GP/PARI,
 libsecp256k1 MSM, or other upstream implementation was ported into this crate.
 
 The implementation calls the existing locally pinned k256 0.13.4 arithmetic.
+The GLV candidate's narrow public-input helpers reuse that dependency's existing
+scalar decomposition and endomorphism; no external MSM implementation was copied.
 Its original MIT/Apache-2.0 license texts and all local integration changes stay
 in [the existing vendor](../secp256k1/vendor/k256), whose source hashes are
 recorded in [that family's provenance](../secp256k1/PROVENANCE.json). ChaCha20

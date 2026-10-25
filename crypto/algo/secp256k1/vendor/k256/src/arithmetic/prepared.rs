@@ -5,8 +5,23 @@ use super::mul::{GlvConstants, decompose_scalar, decompose_scalar_with_constants
 use super::projective::ENDOMORPHISM_BETA;
 use elliptic_curve::{BatchNormalize, scalar::IsHigh};
 mod window8;
+mod fresh_tables;
+pub use fresh_tables::NativeVerificationBatchWorkspace;
+mod fresh_packed;
+pub use fresh_packed::PackedNativeVerificationBatchWorkspace;
+
+mod generator_wide;
+
+mod fresh_qwindow;
+pub use fresh_qwindow::{FreshQWindowBatchWorkspace, FreshQWindowTable, QWindowOperationCounts};
+
 
 mod pipeline;
+mod fresh;
+mod msm;
+mod schnorr_hints;
+pub use schnorr_hints::public_schnorr_lift_even_with_y;
+pub use msm::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
 
 // Odd G multiples followed by their endomorphisms. Shared by direct and
 // prepared verification, so neither caller pays repeated generator setup.

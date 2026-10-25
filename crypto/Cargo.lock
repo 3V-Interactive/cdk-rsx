@@ -176,11 +176,14 @@ name = "cdk-rsx-crypto-bench"
 version = "0.1.0"
 dependencies = [
  "cdk-rsx",
+ "cdk-rsx-crypto-batch",
  "cdk-rsx-crypto-bench-api",
  "cdk-rsx-crypto-bench-cases",
  "cdk-rsx-crypto-secp256k1",
+ "cdk-rsx-crypto-symmetric",
  "cdk-rsx-platform",
  "cdk-rsx-store",
+ "zeroize",
 ]
 
 [[package]]
@@ -256,8 +259,19 @@ dependencies = [
 name = "cdk-rsx-crypto-mlkem"
 version = "0.1.0"
 dependencies = [
+ "cdk-rsx-crypto-mlkem-portable",
  "fips203",
  "serde_json",
+ "zeroize",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-mlkem-portable"
+version = "0.5.0"
+dependencies = [
+ "rand_core 0.6.4",
+ "sha3",
+ "subtle",
  "zeroize",
 ]
 

@@ -1,7 +1,7 @@
 //! Allocation-free X25519 and strict pure Ed25519, with explicit prepared keys.
 //!
 //! The optional Ed25519 aggregate batch operation requires prime-order points
-//! and allocates upstream multiscalar scratch. It has a distinct acceptance
+//! and allocates transcript and multiscalar scratch. It has a distinct acceptance
 //! policy from strict single verification, which permits mixed-order points.
 #![no_std]
 

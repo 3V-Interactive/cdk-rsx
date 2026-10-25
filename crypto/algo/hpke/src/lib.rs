@@ -15,6 +15,9 @@ use chacha20poly1305::{
 use rand_core::{CryptoRng, RngCore};
 use zeroize::{Zeroize, Zeroizing};
 
+#[cfg(feature = "experimental-batch-inversion")]
+pub mod experimental;
+
 pub const KEM_ID: u16 = 0x0020;
 pub const KDF_ID: u16 = 0x0001;
 pub const AEAD_ID: u16 = 0x0003;

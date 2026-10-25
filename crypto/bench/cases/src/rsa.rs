@@ -9,6 +9,8 @@ enum Mode {
     Digest,
     PreparedMessage,
     PreparedDigest,
+    WithinCallMessage,
+    WithinCallDigest,
     Parse,
     Prepare,
 }
@@ -37,6 +39,9 @@ fn prepare(p: &Params, mode: Mode, backend: Backend) -> Result<Box<dyn Operation
     }
     if matches!(mode, Mode::Parse | Mode::Prepare) && p.pattern != Pattern::Valid {
         return Err("RSA parse/preparation controls require the valid pattern".into());
+    }
+    if matches!(mode, Mode::WithinCallMessage | Mode::WithinCallDigest) && p.distinct {
+        return Err("RSA within-call key reuse requires the repeated-key population".into());
     }
     let fixture: &[u8] = if p.distinct {
         if p.message_len != 256 {
@@ -117,6 +122,14 @@ impl Operation for Rsa {
     }
     fn run(&mut self, iteration: u64) -> u64 {
         let mut checksum = iteration;
+        // This preparation is inside the actual call and body interval. It is
+        // discarded after every run, including any same-message warmup run.
+        let within_call = if matches!(self.mode, Mode::WithinCallMessage | Mode::WithinCallDigest) {
+            let key = PublicKey::from_modulus(black_box(&self.rows[0].modulus)).unwrap();
+            Some(PreparedPublicKey::new(black_box(&key)).unwrap())
+        } else {
+            None
+        };
         for (i, row) in black_box(&self.rows).iter().enumerate() {
             let actual = match self.mode {
                 Mode::Message => PublicKey::from_modulus(black_box(&row.modulus))
@@ -139,6 +152,16 @@ impl Operation for Rsa {
                     self.backend,
                 ),
                 Mode::PreparedDigest => row.prepared.verify_digest(
+                    black_box(&row.digest),
+                    black_box(&row.signature),
+                    self.backend,
+                ),
+                Mode::WithinCallMessage => within_call.as_ref().unwrap().verify(
+                    black_box(&row.message),
+                    black_box(&row.signature),
+                    self.backend,
+                ),
+                Mode::WithinCallDigest => within_call.as_ref().unwrap().verify_digest(
                     black_box(&row.digest),
                     black_box(&row.signature),
                     self.backend,
@@ -216,6 +239,43 @@ mod tests {
             operation.check().unwrap();
         }
     }
+
+    #[test]
+    fn public_candidates_check_all_distinct_records_and_within_call_populations() {
+        type Factory = fn(&Params) -> Result<Box<dyn Operation>, String>;
+        for (case, distinct) in [
+            (public31_message as Factory, true),
+            (public31_compact_digest as Factory, true),
+            (public31_within_call_message as Factory, false),
+            (public31_compact_within_call_digest as Factory, false),
+        ] {
+            for pattern in [Pattern::Valid, Pattern::Invalid, Pattern::Mixed] {
+                let params = Params {
+                    message_len: 256,
+                    batch: 100,
+                    seed: 11,
+                    pattern,
+                    distinct,
+                };
+                let mut operation = case(&params).unwrap();
+                assert_eq!(operation.operations_per_run(), 100);
+                black_box(operation.run(0));
+                operation.check().unwrap();
+                // Every run reconstructs its within-call context when applicable.
+                black_box(operation.run(1));
+                operation.check().unwrap();
+            }
+        }
+        let distinct = Params {
+            message_len: 256,
+            batch: 100,
+            seed: 0,
+            pattern: Pattern::Valid,
+            distinct: true,
+        };
+        assert!(public31_within_call_message(&distinct).is_err());
+        assert!(public31_compact_within_call_digest(&distinct).is_err());
+    }
 }
 
 macro_rules! adapter {
@@ -233,6 +293,24 @@ adapter!(baseline_prepared_message, PreparedMessage, Baseline);
 adapter!(outer4_prepared_message, PreparedMessage, Outer4);
 adapter!(baseline_prepared_digest, PreparedDigest, Baseline);
 adapter!(outer4_prepared_digest, PreparedDigest, Outer4);
+adapter!(public31_message, Message, Public31);
+adapter!(public31_digest, Digest, Public31);
+adapter!(public31_prepared_message, PreparedMessage, Public31);
+adapter!(public31_prepared_digest, PreparedDigest, Public31);
+adapter!(public31_within_call_message, WithinCallMessage, Public31);
+adapter!(public31_within_call_digest, WithinCallDigest, Public31);
+adapter!(public31_compact_message, Message, Public31Compact);
+adapter!(public31_compact_digest, Digest, Public31Compact);
+adapter!(
+    public31_compact_within_call_message,
+    WithinCallMessage,
+    Public31Compact
+);
+adapter!(
+    public31_compact_within_call_digest,
+    WithinCallDigest,
+    Public31Compact
+);
 adapter!(parse, Parse, Baseline);
 adapter!(prepare_key, Prepare, Baseline);
 
@@ -259,6 +337,46 @@ pub fn cases() -> Vec<Case> {
             prepare: outer4_digest,
         },
         Case {
+            id: "rsa3072.public31.fresh.message",
+            description: "PSS parse+message verify, fixed public i31/full-inner/outer4",
+            prepare: public31_message,
+        },
+        Case {
+            id: "rsa3072.public31.fresh.digest",
+            description: "PSS parse+prehash verify, fixed public i31/full-inner/outer4",
+            prepare: public31_digest,
+        },
+        Case {
+            id: "rsa3072.public31-compact.fresh.message",
+            description: "PSS parse+message verify, fixed public i31/inner4/outer1",
+            prepare: public31_compact_message,
+        },
+        Case {
+            id: "rsa3072.public31-compact.fresh.digest",
+            description: "PSS parse+prehash verify, fixed public i31/inner4/outer1",
+            prepare: public31_compact_digest,
+        },
+        Case {
+            id: "rsa3072.public31.within-call-key.message",
+            description: "Repeated exact tuple; validate/prepare one key inside each call, message verify",
+            prepare: public31_within_call_message,
+        },
+        Case {
+            id: "rsa3072.public31.within-call-key.digest",
+            description: "Repeated exact tuple; validate/prepare one key inside each call, prehash verify",
+            prepare: public31_within_call_digest,
+        },
+        Case {
+            id: "rsa3072.public31-compact.within-call-key.message",
+            description: "Repeated exact tuple; prepare key inside each call, compact message verify",
+            prepare: public31_compact_within_call_message,
+        },
+        Case {
+            id: "rsa3072.public31-compact.within-call-key.digest",
+            description: "Repeated exact tuple; prepare key inside each call, compact prehash verify",
+            prepare: public31_compact_within_call_digest,
+        },
+        Case {
             id: "rsa3072.baseline.prepared.message",
             description: "PSS message verify, reused native modulus/R2",
             prepare: baseline_prepared_message,
@@ -277,6 +395,16 @@ pub fn cases() -> Vec<Case> {
             id: "rsa3072.outer4.prepared.digest",
             description: "PSS prehash verify, reused native modulus/R2, outer4",
             prepare: outer4_prepared_digest,
+        },
+        Case {
+            id: "rsa3072.public31.prepared.message",
+            description: "Prior-call prepared modulus/R2; fixed public i31 message verify",
+            prepare: public31_prepared_message,
+        },
+        Case {
+            id: "rsa3072.public31.prepared.digest",
+            description: "Prior-call prepared modulus/R2; fixed public i31 prehash verify",
+            prepare: public31_prepared_digest,
         },
         Case {
             id: "rsa3072.parse",

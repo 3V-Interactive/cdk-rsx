@@ -4,6 +4,9 @@
  * No private-key arithmetic, signing, mutable globals, or allocations.
  */
 #include "inner.h"
+#ifndef RSX_RSA_NORMAL_BASE
+#define RSX_RSA_NORMAL_BASE 0
+#endif
 #define NBYTES 384
 #define INVALID_PUBLIC -2
 #define INVALID_DIGEST -3
@@ -41,7 +44,14 @@ static uint32_t public_65537(unsigned char *x, size_t len, const br_rsa_public_k
     br_i31_decode(modulus, pk->n, NBYTES);
     uint32_t inverse = br_i31_ninv31(modulus[1]);
     uint32_t valid = (inverse & 1) & br_i31_decode_mod(left, x, len, modulus);
+#if RSX_RSA_NORMAL_BASE
+    /* Keep the final multiplier outside Montgomery form: the final multiply
+     * then returns x^65537 directly and needs no separate exit reduction. */
+    memcpy(base, left, sizeof base);
+    br_i31_to_monty(left, modulus);
+#else
     br_i31_to_monty(left, modulus); memcpy(base, left, sizeof base);
+#endif
     uint32_t *current = left, *next = right;
     for (size_t i = 0; i < 16; i ++) {
         /* montymul zeroes its destination: it cannot alias either input. */
@@ -49,7 +59,9 @@ static uint32_t public_65537(unsigned char *x, size_t len, const br_rsa_public_k
         uint32_t *swap = current; current = next; next = swap;
     }
     br_i31_montymul(next, current, base, modulus, inverse);
+#if !RSX_RSA_NORMAL_BASE
     br_i31_from_monty(next, modulus, inverse);
+#endif
     br_i31_encode(x, len, next);
     clear(modulus, sizeof modulus); clear(base, sizeof base);
     clear(left, sizeof left); clear(right, sizeof right);
@@ -66,22 +78,35 @@ static void prepare_public(prepared_public *out, const unsigned char modulus[NBY
 
 static uint32_t public_65537_prepared(unsigned char x[NBYTES], const prepared_public *key) {
     uint32_t base[102] = {0}, left[102] = {0}, right[102] = {0};
+#if RSX_RSA_NORMAL_BASE
+    uint32_t valid = br_i31_decode_mod(base, x, NBYTES, key->n);
+#else
     uint32_t valid = br_i31_decode_mod(left, x, NBYTES, key->n);
+#endif
     if (!valid) {
         memset(x, 0, NBYTES);
+#if RSX_RSA_NORMAL_BASE
+        clear(base, sizeof base);
+#endif
         clear(left, sizeof left);
         return 0;
     }
     /* x * R^2 / R converts to Montgomery form in one multiplication. */
+#if RSX_RSA_NORMAL_BASE
+    br_i31_montymul(left, base, key->r2, key->n, key->n0i);
+#else
     br_i31_montymul(base, left, key->r2, key->n, key->n0i);
     memcpy(left, base, sizeof left);
+#endif
     uint32_t *current = left, *next = right;
     for (size_t i = 0; i < 16; i ++) {
         br_i31_montymul(next, current, current, key->n, key->n0i);
         uint32_t *swap = current; current = next; next = swap;
     }
     br_i31_montymul(next, current, base, key->n, key->n0i);
+#if !RSX_RSA_NORMAL_BASE
     br_i31_from_monty(next, key->n, key->n0i);
+#endif
     br_i31_encode(x, NBYTES, next);
     clear(base, sizeof base); clear(left, sizeof left); clear(right, sizeof right);
     return valid;

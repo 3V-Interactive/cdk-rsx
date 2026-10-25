@@ -6,14 +6,15 @@
 
 pub mod ecdsa_explicit;
 pub mod msm;
+pub mod schnorr_hints;
 
 use chacha20::{
     ChaCha20,
     cipher::{KeyIvInit, StreamCipher},
 };
-use k256::elliptic_curve::{PrimeField, bigint::U256, group::Group, ops::Reduce};
+use k256::elliptic_curve::{PrimeField, bigint::U256, ops::Reduce};
 use k256::sha2::{Digest, Sha256};
-use k256::{ProjectivePoint, PublicKey, Scalar};
+use k256::{AffinePoint, PublicKey, Scalar};
 use msm::{Algorithm, Term};
 pub use rand_core::{CryptoRng, RngCore};
 
@@ -23,6 +24,11 @@ pub const MAX_TOTAL_MESSAGE_BYTES: usize = 16 * 1024 * 1024;
 const MAX_SAMPLING_ATTEMPTS: usize = 16;
 const FIELD_P: U256 =
     U256::from_be_hex("fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f");
+// SHA256("BIP0340/challenge"), matching the secp256k1 family's fixed domain.
+const CHALLENGE_TAG: [u8; 32] = [
+    0x7b, 0xb5, 0x2d, 0x7a, 0x9f, 0xef, 0x58, 0x32, 0x3e, 0xb1, 0xbf, 0x7a, 0x40, 0x7d, 0xb3, 0x82,
+    0xd2, 0xf3, 0xf2, 0xd8, 0x1b, 0xb1, 0x22, 0x4f, 0x49, 0xfe, 0x51, 0x8f, 0x6d, 0x48, 0xd3, 0x7c,
+];
 
 #[derive(Clone, Copy)]
 pub struct Item<'a> {
@@ -64,11 +70,18 @@ fn tagged(tag: &[u8]) -> Sha256 {
 }
 
 fn validate_shape(items: &[Item<'_>]) -> Result<(), Error> {
-    if items.is_empty() || items.len() > MAX_BATCH {
+    validate_items(items.len(), items.iter().copied())
+}
+
+fn validate_items<'a>(
+    count: usize,
+    items: impl IntoIterator<Item = Item<'a>>,
+) -> Result<(), Error> {
+    if count == 0 || count > MAX_BATCH {
         return Err(Error::BatchSize);
     }
     let mut total = 0usize;
-    for (i, item) in items.iter().enumerate() {
+    for (i, item) in items.into_iter().enumerate() {
         if item.public_key.len() != 32 {
             return Err(Error::PublicKey(i));
         }
@@ -93,8 +106,12 @@ pub fn transcript_hash(items: &[Item<'_>]) -> Result<[u8; 32], Error> {
 }
 
 fn hash_validated_transcript(items: &[Item<'_>]) -> [u8; 32] {
+    hash_transcript_items(items.len(), items.iter().copied())
+}
+
+fn hash_transcript_items<'a>(count: usize, items: impl IntoIterator<Item = Item<'a>>) -> [u8; 32] {
     let mut hash = tagged(b"newstack/BIP340/batch-transcript/v1");
-    hash.update((items.len() as u32).to_le_bytes());
+    hash.update((count as u32).to_le_bytes());
     for item in items {
         hash.update(item.public_key);
         hash.update((item.message.len() as u64).to_le_bytes());
@@ -104,7 +121,7 @@ fn hash_validated_transcript(items: &[Item<'_>]) -> [u8; 32] {
     hash.finalize().into()
 }
 
-fn lift_x(bytes: &[u8; 32]) -> Option<ProjectivePoint> {
+fn lift_x(bytes: &[u8; 32]) -> Option<AffinePoint> {
     if U256::from_be_slice(bytes) >= FIELD_P {
         return None;
     }
@@ -113,7 +130,46 @@ fn lift_x(bytes: &[u8; 32]) -> Option<ProjectivePoint> {
     compressed[1..].copy_from_slice(bytes);
     PublicKey::from_sec1_bytes(&compressed)
         .ok()
-        .map(|p| ProjectivePoint::from(*p.as_affine()))
+        .map(|p| *p.as_affine())
+}
+
+fn challenge(public: &[u8; 32], r: &[u8; 32], message: &[u8]) -> Scalar {
+    let digest = Sha256::new()
+        .chain_update(CHALLENGE_TAG)
+        .chain_update(CHALLENGE_TAG)
+        .chain_update(r)
+        .chain_update(public)
+        .chain_update(message)
+        .finalize();
+    <Scalar as Reduce<U256>>::reduce_bytes(&digest)
+}
+
+fn store_prepared_item(
+    item: Item<'_>,
+    i: usize,
+    p: AffinePoint,
+    r_point: AffinePoint,
+    terms: &mut [Term],
+) -> Result<(), Error> {
+    let s_bytes: [u8; 32] = item.signature[32..]
+        .try_into()
+        .map_err(|_| Error::Signature(i))?;
+    let s = Option::<Scalar>::from(Scalar::from_repr(s_bytes.into())).ok_or(Error::Signature(i))?;
+    let e = challenge(
+        item.public_key.try_into().unwrap(),
+        item.signature[..32].try_into().unwrap(),
+        item.message,
+    );
+    // Temporary scalar slots hold s/e until all parsing succeeds.
+    terms[2 * i] = Term {
+        point: r_point,
+        scalar: s,
+    };
+    terms[2 * i + 1] = Term {
+        point: p,
+        scalar: e,
+    };
+    Ok(())
 }
 
 fn prepare(
@@ -137,26 +193,7 @@ fn prepare(
             .try_into()
             .map_err(|_| Error::Signature(i))?;
         let r_point = lift_x(r).ok_or(Error::Signature(i))?;
-        let s_bytes: [u8; 32] = item.signature[32..]
-            .try_into()
-            .map_err(|_| Error::Signature(i))?;
-        let s =
-            Option::<Scalar>::from(Scalar::from_repr(s_bytes.into())).ok_or(Error::Signature(i))?;
-        let challenge = tagged(b"BIP0340/challenge")
-            .chain_update(r)
-            .chain_update(public)
-            .chain_update(item.message)
-            .finalize();
-        let e = <Scalar as Reduce<U256>>::reduce_bytes(&challenge);
-        // Temporary scalar slots hold s/e until all parsing succeeds.
-        workspace.terms[2 * i] = Term {
-            point: r_point,
-            scalar: s,
-        };
-        workspace.terms[2 * i + 1] = Term {
-            point: p,
-            scalar: e,
-        };
+        store_prepared_item(*item, i, p, r_point, workspace.terms)?;
     }
     Ok(transcript)
 }
@@ -208,16 +245,16 @@ fn aggregate(
         workspace.terms[2 * i + 1].scalar *= -a;
     }
     workspace.terms[2 * count] = Term {
-        point: ProjectivePoint::GENERATOR,
+        point: AffinePoint::GENERATOR,
         scalar: generator_scalar,
     };
-    let point = msm::weighted_msm_vartime(
+    let point = msm::weighted_msm_is_identity_vartime(
         &workspace.terms[..2 * count + 1],
         &mut workspace.msm,
         algorithm,
     )
     .map_err(|_| Error::Workspace)?;
-    Ok(bool::from(point.is_identity()))
+    Ok(point)
 }
 
 /// BIP340's aggregate equation and prescribed transcript-seeded CSPRNG pattern.

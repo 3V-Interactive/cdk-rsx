@@ -114,6 +114,21 @@ Both modes use staged contexts unless a named case constructs one in
 `run`; prepared-key rows are separate diagnostics. Iterations advance monotonically, including warmup, so adapters can
 derive fresh nonces without reusing an identity on repeated messages.
 
+The X25519/DHKEM/HPKE `fresh-call.scalar-cohort` and
+`fresh-call.batch-experimental` pairs execute exactly `batch` independent
+operations in one grouped invocation. Raw inputs and scalar reference answers
+are staged; raw-secret import, public derivation, ephemeral IKM derivation,
+public-info preparation, context construction and temporary batch allocations
+all execute inside `run` as applicable. Public info is prepared once within
+each call. Distinct inputs select distinct local keys and peer keys; independent
+sender IKM remains distinct even with a common recipient. The separate
+`epoch-key-in-call` receiver pair explicitly derives one common recipient key
+within the call. It is a separate population from the primary distinct-key
+cohort. Batch scratch is cleared and freed before the timed invocation ends.
+Seal cases have no rejection mode; open cases check a changed tag for each
+invalid record. Every context, encapsulation, shared secret, ciphertext/tag,
+rejection wipe and sequence outcome is checked after timing as applicable.
+
 Every primary row retains an actual whole-endpoint execution trace, separate
 setup/prelude/body/check counters, loop-control reply and out-of-window memory
 views. Whole-message instructions include the generated Wire wrappers, root
@@ -159,7 +174,7 @@ geometry; [TODO](../TODO.md) records qualification status.
 
 The primary ECDSA workload receives 100 public keys, signatures and hints in
 the same update, including validation and temporary preparation. It must not
-rely on a validated key cache populated by an earlier call. See the
+rely on a validated key cache populated by an earlier call. Run the [uncached incoming-key benchmark](fresh-wire.md). See the
 [fresh-signer contract](../research/measurement.md#fresh-signer-contract).
 
 The staged inverse-hint cases do not charge for a client-supplied hint in their
@@ -251,3 +266,71 @@ The body Counter 0 starts after Wire decoding; the complete endpoint total is
 the fair ingress comparison. Optional matched profiles compare identical actual
 requests and retain complete ledgers/source locations. This runner removes only
 its own verified executable copy after the owned server has stopped.
+
+## Actual incoming authenticated decryption
+
+`fresh_open_symmetric` and `fresh_open_symmetric_packed` receive every key,
+nonce, AAD, ciphertext and tag in the measured update. They own no root memory,
+preparation endpoint or cross-call secret cache. Both admit 1..500 records under
+an actual 2 MiB encoded Wire cap. These are new, explicit benchmark routes; no
+existing saved-request or participant contract changes. The existing
+`wire::bytes::ByteBuf` adapter keeps Postcard byte-buffer encoding and avoids
+per-byte Serde visitor work. Native tests prove the byte representation matches
+ordinary `Vec<u8>`; the public descriptors correctly identify byte fields.
+No SDK or Wire protocol changes are required.
+
+The record carrier owns four byte buffers per record. The packed carrier owns
+five byte arenas plus body/AAD length vectors; its body arena becomes the reply
+plaintext arena directly. Every size and length sum is checked before crypto.
+The scalar backends construct one fresh context per incoming key inside the
+body timer: one shared context for 100 distinct records under one key, or 100
+contexts for 100 separately supplied keys. All contexts drop and decoded key
+bytes are erased before the ending probe. The reply exposes endpoint context
+construction/drop counts separately from cohort calls, logical key inputs,
+workspace allocation/bytes and uniform four-record-group eligibility. These
+counters do not claim to instrument every internal backend temporary.
+
+`inplace` opens decoded ciphertext storage directly. The explicit `record-copy`
+and `shared-scratch` diagnostics perform matching copies and return the same
+complete bodies. Their allocation/copy/erasure/drop work stays inside the body
+counter. Wire argument decoding and reply serialization remain in the complete
+endpoint trace, including all actual payload bytes and page charges. No copy,
+control or page costs are subtracted.
+
+The request node bounds are 10,036 for records and 4,056 for packed 500-record
+cohorts. Native encoding charges four nodes per visited value: the records
+argument tuple visits `9+5*N` values; packed visits `14+2*N`. Byte buffers each
+visit once. The decoder charges eight times every visited value's size and
+byte-buffer length. With a checked 256-byte maximum DTO/value size, the declared
+allocation allowance is `2MiB +8*(2MiB +nodes*256)`, covering even malformed
+node-limited inputs before application admission. Depth is 16. Tests roundtrip
+500 actual 2048-byte ciphertexts, maximal-width keys/nonces and 33-byte AAD;
+one-node-short encoding budgets reject. The allocation allowance is decoder
+admission accounting, not a claim about live or peak process memory.
+
+Run an initial actual-ingress comparison using a freshly built artifact:
+
+```sh
+node crypto/bench/symmetric-wire.mjs \
+  --artifact /absolute/new-artifact --out /absolute/new-results \
+  --pocket-ic /absolute/pocket-ic \
+  --algorithms chachapoly --sizes 32,128,256,512,2048 --batches 100 \
+  --backends reference,optimized,cohort,cohort-poly2 \
+  --layouts records,packed --buffers inplace --samples 1 --profiles 1
+```
+
+Use `--help` for all options, including the seven algorithms and diagnostic
+buffer modes. Primary populations are `distinct-keys` and `one-key`, each with
+100 distinct plaintexts/nonces and fixed 32-byte AAD containing record-specific
+bytes. Uniform body/AAD lengths permit the cohort SIMD path; the report counts
+eligible groups explicitly. Native correctness tests also cover ragged AAD and
+cohort fallback. Native SIMD-named execution does not qualify installed Wasm.
+
+The host uses OpenSSL ChaCha20-Poly1305/AES-GCM, HChaCha plus OpenSSL for
+XChaCha, public BigInt POLYVAL plus OpenSSL AES for RFC 8452 GCM-SIV, and a
+CC0-derived final Ascon BigInt reference checked against all 100 retained official
+AEAD KATs. The exact public corpus, every primary request and every response's `.wire` bytes are archived. Binary reply fields also retain compact Base64 in JSON. Valid/invalid/mixed tag populations check every returned status and
+every plaintext/wiped byte. `symmetric-wire-codec.fixture.json` is a native-derived
+host-test fixture with test identities 17/18; actual calls always use identifiers
+from their canonical artifact interface. No server is needed for the native and
+host correctness tests.

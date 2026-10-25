@@ -209,23 +209,104 @@ impl MontgomeryPoint {
     ) {
         assert_eq!(points.len(), output.len());
         assert_eq!(points.len(), scratch.len());
-        if points.is_empty() { return; }
-        let mut scalar = Scalar { bytes: clamp_integer(bytes) };
+        if points.is_empty() {
+            return;
+        }
+        let mut scalar = Scalar {
+            bytes: clamp_integer(bytes),
+        };
         let mut acc = FieldElement::ONE;
         for (point, slot) in points.iter().zip(scratch.iter_mut()) {
-            slot.point = MontgomeryPoint(*point)
-                .mul_bits_be_projective(scalar.bits_le().rev().skip(1));
+            slot.point =
+                MontgomeryPoint(*point).mul_bits_be_projective(scalar.bits_le().rev().skip(1));
             slot.prefix = acc;
             acc.conditional_assign(&(&acc * &slot.point.W), !slot.point.W.is_zero());
         }
+        Self::batch_affine(acc, scratch, |i, bytes| output[i] = bytes);
+        #[cfg(feature = "zeroize")]
+        scalar.zeroize();
+    }
+
+    /// Experimental independent clamped scalar/point pairs. Only the final
+    /// projective conversion is shared. The callback receives every result in
+    /// reverse index order; no result or scalar is combined with another.
+    #[cfg(feature = "experimental-montgomery-batch")]
+    pub fn mul_clamped_batch_independent(
+        inputs: impl ExactSizeIterator<Item = ([u8; 32], [u8; 32])>,
+        scratch: &mut [MontgomeryBatchScratch],
+        output: impl FnMut(usize, [u8; 32]),
+    ) {
+        assert_eq!(inputs.len(), scratch.len());
+        if scratch.is_empty() {
+            return;
+        }
+        let mut acc = FieldElement::ONE;
+        for ((mut bytes, point), slot) in inputs.zip(scratch.iter_mut()) {
+            let mut scalar = Scalar {
+                bytes: clamp_integer(bytes),
+            };
+            slot.point =
+                MontgomeryPoint(point).mul_bits_be_projective(scalar.bits_le().rev().skip(1));
+            slot.prefix = acc;
+            acc.conditional_assign(&(&acc * &slot.point.W), !slot.point.W.is_zero());
+            #[cfg(feature = "zeroize")]
+            {
+                bytes.zeroize();
+                scalar.zeroize();
+            }
+        }
+        Self::batch_affine(acc, scratch, output);
+    }
+
+    /// Experimental independent fixed-base multiplications. This uses the
+    /// existing constant-time Edwards fixed-base operation and the identical
+    /// (Z+Y)/(Z-Y) map, postponing only the map's denominator inversions.
+    #[cfg(feature = "experimental-montgomery-batch")]
+    pub fn mul_base_clamped_batch(
+        inputs: impl ExactSizeIterator<Item = [u8; 32]>,
+        scratch: &mut [MontgomeryBatchScratch],
+        output: impl FnMut(usize, [u8; 32]),
+    ) {
+        assert_eq!(inputs.len(), scratch.len());
+        if scratch.is_empty() {
+            return;
+        }
+        let mut acc = FieldElement::ONE;
+        for (mut bytes, slot) in inputs.zip(scratch.iter_mut()) {
+            let mut scalar = Scalar {
+                bytes: clamp_integer(bytes),
+            };
+            let mut edwards = EdwardsPoint::mul_base(&scalar);
+            slot.point = ProjectivePoint {
+                U: &edwards.Z + &edwards.Y,
+                W: &edwards.Z - &edwards.Y,
+            };
+            slot.prefix = acc;
+            acc.conditional_assign(&(&acc * &slot.point.W), !slot.point.W.is_zero());
+            #[cfg(feature = "zeroize")]
+            {
+                bytes.zeroize();
+                scalar.zeroize();
+                edwards.zeroize();
+            }
+        }
+        Self::batch_affine(acc, scratch, output);
+    }
+
+    #[cfg(feature = "experimental-montgomery-batch")]
+    fn batch_affine(
+        mut acc: FieldElement,
+        scratch: &mut [MontgomeryBatchScratch],
+        mut output: impl FnMut(usize, [u8; 32]),
+    ) {
         acc = acc.invert();
-        for (slot, out) in scratch.iter_mut().zip(output.iter_mut()).rev() {
+        for (i, slot) in scratch.iter_mut().enumerate().rev() {
             let nz = !slot.point.W.is_zero();
             let next = &acc * &slot.point.W;
             let mut inverse = FieldElement::ZERO;
             inverse.conditional_assign(&(&acc * &slot.prefix), nz);
             acc.conditional_assign(&next, nz);
-            *out = (&slot.point.U * &inverse).as_bytes();
+            output(i, (&slot.point.U * &inverse).as_bytes());
             #[cfg(feature = "zeroize")]
             {
                 inverse.zeroize();
@@ -237,7 +318,6 @@ impl MontgomeryPoint {
         #[cfg(feature = "zeroize")]
         {
             acc.zeroize();
-            scalar.zeroize();
         }
     }
 
@@ -348,7 +428,10 @@ pub struct MontgomeryBatchScratch {
 #[cfg(feature = "experimental-montgomery-batch")]
 impl Default for MontgomeryBatchScratch {
     fn default() -> Self {
-        Self { point: ProjectivePoint::identity(), prefix: FieldElement::ZERO }
+        Self {
+            point: ProjectivePoint::identity(),
+            prefix: FieldElement::ZERO,
+        }
     }
 }
 
@@ -368,6 +451,10 @@ impl Default for ProjectivePoint {
 }
 
 impl ConditionallySelectable for ProjectivePoint {
+    // Keep both selections of the default constant-time swap visible to the
+    // optimizer. Out-of-line selection materializes whole projective copies in
+    // some cross-crate ladder instantiations instead of selecting their limbs.
+    #[cfg_attr(feature = "experimental-montgomery-inline-select", inline(always))]
     fn conditional_select(
         a: &ProjectivePoint,
         b: &ProjectivePoint,

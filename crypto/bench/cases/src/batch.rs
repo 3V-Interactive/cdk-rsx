@@ -44,8 +44,9 @@ struct Grouped {
     mode: Mode,
     rows: Vec<Row>,
     terms: Vec<Term>,
-    encodings: Vec<[u8; 32]>,
+    encodings: Vec<batch::msm::EncodedScalar>,
     buckets: Vec<ProjectivePoint>,
+    jacobian_buckets: Vec<batch::msm::PublicMsmPoint>,
     verdicts: Vec<bool>,
     outcome: Option<Outcome>,
 }
@@ -170,19 +171,29 @@ fn setup(params: &Params, family: Family, mode: Mode) -> Result<Grouped, String>
         Mode::Individual => (0, 0),
         Mode::Aggregate(algorithm) | Mode::Fallback(algorithm) => (
             2 * rows.len() + 1,
-            match algorithm {
-                Algorithm::Pippenger(w) => w.buckets(),
-                Algorithm::BinaryStraus => 0,
+            if algorithm.uses_jacobian() {
+                0
+            } else {
+                algorithm.buckets()
             },
         ),
+    };
+    let encoding_count = match mode {
+        Mode::Individual => 0,
+        Mode::Aggregate(algorithm) | Mode::Fallback(algorithm) => algorithm.encodings(terms),
+    };
+    let jacobian_count = match mode {
+        Mode::Aggregate(a) | Mode::Fallback(a) if a.uses_jacobian() => a.buckets(),
+        _ => 0,
     };
     Ok(Grouped {
         family,
         mode,
         rows,
         terms: vec![Term::ZERO; terms],
-        encodings: vec![[0; 32]; terms],
+        encodings: vec![[0; batch::msm::ENCODING_BYTES]; encoding_count],
         buckets: vec![ProjectivePoint::IDENTITY; buckets],
+        jacobian_buckets: vec![batch::msm::PublicMsmPoint::IDENTITY; jacobian_count],
         verdicts: vec![false; params.batch],
         outcome: None,
     })
@@ -204,6 +215,7 @@ impl Operation for Grouped {
             msm: batch::msm::Workspace {
                 encodings: &mut self.encodings,
                 buckets: &mut self.buckets,
+                jacobian_buckets: &mut self.jacobian_buckets,
             },
         };
         let outcome = match self.family {
@@ -367,11 +379,52 @@ macro_rules! case {
 fn pippenger(bits: u8) -> Algorithm {
     Algorithm::Pippenger(Window::new(bits).unwrap())
 }
+fn signed_pippenger(bits: u8) -> Algorithm {
+    Algorithm::SignedPippenger(Window::new(bits).unwrap())
+}
+fn glv_pippenger(bits: u8) -> Algorithm {
+    Algorithm::GlvPippenger(Window::new(bits).unwrap())
+}
+fn jacobian_pippenger(bits: u8) -> Algorithm {
+    Algorithm::JacobianPippenger(Window::new(bits).unwrap())
+}
+fn jacobian_glv_pippenger(bits: u8) -> Algorithm {
+    Algorithm::JacobianGlvPippenger(Window::new(bits).unwrap())
+}
 case!(bip_individual, Bip340, Mode::Individual);
 case!(bip_w4, Bip340, Mode::Aggregate(pippenger(4)));
 case!(bip_w5, Bip340, Mode::Aggregate(pippenger(5)));
 case!(bip_w6, Bip340, Mode::Aggregate(pippenger(6)));
 case!(bip_w7, Bip340, Mode::Aggregate(pippenger(7)));
+case!(bip_signed_w4, Bip340, Mode::Aggregate(signed_pippenger(4)));
+case!(bip_signed_w5, Bip340, Mode::Aggregate(signed_pippenger(5)));
+case!(bip_signed_w6, Bip340, Mode::Aggregate(signed_pippenger(6)));
+case!(bip_signed_w7, Bip340, Mode::Aggregate(signed_pippenger(7)));
+
+case!(bip_glv_w5, Bip340, Mode::Aggregate(glv_pippenger(5)));
+case!(bip_glv_w6, Bip340, Mode::Aggregate(glv_pippenger(6)));
+case!(bip_glv_w7, Bip340, Mode::Aggregate(glv_pippenger(7)));
+case!(bip_glv_w8, Bip340, Mode::Aggregate(glv_pippenger(8)));
+case!(
+    bip_jacobian_w6,
+    Bip340,
+    Mode::Aggregate(jacobian_pippenger(6))
+);
+case!(
+    bip_jacobian_w7,
+    Bip340,
+    Mode::Aggregate(jacobian_pippenger(7))
+);
+case!(
+    bip_jacobian_glv_w7,
+    Bip340,
+    Mode::Aggregate(jacobian_glv_pippenger(7))
+);
+case!(
+    bip_jacobian_glv_w8,
+    Bip340,
+    Mode::Aggregate(jacobian_glv_pippenger(8))
+);
 case!(bip_straus, Bip340, Mode::Aggregate(Algorithm::BinaryStraus));
 case!(bip_fallback, Bip340, Mode::Fallback(pippenger(5)));
 case!(
@@ -384,6 +437,51 @@ case!(ecdsa_w4, ExplicitR, Mode::Aggregate(pippenger(4)));
 case!(ecdsa_w5, ExplicitR, Mode::Aggregate(pippenger(5)));
 case!(ecdsa_w6, ExplicitR, Mode::Aggregate(pippenger(6)));
 case!(ecdsa_w7, ExplicitR, Mode::Aggregate(pippenger(7)));
+case!(
+    ecdsa_signed_w4,
+    ExplicitR,
+    Mode::Aggregate(signed_pippenger(4))
+);
+case!(
+    ecdsa_signed_w5,
+    ExplicitR,
+    Mode::Aggregate(signed_pippenger(5))
+);
+case!(
+    ecdsa_signed_w6,
+    ExplicitR,
+    Mode::Aggregate(signed_pippenger(6))
+);
+case!(
+    ecdsa_signed_w7,
+    ExplicitR,
+    Mode::Aggregate(signed_pippenger(7))
+);
+
+case!(ecdsa_glv_w5, ExplicitR, Mode::Aggregate(glv_pippenger(5)));
+case!(ecdsa_glv_w6, ExplicitR, Mode::Aggregate(glv_pippenger(6)));
+case!(ecdsa_glv_w7, ExplicitR, Mode::Aggregate(glv_pippenger(7)));
+case!(ecdsa_glv_w8, ExplicitR, Mode::Aggregate(glv_pippenger(8)));
+case!(
+    ecdsa_jacobian_w6,
+    ExplicitR,
+    Mode::Aggregate(jacobian_pippenger(6))
+);
+case!(
+    ecdsa_jacobian_w7,
+    ExplicitR,
+    Mode::Aggregate(jacobian_pippenger(7))
+);
+case!(
+    ecdsa_jacobian_glv_w7,
+    ExplicitR,
+    Mode::Aggregate(jacobian_glv_pippenger(7))
+);
+case!(
+    ecdsa_jacobian_glv_w8,
+    ExplicitR,
+    Mode::Aggregate(jacobian_glv_pippenger(8))
+);
 case!(
     ecdsa_straus,
     ExplicitR,
@@ -422,6 +520,66 @@ pub fn cases() -> Vec<Case> {
             id: "batch.bip340.transcript-pippenger-w7",
             description: "PROTOTYPE complete-transcript deterministic weights; fresh BIP340 parse; unsigned window7 MSM",
             prepare: bip_w7,
+        },
+        Case {
+            id: "batch.bip340.transcript-signed-pippenger-w4",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh BIP340 parse; signed affine window4 MSM",
+            prepare: bip_signed_w4,
+        },
+        Case {
+            id: "batch.bip340.transcript-signed-pippenger-w5",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh BIP340 parse; signed affine window5 MSM",
+            prepare: bip_signed_w5,
+        },
+        Case {
+            id: "batch.bip340.transcript-signed-pippenger-w6",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh BIP340 parse; signed affine window6 MSM",
+            prepare: bip_signed_w6,
+        },
+        Case {
+            id: "batch.bip340.transcript-signed-pippenger-w7",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh BIP340 parse; signed affine window7 MSM",
+            prepare: bip_signed_w7,
+        },
+        Case {
+            id: "batch.bip340.transcript-glv-pippenger-w5",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh BIP340 parse; GLV signed affine window5 MSM",
+            prepare: bip_glv_w5,
+        },
+        Case {
+            id: "batch.bip340.transcript-glv-pippenger-w6",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh BIP340 parse; GLV signed affine window6 MSM",
+            prepare: bip_glv_w6,
+        },
+        Case {
+            id: "batch.bip340.transcript-glv-pippenger-w7",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh BIP340 parse; GLV signed affine window7 MSM",
+            prepare: bip_glv_w7,
+        },
+        Case {
+            id: "batch.bip340.transcript-glv-pippenger-w8",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh BIP340 parse; GLV signed affine window8 MSM",
+            prepare: bip_glv_w8,
+        },
+        Case {
+            id: "batch.bip340.transcript-jacobian-pippenger-w6",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh strict parse; public jacobian signed window6 MSM",
+            prepare: bip_jacobian_w6,
+        },
+        Case {
+            id: "batch.bip340.transcript-jacobian-pippenger-w7",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh strict parse; public jacobian signed window7 MSM",
+            prepare: bip_jacobian_w7,
+        },
+        Case {
+            id: "batch.bip340.transcript-jacobian-glv-pippenger-w7",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh strict parse; public jacobian-glv signed window7 MSM",
+            prepare: bip_jacobian_glv_w7,
+        },
+        Case {
+            id: "batch.bip340.transcript-jacobian-glv-pippenger-w8",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh strict parse; public jacobian-glv signed window8 MSM",
+            prepare: bip_jacobian_glv_w8,
         },
         Case {
             id: "batch.bip340.transcript-straus",
@@ -464,6 +622,66 @@ pub fn cases() -> Vec<Case> {
             prepare: ecdsa_w7,
         },
         Case {
+            id: "batch.ecdsa-explicit-r.transcript-signed-pippenger-w4",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh NONSTANDARD R33||s32 parse with low-S policy; signed affine window4 MSM",
+            prepare: ecdsa_signed_w4,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-signed-pippenger-w5",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh NONSTANDARD R33||s32 parse with low-S policy; signed affine window5 MSM",
+            prepare: ecdsa_signed_w5,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-signed-pippenger-w6",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh NONSTANDARD R33||s32 parse with low-S policy; signed affine window6 MSM",
+            prepare: ecdsa_signed_w6,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-signed-pippenger-w7",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh NONSTANDARD R33||s32 parse with low-S policy; signed affine window7 MSM",
+            prepare: ecdsa_signed_w7,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-glv-pippenger-w5",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh NONSTANDARD R33||s32 parse with low-S policy; GLV signed affine window5 MSM",
+            prepare: ecdsa_glv_w5,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-glv-pippenger-w6",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh NONSTANDARD R33||s32 parse with low-S policy; GLV signed affine window6 MSM",
+            prepare: ecdsa_glv_w6,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-glv-pippenger-w7",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh NONSTANDARD R33||s32 parse with low-S policy; GLV signed affine window7 MSM",
+            prepare: ecdsa_glv_w7,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-glv-pippenger-w8",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh NONSTANDARD R33||s32 parse with low-S policy; GLV signed affine window8 MSM",
+            prepare: ecdsa_glv_w8,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w6",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh strict parse; public jacobian signed window6 MSM",
+            prepare: ecdsa_jacobian_w6,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w7",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh strict parse; public jacobian signed window7 MSM",
+            prepare: ecdsa_jacobian_w7,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w7",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh strict parse; public jacobian-glv signed window7 MSM",
+            prepare: ecdsa_jacobian_glv_w7,
+        },
+        Case {
+            id: "batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w8",
+            description: "PROTOTYPE complete-transcript deterministic weights; fresh strict parse; public jacobian-glv signed window8 MSM",
+            prepare: ecdsa_jacobian_glv_w8,
+        },
+        Case {
             id: "batch.ecdsa-explicit-r.transcript-straus",
             description: "PROTOTYPE NONSTANDARD R33||s32 deterministic transcript weights; fresh parse; binary Straus control",
             prepare: ecdsa_straus,
@@ -484,9 +702,39 @@ pub fn cases() -> Vec<Case> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[ignore = "native timing diagnostic; no IC instruction or page-cost claim"]
+    fn native_fresh_distinct_primary100_sweep() {
+        let params = Params {
+            message_len: 32,
+            batch: 100,
+            seed: 7,
+            pattern: Pattern::Valid,
+            distinct: true,
+        };
+        for case in cases() {
+            if case.id.contains("fallback") {
+                continue;
+            }
+            let mut operation = (case.prepare)(&params).unwrap();
+            let start = std::time::Instant::now();
+            for iteration in 0..10 {
+                black_box(operation.run(black_box(iteration)));
+            }
+            let elapsed = start.elapsed();
+            operation.check().unwrap();
+            std::println!(
+                "{} N100 fresh-distinct mean_native_ms={:.3}",
+                case.id,
+                elapsed.as_secs_f64() * 100.0
+            );
+        }
+    }
+
     #[test]
     fn every_registered_case_checks_patterns_and_both_signer_populations_at_primary100() {
-        assert_eq!(cases().len(), 16);
+        assert_eq!(cases().len(), 40);
         for case in cases() {
             for distinct in [false, true] {
                 for pattern in [Pattern::Valid, Pattern::Invalid, Pattern::Mixed] {
@@ -519,30 +767,38 @@ mod tests {
                         pattern,
                         distinct: true,
                     };
-                    let mut operation = setup(&p, family, Mode::Fallback(pippenger(5))).unwrap();
-                    let group = operation.operations_per_run();
-                    assert_eq!(group, count);
-                    let mut completed = 0;
-                    let mut invocations = 0;
-                    for i in 0..p.batch / group {
-                        black_box(operation.run(i as u64));
-                        completed += group;
-                        invocations += 1;
-                    }
-                    assert_eq!((completed, invocations), (count, 1));
-                    operation.check().unwrap();
-                    let report = match operation.outcome.unwrap() {
-                        Outcome::BipFallback(Ok(r)) | Outcome::ExplicitFallback(Ok(r)) => r,
-                        other => panic!("{other:?}"),
-                    };
-                    assert_eq!(
-                        report.individual_checks,
-                        if operation.rows.iter().all(|r| r.expected) {
-                            0
-                        } else {
-                            count
+                    for algorithm in [
+                        pippenger(5),
+                        signed_pippenger(6),
+                        glv_pippenger(7),
+                        jacobian_pippenger(6),
+                        jacobian_glv_pippenger(7),
+                    ] {
+                        let mut operation = setup(&p, family, Mode::Fallback(algorithm)).unwrap();
+                        let group = operation.operations_per_run();
+                        assert_eq!(group, count);
+                        let mut completed = 0;
+                        let mut invocations = 0;
+                        for i in 0..p.batch / group {
+                            black_box(operation.run(i as u64));
+                            completed += group;
+                            invocations += 1;
                         }
-                    );
+                        assert_eq!((completed, invocations), (count, 1));
+                        operation.check().unwrap();
+                        let report = match operation.outcome.unwrap() {
+                            Outcome::BipFallback(Ok(r)) | Outcome::ExplicitFallback(Ok(r)) => r,
+                            other => panic!("{other:?}"),
+                        };
+                        assert_eq!(
+                            report.individual_checks,
+                            if operation.rows.iter().all(|r| r.expected) {
+                                0
+                            } else {
+                                count
+                            }
+                        );
+                    }
                 }
             }
         }

@@ -4,6 +4,11 @@
 //! Patterns affect verification/DH inputs; every generation seed is valid.
 use cdk_rsx_crypto_bench_api::{Case, Operation, Params, Pattern};
 use cdk_rsx_crypto_curves::{ed25519 as ed, x25519 as x};
+
+#[cfg(feature = "experimental-batch-inversion")]
+mod fixed;
+#[cfg(feature = "experimental-batch-inversion")]
+mod independent;
 use core::hint::black_box;
 
 fn checksum(bytes: &[u8]) -> u64 {
@@ -96,13 +101,33 @@ pub fn cases() -> Vec<Case> {
         },
         Case {
             id: "ed25519.verify.batch-prime-order",
-            description: "reused exact prevalidated key/signature batch; message hashing and upstream scratch included",
+            description: "diagnostic reused exact validated key/signature batch; hashing and fresh MSM scratch included",
             prepare: |p| prepare_ed(p, EdMode::BatchPrime),
         },
         Case {
             id: "ed25519.verify.batch-prime-order.fresh",
             description: "fresh raw batch including all key/R/S/subgroup validation, collection allocation and aggregate verification",
             prepare: |p| prepare_ed(p, EdMode::BatchPrimeFresh),
+        },
+        Case {
+            id: "ed25519.verify.batch-prime-order.fresh.affine-w5",
+            description: "fresh prime-order policy, exact halving subgroup checks, parsed-point reuse and affine Pippenger window5",
+            prepare: |p| prepare_ed(p, EdMode::BatchPrimeFreshAffine(5)),
+        },
+        Case {
+            id: "ed25519.verify.batch-prime-order.fresh.affine-w6",
+            description: "fresh prime-order policy, exact halving subgroup checks, parsed-point reuse and affine Pippenger window6",
+            prepare: |p| prepare_ed(p, EdMode::BatchPrimeFreshAffine(6)),
+        },
+        Case {
+            id: "ed25519.verify.batch-prime-order.fresh.affine-w7",
+            description: "fresh prime-order policy, exact halving subgroup checks, parsed-point reuse and affine Pippenger window7",
+            prepare: |p| prepare_ed(p, EdMode::BatchPrimeFreshAffine(7)),
+        },
+        Case {
+            id: "ed25519.verify.batch-prime-order.fresh.fallback",
+            description: "fresh prime-order aggregate; failed or malformed batches check every individual record and retain every verdict",
+            prepare: |p| prepare_ed(p, EdMode::BatchPrimeFreshFallback),
         },
     ];
     #[cfg(feature = "experimental-batch-inversion")]
@@ -118,6 +143,10 @@ pub fn cases() -> Vec<Case> {
             prepare: prepare_x_batch,
         });
     }
+    #[cfg(feature = "experimental-batch-inversion")]
+    cases.extend(independent::cases());
+    #[cfg(feature = "experimental-batch-inversion")]
+    cases.extend(fixed::cases());
     cases
 }
 
@@ -235,6 +264,19 @@ enum EdMode {
     ManyStrict,
     BatchPrime,
     BatchPrimeFresh,
+    BatchPrimeFreshAffine(usize),
+    BatchPrimeFreshFallback,
+}
+impl EdMode {
+    fn fresh_batch(self) -> bool {
+        matches!(
+            self,
+            Self::BatchPrimeFresh | Self::BatchPrimeFreshAffine(_) | Self::BatchPrimeFreshFallback
+        )
+    }
+    fn grouped(self) -> bool {
+        self.fresh_batch() || matches!(self, Self::ManyStrict | Self::BatchPrime)
+    }
 }
 struct EdKey {
     seed: [u8; 32],
@@ -259,6 +301,7 @@ struct EdOperation {
     records: Vec<EdRecord>,
     batch: Option<ed::PrimeOrderBatch>,
     batch_result: Option<Result<bool, ed::Error>>,
+    batch_report: Option<ed::BatchReport>,
     last: usize,
     output: [u8; 64],
     valid: bool,
@@ -298,7 +341,7 @@ fn ed_operation(p: &Params, mode: EdMode) -> Result<EdOperation, String> {
             let mut message: Vec<u8> = (0..p.message_len)
                 .map(|j| (j as u8).wrapping_add(if p.distinct { i as u8 } else { 0 }))
                 .collect();
-            if matches!(mode, EdMode::BatchPrimeFresh) {
+            if mode.fresh_batch() {
                 // Fresh one-key cohorts also need distinct messages/signatures.
                 // Preserve the exact requested length; empty or tiny domains
                 // cannot represent arbitrarily many distinct pure signatures.
@@ -348,6 +391,7 @@ fn ed_operation(p: &Params, mode: EdMode) -> Result<EdOperation, String> {
         records,
         batch,
         batch_result: None,
+        batch_report: None,
         last: 0,
         output: [0; 64],
         valid: false,
@@ -359,10 +403,7 @@ fn ed_operation(p: &Params, mode: EdMode) -> Result<EdOperation, String> {
 
 impl Operation for EdOperation {
     fn operations_per_run(&self) -> usize {
-        if matches!(
-            self.mode,
-            EdMode::ManyStrict | EdMode::BatchPrime | EdMode::BatchPrimeFresh
-        ) {
+        if self.mode.grouped() {
             self.records.len()
         } else {
             1
@@ -440,7 +481,9 @@ impl Operation for EdOperation {
                 self.valid = result.unwrap_or(false);
                 self.batch_result = Some(result);
             }
-            EdMode::BatchPrimeFresh => {
+            EdMode::BatchPrimeFresh
+            | EdMode::BatchPrimeFreshAffine(_)
+            | EdMode::BatchPrimeFreshFallback => {
                 // Collect from raw bytes and construct the checked batch on
                 // every run. All canonical/non-small-order/subgroup validation,
                 // collection/checked-state allocation and upstream transcript/
@@ -452,8 +495,27 @@ impl Operation for EdOperation {
                     .collect();
                 let signatures: Vec<_> = self.records.iter().map(|r| r.signature).collect();
                 let messages: Vec<_> = self.records.iter().map(|r| r.message.as_slice()).collect();
-                let result = ed::PrimeOrderBatch::new(black_box(&public), black_box(&signatures))
-                    .and_then(|batch| batch.verify(black_box(&messages)));
+                let result = if matches!(self.mode, EdMode::BatchPrimeFreshFallback) {
+                    ed::verify_prime_order_batch_with_fallback(
+                        black_box(&public),
+                        black_box(&messages),
+                        black_box(&signatures),
+                        black_box(&mut self.answers),
+                    )
+                    .map(|report| {
+                        self.batch_report = Some(report);
+                        self.answers.iter().all(|answer| *answer)
+                    })
+                } else {
+                    ed::PrimeOrderBatch::new(black_box(&public), black_box(&signatures)).and_then(
+                        |batch| match self.mode {
+                            EdMode::BatchPrimeFreshAffine(window) => {
+                                batch.verify_affine(black_box(&messages), window)
+                            }
+                            _ => batch.verify(black_box(&messages)),
+                        },
+                    )
+                };
                 self.valid = result.unwrap_or(false);
                 self.batch_result = Some(result);
             }
@@ -463,10 +525,9 @@ impl Operation for EdOperation {
         black_box(&self.public_output);
         black_box(&self.secret_output);
         black_box(&self.batch_result);
-        if !matches!(
-            self.mode,
-            EdMode::ManyStrict | EdMode::BatchPrime | EdMode::BatchPrimeFresh
-        ) {
+        black_box(&self.batch_report);
+        black_box(&self.answers);
+        if !self.mode.grouped() {
             let r = &mut self.records[self.last];
             r.output = self.output;
             r.actual_valid = self.valid;
@@ -484,13 +545,36 @@ impl Operation for EdOperation {
             {
                 return Err("strict verification cohort differs from fixture policy".into());
             }
-        } else if matches!(self.mode, EdMode::BatchPrime | EdMode::BatchPrimeFresh) {
+        } else if self.mode.fresh_batch() || matches!(self.mode, EdMode::BatchPrime) {
             let expected = Ok(self.records.iter().all(|r| r.valid));
             if self.batch_result != Some(expected) {
                 return Err(format!(
                     "prime-order aggregate result {:?} differs from {expected:?}; preparation errors are not aggregate failures",
                     self.batch_result
                 ));
+            }
+            if matches!(self.mode, EdMode::BatchPrimeFreshFallback) {
+                if !self
+                    .answers
+                    .iter()
+                    .zip(&self.records)
+                    .all(|(answer, r)| *answer == r.valid)
+                {
+                    return Err("prime-order fallback verdict differs from fixture policy".into());
+                }
+                let expected_report = ed::BatchReport {
+                    aggregate_accepted: expected == Ok(true),
+                    individual_checks: if expected == Ok(true) {
+                        0
+                    } else {
+                        self.records.len()
+                    },
+                };
+                if self.batch_report != Some(expected_report) {
+                    return Err(
+                        "prime-order fallback did not check the complete failed batch".into(),
+                    );
+                }
             }
         } else {
             for r in self.records.iter_mut().filter(|r| r.ran) {

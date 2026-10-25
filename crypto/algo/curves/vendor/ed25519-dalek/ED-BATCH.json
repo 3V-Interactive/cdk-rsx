@@ -1,0 +1,17 @@
+{
+  "base_newstack_revision": "2df170de4dec228cd35971ee33481e3122b7d0fc",
+  "base_receipt": "NEWSTACK.json",
+  "base_receipt_sha256": "34ea01163d3f25079fc0004e03888fd9029f41cc52f692ef2f92948e007a30a6",
+  "additional_patch": "ed-batch.patch",
+  "additional_patch_sha256": "b86fb32878d6fc756ed4e5c97ea88e08fa6607c7e8806c1f55140c202b57f767",
+  "changed_files": [
+    {
+      "path": "src/batch.rs",
+      "base_sha256": "37f1335ebf129abe704fb019be549a05612ceb58013885420c0014694c284fcd",
+      "current_sha256": "051cec8bf37a445e794bfde1e2a6b466fb6caf3c82870782eef891985fc6b0e5"
+    }
+  ],
+  "additional_files": [],
+  "scope": "Shared deterministic batch coefficient helper; preserves upstream ordered full SHA-512 hrams, every S, Merlin labels, zero-entropy finalization and 128-bit coefficient distribution.",
+  "qualification": "Native serial32/serial64/fiat32/fiat64 curves tests passed with overflow checks enabled. IC wasm64 instruction/page costs are not qualified by this receipt."
+}

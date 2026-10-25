@@ -1,7 +1,11 @@
 //! Shared benchmark contract, independent of the SDK and algorithm crates.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Pattern { Valid, Invalid, Mixed }
+pub enum Pattern {
+    Valid,
+    Invalid,
+    Mixed,
+}
 
 #[derive(Clone, Copy, Debug)]
 pub struct Params {
@@ -15,7 +19,9 @@ pub struct Params {
 pub trait Operation {
     /// A grouped verifier consumes several logical records in one run.
     /// The engine runs `Params::batch / operations_per_run()` groups.
-    fn operations_per_run(&self) -> usize { 1 }
+    fn operations_per_run(&self) -> usize {
+        1
+    }
     /// Executes one operation. Black-box complete inputs and outputs in the
     /// driver. Return a small checksum; verification happens after the timer.
     fn run(&mut self, iteration: u64) -> u64;

@@ -3,7 +3,7 @@
 #![deny(clippy::unwrap_used, dead_code)]
 
 #[allow(non_camel_case_types)]
-#[derive(PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug)]
 enum DalekBits {
     Dalek32,
     Dalek64,
@@ -27,9 +27,30 @@ fn main() {
         _ => "".to_string(),
     };
 
-    let curve25519_dalek_bits = match std::env::var("CARGO_CFG_CURVE25519_DALEK_BITS").as_deref() {
-        Ok("32") => DalekBits::Dalek32,
-        Ok("64") => DalekBits::Dalek64,
+    // Cargo features select this dependency only. Unlike global rustflags they
+    // do not change the SDK/standard-library build identities for each control.
+    let selected = selected_backend();
+    let explicit_bits = std::env::var("CARGO_CFG_CURVE25519_DALEK_BITS");
+    let explicit_backend = std::env::var("CARGO_CFG_CURVE25519_DALEK_BACKEND");
+    if let Some((backend, bits)) = selected {
+        if let Ok(value) = &explicit_bits {
+            assert_eq!(
+                value,
+                &bits.to_string(),
+                "Dalek feature conflicts with explicit limb cfg"
+            );
+        }
+        if let Ok(value) = &explicit_backend {
+            assert_eq!(
+                value, backend,
+                "Dalek feature conflicts with explicit backend cfg"
+            );
+        }
+    }
+    let curve25519_dalek_bits = match (selected, explicit_bits.as_deref()) {
+        (Some((_, bits)), _) => bits,
+        (_, Ok("32")) => DalekBits::Dalek32,
+        (_, Ok("64")) => DalekBits::Dalek64,
         // Prior matched IC measurements favor the existing serial32 arithmetic
         // on wasm64. Explicit word-size/backend overrides still select every
         // control, unlike the historical forced-selection experiment.
@@ -55,26 +76,51 @@ fn main() {
     }
 
     // Backend overrides / defaults
-    let curve25519_dalek_backend =
-        match std::env::var("CARGO_CFG_CURVE25519_DALEK_BACKEND").as_deref() {
-            Ok("fiat") => "fiat",
-            Ok("serial") => "serial",
-            Ok("simd") => {
-                // simd can only be enabled on x86_64 & 64bit target_pointer_width
-                match is_capable_simd(&target_arch, curve25519_dalek_bits) {
-                    true => "simd",
-                    // If override is not possible this must result to compile error
-                    // See: issues/532
-                    false => panic!("Could not override curve25519_dalek_backend to simd"),
-                }
-            }
-            // default between serial / simd (if potentially capable)
-            _ => match is_capable_simd(&target_arch, curve25519_dalek_bits) {
+    let curve25519_dalek_backend = match (selected, explicit_backend.as_deref()) {
+        (Some((backend, _)), _) => backend,
+        (_, Ok("fiat")) => "fiat",
+        (_, Ok("serial")) => "serial",
+        (_, Ok("simd")) => {
+            // simd can only be enabled on x86_64 & 64bit target_pointer_width
+            match is_capable_simd(&target_arch, curve25519_dalek_bits) {
                 true => "simd",
-                false => "serial",
-            },
-        };
+                // If override is not possible this must result to compile error
+                // See: issues/532
+                false => panic!("Could not override curve25519_dalek_backend to simd"),
+            }
+        }
+        // default between serial / simd (if potentially capable)
+        _ => match is_capable_simd(&target_arch, curve25519_dalek_bits) {
+            true => "simd",
+            false => "serial",
+        },
+    };
     println!("cargo:rustc-cfg=curve25519_dalek_backend=\"{curve25519_dalek_backend}\"");
+}
+
+fn selected_backend() -> Option<(&'static str, DalekBits)> {
+    let mut selected = [
+        (
+            cfg!(feature = "dalek-serial32"),
+            "serial",
+            DalekBits::Dalek32,
+        ),
+        (
+            cfg!(feature = "dalek-serial64"),
+            "serial",
+            DalekBits::Dalek64,
+        ),
+        (cfg!(feature = "dalek-fiat32"), "fiat", DalekBits::Dalek32),
+        (cfg!(feature = "dalek-fiat64"), "fiat", DalekBits::Dalek64),
+    ]
+    .into_iter()
+    .filter(|(enabled, _, _)| *enabled);
+    let result = selected.next().map(|(_, backend, bits)| (backend, bits));
+    assert!(
+        selected.next().is_none(),
+        "select at most one Dalek backend feature"
+    );
+    result
 }
 
 // Is the target arch & curve25519_dalek_bits potentially simd capable ?

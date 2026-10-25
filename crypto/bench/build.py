@@ -164,6 +164,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--clang-resource-dir", help="explicit shared clang builtin-resource directory")
     result.add_argument("--generated-dir", action="append", default=[], help="additional generated output root to exclude")
     result.add_argument("--source-file", action="append", default=[], help="additional explicit canonical build input, such as a CFLAGS response file")
+    result.add_argument("--features", action="append", default=[], help="Cargo features forwarded unchanged to the canonical builder; repeat or comma-separate")
     result.add_argument("--debug-artifacts", action="store_true", help="include canonical DWARF/origin sidecars")
     result.add_argument("--check-tools", action="store_true", help="report C tools without running Cargo or creating artifacts")
     return result
@@ -195,6 +196,8 @@ def plan(args, environ: dict[str, str] | None = None) -> dict:
         command.extend(["--out-dir", str(output)])
     if args.debug_artifacts:
         command.append("--debug-artifacts")
+    for features in args.features:
+        command.extend(["--features", features])
     for source in args.source_file:
         command.extend(["--source-file", str(Path(source).resolve(strict=True))])
     for directory in sorted(generated):

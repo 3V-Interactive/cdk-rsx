@@ -7,8 +7,9 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [dependencies]
-fips203 = { version = "=0.5.0", default-features = false, features = ["ml-kem-512", "ml-kem-768"] }
+fips203 = { package = "cdk-rsx-crypto-mlkem-portable", path = "vendor/fips203", version = "=0.5.0", default-features = false, features = ["ml-kem-512", "ml-kem-768"] }
 zeroize = { version = "=1.9.1", default-features = false }
 
 [dev-dependencies]
+fips203_reference = { package = "fips203", version = "=0.5.0", default-features = false, features = ["ml-kem-512", "ml-kem-768"] }
 serde_json = "1"

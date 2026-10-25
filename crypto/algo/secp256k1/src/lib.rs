@@ -12,11 +12,22 @@ pub mod experimental;
 mod schnorr;
 
 pub use ecdsa::{
-    BatchError, BatchItem, BatchWorkspace, EcdsaPublicKey, EcdsaSigningKey, InverseHint, Inversion,
-    LowSPolicy, NativeEcdsaVerificationConstants, NativePreparedEcdsaPublicKey,
+    BatchError, BatchItem, BatchWorkspace, EcdsaPublicKey, EcdsaSigningKey, FreshEcdsaArithmetic,
+    FreshEcdsaGeneratorWindow, FreshEcdsaItem, FreshEcdsaWorkspace,
+    GeneratorWideFreshEcdsaWorkspace, InverseHint, Inversion, LowSPolicy,
+    NativeEcdsaVerificationConstants, NativePreparedEcdsaPublicKey, PackedFreshEcdsaWorkspace,
     PreparedEcdsaPublicKey, Signature, invert_public_scalar, public_key, sign_prehash,
-    verify_batch_prehash, verify_prehash, verify_prehash_reference, verify_prehash_with_hint,
-    verify_prehash_with_inversion,
+    verify_batch_prehash, verify_fresh_batch_prehash_with_hints,
+    verify_fresh_packed_batch_prehash_with_hints,
+    verify_fresh_packed_batch_prehash_with_hints_gwindow, verify_prehash, verify_prehash_reference,
+    verify_prehash_with_hint, verify_prehash_with_hint_fresh_decode_once,
+    verify_prehash_with_hint_fresh_jacobian_pipeline,
+    verify_prehash_with_hint_fresh_jacobian_window8_pipeline,
+    verify_prehash_with_hint_fresh_native_pipeline, verify_prehash_with_inversion,
+};
+pub use ecdsa::{
+    FreshEcdsaQ3Workspace, FreshEcdsaQ4Workspace, FreshEcdsaQ5Workspace, FreshEcdsaQ6Workspace,
+    FreshEcdsaQWindowWorkspace, verify_fresh_qwindow_batch_prehash_with_hints,
 };
 pub use schnorr::{
     NativePreparedSchnorrPublicKey, PreparedSchnorrChallenge, PreparedSchnorrPublicKey,

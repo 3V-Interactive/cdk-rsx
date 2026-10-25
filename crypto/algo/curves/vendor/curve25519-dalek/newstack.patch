@@ -1,51 +1,132 @@
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -127,6 +127,7 @@
- version = "0.4.0"
- 
- [features]
+@@ -128,0 +129,5 @@
++[dependencies.fiat-crypto]
++version = "0.2.1"
++default-features = false
++optional = true
++
+@@ -129,0 +135,6 @@
 +experimental-montgomery-batch = []
- alloc = ["zeroize?/alloc"]
- default = [
-     "alloc",
-@@ -153,5 +154,3 @@
- 
- [target."cfg(target_arch = \"x86_64\")".dependencies.cpufeatures]
- version = "0.2.6"
++experimental-montgomery-inline-select = []
++dalek-serial32 = []
++dalek-serial64 = []
++dalek-fiat32 = ["dep:fiat-crypto"]
++dalek-fiat64 = ["dep:fiat-crypto"]
+@@ -156,2 +166,0 @@
 -
 -[workspace]
 --- a/build.rs
 +++ b/build.rs
-@@ -30,6 +30,10 @@
-     let curve25519_dalek_bits = match std::env::var("CARGO_CFG_CURVE25519_DALEK_BITS").as_deref() {
-         Ok("32") => DalekBits::Dalek32,
-         Ok("64") => DalekBits::Dalek64,
+@@ -6 +6 @@
+-#[derive(PartialEq, Debug)]
++#[derive(Clone, Copy, PartialEq, Debug)]
+@@ -30,3 +30,28 @@
+-    let curve25519_dalek_bits = match std::env::var("CARGO_CFG_CURVE25519_DALEK_BITS").as_deref() {
+-        Ok("32") => DalekBits::Dalek32,
+-        Ok("64") => DalekBits::Dalek64,
++    // Cargo features select this dependency only. Unlike global rustflags they
++    // do not change the SDK/standard-library build identities for each control.
++    let selected = selected_backend();
++    let explicit_bits = std::env::var("CARGO_CFG_CURVE25519_DALEK_BITS");
++    let explicit_backend = std::env::var("CARGO_CFG_CURVE25519_DALEK_BACKEND");
++    if let Some((backend, bits)) = selected {
++        if let Ok(value) = &explicit_bits {
++            assert_eq!(
++                value,
++                &bits.to_string(),
++                "Dalek feature conflicts with explicit limb cfg"
++            );
++        }
++        if let Ok(value) = &explicit_backend {
++            assert_eq!(
++                value, backend,
++                "Dalek feature conflicts with explicit backend cfg"
++            );
++        }
++    }
++    let curve25519_dalek_bits = match (selected, explicit_bits.as_deref()) {
++        (Some((_, bits)), _) => bits,
++        (_, Ok("32")) => DalekBits::Dalek32,
++        (_, Ok("64")) => DalekBits::Dalek64,
 +        // Prior matched IC measurements favor the existing serial32 arithmetic
 +        // on wasm64. Explicit word-size/backend overrides still select every
 +        // control, unlike the historical forced-selection experiment.
 +        _ if target_arch == "wasm64" => DalekBits::Dalek32,
-         _ => deterministic::determine_curve25519_dalek_bits(&target_arch),
-     };
- 
+@@ -54,12 +79,11 @@
+-    let curve25519_dalek_backend =
+-        match std::env::var("CARGO_CFG_CURVE25519_DALEK_BACKEND").as_deref() {
+-            Ok("fiat") => "fiat",
+-            Ok("serial") => "serial",
+-            Ok("simd") => {
+-                // simd can only be enabled on x86_64 & 64bit target_pointer_width
+-                match is_capable_simd(&target_arch, curve25519_dalek_bits) {
+-                    true => "simd",
+-                    // If override is not possible this must result to compile error
+-                    // See: issues/532
+-                    false => panic!("Could not override curve25519_dalek_backend to simd"),
+-                }
++    let curve25519_dalek_backend = match (selected, explicit_backend.as_deref()) {
++        (Some((backend, _)), _) => backend,
++        (_, Ok("fiat")) => "fiat",
++        (_, Ok("serial")) => "serial",
++        (_, Ok("simd")) => {
++            // simd can only be enabled on x86_64 & 64bit target_pointer_width
++            match is_capable_simd(&target_arch, curve25519_dalek_bits) {
++                true => "simd",
++                // If override is not possible this must result to compile error
++                // See: issues/532
++                false => panic!("Could not override curve25519_dalek_backend to simd"),
+@@ -67,6 +91,7 @@
+-            // default between serial / simd (if potentially capable)
+-            _ => match is_capable_simd(&target_arch, curve25519_dalek_bits) {
+-                true => "simd",
+-                false => "serial",
+-            },
+-        };
++        }
++        // default between serial / simd (if potentially capable)
++        _ => match is_capable_simd(&target_arch, curve25519_dalek_bits) {
++            true => "simd",
++            false => "serial",
++        },
++    };
+@@ -73,0 +99,25 @@
++}
++
++fn selected_backend() -> Option<(&'static str, DalekBits)> {
++    let mut selected = [
++        (
++            cfg!(feature = "dalek-serial32"),
++            "serial",
++            DalekBits::Dalek32,
++        ),
++        (
++            cfg!(feature = "dalek-serial64"),
++            "serial",
++            DalekBits::Dalek64,
++        ),
++        (cfg!(feature = "dalek-fiat32"), "fiat", DalekBits::Dalek32),
++        (cfg!(feature = "dalek-fiat64"), "fiat", DalekBits::Dalek64),
++    ]
++    .into_iter()
++    .filter(|(enabled, _, _)| *enabled);
++    let result = selected.next().map(|(_, backend, bits)| (backend, bits));
++    assert!(
++        selected.next().is_none(),
++        "select at most one Dalek backend feature"
++    );
++    result
 --- a/src/montgomery.rs
 +++ b/src/montgomery.rs
-@@ -159,6 +159,12 @@
-     /// [here](https://neilmadden.blog/2020/05/28/whats-the-curve25519-clamping-all-about/).
-     /// When in doubt, use [`Self::mul_clamped`].
-     pub fn mul_bits_be(&self, bits: impl Iterator<Item = bool>) -> MontgomeryPoint {
+@@ -161,0 +162,6 @@
 +        self.mul_bits_be_projective(bits).as_affine()
 +    }
 +
 +    // Preserve the existing ladder; only postpone affine conversion for the
 +    // optional caller-scratch batch entry below.
 +    fn mul_bits_be_projective(&self, bits: impl Iterator<Item = bool>) -> ProjectivePoint {
-         // Algorithm 8 of Costello-Smith 2017
-         let affine_u = FieldElement::from_bytes(&self.0);
-         let mut x0 = ProjectivePoint::identity();
-@@ -185,7 +191,54 @@
-         #[cfg(feature = "zeroize")]
-         prev_bit.zeroize();
- 
+@@ -188 +194,128 @@
 -        x0.as_affine()
 +        x0
 +    }
@@ -65,23 +146,104 @@
 +    ) {
 +        assert_eq!(points.len(), output.len());
 +        assert_eq!(points.len(), scratch.len());
-+        if points.is_empty() { return; }
-+        let mut scalar = Scalar { bytes: clamp_integer(bytes) };
++        if points.is_empty() {
++            return;
++        }
++        let mut scalar = Scalar {
++            bytes: clamp_integer(bytes),
++        };
 +        let mut acc = FieldElement::ONE;
 +        for (point, slot) in points.iter().zip(scratch.iter_mut()) {
-+            slot.point = MontgomeryPoint(*point)
-+                .mul_bits_be_projective(scalar.bits_le().rev().skip(1));
++            slot.point =
++                MontgomeryPoint(*point).mul_bits_be_projective(scalar.bits_le().rev().skip(1));
 +            slot.prefix = acc;
 +            acc.conditional_assign(&(&acc * &slot.point.W), !slot.point.W.is_zero());
 +        }
++        Self::batch_affine(acc, scratch, |i, bytes| output[i] = bytes);
++        #[cfg(feature = "zeroize")]
++        scalar.zeroize();
++    }
++
++    /// Experimental independent clamped scalar/point pairs. Only the final
++    /// projective conversion is shared. The callback receives every result in
++    /// reverse index order; no result or scalar is combined with another.
++    #[cfg(feature = "experimental-montgomery-batch")]
++    pub fn mul_clamped_batch_independent(
++        inputs: impl ExactSizeIterator<Item = ([u8; 32], [u8; 32])>,
++        scratch: &mut [MontgomeryBatchScratch],
++        output: impl FnMut(usize, [u8; 32]),
++    ) {
++        assert_eq!(inputs.len(), scratch.len());
++        if scratch.is_empty() {
++            return;
++        }
++        let mut acc = FieldElement::ONE;
++        for ((mut bytes, point), slot) in inputs.zip(scratch.iter_mut()) {
++            let mut scalar = Scalar {
++                bytes: clamp_integer(bytes),
++            };
++            slot.point =
++                MontgomeryPoint(point).mul_bits_be_projective(scalar.bits_le().rev().skip(1));
++            slot.prefix = acc;
++            acc.conditional_assign(&(&acc * &slot.point.W), !slot.point.W.is_zero());
++            #[cfg(feature = "zeroize")]
++            {
++                bytes.zeroize();
++                scalar.zeroize();
++            }
++        }
++        Self::batch_affine(acc, scratch, output);
++    }
++
++    /// Experimental independent fixed-base multiplications. This uses the
++    /// existing constant-time Edwards fixed-base operation and the identical
++    /// (Z+Y)/(Z-Y) map, postponing only the map's denominator inversions.
++    #[cfg(feature = "experimental-montgomery-batch")]
++    pub fn mul_base_clamped_batch(
++        inputs: impl ExactSizeIterator<Item = [u8; 32]>,
++        scratch: &mut [MontgomeryBatchScratch],
++        output: impl FnMut(usize, [u8; 32]),
++    ) {
++        assert_eq!(inputs.len(), scratch.len());
++        if scratch.is_empty() {
++            return;
++        }
++        let mut acc = FieldElement::ONE;
++        for (mut bytes, slot) in inputs.zip(scratch.iter_mut()) {
++            let mut scalar = Scalar {
++                bytes: clamp_integer(bytes),
++            };
++            let mut edwards = EdwardsPoint::mul_base(&scalar);
++            slot.point = ProjectivePoint {
++                U: &edwards.Z + &edwards.Y,
++                W: &edwards.Z - &edwards.Y,
++            };
++            slot.prefix = acc;
++            acc.conditional_assign(&(&acc * &slot.point.W), !slot.point.W.is_zero());
++            #[cfg(feature = "zeroize")]
++            {
++                bytes.zeroize();
++                scalar.zeroize();
++                edwards.zeroize();
++            }
++        }
++        Self::batch_affine(acc, scratch, output);
++    }
++
++    #[cfg(feature = "experimental-montgomery-batch")]
++    fn batch_affine(
++        mut acc: FieldElement,
++        scratch: &mut [MontgomeryBatchScratch],
++        mut output: impl FnMut(usize, [u8; 32]),
++    ) {
 +        acc = acc.invert();
-+        for (slot, out) in scratch.iter_mut().zip(output.iter_mut()).rev() {
++        for (i, slot) in scratch.iter_mut().enumerate().rev() {
 +            let nz = !slot.point.W.is_zero();
 +            let next = &acc * &slot.point.W;
 +            let mut inverse = FieldElement::ZERO;
 +            inverse.conditional_assign(&(&acc * &slot.prefix), nz);
 +            acc.conditional_assign(&next, nz);
-+            *out = (&slot.point.U * &inverse).as_bytes();
++            output(i, (&slot.point.U * &inverse).as_bytes());
 +            #[cfg(feature = "zeroize")]
 +            {
 +                inverse.zeroize();
@@ -93,17 +255,8 @@
 +        #[cfg(feature = "zeroize")]
 +        {
 +            acc.zeroize();
-+            scalar.zeroize();
 +        }
-     }
- 
-     /// View this `MontgomeryPoint` as an array of bytes.
-@@ -282,6 +335,21 @@
- struct ProjectivePoint {
-     pub U: FieldElement,
-     pub W: FieldElement,
-+}
-+
+@@ -286,0 +420,18 @@
 +/// Fully initialized opaque workspace for experimental batched affine output.
 +/// Each slot holds one projective point and a prefix product, with no pointers.
 +#[cfg(feature = "experimental-montgomery-batch")]
@@ -115,8 +268,15 @@
 +#[cfg(feature = "experimental-montgomery-batch")]
 +impl Default for MontgomeryBatchScratch {
 +    fn default() -> Self {
-+        Self { point: ProjectivePoint::identity(), prefix: FieldElement::ZERO }
++        Self {
++            point: ProjectivePoint::identity(),
++            prefix: FieldElement::ZERO,
++        }
 +    }
- }
- 
- impl Identity for ProjectivePoint {
++}
++
+@@ -302,0 +454,4 @@
++    // Keep both selections of the default constant-time swap visible to the
++    // optimizer. Out-of-line selection materializes whole projective copies in
++    // some cross-crate ladder instantiations instead of selecting their limbs.
++    #[cfg_attr(feature = "experimental-montgomery-inline-select", inline(always))]

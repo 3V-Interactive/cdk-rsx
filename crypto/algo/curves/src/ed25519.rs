@@ -173,12 +173,19 @@ pub fn verify(key: &[u8; 32], message: &[u8], signature: &[u8; 64]) -> Result<bo
 }
 
 /// A batch prepared under the explicit prime-order policy. Keys and signatures
-/// are checked once; each verify hashes every supplied message again. Upstream
-/// batch verification allocates its transcript and multiscalar scratch.
+/// are checked once with exact subgroup tests and retained as decoded points;
+/// each verify hashes every supplied message again and allocates MSM scratch.
 #[cfg(feature = "batch")]
 pub struct PrimeOrderBatch {
-    signatures: alloc::vec::Vec<ed25519_dalek::Signature>,
-    keys: alloc::vec::Vec<VerifyingKey>,
+    records: alloc::vec::Vec<PrimeOrderRecord>,
+}
+
+#[cfg(feature = "batch")]
+struct PrimeOrderRecord {
+    key: VerifyingKey,
+    signature: ed25519_dalek::Signature,
+    r_point: EdwardsPoint,
+    s: Scalar,
 }
 
 #[cfg(feature = "batch")]
@@ -187,43 +194,375 @@ impl PrimeOrderBatch {
         if keys.len() != signatures.len() {
             return Err(Error::Bounds);
         }
-        let mut checked_keys = alloc::vec::Vec::with_capacity(keys.len());
-        let mut checked_signatures = alloc::vec::Vec::with_capacity(keys.len());
+        let mut records = alloc::vec::Vec::with_capacity(keys.len());
         for (key, signature) in keys.iter().zip(signatures) {
             let key = PublicKey::from_bytes(key)?;
             let sig = CheckedSignature::new(signature)?;
-            if !key.0.to_edwards().is_torsion_free() || !sig.r_point.is_torsion_free() {
+            if !key.0.to_edwards().is_torsion_free_vartime()
+                || !sig.r_point.is_torsion_free_vartime()
+            {
                 return Err(Error::NonPrimeOrder);
             }
-            checked_keys.push(key.0);
-            checked_signatures.push(ed25519_dalek::Signature::from_bytes(signature));
+            records.push(PrimeOrderRecord {
+                key: key.0,
+                signature: ed25519_dalek::Signature::from_bytes(signature),
+                r_point: sig.r_point,
+                s: sig.s,
+            });
         }
-        Ok(Self {
-            keys: checked_keys,
-            signatures: checked_signatures,
-        })
+        Ok(Self { records })
     }
     pub fn len(&self) -> usize {
-        self.keys.len()
+        self.records.len()
     }
     pub fn is_empty(&self) -> bool {
-        self.keys.is_empty()
+        self.records.is_empty()
     }
     pub fn verify(&self, messages: &[&[u8]]) -> Result<bool, Error> {
-        if messages.len() != self.keys.len() {
+        self.verify_with_msm(messages, None)
+    }
+    /// Experimental serial affine MSM; window 4..=8. Includes complete
+    /// transcript/coefficient derivation and all fresh MSM preparation.
+    pub fn verify_affine(&self, messages: &[&[u8]], window: usize) -> Result<bool, Error> {
+        if !(4..=8).contains(&window) {
+            return Err(Error::Bounds);
+        }
+        self.verify_with_msm(messages, Some(window))
+    }
+    fn verify_with_msm(&self, messages: &[&[u8]], window: Option<usize>) -> Result<bool, Error> {
+        if messages.len() != self.records.len() {
             return Err(Error::Bounds);
         }
         if messages.is_empty() {
             return Ok(true);
         }
-        Ok(ed25519_dalek::verify_batch(messages, &self.signatures, &self.keys).is_ok())
+        use core::iter::once;
+        use curve25519_dalek::{
+            constants,
+            traits::{IsIdentity, VartimeMultiscalarMul},
+        };
+        let hrams: alloc::vec::Vec<[u8; 64]> = self
+            .records
+            .iter()
+            .zip(messages)
+            .map(|(record, message)| {
+                let mut hash = Sha512::new();
+                hash.update(record.signature.r_bytes());
+                hash.update(record.key.as_bytes());
+                hash.update(message);
+                hash.finalize().into()
+            })
+            .collect();
+        // Shared upstream helper retains its full ordered transcript and
+        // coefficient distribution; no record is coalesced or sampled away.
+        let zs =
+            ed25519_dalek::batch_coefficients(&hrams, self.records.iter().map(|r| &r.signature))
+                .map_err(|_| Error::Bounds)?;
+        let base: Scalar = self.records.iter().zip(&zs).map(|(sig, z)| sig.s * z).sum();
+        let zhrams = hrams
+            .iter()
+            .zip(&zs)
+            .map(|(h, z)| Scalar::from_bytes_mod_order_wide(h) * z);
+        let scalars = once(-base).chain(zs.iter().copied()).chain(zhrams);
+        let points = once(constants::ED25519_BASEPOINT_POINT)
+            .chain(self.records.iter().map(|sig| sig.r_point))
+            .chain(self.records.iter().map(|r| r.key.to_edwards()));
+        let point = if let Some(window) = window {
+            EdwardsPoint::vartime_multiscalar_mul_affine(scalars, points, window)
+        } else {
+            EdwardsPoint::vartime_multiscalar_mul(scalars, points)
+        };
+        Ok(point.is_identity())
     }
+}
+
+/// Aggregate success has the normal transcript-derived batch soundness. Any
+/// aggregate failure or malformed item triggers exact checks for every record.
+#[cfg(feature = "batch")]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct BatchReport {
+    pub aggregate_accepted: bool,
+    pub individual_checks: usize,
+}
+
+/// Fresh prime-order verification with complete per-record failure fallback.
+/// Every record is parsed on every call. This never adopts strict singles'
+/// mixed-order acceptance policy. A malformed/non-prime record receives false,
+/// while all other records still receive their own exact equation check.
+#[cfg(feature = "batch")]
+pub fn verify_prime_order_batch_with_fallback(
+    keys: &[[u8; 32]],
+    messages: &[&[u8]],
+    signatures: &[[u8; 64]],
+    verdicts: &mut [bool],
+) -> Result<BatchReport, Error> {
+    if keys.len() != messages.len()
+        || keys.len() != signatures.len()
+        || keys.len() != verdicts.len()
+    {
+        return Err(Error::Bounds);
+    }
+    if let Ok(batch) = PrimeOrderBatch::new(keys, signatures) {
+        if batch.verify(messages)? {
+            verdicts.fill(true);
+            return Ok(BatchReport {
+                aggregate_accepted: true,
+                individual_checks: 0,
+            });
+        }
+        for ((record, message), verdict) in batch.records.iter().zip(messages).zip(verdicts) {
+            let k = challenge(record.signature.r_bytes(), record.key.as_bytes(), message);
+            *verdict = EdwardsPoint::vartime_double_scalar_mul_basepoint(
+                &k,
+                &(-record.key.to_edwards()),
+                &record.s,
+            ) == record.r_point;
+        }
+    } else {
+        for (((key, signature), message), verdict) in
+            keys.iter().zip(signatures).zip(messages).zip(verdicts)
+        {
+            *verdict = (|| {
+                let key = PublicKey::from_bytes(key)?;
+                let sig = CheckedSignature::new(signature)?;
+                if !key.0.to_edwards().is_torsion_free_vartime()
+                    || !sig.r_point.is_torsion_free_vartime()
+                {
+                    return Err(Error::NonPrimeOrder);
+                }
+                let k = challenge(&sig.r_bytes, key.as_bytes(), message);
+                Ok(EdwardsPoint::vartime_double_scalar_mul_basepoint(
+                    &k,
+                    &(-key.0.to_edwards()),
+                    &sig.s,
+                ) == sig.r_point)
+            })()
+            .unwrap_or(false);
+        }
+    }
+    Ok(BatchReport {
+        aggregate_accepted: false,
+        individual_checks: keys.len(),
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use hex_literal::hex;
+
+    #[test]
+    fn exact_halving_membership_matches_order_multiplication() {
+        use curve25519_dalek::{
+            constants,
+            traits::{Identity, IsIdentity},
+        };
+        for torsion in constants::EIGHT_TORSION {
+            assert_eq!(torsion.is_torsion_free_vartime(), torsion.is_identity());
+        }
+        for i in 1..=128u64 {
+            let s = Scalar::from_bytes_mod_order_wide(&Sha512::digest(i.to_le_bytes()).into());
+            let point = EdwardsPoint::mul_base(&s);
+            for (j, torsion) in constants::EIGHT_TORSION.iter().enumerate() {
+                let mixed = point + torsion;
+                assert_eq!(
+                    mixed.is_torsion_free_vartime(),
+                    j == 0,
+                    "point {i}, torsion {j}"
+                );
+                assert_eq!(mixed.is_torsion_free_vartime(), mixed.is_torsion_free());
+                assert_eq!((-mixed).is_torsion_free_vartime(), j == 0);
+                // Exercise projective coordinates after repeated additions.
+                let shifted = mixed + constants::ED25519_BASEPOINT_POINT;
+                assert_eq!(shifted.is_torsion_free_vartime(), j == 0);
+            }
+        }
+        assert!(EdwardsPoint::identity().is_torsion_free_vartime());
+    }
+
+    #[cfg(feature = "batch")]
+    #[test]
+    fn affine_msm_matches_naive_and_upstream_at_actual_sizes() {
+        use curve25519_dalek::{constants, traits::VartimeMultiscalarMul};
+        for count in [0usize, 1, 8, 32, 201, 1001] {
+            let points: alloc::vec::Vec<_> = (0..count)
+                .map(|i| {
+                    let p = EdwardsPoint::mul_base(&Scalar::from(1 + i as u64))
+                        + constants::EIGHT_TORSION[i % 8];
+                    p.compress().decompress().unwrap()
+                })
+                .collect();
+            let scalars: alloc::vec::Vec<_> = (0..count)
+                .map(|i| match i % 11 {
+                    0 => Scalar::ZERO,
+                    1 => -Scalar::ONE,
+                    2 => Scalar::from((1u128 << 127) + 3),
+                    _ => Scalar::from_bytes_mod_order_wide(
+                        &Sha512::digest((i as u64).to_le_bytes()).into(),
+                    ),
+                })
+                .collect();
+            let expected: EdwardsPoint = scalars.iter().zip(&points).map(|(s, p)| s * p).sum();
+            assert_eq!(
+                EdwardsPoint::vartime_multiscalar_mul(&scalars, &points),
+                expected
+            );
+            for window in 4..=8 {
+                assert_eq!(
+                    EdwardsPoint::vartime_multiscalar_mul_affine(&scalars, &points, window),
+                    expected,
+                    "count {count}, window {window}"
+                );
+            }
+            if count == 8 {
+                let projective: alloc::vec::Vec<_> = points
+                    .iter()
+                    .map(|p| p + constants::ED25519_BASEPOINT_POINT)
+                    .collect();
+                let expected = EdwardsPoint::vartime_multiscalar_mul(&scalars, &projective);
+                for window in 4..=8 {
+                    assert_eq!(
+                        EdwardsPoint::vartime_multiscalar_mul_affine(&scalars, &projective, window),
+                        expected
+                    );
+                }
+            }
+        }
+    }
+
+    #[cfg(feature = "batch")]
+    #[test]
+    fn fresh_batch_full_transcript_and_complete_fallback() {
+        use alloc::vec::Vec;
+        use curve25519_dalek::constants;
+        for count in [1usize, 8, 32, 100, 128, 500] {
+            let keys: Vec<_> = (0..count)
+                .map(|i| {
+                    SigningKey::from_seed(
+                        &Sha512::digest((i as u64).to_le_bytes())[..32]
+                            .try_into()
+                            .unwrap(),
+                    )
+                })
+                .collect();
+            let public: Vec<_> = keys.iter().map(SigningKey::public_key).collect();
+            let mut messages: Vec<Vec<u8>> = (0..count)
+                .map(|i| (i as u64).to_le_bytes().to_vec())
+                .collect();
+            let mut signatures: Vec<_> = keys
+                .iter()
+                .zip(&messages)
+                .map(|(key, msg)| key.sign(msg))
+                .collect();
+            let mut expected = alloc::vec![true; count];
+            let check = |public: &[[u8; 32]],
+                         signatures: &[[u8; 64]],
+                         messages: &[Vec<u8>],
+                         expected: &[bool]| {
+                let messages: Vec<_> = messages.iter().map(Vec::as_slice).collect();
+                if let Ok(batch) = PrimeOrderBatch::new(public, signatures) {
+                    assert_eq!(batch.verify(&messages), Ok(expected.iter().all(|v| *v)));
+                    for window in 5..=7 {
+                        assert_eq!(
+                            batch.verify_affine(&messages, window),
+                            Ok(expected.iter().all(|v| *v))
+                        );
+                    }
+                    let reference_keys: Vec<_> = public
+                        .iter()
+                        .map(|key| VerifyingKey::from_bytes(key).unwrap())
+                        .collect();
+                    let reference_signatures: Vec<_> = signatures
+                        .iter()
+                        .map(ed25519_dalek::Signature::from_bytes)
+                        .collect();
+                    assert_eq!(
+                        batch.verify(&messages),
+                        Ok(ed25519_dalek::verify_batch(
+                            &messages,
+                            &reference_signatures,
+                            &reference_keys
+                        )
+                        .is_ok())
+                    );
+                }
+                let mut verdicts: Vec<_> = expected.iter().map(|value| !value).collect();
+                let report = verify_prime_order_batch_with_fallback(
+                    public,
+                    &messages,
+                    signatures,
+                    &mut verdicts,
+                )
+                .unwrap();
+                assert_eq!(verdicts, expected);
+                assert_eq!(report.aggregate_accepted, expected.iter().all(|v| *v));
+                assert_eq!(
+                    report.individual_checks,
+                    if report.aggregate_accepted { 0 } else { count }
+                );
+            };
+            check(&public, &signatures, &messages, &expected);
+            // Every position must affect the aggregate, including the last.
+            if count == 100 {
+                for i in 0..count {
+                    messages[i][0] ^= 0x80;
+                    let refs: Vec<_> = messages.iter().map(Vec::as_slice).collect();
+                    assert_eq!(
+                        PrimeOrderBatch::new(&public, &signatures)
+                            .unwrap()
+                            .verify(&refs),
+                        Ok(false),
+                        "record {i}"
+                    );
+                    messages[i][0] ^= 0x80;
+                }
+            }
+            // Opposite S errors cancel with unit coefficients. The complete
+            // transcript must bind both changed S encodings independently.
+            let saved = signatures.clone();
+            let first = CheckedSignature::new(&signatures[0]).unwrap().s + Scalar::ONE;
+            signatures[0][32..].copy_from_slice(first.as_bytes());
+            expected[0] = false;
+            if count > 1 {
+                let last = CheckedSignature::new(&signatures[count - 1]).unwrap().s - Scalar::ONE;
+                signatures[count - 1][32..].copy_from_slice(last.as_bytes());
+                expected[count - 1] = false;
+            }
+            check(&public, &signatures, &messages, &expected);
+
+            // Malformed first/last items do not erase valid neighboring rows.
+            signatures = saved;
+            expected.fill(true);
+            signatures[0][32..].fill(0xff);
+            expected[0] = false;
+            check(&public, &signatures, &messages, &expected);
+            if count > 1 {
+                let mut public = public.clone();
+                public[count - 1] = [0xff; 32];
+                expected[count - 1] = false;
+                if count > 2 {
+                    let point = CompressedEdwardsY(public[count / 2]).decompress().unwrap()
+                        + constants::EIGHT_TORSION[1];
+                    public[count / 2] = point.compress().to_bytes();
+                    expected[count / 2] = false;
+                }
+                check(&public, &signatures, &messages, &expected);
+            }
+        }
+        assert_eq!(
+            verify_prime_order_batch_with_fallback(&[], &[], &[], &mut []),
+            Ok(BatchReport {
+                aggregate_accepted: true,
+                individual_checks: 0
+            })
+        );
+        let mut unchanged = [true];
+        assert_eq!(
+            verify_prime_order_batch_with_fallback(&[], &[], &[], &mut unchanged),
+            Err(Error::Bounds)
+        );
+        assert_eq!(unchanged, [true]);
+    }
 
     #[test]
     fn rfc8032_empty_message_and_prepared_parity() {

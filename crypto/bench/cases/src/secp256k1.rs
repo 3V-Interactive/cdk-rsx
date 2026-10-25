@@ -5,10 +5,14 @@ use cdk_rsx_crypto_bench_api::{Case, Operation, Params, Pattern};
 use cdk_rsx_crypto_secp256k1 as secp;
 use core::hint::black_box;
 use secp::{Error, Inversion, LowSPolicy};
+pub(crate) mod fresh_qwindow;
+pub(crate) mod fresh_tables;
 
 const POLICY: LowSPolicy = LowSPolicy::RequireLowS;
 const BATCH_CAPACITY: usize = 128;
 
+mod fresh;
+mod generator_wide;
 mod pipeline;
 
 #[derive(Clone, Copy)]
@@ -318,6 +322,8 @@ pub fn cases() -> Vec<Case> {
     ]
     .into_iter()
     .chain(pipeline::cases())
+    .chain(fresh::cases())
+    .chain(generator_wide::cases())
     .collect()
 }
 

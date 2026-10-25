@@ -8,30 +8,67 @@ use std::{collections::BTreeSet, hint::black_box};
 // Adding or removing a case requires reviewing its semantic work shape here;
 // there is no fixed registry length and no unknown-ID fallback.
 const COHORT_CASES: &[&str] = &[
+    "user-key.blake3-derive.distinct-secret.fresh-context",
+    "user-key.blake3-derive.distinct-secret.domain-in-call",
+    "user-key.blake3-derive.distinct-secret.domain-in-call-simd4",
+    "user-key.blake3-derive.distinct-secret.fixed-public-domain",
+    "user-key.blake3-derive.distinct-secret.fixed-public-domain-simd4",
+    "user-key.blake3-derive.shared-master.fresh-context",
+    "user-key.blake3-derive.shared-master.domain-in-call",
+    "user-key.blake3-derive.shared-master.domain-in-call-simd4",
+    "user-key.blake3-derive.shared-master.fixed-public-domain",
+    "user-key.blake3-derive.shared-master.fixed-public-domain-simd4",
+    "user-key.blake3-keyed-prf.uniform-master.reference",
+    "user-key.blake3-keyed-prf.uniform-master.one-block",
+    "user-key.blake3-keyed-prf.uniform-master.simd4",
     "aes128-blocks-fresh",
     "aes128-blocks-prepared",
     "aes128gcm-open-fresh",
     "aes128gcm-open-prepared",
+    "aes128gcm-open-prepared64-fresh",
+    "aes128gcm-open-prepared64-prepared",
     "aes128gcm-seal-fresh",
     "aes128gcm-seal-prepared",
     "aes128gcm-seal-prepared-records",
+    "aes128gcm-seal-prepared64-fresh",
+    "aes128gcm-seal-prepared64-prepared",
+    "aes128gcm-seal-prepared64-records",
+    "aes128gcm-seal-reference-records",
+    "aes128gcmsiv-open-batched-fresh",
+    "aes128gcmsiv-open-batched-prepared",
     "aes128gcmsiv-open-fresh",
     "aes128gcmsiv-open-prepared",
+    "aes128gcmsiv-seal-batched-fresh",
+    "aes128gcmsiv-seal-batched-prepared",
+    "aes128gcmsiv-seal-batched-records",
     "aes128gcmsiv-seal-fresh",
     "aes128gcmsiv-seal-prepared",
     "aes128gcmsiv-seal-prepared-records",
+    "aes128gcmsiv-seal-reference-records",
     "aes256-blocks-fresh",
     "aes256-blocks-prepared",
     "aes256gcm-open-fresh",
     "aes256gcm-open-prepared",
+    "aes256gcm-open-prepared64-fresh",
+    "aes256gcm-open-prepared64-prepared",
     "aes256gcm-seal-fresh",
     "aes256gcm-seal-prepared",
     "aes256gcm-seal-prepared-records",
+    "aes256gcm-seal-prepared64-fresh",
+    "aes256gcm-seal-prepared64-prepared",
+    "aes256gcm-seal-prepared64-records",
+    "aes256gcm-seal-reference-records",
+    "aes256gcmsiv-open-batched-fresh",
+    "aes256gcmsiv-open-batched-prepared",
     "aes256gcmsiv-open-fresh",
     "aes256gcmsiv-open-prepared",
+    "aes256gcmsiv-seal-batched-fresh",
+    "aes256gcmsiv-seal-batched-prepared",
+    "aes256gcmsiv-seal-batched-records",
     "aes256gcmsiv-seal-fresh",
     "aes256gcmsiv-seal-prepared",
     "aes256gcmsiv-seal-prepared-records",
+    "aes256gcmsiv-seal-reference-records",
     "ascon-cxof128",
     "ascon-hash256",
     "ascon-open-fresh",
@@ -44,70 +81,184 @@ const COHORT_CASES: &[&str] = &[
     "ascon-seal-unrolled-records",
     "ascon-xof128",
     "batch.bip340.individual-fresh",
+    "batch.bip340.transcript-glv-pippenger-w5",
+    "batch.bip340.transcript-glv-pippenger-w6",
+    "batch.bip340.transcript-glv-pippenger-w7",
+    "batch.bip340.transcript-glv-pippenger-w8",
+    "batch.bip340.transcript-jacobian-glv-pippenger-w7",
+    "batch.bip340.transcript-jacobian-glv-pippenger-w8",
+    "batch.bip340.transcript-jacobian-pippenger-w6",
+    "batch.bip340.transcript-jacobian-pippenger-w7",
     "batch.bip340.transcript-pippenger-w4",
     "batch.bip340.transcript-pippenger-w5",
     "batch.bip340.transcript-pippenger-w6",
     "batch.bip340.transcript-pippenger-w7",
+    "batch.bip340.transcript-signed-pippenger-w4",
+    "batch.bip340.transcript-signed-pippenger-w5",
+    "batch.bip340.transcript-signed-pippenger-w6",
+    "batch.bip340.transcript-signed-pippenger-w7",
     "batch.bip340.transcript-straus",
     "batch.bip340.transcript-straus-fallback",
     "batch.bip340.transcript-w5-fallback",
     "batch.ecdsa-explicit-r.individual-fresh",
+    "batch.ecdsa-explicit-r.transcript-glv-pippenger-w5",
+    "batch.ecdsa-explicit-r.transcript-glv-pippenger-w6",
+    "batch.ecdsa-explicit-r.transcript-glv-pippenger-w7",
+    "batch.ecdsa-explicit-r.transcript-glv-pippenger-w8",
+    "batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w7",
+    "batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w8",
+    "batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w6",
+    "batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w7",
     "batch.ecdsa-explicit-r.transcript-pippenger-w4",
     "batch.ecdsa-explicit-r.transcript-pippenger-w5",
     "batch.ecdsa-explicit-r.transcript-pippenger-w6",
     "batch.ecdsa-explicit-r.transcript-pippenger-w7",
+    "batch.ecdsa-explicit-r.transcript-signed-pippenger-w4",
+    "batch.ecdsa-explicit-r.transcript-signed-pippenger-w5",
+    "batch.ecdsa-explicit-r.transcript-signed-pippenger-w6",
+    "batch.ecdsa-explicit-r.transcript-signed-pippenger-w7",
     "batch.ecdsa-explicit-r.transcript-straus",
     "batch.ecdsa-explicit-r.transcript-straus-fallback",
     "batch.ecdsa-explicit-r.transcript-w5-fallback",
+    "blake2s-direct-scalar",
     "blake2s-hash",
+    "blake2s-keyed-direct-prepared",
+    "blake2s-keyed-direct-scalar",
     "blake2s-keyed-fresh",
     "blake2s-keyed-prepared",
+    "blake2s-keyed-simd4",
+    "blake2s-keyed-simd4-prepared",
+    "blake2s-simd4",
+    "blake3-derive-direct-portable",
+    "blake3-derive-direct-selected",
     "blake3-derive-portable",
     "blake3-derive-selected",
+    "blake3-derive-simd4-prepared",
+    "blake3-direct-portable",
+    "blake3-direct-selected",
+    "blake3-keyed-direct-portable",
+    "blake3-keyed-direct-selected",
     "blake3-keyed-portable",
     "blake3-keyed-reused",
     "blake3-keyed-selected",
+    "blake3-keyed-simd4",
     "blake3-portable",
     "blake3-selected",
+    "blake3-simd4",
     "chacha20-blocks",
     "chacha20-inplace-fresh",
     "chacha20-inplace-prepared",
     "chacha20-reference",
+    "chacha20-simd-fresh",
+    "chacha20-simd-prepared",
+    "chacha20-simd4-fresh",
+    "chacha20-simd4-prepared",
+    "chacha20-words-fresh",
+    "chacha20-words-prepared",
+    "chachapoly-open-cohort-reference-distinct",
+    "chachapoly-open-cohort-reference-one-key",
+    "chachapoly-open-cohort-simd4-distinct",
+    "chachapoly-open-cohort-simd4-one-key",
+    "chachapoly-open-cohort-simd4poly2-distinct",
+    "chachapoly-open-cohort-simd4poly2-one-key",
     "chachapoly-open-fresh",
     "chachapoly-open-prepared",
     "chachapoly-seal-fresh",
     "chachapoly-seal-prepared",
     "chachapoly-seal-prepared-records",
+    "chachapoly-wide-simd-open-fresh",
+    "chachapoly-wide-simd-seal-fresh",
+    "chachapoly-wide-simd-seal-records",
+    "chachapoly-wide-simd4-open-fresh",
+    "chachapoly-wide-simd4-seal-fresh",
+    "chachapoly-wide-simd4-seal-records",
+    "chachapoly-wide-words-open-fresh",
+    "chachapoly-wide-words-seal-fresh",
+    "chachapoly-wide-words-seal-records",
+    "dhkem.x25519.encap.fresh-call.batch-experimental",
+    "dhkem.x25519.encap.fresh-call.scalar-cohort",
     "ed25519.verify.batch-prime-order",
     "ed25519.verify.batch-prime-order.fresh",
+    "ed25519.verify.batch-prime-order.fresh.affine-w5",
+    "ed25519.verify.batch-prime-order.fresh.affine-w6",
+    "ed25519.verify.batch-prime-order.fresh.affine-w7",
+    "ed25519.verify.batch-prime-order.fresh.fallback",
     "ed25519.verify.many-strict",
     "fourq.research.agree",
     "fourq.research.public",
     "fourq.research.validate",
     "ghash-blocks",
+    "ghash-blocks-prepared64-fresh",
+    "ghash-blocks-prepared64-prepared",
     "hchacha20",
+    "hchacha20-simd",
+    "hkdf-sha256-expand-bulk-prk-fresh",
+    "hkdf-sha256-expand-bulk-prk-reused",
     "hkdf-sha256-expand-fresh",
     "hkdf-sha256-expand-prepared",
     "hkdf-sha256-extract",
+    "hkdf-sha256-extract-no-salt",
+    "hkdf-sha256-extract-no-salt-reference",
     "hkdf-sha256-full",
+    "hkdf-sha256-full-bulk-salt",
+    "hkdf-sha256-user-key-distinct-full",
+    "hkdf-sha256-user-key-distinct-salt-reused",
+    "hkdf-sha256-user-key-master-full",
+    "hkdf-sha256-user-key-master-reused",
+    "hmac-sha256-bulk-key-fresh",
+    "hmac-sha256-bulk-key-reused",
     "hmac-sha256-fresh",
     "hmac-sha256-prepared",
     "hmac-sha256-reference",
     "hmac-sha256-verify",
+    "hmac-sha512-bulk-key-fresh",
+    "hmac-sha512-bulk-key-reused",
     "hmac-sha512-fresh",
     "hmac-sha512-prepared",
+    "hmac-sha512-reference",
+    "hpke.base.receiver.setup.epoch-key-in-call.batch-experimental",
+    "hpke.base.receiver.setup.epoch-key-in-call.scalar-cohort",
+    "hpke.base.receiver.setup.fresh-call.batch-experimental",
+    "hpke.base.receiver.setup.fresh-call.scalar-cohort",
+    "hpke.base.sender.setup.fresh-call.batch-experimental",
+    "hpke.base.sender.setup.fresh-call.scalar-cohort",
     "hpke.base.session.open.single-context",
     "hpke.base.session.seal.single-context",
+    "hpke.base.single.open.fresh-call.batch-experimental",
+    "hpke.base.single.open.fresh-call.scalar-cohort",
+    "hpke.base.single.seal.fresh-call.batch-experimental",
+    "hpke.base.single.seal.fresh-call.scalar-cohort",
     "mlkem512.decapsulate",
+    "mlkem512.decapsulate-expanded-same-call-key",
+    "mlkem512.decapsulate-fresh-key",
+    "mlkem512.decapsulate-same-call-key",
     "mlkem512.encapsulate",
+    "mlkem512.encapsulate-expanded-same-call-key",
+    "mlkem512.encapsulate-fresh-key",
+    "mlkem512.encapsulate-same-call-key",
     "mlkem512.keygen",
+    "mlkem512.public-key-decode",
+    "mlkem512.secret-key-decode",
     "mlkem768.decapsulate",
+    "mlkem768.decapsulate-expanded-same-call-key",
+    "mlkem768.decapsulate-fresh-key",
+    "mlkem768.decapsulate-same-call-key",
     "mlkem768.encapsulate",
+    "mlkem768.encapsulate-expanded-same-call-key",
+    "mlkem768.encapsulate-fresh-key",
+    "mlkem768.encapsulate-same-call-key",
     "mlkem768.keygen",
+    "mlkem768.public-key-decode",
+    "mlkem768.secret-key-decode",
     "poly1305-fresh",
     "poly1305-prepared",
     "poly1305-verify",
+    "poly1305-wide-fresh",
+    "poly1305-wide-prepared",
+    "poly1305-wide-verify",
     "polyval-blocks",
+    "polyval-blocks-prepared64-fresh",
+    "polyval-blocks-prepared64-prepared",
     "rsa3072.baseline.fresh.digest",
     "rsa3072.baseline.fresh.message",
     "rsa3072.baseline.prepared.digest",
@@ -118,7 +269,58 @@ const COHORT_CASES: &[&str] = &[
     "rsa3072.outer4.prepared.message",
     "rsa3072.parse",
     "rsa3072.prepare",
+    "rsa3072.public31-compact.fresh.digest",
+    "rsa3072.public31-compact.fresh.message",
+    "rsa3072.public31-compact.within-call-key.digest",
+    "rsa3072.public31-compact.within-call-key.message",
+    "rsa3072.public31.fresh.digest",
+    "rsa3072.public31.fresh.message",
+    "rsa3072.public31.prepared.digest",
+    "rsa3072.public31.prepared.message",
+    "rsa3072.public31.within-call-key.digest",
+    "rsa3072.public31.within-call-key.message",
     "secp256k1.ecdsa.batch-inverse",
+    "secp256k1.ecdsa.fresh-hint-direct",
+    "secp256k1.ecdsa.fresh-hint-direct-decode-once",
+    "secp256k1.ecdsa.fresh-hint-direct.uncompressed",
+    "secp256k1.ecdsa.fresh-hint-jacobian",
+    "secp256k1.ecdsa.fresh-hint-jacobian-pipeline",
+    "secp256k1.ecdsa.fresh-hint-jacobian-pipeline.uncompressed",
+    "secp256k1.ecdsa.fresh-hint-jacobian.uncompressed",
+    "secp256k1.ecdsa.fresh-hint-native",
+    "secp256k1.ecdsa.fresh-hint-native-pipeline",
+    "secp256k1.ecdsa.fresh-hint-window8",
+    "secp256k1.ecdsa.fresh-hint-window8-pipeline",
+    "secp256k1.ecdsa.fresh-hint-window8-pipeline.uncompressed",
+    "secp256k1.ecdsa.fresh-hint-window8.uncompressed",
+    "secp256k1.ecdsa.fresh-packed-gwindow10-33",
+    "secp256k1.ecdsa.fresh-packed-gwindow10-65",
+    "secp256k1.ecdsa.fresh-packed-gwindow12-33",
+    "secp256k1.ecdsa.fresh-packed-gwindow12-65",
+    #[cfg(feature = "generator-window14")]
+    "secp256k1.ecdsa.fresh-packed-gwindow14-33",
+    #[cfg(feature = "generator-window14")]
+    "secp256k1.ecdsa.fresh-packed-gwindow14-65",
+    "secp256k1.ecdsa.fresh-packed-gwindow8-33",
+    "secp256k1.ecdsa.fresh-packed-gwindow8-65",
+    "secp256k1.ecdsa.verify-fresh-hint-batch-tables-jacobian-33",
+    "secp256k1.ecdsa.verify-fresh-hint-batch-tables-jacobian-65",
+    "secp256k1.ecdsa.verify-fresh-hint-batch-tables-native-33",
+    "secp256k1.ecdsa.verify-fresh-hint-batch-tables-native-65",
+    "secp256k1.ecdsa.verify-fresh-hint-batch-tables-window8-33",
+    "secp256k1.ecdsa.verify-fresh-hint-batch-tables-window8-65",
+    "secp256k1.ecdsa.verify-fresh-hint-packed-q3-g8-33",
+    "secp256k1.ecdsa.verify-fresh-hint-packed-q3-g8-65",
+    "secp256k1.ecdsa.verify-fresh-hint-packed-q4-g8-33",
+    "secp256k1.ecdsa.verify-fresh-hint-packed-q4-g8-65",
+    "secp256k1.ecdsa.verify-fresh-hint-packed-q5-g8-33",
+    "secp256k1.ecdsa.verify-fresh-hint-packed-q5-g8-65",
+    "secp256k1.ecdsa.verify-fresh-hint-packed-q6-g8-33",
+    "secp256k1.ecdsa.verify-fresh-hint-packed-q6-g8-65",
+    "secp256k1.ecdsa.verify-fresh-hint-per-key-window8-33",
+    "secp256k1.ecdsa.verify-fresh-hint-per-key-window8-65",
+    "secp256k1.ecdsa.verify-fresh-hint-projective-33",
+    "secp256k1.ecdsa.verify-fresh-hint-projective-65",
     "secp256k1.ecdsa.verify-native-hint-cohort",
     "secp256k1.ecdsa.verify-native-hint-decode-once",
     "secp256k1.ecdsa.verify-native-hint-decode-once-tuple-repeat",
@@ -140,15 +342,31 @@ const COHORT_CASES: &[&str] = &[
     "sha256-stream-63",
     "sha512-borrowed",
     "sha512-compress",
+    "sha512-compress-reference",
     "sha512-reference",
     "symmetric-buffer-copy",
     "x25519.dh.batch-inversion-experimental",
+    "x25519.dh.independent.fresh-call.batch-experimental",
+    "x25519.dh.independent.fresh-call.scalar-cohort",
+    "x25519.dh.one-local-key.fresh-call.batch-inversion-experimental",
+    "x25519.dh.one-local-key.fresh-call.scalar-cohort",
     "x25519.dh.one-local-key.scalar-cohort",
+    "x25519.keygen.independent.fresh-call.batch-experimental",
+    "x25519.keygen.independent.fresh-call.scalar-cohort",
     "xchachapoly-open-fresh",
     "xchachapoly-open-prepared",
     "xchachapoly-seal-fresh",
     "xchachapoly-seal-prepared",
     "xchachapoly-seal-prepared-records",
+    "xchachapoly-wide-simd-open-fresh",
+    "xchachapoly-wide-simd-seal-fresh",
+    "xchachapoly-wide-simd-seal-records",
+    "xchachapoly-wide-simd4-open-fresh",
+    "xchachapoly-wide-simd4-seal-fresh",
+    "xchachapoly-wide-simd4-seal-records",
+    "xchachapoly-wide-words-open-fresh",
+    "xchachapoly-wide-words-seal-fresh",
+    "xchachapoly-wide-words-seal-records",
 ];
 
 const SCALAR_CASES: &[&str] = &[
@@ -234,48 +452,112 @@ struct Recorded<'a> {
     invocations: Vec<u64>,
 }
 impl Operation for Recorded<'_> {
-    fn operations_per_run(&self) -> usize { self.operation.operations_per_run() }
+    fn operations_per_run(&self) -> usize {
+        self.operation.operations_per_run()
+    }
     fn run(&mut self, iteration: u64) -> u64 {
         self.invocations.push(iteration);
         black_box(self.operation.run(black_box(iteration)))
     }
-    fn check(&mut self) -> Result<(), String> { self.operation.check() }
+    fn check(&mut self) -> Result<(), String> {
+        self.operation.check()
+    }
 }
 
 #[test]
 fn complete_registry_declares_and_executes_logical_batches_once_per_phase() {
-  for batch in [8, 100] {
-    let params = Params { message_len: 256, batch, seed: 1, pattern: Pattern::Valid, distinct: true };
-    let cases = cdk_rsx_crypto_bench_cases::cases();
-    let mut ids = BTreeSet::new();
-    let mut grouped = 0;
-    let mut scalar = 0;
-    for case in cases {
-        assert!(ids.insert(case.id), "duplicate case {}", case.id);
-        // These adapters deliberately keep one prepared key while varying all
-        // records/nonces. Their parameter means distinct keys, not records.
-        let inputs = Params { distinct: !case.id.ends_with("-records"), ..params };
-        let mut operation = (case.prepare)(&inputs).unwrap_or_else(|error| panic!("{} preparation: {error}", case.id));
-        let cohort = full_cohort(case.id).unwrap_or_else(|| panic!("{} needs an explicit, unambiguous work-shape policy", case.id));
-        let expected_group = if cohort { grouped += 1; params.batch } else { scalar += 1; 1 };
-        assert_eq!(operation.operations_per_run(), expected_group,
-            "{}: full-cohort adapters must override the scalar default", case.id);
-        let iterations = invocation_count(params.batch, operation.operations_per_run()).unwrap();
-        let mut recorded = Recorded { operation: &mut *operation, invocations: Vec::new() };
-        for phase in 0..2 {
-            let first = (phase * iterations) as u64;
-            let mut checksums = vec![0; iterations];
-            kernel(&mut recorded, first, &mut checksums);
-            assert_eq!(checksums.len() * expected_group, params.batch, "{} checksum shape", case.id);
-            recorded.check().unwrap_or_else(|error| panic!("{} phase {phase}: {error}", case.id));
+    for batch in [8, 100] {
+        let params = Params {
+            message_len: 256,
+            batch,
+            seed: 1,
+            pattern: Pattern::Valid,
+            distinct: true,
+        };
+        let cases = cdk_rsx_crypto_bench_cases::cases();
+        let mut ids = BTreeSet::new();
+        let mut grouped = 0;
+        let mut scalar = 0;
+        for case in cases {
+            assert!(ids.insert(case.id), "duplicate case {}", case.id);
+            // These adapters deliberately keep one prepared key while varying all
+            // records/nonces. Their parameter means distinct keys, not records.
+            let shared_key = case.id.ends_with("-records")
+                || (case.id.starts_with("rsa3072.") && case.id.contains(".within-call-key."))
+                || (case.id.starts_with("chachapoly-open-cohort-")
+                    && case.id.ends_with("-one-key"));
+            let inputs = Params {
+                distinct: !shared_key,
+                message_len: if case.id.starts_with("hkdf-sha256-user-key-")
+                    || case.id.starts_with("user-key.")
+                {
+                    32
+                } else {
+                    params.message_len
+                },
+                ..params
+            };
+            let mut operation = (case.prepare)(&inputs)
+                .unwrap_or_else(|error| panic!("{} preparation: {error}", case.id));
+            let cohort = full_cohort(case.id).unwrap_or_else(|| {
+                panic!(
+                    "{} needs an explicit, unambiguous work-shape policy",
+                    case.id
+                )
+            });
+            let expected_group = if cohort {
+                grouped += 1;
+                params.batch
+            } else {
+                scalar += 1;
+                1
+            };
+            assert_eq!(
+                operation.operations_per_run(),
+                expected_group,
+                "{}: full-cohort adapters must override the scalar default",
+                case.id
+            );
+            let iterations =
+                invocation_count(params.batch, operation.operations_per_run()).unwrap();
+            let mut recorded = Recorded {
+                operation: &mut *operation,
+                invocations: Vec::new(),
+            };
+            for phase in 0..2 {
+                let first = (phase * iterations) as u64;
+                let mut checksums = vec![0; iterations];
+                kernel(&mut recorded, first, &mut checksums);
+                assert_eq!(
+                    checksums.len() * expected_group,
+                    params.batch,
+                    "{} checksum shape",
+                    case.id
+                );
+                recorded
+                    .check()
+                    .unwrap_or_else(|error| panic!("{} phase {phase}: {error}", case.id));
+            }
+            assert_eq!(
+                recorded.invocations,
+                (0..(2 * iterations) as u64).collect::<Vec<_>>(),
+                "{} executes each group exactly once and advances iterations through warmup",
+                case.id
+            );
         }
-        assert_eq!(recorded.invocations, (0..(2 * iterations) as u64).collect::<Vec<_>>(),
-            "{} executes each group exactly once and advances iterations through warmup", case.id);
+        let declared: BTreeSet<_> = COHORT_CASES.iter().chain(SCALAR_CASES).copied().collect();
+        assert_eq!(
+            declared.len(),
+            COHORT_CASES.len() + SCALAR_CASES.len(),
+            "duplicate policy ID"
+        );
+        assert_eq!(
+            ids, declared,
+            "every policy must reference a registered case"
+        );
+        assert_eq!(full_cohort("unknown.algorithm.case"), None);
+        eprintln!(
+            "Registry work shapes for batch{batch}: {grouped} full-cohort and {scalar} scalar cases"
+        );
     }
-    let declared: BTreeSet<_> = COHORT_CASES.iter().chain(SCALAR_CASES).copied().collect();
-    assert_eq!(declared.len(), COHORT_CASES.len() + SCALAR_CASES.len(), "duplicate policy ID");
-    assert_eq!(ids, declared, "every policy must reference a registered case");
-    assert_eq!(full_cohort("unknown.algorithm.case"), None);
-    eprintln!("Registry work shapes for batch{batch}: {grouped} full-cohort and {scalar} scalar cases");
-  }
 }

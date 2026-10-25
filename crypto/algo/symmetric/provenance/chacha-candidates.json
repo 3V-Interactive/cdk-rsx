@@ -1,0 +1,99 @@
+{
+  "date": "2026-10-25",
+  "status": "Explicit optimization candidates; no IC instruction or default-selection claim",
+  "specifications": [
+    {
+      "title": "RFC 8439",
+      "url": "https://www.rfc-editor.org/rfc/rfc8439",
+      "sections": [
+        "2.3",
+        "2.4",
+        "2.5",
+        "2.8"
+      ]
+    },
+    {
+      "title": "XChaCha draft-irtf-cfrg-xchacha-03",
+      "url": "https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha-03",
+      "sections": [
+        "2.2",
+        "2.3",
+        "A.2",
+        "A.3"
+      ]
+    },
+    {
+      "title": "Rust wasm64 SIMD intrinsics",
+      "url": "https://doc.rust-lang.org/core/arch/wasm64/index.html"
+    }
+  ],
+  "adaptations": [
+    {
+      "file": "src/poly1305_wide.rs",
+      "source_package": "poly1305-0.8.0",
+      "source_file": "src/backend/soft.rs",
+      "sha256": "fd77a8c9b0b35bb1514d8ce812caa2c89b8a1ccccb2394558e8471fb3201bf74",
+      "vcs": "47a72962e8898fc70ab79d4ab40949efe61a23d2",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "poly1305-0.8.0-LICENSE-MIT",
+        "poly1305-0.8.0-LICENSE-APACHE"
+      ],
+      "local_changes": [
+        "Preserve poly1305-donna five-limb 26-bit arithmetic and branchless final reduction",
+        "Keep bounded limbs/products as u64 to avoid repeated zero-extension on wasm64",
+        "Retain fivefold r multiples across blocks",
+        "Borrow complete blocks, pad partial raw/AEAD blocks separately",
+        "No universal-hash dynamic backend dispatch; no message heap allocation"
+      ]
+    },
+    {
+      "file": "src/chacha.rs",
+      "source_package": "chacha20-0.9.1",
+      "source_file": "src/backends/soft.rs",
+      "sha256": "c6d6fbf33f80262eb77a5a171ade2b06365cd84501479aec97a4e932046f0a14",
+      "vcs": "b5d39c45c45df97335f4b6effb853cde97810de1",
+      "license": "MIT OR Apache-2.0",
+      "license_files": [
+        "chacha20-0.9.1-LICENSE-MIT",
+        "chacha20-0.9.1-LICENSE-APACHE"
+      ],
+      "local_changes": [
+        "Existing adapted scalar rounds unchanged",
+        "Decode nonce once per in-place message and XOR complete words directly",
+        "Reject counter overflow before mutation; preserve final u32 counter block"
+      ]
+    },
+    {
+      "file": "src/chacha_simd.rs",
+      "source": "Locally authored SIMD formulation of RFC 8439's standard 20 rounds",
+      "local_changes": [
+        "One-block row vectors with fixed lane permutations",
+        "Four-block word vectors with fixed transpose",
+        "SIMD byte shuffles for 8-/16-bit rotations, shifts and OR for other rotations",
+        "Explicit addressable-state erasure; no claim that compiler register copies are erased"
+      ]
+    },
+    {
+      "file": "src/chachapoly_wide.rs",
+      "source": "Locally authored RFC 8439 / XChaCha composition",
+      "local_changes": [
+        "Explicit Words/Simd/Simd4 candidates",
+        "Derive a fresh one-time Poly1305 key from block zero",
+        "Authenticate exact borrowed AAD/ciphertext and little-endian lengths before decrypting",
+        "Full tag comparison with subtle; clear complete body on authentication failure",
+        "Full standard body counter range instead of pinned stream wrapper's smaller bound"
+      ]
+    }
+  ],
+  "qualification": {
+    "native": [
+      "RFC 8439 block/Poly1305/AEAD and established XChaCha vectors",
+      "Independent pinned Poly1305 differential cases covering every size 0..1025, all-ones carries and 65537-byte messages",
+      "Independent pinned AEAD differential tests using exact 100-record groups with fresh/shared keys, varied AAD, malformed tags/ciphertexts and complete failure wiping",
+      "Counter overflow preflight and exact last 1/2/4 counter blocks"
+    ],
+    "wasm": "Root build owner must compile/install/register the candidates; setup probes and full-output checks exercise actual SIMD. Native fallback tests do not validate SIMD machine execution.",
+    "memory": "Caller-owned bodies; no message heap allocation in algorithm candidates. Bench fixture allocations and copies remain setup/explicit restore work."
+  }
+}

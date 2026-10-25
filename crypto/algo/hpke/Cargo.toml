@@ -13,6 +13,9 @@ chacha20poly1305 = { version = "=0.10.1", default-features = false }
 rand_core = { version = "=0.6.4", default-features = false }
 zeroize = { version = "=1.9.1", default-features = false }
 
+[features]
+experimental-batch-inversion = ["cdk-rsx-crypto-curves/experimental-batch-inversion"]
+
 [dev-dependencies]
 hex-literal = "=0.4.1"
 hpke = { version = "=0.13.0", default-features = false, features = ["x25519"] }

@@ -10,6 +10,18 @@ mod recode;
 #[path = "window8_table.rs"]
 mod table;
 
+// Narrow composition access for the decode-once/direct-Q-recoding candidate.
+// Reuse the existing private recoder and frozen table without duplicating data.
+#[inline]
+pub(super) fn recode_component(lo: u64, hi: u64, negative: bool, row: &mut [i8; 129]) {
+    recode::recode(lo, hi, negative, row);
+}
+
+#[inline]
+pub(super) fn generator_point(index: usize) -> &'static AffinePoint {
+    &table::GENERATOR[index]
+}
+
 fn digits(k: &Scalar, l: &Scalar) -> [[i8; 129]; 4] {
     let mut digits = [[0i8; 129]; 4];
     let (a, b) = decompose_scalar(k);

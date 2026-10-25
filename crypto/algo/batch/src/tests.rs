@@ -1,7 +1,23 @@
 use super::*;
-use k256::elliptic_curve::bigint::Encoding;
-use msm::{Term, Window, weighted_msm_vartime};
+use k256::elliptic_curve::{bigint::Encoding, group::Group};
+use msm::{ProjectivePoint, Term, Window, weighted_msm_vartime};
 use std::{vec, vec::Vec};
+
+#[test]
+fn fixed_challenge_tag_matches_literal_hash_and_original_challenge() {
+    let expected_tag: [u8; 32] = Sha256::digest(b"BIP0340/challenge").into();
+    assert_eq!(CHALLENGE_TAG, expected_tag);
+    for len in [0, 1, 32, 63, 64, 65, 256, 2048] {
+        let message = vec![37; len];
+        let digest = tagged(b"BIP0340/challenge")
+            .chain_update([11; 32])
+            .chain_update([29; 32])
+            .chain_update(&message)
+            .finalize();
+        let expected = <Scalar as Reduce<U256>>::reduce_bytes(&digest);
+        assert_eq!(challenge(&[29; 32], &[11; 32], &message), expected);
+    }
+}
 
 struct Vector {
     public: Vec<u8>,
@@ -41,15 +57,29 @@ fn item(vector: &Vector) -> Item<'_> {
 pub(crate) fn pippenger(bits: u8) -> Algorithm {
     Algorithm::Pippenger(Window::new(bits).unwrap())
 }
+pub(crate) fn signed_pippenger(bits: u8) -> Algorithm {
+    Algorithm::SignedPippenger(Window::new(bits).unwrap())
+}
+pub(crate) fn glv_pippenger(bits: u8) -> Algorithm {
+    Algorithm::GlvPippenger(Window::new(bits).unwrap())
+}
+pub(crate) fn jacobian_pippenger(bits: u8) -> Algorithm {
+    Algorithm::JacobianPippenger(Window::new(bits).unwrap())
+}
+pub(crate) fn jacobian_glv_pippenger(bits: u8) -> Algorithm {
+    Algorithm::JacobianGlvPippenger(Window::new(bits).unwrap())
+}
 pub(crate) fn with_workspace<T>(count: usize, f: impl FnOnce(&mut Workspace<'_>) -> T) -> T {
     let mut terms = vec![Term::ZERO; 2 * count + 1];
-    let mut encodings = vec![[0; 32]; 2 * count + 1];
+    let mut encodings = vec![[0; msm::ENCODING_BYTES]; 2 * (2 * count + 1)];
     let mut buckets = vec![ProjectivePoint::IDENTITY; 255];
+    let mut jacobian_buckets = vec![msm::PublicMsmPoint::IDENTITY; 128];
     f(&mut Workspace {
         terms: &mut terms,
         msm: msm::Workspace {
             encodings: &mut encodings,
             buckets: &mut buckets,
+            jacobian_buckets: &mut jacobian_buckets,
         },
     })
 }
@@ -116,7 +146,14 @@ fn every_official_bip340_vector_matches_single_and_both_batch_engines() {
         let reference =
             cdk_rsx_crypto_secp256k1::schnorr_verify(&row.public, &row.message, &row.signature);
         assert_eq!(matches!(reference, Ok(true)), row.valid, "single vector{i}");
-        for algorithm in [pippenger(5), Algorithm::BinaryStraus] {
+        for algorithm in [
+            pippenger(5),
+            signed_pippenger(6),
+            glv_pippenger(7),
+            jacobian_pippenger(6),
+            jacobian_glv_pippenger(7),
+            Algorithm::BinaryStraus,
+        ] {
             with_workspace(1, |w| {
                 let actual = verify_bip340_batch(&[item(row)], w, algorithm);
                 assert_eq!(
@@ -288,15 +325,20 @@ fn unsigned_pippenger_all_windows_and_binary_straus_match_naive_public_msm() {
                 if i % 19 == 0 {
                     point = ProjectivePoint::IDENTITY
                 }
-                Term { point, scalar }
+                Term {
+                    point: point.to_affine(),
+                    scalar,
+                }
             })
             .collect();
         let expected = msm_reference(&terms);
-        let mut bytes = vec![[0; 32]; count];
+        let mut bytes = vec![[0; msm::ENCODING_BYTES]; 2 * count];
         let mut buckets = vec![ProjectivePoint::IDENTITY; 255];
+        let mut jacobian_buckets = vec![msm::PublicMsmPoint::IDENTITY; 128];
         let mut scratch = msm::Workspace {
             encodings: &mut bytes,
             buckets: &mut buckets,
+            jacobian_buckets: &mut jacobian_buckets,
         };
         for width in 2..=8 {
             assert_eq!(
@@ -304,10 +346,112 @@ fn unsigned_pippenger_all_windows_and_binary_straus_match_naive_public_msm() {
                 Ok(expected),
                 "count{count}, width{width}"
             );
+            assert_eq!(
+                weighted_msm_vartime(&terms, &mut scratch, signed_pippenger(width)),
+                Ok(expected),
+                "signed count{count}, width{width}"
+            );
+            assert_eq!(
+                weighted_msm_vartime(&terms, &mut scratch, glv_pippenger(width)),
+                Ok(expected),
+                "GLV count{count}, width{width}"
+            );
+            for algorithm in [jacobian_pippenger(width), jacobian_glv_pippenger(width)] {
+                assert_eq!(
+                    weighted_msm_vartime(&terms, &mut scratch, algorithm),
+                    Ok(expected),
+                    "Jacobian count{count}, width{width}"
+                );
+                assert_eq!(
+                    msm::weighted_msm_is_identity_vartime(&terms, &mut scratch, algorithm),
+                    Ok(bool::from(expected.is_identity())),
+                    "Jacobian identity count{count}, width{width}"
+                );
+            }
         }
         assert_eq!(
             weighted_msm_vartime(&terms, &mut scratch, Algorithm::BinaryStraus),
             Ok(expected)
+        );
+    }
+}
+
+#[test]
+fn public_jacobian_addition_handles_identity_equal_opposite_and_long_chains() {
+    use msm::PublicMsmPoint;
+    let points: Vec<_> = [0u64, 1, 2, 3, 7, 17]
+        .into_iter()
+        .flat_map(|i| {
+            let point = (ProjectivePoint::GENERATOR * Scalar::from(i)).to_affine();
+            [point, -point]
+        })
+        .collect();
+    for left in &points {
+        let a = PublicMsmPoint::IDENTITY.add_affine(left, false).double();
+        let reference_a = ProjectivePoint::from(*left).double();
+        for right in &points {
+            let b = PublicMsmPoint::IDENTITY.add_affine(right, false).double();
+            let actual = a.add(&b);
+            let expected = reference_a + ProjectivePoint::from(*right).double();
+            assert_eq!(actual.to_projective(), expected);
+            assert_eq!(actual.is_identity(), bool::from(expected.is_identity()));
+        }
+    }
+    let mut actual = PublicMsmPoint::IDENTITY;
+    let mut expected = ProjectivePoint::IDENTITY;
+    for i in 0..2048 {
+        let point = points[i % points.len()];
+        let negative = i % 3 == 0;
+        if i % 5 == 0 {
+            actual = actual.double();
+            expected = expected.double();
+        } else if i % 2 == 0 {
+            actual = actual.add_affine(&point, negative);
+            expected += if negative { -point } else { point };
+        } else {
+            let other = PublicMsmPoint::IDENTITY
+                .add_affine(&point, negative)
+                .double();
+            actual = actual.add(&other);
+            expected += ProjectivePoint::from(if negative { -point } else { point }).double();
+        }
+        assert_eq!(actual.to_projective(), expected, "chain{i}");
+    }
+}
+
+#[test]
+fn signed_pippenger_preserves_long_carries_at_every_scalar_bit() {
+    let mut terms = Vec::new();
+    let mut power = Scalar::ONE;
+    let mut sum = Scalar::ZERO;
+    for _ in 0..256 {
+        for scalar in [power, power - Scalar::ONE, power + Scalar::ONE] {
+            terms.push(Term {
+                point: AffinePoint::GENERATOR,
+                scalar,
+            });
+            sum += scalar;
+        }
+        power += power;
+    }
+    terms.push(Term {
+        point: AffinePoint::GENERATOR,
+        scalar: -Scalar::ONE,
+    });
+    sum -= Scalar::ONE;
+    let expected = ProjectivePoint::GENERATOR * sum;
+    let mut encodings = vec![[0; msm::ENCODING_BYTES]; terms.len()];
+    let mut buckets = vec![ProjectivePoint::IDENTITY; 128];
+    let mut workspace = msm::Workspace {
+        encodings: &mut encodings,
+        buckets: &mut buckets,
+        jacobian_buckets: &mut [],
+    };
+    for width in 2..=8 {
+        assert_eq!(
+            weighted_msm_vartime(&terms, &mut workspace, signed_pippenger(width)),
+            Ok(expected),
+            "width{width}"
         );
     }
 }
@@ -323,7 +467,7 @@ fn unit_or_fixed_weight_equation(items: &[Item<'_>], weight: Scalar) -> bool {
             w.terms[2 * i + 1].scalar *= -a;
         }
         w.terms[2 * items.len()] = Term {
-            point: ProjectivePoint::GENERATOR,
+            point: AffinePoint::GENERATOR,
             scalar: generator,
         };
         bool::from(msm_reference(&w.terms[..2 * items.len() + 1]).is_identity())
@@ -365,6 +509,10 @@ fn cancellation_attacks_defeat_unit_or_fixed_coefficients_but_not_bound_coeffici
             pippenger(2),
             pippenger(5),
             pippenger(8),
+            signed_pippenger(6),
+            glv_pippenger(7),
+            jacobian_pippenger(6),
+            jacobian_glv_pippenger(7),
             Algorithm::BinaryStraus,
         ] {
             with_workspace(2, |w| {
@@ -515,7 +663,8 @@ fn malformed_inputs_workspace_limits_rng_failure_and_recovery_fail_closed() {
             &[Term::ZERO],
             &mut msm::Workspace {
                 encodings: &mut bytes,
-                buckets: &mut buckets
+                buckets: &mut buckets,
+                jacobian_buckets: &mut [],
             },
             pippenger(5)
         ),
@@ -606,20 +755,26 @@ fn canonical_zero_s_is_an_equation_failure_and_noncanonical_scalars_are_errors()
 fn native_workspace_layout_is_explicit_and_direct_msm_bounds_are_independent() {
     let point = core::mem::size_of::<ProjectivePoint>();
     let term = core::mem::size_of::<Term>();
-    let caller_bytes = 1001 * (term + 32) + 255 * point;
+    let caller_bytes = 1001 * (term + msm::ENCODING_BYTES) + 255 * point;
+    let glv_bytes = 1001 * (term + 2 * msm::ENCODING_BYTES) + 128 * point;
+    let jacobian = core::mem::size_of::<msm::PublicMsmPoint>();
+    let jacobian_bytes = 1001 * (term + 2 * msm::ENCODING_BYTES) + 128 * jacobian;
     std::println!(
-        "native point_bytes={point} term_bytes={term} max_caller_workspace_bytes={caller_bytes}"
+        "native point_bytes={point} term_bytes={term} max_caller_workspace_bytes={caller_bytes} max_GLV_workspace_bytes={glv_bytes} jacobian_point_bytes={jacobian} max_jacobian_GLV_workspace_bytes={jacobian_bytes}"
     );
     assert!(caller_bytes <= 256 * 1024);
+    assert!(glv_bytes <= 256 * 1024);
+    assert!(jacobian_bytes <= 256 * 1024);
     let terms = vec![Term::ZERO; 1002];
-    let mut encodings = vec![[0; 32]; 1002];
+    let mut encodings = vec![[0; msm::ENCODING_BYTES]; 1002];
     let mut buckets = vec![ProjectivePoint::IDENTITY; 255];
     assert_eq!(
         weighted_msm_vartime(
             &terms,
             &mut msm::Workspace {
                 encodings: &mut encodings,
-                buckets: &mut buckets
+                buckets: &mut buckets,
+                jacobian_buckets: &mut [],
             },
             pippenger(5)
         ),
@@ -629,6 +784,7 @@ fn native_workspace_layout_is_explicit_and_direct_msm_bounds_are_independent() {
     let mut scratch = msm::Workspace {
         encodings: &mut encodings,
         buckets: &mut no_buckets,
+        jacobian_buckets: &mut [],
     };
     assert_eq!(
         weighted_msm_vartime(&[Term::ZERO], &mut scratch, pippenger(2)),
@@ -637,5 +793,23 @@ fn native_workspace_layout_is_explicit_and_direct_msm_bounds_are_independent() {
     assert_eq!(
         weighted_msm_vartime(&[Term::ZERO], &mut scratch, Algorithm::BinaryStraus),
         Ok(ProjectivePoint::IDENTITY)
+    );
+    assert_eq!(
+        weighted_msm_vartime(&[Term::ZERO], &mut scratch, jacobian_pippenger(2)),
+        Err(msm::Error::Capacity)
+    );
+    let mut one_encoding = [[0; msm::ENCODING_BYTES]; 1];
+    let mut enough_buckets = [ProjectivePoint::IDENTITY; 2];
+    assert_eq!(
+        weighted_msm_vartime(
+            &[Term::ZERO],
+            &mut msm::Workspace {
+                encodings: &mut one_encoding,
+                buckets: &mut enough_buckets,
+                jacobian_buckets: &mut [],
+            },
+            glv_pippenger(2)
+        ),
+        Err(msm::Error::Capacity)
     );
 }

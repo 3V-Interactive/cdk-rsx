@@ -1,0 +1,83 @@
+workspace = { members = ['ffi'], exclude = ["ct_cm4", "dudect", "fuzz", "wasm"] }
+
+[package]
+name = "fips203"
+version = "0.5.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard"
+authors = ["Eric Schorn <eschorn@integritychain.com>"]
+documentation = "https://docs.rs/fips203"
+categories = ["cryptography", "no-std"]
+repository = "https://github.com/integritychain/fips203"
+keywords = ["FIPS203", "ml-kem", "kyber", "post-quantum", "kem"]
+# MSRV set at 1.85 for Debian stable (trixie), e.g. https://packages.debian.org/trixie/rustc
+rust-version = "1.85"
+# The NIST, CCTV and Wycheproof vectors (6 MB gzipped) stay in the repository; the crate omits them,
+# except the CCTV intermediate files (212 kB), which the `k_pke` unit tests `include_str!`, and the
+# NIST keyGen vectors (210 kB), which distribution packages use to test the FFI
+exclude = [
+    "tests/cctv_vectors/main.rs",
+    "tests/cctv_vectors/ML-KEM/README.md",
+    "tests/cctv_vectors/ML-KEM/modulus/",
+    "tests/cctv_vectors/ML-KEM/strcmp/",
+    "tests/cctv_vectors/ML-KEM/unluckysample/",
+    "tests/nist_vectors/*",
+    "!tests/nist_vectors/ML-KEM-keyGen-FIPS203/",
+    "tests/wycheproof.rs",
+    "tests/wycheproof/",
+]
+
+
+[features]
+default = ["default-rng", "ml-kem-512", "ml-kem-768", "ml-kem-1024"]
+default-rng = ["rand_core/getrandom"]
+ml-kem-512 = []
+ml-kem-768 = []
+ml-kem-1024 = []
+
+
+[dependencies]
+rand_core = { version = "0.6.4", default-features = false }
+sha3 = { version = "0.10.9", default-features = false, features = ["zeroize"] }
+subtle = { version = "2.5.0", default-features = false, features = ['const-generics'] }
+zeroize = { version = "1.6.0", default-features = false, features = ["zeroize_derive"] }
+
+
+[dev-dependencies]
+criterion = "0.5"
+flate2 = "1.0.27"
+hex = "0.4.3"
+hex-literal = "0.4.1"
+rand = "0.8.5"
+rand_chacha = "0.3.1"
+regex = "1.10.2"
+serde_json = {version = "1.0.127", features = []}
+
+
+[[bench]]
+name = "benchmark"
+harness = false
+required-features = ["ml-kem-512","ml-kem-768","ml-kem-1024","default-rng"]
+
+
+[profile.dev]
+# Not 1: at opt-level 1, compiling fips204's benchmark for i686 takes about 6.7 GB, which 32-bit
+# builders (Debian i386 autopkgtest, bug #1148395) cannot allocate. At 3 it takes about 410 MB.
+opt-level = 3
+
+
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1
+
+
+[profile.bench]
+debug = true
+debug-assertions = false
+incremental = false
+lto = true
+opt-level = 3
+overflow-checks = false
+codegen-units = 1

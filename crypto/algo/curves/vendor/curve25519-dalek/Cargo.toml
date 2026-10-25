@@ -126,8 +126,18 @@ default-features = false
 [build-dependencies.rustc_version]
 version = "0.4.0"
 
+[dependencies.fiat-crypto]
+version = "0.2.1"
+default-features = false
+optional = true
+
 [features]
 experimental-montgomery-batch = []
+experimental-montgomery-inline-select = []
+dalek-serial32 = []
+dalek-serial64 = []
+dalek-fiat32 = ["dep:fiat-crypto"]
+dalek-fiat64 = ["dep:fiat-crypto"]
 alloc = ["zeroize?/alloc"]
 default = [
     "alloc",

@@ -1,0 +1,25 @@
+{
+  "error": "active data crosses protected zones",
+  "static_data_base": 1085440,
+  "static_limit": 2097152,
+  "active_segments": [
+    {
+      "offset": 1114112,
+      "bytes": 1524427
+    },
+    {
+      "offset": 2638544,
+      "bytes": 712
+    },
+    {
+      "offset": 2639256,
+      "bytes": 41
+    }
+  ],
+  "active_end": 2639297,
+  "overflow_bytes": 542145,
+  "raw_sha256": "46abad84ca78aee62d45131f854aca658cb0157b28bac89cb9532baf5d6eba37",
+  "build_log_sha256": "c5a8721176c5def0ebeaf9fcda770d994025eab9df2b2494a493cef4c21e7c2e",
+  "qualification": "Rejected during canonical prepare; no installed performance qualification.",
+  "evidence_directory": "/srv/shared/code/newstack/crypto/bench/artifacts/rejected-g14-static-20261025"
+}

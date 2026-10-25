@@ -1,7 +1,7 @@
 //! RSA-3072/e65537/PSS-SHA256/MGF1-SHA256/salt32 public verification.
 //!
-//! Both kernels implement the same policy. The unrolled kernel is an experimental
-//! optimization until this workspace's compiled IC artifacts are qualified.
+//! All kernels implement the same policy. Optimized kernels remain experimental
+//! until this workspace's compiled IC artifacts are qualified.
 //! No signing, private-key import, ASN.1 policy conversion, or allocation API.
 #![no_std]
 
@@ -13,6 +13,10 @@ pub const PREPARED_BYTES: usize = 824;
 pub enum Backend {
     Baseline,
     Outer4,
+    /// Fixed public-profile arithmetic with fully unrolled inner loops.
+    Public31,
+    /// The same arithmetic with four-limb inner-loop unrolling.
+    Public31Compact,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -24,43 +28,28 @@ pub enum Error {
 unsafe extern "C" {
     fn rsx_rsa_baseline_validate(key: *const u8, len: usize) -> i64;
     fn rsx_rsa_baseline_prepare(key: *const u8, len: usize, out: *mut u8) -> i64;
-    fn rsx_rsa_baseline_verify(
-        key: *const u8,
-        len: usize,
-        message: *const u8,
-        message_len: usize,
-        signature: *const u8,
-        signature_len: usize,
-        prehash: u32,
-    ) -> i64;
-    fn rsx_rsa_outer4_verify(
-        key: *const u8,
-        len: usize,
-        message: *const u8,
-        message_len: usize,
-        signature: *const u8,
-        signature_len: usize,
-        prehash: u32,
-    ) -> i64;
-    fn rsx_rsa_baseline_verify_prepared(
-        key: *const u8,
-        len: usize,
-        message: *const u8,
-        message_len: usize,
-        signature: *const u8,
-        signature_len: usize,
-        prehash: u32,
-    ) -> i64;
-    fn rsx_rsa_outer4_verify_prepared(
-        key: *const u8,
-        len: usize,
-        message: *const u8,
-        message_len: usize,
-        signature: *const u8,
-        signature_len: usize,
-        prehash: u32,
-    ) -> i64;
 }
+
+macro_rules! verifiers {
+    ($($name:ident),+ $(,)?) => {
+        unsafe extern "C" {
+            $(fn $name(
+                key: *const u8, len: usize, message: *const u8, message_len: usize,
+                signature: *const u8, signature_len: usize, prehash: u32,
+            ) -> i64;)+
+        }
+    };
+}
+verifiers!(
+    rsx_rsa_baseline_verify,
+    rsx_rsa_outer4_verify,
+    rsx_rsa_public31_verify,
+    rsx_rsa_public31_compact_verify,
+    rsx_rsa_baseline_verify_prepared,
+    rsx_rsa_outer4_verify_prepared,
+    rsx_rsa_public31_verify_prepared,
+    rsx_rsa_public31_compact_verify_prepared,
+);
 
 /// Exact unsigned big-endian modulus. Exponent 65537 is implicit.
 #[derive(Clone)]
@@ -121,6 +110,24 @@ impl PublicKey {
                     prehash as u32,
                 ),
                 Backend::Outer4 => rsx_rsa_outer4_verify(
+                    self.modulus.as_ptr(),
+                    MODULUS_BYTES,
+                    message.as_ptr(),
+                    message.len(),
+                    signature.as_ptr(),
+                    signature.len(),
+                    prehash as u32,
+                ),
+                Backend::Public31 => rsx_rsa_public31_verify(
+                    self.modulus.as_ptr(),
+                    MODULUS_BYTES,
+                    message.as_ptr(),
+                    message.len(),
+                    signature.as_ptr(),
+                    signature.len(),
+                    prehash as u32,
+                ),
+                Backend::Public31Compact => rsx_rsa_public31_compact_verify(
                     self.modulus.as_ptr(),
                     MODULUS_BYTES,
                     message.as_ptr(),
@@ -192,6 +199,24 @@ impl PreparedPublicKey {
                     prehash as u32,
                 ),
                 Backend::Outer4 => rsx_rsa_outer4_verify_prepared(
+                    self.words.as_ptr().cast(),
+                    PREPARED_BYTES,
+                    message.as_ptr(),
+                    message.len(),
+                    signature.as_ptr(),
+                    signature.len(),
+                    prehash as u32,
+                ),
+                Backend::Public31 => rsx_rsa_public31_verify_prepared(
+                    self.words.as_ptr().cast(),
+                    PREPARED_BYTES,
+                    message.as_ptr(),
+                    message.len(),
+                    signature.as_ptr(),
+                    signature.len(),
+                    prehash as u32,
+                ),
+                Backend::Public31Compact => rsx_rsa_public31_compact_verify_prepared(
                     self.words.as_ptr().cast(),
                     PREPARED_BYTES,
                     message.as_ptr(),

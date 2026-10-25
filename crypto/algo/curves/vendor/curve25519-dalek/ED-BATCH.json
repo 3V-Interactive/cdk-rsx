@@ -1,0 +1,36 @@
+{
+  "base_newstack_revision": "2df170de4dec228cd35971ee33481e3122b7d0fc",
+  "base_receipt": "NEWSTACK.json",
+  "base_receipt_sha256": "88f6ad8feab51117633d5ce4a53b28854d4ec349177f541d7558803b8cdda194",
+  "additional_patch": "ed-batch.patch",
+  "additional_patch_sha256": "e16e1eaa23790bafd6c8d7a0d75d0eb2c9a98e7f74072eb6b91a52958a9cf19e",
+  "changed_files": [
+    {
+      "path": "src/edwards.rs",
+      "base_sha256": "8ec142377ef023089d88a6c6927899bbcd79a2d506723c9a215f98ece04c8afc",
+      "current_sha256": "d1c26007682aef4a52a190c28d0155d1b0a4b3d0b6b99ba661f2723e506405e1"
+    },
+    {
+      "path": "src/backend/serial/scalar_mul/pippenger.rs",
+      "base_sha256": "d9bf40f8a31987a917f8e5b984443b60eb358cc0586c5b46ea6459446684cc64",
+      "current_sha256": "2bfe607ae520b6e918e8134dd3d4201eb69ad2eef89a253ac43dd8e91b8d323a"
+    },
+    {
+      "path": "src/edwards/halving.rs",
+      "base_sha256": null,
+      "current_sha256": "bd953f5d3fa5d70d9b4d341a2445e316a9bc80598deddb098ca0d8b22f7300bf"
+    }
+  ],
+  "additional_files": [
+    {
+      "path": "HALVING-SOURCE.json",
+      "sha256": "d224b452e470f48ecefa870b4f642e938045dbc9e6b4711c7d6bc04b1faa0d92"
+    },
+    {
+      "path": "LICENSE-CRRL",
+      "sha256": "d06f9a7ebc5b45b87679dd1804eb3f0ed3b21df434f3289cbea66e43a3866ae6"
+    }
+  ],
+  "scope": "Exact public-input subgroup tests, Z=1 affine Niels preparation and explicit-window serial affine Pippenger.",
+  "qualification": "Native serial32/serial64/fiat32/fiat64 curves tests passed with overflow checks enabled. IC wasm64 instruction/page costs are not qualified by this receipt."
+}

@@ -1,0 +1,24 @@
+{
+  "source": "https://github.com/pornin/crrl",
+  "revision": "4cc7cbbe8796ee8d459b815d81318603279879e4",
+  "source_url": "https://raw.githubusercontent.com/pornin/crrl/4cc7cbbe8796ee8d459b815d81318603279879e4/src/ed25519.rs",
+  "source_sha256": "e634fd229143c7fd3c869c6ae9160d8bb7e69d982555d7314e12e8192674f66c",
+  "adapted_symbol": "Point::is_in_subgroup",
+  "license": "MIT",
+  "license_file": "LICENSE-CRRL",
+  "license_sha256": "d06f9a7ebc5b45b87679dd1804eb3f0ed3b21df434f3289cbea66e43a3866ae6",
+  "paper": "https://eprint.iacr.org/2022/1164",
+  "paper_title": "Point-Halving and Subgroup Membership in Twisted Edwards Curves",
+  "paper_author": "Thomas Pornin",
+  "paper_date": "2022-09-06",
+  "paper_access": "Search excerpt and author implementation available; direct PDF HTTP 403 on 2026-10-25.",
+  "local_file": "src/edwards/halving.rs",
+  "local_changes": [
+    "Ported field operations to Dalek FieldElement.",
+    "Variable-time early rejection and explicit small-order exceptional handling.",
+    "Use Dalek sqrt_ratio_i convention sqrt(i*x) instead of crrl sqrt_ext convention sqrt(2*x) or sqrt(-2*x). The alternate inverse-isogeny uses sqrt(i*Bp) with matching isomorphism scale.",
+    "Last halving-existence square test uses sqrt_ratio_i instead of a dedicated Legendre symbol.",
+    "Carry-reduce the initial doubled w and each quadrupled u before subsequent multiplication, satisfying serial32 excess-limb bounds with native overflow checks enabled."
+  ],
+  "qualification": "Native differential against multiplication by subgroup order, all eight torsion classes, independent Ed25519/RFC vectors. No external audit or IC cost qualification implied."
+}

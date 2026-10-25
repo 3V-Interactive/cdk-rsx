@@ -4,7 +4,11 @@ import {records} from './live-bulk-vectors.mjs';
 import {ORDER} from './live-hint-vectors.mjs';
 
 export const BACKENDS = Object.freeze({direct: 0, native: 1, 'native-call-reuse': 2,
-  'native-jacobian': 3, 'native-window8': 4, 'native-constants': 5});
+  'native-jacobian': 3, 'native-window8': 4, 'native-constants': 5,
+  'batch-native': 6, 'batch-jacobian': 7, 'batch-window8': 8,
+  'packed-native': 9, 'packed-jacobian': 10, 'packed-window8': 11,
+  'packed-gwindow8': 12, 'packed-gwindow10': 13, 'packed-gwindow12': 14,
+  'packed-q3-g8': 16, 'packed-q4-g8': 17, 'packed-q5-g8': 18, 'packed-q6-g8': 19});
 
 /** Recheck archived/reused client inputs independently before starting IC. */
 export function validateCorpus(corpus, count, selected) {
@@ -49,13 +53,25 @@ export function freshRecords(population, count, hinted, pattern = 'valid', encod
 }
 
 export function validateFresh(reply, population, count, pattern, backend, {control = false} = {}) {
+  assert.ok(Object.values(BACKENDS).includes(backend), 'known fresh backend');
   assert.equal(reply.ok, true, reply.error); assert.equal(reply.control, control); assert.equal(reply.backend, backend);
   assert.equal(reply.logical_operations, count); assert.equal(reply.verified.length, count); assert.equal(reply.item_errors.length, count);
   for (let index = 0; index < count; index++) {
     assert.equal(reply.verified[index], !control && (pattern === 'valid' || pattern === 'mixed' && index % 2 === 0), `record${index}`);
     assert.equal(reply.item_errors[index], !control && pattern === 'wrong-hint' ? 1 : 0, `record${index} error`);
   }
-  const built = backend === 0 || control ? 0 : backend === 2 && population !== 'many-keys-distinct' ? 1 : count;
+  const qwindow = backend >= 16 && backend <= 19;
+  const built = backend === 0 || control || qwindow && pattern === 'wrong-hint' ? 0
+    : backend === 2 && population !== 'many-keys-distinct' ? 1 : count;
   assert.equal(reply.native_tables_built, built);
   assert.equal(reply.within_call_key_reuses, backend === 2 && !control && population !== 'many-keys-distinct' ? count - 1 : 0);
+  const batch = backend >= 6 && !control;
+  assert.equal(reply.fallback_used, batch && pattern === 'wrong-hint');
+  assert.deepEqual(reply.batch_error_index, batch && pattern === 'wrong-hint' ? {some: 0} : null);
+  assert.equal(reply.batch_error_code, batch && pattern === 'wrong-hint' ? 1 : 0);
+  if (batch) {assert.ok(reply.batch_workspace_capacity >= Math.min(count, 100) && reply.batch_workspace_capacity <= 100); assert.ok(BigInt(reply.batch_workspace_bytes) > 0n);
+    if (backend >= 12 && backend <= 15) assert.equal(reply.batch_workspace_capacity, 100, 'wide-G call-local scratch capacity');
+    if (qwindow) assert.equal(reply.batch_workspace_capacity, 100, 'Q-window call-local scratch capacity');
+    assert.equal(reply.batch_completed_tiles, pattern === 'wrong-hint' ? 0 : Math.ceil(count / reply.batch_workspace_capacity));}
+  else {assert.equal(reply.batch_workspace_capacity, 0); assert.equal(BigInt(reply.batch_workspace_bytes), 0n); assert.equal(reply.batch_completed_tiles, 0);}
 }

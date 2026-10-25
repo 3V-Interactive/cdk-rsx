@@ -11,7 +11,31 @@ use k256::elliptic_curve::{
 use k256::sha2::Sha256;
 use k256::{ProjectivePoint, PublicKey, Scalar, SecretKey};
 
+mod fresh;
+mod fresh_tables;
+mod generator_wide;
 mod pipeline;
+pub use fresh_tables::{
+    FreshEcdsaArithmetic, FreshEcdsaItem, FreshEcdsaWorkspace,
+    verify_fresh_batch_prehash_with_hints,
+};
+pub use generator_wide::{
+    FreshEcdsaGeneratorWindow, GeneratorWideFreshEcdsaWorkspace,
+    verify_fresh_packed_batch_prehash_with_hints_gwindow,
+};
+mod fresh_packed;
+pub use fresh_packed::{PackedFreshEcdsaWorkspace, verify_fresh_packed_batch_prehash_with_hints};
+mod fresh_qwindow;
+pub use fresh_qwindow::{
+    FreshEcdsaQ3Workspace, FreshEcdsaQ4Workspace, FreshEcdsaQ5Workspace, FreshEcdsaQ6Workspace,
+    FreshEcdsaQWindowWorkspace, verify_fresh_qwindow_batch_prehash_with_hints,
+};
+
+pub use fresh::{
+    verify_prehash_with_hint_fresh_decode_once, verify_prehash_with_hint_fresh_jacobian_pipeline,
+    verify_prehash_with_hint_fresh_jacobian_window8_pipeline,
+    verify_prehash_with_hint_fresh_native_pipeline,
+};
 
 /// Signature malleability policy. Verification never silently normalizes S.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

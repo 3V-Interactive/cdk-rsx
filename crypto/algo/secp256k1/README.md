@@ -1,5 +1,10 @@
 # secp256k1
 
+The [wide public-generator experiment](GENERATOR-WIDE.md) compares fresh-key
+packed-Q verification with default G windows 8/10/12 and isolated optional G14. It includes all input checks and
+Q preparation in the call and uses a reproducible interleaved public
+table. The existing signing path and fixed-generator secret table are unchanged.
+
 This CDK-independent, `no_std` crate exposes strict ECDSA and BIP340 signing,
 public-key construction, parsing and verification. It allocates no heap memory;
 the caller owns output buffers, optional contexts and bounded batch workspace.
@@ -50,12 +55,31 @@ An imported inverse hint is only a canonical candidate. Both direct and prepared
 verification check `s*w == 1` on every use. The standard signature and low-S
 policy remain unchanged. Wire protocols must account for the extra 32 hint bytes.
 
+`verify_fresh_batch_prehash_with_hints` accepts raw keys, digests, ordinary
+signatures and inverse hints together in one call. It parses every SEC1 key and
+checks every scalar/hint before building fresh native tables in the caller's
+`FreshEcdsaWorkspace<N>`. One field inversion normalizes all seven nontrivial
+odd multiples per key; Q itself was already affine. The resulting eight odd
+points and their beta images feed independent Native/Jacobian/Window8 equations.
+No key lookup or result cache exists, and reusing the allocation repeats every
+validation and preparation. `storage_bytes()` includes all table/projective/
+prefix/equation scratch. Malformed input returns `BatchError` before writing any
+verdict; such an aborted cohort is not N completed verifications. Well-formed
+false equations do not stop other equations. Empty input and output suffixes
+follow the existing exact-batch contract.
+
 Two explicit [pipeline experiments](PIPELINE-EXPERIMENT.md) preserve that contract:
 `verify_prehash_with_hint_decode_once` parses native scalars once and checks
 low-S directly; `verify_prehash_with_hint_pipeline` also writes signed wNAF
 digits directly into their final scratch rows. They retain no signature or
 result cache, and the ordinary native method remains the matched control.
 Native correctness checks do not establish an IC performance improvement.
+
+[Fresh-key pipeline candidates](FRESH-PIPELINE.md) accept raw SEC1 keys,
+prehashes, compact signatures and inverse hints in one call. They include point
+validation and any native Q-table construction at use, and combine the checked
+scalar decoder with the public Jacobian/width-eight candidates. Their cohort
+fixtures retain raw bytes, so key preparation is part of measured verification.
 
 The `experimental` module has separate nonstandard encodings:
 
@@ -76,6 +100,12 @@ also exposes an explicit inversion backend for combined native/safegcd trials;
 its default remains the existing Stein inverse.
 
 No API implements probabilistic BIP340/explicit-R batch acceptance or a new MSM.
+
+The separate [fresh Q-window experiment](Q-WINDOW-EXPERIMENT.md) compares Q
+widths three through six with G fixed at eight. Its typed caller workspaces
+share one field inversion across fresh keys, preserve all raw-key/scalar/hint
+validation and measure the table-preparation/addition tradeoff. The existing
+packed-width-five control remains unchanged.
 
 `NativePreparedEcdsaPublicKey::verify_prehash_with_hint_jacobian` is a separate
 public-arithmetic experiment with the same compact signature, checked inverse
@@ -114,6 +144,13 @@ tables, inversion-free final comparison and BIP340 boundary corrections are
 described in [the vendor record](vendor/k256/VENDOR.md). These homogeneous
 coordinates represent `x=X/Z`, so final ECDSA checks use `X=rZ` or `(r+n)Z` with
 strict field-boundary checks.
+
+`PackedFreshEcdsaWorkspace` and `verify_fresh_packed_batch_prehash_with_hints`
+provide the same fresh batch-Q algorithm and exact input/output contract using
+phase-overlapping projective/native row storage. The caller still rebuilds all
+keys in the same call. Its smaller scratch trades against possible row copies;
+native parity alone does not establish an IC instruction or page saving. See the
+[fresh heap record](../../research/ecdsa-fresh-heap-20261025.md).
 
 `NativeEcdsaVerificationConstants` owns only immutable G16, identity and GLV
 constants. `verify_prehash_with_hint_and_constants` borrows one shared pool while

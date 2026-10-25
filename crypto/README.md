@@ -1,5 +1,10 @@
 # Crypto building blocks
 
+Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
+For deterministic user secrets, use [BLAKE3 derive-key](algo/hash/USER-KDF.md).
+This derives keys from existing secret material; X25519 remains the separate
+public-key agreement step.
+
 Reusable Rust algorithms live in [algo](algo/README.md). The
 [benchmark](bench/README.md) measures their IC instruction and page costs using
 the pinned SDK. [TODO](TODO.md) tracks implementation and qualification;
