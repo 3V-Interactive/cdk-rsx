@@ -86,3 +86,28 @@ pub struct LiveBulkVerified {
     pub item_errors: Vec<u8>,
     pub body_instructions: u64,
 }
+
+#[derive(Clone, cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct FreshEcdsaItem {
+    pub public_key: Vec<u8>,
+    pub digest: [u8; 32],
+    pub signature: Vec<u8>,
+    pub hint: Option<[u8; 32]>,
+}
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct FreshEcdsaReport {
+    pub ok: bool,
+    pub error: String,
+    pub control: bool,
+    pub backend: u8,
+    pub logical_operations: u16,
+    pub verified: Vec<bool>,
+    /// 0: verdict;1: wrong inverse;2: malformed crypto input;3: hint required.
+    pub item_errors: Vec<u8>,
+    pub native_tables_built: u16,
+    pub within_call_key_reuses: u16,
+    pub body_instructions: u64,
+}

@@ -1,6 +1,7 @@
 //! Bounded Wire endpoints over the ordinary, prepared SDK runtime.
 pub mod api;
 mod driver;
+mod fresh;
 pub mod root;
 
 const REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
@@ -22,6 +23,11 @@ const BULK_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
 };
 const BULK_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
     bytes: 65536, allocation: 1048576, nodes: 65536, depth: 16,
+};
+const FRESH_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    // A full hinted record with SEC1-65 visits199 values. Native Serde
+    // encoding charges four nodes/value; outer tuple/list/backend/control=4.
+    bytes: 131072, allocation: 4194304, nodes: 4 * (500 * 199 + 4), depth: 16,
 };
 
 #[cdk_rsx::query(request_limits=REQUEST,response_limits=RESPONSE)]
@@ -74,6 +80,12 @@ fn live_prepare_ecdsa_keys(public_keys: Vec<Vec<u8>>) -> api::LivePrepared {
 #[cdk_rsx::update(request_limits=BULK_REQUEST,response_limits=BULK_RESPONSE)]
 fn live_verify_ecdsa_bulk(generation: u64, items: Vec<api::LiveItem>, control: bool) -> api::LiveBulkVerified {
     root::with(|app| app.bench().live_verify_ecdsa_bulk(generation, &items, control))
+}
+
+#[cdk_rsx::update(request_limits=FRESH_REQUEST,response_limits=BULK_RESPONSE)]
+fn fresh_verify_ecdsa(items: Vec<api::FreshEcdsaItem>, backend: u8, control: bool) -> api::FreshEcdsaReport {
+    // Pure call-local work: no root service, cached key, generation or setup.
+    fresh::verify(&items, backend, control)
 }
 
 #[cfg(test)]
