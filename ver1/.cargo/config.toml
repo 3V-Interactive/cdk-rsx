@@ -1,0 +1,28 @@
+# Canisters default to wasm64; build-app.py also accepts an explicit wasm32 target.
+# tools/env.sh selects the native host for tests and tools.
+[build]
+target = "wasm64-unknown-unknown"
+
+# Wasm builders pass -Zbuild-std explicitly. Native tools use the pinned
+# compiler's standard library, including the temporary Candid descriptor driver.
+[target.wasm64-unknown-unknown]
+rustflags = [
+    "-Zcrate-attr=feature(must_not_suspend)", "-Dmust-not-suspend",
+    "-Cpanic=abort", "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1081344",
+    "-Clink-arg=--global-base=1085440",
+    "-Clink-arg=--initial-memory=16842752", "-Clink-arg=--max-memory=6442450944",
+    "-Clink-arg=--export=__stack_pointer", "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end",
+]
+
+[target.wasm32-unknown-unknown]
+rustflags = [
+    "-Zcrate-attr=feature(must_not_suspend)", "-Dmust-not-suspend",
+    "-Cpanic=abort", "-Ctarget-feature=+simd128",
+    "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1081344",
+    "-Clink-arg=--global-base=1085440",
+    "-Clink-arg=--initial-memory=16842752", "-Clink-arg=--max-memory=4294901760",
+    "-Clink-arg=--export=__stack_pointer", "-Clink-arg=--export=__heap_base",
+    "-Clink-arg=--export=__data_end",
+]

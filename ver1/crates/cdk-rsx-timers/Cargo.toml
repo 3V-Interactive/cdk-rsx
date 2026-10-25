@@ -1,0 +1,26 @@
+[package]
+name = "cdk-rsx-timers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+links = "cdk-rsx-timers"
+
+[package.metadata.docs.rs]
+default-target = "wasm64-unknown-unknown"
+
+[dependencies.cdk-rsx-executor]
+path = "../cdk-rsx-executor"
+
+[dependencies.cdk-rsx-sys]
+path = "../cdk-rsx-sys"
+
+[dependencies.cdk-rsx-wire]
+path = "../cdk-rsx-wire"
+
+[dependencies.slotmap]
+version = "1"
+
+[dev-dependencies.cdk-rsx]
+path = "../cdk-rsx"

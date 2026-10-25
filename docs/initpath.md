@@ -1,0 +1,107 @@
+# Method entry and return path
+
+A collection operation runs inside generated endpoint, executor and Store work.
+This guide follows those SDK boundaries and identifies where memory can be
+touched. It is a source map, without per-call cost claims. Use
+[profiling](profiling.md) to attach instruction and page measurements to an exact
+installed artifact; [runtime memory](runtime-memory.md) defines allocation and
+control placement.
+
+## One synchronous call, from entry to reply
+
+1. The [endpoint macro](../ver1/crates/cdk-rsx-macros/src/export.rs) enters an
+   update or query executor context, runs declared guards and invokes the handler.
+   The [executor controls](../ver1/crates/cdk-rsx-executor/src/hot_control.rs) live
+   in the build-reserved gap above the Wasm stack. The
+   [method registry](../ver1/crates/cdk-rsx-executor/src/method_registry.rs) uses
+   inline storage for the first live context; additional contexts use ordinary
+   runtime allocations. Slot generations reject stale identities.
+
+2. [Argument handling](../ver1/crates/cdk-rsx/src/wasm.rs) checks the request's
+   byte allowance before copying IC argument bytes, then decodes the declared
+   parameter tuple under Wire's allocation, node and depth limits. Small requests
+   use [scoped scratch](../ver1/crates/cdk-rsx/src/memory.rs); larger requests use
+   ordinary backing. Decoded values are owned and may allocate independently.
+   Raw methods instead copy bounded bytes for the handler's explicit protocol.
+   See [Wire](wire.md).
+
+3. Generated root access borrows the bound application and enters its actor's
+   read or write frame. [Store](../ver1/crates/cdk-rsx-store/src/backend.rs)
+   borrows an attached Hylix provider when present; no provider means no such
+   dynamic loan. A read frame excludes publication, while a write frame performs
+   its finalization work before returning. Synchronous service dependencies
+   share that frame.
+
+4. The [service binding](../ver1/crates/cdk-rsx-store/src/binding.rs) resolves its
+   admitted module identity and lends guarded access to owner-private Data.
+   Namespace, generation, binding epoch and borrow checks protect live access.
+   A pure read scope uses the private read carrier without changing module
+   RefCell bookkeeping; it still validates identity and loans.
+
+5. The owner's collection runs within that guard. Nyxus directly accesses retained
+   native values. Hylix accesses its coherent byte provider and decodes stable
+   values. Minima borrows its provider and an initialized
+   [NodeBuffer](../ver1/crates/cdk-rsx-engine-minima/src/workspace.rs), then reads
+   the operation's exact stable spans. Request grouping, sorting, scratch and
+   result allocation are caller or collection work, not free endpoint overhead.
+   See [collections](collections.md) and [Minima](minima.md).
+
+6. The handler produces its result and releases memory guards, service views and
+   the actor frame. [Frame finalization](../ver1/crates/cdk-rsx-store/src/scope.rs)
+   checks loans, retires pending detached ownership and publishes write-frame
+   changes. Hylix publishes dirty records before flushing coherent dirty bytes;
+   queries discard without flushing. Returning an error does not undo mutations;
+   expected business rejections must precede writes.
+
+7. [Reply handling](../ver1/crates/cdk-rsx/src/wasm.rs) encodes the declared return
+   value under the response budget before appending bytes and replying. Result
+   destruction, temporary buffer release and executor-context removal also
+   belong to complete-call cost. A body counter around the collection excludes
+   some or all of this work.
+
+The precise instructions and memory regions depend on target, generated code,
+record layout, allocation history and request shape. The sequence above does not
+assign a fixed charge to any stage.
+
+## Placement and page attribution
+
+[Platform geometry](../ver1/crates/cdk-rsx-platform/src/profile.rs) reserves
+separate typed partitions for executor, runtime allocator, root App header and
+Hylix frame controls above the stack. Canonical preparation checks initializer
+bounds and resets that gap before Rust startup. An App header that does not fit
+uses ordinary backing. Payload containers and overflow allocations keep their
+normal allocators; co-locating controls reserves no application payload capacity.
+
+Other Store descriptors and collection allocations retain their own placement.
+Touching a saved allocation in a fresh execution is not evidence of allocating
+it again. Allocation order, sizes and reuse can change which objects share a
+charged region. Moving one control cannot remove a fee while another accessed
+object still occupies that region. Source constants may also compile into loads;
+inspect installed instructions before claiming that a source edit removes an
+access.
+
+A first-fault location identifies the instruction opening a region, not every
+object subsequently using it. Net byte differences do not capture same-value
+writes or write-then-restore. Keep read coverage, dirty tracking, first-fault
+attribution and the complete instruction ledger separate. Refresh them after a
+source, compiler, target or server change rather than transferring old costs to
+a new artifact.
+
+## Async calls and callback entry
+
+An async endpoint runs under executor ownership, but no Store scope, memory guard
+or workspace may cross `await`. Carry owned values and reacquire a fresh actor
+frame in the continuation. Each reply/reject callback is a new physical
+execution with fresh page tracking.
+
+The [call implementation](../ver1/crates/cdk-rsx/src/call.rs) bounds successful
+response bytes before copying them, stores the callback result and wakes the
+owning method context. Wire decoding is a separate operation on the owned
+response. An oversized or undecodable successful response does not prove the
+remote effect failed.
+
+Cleanup after a trapped callback marks its synthetic rejection with
+`CallRejected::is_cleanup()`. Its placeholder code and message are not evidence
+of the original reply/reject disposition. Preserve that distinction in
+application recovery, release transient response state, and obey the normal
+[upgrade barriers](upgrades.md) before replacing the executable.

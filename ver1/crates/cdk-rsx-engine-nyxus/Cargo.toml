@@ -1,0 +1,14 @@
+[package]
+license-file = "../../../LICENSE-ICP3V.md"
+name = "cdk-rsx-engine-nyxus"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+cdk-rsx-platform = { path = "../cdk-rsx-platform" }
+cdk-rsx-engine-nyxus-derive = { path = "../cdk-rsx-engine-nyxus-derive" }
+ic_principal = { version = "=0.1.5", default-features = false }
+
+[build-dependencies]
+sha2 = "0.10"

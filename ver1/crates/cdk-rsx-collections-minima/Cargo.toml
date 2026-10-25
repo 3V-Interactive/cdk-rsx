@@ -1,0 +1,15 @@
+[package]
+name = "cdk-rsx-collections-minima"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+cdk-rsx-engine-minima = { path = "../cdk-rsx-engine-minima" }
+cdk-rsx-engine-nyxus = { path = "../cdk-rsx-engine-nyxus" }
+cdk-rsx-source-policy = { path = "../cdk-rsx-source-policy" }
+
+[dev-dependencies]
+cdk-rsx-memory-abi = { path = "../cdk-rsx-memory-abi" }
+cdk-rsx-platform = { path = "../cdk-rsx-platform" }

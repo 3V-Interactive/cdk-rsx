@@ -1,0 +1,14 @@
+[package]
+license-file = "../../../LICENSE-ICP3V.md"
+name = "cdk-rsx-engine-nyxus-derive"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full"] }

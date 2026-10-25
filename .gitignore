@@ -1,0 +1,68 @@
+# Build trees, downloaded toolchains and local dependency caches (at any depth).
+target/
+tmp/
+.cargo-home/
+.rustup/
+# Worktrees may use symlinks to the same caches; directory-only patterns do not
+# match symlink entries.
+/ver1/target
+/ver1/.cargo-home
+/ver1/.rustup
+.cache/
+.source-cache/
+.cdk-rsx-build-locks/
+.cdk-rsx-build-*/
+node_modules/
+.dfx/
+
+# Generated executables, Wasm modules, object files and packaged build snapshots.
+# Keep source, Cargo.lock, benchmark JSON/CSV, manifests and documentation.
+*.wasm
+*.wasm.gz
+*.bin
+*.rlib
+*.rmeta
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.cmi
+*.cmo
+*.cmx
+*.cmxs
+*.tar
+*.tar.gz
+*.tar.xz
+*.tar.zst
+*.tgz
+*.zip
+
+# Temporary execution state, logs, interpreter caches and editor/OS noise.
+*.log
+rustc-ice-*.txt
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.swp
+*.swo
+*~
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local credentials and environment overrides. Examples remain versioned.
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+credentials.json

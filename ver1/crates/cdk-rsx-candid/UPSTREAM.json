@@ -1,0 +1,57 @@
+{
+  "package": "cdk-rsx-candid",
+  "upstream": {
+    "package": "candid",
+    "version": "0.10.38",
+    "commit": "10423fae0c84f6a3f13abf1042f28f2ae40ac3af",
+    "archive_sha256": "88bc8f82a82e71cc997491ce7a019e503d404e6c41c45a364118173facf0fa50",
+    "license": "Apache-2.0"
+  },
+  "selected_optimization_commit": "ee0667f9c45e900da62ad4934123e78959b7a6ed",
+  "reference_tree": "research/experiments/2026-10-17-candid-wasm-size/vendor/candid",
+  "source_changes_from_selected_optimization": [
+    "remove redundant ref pattern modifiers where edition 2024 implicitly borrows (compiler-required mechanical edits)",
+    "register all six runtime TLS cache owners for allocation-free quiescent reset and inspection after SDK teardown"
+  ],
+  "packaging_changes": [
+    "cdk-rsx package name; original Rust crate alias",
+    "workspace edition 2024, rust-version 1.99 and license",
+    "publish disabled; direct local derive dependency",
+    "new cross-codec tests and provenance",
+    "downward dependency on cdk-rsx-executor lifecycle; focused allocation and reset-boundary conformance tests"
+  ],
+  "reference_source_sha256": {
+    "src/binary_parser.rs": "161d83b005d05ba99c17d77d10c8653ebe8b66bb8049e75b4b287e84af8108c6",
+    "src/de.rs": "cf9df1cd0bd4cff31c4748ac25613cde64c4237c7429755c0321b55f22d4be1d",
+    "src/error.rs": "6d68622a07f0e0914dcb5c8b4289ce9240b69cb68422e69ce93142b0664a5bc0",
+    "src/lib.rs": "6e2d2b6131f2d9fca65d9e9755a972918d04e5426264e12f03236d5b8105cf7b",
+    "src/pretty/candid.rs": "baaaf2c00d3f58f73234a87bb552551dd0bb39da7cf4d35e7094d3a5b38c6ece",
+    "src/pretty/mod.rs": "fc55e8e096c95f49bf331d6f9c2d96f11067a81127470a8c76fd79aef4a07c04",
+    "src/pretty/utils.rs": "7b7e408599df837425e10b55055b7fbdf9314fb2f1c7b9e80c1be148631fe1ad",
+    "src/ser.rs": "6778fcd2a65ff908022395c1fea5ca7a124790f0419f273fbe99fe3344f7c497",
+    "src/types/arc.rs": "7ed1f548155c79654f00e1e3f7efbb7e86817c9c5e8ded366671330d6a655075",
+    "src/types/bounded_vec.rs": "ef217b500ef1d3395af838209f6e4e9e93f2d01589a1471af66868463ca83c04",
+    "src/types/impls.rs": "a78bede56cfd232e51b8a55a71ae5d783e1d032dd5c5ac7c03cbb3ff1e2a30f8",
+    "src/types/internal.rs": "00ead49cdb77e00819c1e0e58fd22210d157bab30012ab0dd0ef7909e540855b",
+    "src/types/leb128.rs": "8320065572a19582cf297edd0bc732bca390be6af5e887a230ae8bd69f576f66",
+    "src/types/mod.rs": "6cc2e8df1886d4811f7caac9059531c711636c6e24d3314ca8e33577c4ca6da8",
+    "src/types/number.rs": "11f11a66fa1f623f8bf93326e87310c9c4cf5588976684c7f280dbc6edb6b24e",
+    "src/types/principal.rs": "34ee786d9484169b9750de3737731717ce90ebc79c3071cae5f8d078285527db",
+    "src/types/rc.rs": "8d0b04babb4ed3c981ae4b1e3780b0a02a413f68ee62000219944b1b0fab4b1c",
+    "src/types/reference.rs": "972daa9780a6533dc7cdf36b97f30ae76930f12c5438a928572870e8581f3eac",
+    "src/types/reserved.rs": "8f19ca0b12ad5d6df8e01efbb872fbf4c1ffb620910ed2aadaa1b9e9a25980ac",
+    "src/types/result.rs": "b12ec280264936ff9833496227598203a4c00ce70159b98362f4d81a0c69c1d9",
+    "src/types/static_type.rs": "65cb0ad0e6966411a84a207cabe92da0b21b9ed0abcd26db82ccfe162542e7b3",
+    "src/types/subtype.rs": "bfc91da17fdf9b00930082f59d4f8f4a81ea738eb39aca679d917e5dae1457f5",
+    "src/types/type_env.rs": "88f68330f0d090305d9b067ecc95fceccf00d0cdded965d2b36ed3854d5c05b2",
+    "src/types/value.rs": "f251db01b3f1456501a8dba3da91e5e42ec9a9dac12779d45cb6abfe18e85a99",
+    "src/utils.rs": "632d18ed64d0a5a14cf4b9ebf7cd4ad1f5ed7d1b38cad9387ad7552c0196077b"
+  },
+  "lifecycle_source_sha256": {
+    "src/lib.rs": "024b18152e17a685c4dfba91050b2d54edc735cc445a40e9726a3479297ef733",
+    "src/lifecycle.rs": "a08f5a31b76ff6aaf4ef1aaed227e35374974bb640e9889fb8c2e2d622dae3a5",
+    "src/de.rs": "2abf86021c23db7d5c134ea79823acd2846a3ef34dc3283fcd4d0483b781c883",
+    "src/ser.rs": "db6a3d1e2d96fe4980fb66f33b872c2fcb8dac325d854edd6cfc4c2d8518a1e4",
+    "src/types/internal.rs": "425e1ceecb07694d7e19d1d3aa38599985b0a19972252a14daa835fa223dbbd5"
+  }
+}

@@ -1,0 +1,25 @@
+[package]
+name = "cdk-rsx-ic-wire"
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.91"
+license = "MIT"
+repository = "https://github.com/dragginzgame/ic-wire"
+publish = false
+
+[lib]
+name = "ic_wire"
+
+[features]
+typescript = ["dep:serde_json"]
+
+[dependencies]
+ic-wire-derive = "=0.5.0"
+postcard = { version = "=1.1.3", default-features = false, features = ["alloc"] }
+serde = { version = "=1.0.229", default-features = false, features = ["derive", "alloc"] }
+serde_derive = "=1.0.229"
+serde_json = { version = "1.0", optional = true }
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"

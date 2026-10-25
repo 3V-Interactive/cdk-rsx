@@ -1,0 +1,20 @@
+{
+  "package": "cdk-rsx-management-types",
+  "upstream": {
+    "package": "ic-management-canister-types",
+    "version": "0.11.0",
+    "commit": "e74ddee846a8bd664fa0f684ba31dc37e9ebddea",
+    "archive_sha256": "b3e3162bdfbdbc6ca3b4bfa8145f9ba19cddaf3eb8d1af8dc7be6a39557b76c2",
+    "license": "Apache-2.0"
+  },
+  "source_changes": [],
+  "packaging_changes": [
+    "cdk-rsx package name; original Rust crate alias",
+    "workspace edition, rust-version and license; publish disabled",
+    "direct cdk-rsx-candid dependency replaces registry candid",
+    "unused upstream host-parser dev dependency omitted"
+  ],
+  "upstream_source_sha256": {
+    "src/lib.rs": "11f1c93fc9034e3dbcc35ff377e2356a07439382bbcfad8ad213327d83c1c554"
+  }
+}
