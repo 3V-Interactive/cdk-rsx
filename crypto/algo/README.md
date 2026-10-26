@@ -8,7 +8,7 @@ temporary buffers when a streaming or in-place construction suffices.
 
 | Folder | Algorithms |
 | --- | --- |
-| `hash` | SHA-2, BLAKE3, BLAKE2s, HMAC and HKDF |
+| `hash` | SHA-2, [SHA-256 SIMD APIs](../SHA256.md), BLAKE3, BLAKE2s, HMAC and HKDF |
 | `symmetric` | ChaCha/HChaCha, Poly1305, AEADs, AES and Ascon |
 | `secp256k1` | ECDSA, Schnorr and explicit arithmetic experiments |
 | `curves` | X25519 and Ed25519 |

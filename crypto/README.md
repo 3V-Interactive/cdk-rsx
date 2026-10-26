@@ -1,6 +1,9 @@
 # Crypto building blocks
 
 Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
+The [SHA-256 SIMD round](research/benchmarks/2026-10-26-sha256-simd.md)
+qualifies independent-message and long-message APIs while preserving the default
+streaming kernel and the selected Schnorr costs.
 The [independent Schnorr round](research/benchmarks/2026-10-26-schnorr-independent-r13.md)
 records the current exact single-verification and independent SIMD improvements.
 The [preceding crypto round](research/benchmarks/2026-10-26-crypto-r11.md)
@@ -15,6 +18,8 @@ tracks the selected SIMD arithmetic and scheduling changes against their control
 For deterministic user secrets, use [BLAKE3 derive-key](algo/hash/USER-KDF.md).
 This derives keys from existing secret material; X25519 remains the separate
 public-key agreement step.
+For standard SHA-256, the [API guide](SHA256.md) distinguishes short streams,
+independent four-message SIMD and long-message block scheduling.
 
 Reusable Rust algorithms live in [algo](algo/README.md). The
 [benchmark](bench/README.md) measures their IC instruction and page costs using

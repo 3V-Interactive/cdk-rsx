@@ -85,7 +85,9 @@ historical comparisons, not a competing new recommendation.
 
 | Contract | Best measured case(s) | Whole instructions / 100 | Boundary and actual input → output |
 |---|---|---:|---|
-| SHA-256 | [sha256-optimized](BENCHMARKS.md#hashes-hmac-and-kdfs) | 3,050,990 | STAGED; message 256B → digest 32B; complete padding/hash. |
+| SHA-256: independent-message SIMD4 | [sha256-simd4](research/benchmarks/2026-10-26-sha256-simd.md) | 1,475,078 | STAGED; 100 distinct messages 256B → digest 32B each; fresh states, four-message kernel groups, one cohort driver invocation. |
+| SHA-256: default scalar cohort | [sha256-scalar-cohort](research/benchmarks/2026-10-26-sha256-simd.md) | 2,885,097 | STAGED; same 100-message cohort and complete-output checks; short/fragmented-stream default remains scalar. |
+| SHA-256: long-message block schedules | [sha256-sms4-cohort](research/benchmarks/2026-10-26-sha256-simd.md) | 14,009,579 | STAGED; 100 distinct messages **2048B** → digest 32B each; each message retains serial chaining. |
 | SHA-512 | [sha512-reference](BENCHMARKS.md#hashes-hmac-and-kdfs) | 2,820,384 | STAGED; message 256B → digest 64B; reference beats the borrowed scalar path at this measured size. |
 | BLAKE2s-256 historical comparison | [blake2s-simd4](BENCHMARKS.md#hashes-hmac-and-kdfs) | 905,364 | STAGED; distinct message 256B → digest 32B; four independent messages per SIMD group. |
 | BLAKE3 | [blake3-simd4](research/benchmarks/2026-10-26-best-picks.md) | 778,314 | STAGED; distinct message 256B → digest32; four-message SIMD grouping; qualified R8 const-FLAGS core. |
@@ -101,11 +103,14 @@ historical comparisons, not a competing new recommendation.
 | Complete HKDF-SHA256: common public salt | [hkdf-sha256-full-bulk-salt](BENCHMARKS.md#hashes-hmac-and-kdfs) | 8,806,877 | STAGED/in-call; distinct IKM 32B, common salt 32B prepared once, info 256B → output 64B; every Extract remains per item. |
 | General standard BLAKE3 derive-key | [blake3-derive-direct-selected](BENCHMARKS.md#hashes-hmac-and-kdfs) | 1,218,313 | STAGED; material 256B → output 32B; includes hashing the benchmark public context for each item. |
 
-For the same staged 100-message, 256-byte hash workload, SHA-256 costs 3,050,990
-whole / 2,624,216 body / 560,000 page instructions; qualified R8 BLAKE3 costs
-778,314 whole / 357,548 body / 400,000 page instructions. BLAKE3 uses **74.5% fewer
-whole-call instructions**; SHA-256 uses **3.92× as many** for this measured contract. Both
-return 32-byte outputs. The different page fees remain included.
+The [SHA-256 API guide](SHA256.md) distinguishes independent-message batching
+from single-message block scheduling. SIMD4 saves 48.87% against its matched
+256-byte scalar cohort. For one actual 64 KiB message, SMS4 costs 4,585,878
+whole instructions versus 5,415,529 scalar, including its extra 80,000 page
+instructions. Short single messages continue to use the scalar API. Certificate
+streaming keeps that default; dependent tree nodes cannot automatically be
+grouped into four independent hashes. The earlier scalar-driver SHA rows remain
+in the full measurement table, with their original artifact and driver scope.
 
 The current BLAKE3 hash, keyed-hash and direct user-key winners use **128-bit
 Wasm SIMD, four 32-bit lanes**, with independent messages packed across lanes.
