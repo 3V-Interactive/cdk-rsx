@@ -1,0 +1,18 @@
+[
+  {
+    "stage": "before-hrrt",
+    "archive": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/final-compact/before-hrrt-source-archive.json.gz",
+    "archive_bytes": 706800,
+    "sha256": "9c84c2b14a795bb9a88eb8f6f616d3d1d9029d5b189a6c929b60755269cdcb86",
+    "files": 238,
+    "source_bytes": 2155352
+  },
+  {
+    "stage": "after-hrrt",
+    "archive": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/final-compact/after-hrrt-source-archive.json.gz",
+    "archive_bytes": 1346826,
+    "sha256": "2cdf1f3fbedfaead04933e7e495a4007532a991be52fe8052cd3772cb8872e2a",
+    "files": 381,
+    "source_bytes": 4408573
+  }
+]

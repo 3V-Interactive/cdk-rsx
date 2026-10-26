@@ -1,0 +1,33 @@
+diff --git a/hrrt/crates/hrrt-cdk/src/memory.rs b/hrrt/crates/hrrt-cdk/src/memory.rs
+index 62d1c7be..13867d7e 100644
+--- a/hrrt/crates/hrrt-cdk/src/memory.rs
++++ b/hrrt/crates/hrrt-cdk/src/memory.rs
+@@ -28,7 +28,7 @@ pub fn encode_reply_with_limits<T: Serialize>(
+ 
+ #[cfg(target_family = "wasm")]
+ pub use crate::wasm::{
+-    argument, argument_bytes, argument_bytes_with_limit, argument_with_limits, reply,
++    argument, argument_bytes, argument_bytes_with_limit, argument_with_limits, reply, reply_with_limits,
+ };
+ 
+ /// Select the optional small ordinary-heap codec pool for new allocations.
+diff --git a/hrrt/crates/hrrt-cdk/src/wasm.rs b/hrrt/crates/hrrt-cdk/src/wasm.rs
+index 41ca5868..e26ef47d 100644
+--- a/hrrt/crates/hrrt-cdk/src/wasm.rs
++++ b/hrrt/crates/hrrt-cdk/src/wasm.rs
+@@ -15,6 +15,14 @@ pub fn argument_with_limits<T: serde::de::DeserializeOwned>(limits: crate::wire:
+         .unwrap_or_else(|_| crate::trap("invalid or excessive Wire arguments"))
+ }
+ pub fn reply<T: serde::Serialize>(value: T) {
+-    let bytes = crate::encode_reply(value).unwrap_or_else(|_| crate::trap("Wire reply rejected"));
++    reply_with_limits(value, crate::wire::DEFAULT_LIMITS)
++        .unwrap_or_else(|_| crate::trap("Wire reply rejected"));
++}
++pub fn reply_with_limits<T: serde::Serialize>(
++    value: T,
++    limits: crate::wire::Limits,
++) -> Result<(), crate::wire::Error> {
++    let bytes = crate::encode_reply_with_limits(value, limits)?;
+     crate::api::msg_reply(bytes);
++    Ok(())
+ }

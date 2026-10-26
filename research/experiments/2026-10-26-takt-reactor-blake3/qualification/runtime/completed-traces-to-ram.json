@@ -1,0 +1,30 @@
+{
+  "scope": "Only completed audited bulk traces relocated losslessly to authorized RAM storage; compact proof/output/source files remain on disk",
+  "moves": [
+    {
+      "source": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/before/rrt-heavy16/memory-trace",
+      "ram_target": "/dev/shm/takt-hash-heavy-traces-20261026/before-rrt",
+      "files": 3298,
+      "logical_bytes": 110924007,
+      "all_file_sizes_and_sha256_equal": true,
+      "original_path_symlinked": true
+    },
+    {
+      "source": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/after/rrt-heavy16/memory-trace",
+      "ram_target": "/dev/shm/takt-hash-heavy-traces-20261026/after-rrt",
+      "files": 3298,
+      "logical_bytes": 110923040,
+      "all_file_sizes_and_sha256_equal": true,
+      "original_path_symlinked": true
+    },
+    {
+      "source": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/before/rrts-heavy16/memory-trace",
+      "ram_target": "/dev/shm/takt-hash-heavy-traces-20261026/before-rrts",
+      "files": 3874,
+      "logical_bytes": 130156809,
+      "all_file_sizes_and_sha256_equal": true,
+      "original_path_symlinked": true
+    }
+  ],
+  "free_disk_bytes_after": 730722304
+}

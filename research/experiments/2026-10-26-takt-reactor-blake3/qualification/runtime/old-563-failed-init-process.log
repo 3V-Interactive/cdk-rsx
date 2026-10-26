@@ -1,0 +1,23 @@
+439 |         body: (0, util_1.base64Decode)(okRes),
+440 |     };
+441 | }
+442 | function decodeResultResponse(res) {
+443 |     if ('Err' in res) {
+444 |         throw new Error(`Canister call failed: ${res.Err.reject_message}. Reject code: ${res.Err.reject_code}. Error code: ${res.Err.error_code}. Certified: ${res.Err.certified}`);
+                    ^
+error: Canister call failed: Error from Canister xp3jw-ot777-77777-aaaaa-cai: Canister called `ic0.trap` with message: 'Panicked at 'RefCell already borrowed', /srv/shared/code/newstack/playground/hash-transition-20261026/baseline/cdk-rsx/ver1/crates/cdk-rsx-executor/src/lifecycle.rs:130:28'
+Canister Backtrace:
+cdk_rsx_executor::machinery::setup_panic_hook::{closure#0}::{closure#0}
+std::panicking::panic_with_hook
+std::panicking::panic_handler::{closure#0}
+std::sys::backtrace::__rust_end_short_backtrace::<std::panicking::panic_handler::{closure#0}, !>
+__rustc::rust_begin_unwind
+core::panicking::panic_fmt
+core::cell::panic_already_borrowed
+canister_init
+.
+Consider gracefully handling failures from this canister or altering the canister to handle exceptions. See documentation: https://docs.internetcomputer.org/references/execution-errors#trapped-explicitly. Reject code: CanisterError. Error code: CanisterCalledTrap. Certified: true
+      at decodeResultResponse (/srv/shared/code/newstack/tests/pocketic/node_modules/@dfinity/pic/dist/pocket-ic-client-types.js:444:15)
+      at decodeCanisterCallResponse (/srv/shared/code/newstack/tests/pocketic/node_modules/@dfinity/pic/dist/pocket-ic-client-types.js:437:19)
+
+Bun v1.2.13 (Linux x64)
