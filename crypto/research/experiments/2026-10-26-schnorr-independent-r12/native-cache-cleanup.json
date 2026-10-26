@@ -1,0 +1,153 @@
+{
+  "scope": "Completed private caches and old native-debug hashes, keep newest2 per package and every leaf since10:00Z. No release/third-party/source/evidence changes; globaltarget lease returned and no compiler active.",
+  "removed": [
+    {
+      "path": "playground/crypto-r12-20261026/single/crypto/tmp/r12-single/target",
+      "bytes": 40916754
+    },
+    {
+      "path": "playground/crypto-r12-20261026/independent-simd/crypto/tmp/r12-native-target",
+      "bytes": 50387096
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-hpke/c4533773bcbd9dfb",
+      "bytes": 302778
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-hpke/1650d50006e40a3b",
+      "bytes": 1527595
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-bench/76c419934a89b383",
+      "bytes": 7496984
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-bench/bf41bbe4149f06c0",
+      "bytes": 3408355
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-bench-api/5dec8d1f4b3a7378",
+      "bytes": 17484
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-bench-api/985c65cc28bbbcb5",
+      "bytes": 1237
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-rsa/7a00480597e37905",
+      "bytes": 2168947
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-rsa/ba2c545ad8667c91",
+      "bytes": 1619904
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-rsa/834549480780ff77",
+      "bytes": 1617562
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-fourq/fe20d022524773c1",
+      "bytes": 155139
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-fourq/18689948fcaf0ecd",
+      "bytes": 265858
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-batch/b92b5f9a722f67c0",
+      "bytes": 2931096
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-batch/7ba772677cc44b38",
+      "bytes": 557150
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-secp256k1/34e7ef45e389f991",
+      "bytes": 604502
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-secp256k1/5406c3919f38ed08",
+      "bytes": 581585
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-bench-cases/16f1a3ae645901f8",
+      "bytes": 1561042
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-bench-cases/300850541c8b8c20",
+      "bytes": 1451724
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-bench-cases/8c5c551a901d5e72",
+      "bytes": 5550456
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-bench-cases/fa607a24d54bf545",
+      "bytes": 1382710
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-bench-cases/6ae3c6e5749d3a3e",
+      "bytes": 4415232
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-mlkem/56404e236e2b2ba9",
+      "bytes": 2199283
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-mlkem/f18ae75e9154f4ce",
+      "bytes": 1114681
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-mlkem/2df85cd8b3b36cac",
+      "bytes": 1346270
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-saber/e537e696adff3562",
+      "bytes": 1388910
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-saber/3c54c934d397020b",
+      "bytes": 291736
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-curves/54afc4f2a753fd14",
+      "bytes": 1127561
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-curves/749c2271d140745e",
+      "bytes": 1281589
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-curves/c623afffbed687b2",
+      "bytes": 1332551
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-symmetric/876d165cceb61f60",
+      "bytes": 708844
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-symmetric/e323fd2ca010526e",
+      "bytes": 1721500
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-symmetric/0fbcecc3638553fb",
+      "bytes": 709431
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-hash/db40e5f177c451f7",
+      "bytes": 2273061
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-hash/b3c515b06ba73b3a",
+      "bytes": 514315
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-hash/0501ebe20be0a1c7",
+      "bytes": 2209514
+    },
+    {
+      "path": "crypto/tmp/target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-mlkem-portable/50d5ea1fee6a973c",
+      "bytes": 622954
+    }
+  ]
+}

@@ -66,3 +66,5 @@ mod tests {
 }
 
 pub use prepared::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
+pub use prepared::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
+pub use prepared::PublicSchnorrChunkWorkspace;

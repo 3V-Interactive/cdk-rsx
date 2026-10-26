@@ -1,8 +1,10 @@
 # Crypto building blocks
 
 Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
-The [individual/bulk crypto round](research/benchmarks/2026-10-26-crypto-r11.md)
-records exact single-verification, batch and X25519 improvements, with live
+The [independent Schnorr round](research/benchmarks/2026-10-26-schnorr-independent-r12.md)
+records the current exact single-verification and independent SIMD improvements.
+The [preceding crypto round](research/benchmarks/2026-10-26-crypto-r11.md)
+also covers aggregate batches and X25519, with live
 [bidirectional interoperability](bench/interop-README.md).
 The [earlier best-pick round](research/benchmarks/2026-10-26-best-picks.md)
 compares the selected signature, KEM, HPKE and hash paths with matched controls.

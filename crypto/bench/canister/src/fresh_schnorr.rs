@@ -62,7 +62,93 @@ fn single(row: &FreshSchnorrItem) -> Result<bool, u8> {
     }
 }
 
+#[cfg(feature = "wasm-schnorr-msm-simd")]
+#[inline(never)]
+fn independent_simd_singles(items: &[FreshSchnorrItem], report: &mut FreshSchnorrReport) {
+    // This separate frame is entered only for a complete hinted cohort.
+    let mut workspace = schnorr_hints::IndependentSimdWorkspace::default();
+    report.workspace_bytes += workspace.storage_bytes() as u64;
+    let hinted: Vec<_> = items
+        .iter()
+        .map(|row| schnorr_hints::HintedItem {
+            item: item(row),
+            public_y: row.public_y.as_ref().expect("checked hint presence"),
+            nonce_y: row.nonce_y.as_ref().map(|value| value.as_slice()),
+        })
+        .collect();
+    let mut results = vec![Ok(false); items.len()];
+    schnorr_hints::verify_independent(black_box(&hinted), black_box(&mut workspace), &mut results)
+        .expect("outer admission checked1..500 records and exact output capacity");
+    for (index, result) in results.into_iter().enumerate() {
+        match black_box(result) {
+            Ok(valid) => {
+                report.verified[index] = valid;
+                report.item_errors[index] = 0;
+            }
+            Err(cause) => {
+                report.verified[index] = false;
+                report.item_errors[index] = error(cause).0;
+            }
+        }
+    }
+    report.individual_checks += items.len() as u16;
+}
+
+#[cfg(feature = "wasm-schnorr-msm-simd")]
+#[inline(never)]
+fn independent_chunk16_singles(items: &[FreshSchnorrItem], report: &mut FreshSchnorrReport) {
+    // This separate frame is entered only for a complete hinted cohort.
+    let mut workspace = schnorr_hints::IndependentChunkWorkspace::default();
+    report.workspace_bytes += workspace.storage_bytes() as u64;
+    let hinted: Vec<_> = items
+        .iter()
+        .map(|row| schnorr_hints::HintedItem {
+            item: item(row),
+            public_y: row.public_y.as_ref().expect("checked hint presence"),
+            nonce_y: row.nonce_y.as_ref().map(|value| value.as_slice()),
+        })
+        .collect();
+    let mut results = vec![Ok(false); items.len()];
+    schnorr_hints::verify_independent_chunk16(
+        black_box(&hinted),
+        black_box(&mut workspace),
+        &mut results,
+    )
+    .expect("outer admission checked1..500 records and exact output capacity");
+    for (index, result) in results.into_iter().enumerate() {
+        match black_box(result) {
+            Ok(valid) => {
+                report.verified[index] = valid;
+                report.item_errors[index] = 0;
+            }
+            Err(cause) => {
+                report.verified[index] = false;
+                report.item_errors[index] = error(cause).0;
+            }
+        }
+    }
+    report.individual_checks += items.len() as u16;
+}
+
 fn singles(items: &[FreshSchnorrItem], report: &mut FreshSchnorrReport) {
+    #[cfg(feature = "wasm-schnorr-msm-simd")]
+    if items.len() >= 16
+        && items
+            .iter()
+            .all(|row| row.public_y.is_some() && row.nonce_y.is_some())
+    {
+        independent_chunk16_singles(items, report);
+        return;
+    }
+    #[cfg(feature = "wasm-schnorr-msm-simd")]
+    if items.len() >= 4
+        && items
+            .iter()
+            .all(|row| row.public_y.is_some() && row.nonce_y.is_some())
+    {
+        independent_simd_singles(items, report);
+        return;
+    }
     for (i, row) in items.iter().enumerate() {
         match black_box(single(black_box(row))) {
             Ok(verdict) => {

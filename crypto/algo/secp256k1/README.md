@@ -11,10 +11,11 @@ shows. Secret signing/key-agreement arithmetic is separate and unchanged.
 
 
 The [hinted individual Schnorr path](../batch/README.md) prepares a fresh key
-table per call and checks the full Jacobian equation against the validated
-nonce point. A small G8 prefix reduces single-call page admissions; the
-[latest qualification](../../research/benchmarks/2026-10-26-crypto-r11.md) compares
-actual single updates with bulk verification.
+table per call using a shared denominator, avoiding its field inversion, and
+checks both Jacobian coordinates against the validated nonce point. A small G8
+prefix reduces single-call page admissions. The
+[latest qualification](../../research/benchmarks/2026-10-26-schnorr-independent-r12.md)
+compares actual single updates with four-lane and denser independent verification.
 
 The [wide public-generator experiment](GENERATOR-WIDE.md) compares fresh-key
 packed-Q verification with default G windows 8/10/12 and isolated optional G14. It includes all input checks and

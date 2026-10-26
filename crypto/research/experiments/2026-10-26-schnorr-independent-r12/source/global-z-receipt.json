@@ -1,0 +1,44 @@
+{
+  "result": "PASS_NATIVE_PENDING_CALLER_AND_IC",
+  "base": "21a7c93054a3e70ba25b143781ea140913225051",
+  "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "sources": {
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single.rs": "4703feecc38a11eda89515cc934d93bb78466b3e44725e32e57071b746a70097",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single/global_z.rs": "5868fa95641071db84a9e1b42f9bb51fc202d7529b66eb7303e1acc06bb72e83",
+    "crypto/algo/secp256k1/src/schnorr/equation_tests.rs": "4e62b8f50eaf9a7d40efb33a6cf96861a87cf1c688762bd7c7447e997add8b09"
+  },
+  "api": "ProjectivePoint::verify_schnorr_equation_global_z_vartime::<8|12>(&s,&P,&e,&R)",
+  "native": {
+    "batch": 33,
+    "secp": 60,
+    "official_vectors": 19,
+    "fresh_signers": 100,
+    "every_scalar_bit": 256,
+    "all_odd_entries_and_signs": true,
+    "endomorphism_lambda_checked": true,
+    "rare_nonce_x_above_n": true,
+    "log": "/srv/shared/code/newstack/playground/crypto-r12-20261026/single/crypto/tmp/r12-single/global-z-full-native.log",
+    "log_sha256": "c667a5ec62dc4ef6eb1ac509542681e69ec2ba4417b0c0b0188398de8236a4a9"
+  },
+  "proof": {
+    "mapping": "phi_T(x,y)=(x*T^2,y*T^3), on y^2=x^3+7*T^6; Jacobian a=0 formulas remain valid",
+    "preparation": "C=Z(2P), phi_C(2P)=(Xd,Yd). Start phi_C(P) at Z=1; mixed additions record H_i=Z_(i+1)/Z_i.",
+    "nonzero": "P is a validated nonidentity point in the prime-order, cofactor-one secp256k1 group. No finite point has Y=0; C=2Y(P) is nonzero. Odd1..13P are never +/-2P because n>17; all seven H ratios and final scale are nonzero.",
+    "align": "L=last isomorphic Z. Suffix product product_(j=i..6)H_j=L/Z_i rescales each row to omitted denominator L. T=C*L. Table XY=(x(oddP)*T^2,y(oddP)*T^3).",
+    "endomorphism": "beta multiplication on X commutes with phi_T; both GLV components retain their full scalar values/signs.",
+    "generator": "For finite accumulator, az=Zacc*T, U=Gx*az^2,S=Gy*az^3; mixed output Z=Zacc*H, not az*H. For identity, XY=Gx*T^2,Gy*T^3,Z=1.",
+    "comparison": "Correct only the final denominator: Zoriginal=Zacc*T; compare X=Rx*Zoriginal^2 and Y=Ry*Zoriginal^3, rejecting identity and opposite Y.",
+    "bounds": "Copied local public formulas keep X<=6,Y<=3,Z<=2. Mixed U/S are magnitude1; H<=8,R<=5; final differences<=8/5. Ratio products use1*8, then square/cube magnitude1. Every table XY and beta image has magnitude1 after multiplication or weak normalization. Generator az and corrected final Z are multiplication outputs of magnitude1. All product/square operands<=8; no changed GFp backend or bound."
+  },
+  "upstream_research": {
+    "url": "https://github.com/bitcoin-core/secp256k1/blob/v0.6.0/src/ecmult_impl.h",
+    "license": "MIT",
+    "reuse": "Mathematical global-Z technique; independently expressed with existing local public Jacobian formulas, no C source copied"
+  },
+  "caller_patch": {
+    "path": "crypto/tmp/r12-single/scalar-global-z-caller.patch",
+    "sha256": "6e2fe528afaca28fb9183da39279a57c6cd8cf4c78ff087aec08c55e6344c05e",
+    "actual_batch_source_modified": false
+  },
+  "remaining_gate": "Root actual N1/N100 individual whole/body/pages and compiled correctness; caller validation/errors/fallback unchanged."
+}

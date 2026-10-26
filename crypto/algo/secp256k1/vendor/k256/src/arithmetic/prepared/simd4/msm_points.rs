@@ -11,6 +11,11 @@ use super::lanes::Word;
 use super::{PublicField1 as F1, PublicField4 as F4};
 use elliptic_curve::group::prime::PrimeCurveAffine;
 
+#[path = "schnorr_independent.rs"]
+mod schnorr_independent;
+pub use schnorr_independent::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
+pub use schnorr_independent::PublicSchnorrChunkWorkspace;
+
 /// Opaque single-lane affine scratch, created from an already validated point.
 #[derive(Clone, Copy)]
 pub struct PublicSimdAffine {

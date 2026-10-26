@@ -119,6 +119,11 @@ export function validateReply(reply, count, pattern, backend, hintMode, {control
     assert.ok(BigInt(reply.workspace_bytes) > 0n);
   } else {
     assert.equal(reply.workspace_terms, 0); assert.equal(reply.workspace_encodings, 0);
-    assert.equal(reply.workspace_buckets, 0); assert.equal(BigInt(reply.workspace_bytes), 0n);
+    assert.equal(reply.workspace_buckets, 0);
+    // Independent SIMD scratch is call-local and never aggregate work. Older
+    // captures and scalar-only builds report zero for the same endpoint.
+    const bytes = BigInt(reply.workspace_bytes);
+    assert.ok(bytes >= 0n && bytes <= 0xffffffffffffffffn);
+    if (control || count < 4 || hintMode !== 'public-and-nonce-y') assert.equal(bytes, 0n);
   }
 }

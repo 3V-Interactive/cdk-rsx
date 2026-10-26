@@ -162,8 +162,8 @@ pub struct FreshSchnorrReport {
     pub workspace_terms: u16,
     pub workspace_encodings: u16,
     pub workspace_buckets: u16,
-    /// Requested backing storage for terms, encodings and selected buckets;
-    /// excludes input/descriptor/output buffers and allocator metadata.
+    /// Requested aggregate backing and explicit independent SIMD scratch;
+    /// excludes input/descriptor/output buffers, compiler frames and allocator metadata.
     pub workspace_bytes: u64,
     pub body_instructions: u64,
 }

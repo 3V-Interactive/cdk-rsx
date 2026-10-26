@@ -47,9 +47,11 @@
 +pub use prepared::{FreshQWindowBatchWorkspace, FreshQWindowTable, QWindowOperationCounts};
 +pub use prepared::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
 +pub use prepared::public_schnorr_lift_even_with_y;
-@@ -61,0 +67,2 @@
+@@ -61,0 +67,4 @@
 +
 +pub use prepared::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
++pub use prepared::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
++pub use prepared::PublicSchnorrChunkWorkspace;
 --- vendor/k256/src/arithmetic/field.rs
 +++ vendor/k256/src/arithmetic/field.rs
 @@ -58,0 +59,5 @@
@@ -267,10 +269,12 @@
 +    }
 +}
 +
-@@ -146,0 +310,3 @@
+@@ -146,0 +310,5 @@
 +
 +mod simd4;
 +pub use simd4::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
++pub use simd4::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
++pub use simd4::PublicSchnorrChunkWorkspace;
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/fresh.rs
 @@ -0,0 +1,86 @@
@@ -21737,23 +21741,23 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/schnorr_single.rs
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,32 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Fresh exact public Schnorr equations using the existing Jacobian formulas.
 +//! No parsing, hashing, randomized aggregation or secret multiplication occurs.
-+use super::super::public_jacobian::PublicJacobian;
 +use super::generator_wide::public_generator_point;
 +use super::pipeline::signed_wnaf_into;
-+use super::{decompose_scalar, AffinePoint, NativeVerificationTable, ProjectivePoint, Scalar};
-+use elliptic_curve::{group::prime::PrimeCurveAffine, scalar::IsHigh};
++use super::{decompose_scalar, AffinePoint, ProjectivePoint, Scalar};
 +
++mod global_z;
 +#[path = "generator_wide_recode.rs"]
 +mod recode;
 +
 +impl ProjectivePoint {
 +    /// Check the exact public equation s*G-e*P=R, with fresh key preparation
-+    /// inside this call. W selects the existing G8 or G12 prefix at compile
-+    /// time; Q uses eight odd multiples and their endomorphism images.
++    /// inside this call, without a coordinate-field inversion. W selects the
++    /// existing G8 or G12 prefix at compile time; Q uses eight odd multiples
++    /// and their endomorphism images with one common denominator.
 +    ///
 +    /// This is a variable-time equation helper, not a complete BIP340 parser.
 +    /// The caller must already validate canonical/even/on-curve public and
@@ -21767,58 +21771,290 @@
 +        challenge: &Scalar,
 +        nonce: &AffinePoint,
 +    ) -> bool {
-+        const {
-+            assert!(matches!(W, 8 | 12));
-+        }
-+        if bool::from(public.is_identity()) || bool::from(nonce.is_identity()) {
-+            return false;
-+        }
-+        let Ok(key) = crate::PublicKey::from_affine(*public) else {
-+            return false;
-+        };
-+        let table = NativeVerificationTable::from_public_key(&key);
-+        let mut g = [[0i16; 129]; 2];
-+        let (a, b) = decompose_scalar(s);
-+        for (row, component) in [a, b].into_iter().enumerate() {
-+            let negative = bool::from(component.is_high());
-+            let small = if negative { -component } else { component };
-+            let bytes = small.to_bytes();
-+            debug_assert!(bytes[..16].iter().all(|&byte| byte == 0));
-+            recode::recode::<W>(
-+                u64::from_be_bytes(bytes[24..].try_into().unwrap()),
-+                u64::from_be_bytes(bytes[16..24].try_into().unwrap()),
-+                negative,
-+                &mut g[row],
-+            );
-+        }
-+        let mut q = [[0i8; 129]; 2];
-+        let (a, b) = decompose_scalar(&-*challenge);
-+        signed_wnaf_into(a, &mut q[0]);
-+        signed_wnaf_into(b, &mut q[1]);
-+        let mut acc = PublicJacobian::IDENTITY;
-+        for bit in (0..129).rev() {
-+            acc = acc.double();
-+            for term in 0..2 {
-+                let digit = g[term][bit];
-+                if digit != 0 {
-+                    let odd = (digit.unsigned_abs() as usize - 1) / 2;
-+                    acc = acc.add_affine(public_generator_point(2 * odd + term), digit < 0);
-+                }
-+            }
-+            for term in 0..2 {
-+                let digit = q[term][bit];
-+                if digit != 0 {
-+                    let odd = (digit.unsigned_abs() as usize - 1) / 2;
-+                    acc = acc.add_affine(&table.points[8 * term + odd], digit < 0);
-+                }
-+            }
-+        }
-+        acc.matches_affine(nonce)
++        global_z::verify::<W>(s, public, challenge, nonce)
 +    }
 +}
 --- /dev/null
++++ vendor/k256/src/arithmetic/prepared/schnorr_single/global_z.rs
+@@ -0,0 +1,275 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Verifier-private shared-denominator odd table, with no field inversion.
++//! The isomorphic-curve/global-Z technique is described by Bitcoin Core
++//! libsecp256k1's MIT-licensed ecmult_odd_multiples_table:
++//! https://github.com/bitcoin-core/secp256k1/blob/v0.6.0/src/ecmult_impl.h
++//! Formulas below are the existing local public Jacobian formulas. Private
++//! coordinate types keep isomorphic points out of the ordinary AffinePoint API.
++use super::super::super::projective::ENDOMORPHISM_BETA;
++use super::{decompose_scalar, public_generator_point, recode, signed_wnaf_into};
++use super::{AffinePoint, Scalar};
++use crate::arithmetic::FieldElement as F;
++use elliptic_curve::{group::prime::PrimeCurveAffine, scalar::IsHigh};
++
++#[derive(Clone, Copy)]
++struct Coordinates {
++    x: F,
++    y: F,
++}
++impl Coordinates {
++    const ZERO: Self = Self {
++        x: F::ZERO,
++        y: F::ZERO,
++    };
++}
++
++/// Coordinates on one fixed public isomorphic a=0 curve. The shared scale is
++/// nonzero, so its finite points still have prime order and nonzero Y.
++/// As in PublicJacobian, output bounds are X<=6,Y<=3,Z<=2.
++#[derive(Clone, Copy)]
++struct Point {
++    x: F,
++    y: F,
++    z: F,
++    infinity: bool,
++}
++impl Point {
++    const IDENTITY: Self = Self {
++        x: F::ZERO,
++        y: F::ONE,
++        z: F::ZERO,
++        infinity: true,
++    };
++    fn affine(point: Coordinates) -> Self {
++        Self {
++            x: point.x,
++            y: point.y,
++            z: F::ONE,
++            infinity: false,
++        }
++    }
++
++    fn double(&self) -> Self {
++        if self.infinity {
++            return Self::IDENTITY;
++        }
++        let a = self.x.square();
++        let b = self.y.square();
++        let c = b.square();
++        let d = ((self.x + b).square() + a.negate(1) + c.negate(1))
++            .double()
++            .normalize_weak();
++        let e = a.mul_single(3);
++        let f = e.square();
++        let x = f + d.double().negate(2);
++        let y = (e * (d + x.negate(4)) + c.mul_single(8).negate(8)).normalize_weak();
++        let z = (self.y * self.z).double();
++        Self {
++            x,
++            y,
++            z,
++            infinity: false,
++        }
++    }
++
++    // H and R have bounds8/5. The same mixed formula applies on any a=0 curve;
++    // b does not enter it. The ratio is needed only during table preparation.
++    #[inline(always)]
++    fn finish_mixed(&self, h: F, r: F) -> (Self, Option<F>) {
++        if bool::from(h.normalizes_to_zero()) {
++            return (
++                if bool::from(r.normalizes_to_zero()) {
++                    self.double()
++                } else {
++                    Self::IDENTITY
++                },
++                None,
++            );
++        }
++        let hh = h.square();
++        let hhh = h * hh;
++        let v = self.x * hh;
++        let x = r.square() + hhh.negate(1) + v.double().negate(2);
++        let y = r * (v + x.negate(6)) + (self.y * hhh).negate(1);
++        let z = self.z * h;
++        (
++            Self {
++                x,
++                y,
++                z,
++                infinity: false,
++            },
++            Some(h),
++        )
++    }
++
++    #[inline(always)]
++    fn add_affine(&self, point: &Coordinates, negative: bool) -> (Self, Option<F>) {
++        let qy = if negative { point.y.negate(1) } else { point.y };
++        if self.infinity {
++            return (Self::affine(Coordinates { x: point.x, y: qy }), None);
++        }
++        let zz = self.z.square();
++        let u = point.x * zz;
++        let s = qy * zz * self.z;
++        self.finish_mixed(u + self.x.negate(6), s + self.y.negate(3))
++    }
++
++    /// Add an original-curve generator entry on the table's isomorphic curve.
++    /// Using az=Z*T incorporates the point scale with one extra multiplication,
++    /// rather than separately forming Gx*T² and Gy*T³ on each finite addition.
++    fn add_generator(&self, point: &AffinePoint, negative: bool, table: &Table) -> Self {
++        let qy = if negative { point.y.negate(1) } else { point.y };
++        if self.infinity {
++            return Self::affine(Coordinates {
++                x: point.x * table.scale2,
++                y: qy * table.scale3,
++            });
++        }
++        let az = self.z * table.scale;
++        let zz = az.square();
++        let u = point.x * zz;
++        let s = qy * zz * az;
++        self.finish_mixed(u + self.x.negate(6), s + self.y.negate(3))
++            .0
++    }
++
++    fn matches_original(&self, nonce: &AffinePoint, scale: &F) -> bool {
++        if self.infinity {
++            return false;
++        }
++        // Undo phi_T only in the Jacobian denominator: Zoriginal=Ziso*T.
++        let z = self.z * *scale;
++        let zz = z.square();
++        if !bool::from((self.x + (nonce.x * zz).negate(1)).normalizes_to_zero()) {
++            return false;
++        }
++        bool::from((self.y + (nonce.y * zz * z).negate(1)).normalizes_to_zero())
++    }
++}
++
++struct Table {
++    points: [Coordinates; 16],
++    scale: F,
++    scale2: F,
++    scale3: F,
++}
++impl Table {
++    fn new(public: &AffinePoint) -> Option<Self> {
++        let original = Coordinates {
++            x: public.x.normalize_weak(),
++            y: public.y.normalize_weak(),
++        };
++        let double = Point::affine(original).double();
++        let c = double.z.normalize_weak();
++        if bool::from(c.normalizes_to_zero()) {
++            return None;
++        }
++        let c2 = c.square();
++        let c3 = c2 * c;
++        // phi_C(2P) is affine with coordinates (X(2P),Y(2P)); no inverse.
++        let step = Coordinates {
++            x: double.x.normalize_weak(),
++            y: double.y.normalize_weak(),
++        };
++        let first = Point::affine(Coordinates {
++            x: original.x * c2,
++            y: original.y * c3,
++        });
++        let mut odd = [first; 8];
++        let mut ratios = [F::ONE; 7];
++        for i in 0..7 {
++            let (next, ratio) = odd[i].add_affine(&step, false);
++            // For nonidentity P of prime order n, (2i+1)P is never +/-2P
++            // for i=0..6: n is larger than16. Thus every H ratio is nonzero.
++            ratios[i] = ratio?;
++            odd[i + 1] = next;
++        }
++        let scale = odd[7].z * c;
++        let scale2 = scale.square();
++        let scale3 = scale2 * scale;
++        let mut points = [Coordinates::ZERO; 16];
++        let mut ratio_product = F::ONE;
++        for i in (0..8).rev() {
++            let point = if i == 7 {
++                Coordinates {
++                    x: odd[i].x.normalize_weak(),
++                    y: odd[i].y.normalize_weak(),
++                }
++            } else {
++                ratio_product = ratio_product * ratios[i];
++                let square = ratio_product.square();
++                let cube = square * ratio_product;
++                Coordinates {
++                    x: odd[i].x * square,
++                    y: odd[i].y * cube,
++                }
++            };
++            points[i] = point;
++            points[i + 8] = Coordinates {
++                x: point.x * ENDOMORPHISM_BETA,
++                y: point.y,
++            };
++        }
++        Some(Self {
++            points,
++            scale,
++            scale2,
++            scale3,
++        })
++    }
++}
++
++pub(super) fn verify<const W: usize>(
++    s: &Scalar,
++    public: &AffinePoint,
++    challenge: &Scalar,
++    nonce: &AffinePoint,
++) -> bool {
++    const {
++        assert!(matches!(W, 8 | 12));
++    }
++    if bool::from(public.is_identity()) || bool::from(nonce.is_identity()) {
++        return false;
++    }
++    let Some(table) = Table::new(public) else {
++        return false;
++    };
++    let mut g = [[0i16; 129]; 2];
++    let (a, b) = decompose_scalar(s);
++    for (row, component) in [a, b].into_iter().enumerate() {
++        let negative = bool::from(component.is_high());
++        let small = if negative { -component } else { component };
++        let bytes = small.to_bytes();
++        debug_assert!(bytes[..16].iter().all(|&byte| byte == 0));
++        recode::recode::<W>(
++            u64::from_be_bytes(bytes[24..].try_into().unwrap()),
++            u64::from_be_bytes(bytes[16..24].try_into().unwrap()),
++            negative,
++            &mut g[row],
++        );
++    }
++    let mut q = [[0i8; 129]; 2];
++    let (a, b) = decompose_scalar(&-*challenge);
++    signed_wnaf_into(a, &mut q[0]);
++    signed_wnaf_into(b, &mut q[1]);
++    let mut acc = Point::IDENTITY;
++    for bit in (0..129).rev() {
++        acc = acc.double();
++        for term in 0..2 {
++            let digit = g[term][bit];
++            if digit != 0 {
++                let odd = (digit.unsigned_abs() as usize - 1) / 2;
++                acc = acc.add_generator(public_generator_point(2 * odd + term), digit < 0, &table);
++            }
++        }
++        for term in 0..2 {
++            let digit = q[term][bit];
++            if digit != 0 {
++                let odd = (digit.unsigned_abs() as usize - 1) / 2;
++                acc = acc.add_affine(&table.points[8 * term + odd], digit < 0).0;
++            }
++        }
++    }
++    acc.matches_original(nonce, &table.scale)
++}
+--- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4.rs
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Independent public-verification SIMD128 experiment; no secret operations.
 +mod field;
@@ -21830,6 +22066,8 @@
 +pub use equations::{PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace};
 +mod msm_points;
 +pub use msm_points::{PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
++pub use msm_points::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
++pub use msm_points::PublicSchnorrChunkWorkspace;
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/equations.rs
 @@ -0,0 +1,231 @@
@@ -23035,7 +23273,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs
-@@ -0,0 +1,694 @@
+@@ -0,0 +1,699 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Four independent public Jacobian operations on the existing SIMD128 field.
 +//! Formulas and lazy bounds match the scalar public_jacobian module. Finite
@@ -23048,6 +23286,11 @@
 +use super::lanes::Word;
 +use super::{PublicField1 as F1, PublicField4 as F4};
 +use elliptic_curve::group::prime::PrimeCurveAffine;
++
++#[path = "schnorr_independent.rs"]
++mod schnorr_independent;
++pub use schnorr_independent::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
++pub use schnorr_independent::PublicSchnorrChunkWorkspace;
 +
 +/// Opaque single-lane affine scratch, created from an already validated point.
 +#[derive(Clone, Copy)]
@@ -23952,6 +24195,370 @@
 +                self.x.add(&candidate.mul(&zz).negate(1)).zero_mask() & eligible & !self.infinity;
 +        }
 +        core::array::from_fn(|i| matched & (1 << i) != 0)
++    }
++}
+--- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs
+@@ -0,0 +1,164 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Bounded dense scheduling of sixteen independent public Schnorr equations.
++use super::super::PublicSimdPoint;
++use super::{
++    AffinePoint, Digits, PackedNativeVerificationBatchWorkspace, PublicSchnorrSimdEquation,
++    PublicSimdAffine, PublicSimdPoint4, generator_wide,
++};
++use elliptic_curve::group::prime::PrimeCurveAffine;
++
++/// Caller-owned scratch for up to sixteen independent equations. Every chunk
++/// rebuilds all admitted Q tables, digits and accumulator rows. No table, key,
++/// point or successful result from a previous chunk/call is reused.
++pub struct PublicSchnorrChunkWorkspace {
++    tables: PackedNativeVerificationBatchWorkspace<16>,
++    digits: [Digits; 16],
++    rows: [PublicSimdPoint; 16],
++}
++
++impl Default for PublicSchnorrChunkWorkspace {
++    fn default() -> Self {
++        Self {
++            tables: Default::default(),
++            digits: [Digits::ZERO; 16],
++            rows: [PublicSimdPoint::IDENTITY; 16],
++        }
++    }
++}
++
++impl PublicSchnorrChunkWorkspace {
++    /// Exact target-dependent owned scratch, excluding borrowed equations and
++    /// results and transient SIMD frames. Count construction/drop in fresh calls.
++    pub const fn storage_bytes(&self) -> usize {
++        core::mem::size_of::<Self>()
++    }
++
++    /// Verify each equation independently, sharing one fresh Q normalization
++    /// inverse within the bounded chunk. Full XY-R matches decide each result;
++    /// no aggregate coefficients or probabilistic acceptance are constructed.
++    /// Capacity/output failures leave outputs untouched; output suffixes remain
++    /// untouched. Only already admitted public verification data may enter.
++    pub fn verify_fresh_g12(
++        &mut self,
++        equations: &[PublicSchnorrSimdEquation],
++        output: &mut [bool],
++    ) -> bool {
++        let len = equations.len();
++        if len > 16 || output.len() < len {
++            return false;
++        }
++        if len == 0 {
++            return true;
++        }
++        self.tables.begin();
++        for (index, equation) in equations.iter().enumerate() {
++            let public = if bool::from(equation.public.is_identity()) {
++                AffinePoint::GENERATOR
++            } else {
++                equation.public
++            };
++            let key = crate::PublicKey::from_affine(public).unwrap();
++            assert!(
++                self.tables.push_public_key(&key),
++                "prechecked bounded chunk"
++            );
++            self.digits[index] = Digits::new(equation);
++            self.rows[index] = PublicSimdPoint::IDENTITY;
++        }
++        self.tables.finish();
++        for bit in (0..129).rev() {
++            // Complete every row's doubling before queueing this bit's adds.
++            for start in (0..len).step_by(4) {
++                let count = (len - start).min(4);
++                let indices = core::array::from_fn(|lane| start + lane);
++                let mask = ((1u16 << count) - 1) as u8;
++                let doubled = PublicSimdPoint4::gather_masked(&self.rows, &indices, mask).double();
++                doubled.scatter_masked(&mut self.rows, &indices, mask);
++            }
++            let mut indices = [0; 4];
++            let mut points = [PublicSimdAffine::IDENTITY; 4];
++            let mut negative = 0;
++            let mut count = 0;
++            let mut pending = 0u16;
++            for term in 0..4 {
++                for index in 0..len {
++                    let digit = self.digits[index].get(term, bit);
++                    if digit == 0 {
++                        continue;
++                    }
++                    let marker = 1u16 << index;
++                    // A record's earlier term must commit before its next
++                    // term can gather that accumulator. Every vector therefore
++                    // contains distinct destination IDs, even across G/Q kinds.
++                    if pending & marker != 0 {
++                        self.flush(&indices, &points, negative, count);
++                        count = 0;
++                        pending = 0;
++                        negative = 0;
++                    }
++                    let odd = (usize::from(digit.unsigned_abs()) - 1) / 2;
++                    let point = if term < 2 {
++                        generator_wide::public_generator_point(2 * odd + term)
++                    } else {
++                        &self.tables.table(index).unwrap().points[8 * (term - 2) + odd]
++                    };
++                    indices[count] = index;
++                    points[count] = PublicSimdAffine::from_affine(point);
++                    negative |= u8::from(digit < 0) << count;
++                    pending |= marker;
++                    count += 1;
++                    if count == 4 {
++                        self.flush(&indices, &points, negative, count);
++                        count = 0;
++                        pending = 0;
++                        negative = 0;
++                    }
++                }
++            }
++            // No pending update crosses the next bit's doubling barrier.
++            if count != 0 {
++                self.flush(&indices, &points, negative, count);
++            }
++        }
++        for start in (0..len).step_by(4) {
++            let count = (len - start).min(4);
++            let indices = core::array::from_fn(|lane| start + lane);
++            let mask = ((1u16 << count) - 1) as u8;
++            let nonces = core::array::from_fn(|lane| {
++                if lane < count {
++                    PublicSimdAffine::from_affine(&equations[start + lane].nonce)
++                } else {
++                    PublicSimdAffine::IDENTITY
++                }
++            });
++            let matched =
++                PublicSimdPoint4::gather_masked(&self.rows, &indices, mask).matches_nonces(&nonces);
++            for lane in 0..count {
++                output[start + lane] = matched & (1 << lane) != 0
++                    && !bool::from(equations[start + lane].public.is_identity());
++            }
++        }
++        true
++    }
++
++    #[inline(always)]
++    fn flush(
++        &mut self,
++        indices: &[usize; 4],
++        points: &[PublicSimdAffine; 4],
++        negative: u8,
++        count: usize,
++    ) {
++        let mask = ((1u16 << count) - 1) as u8;
++        let refs = core::array::from_fn(|lane| {
++            if lane < count {
++                &points[lane]
++            } else {
++                &PublicSimdAffine::IDENTITY
++            }
++        });
++        let result = PublicSimdPoint4::gather_masked(&self.rows, indices, mask)
++            .add_affine_refs(refs, negative);
++        result.scatter_masked(&mut self.rows, indices, mask);
++    }
++}
+--- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4/schnorr_independent.rs
+@@ -0,0 +1,194 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Four exact independent public Schnorr equations. The established SIMD field
++//! and point formulas are unchanged; no randomized aggregate is constructed.
++use super::super::super::{
++    AffinePoint, PackedNativeVerificationBatchWorkspace, Scalar, decompose_scalar, generator_wide,
++    pipeline::signed_wnaf_into,
++};
++use super::{F4, PublicSimdAffine, PublicSimdPoint4};
++use elliptic_curve::{group::prime::PrimeCurveAffine, scalar::IsHigh};
++
++#[path = "../generator_wide_recode.rs"]
++mod recode;
++
++#[path = "schnorr_chunk16.rs"]
++mod chunk16;
++pub use chunk16::PublicSchnorrChunkWorkspace;
++
++/// One already admitted exact public equation s*G-e*P=R. Callers must check
++/// canonical/even/on-curve P/R, canonical s, and the full standard challenge.
++/// Typed identity P/R reject; zero s and zero challenge remain legal.
++#[derive(Clone, Copy)]
++pub struct PublicSchnorrSimdEquation {
++    /// Validated public point P.
++    pub public: AffinePoint,
++    /// Canonical signature scalar s, including zero.
++    pub s: Scalar,
++    /// Exact standard BIP340 challenge e.
++    pub challenge: Scalar,
++    /// Validated even nonce point R from the original signature x.
++    pub nonce: AffinePoint,
++}
++
++impl PublicSchnorrSimdEquation {
++    /// Padding for unoccupied caller scratch; not a valid finite equation.
++    pub const EMPTY: Self = Self {
++        public: AffinePoint::IDENTITY,
++        s: Scalar::ZERO,
++        challenge: Scalar::ZERO,
++        nonce: AffinePoint::IDENTITY,
++    };
++}
++
++#[derive(Clone, Copy)]
++struct Digits {
++    g: [[i16; 129]; 2],
++    q: [[i8; 129]; 2],
++}
++
++impl Digits {
++    const ZERO: Self = Self {
++        g: [[0; 129]; 2],
++        q: [[0; 129]; 2],
++    };
++
++    fn new(equation: &PublicSchnorrSimdEquation) -> Self {
++        let mut out = Self::ZERO;
++        let (a, b) = decompose_scalar(&equation.s);
++        for (term, component) in [a, b].into_iter().enumerate() {
++            let negative = bool::from(component.is_high());
++            let small = if negative { -component } else { component };
++            let bytes = small.to_bytes();
++            debug_assert!(bytes[..16].iter().all(|&byte| byte == 0));
++            recode::recode::<12>(
++                u64::from_be_bytes(bytes[24..].try_into().unwrap()),
++                u64::from_be_bytes(bytes[16..24].try_into().unwrap()),
++                negative,
++                &mut out.g[term],
++            );
++        }
++        let (a, b) = decompose_scalar(&-equation.challenge);
++        signed_wnaf_into(a, &mut out.q[0]);
++        signed_wnaf_into(b, &mut out.q[1]);
++        out
++    }
++
++    fn get(&self, term: usize, bit: usize) -> i16 {
++        if term < 2 {
++            self.g[term][bit]
++        } else {
++            self.q[term - 2][bit].into()
++        }
++    }
++}
++
++/// Caller-owned scratch for exactly four independent equations. Every group
++/// rebuilds its Q tables and digits. Scratch can be reused for another group
++/// within the same call, but no prepared key or verification result is reused.
++pub struct PublicSchnorrSimdWorkspace {
++    tables: PackedNativeVerificationBatchWorkspace<4>,
++    digits: [Digits; 4],
++}
++
++impl Default for PublicSchnorrSimdWorkspace {
++    fn default() -> Self {
++        Self {
++            tables: Default::default(),
++            digits: [Digits::ZERO; 4],
++        }
++    }
++}
++
++impl PublicSchnorrSimdWorkspace {
++    /// Exact target-dependent scratch, excluding borrowed equations/outputs and
++    /// transient SIMD frames. Construction and drop belong inside fresh timing.
++    pub const fn storage_bytes(&self) -> usize {
++        core::mem::size_of::<Self>()
++    }
++
++    /// Check four supplied equations independently with immutable G12 constants.
++    /// Fresh Q preparation shares one coordinate-field inverse within this
++    /// group. All four equations execute, including after a false result. Both
++    /// target coordinates are checked without inversion. Variable-time branches
++    /// and table indices use only public inputs. No byte admission, hashing,
++    /// batch coefficient or probabilistic acceptance occurs in this helper.
++    pub fn verify_fresh_g12(&mut self, equations: &[PublicSchnorrSimdEquation; 4]) -> [bool; 4] {
++        self.tables.begin();
++        for (lane, equation) in equations.iter().enumerate() {
++            // A typed identity must reject. A finite dummy Q lets the other
++            // lanes execute their unchanged independent complete equations.
++            let public = if bool::from(equation.public.is_identity()) {
++                AffinePoint::GENERATOR
++            } else {
++                equation.public
++            };
++            let key = crate::PublicKey::from_affine(public).unwrap();
++            assert!(self.tables.push_public_key(&key), "four prechecked slots");
++            self.digits[lane] = Digits::new(equation);
++        }
++        self.tables.finish();
++        let mut acc = PublicSimdPoint4::identity();
++        for bit in (0..129).rev() {
++            acc = acc.double();
++            let mut next_term = [0; 4];
++            loop {
++                let mut points = [PublicSimdAffine::IDENTITY; 4];
++                let mut negative = 0;
++                let mut active = 0;
++                for lane in 0..4 {
++                    // Each lane drains G0,G1,Q0,Q1 in its original order.
++                    // Mixing term kinds across lanes fills more useful adds
++                    // while every destination is a distinct fixed record.
++                    while next_term[lane] < 4 {
++                        let term = next_term[lane];
++                        next_term[lane] += 1;
++                        let digit = self.digits[lane].get(term, bit);
++                        if digit == 0 {
++                            continue;
++                        }
++                        let odd = (usize::from(digit.unsigned_abs()) - 1) / 2;
++                        let point = if term < 2 {
++                            generator_wide::public_generator_point(2 * odd + term)
++                        } else {
++                            &self.tables.table(lane).unwrap().points[8 * (term - 2) + odd]
++                        };
++                        points[lane] = PublicSimdAffine::from_affine(point);
++                        negative |= u8::from(digit < 0) << lane;
++                        active |= 1 << lane;
++                        break;
++                    }
++                }
++                if active == 0 {
++                    break;
++                }
++                acc = acc.add_affine_refs(points.each_ref(), negative);
++            }
++        }
++        let nonces = equations.map(|equation| PublicSimdAffine::from_affine(&equation.nonce));
++        let matched = acc.matches_nonces(&nonces);
++        core::array::from_fn(|lane| {
++            matched & (1 << lane) != 0 && !bool::from(equations[lane].public.is_identity())
++        })
++    }
++}
++
++impl PublicSimdPoint4 {
++    // Compare both X/Z² and Y/Z³. Bounds: X<=6 plus -(rx*Z²)<=2
++    // gives<=8; Y<=3 plus -(ry*Z³)<=2 gives<=5, within zero_mask.
++    fn matches_nonces(&self, nonces: &[PublicSimdAffine; 4]) -> u8 {
++        let rx = F4::from_lane_refs(nonces.each_ref().map(|point| &point.x));
++        let ry = F4::from_lane_refs(nonces.each_ref().map(|point| &point.y));
++        let zz = self.z.square();
++        let finite = !self.infinity
++            & !(0..4).fold(0, |mask, lane| {
++                mask | (u8::from(nonces[lane].infinity) << lane)
++            })
++            & 15;
++        let x_matches = self.x.add(&rx.mul(&zz).negate(1)).zero_mask() & finite;
++        if x_matches == 0 {
++            return 0;
++        }
++        let zzz = zz.mul(&self.z);
++        self.y.add(&ry.mul(&zzz).negate(1)).zero_mask() & x_matches
 +    }
 +}
 --- /dev/null
@@ -25622,7 +26229,7 @@
 +];
 --- /dev/null
 +++ vendor/k256/src/arithmetic/public_jacobian.rs
-@@ -0,0 +1,197 @@
+@@ -0,0 +1,182 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Variable-time Jacobian arithmetic used only by public verification.
 +//!
@@ -25636,7 +26243,6 @@
 +//! and opposite points. Only validated affine points enter this module.
 +
 +use super::{AffinePoint, FieldElement, Scalar};
-+use elliptic_curve::group::prime::PrimeCurveAffine;
 +
 +/// Private process-local public accumulator. The lazy-reduction invariants are
 +/// X magnitude <= 6, Y <= 3, and Z <= 2. Every multiplication/square operand is
@@ -25671,20 +26277,6 @@
 +            (self.x * square).normalize(),
 +            (self.y * square * inverse).normalize(),
 +        )
-+    }
-+
-+    /// Compare a finite public result with a validated affine target without
-+    /// inversion. Both coordinates are checked; opposite-Y points never match.
-+    pub(super) fn matches_affine(&self, point: &AffinePoint) -> bool {
-+        if self.infinity || bool::from(point.is_identity()) {
-+            return false;
-+        }
-+        let zz = self.z.square();
-+        if !bool::from((self.x + (point.x * zz).negate(1)).normalizes_to_zero()) {
-+            return false;
-+        }
-+        let zzz = zz * self.z;
-+        bool::from((self.y + (point.y * zzz).negate(1)).normalizes_to_zero())
 +    }
 +
 +    /// Public-input Jacobian addition,12M+4S. This is the same unscaled
@@ -25834,7 +26426,11 @@
 +pub use arithmetic::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
 +#[cfg(feature = "arithmetic")]
 +pub use arithmetic::public_schnorr_lift_even_with_y;
-@@ -159,0 +170,3 @@
+@@ -159,0 +170,7 @@
 +
 +#[cfg(feature = "arithmetic")]
 +pub use arithmetic::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
++#[cfg(feature = "arithmetic")]
++pub use arithmetic::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
++#[cfg(feature = "arithmetic")]
++pub use arithmetic::PublicSchnorrChunkWorkspace;

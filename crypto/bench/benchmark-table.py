@@ -359,10 +359,14 @@ def fresh_schnorr_rows(raw, evidence):
             raise ValueError("Schnorr hint/aggregate/fallback validation mismatch")
         aggregate_work = not control and backend != 0
         terms = 2 * count + 1 if aggregate_work else 0
+        workspace_bytes = uint(reply["workspace_bytes"], "workspace bytes")
+        independent_scratch = (not control and backend == 0 and count >= 4
+                               and raw["hintMode"] == "public-and-nonce-y")
         if (uint(reply["workspace_terms"], "workspace terms") != terms
                 or uint(reply["workspace_encodings"], "workspace encodings") != terms * (2 if backend in (4, 5, 6, 7) else 1)
                 or uint(reply["workspace_buckets"], "workspace buckets") != ({1: 31, 2: 32, 3: 64, 4: 64, 5: 128, 6: 64, 7: 128, 8: 32}[backend] if aggregate_work else 0)
-                or bool(uint(reply["workspace_bytes"], "workspace bytes")) != aggregate_work):
+                or (aggregate_work and workspace_bytes == 0)
+                or (not aggregate_work and not independent_scratch and workspace_bytes != 0)):
             raise ValueError("Schnorr workspace validation mismatch")
         work = {k: v for k, v in reply.items() if k not in ("ok", "error", "verified", "item_errors", "body_instructions")}
         return reply["body_instructions"], work
@@ -749,7 +753,7 @@ def render(sources, rows, repo_root):
     symmetric = [r for r in rows if r.status == "measured" and r.evidence.kind == "fresh-symmetric" and r.params.get("pattern") == "valid" and r.role == "primary"]
     if any(s.kind == "fresh-schnorr" for s in sources):
         output += ["", "## Full incoming-request Schnorr", "",
-                   "Standard BIP340 x-only32 public keys, compact64 signatures and 32-byte messages arrive together, with optional checked even-Y hints. No prior point/key cache is used. Individual verification and prototype transcript-weighted aggregate acceptance remain separate policies. Accepted aggregates do not claim N independent single equations; invalid/mixed aggregate failures include the full per-record fallback. Hint modes, populations and artifacts remain separate.", ""]
+                   "Standard BIP340 x-only32 public keys, compact64 signatures and 32-byte messages arrive together, with optional checked even-Y hints. No prior point/key cache is used. Individual rows may use SIMD and shared within-call normalization while retaining a separate exact verdict for every record; their explicit scratch is reported. Individual verification and prototype transcript-weighted aggregate acceptance remain separate policies. Accepted aggregates do not claim N independent single equations; invalid/mixed aggregate failures include the full per-record fallback. Hint modes, populations and artifacts remain separate.", ""]
         output += table(schnorr) if schnorr else ["Pending: no successful valid full-request Schnorr rows supplied."]
     if any(s.kind == "fresh-symmetric" for s in sources):
         output += ["", "## Full incoming-request AEAD", "",

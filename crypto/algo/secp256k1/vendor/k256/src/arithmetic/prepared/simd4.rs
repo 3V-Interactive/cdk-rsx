@@ -9,3 +9,5 @@ mod point;
 pub use equations::{PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace};
 mod msm_points;
 pub use msm_points::{PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
+pub use msm_points::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
+pub use msm_points::PublicSchnorrChunkWorkspace;

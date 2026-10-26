@@ -1,0 +1,27 @@
+{
+  "result": "PASS_NATIVE_PENDING_IC",
+  "parent": "44a24b98439313c9ae1ec59cbc00495335a3d624",
+  "source": "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single/global_z.rs",
+  "source_sha256": "5ead1912e7bf8874bd55ba158c2e4239d1a96cecb665e134abdd8a15fc28a255",
+  "attribute_only_diff_verified": true,
+  "methods": [
+    "Point::double",
+    "Point::add_generator",
+    "Point::matches_original",
+    "Table::new"
+  ],
+  "unchanged_already_inline": [
+    "Point::add_affine",
+    "Point::finish_mixed"
+  ],
+  "native": {
+    "batch": 33,
+    "secp": 60,
+    "log": "/srv/shared/code/newstack/playground/crypto-r12-20261026/single/crypto/tmp/r12-single/global-z-inline-native.log",
+    "log_sha256": "2b971a021c78a3a78f039696388d964db2963849eb5690129df69a3d4ce605a8",
+    "target_mib": 41
+  },
+  "proof": "Math/API/validation/data flow unchanged; exact diff contains only four inline(always) insertions. Original scaling/magnitude proof remains in global-z-receipt.json.",
+  "motivation": "Point (~124B on wasm64) and Option<Table> (~1.4KiB) returns may materialize copies across call boundaries; forcing inline may allow scalar replacement. No win inferred until actual compiled/whole-body-page comparisons.",
+  "remaining_gate": "Root canonical stack/copy inspection and matched N1/N100 IC comparison against first global-Z artifact."
+}

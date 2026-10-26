@@ -1,0 +1,112 @@
+{
+  "owner_comparison_path": "/srv/shared/code/newstack/crypto/tmp/r12-20261026/normal-region-comparison.json",
+  "owner_comparison_sha256": "e343d0c2af3dc206484b4251e8ef056b194206498b878ec5b72258c4d84ba2db",
+  "charge_per_access_or_dirty_region": 80000,
+  "normal_trace_checks": [
+    {
+      "name": "baseline",
+      "prepared_sha256": "b451c7c3eaf1b8520cead143bbce9a68f99b37da771ecae5dddcd6108acb7eb3",
+      "trace_path": "/srv/shared/code/newstack/crypto/bench/results/r12-profile-independent100-20261026/traces/r0000-valid-s0/trace.json.gz",
+      "trace_sha256": "bf0fcd11e63f69154449d3b53ac5f008fa28b332456cb362832f687b3cd9973b",
+      "complete_normal_trace": true,
+      "whole": 165961312,
+      "body": 161744487,
+      "pages": 960000,
+      "accessed": [
+        16,
+        27,
+        28,
+        32,
+        34,
+        35,
+        36
+      ],
+      "dirty": [
+        16,
+        32,
+        34,
+        35,
+        36
+      ],
+      "read_only_regions": [
+        27,
+        28
+      ],
+      "read_write_region_count": 5
+    },
+    {
+      "name": "quad",
+      "prepared_sha256": "02dcf876dc9892d277ee023c7abb193d5143c925dfe48465ea1efa545df20b19",
+      "trace_path": "/srv/shared/code/newstack/crypto/bench/results/r12-combined-screen-independent1-100-20261026/traces/r0001-valid-s0/trace.json.gz",
+      "trace_sha256": "2568f33b9e2a0a0a215b66c874c497204243eb6495481f24848514fe60ff4f31",
+      "complete_normal_trace": true,
+      "whole": 135631247,
+      "body": 131414352,
+      "pages": 1120000,
+      "accessed": [
+        16,
+        27,
+        28,
+        29,
+        30,
+        32,
+        34,
+        35,
+        36
+      ],
+      "dirty": [
+        16,
+        32,
+        34,
+        35,
+        36
+      ],
+      "read_only_regions": [
+        27,
+        28,
+        29,
+        30
+      ],
+      "read_write_region_count": 5
+    },
+    {
+      "name": "dense",
+      "prepared_sha256": "4c5fe56cefa64a2a58582f2b20b065508e99b038648cf870a194338334b80295",
+      "trace_path": "/srv/shared/code/newstack/crypto/bench/results/r12-dense-screen-independent-boundaries-20261026/traces/r0001-valid-s0/trace.json.gz",
+      "trace_sha256": "640786470db1e56e70b16cb9a182f57f08e1e94159f5b34afdedfd91e3c5b516",
+      "complete_normal_trace": true,
+      "whole": 111775874,
+      "body": 107558909,
+      "pages": 1280000,
+      "accessed": [
+        15,
+        16,
+        27,
+        28,
+        29,
+        30,
+        32,
+        34,
+        35,
+        36
+      ],
+      "dirty": [
+        15,
+        16,
+        32,
+        34,
+        35,
+        36
+      ],
+      "read_only_regions": [
+        27,
+        28,
+        29,
+        30
+      ],
+      "read_write_region_count": 6
+    }
+  ],
+  "quad_delta": "Two newly accessed read-only G12 regions29/30; dirty set unchanged.",
+  "dense_delta": "Region15 additionally accessed and dirty, inside the compiled stack window; G12 read-only set unchanged."
+}

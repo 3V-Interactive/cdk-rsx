@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "wasmSha256": "b451c7c3eaf1b8520cead143bbce9a68f99b37da771ecae5dddcd6108acb7eb3",
+  "profilesAudit": "/srv/shared/code/newstack/crypto/bench/results/r12-profile-audit-20261026/qualification.json",
+  "profilesAuditSha256": "00ea911c9d0404fdce38d7a26a72de71deb62cc48bf99eeb97b28f4b8f4c7763",
+  "pairsPins": "/srv/shared/code/newstack/crypto/bench/results/r12-profile-audit-20261026/pair-input-output-pins.json",
+  "pairsPinsSha256": "5a53fe6e225d7bb4915c205b8a22774061d9dd8e98c9d2a42f106d3e2f2070b9",
+  "capturedTraces": 14,
+  "profilePairs": 4,
+  "unmeasuredPrimers": 2,
+  "allOwnedServersClosed": true,
+  "sourceScope": "Top200 queried blocks, source-boundary coverage explicit, bounded/truncated physical stack details. Function-entry calls use the complete profile entry_weight blocks, not sampled source attributions.",
+  "functionEntryCallsCsv": "/srv/shared/code/newstack/crypto/bench/results/r12-profile-audit-20261026/function-entry-calls.csv",
+  "hotFunctionsCsv": "/srv/shared/code/newstack/crypto/bench/results/r12-profile-audit-20261026/hot-functions.csv",
+  "pricingSnapshot": "/srv/shared/code/newstack/crypto/tmp/r12-20261026/ic16-pricing-snapshot.json",
+  "buildState": "No Cargo/build/source changes by this coordinator; waiting for ROOT BUILD GO and all-writer freeze."
+}

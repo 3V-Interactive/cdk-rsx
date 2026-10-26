@@ -70,8 +70,8 @@ fn fresh_schnorr_jacobian_equation_all19_official_vectors_and_exact_signing() {
 }
 
 fn check_equation<const W: usize>(s: &Scalar, public: &AffinePoint, e: &Scalar) {
-    // Independent complete scalar multiplication/addition, without the new
-    // native table, joint recoder or incomplete Jacobian formulas.
+    // Independent complete scalar multiplication/addition, without the shared
+    // denominator table, joint recoder or incomplete Jacobian formulas.
     let expected = ProjectivePoint::GENERATOR * *s - ProjectivePoint::from(*public) * *e;
     let nonce = expected.to_affine();
     let finite = !bool::from(expected.is_identity()) && !bool::from(public.is_identity());
@@ -111,6 +111,7 @@ fn fresh_schnorr_jacobian_equations_zero_identity_full_width_and_split_carries()
         -Scalar::ONE,
         Scalar::from(u64::MAX)
     ];
+    scalars.extend((3u64..16).step_by(2).map(Scalar::from));
     for bit in [63usize, 64, 127, 128, 129, 191, 255] {
         let mut bytes = [0u8; 32];
         bytes[31 - bit / 8] = 1 << (bit % 8);
@@ -140,6 +141,75 @@ fn fresh_schnorr_jacobian_equations_zero_identity_full_width_and_split_carries()
     ] {
         check_equation::<8>(&s, &AffinePoint::GENERATOR, &e);
         check_equation::<12>(&s, &AffinePoint::GENERATOR, &e);
+    }
+}
+
+#[test]
+fn fresh_global_z_matches_rare_nonce_x_above_scalar_order() {
+    let mut encoded = [0u8; 33];
+    encoded[0] = 2;
+    encoded[1..].copy_from_slice(&hex(
+        "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141",
+    ));
+    let point = (0..256)
+        .find_map(|_| {
+            if let Ok(point) = PublicKey::from_sec1_bytes(&encoded) {
+                return Some(*point.as_affine());
+            }
+            for byte in encoded[1..].iter_mut().rev() {
+                let (next, carry) = byte.overflowing_add(1);
+                *byte = next;
+                if !carry {
+                    break;
+                }
+            }
+            None
+        })
+        .expect("a nearby canonical field X has an even curve lift");
+    for w in [8, 12] {
+        let accepted = if w == 8 {
+            ProjectivePoint::verify_schnorr_equation_fresh_vartime::<8>(
+                &Scalar::ZERO,
+                &point,
+                &-Scalar::ONE,
+                &point,
+            )
+        } else {
+            ProjectivePoint::verify_schnorr_equation_fresh_vartime::<12>(
+                &Scalar::ZERO,
+                &point,
+                &-Scalar::ONE,
+                &point,
+            )
+        };
+        assert!(accepted, "R.x is a field element, never reduced modulo n");
+    }
+}
+
+#[test]
+fn fresh_global_z_covers_all_odd_signs_endomorphism_and_scalar_bits() {
+    let public = (ProjectivePoint::GENERATOR * Scalar::from(73u64)).to_affine();
+    let bytes: [u8; 32] = hex("5363AD4CC05C30E0A5261C028812645A122E22EA20816678DF02967C1B23BD72")
+        .try_into()
+        .unwrap();
+    let lambda = Option::<Scalar>::from(Scalar::from_repr(bytes.into())).unwrap();
+    assert_eq!(
+        ProjectivePoint::from(public) * lambda,
+        ProjectivePoint::from(public).endomorphism()
+    );
+    for odd in (1u64..16).step_by(2) {
+        let scalar = Scalar::from(odd);
+        for coefficient in [scalar, -scalar, scalar * lambda, -scalar * lambda] {
+            check_equation::<8>(&Scalar::ZERO, &public, &-coefficient);
+            check_equation::<12>(&Scalar::ZERO, &public, &-coefficient);
+        }
+    }
+    for bit in 0..256usize {
+        let mut bytes = [0u8; 32];
+        bytes[31 - bit / 8] = 1 << (bit % 8);
+        let scalar = Option::<Scalar>::from(Scalar::from_repr(bytes.into())).unwrap();
+        check_equation::<8>(&scalar, &public, &-scalar);
+        check_equation::<12>(&scalar, &public, &-scalar);
     }
 }
 
