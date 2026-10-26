@@ -52,10 +52,19 @@ export async function loadArtifact(path) {
   const interop = ['interop_signatures', 'interop_x25519'];
   const present = iface.methods.filter(method => interop.includes(method.name)).map(method => method.name);
   assert.ok(present.length === 0 || present.length === interop.length, 'Interop fixture endpoints must appear together');
-  assert.deepEqual(iface.methods.map(method => method.name).sort(), [...names, ...present].sort());
+  const radix = ['fresh_schnorr_radix_query', 'fresh_schnorr_radix_verify'];
+  const radixPresent = iface.methods.filter(method => radix.includes(method.name)).map(method => method.name);
+  assert.ok(radixPresent.length === 0 || radixPresent.length === radix.length,
+    'Radix experiment endpoints must appear together');
+  assert.deepEqual(iface.methods.map(method => method.name).sort(), [...names, ...present, ...radixPresent].sort());
   for (const method of iface.methods) {
-    assert.equal(method.mode, ['cases', 'footprint'].includes(method.name) ? 'query' : 'update');
-    if (interop.includes(method.name)) {
+    assert.equal(method.mode, ['cases', 'footprint', radix[0]].includes(method.name) ? 'query' : 'update');
+    if (radix.includes(method.name)) {
+      assert.equal(method.requestBytes, 32768);
+      assert.equal(method.responseBytes, 32768);
+      assert.equal(method.requestDepth, 16);
+      assert.equal(method.requestNodes, 4 * (105 * 200 + 8));
+    } else if (interop.includes(method.name)) {
       assert.equal(method.requestBytes, 2 * 1024 * 1024);
       assert.equal(method.responseBytes, 2 * 1024 * 1024);
       assert.equal(method.requestDepth, 16);

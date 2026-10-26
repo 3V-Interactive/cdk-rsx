@@ -66,7 +66,7 @@ pub struct Stats {
     pub affine_z1_lanes: usize,
 }
 
-fn prepare_terms(terms: &[Term], scratch: &mut Workspace<'_>, config: Config) {
+fn prepare_terms(terms: &[Term], scratch: &mut Workspace<'_>, config: Config, bits: usize) {
     for first in (0..terms.len()).step_by(4) {
         let points = core::array::from_fn(|lane| {
             terms
@@ -103,7 +103,7 @@ fn prepare_terms(terms: &[Term], scratch: &mut Workspace<'_>, config: Config) {
                 let bytes = &mut scratch.encodings[i];
                 bytes[0] = 0;
                 bytes[1..].copy_from_slice(&term.scalar.to_bytes());
-                msm::recenter(bytes, usize::from(config.window.bits()), 257);
+                msm::recenter(bytes, usize::from(config.window.bits()), bits);
             }
         }
     }
@@ -240,22 +240,77 @@ pub fn weighted_msm_with_stats_vartime(
     // generator term. Above eight inputs per bucket, first affine updates are
     // a small fraction of work. Select once so the dense kernel has no
     // coordinate classification or policy branch inside its loops.
+    let bits = if config.glv { 129 } else { 257 };
     if config.encodings(terms.len()) <= 8 * config.buckets() {
-        weighted_msm_bucket_chains::<true>(terms, scratch, config)
+        weighted_msm_bucket_chains::<true>(terms, scratch, config, bits)
     } else {
-        weighted_msm_bucket_chains::<false>(terms, scratch, config)
+        weighted_msm_bucket_chains::<false>(terms, scratch, config, bits)
+    }
+}
+
+/// Compute an exact public MSM with nonnegative integer scalars below
+/// `2^scalar_bits`. The width is checked against every canonical scalar before
+/// any recoding; high bits are never truncated. Width zero admits only zero.
+/// Negative contributions must use a negated point with a positive scalar,
+/// rather than the full-width residue `n-r`. This path performs no GLV split.
+pub fn weighted_msm_bounded_vartime(
+    terms: &[Term],
+    scratch: &mut Workspace<'_>,
+    window: Window,
+    scalar_bits: usize,
+) -> Result<PublicSimdPoint, msm::Error> {
+    weighted_msm_bounded_with_stats_vartime(terms, scratch, window, scalar_bits)
+        .map(|(point, _)| point)
+}
+
+pub fn weighted_msm_bounded_with_stats_vartime(
+    terms: &[Term],
+    scratch: &mut Workspace<'_>,
+    window: Window,
+    scalar_bits: usize,
+) -> Result<(PublicSimdPoint, Stats), msm::Error> {
+    if scalar_bits > 256 {
+        return Err(msm::Error::ScalarBits);
+    }
+    let config = Config { window, glv: false };
+    if !scratch.supports(terms.len(), config) {
+        return Err(msm::Error::Capacity);
+    }
+    // Scalar is a canonical field element, but a narrower schedule still needs
+    // an explicit integer bound. Include partial bytes as well as whole bytes.
+    let unused = 256 - scalar_bits;
+    let whole = unused / 8;
+    let partial = unused % 8;
+    for term in terms {
+        let bytes = term.scalar.to_bytes();
+        if bytes[..whole].iter().any(|byte| *byte != 0)
+            || partial != 0 && bytes[whole] >> (8 - partial) != 0
+        {
+            return Err(msm::Error::ScalarRange);
+        }
+    }
+    // At least two leading zero bits keep the final signed digit nonnegative
+    // even when the preceding digit carries. One leading zero is insufficient
+    // if a window ends there: e.g. 127 at W4 otherwise becomes [-1,-8] with an
+    // unconsumed carry. Rounding this width to windows adds a group only when
+    // (scalar_bits+1) is exactly divisible by the window width.
+    let bits = scalar_bits + 2;
+    if terms.len() <= 8 * config.buckets() {
+        weighted_msm_bucket_chains::<true>(terms, scratch, config, bits)
+    } else {
+        weighted_msm_bucket_chains::<false>(terms, scratch, config, bits)
     }
 }
 
 // Each descriptor is (affine index << 1) | sign. 2002 GLV slots fit in
 // u16 without using the sentinel; links always point to an earlier input.
 const NO_LINK: u16 = u16::MAX;
-const _: () = assert!(4 * msm::MAX_TERMS < u16::MAX as usize);
+const _: () = assert!(8 * msm::MAX_TERMS < u16::MAX as usize);
 
-fn accumulate_chains<const AFFINITY: bool>(
+fn accumulate_chains<const AFFINITY: bool, const HEADS: usize, const LINKS: usize>(
     scratch: &mut Workspace<'_>,
-    heads: &mut [u16; 128],
-    links: &[u16; 2 * msm::MAX_TERMS],
+    heads: &mut [u16; HEADS],
+    links: &[u16; LINKS],
     highest: usize,
     stats: &mut Stats,
 ) {
@@ -355,14 +410,14 @@ fn weighted_msm_bucket_chains<const AFFINITY: bool>(
     terms: &[Term],
     scratch: &mut Workspace<'_>,
     config: Config,
+    bits: usize,
 ) -> Result<(PublicSimdPoint, Stats), msm::Error> {
     if !scratch.supports(terms.len(), config) {
         return Err(msm::Error::Capacity);
     }
-    prepare_terms(terms, scratch, config);
+    prepare_terms(terms, scratch, config, bits);
     let used = config.encodings(terms.len());
     let width = usize::from(config.window.bits());
-    let bits = if config.glv { 129usize } else { 257usize };
     let groups = bits.div_ceil(width);
     // 4004 public stack bytes, initialized once. Each window's fresh heads can
     // reach only links written for that window; no prior-call data is reused.
@@ -415,7 +470,9 @@ fn weighted_msm_bucket_chains<const AFFINITY: bool>(
                 heads[index] = ((i as u16) << 1) | u16::from(negative);
             }
         }
-        accumulate_chains::<AFFINITY>(scratch, &mut heads, &links, highest, &mut stats);
+        accumulate_chains::<AFFINITY, 128, { 2 * msm::MAX_TERMS }>(
+            scratch, &mut heads, &links, highest, &mut stats,
+        );
         let mut running = PublicSimdPoint4::identity();
         let mut sums = PublicSimdPoint4::identity();
         for block in (0..highest.div_ceil(4)).rev() {
@@ -436,6 +493,160 @@ fn weighted_msm_bucket_chains<const AFFINITY: bool>(
     Ok((result.sum_lanes(), stats))
 }
 
+/// Four radix-column MSMs over the same public bases, with an independent
+/// bucket bank and result in each lane. Output lane `l < column_count` is
+/// `sum_i digit(scalar_i, first_column+l, digit_bits) * point_i`; unused lanes
+/// are identities. Unlike the ordinary MSM, these lanes are never summed.
+///
+/// Requires four encodings and four affine slots per input term, plus four
+/// times the ordinary signed-window bucket capacity. Scalar digit extraction
+/// is exact integer decomposition, without field reduction. Digit widths are
+/// 1..=256 and the selected columns must lie inside the scalar's radix layout.
+pub fn weighted_msm_radix4_vartime(
+    terms: &[Term],
+    scratch: &mut Workspace<'_>,
+    window: Window,
+    digit_bits: usize,
+    first_column: usize,
+    column_count: usize,
+) -> Result<[PublicSimdPoint; 4], msm::Error> {
+    weighted_msm_radix4_with_stats_vartime(
+        terms,
+        scratch,
+        window,
+        digit_bits,
+        first_column,
+        column_count,
+    )
+    .map(|(points, _)| points)
+}
+
+pub fn weighted_msm_radix4_with_stats_vartime(
+    terms: &[Term],
+    scratch: &mut Workspace<'_>,
+    window: Window,
+    digit_bits: usize,
+    first_column: usize,
+    column_count: usize,
+) -> Result<([PublicSimdPoint; 4], Stats), msm::Error> {
+    if digit_bits == 0 || digit_bits > 256 {
+        return Err(msm::Error::ScalarBits);
+    }
+    let columns = 256usize.div_ceil(digit_bits);
+    if column_count > 4 || first_column > columns || column_count > columns - first_column {
+        return Err(msm::Error::ScalarBits);
+    }
+    let width = usize::from(window.bits());
+    let buckets = 1usize << (width - 1);
+    if terms.len() > msm::MAX_TERMS
+        || scratch.encodings.len() < 4 * terms.len()
+        || scratch.affine.len() < 4 * terms.len()
+        || scratch.buckets.len() < 4 * buckets
+    {
+        return Err(msm::Error::Capacity);
+    }
+    if column_count == 0 {
+        return Ok(([PublicSimdPoint::IDENTITY; 4], Stats::default()));
+    }
+    for (i, term) in terms.iter().enumerate() {
+        let affine = PublicSimdAffine::from_affine(&term.point);
+        let bytes: [u8; 32] = term.scalar.to_bytes().into();
+        for lane in 0..column_count {
+            let input = 4 * i + lane;
+            scratch.affine[input] = affine;
+            scratch.encodings[input] =
+                radix_digit(&bytes, (first_column + lane) * digit_bits, digit_bits);
+            msm::recenter(&mut scratch.encodings[input], width, digit_bits + 2);
+        }
+    }
+    // The same two leading zero bits as the checked bounded MSM ensure that
+    // no carry survives the last centered digit, at every window alignment.
+    let bits = digit_bits + 2;
+    let groups = bits.div_ceil(width);
+    let mut links = [NO_LINK; 4 * msm::MAX_TERMS];
+    let mut result = PublicSimdPoint4::identity();
+    let mut stats = Stats {
+        prepared_affines: terms.len() * column_count,
+        ..Stats::default()
+    };
+    for group in (0..groups).rev() {
+        stats.groups += 1;
+        for _ in 0..width {
+            result = result.double();
+        }
+        let mut occupied = [0u64; 8];
+        let mut heads = [NO_LINK; 512];
+        let mut highest = 0;
+        for i in 0..terms.len() {
+            for lane in 0..column_count {
+                let input = 4 * i + lane;
+                let digit = msm::digit(&scratch.encodings[input], group * width, width);
+                let negative = digit & (1 << (width - 1)) != 0;
+                let magnitude = if negative {
+                    (1 << width) - digit
+                } else {
+                    digit
+                };
+                if magnitude == 0 {
+                    continue;
+                }
+                // Bank l is bucket slots l,4+l,8+l,..., so descending SIMD
+                // bucket reduction preserves one exact column in every lane.
+                let index = 4 * (magnitude - 1) + lane;
+                let bit = 1u64 << (index % 64);
+                if occupied[index / 64] & bit == 0 {
+                    scratch.buckets[index] =
+                        PublicSimdPoint::from_affine(&scratch.affine[input], negative);
+                    occupied[index / 64] |= bit;
+                    highest = highest.max(index + 1);
+                    stats.first_assignments += 1;
+                } else {
+                    links[input] = heads[index];
+                    heads[index] = ((input as u16) << 1) | u16::from(negative);
+                }
+            }
+        }
+        if terms.len() <= 8 * buckets {
+            accumulate_chains::<true, 512, { 4 * msm::MAX_TERMS }>(
+                scratch, &mut heads, &links, highest, &mut stats,
+            );
+        } else {
+            accumulate_chains::<false, 512, { 4 * msm::MAX_TERMS }>(
+                scratch, &mut heads, &links, highest, &mut stats,
+            );
+        }
+        let mut running = PublicSimdPoint4::identity();
+        let mut sums = PublicSimdPoint4::identity();
+        for block in (0..highest.div_ceil(4)).rev() {
+            let first = 4 * block;
+            let indices = [first, first + 1, first + 2, first + 3];
+            let mask = ((occupied[block / 16] >> (4 * (block % 16))) & 15) as u8;
+            let points = PublicSimdPoint4::gather_masked(scratch.buckets, &indices, mask);
+            running = running.add(&points);
+            sums = sums.add(&running);
+            stats.bucket_blocks += 1;
+        }
+        result = result.add(&sums);
+    }
+    Ok((result.to_points(), stats))
+}
+
+fn radix_digit(bytes: &[u8; 32], offset: usize, bits: usize) -> EncodedScalar {
+    let mut digit = [0; msm::ENCODING_BYTES];
+    let available = bits.min(256 - offset);
+    for output in 0..available.div_ceil(8) {
+        let source = offset / 8 + output;
+        let shift = offset % 8;
+        let mut value = bytes[31 - source] >> shift;
+        if shift != 0 && source < 31 {
+            value |= bytes[30 - source] << (8 - shift);
+        }
+        let live = (available - 8 * output).min(8);
+        digit[32 - output] = value & (0xff >> (8 - live));
+    }
+    digit
+}
+
 #[cfg(test)]
 fn weighted_msm_scheduled_vartime<
     const DEFER: bool,
@@ -449,7 +660,7 @@ fn weighted_msm_scheduled_vartime<
     if !scratch.supports(terms.len(), config) {
         return Err(msm::Error::Capacity);
     }
-    prepare_terms(terms, scratch, config);
+    prepare_terms(terms, scratch, config, if config.glv { 129 } else { 257 });
     let used = config.encodings(terms.len());
     let width = usize::from(config.window.bits());
     let bits = if config.glv { 129usize } else { 257usize };
@@ -668,3 +879,337 @@ pub fn verify_hinted_batch(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod bounded_tests {
+    use super::*;
+    use k256::elliptic_curve::{
+        PrimeField,
+        group::{Group, prime::PrimeCurveAffine},
+    };
+    use k256::{ProjectivePoint, Scalar};
+    use std::{vec, vec::Vec};
+
+    fn with_scratch<T>(
+        count: usize,
+        window: Window,
+        columns: bool,
+        run: impl FnOnce(&mut Workspace<'_>) -> T,
+    ) -> T {
+        let factor = if columns { 4 } else { 1 };
+        let mut encodings = vec![[0xff; msm::ENCODING_BYTES]; factor * count];
+        let mut affine = vec![PublicSimdAffine::IDENTITY; factor * count];
+        let mut buckets = vec![PublicSimdPoint::IDENTITY; factor * (1usize << (window.bits() - 1))];
+        run(&mut Workspace {
+            encodings: &mut encodings,
+            affine: &mut affine,
+            buckets: &mut buckets,
+        })
+    }
+
+    fn maximal(bits: usize) -> Scalar {
+        if bits == 256 {
+            return -Scalar::ONE;
+        }
+        let mut bytes = [0u8; 32];
+        for bit in 0..bits {
+            bytes[31 - bit / 8] |= 1 << (bit % 8);
+        }
+        Scalar::from_repr(bytes.into()).unwrap()
+    }
+
+    fn original_terms(count: usize) -> Vec<Term> {
+        (0..count)
+            .map(|i| {
+                let mut bytes = [0u8; 32];
+                for (j, byte) in bytes.iter_mut().enumerate() {
+                    *byte = (i.wrapping_mul(73) + j * 109 + 17) as u8;
+                }
+                bytes[0] &= 0x7f;
+                let scalar = match i % 7 {
+                    0 => Scalar::ZERO,
+                    1 => -Scalar::ONE,
+                    _ => Scalar::from_repr(bytes.into()).unwrap(),
+                };
+                let point = match i % 5 {
+                    0 => ProjectivePoint::IDENTITY,
+                    1 => ProjectivePoint::GENERATOR,
+                    2 => -ProjectivePoint::GENERATOR,
+                    _ => ProjectivePoint::GENERATOR * Scalar::from((i % 13 + 1) as u64),
+                };
+                Term {
+                    point: point.to_affine(),
+                    scalar,
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    fn bounded_widths_keep_signed_carry_and_match_exact_group_arithmetic() {
+        for bits in [
+            0, 1, 4, 5, 6, 7, 8, 9, 13, 16, 31, 32, 127, 128, 129, 141, 148, 163, 173, 180, 195,
+            255, 256,
+        ] {
+            let terms: Vec<_> = original_terms(17)
+                .into_iter()
+                .enumerate()
+                .map(|(i, term)| Term {
+                    scalar: if i % 3 == 0 {
+                        Scalar::ZERO
+                    } else {
+                        maximal(bits)
+                    },
+                    ..term
+                })
+                .collect();
+            let expected = terms.iter().fold(ProjectivePoint::IDENTITY, |sum, term| {
+                sum + term.point * term.scalar
+            });
+            for w in [5, 6, 7] {
+                let window = Window::new(w).unwrap();
+                with_scratch(terms.len(), window, false, |scratch| {
+                    for population in [&terms[..0], &terms[..1], &terms[..3], &terms[..]] {
+                        let (actual, stats) = weighted_msm_bounded_with_stats_vartime(
+                            population, scratch, window, bits,
+                        )
+                        .unwrap();
+                        let oracle = if population.len() == terms.len() {
+                            expected
+                        } else {
+                            population
+                                .iter()
+                                .fold(ProjectivePoint::IDENTITY, |sum, term| {
+                                    sum + term.point * term.scalar
+                                })
+                        };
+                        assert_eq!(actual.to_projective(), oracle, "bits{bits}/w{w}");
+                        assert_eq!(stats.groups, (bits + 2).div_ceil(usize::from(w)));
+                        assert_eq!(stats.prepared_affines, population.len());
+                    }
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn all_bounded_width_window_alignments_preserve_maximal_integer_carry() {
+        // Exercise every possible top-window alignment, including the real
+        // certificate bounds 173/W6 and 195/W7. A single nonidentity base makes
+        // a dropped final carry observable rather than allowing cancellation.
+        for scalar_bits in 0..=256 {
+            let scalar = maximal(scalar_bits);
+            let term = Term {
+                point: AffinePoint::GENERATOR,
+                scalar,
+            };
+            let expected = ProjectivePoint::GENERATOR * scalar;
+            for width in 2..=8 {
+                let window = Window::new(width).unwrap();
+                with_scratch(1, window, true, |scratch| {
+                    let (actual, stats) = weighted_msm_bounded_with_stats_vartime(
+                        &[term],
+                        scratch,
+                        window,
+                        scalar_bits,
+                    )
+                    .unwrap();
+                    assert_eq!(
+                        actual.to_projective(),
+                        expected,
+                        "bounded bits{scalar_bits}/w{width}"
+                    );
+                    assert_eq!(stats.groups, (scalar_bits + 2).div_ceil(usize::from(width)));
+                    if scalar_bits != 0 {
+                        let count = 256usize.div_ceil(scalar_bits).min(4);
+                        let (columns, stats) = weighted_msm_radix4_with_stats_vartime(
+                            &[term],
+                            scratch,
+                            window,
+                            scalar_bits,
+                            0,
+                            count,
+                        )
+                        .unwrap();
+                        assert_eq!(
+                            columns[0].to_projective(),
+                            expected,
+                            "radix4 bits{scalar_bits}/w{width}"
+                        );
+                        assert!(columns[1..].iter().all(PublicSimdPoint::is_identity));
+                        assert_eq!(stats.groups, (scalar_bits + 2).div_ceil(usize::from(width)));
+                    }
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn bounded_rejects_high_bits_and_full_width_negative_residues() {
+        let window = Window::new(6).unwrap();
+        with_scratch(2, window, false, |scratch| {
+            for bits in [0, 1, 7, 8, 31, 32, 127, 128, 141, 148, 163, 255] {
+                let mut bytes = [0u8; 32];
+                bytes[31 - bits / 8] = 1 << (bits % 8);
+                let term = Term {
+                    point: AffinePoint::GENERATOR,
+                    scalar: Scalar::from_repr(bytes.into()).unwrap(),
+                };
+                assert!(matches!(
+                    weighted_msm_bounded_vartime(&[term], scratch, window, bits),
+                    Err(msm::Error::ScalarRange)
+                ));
+            }
+            assert!(matches!(
+                weighted_msm_bounded_vartime(&[], scratch, window, 257),
+                Err(msm::Error::ScalarBits)
+            ));
+            let residue = Term {
+                point: AffinePoint::GENERATOR,
+                scalar: -Scalar::ONE,
+            };
+            assert!(matches!(
+                weighted_msm_bounded_vartime(&[residue], scratch, window, 128),
+                Err(msm::Error::ScalarRange)
+            ));
+            let negative = Term {
+                point: -AffinePoint::GENERATOR,
+                scalar: Scalar::ONE,
+            };
+            let actual = weighted_msm_bounded_vartime(&[negative], scratch, window, 1).unwrap();
+            assert_eq!(actual.to_projective(), -ProjectivePoint::GENERATOR);
+            let cancel = Term {
+                point: AffinePoint::GENERATOR,
+                scalar: Scalar::ONE,
+            };
+            assert!(
+                weighted_msm_bounded_vartime(&[negative, cancel], scratch, window, 1)
+                    .unwrap()
+                    .is_identity()
+            );
+            assert!(matches!(
+                weighted_msm_bounded_vartime(&[Term::ZERO; 3], scratch, window, 1),
+                Err(msm::Error::Capacity)
+            ));
+        });
+    }
+
+    fn oracle_digit(scalar: Scalar, offset: usize, width: usize) -> Scalar {
+        let bytes = scalar.to_bytes();
+        let mut digit = Scalar::ZERO;
+        for bit in (offset..(offset + width).min(256)).rev() {
+            digit = digit + digit;
+            if bytes[31 - bit / 8] & (1 << (bit % 8)) != 0 {
+                digit += Scalar::ONE;
+            }
+        }
+        digit
+    }
+
+    #[test]
+    fn radix4_retains_four_independent_outputs_and_clears_unused_lanes() {
+        let terms = original_terms(201);
+        for digit_bits in [1, 8, 13, 16, 32, 64, 255, 256] {
+            let columns = 256usize.div_ceil(digit_bits);
+            for w in [5, 6, 7] {
+                let window = Window::new(w).unwrap();
+                with_scratch(terms.len(), window, true, |scratch| {
+                    for (first, count) in [(0, columns.min(4)), (columns - 1, 1)] {
+                        let actual = weighted_msm_radix4_vartime(
+                            &terms, scratch, window, digit_bits, first, count,
+                        )
+                        .unwrap();
+                        for lane in 0..4 {
+                            let expected = if lane >= count {
+                                ProjectivePoint::IDENTITY
+                            } else {
+                                terms.iter().fold(ProjectivePoint::IDENTITY, |sum, term| {
+                                    sum + term.point
+                                        * oracle_digit(
+                                            term.scalar,
+                                            (first + lane) * digit_bits,
+                                            digit_bits,
+                                        )
+                                })
+                            };
+                            assert_eq!(
+                                actual[lane].to_projective(),
+                                expected,
+                                "b{digit_bits}/w{w}/first{first}/lane{lane}"
+                            );
+                        }
+                    }
+                    assert!(
+                        weighted_msm_radix4_vartime(
+                            &[],
+                            scratch,
+                            window,
+                            digit_bits,
+                            0,
+                            columns.min(4),
+                        )
+                        .unwrap()
+                        .iter()
+                        .all(PublicSimdPoint::is_identity)
+                    );
+                    assert!(
+                        weighted_msm_radix4_vartime(
+                            &terms, scratch, window, digit_bits, columns, 0,
+                        )
+                        .unwrap()
+                        .iter()
+                        .all(PublicSimdPoint::is_identity)
+                    );
+                });
+            }
+        }
+        let window = Window::new(5).unwrap();
+        with_scratch(1, window, true, |scratch| {
+            for (bits, first, count) in [(0, 0, 1), (257, 0, 1), (8, 32, 1), (8, 0, 5)] {
+                assert!(matches!(
+                    weighted_msm_radix4_vartime(&terms[..1], scratch, window, bits, first, count),
+                    Err(msm::Error::ScalarBits)
+                ));
+            }
+            assert!(matches!(
+                weighted_msm_radix4_vartime(&terms[..2], scratch, window, 8, 0, 4),
+                Err(msm::Error::Capacity)
+            ));
+        });
+    }
+
+    #[test]
+    fn public_point_helpers_and_batch_normalization_match_exceptional_group_cases() {
+        let ordinary = [
+            ProjectivePoint::IDENTITY,
+            ProjectivePoint::GENERATOR,
+            -ProjectivePoint::GENERATOR,
+            ProjectivePoint::GENERATOR.double(),
+            ProjectivePoint::GENERATOR.endomorphism(),
+        ];
+        let points = ordinary.map(|point| {
+            PublicSimdPoint::from_affine(&PublicSimdAffine::from_affine(&point.to_affine()), false)
+                .double()
+        });
+        let normalized = PublicSimdPoint::batch_to_affine(&points);
+        for (i, point) in points.iter().enumerate() {
+            assert_eq!(normalized[i], ordinary[i].double().to_affine());
+            assert_eq!(point.negate().to_projective(), -ordinary[i].double());
+            for j in 0..points.len() {
+                let sum = point.add(&points[j]);
+                let expected = (ordinary[i] + ordinary[j]).double();
+                assert_eq!(sum.to_projective(), expected);
+                assert_eq!(sum.is_identity(), bool::from(expected.is_identity()));
+            }
+        }
+        assert!(
+            PublicSimdPoint::batch_to_affine(&[PublicSimdPoint::IDENTITY; 4])
+                .iter()
+                .all(|point| bool::from(point.is_identity()))
+        );
+        assert_eq!(
+            PublicSimdPoint::batch_to_affine::<0>(&[]),
+            [AffinePoint::IDENTITY; 0]
+        );
+    }
+}
