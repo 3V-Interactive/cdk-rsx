@@ -1,0 +1,140 @@
+{
+  "status": "PASS",
+  "files": [
+    {
+      "file": "all-traces.csv",
+      "bytes": 84285,
+      "sha256": "8c4ebc5768b99f0c9295c7d2901953042d2bbb046da08935be857d4042b7b98e"
+    },
+    {
+      "file": "audit-profiles.py",
+      "bytes": 2904,
+      "sha256": "56d335fa7bb94262b18816b37b3f0ebbe01211cd226c0a6026753775cb950211"
+    },
+    {
+      "file": "audit-requests.mjs",
+      "bytes": 4452,
+      "sha256": "af1313f9c11b8540e1099f8ff6ccceee5d36f908fc8b1483f91811eab424bfc0"
+    },
+    {
+      "file": "audit-staged.py",
+      "bytes": 8240,
+      "sha256": "5d44216b654430f303f8ccc67db2950b6d0c79a8029e60ad5f9d69848823533a"
+    },
+    {
+      "file": "catalog.json.gz",
+      "bytes": 85288,
+      "sha256": "0431a13e9b7dd4cb7afa5800306b65c2a129ce70d9dc21311524370103bc46c0"
+    },
+    {
+      "file": "compiled-fixed-review.json",
+      "bytes": 6559,
+      "sha256": "c284bfeffc75ec630d3f2b051029d6fbbc7b41d97a9feff9c4e645a14ea0c12d"
+    },
+    {
+      "file": "compiled-fixed-review.md",
+      "bytes": 1394,
+      "sha256": "c5f2c4d5276e6f87d8349468e43530f590479af6a641a84eb1c9714dffa9fc4d"
+    },
+    {
+      "file": "compiled-selected-review.json",
+      "bytes": 4432,
+      "sha256": "11d45715787fb9b8a39413cd71888824aec4fa3052dbcbb8f86c4faba8756a98"
+    },
+    {
+      "file": "compiled-selected-review.md",
+      "bytes": 1908,
+      "sha256": "df19845fec6dc181142c79524fa5f92eca063acc55aaf81b7f8a0b3f7cbd8689"
+    },
+    {
+      "file": "controls.json",
+      "bytes": 2182,
+      "sha256": "c19d7a150f85490c030dfa56550c0298927b80be5863cdb9da6a07beef68600e"
+    },
+    {
+      "file": "current-source.json",
+      "bytes": 7177,
+      "sha256": "d95e8083c4939256d14830c45e3548a20abf6e827218238ad84131db79cc231f"
+    },
+    {
+      "file": "historical-audit.json",
+      "bytes": 218652,
+      "sha256": "85ec895485f7868329083572979cdd59e4e66676d8f238ac2a54c929e3f88265"
+    },
+    {
+      "file": "native-hash.log.txt.gz",
+      "bytes": 1400,
+      "sha256": "5c49ab0743cd9beb09905881922fcf78b0686f49b610b856be454fa39631ed84",
+      "decompressedBytes": 4192,
+      "decompressedSha256": "d2a5e2b0711672152bf1ba2f4426c5c38c1c4855e4104a1084c21d9f374980d3"
+    },
+    {
+      "file": "native-registry.log.txt.gz",
+      "bytes": 3316,
+      "sha256": "a7d35dedc8c786739accb426d5bcf4299bed65aeea71aa2aa814179f730de214",
+      "decompressedBytes": 18264,
+      "decompressedSha256": "7476cfccbbb68fc1b4946a7705cd6fcd265a6f4ea59dfb50607640a6e11214f7"
+    },
+    {
+      "file": "payload-audit.json",
+      "bytes": 146637,
+      "sha256": "6b91d9f51b8fb802ef7cae5434ef0153933492125bb754d55b03b9dacec7c74a"
+    },
+    {
+      "file": "plan.json",
+      "bytes": 12024,
+      "sha256": "2a6bb98e563ded31dbd9614da1d09c873359e3c109cc2bd3a6c8bb5e228037ec"
+    },
+    {
+      "file": "preflight-failure.json",
+      "bytes": 718,
+      "sha256": "cd53ca9bfdd1674e1c2c25880f4bb31d85f80115442ea6e7f6fbdcb6b897c700"
+    },
+    {
+      "file": "production-source-parity.json",
+      "bytes": 6094,
+      "sha256": "d46ce12167e2cbc5f64bb7b10b943dc116f6ea4d3525b3cc69e12a4dded18c04"
+    },
+    {
+      "file": "profiles-audit.json",
+      "bytes": 57245,
+      "sha256": "6b6236c5b4dadd20a76eee6a8594b18da0ad78f5374fb3581e8bfa04565b6813"
+    },
+    {
+      "file": "publication.json",
+      "bytes": 7177,
+      "sha256": "e58e281628f91319b5b20b757c569fe59c831bfaced1f567d446fd84d09ff092"
+    },
+    {
+      "file": "qualification.json",
+      "bytes": 20881,
+      "sha256": "5bb39d074ae9572e6a32f940f0f4e9a956bbb82a5b0cabda2e12627ad49911cd"
+    },
+    {
+      "file": "servers.json",
+      "bytes": 7274,
+      "sha256": "cc1d633df6571feedeebcc281a6fb5f548a77e5cf430069f8c04257b8d82e096"
+    },
+    {
+      "file": "source-inventory.json.gz",
+      "bytes": 509861,
+      "sha256": "273b120d8add48afe87c3680aa2d10e7af6baa2e5b415bba06b96ee501b7112d"
+    },
+    {
+      "file": "source-review-final.json",
+      "bytes": 5306,
+      "sha256": "a178a990eac13e25aa5da2ef942d15e3f00035d141793dacadc5acc0e8081ab7"
+    },
+    {
+      "file": "staged-audit.json",
+      "bytes": 191815,
+      "sha256": "6924bde756c8c8e77e9b30e04874f8f111c121efed19200a2dfa0021538ea214"
+    },
+    {
+      "file": "verify-publication.mjs",
+      "bytes": 2375,
+      "sha256": "39175679d254a117db95ba110b3afbc484be7a8cd6c93b5f6cf2fce4ea17f27c"
+    }
+  ],
+  "scope": "Compact selected proof/receipts and historical accounting. Native logs losslessly gzip-compressed; canonical artifacts and raw result directories remain preserved at pinned local paths."
+}

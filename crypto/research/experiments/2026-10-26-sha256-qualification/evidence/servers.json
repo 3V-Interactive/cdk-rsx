@@ -1,0 +1,146 @@
+[
+  {
+    "directory": "crypto/bench/results/sha256-selected-primary-pinned-20261026",
+    "pid": 3303485,
+    "exitCode": 0,
+    "binarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "storage": {
+      "kind": "immutable-hardlink",
+      "frozenPath": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "implementation": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+        "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+      }
+    },
+    "shutdownSha256": "15c5b610a542844837592e3738263c2f06acc8e8915706d10e561a71072749a4"
+  },
+  {
+    "directory": "crypto/bench/results/sha256-selected-certification-20261026",
+    "pid": 3303910,
+    "exitCode": 0,
+    "binarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "storage": {
+      "kind": "immutable-hardlink",
+      "frozenPath": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "implementation": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+        "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+      }
+    },
+    "shutdownSha256": "89dba19e3cef9274c6e8c8063fa07aaf0dce1dff2d97bc919ed74cb32fb676e6"
+  },
+  {
+    "directory": "crypto/bench/results/sha256-selected-streaming-20261026",
+    "pid": 3304375,
+    "exitCode": 0,
+    "binarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "storage": {
+      "kind": "immutable-hardlink",
+      "frozenPath": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "implementation": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+        "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+      }
+    },
+    "shutdownSha256": "8041a6fff86c645f1dc496069ad46696b5ebd359894c6a220afeba2d0bdfb837"
+  },
+  {
+    "directory": "crypto/bench/results/sha256-selected-long-single-20261026",
+    "pid": 3304692,
+    "exitCode": 0,
+    "binarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "storage": {
+      "kind": "immutable-hardlink",
+      "frozenPath": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "implementation": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+        "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+      }
+    },
+    "shutdownSha256": "5ad2729e5d7e823c5d6f6999e8134d65e147eedeb897e8ef4e28d4f28013b5ac"
+  },
+  {
+    "directory": "crypto/bench/results/sha256-selected-capacity500-20261026",
+    "pid": 3305268,
+    "exitCode": 0,
+    "binarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "storage": {
+      "kind": "immutable-hardlink",
+      "frozenPath": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "implementation": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+        "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+      }
+    },
+    "shutdownSha256": "bd1fb223c7b024705fb44f766ed7b4300205d1804238505d4c4e4e60a8e9deca"
+  },
+  {
+    "directory": "crypto/bench/results/sha256-selected-diagnostic-counts-20261026",
+    "pid": 3305784,
+    "exitCode": 0,
+    "binarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "storage": {
+      "kind": "immutable-hardlink",
+      "frozenPath": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "implementation": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+        "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+      }
+    },
+    "shutdownSha256": "8ffcda2ca6f76cbe0cb56eefb04d762d95c730603062c10db5d64e3cd3bd9bca"
+  },
+  {
+    "directory": "crypto/bench/results/sha256-selected-raw-compression-20261026",
+    "pid": 3306245,
+    "exitCode": 0,
+    "binarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "storage": {
+      "kind": "immutable-hardlink",
+      "frozenPath": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "implementation": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+        "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+      }
+    },
+    "shutdownSha256": "dd02f2ae423ac07883aa1fb62d8495cd139e0ac9294b7c7ec8f517fd0c814f23"
+  },
+  {
+    "directory": "crypto/bench/results/sha256-selected-profiles100-20261026",
+    "pid": 3306826,
+    "exitCode": 0,
+    "binarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "storage": {
+      "kind": "immutable-hardlink",
+      "frozenPath": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "implementation": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+        "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+      }
+    },
+    "shutdownSha256": "225e21d2b736d634dd61fd255610f7b7dac2d90e5ab5819abb74e4a2f9152828"
+  },
+  {
+    "directory": "/srv/shared/code/newstack/crypto/bench/results/sha256-selected-schnorr-controls-20261026",
+    "pid": 3308305,
+    "exitCode": 0,
+    "binarySha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "storage": {
+      "kind": "immutable-hardlink",
+      "frozenPath": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+      "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+      "implementation": {
+        "path": "/srv/shared/code/newstack/tests/pocketic/binary.mjs",
+        "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+      }
+    },
+    "shutdownSha256": "16decf557be329bc3701ec81f5311745c344dd5c40cd79b0b48b770a4693716c"
+  }
+]

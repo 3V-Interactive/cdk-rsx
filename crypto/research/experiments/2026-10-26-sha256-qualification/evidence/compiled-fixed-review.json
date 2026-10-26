@@ -1,0 +1,123 @@
+{
+  "status": "PASS_BOUNDED_FIXED_ARTIFACT_CODEGEN_GATE",
+  "artifact": "/srv/shared/code/newstack/playground/sha256-opt-20261026/combined/crypto/bench/artifacts/sha256-combined-fixed-20261026",
+  "prepared_sha256": "2b11cdd2795652f0920971de3ae0ebdba26741c34eb73f2f4d0b9c9f857f036f",
+  "raw_sha256": "b7cff5be5f59c2893a5f27cfb65b85696a0bca55d1bad7d212032aa09fbdd164",
+  "origin_sha256": "c5bd6ac72489031e80eb86d6a31d21ccd32b5abca6cf7ee9d75d61c0e6aa7233",
+  "publisher_build_verification": {
+    "path": "/srv/shared/code/newstack/playground/sha256-opt-20261026/combined/crypto/tmp/sha256-qualification-20261026/fixed-build-verified.json",
+    "sha256": "f268f8efe6913bb61a1d67fa960f950778586e77bb9a67bb12890d5ae8c81e08",
+    "status": "PASS",
+    "source_records": 10431,
+    "source_unchanged": true,
+    "sdk_commit": "33f54b62b46a6693ff6e193a752e052eaa124884",
+    "sdk_clean": true,
+    "private_commit": "70b03ea96d11b154f284826ebb6ebdd1b517f2e4"
+  },
+  "selected_source_inventory": {
+    "path": "crypto/algo/hash/src/sha256_simd4.rs",
+    "sha256": "ff05a3f3c43554731f6306cc11636430949221bbabfd6126afb2fdf56b4cd7e4",
+    "matches_frozen_fix_git_blob": true
+  },
+  "evidence": [
+    {
+      "path": "/srv/shared/code/newstack/playground/sha256-opt-20261026/review/fixed-compiled-extraction.json",
+      "sha256": "e6f83b9edff1aee95aed1ac33e222cdc7ad5c2a8cdf78bbfe76b01f04d024824"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/sha256-opt-20261026/review/fixed-inplace-context-wipes.json",
+      "sha256": "e7377130626e8884f122c224b48d5a22e607f754badde1dba30b157e7e20261d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/sha256-opt-20261026/review/fixed-body-relocation-parity.json",
+      "sha256": "0cc4a6c2a7ec285f354de0450f11f053447c54030a2a6566edbf0c4dedfbdb3e"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/sha256-opt-20261026/review/compiled-876d7b94-review.json",
+      "sha256": "3ad3339a4a0837448b0ced6ebb43055858e8ea6a56b50de0fd7d5f0e6e2cce2c"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/sha256-opt-20261026/review/compiled-876d7b94-locals-and-sources.json",
+      "sha256": "a91db460fef794e2a84e2954d5616bf71ace99414e4aa2f8cb063539fb92773d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/sha256-opt-20261026/review/sha-sms4-context-wipes.json",
+      "sha256": "3d4f2007ffe289f087a8ed802aa937a51f993779414b7d3e1b6b91d0c8146ea8"
+    }
+  ],
+  "closed_finding": {
+    "old_artifact": "876d7b942e7548507dd5fcf7d8472454d666d20ec5cefdfbe187527b4235fe4d",
+    "old_wrapper_frame": 832,
+    "old_populated_internal_copy_bytes": 416,
+    "fixed_wrapper_index": 1397,
+    "fixed_wrapper_frame": 480,
+    "fixed_wrapper_bulkcopy_sites": 0,
+    "proof": "Original wrapper owner is passed directly toprivatefinish, then its8vectorwords/byte-tail helper/4u64lengths are erased before normalreturn. No surviving second context backing."
+  },
+  "context_cleanup": {
+    "wrapper": "same frame owner, no contextcopy",
+    "snapshot": "one416B borrowed-source clone into432B frame; clone passed directly tofinish and erased inthat slot",
+    "public_finalization": "received owner passed tofinish;16B iterator metadata frame; no bulkcopy; own416Bcontext erased",
+    "exact_owner_wipes": {
+      "word_bytes": 128,
+      "word_offsets": [
+        256,
+        272,
+        288,
+        304,
+        320,
+        336,
+        352,
+        368
+      ],
+      "tail_bytes": 256,
+      "tail_range": [
+        0,
+        256
+      ],
+      "length_bytes": 32,
+      "length_offsets": [
+        384,
+        392,
+        400,
+        408
+      ]
+    },
+    "scope": "Normal returned ownership paths, not abort/trap or caller Rust move copies."
+  },
+  "unchanged_body_gate": {
+    "functions": 17,
+    "byte_identical": 7,
+    "only_resolved_same_callee_call_relocations": 10,
+    "all_other_bytes_identical": true,
+    "inherited": "SHA rounds/vector transforms/other scoped guard andSMS4context wipe facts from876 retained."
+  },
+  "real_simd_facts": {
+    "hash32": "128staticv128.bitselect sites with SIMDadd/xor/unsignedshifts and bigendian transposes; leafbody byte-identicalto876",
+    "sms4": "75v128 and20i32locals,288SIMDunsignedshift sites; body byte-identicalto876, no stackpointer frame and no memory.copy/fill. Four consecutive-block schedules remain virtual locals; scalar chaining serial."
+  },
+  "owned_carrier_facts": [
+    "hash32 final24v128zero stores cover observed[0,384) state/schedule backing.",
+    "hash_equal byte-tail guard is erased through64byte-zero helper iterations over256B; state/schedule wipes retained.",
+    "Direct-word scalar candidates retain64Bpadding wipes and8state-word zeros;96/112B individual frames.",
+    "SMS4finalize/drop retain73literalzero stores covering all104context bytes; snapshot receiving slot is erased.",
+    "Sha256x4privatefinish retains its temporary schedule/snapshot cleanup; caller wrappers now perform context owner cleanup onceafterthe borrowed call."
+  ],
+  "argument_and_output_scope": [
+    "Source and retained compiled unsigned length/shape gates precede output/state mutation; equal/ragged messages keep independent SHA256 digests.",
+    "Raw compressor errors are shape-atomic; sourceblockorder andfeed-forward unchanged.",
+    "Owner actualsetup gates for ragged/streaming/clone/reset/snapshot/opaque unequal-incomplete atomic errors were run on876; exactfixed-artifact execution must still run beforefunctional/performance promotion.",
+    "Max/u64lengthoverflow qualification remains native-only."
+  ],
+  "pending": [
+    "Actual fixed-artifact setup/API and everyfulloutput validation",
+    "Fresh matched fixed-artifact IC whole/body/page/capacity measurements with allcleanup included",
+    "Any publication claim that requires runtime-application integration beyondtheseexperimentalSHAAPIs"
+  ],
+  "limitations": [
+    "Thisisaboundedsource/body/disassembly/owner-wipe review,notformalcryptographicconstant-time,taint,allregister/allframe erasure or cumulativestack proof.",
+    "Individual frame sizes are not peak/cumulative memory bounds; reserved metadata/padding bytes are not asserted zero.",
+    "Ordinary SSA/register/intrinsic-return/move/spill and caller-owned copies remain outsidetheexplicit owned-backing claim; no new known internal populated context-copy blocker remains.",
+    "No Rust build, native candidate tests, Cargo, PIC server or heavy CPU analysis was started. The Heavy16 window review used small changed-function ledgers and byte/call-relocation parity."
+  ]
+}

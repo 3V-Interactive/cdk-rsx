@@ -1,0 +1,10 @@
+{
+  "status": "PRELAUNCH_REJECTED_PRESERVED",
+  "failedOutput": "crypto/bench/results/sha256-selected-primary-20261026",
+  "expectedSha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "externalActualSha256": "d2ec3b795ca528bf27f4cb78d867f7abc31a2ed2c0602c0dd4596bc66777fc87",
+  "selectedVerifiedSource": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+  "newServerStartedByFailure": false,
+  "fallback": "Use the existing separately verified readonly pinned executable as CLI source; same binary bytes/settings/catalog, no pin or host changes.",
+  "time": "2026-10-26T20:43:41.407671+00:00"
+}
