@@ -639,3 +639,8 @@ pub fn verify_batch_prehash<const N: usize>(
     }
     Ok(())
 }
+
+mod simd4;
+pub use simd4::{
+    FreshEcdsaSimdSchedule, Simd4FreshEcdsaWorkspace, verify_fresh_simd4_batch_prehash_with_hints,
+};

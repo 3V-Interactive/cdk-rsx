@@ -16,6 +16,7 @@ zeroize = { version = "=1.9.1", default-features = false }
 rand_core = { version = "=0.6.4", default-features = false }
 
 [features]
+wasm-simd128-verify = ["curve25519-dalek/wasm-simd128-verify"]
 default = ["batch"]
 batch = ["ed25519-dalek/batch"]
 experimental-batch-inversion = ["curve25519-dalek/experimental-montgomery-batch"]
@@ -23,6 +24,7 @@ dalek-serial32 = ["curve25519-dalek/dalek-serial32"]
 dalek-serial64 = ["curve25519-dalek/dalek-serial64"]
 dalek-fiat32 = ["curve25519-dalek/dalek-fiat32"]
 dalek-fiat64 = ["curve25519-dalek/dalek-fiat64"]
+x25519-simd128 = ["curve25519-dalek/experimental-montgomery-simd128"]
 x25519-inline-select = ["curve25519-dalek/experimental-montgomery-inline-select"]
 
 [dev-dependencies]

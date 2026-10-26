@@ -6,6 +6,10 @@ rust-version.workspace = true
 license = "Apache-2.0"
 publish = false
 
+[features]
+default = []
+wasm-msm-simd = []
+
 [dependencies]
 k256 = { version = "=0.13.4", path = "../secp256k1/vendor/k256", default-features = false, features = ["arithmetic", "sha256"] }
 chacha20 = { version = "=0.9.1", default-features = false }

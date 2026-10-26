@@ -1,0 +1,1159 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -134,0 +135,2 @@
++wasm-simd128-field = []
++wasm-simd128-verify = ["wasm-simd128-field", "alloc"]
+--- a/src/backend/serial/mod.rs
++++ b/src/backend/serial/mod.rs
+@@ -21,0 +22,2 @@
++#[cfg(feature = "wasm-simd128-field")]
++pub(crate) mod wasm_simd128;
+--- /dev/null
++++ b/src/backend/serial/wasm_simd128/field.rs
+@@ -0,0 +1,531 @@
++// Public verification only. Four independent field elements per SIMD128 vector.
++// Local adaptation of the vendored Dalek serial32 radix25.5 formulas, BSD-3-Clause.
++// See SIMD128-SOURCE.json and the crate LICENSE.
++use super::lanes::*;
++use crate::field::FieldElement;
++#[derive(Clone, Copy)]
++pub(crate) struct Fe(pub [V; 10]);
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn carry(z: &mut [Wide; 10], i: usize) {
++    let bits = if i % 2 == 0 { 26 } else { 25 };
++    z[i + 1] = wadd(z[i + 1], wshr(z[i], bits));
++    z[i] = wmask(z[i], bits);
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn reduce(mut z: [Wide; 10]) -> Fe {
++    // The exact serial32 carry schedule and bounds, applied independently to
++    // all four u64 lanes. Input products fit u64; the final narrow is exact.
++    carry(&mut z, 0);
++    carry(&mut z, 4);
++    carry(&mut z, 1);
++    carry(&mut z, 5);
++    carry(&mut z, 2);
++    carry(&mut z, 6);
++    carry(&mut z, 3);
++    carry(&mut z, 7);
++    carry(&mut z, 4);
++    carry(&mut z, 8);
++    let c = wshr(z[9], 25);
++    let c19 = wadd(wadd(wshl(c, 4), wshl(c, 1)), c);
++    z[0] = wadd(z[0], c19);
++    z[9] = wmask(z[9], 25);
++    carry(&mut z, 0);
++    Fe(core::array::from_fn(|i| narrow(z[i])))
++}
++impl Fe {
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn zero() -> Self {
++        Self([pack([0; 4]); 10])
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn one() -> Self {
++        let mut x = Self::zero();
++        x.0[0] = pack([1; 4]);
++        x
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn from_fields(x: [&FieldElement; 4]) -> Self {
++        #[cfg(all(curve25519_dalek_bits = "32", not(curve25519_dalek_backend = "fiat")))]
++        {
++            return Self::from_limbs(x.map(|f| &f.0));
++        }
++        #[cfg(not(all(curve25519_dalek_bits = "32", not(curve25519_dalek_backend = "fiat"))))]
++        {
++            let bytes = x.map(FieldElement::as_bytes);
++            let mut shift = 0;
++            Self(core::array::from_fn(|i| {
++                let bits = if i % 2 == 0 { 26 } else { 25 };
++                let value = pack(core::array::from_fn(|lane| {
++                    let mut v = 0u32;
++                    for b in 0..bits {
++                        v |=
++                            (((bytes[lane][(shift + b) / 8] >> ((shift + b) % 8)) & 1) as u32) << b;
++                    }
++                    v
++                }));
++                shift += bits;
++                value
++            }))
++        }
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn fields(&self) -> [FieldElement; 4] {
++        let limbs = self.0.map(unpack);
++        #[cfg(all(curve25519_dalek_bits = "32", not(curve25519_dalek_backend = "fiat")))]
++        {
++            return core::array::from_fn(|lane| {
++                FieldElement::from_limbs(core::array::from_fn(|i| limbs[i][lane]))
++            });
++        }
++        #[cfg(not(all(curve25519_dalek_bits = "32", not(curve25519_dalek_backend = "fiat"))))]
++        {
++            core::array::from_fn(|lane| {
++                let mut h = core::array::from_fn::<u64, 10, _>(|i| limbs[i][lane] as u64);
++                // Serialization only; arithmetic uses the vector carry schedule.
++                for _ in 0..3 {
++                    for i in 0..9 {
++                        let bits = if i % 2 == 0 { 26 } else { 25 };
++                        h[i + 1] += h[i] >> bits;
++                        h[i] &= (1u64 << bits) - 1;
++                    }
++                    h[0] += 19 * (h[9] >> 25);
++                    h[9] &= (1 << 25) - 1;
++                }
++                let mut bytes = [0u8; 32];
++                let mut shift = 0;
++                for i in 0..10 {
++                    let bits = if i % 2 == 0 { 26 } else { 25 };
++                    for b in 0..bits {
++                        bytes[(shift + b) / 8] |= (((h[i] >> b) & 1) as u8) << ((shift + b) % 8);
++                    }
++                    shift += bits;
++                }
++                FieldElement::from_bytes(&bytes)
++            })
++        }
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn add(&self, b: &Self) -> Self {
++        Self(core::array::from_fn(|i| add(self.0[i], b.0[i])))
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn sub(&self, b: &Self) -> Self {
++        let limbs = core::array::from_fn(|i| {
++            let p = if i == 0 {
++                (1u32 << 26) - 19
++            } else if i % 2 == 0 {
++                (1 << 26) - 1
++            } else {
++                (1 << 25) - 1
++            };
++            widen(sub(add(self.0[i], pack([p << 4; 4])), b.0[i]))
++        });
++        reduce(limbs)
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn neg(&self) -> Self {
++        Self::zero().sub(self)
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn select(a: &Self, b: &Self, c: &Self, d: &Self) -> Self {
++        Self(core::array::from_fn(|i| {
++            choose(a.0[i], b.0[i], c.0[i], d.0[i])
++        }))
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn from_limbs(limbs: [&[u32; 10]; 4]) -> Self {
++        Self(core::array::from_fn(|i| {
++            pack(core::array::from_fn(|lane| limbs[lane][i]))
++        }))
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn mul(&self, b: &Self) -> Self {
++        let x = &self.0;
++        let y = &b.0;
++        let x1_2 = add(x[1], x[1]);
++        let x3_2 = add(x[3], x[3]);
++        let x5_2 = add(x[5], x[5]);
++        let x7_2 = add(x[7], x[7]);
++        let x9_2 = add(x[9], x[9]);
++        let y1_19 = scale(y[1], 19);
++        let y2_19 = scale(y[2], 19);
++        let y3_19 = scale(y[3], 19);
++        let y4_19 = scale(y[4], 19);
++        let y5_19 = scale(y[5], 19);
++        let y6_19 = scale(y[6], 19);
++        let y7_19 = scale(y[7], 19);
++        let y8_19 = scale(y[8], 19);
++        let y9_19 = scale(y[9], 19);
++        let z0 = wadd(
++            wadd(
++                wadd(product(x[0], y[0]), product(x1_2, y9_19)),
++                wadd(
++                    product(x[2], y8_19),
++                    wadd(product(x3_2, y7_19), product(x[4], y6_19)),
++                ),
++            ),
++            wadd(
++                wadd(product(x5_2, y5_19), product(x[6], y4_19)),
++                wadd(
++                    product(x7_2, y3_19),
++                    wadd(product(x[8], y2_19), product(x9_2, y1_19)),
++                ),
++            ),
++        );
++        let z1 = wadd(
++            wadd(
++                wadd(product(x[0], y[1]), product(x[1], y[0])),
++                wadd(
++                    product(x[2], y9_19),
++                    wadd(product(x[3], y8_19), product(x[4], y7_19)),
++                ),
++            ),
++            wadd(
++                wadd(product(x[5], y6_19), product(x[6], y5_19)),
++                wadd(
++                    product(x[7], y4_19),
++                    wadd(product(x[8], y3_19), product(x[9], y2_19)),
++                ),
++            ),
++        );
++        let z2 = wadd(
++            wadd(
++                wadd(product(x[0], y[2]), product(x1_2, y[1])),
++                wadd(
++                    product(x[2], y[0]),
++                    wadd(product(x3_2, y9_19), product(x[4], y8_19)),
++                ),
++            ),
++            wadd(
++                wadd(product(x5_2, y7_19), product(x[6], y6_19)),
++                wadd(
++                    product(x7_2, y5_19),
++                    wadd(product(x[8], y4_19), product(x9_2, y3_19)),
++                ),
++            ),
++        );
++        let z3 = wadd(
++            wadd(
++                wadd(product(x[0], y[3]), product(x[1], y[2])),
++                wadd(
++                    product(x[2], y[1]),
++                    wadd(product(x[3], y[0]), product(x[4], y9_19)),
++                ),
++            ),
++            wadd(
++                wadd(product(x[5], y8_19), product(x[6], y7_19)),
++                wadd(
++                    product(x[7], y6_19),
++                    wadd(product(x[8], y5_19), product(x[9], y4_19)),
++                ),
++            ),
++        );
++        let z4 = wadd(
++            wadd(
++                wadd(product(x[0], y[4]), product(x1_2, y[3])),
++                wadd(
++                    product(x[2], y[2]),
++                    wadd(product(x3_2, y[1]), product(x[4], y[0])),
++                ),
++            ),
++            wadd(
++                wadd(product(x5_2, y9_19), product(x[6], y8_19)),
++                wadd(
++                    product(x7_2, y7_19),
++                    wadd(product(x[8], y6_19), product(x9_2, y5_19)),
++                ),
++            ),
++        );
++        let z5 = wadd(
++            wadd(
++                wadd(product(x[0], y[5]), product(x[1], y[4])),
++                wadd(
++                    product(x[2], y[3]),
++                    wadd(product(x[3], y[2]), product(x[4], y[1])),
++                ),
++            ),
++            wadd(
++                wadd(product(x[5], y[0]), product(x[6], y9_19)),
++                wadd(
++                    product(x[7], y8_19),
++                    wadd(product(x[8], y7_19), product(x[9], y6_19)),
++                ),
++            ),
++        );
++        let z6 = wadd(
++            wadd(
++                wadd(product(x[0], y[6]), product(x1_2, y[5])),
++                wadd(
++                    product(x[2], y[4]),
++                    wadd(product(x3_2, y[3]), product(x[4], y[2])),
++                ),
++            ),
++            wadd(
++                wadd(product(x5_2, y[1]), product(x[6], y[0])),
++                wadd(
++                    product(x7_2, y9_19),
++                    wadd(product(x[8], y8_19), product(x9_2, y7_19)),
++                ),
++            ),
++        );
++        let z7 = wadd(
++            wadd(
++                wadd(product(x[0], y[7]), product(x[1], y[6])),
++                wadd(
++                    product(x[2], y[5]),
++                    wadd(product(x[3], y[4]), product(x[4], y[3])),
++                ),
++            ),
++            wadd(
++                wadd(product(x[5], y[2]), product(x[6], y[1])),
++                wadd(
++                    product(x[7], y[0]),
++                    wadd(product(x[8], y9_19), product(x[9], y8_19)),
++                ),
++            ),
++        );
++        let z8 = wadd(
++            wadd(
++                wadd(product(x[0], y[8]), product(x1_2, y[7])),
++                wadd(
++                    product(x[2], y[6]),
++                    wadd(product(x3_2, y[5]), product(x[4], y[4])),
++                ),
++            ),
++            wadd(
++                wadd(product(x5_2, y[3]), product(x[6], y[2])),
++                wadd(
++                    product(x7_2, y[1]),
++                    wadd(product(x[8], y[0]), product(x9_2, y9_19)),
++                ),
++            ),
++        );
++        let z9 = wadd(
++            wadd(
++                wadd(product(x[0], y[9]), product(x[1], y[8])),
++                wadd(
++                    product(x[2], y[7]),
++                    wadd(product(x[3], y[6]), product(x[4], y[5])),
++                ),
++            ),
++            wadd(
++                wadd(product(x[5], y[4]), product(x[6], y[3])),
++                wadd(
++                    product(x[7], y[2]),
++                    wadd(product(x[8], y[1]), product(x[9], y[0])),
++                ),
++            ),
++        );
++        reduce([z0, z1, z2, z3, z4, z5, z6, z7, z8, z9])
++    }
++    #[inline]
++    #[cfg_attr(
++        any(target_arch = "wasm32", target_arch = "wasm64"),
++        target_feature(enable = "simd128")
++    )]
++    pub fn square(&self) -> Self {
++        let x = &self.0;
++        let y = x;
++        let x1_2 = add(x[1], x[1]);
++        let x3_2 = add(x[3], x[3]);
++        let x5_2 = add(x[5], x[5]);
++        let x7_2 = add(x[7], x[7]);
++        let x9_2 = add(x[9], x[9]);
++        let y5_19 = scale(y[5], 19);
++        let y6_19 = scale(y[6], 19);
++        let y7_19 = scale(y[7], 19);
++        let y8_19 = scale(y[8], 19);
++        let y9_19 = scale(y[9], 19);
++        let z0 = wadd(
++            wadd(
++                product(x[0], y[0]),
++                wadd(
++                    wadd(product(x1_2, y9_19), product(x1_2, y9_19)),
++                    wadd(product(x[2], y8_19), product(x[2], y8_19)),
++                ),
++            ),
++            wadd(
++                wadd(product(x3_2, y7_19), product(x3_2, y7_19)),
++                wadd(
++                    wadd(product(x[4], y6_19), product(x[4], y6_19)),
++                    product(x5_2, y5_19),
++                ),
++            ),
++        );
++        let z1 = wadd(
++            wadd(
++                wadd(product(x[0], y[1]), product(x[0], y[1])),
++                wadd(product(x[2], y9_19), product(x[2], y9_19)),
++            ),
++            wadd(
++                wadd(product(x[3], y8_19), product(x[3], y8_19)),
++                wadd(
++                    wadd(product(x[4], y7_19), product(x[4], y7_19)),
++                    wadd(product(x[5], y6_19), product(x[5], y6_19)),
++                ),
++            ),
++        );
++        let z2 = wadd(
++            wadd(
++                wadd(product(x[0], y[2]), product(x[0], y[2])),
++                wadd(
++                    product(x1_2, y[1]),
++                    wadd(product(x3_2, y9_19), product(x3_2, y9_19)),
++                ),
++            ),
++            wadd(
++                wadd(product(x[4], y8_19), product(x[4], y8_19)),
++                wadd(
++                    wadd(product(x5_2, y7_19), product(x5_2, y7_19)),
++                    product(x[6], y6_19),
++                ),
++            ),
++        );
++        let z3 = wadd(
++            wadd(
++                wadd(product(x[0], y[3]), product(x[0], y[3])),
++                wadd(product(x[1], y[2]), product(x[1], y[2])),
++            ),
++            wadd(
++                wadd(product(x[4], y9_19), product(x[4], y9_19)),
++                wadd(
++                    wadd(product(x[5], y8_19), product(x[5], y8_19)),
++                    wadd(product(x[6], y7_19), product(x[6], y7_19)),
++                ),
++            ),
++        );
++        let z4 = wadd(
++            wadd(
++                wadd(product(x[0], y[4]), product(x[0], y[4])),
++                wadd(
++                    wadd(product(x1_2, y[3]), product(x1_2, y[3])),
++                    product(x[2], y[2]),
++                ),
++            ),
++            wadd(
++                wadd(product(x5_2, y9_19), product(x5_2, y9_19)),
++                wadd(
++                    wadd(product(x[6], y8_19), product(x[6], y8_19)),
++                    product(x7_2, y7_19),
++                ),
++            ),
++        );
++        let z5 = wadd(
++            wadd(
++                wadd(product(x[0], y[5]), product(x[0], y[5])),
++                wadd(product(x[1], y[4]), product(x[1], y[4])),
++            ),
++            wadd(
++                wadd(product(x[2], y[3]), product(x[2], y[3])),
++                wadd(
++                    wadd(product(x[6], y9_19), product(x[6], y9_19)),
++                    wadd(product(x[7], y8_19), product(x[7], y8_19)),
++                ),
++            ),
++        );
++        let z6 = wadd(
++            wadd(
++                wadd(product(x[0], y[6]), product(x[0], y[6])),
++                wadd(
++                    wadd(product(x1_2, y[5]), product(x1_2, y[5])),
++                    wadd(product(x[2], y[4]), product(x[2], y[4])),
++                ),
++            ),
++            wadd(
++                product(x3_2, y[3]),
++                wadd(
++                    wadd(product(x7_2, y9_19), product(x7_2, y9_19)),
++                    product(x[8], y8_19),
++                ),
++            ),
++        );
++        let z7 = wadd(
++            wadd(
++                wadd(product(x[0], y[7]), product(x[0], y[7])),
++                wadd(product(x[1], y[6]), product(x[1], y[6])),
++            ),
++            wadd(
++                wadd(product(x[2], y[5]), product(x[2], y[5])),
++                wadd(
++                    wadd(product(x[3], y[4]), product(x[3], y[4])),
++                    wadd(product(x[8], y9_19), product(x[8], y9_19)),
++                ),
++            ),
++        );
++        let z8 = wadd(
++            wadd(
++                wadd(product(x[0], y[8]), product(x[0], y[8])),
++                wadd(
++                    wadd(product(x1_2, y[7]), product(x1_2, y[7])),
++                    wadd(product(x[2], y[6]), product(x[2], y[6])),
++                ),
++            ),
++            wadd(
++                wadd(product(x3_2, y[5]), product(x3_2, y[5])),
++                wadd(product(x[4], y[4]), product(x9_2, y9_19)),
++            ),
++        );
++        let z9 = wadd(
++            wadd(
++                wadd(product(x[0], y[9]), product(x[0], y[9])),
++                wadd(product(x[1], y[8]), product(x[1], y[8])),
++            ),
++            wadd(
++                wadd(product(x[2], y[7]), product(x[2], y[7])),
++                wadd(
++                    wadd(product(x[3], y[6]), product(x[3], y[6])),
++                    wadd(product(x[4], y[5]), product(x[4], y[5])),
++                ),
++            ),
++        );
++        reduce([z0, z1, z2, z3, z4, z5, z6, z7, z8, z9])
++    }
++}
+--- /dev/null
++++ b/src/backend/serial/wasm_simd128/lanes.rs
+@@ -0,0 +1,243 @@
++// Public verification only. Four independent field elements per SIMD128 vector.
++// Local adaptation of the vendored Dalek serial32 radix25.5 formulas, BSD-3-Clause.
++// See SIMD128-SOURCE.json and the crate LICENSE.
++#[cfg(target_arch = "wasm32")]
++use core::arch::wasm32::*;
++#[cfg(target_arch = "wasm64")]
++use core::arch::wasm64::*;
++#[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++pub(crate) type V = v128;
++#[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++pub(crate) type V = [u32; 4];
++#[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++type H = v128;
++#[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++type H = [u64; 2];
++#[derive(Clone, Copy)]
++pub(crate) struct Wide(pub H, pub H);
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn add(a: V, b: V) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        u32x4_add(a, b)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        core::array::from_fn(|i| a[i] + b[i])
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn sub(a: V, b: V) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        u32x4_sub(a, b)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        core::array::from_fn(|i| a[i] - b[i])
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn scale(a: V, b: u32) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        u32x4_mul(a, u32x4_splat(b))
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        core::array::from_fn(|i| a[i] * b)
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn pack(a: [u32; 4]) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        u32x4(a[0], a[1], a[2], a[3])
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        a
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn unpack(a: V) -> [u32; 4] {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        [
++            u32x4_extract_lane::<0>(a),
++            u32x4_extract_lane::<1>(a),
++            u32x4_extract_lane::<2>(a),
++            u32x4_extract_lane::<3>(a),
++        ]
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        a
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn choose(a: V, b: V, c: V, d: V) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        let lo = i32x4_shuffle::<0, 5, 0, 5>(a, b);
++        let hi = i32x4_shuffle::<2, 7, 2, 7>(c, d);
++        i32x4_shuffle::<0, 1, 4, 5>(lo, hi)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        [a[0], b[1], c[2], d[3]]
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn widen(a: V) -> Wide {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        Wide(u64x2_extend_low_u32x4(a), u64x2_extend_high_u32x4(a))
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        Wide([a[0] as u64, a[1] as u64], [a[2] as u64, a[3] as u64])
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn narrow(a: Wide) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        i32x4_shuffle::<0, 2, 4, 6>(a.0, a.1)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        [
++            u32::try_from(a.0[0]).unwrap(),
++            u32::try_from(a.0[1]).unwrap(),
++            u32::try_from(a.1[0]).unwrap(),
++            u32::try_from(a.1[1]).unwrap(),
++        ]
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn product(a: V, b: V) -> Wide {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        // Exact unsigned 32x32 ->64 products. Never replace with low32 mul.
++        Wide(u64x2_extmul_low_u32x4(a, b), u64x2_extmul_high_u32x4(a, b))
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        Wide(
++            [a[0] as u64 * b[0] as u64, a[1] as u64 * b[1] as u64],
++            [a[2] as u64 * b[2] as u64, a[3] as u64 * b[3] as u64],
++        )
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn wadd(a: Wide, b: Wide) -> Wide {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        Wide(u64x2_add(a.0, b.0), u64x2_add(a.1, b.1))
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        Wide(
++            core::array::from_fn(|i| a.0[i] + b.0[i]),
++            core::array::from_fn(|i| a.1[i] + b.1[i]),
++        )
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn wshr(a: Wide, bits: u32) -> Wide {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        Wide(u64x2_shr(a.0, bits), u64x2_shr(a.1, bits))
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        Wide(
++            core::array::from_fn(|i| a.0[i] >> bits),
++            core::array::from_fn(|i| a.1[i] >> bits),
++        )
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn wshl(a: Wide, bits: u32) -> Wide {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        Wide(u64x2_shl(a.0, bits), u64x2_shl(a.1, bits))
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        Wide(
++            core::array::from_fn(|i| a.0[i] << bits),
++            core::array::from_fn(|i| a.1[i] << bits),
++        )
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(crate) fn wmask(a: Wide, bits: u32) -> Wide {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        {
++            let m = u64x2_splat((1u64 << bits) - 1);
++            Wide(v128_and(a.0, m), v128_and(a.1, m))
++        }
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        Wide(
++            core::array::from_fn(|i| a.0[i] & ((1u64 << bits) - 1)),
++            core::array::from_fn(|i| a.1[i] & ((1u64 << bits) - 1)),
++        )
++    }
++}
+--- /dev/null
++++ b/src/backend/serial/wasm_simd128/mod.rs
+@@ -0,0 +1,3 @@
++// Shared fixed-schedule field arithmetic; point scheduling is elsewhere.
++pub(crate) mod field;
++pub(crate) mod lanes;
+--- a/src/edwards.rs
++++ b/src/edwards.rs
+@@ -129,0 +130,14 @@
++#[cfg(feature = "wasm-simd128-verify")]
++mod simd128;
++
++/// One independent public equation for the experimental SIMD128 scheduler.
++#[cfg(feature = "wasm-simd128-verify")]
++#[derive(Clone, Copy)]
++pub struct Simd128Equation {
++    /// Public coefficient of `point`; no secret scalar may be supplied.
++    pub a: Scalar,
++    /// Valid curve point for this record alone.
++    pub point: EdwardsPoint,
++    /// Public coefficient of the standard basepoint.
++    pub b: Scalar,
++}
+@@ -508,0 +523,30 @@
++    /// Four independent public double-scalar multiplications using Wasm SIMD128
++    /// field arithmetic. Native targets execute the same formulas with checked
++    /// scalar-vector lanes for differential tests. This never combines equations
++    /// or changes subgroup/encoding policy. No secret scalar may be passed.
++    #[cfg(feature = "wasm-simd128-verify")]
++    pub fn vartime_double_scalar_mul_basepoint_simd128(
++        a: &[Scalar; 4], points: &[EdwardsPoint; 4], b: &[Scalar; 4],
++    ) -> [EdwardsPoint; 4] {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        unsafe { simd128::mul(a, points, b) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { simd128::mul(a, points, b) }
++    }
++
++    /// Independent double-scalar equations with dense public addition queues.
++    ///
++    /// Admits at most 500 records and returns `None` before allocation otherwise.
++    /// Each record doubles once per bit, completes its A/B additions, then reaches
++    /// the next bit. Queue groups contain distinct accumulator identities. All
++    /// temporary tables, queue buffers and results are allocated within this call.
++    #[cfg(feature = "wasm-simd128-verify")]
++    pub fn vartime_double_scalar_mul_basepoint_simd128_dense(
++        equations: &[Simd128Equation],
++    ) -> Option<alloc::vec::Vec<EdwardsPoint>> {
++        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++        unsafe { simd128::dense::mul(equations) }
++        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++        { simd128::dense::mul(equations) }
++    }
++
+--- /dev/null
++++ b/src/edwards/simd128/dense.rs
+@@ -0,0 +1,135 @@
++//! Dense public addition queues for independent strict equations. A record ID
++//! appears at most once in each phase; A completes before B and both phases
++//! complete before any record begins the next doubling.
++use super::*;
++use crate::{backend::serial::wasm_simd128::lanes, edwards::Simd128Equation, traits::Identity};
++use alloc::{boxed::Box, vec::Vec};
++
++type RawFe = [u32; 10];
++#[derive(Clone, Copy)]
++struct RawPoint([RawFe; 4]);
++#[derive(Clone, Copy)]
++struct RawNiels([RawFe; 4]);
++const ZERO: RawFe = [0; 10];
++const ONE: RawFe = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0];
++const IDENTITY: RawPoint = RawPoint([ZERO, ONE, ONE, ONE]);
++const IDENTITY_NIELS: RawNiels = RawNiels([ONE, ONE, ONE, ZERO]);
++
++struct Workspace {
++    state: Vec<RawPoint>,
++    table: Vec<RawNiels>,
++    an: Vec<[i8; 256]>,
++    bn: Vec<[i8; 256]>,
++    jobs: Vec<usize>,
++}
++
++// Keep only small Vec descriptors in this factory's stack frame. Each backing
++// Vec is initialized directly on the heap; there is no giant boxed array copy.
++#[inline(never)]
++fn allocate(count: usize) -> Box<Workspace> {
++    Box::new(Workspace {
++        state: alloc::vec![IDENTITY;count],
++        table: alloc::vec![IDENTITY_NIELS;16*count],
++        an: Vec::with_capacity(count),
++        bn: Vec::with_capacity(count),
++        jobs: Vec::with_capacity(count),
++    })
++}
++
++simd_fns! {
++fn gather_fe(values: [&RawFe;4]) -> Fe {Fe::from_limbs(values)}
++fn raw_fields(values: [&Fe;4]) -> [RawPoint;4] {
++    let limbs=values.map(|f| f.0.map(lanes::unpack));
++    core::array::from_fn(|lane| RawPoint(core::array::from_fn(|coord| core::array::from_fn(|limb| limbs[coord][limb][lane]))))
++}
++fn gather_point(state: &[RawPoint], ids: &[usize]) -> Completed {
++    let rows=core::array::from_fn::<_,4,_>(|lane| ids.get(lane).map_or(&IDENTITY,|id|&state[*id]));
++    Completed {
++        x:gather_fe(rows.map(|p|&p.0[0])),y:gather_fe(rows.map(|p|&p.0[1])),
++        z:gather_fe(rows.map(|p|&p.0[2])),t:gather_fe(rows.map(|p|&p.0[3])),
++    }
++}
++fn scatter_point(state: &mut [RawPoint], ids: &[usize], value: &Completed) {
++    let values=raw_fields([&value.x,&value.y,&value.z,&value.t]);
++    for (lane,id) in ids.iter().enumerate() {state[*id]=values[lane];}
++}
++fn gather_niels(table: &[RawNiels], ids: &[usize], digits: [i8;4]) -> Niels {
++    let rows=core::array::from_fn::<_,4,_>(|lane| ids.get(lane).map_or(&IDENTITY_NIELS,|id|{
++        let d=digits[lane];
++        let index=if d>0 {(d as usize)/2} else {8+(d.unsigned_abs() as usize)/2};
++        &table[16*id+index]
++    }));
++    Niels {
++        plus:gather_fe(rows.map(|p|&p.0[0])),minus:gather_fe(rows.map(|p|&p.0[1])),
++        z:gather_fe(rows.map(|p|&p.0[2])),t2d:gather_fe(rows.map(|p|&p.0[3])),
++    }
++}
++fn prepare_tables(equations: &[Simd128Equation], table: &mut [RawNiels]) {
++    for (group_index, group) in equations.chunks(4).enumerate() {
++        let points=core::array::from_fn(|lane|group.get(lane).map_or(EdwardsPoint::identity(),|e|e.point));
++        let point=Extended::from_points(&points);
++        let twice=point.projective().double().extended();
++        let mut previous=point.niels();
++        for odd in 0..8 {
++            if odd>0 {previous=twice.add(&previous).extended().niels();}
++            let negative=previous.neg();
++            let pos=raw_fields([&previous.plus,&previous.minus,&previous.z,&previous.t2d]);
++            let neg=raw_fields([&negative.plus,&negative.minus,&negative.z,&negative.t2d]);
++            for lane in 0..group.len() {
++                let start=(4*group_index+lane)*16;
++                table[start+odd]=RawNiels(pos[lane].0);
++                table[start+odd+8]=RawNiels(neg[lane].0);
++            }
++        }
++    }
++}
++
++pub(crate) fn mul(equations: &[Simd128Equation]) -> Option<Vec<EdwardsPoint>> {
++    let count=equations.len();
++    if count>500 {return None;}
++    if count==0 {return Some(Vec::new());}
++    let mut workspace=allocate(count);
++    let mut highest=0;
++    for equation in equations {
++        let an=equation.a.non_adjacent_form(5);let bn=equation.b.non_adjacent_form(8);
++        for bit in (highest+1..256).rev() {if an[bit]!=0 || bn[bit]!=0 {highest=bit;break;}}
++        workspace.an.push(an);workspace.bn.push(bn);
++    }
++    prepare_tables(equations,&mut workspace.table);
++    for bit in (0..=highest).rev() {
++        // Doubling barrier: all records finish before A jobs are admitted.
++        for start in (0..count).step_by(4) {
++            let ids:[usize;4]=core::array::from_fn(|lane|start+lane);
++            let ids=&ids[..core::cmp::min(4,count-start)];
++            let point=gather_point(&workspace.state,ids).projective().double();
++            scatter_point(&mut workspace.state,ids,&point);
++        }
++        for base in [false,true] {
++            workspace.jobs.clear();
++            for id in 0..count {
++                let digit=if base {workspace.bn[id][bit]} else {workspace.an[id][bit]};
++                if digit!=0 {workspace.jobs.push(id);}
++            }
++            for first in (0..workspace.jobs.len()).step_by(4) {
++                let end=core::cmp::min(first+4,workspace.jobs.len());
++                let ids=&workspace.jobs[first..end];
++                let digits=core::array::from_fn(|lane|ids.get(lane).map_or(0,|id|if base {workspace.bn[*id][bit]} else {workspace.an[*id][bit]}));
++                let point=gather_point(&workspace.state,ids).extended();
++                let completed=if base {point.add_affine(&Affine::base(digits))}
++                    else {point.add(&gather_niels(&workspace.table,ids,digits))};
++                // All active IDs in this group are distinct and were gathered
++                // before any write; an identity tail never overwrites a record.
++                scatter_point(&mut workspace.state,ids,&completed);
++            }
++        }
++    }
++    let mut output=Vec::with_capacity(count);
++    for start in (0..count).step_by(4) {
++        let ids:[usize;4]=core::array::from_fn(|lane|start+lane);
++        let actual=core::cmp::min(4,count-start);
++        let points=gather_point(&workspace.state,&ids[..actual]).extended().points();
++        output.extend_from_slice(&points[..actual]);
++    }
++    Some(output)
++}
++}
+--- /dev/null
++++ b/src/edwards/simd128/mod.rs
+@@ -0,0 +1,170 @@
++// Four independent public equations. The lanes never add scalars or points
++// belonging to different records. BSD-3-Clause; see SIMD128-SOURCE.json.
++use super::EdwardsPoint;
++use crate::backend::serial::wasm_simd128::field::Fe;
++use crate::{constants, scalar::Scalar};
++
++macro_rules! simd_fns {
++    ($($f:item)*) => {$(
++        #[inline]
++        #[cfg_attr(any(target_arch = "wasm32", target_arch = "wasm64"), target_feature(enable = "simd128"))]
++        $f
++    )*};
++}
++pub(super) mod dense;
++
++#[derive(Clone, Copy)]
++struct Extended {
++    x: Fe,
++    y: Fe,
++    z: Fe,
++    t: Fe,
++}
++#[derive(Clone, Copy)]
++struct Projective {
++    x: Fe,
++    y: Fe,
++    z: Fe,
++}
++struct Completed {
++    x: Fe,
++    y: Fe,
++    z: Fe,
++    t: Fe,
++}
++#[derive(Clone, Copy)]
++struct Niels {
++    plus: Fe,
++    minus: Fe,
++    z: Fe,
++    t2d: Fe,
++}
++struct Affine {
++    plus: Fe,
++    minus: Fe,
++    t2d: Fe,
++}
++
++impl Extended {
++    simd_fns! {
++    fn from_points(points: &[EdwardsPoint;4]) -> Self {
++        Self {
++            x: Fe::from_fields(points.each_ref().map(|p| &p.X)),
++            y: Fe::from_fields(points.each_ref().map(|p| &p.Y)),
++            z: Fe::from_fields(points.each_ref().map(|p| &p.Z)),
++            t: Fe::from_fields(points.each_ref().map(|p| &p.T)),
++        }
++    }
++    fn points(&self) -> [EdwardsPoint;4] {
++        let x=self.x.fields();let y=self.y.fields();let z=self.z.fields();let t=self.t.fields();
++        core::array::from_fn(|i| EdwardsPoint{X:x[i],Y:y[i],Z:z[i],T:t[i]})
++    }
++    fn projective(&self) -> Projective { Projective{x:self.x,y:self.y,z:self.z} }
++    fn niels(&self) -> Niels {
++        let d2=Fe::from_fields([&constants::EDWARDS_D2;4]);
++        Niels{plus:self.y.add(&self.x),minus:self.y.sub(&self.x),z:self.z,t2d:self.t.mul(&d2)}
++    }
++    fn add(&self, p: &Niels) -> Completed {
++        let pp=self.y.add(&self.x).mul(&p.plus);
++        let mm=self.y.sub(&self.x).mul(&p.minus);
++        let tt=self.t.mul(&p.t2d);
++        let zz=self.z.mul(&p.z);let zz=zz.add(&zz);
++        Completed{x:pp.sub(&mm),y:pp.add(&mm),z:zz.add(&tt),t:zz.sub(&tt)}
++    }
++    fn add_affine(&self, p: &Affine) -> Completed {
++        let pp=self.y.add(&self.x).mul(&p.plus);
++        let mm=self.y.sub(&self.x).mul(&p.minus);
++        let tt=self.t.mul(&p.t2d);let zz=self.z.add(&self.z);
++        Completed{x:pp.sub(&mm),y:pp.add(&mm),z:zz.add(&tt),t:zz.sub(&tt)}
++    }
++    }
++}
++impl Completed {
++    simd_fns! {
++    fn extended(&self) -> Extended {
++        Extended{x:self.x.mul(&self.t),y:self.y.mul(&self.z),z:self.z.mul(&self.t),t:self.x.mul(&self.y)}
++    }
++    fn projective(&self) -> Projective {
++        Projective{x:self.x.mul(&self.t),y:self.y.mul(&self.z),z:self.z.mul(&self.t)}
++    }
++    }
++}
++impl Projective {
++    simd_fns! {
++    fn identity() -> Self {Self{x:Fe::zero(),y:Fe::one(),z:Fe::one()}}
++    fn double(&self) -> Completed {
++        let xx=self.x.square();let yy=self.y.square();let zz=self.z.square();let zz=zz.add(&zz);
++        let xy=self.x.add(&self.y).square();let plus=yy.add(&xx);let minus=yy.sub(&xx);
++        Completed{x:xy.sub(&plus),y:plus,z:minus,t:zz.sub(&minus)}
++    }
++    fn extended(&self) -> Extended {
++        Extended{x:self.x.mul(&self.z),y:self.y.mul(&self.z),z:self.z.square(),t:self.x.mul(&self.y)}
++    }
++    }
++}
++impl Niels {
++    simd_fns! {
++    fn identity() -> Self {Self{plus:Fe::one(),minus:Fe::one(),z:Fe::one(),t2d:Fe::zero()}}
++    fn neg(&self) -> Self {Self{plus:self.minus,minus:self.plus,z:self.z,t2d:self.t2d.neg()}}
++    fn select(table: &[Self;17], digits: [i8;4]) -> Self {
++        let index=digits.map(|d| if d==0 {16} else if d>0 {(d as usize)/2} else {8+((-d) as usize)/2});
++        let [a,b,c,d]=index.map(|i| &table[i]);
++        Self {
++            plus:Fe::select(&a.plus,&b.plus,&c.plus,&d.plus),
++            minus:Fe::select(&a.minus,&b.minus,&c.minus,&d.minus),
++            z:Fe::select(&a.z,&b.z,&c.z,&d.z),
++            t2d:Fe::select(&a.t2d,&b.t2d,&c.t2d,&d.t2d),
++        }
++    }
++    }
++}
++impl Affine {
++    simd_fns! {
++    fn base(digits: [i8;4]) -> Self {
++        use crate::{backend::serial::curve_models::AffineNielsPoint,traits::Identity};
++        let selected=digits.map(|d| {
++            if d==0 {AffineNielsPoint::identity()}
++            else {
++                let p=constants::AFFINE_ODD_MULTIPLES_OF_BASEPOINT.0[(d.unsigned_abs() as usize)/2];
++                if d<0 {-&p} else {p}
++            }
++        });
++        Self {
++            plus:Fe::from_fields(selected.each_ref().map(|p| &p.y_plus_x)),
++            minus:Fe::from_fields(selected.each_ref().map(|p| &p.y_minus_x)),
++            t2d:Fe::from_fields(selected.each_ref().map(|p| &p.xy2d)),
++        }
++    }
++    }
++}
++
++simd_fns! {
++pub(super) fn mul(a: &[Scalar;4], points: &[EdwardsPoint;4], b: &[Scalar;4]) -> [EdwardsPoint;4] {
++    // Same width-five A and width-eight B NAF equation as serial Dalek, with
++    // separate digits, points and outputs for each public record.
++    let an=a.map(|s| s.non_adjacent_form(5));
++    let bn=b.map(|s| s.non_adjacent_form(8));
++    let p=Extended::from_points(points);
++    let twice=p.projective().double().extended();
++    let mut table=[Niels::identity();17];
++    table[0]=p.niels();table[8]=table[0].neg();
++    for i in 1..8 {
++        table[i]=twice.add(&table[i-1]).extended().niels();
++        table[i+8]=table[i].neg();
++    }
++    let mut highest=0;
++    for i in (0..256).rev() {
++        if (0..4).any(|lane| an[lane][i]!=0 || bn[lane][i]!=0) {highest=i;break;}
++    }
++    let mut result=Projective::identity();
++    for bit in (0..=highest).rev() {
++        let mut t=result.double();
++        let ad=core::array::from_fn(|lane| an[lane][bit]);
++        let bd=core::array::from_fn(|lane| bn[lane][bit]);
++        if ad.iter().any(|d| *d!=0) {t=t.extended().add(&Niels::select(&table,ad));}
++        if bd.iter().any(|d| *d!=0) {t=t.extended().add_affine(&Affine::base(bd));}
++        result=t.projective();
++    }
++    result.extended().points()
++}
++}
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -12,0 +13 @@
++#![cfg_attr(all(target_arch = "wasm64", feature = "wasm-simd128-field"), feature(simd_wasm64))]

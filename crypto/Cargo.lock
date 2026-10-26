@@ -194,6 +194,7 @@ version = "0.1.0"
 name = "cdk-rsx-crypto-bench-cases"
 version = "0.1.0"
 dependencies = [
+ "zeroize",
  "cdk-rsx-crypto-batch",
  "cdk-rsx-crypto-bench-api",
  "cdk-rsx-crypto-curves",
@@ -202,6 +203,7 @@ dependencies = [
  "cdk-rsx-crypto-hpke",
  "cdk-rsx-crypto-mlkem",
  "cdk-rsx-crypto-rsa",
+ "cdk-rsx-crypto-saber",
  "cdk-rsx-crypto-secp256k1",
  "cdk-rsx-crypto-symmetric",
  "rand_core 0.6.4",
@@ -281,6 +283,17 @@ version = "0.1.0"
 dependencies = [
  "cc",
  "serde_json",
+]
+
+[[package]]
+name = "cdk-rsx-crypto-saber"
+version = "0.1.0"
+dependencies = [
+ "aes",
+ "rand_core 0.6.4",
+ "sha3",
+ "subtle",
+ "zeroize",
 ]
 
 [[package]]

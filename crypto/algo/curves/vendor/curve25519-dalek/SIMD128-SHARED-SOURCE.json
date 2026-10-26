@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-26",
+  "scope": "Composition of the existing four-record public Edwards verification paths with the new fixed-schedule secret X25519 ladders on one reusable radix25.5 SIMD128 field. This is source provenance, not a new cryptographic audit or current-artifact performance qualification.",
+  "upstream_package": "curve25519-dalek 4.1.3",
+  "upstream_revision": "5312a0311ec40df95be953eacfa8a11b9a34bc54",
+  "license": "BSD-3-Clause",
+  "license_file": "LICENSE",
+  "historical_receipts": [
+    {
+      "path": "SIMD128-SOURCE.json",
+      "sha256": "53bd9974c728b875a026fe87072b7fb7cde6af4594007f908a5714b574b87336",
+      "meaning": "Preserved Ed25519 fixed/dense public-verification receipt at simd128-verify.patch. Its public-record/NAF descriptions apply to those point schedulers, not a restriction on the reusable field arithmetic."
+    },
+    {
+      "path": "X25519-SIMD128-SOURCE.json",
+      "sha256": "4014f3767cb8164a63e36cd37d90cb68666a290e392f0401ef8dd19b2e907058",
+      "meaning": "Preserved imported X25519 experiment receipt. Its field_sha256 values describe that branch snapshot before the root higher-order target_feature closure fix; the current composed source hashes are recorded here and in COMBINED.json."
+    }
+  ],
+  "x25519_import_commits": [
+    "9f02fad2d872e8d9eb9814c2f3f170935428f9f0",
+    "67862feddd2b8b228ab3dca5670b07e335a9c280"
+  ],
+  "composition_changes": [
+    "Share exact widened radix25.5 field formulas with fixed memory addresses between public Edwards schedulers and secret Montgomery ladders. Header now describes four independent field elements without a point/scalar scheduling policy.",
+    "Expose the existing reduce function as pub(crate) so the Montgomery ladder can reuse its unchanged carry schedule; matching generator literal retains the same visibility.",
+    "Add experimental X25519 Cargo features, Montgomery dispatch module and src/montgomery/simd128.rs. Public Ed25519 NAF/table scheduling is not called by this X25519 path.",
+    "Preserve root Wasm target_feature call-site fixes: field fields() uses map(|value| unpack(value)), dense Edwards unpack uses its explicit lanes::unpack closure, and the field generator emits the explicit closure.",
+    "Secret X25519 follows the descriptor fixed255-bit ladder and per-lane bitselect swaps; coordinate aliases, clamping and per-output allzero rejection remain part of the experiment contract. Native tests described by the imported receipt do not qualify the current composed Wasm artifact."
+  ],
+  "current_shared_source_hashes": {
+    "src/backend/serial/wasm_simd128/field.rs": "267e27b3aac6e61baacf81b2cda47634050d95deb8df636597e50476ec31cb6a",
+    "src/backend/serial/wasm_simd128/lanes.rs": "af0cb7a0554f0e6cef18a09ad896b662d1c9e8142bd6929704facb89572f3fe1",
+    "src/backend/serial/wasm_simd128/mod.rs": "94687bf10a52e5212d5f934cc418ff6c02bab028767d92015637beeb18799069",
+    "tools/generate-simd128-field.py": "0080ad25801945b26008d7fdf53131797a29f504704c6dc8a976ad6c0dc689e0"
+  },
+  "generator_hash_transition": {
+    "previous_combined_supporting_sha256": "466406692eec9ca9b07a38bff52a4c99b1bd4b6518b900459ec4c5ecbbd59bb4",
+    "current_sha256": "0080ad25801945b26008d7fdf53131797a29f504704c6dc8a976ad6c0dc689e0",
+    "scope": "Supporting generator is independently hashed; compiled-source patch replay covers generated src files, not tool execution."
+  },
+  "compiled_source_layer": {
+    "path": "simd128-x25519.patch",
+    "sha256": "3ea806ad149a6ca7271dbef68cad473e6b3e598e6e17dd1b0fbb1ceff43e6ef6",
+    "previous_compiled_files": 58,
+    "current_compiled_files": 59
+  },
+  "qualification": "Root reported the earlier pre-X Wasm build passed after the explicit closure fixes. Current X-composed source still requires root canonical Wasm build, actual SIMD128/operator inspection, constant-time review and IC measurements; none is claimed by this metadata refresh."
+}

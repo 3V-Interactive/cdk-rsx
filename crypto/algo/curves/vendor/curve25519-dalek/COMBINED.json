@@ -31,11 +31,110 @@
           "afterSha256": "a73e82639ee3255e09850ab7ed0d0281e7f30e8f3e5775d8fcf0f1187f669950"
         }
       }
+    },
+    {
+      "path": "simd128-verify.patch",
+      "sha256": "cdd5790cc286c77e64c977ed84338b15018906544b55ad37b0a53891a78e744f",
+      "scope": "Experimental public verification only: four independent SIMD128 Edwards equations and dense addition scheduling; existing secret signing/DH dispatch is unchanged.",
+      "sourceReceipt": "SIMD128-SOURCE.json",
+      "sourceReceiptSha256": "53bd9974c728b875a026fe87072b7fb7cde6af4594007f908a5714b574b87336",
+      "contributingCommits": [
+        "68647c5b495e5a6a5fceeac52aaa1e711fbb5103",
+        "a29303f7cf039b3395e8c10e6123d88f866a9487"
+      ],
+      "changedFiles": {
+        "Cargo.toml": {
+          "beforeSha256": "1b383518086eb552eaa74a36559074600092f035789287588782e4034e850ad8",
+          "afterSha256": "d5f310cff02a79e759e633c0f7c02d26107268e9771f82957f470a12c080bc8e"
+        },
+        "src/backend/serial/mod.rs": {
+          "beforeSha256": "8c92cec992cf112c0683ed328ecfdfcc08d4732de92a76c882b3062e4549f39c",
+          "afterSha256": "3fdd8a72e70ae5715be3cd69f23f307fedd2076eb53f0b7f93789a7c4ffac275"
+        },
+        "src/backend/serial/wasm_simd128/field.rs": {
+          "beforeSha256": null,
+          "afterSha256": "b66dca4b8ec533d606bc21250d472115ad2685e7ab71481c678ffe26b58e5c78"
+        },
+        "src/backend/serial/wasm_simd128/lanes.rs": {
+          "beforeSha256": null,
+          "afterSha256": "15b3de8b2d40a4f6a3601157e2dc13e1b5e72fa38e5fbb25277339889e2dfcaa"
+        },
+        "src/backend/serial/wasm_simd128/mod.rs": {
+          "beforeSha256": null,
+          "afterSha256": "94687bf10a52e5212d5f934cc418ff6c02bab028767d92015637beeb18799069"
+        },
+        "src/edwards.rs": {
+          "beforeSha256": "d1c26007682aef4a52a190c28d0155d1b0a4b3d0b6b99ba661f2723e506405e1",
+          "afterSha256": "7bbfa84f6e61d4e213efc2274a62b106bdf0553b7d8f0c5c803df81264ce763b"
+        },
+        "src/edwards/simd128/dense.rs": {
+          "beforeSha256": null,
+          "afterSha256": "28f5502dc59e5b0898ab86bc318632204cf5848dcdfb6d0e9a86baaa1fa2e3b5"
+        },
+        "src/edwards/simd128/mod.rs": {
+          "beforeSha256": null,
+          "afterSha256": "c6f3042f0cfdd13e7bc75b8b5652b916db66f6ca2dbfb77dd2186acb4903d382"
+        },
+        "src/lib.rs": {
+          "beforeSha256": "d8041dbc74e84df6a01cc0186a80501e5642d421734222950d8e0d5a50fc9701",
+          "afterSha256": "25581c147312ddcd6418608d02a3a0bb563a811cc49af5b385791d84399f14d4"
+        }
+      }
+    },
+    {
+      "path": "simd128-x25519.patch",
+      "sha256": "3ea806ad149a6ca7271dbef68cad473e6b3e598e6e17dd1b0fbb1ceff43e6ef6",
+      "scope": "Shared SIMD128 field composition, root Wasm target_feature closure fixes, and experimental fixed-schedule four-ladder X25519. Earlier Ed verification layer is preserved byte-for-byte.",
+      "sourceReceipt": "SIMD128-SHARED-SOURCE.json",
+      "sourceReceiptSha256": "a432510a3f927b41c71431b82a1a9e9c7606455a285484566d8d9a6f1462a686",
+      "contributingCommits": [
+        "9f02fad2d872e8d9eb9814c2f3f170935428f9f0",
+        "67862feddd2b8b228ab3dca5670b07e335a9c280"
+      ],
+      "changedFiles": {
+        "Cargo.toml": {
+          "beforeSha256": "d5f310cff02a79e759e633c0f7c02d26107268e9771f82957f470a12c080bc8e",
+          "afterSha256": "f97c5e94e7b2c6ae3bacc68b315ce7c859c8d4fb0fba68e7b83cff98ea160a25"
+        },
+        "src/backend/serial/wasm_simd128/field.rs": {
+          "beforeSha256": "b66dca4b8ec533d606bc21250d472115ad2685e7ab71481c678ffe26b58e5c78",
+          "afterSha256": "267e27b3aac6e61baacf81b2cda47634050d95deb8df636597e50476ec31cb6a"
+        },
+        "src/backend/serial/wasm_simd128/lanes.rs": {
+          "beforeSha256": "15b3de8b2d40a4f6a3601157e2dc13e1b5e72fa38e5fbb25277339889e2dfcaa",
+          "afterSha256": "af0cb7a0554f0e6cef18a09ad896b662d1c9e8142bd6929704facb89572f3fe1"
+        },
+        "src/edwards/simd128/dense.rs": {
+          "beforeSha256": "28f5502dc59e5b0898ab86bc318632204cf5848dcdfb6d0e9a86baaa1fa2e3b5",
+          "afterSha256": "fd34222407bb36c5e64271cea6b2b78e1e27864e2a54b7118695021a1eb2f151"
+        },
+        "src/montgomery.rs": {
+          "beforeSha256": "a73e82639ee3255e09850ab7ed0d0281e7f30e8f3e5775d8fcf0f1187f669950",
+          "afterSha256": "bd530245bf70f1a436522cad618b4cd964483ea8f0e13633d13a9b0a5d36f2b0"
+        },
+        "src/montgomery/simd128.rs": {
+          "beforeSha256": null,
+          "afterSha256": "df54ab800741b1cf9b8116d26021bb6be3406d33c44585a79ffa7c03c4b2a0e1"
+        }
+      }
+    },
+    {
+      "path": "simd128-x25519-erasure.patch",
+      "sha256": "184f09e29df5dd087e34c27345a690d728175f42d7e68cd831c76c38adcdb968",
+      "scope": "Guard local raw/clamped four-scalar cohort with Zeroizing and borrow it mutably into the unchanged fixed-schedule ladder.",
+      "sourceReceipt": "X25519-SIMD128-ERASURE-SOURCE.json",
+      "sourceReceiptSha256": "f8b8161df44cadf5394cb736b319a1c3642af61411aaa6a4f793aacf1f697cd8",
+      "changedFiles": {
+        "src/montgomery/simd128.rs": {
+          "beforeSha256": "df54ab800741b1cf9b8116d26021bb6be3406d33c44585a79ffa7c03c4b2a0e1",
+          "afterSha256": "f9b63bc054bb8a5f5639fd4da24dc9d9963e745e7afd24b6bb4dc574ed56a4ae"
+        }
+      }
     }
   ],
-  "compiledFilesVerified": 53,
+  "compiledFilesVerified": 59,
   "compiledFileHashes": {
-    "Cargo.toml": "1b383518086eb552eaa74a36559074600092f035789287588782e4034e850ad8",
+    "Cargo.toml": "f97c5e94e7b2c6ae3bacc68b315ce7c859c8d4fb0fba68e7b83cff98ea160a25",
     "Cargo.toml.orig": "7b2379b5faff3579525dcd8f676bfb6b2408364b7b3e3996d9f8e09eb8624381",
     "LICENSE": "cca0bd3c4fcdba74145ef9d49c62337e2c9fbf9368288f11d0547f1b0273219f",
     "build.rs": "643ff6c68e64f70893a1156675d258901aa2fc3b6f62212ba89706cb78571715",
@@ -45,7 +144,7 @@
     "src/backend/serial/fiat_u32/mod.rs": "6e36a757f0f804caaebb5a2f0c04754589740279160890d592287edc7d65efcf",
     "src/backend/serial/fiat_u64/field.rs": "1182ecb1321c597ac2f69ad25bce084a689913d0e43d41739783964f2b74d8e0",
     "src/backend/serial/fiat_u64/mod.rs": "6e6f773aa9669a740519d2256421734ddfee60cd6ad7f45156b6b5201c10487d",
-    "src/backend/serial/mod.rs": "8c92cec992cf112c0683ed328ecfdfcc08d4732de92a76c882b3062e4549f39c",
+    "src/backend/serial/mod.rs": "3fdd8a72e70ae5715be3cd69f23f307fedd2076eb53f0b7f93789a7c4ffac275",
     "src/backend/serial/scalar_mul/mod.rs": "a6a4185075faebf984f365b6dcc28c3da6c087d18d811257cd2c0245b41d113e",
     "src/backend/serial/scalar_mul/pippenger.rs": "2bfe607ae520b6e918e8134dd3d4201eb69ad2eef89a253ac43dd8e91b8d323a",
     "src/backend/serial/scalar_mul/precomputed_straus.rs": "d26f11fc80a9ca95410007290746d04eaa7c8a85d7b3c686c856560847a6f3b3",
@@ -60,6 +159,9 @@
     "src/backend/serial/u64/field.rs": "a4e90b018c235852da117db1bb87e62a2bbe75725e52c16462705a9c0a25e977",
     "src/backend/serial/u64/mod.rs": "b4aab9c62cf39bafc976b2e03bea503f120b125c30eb0e9e5d5f257b08a3eda4",
     "src/backend/serial/u64/scalar.rs": "0926d7e50c7477ceb300f66c49f44c53c56597fcbd7083ba36f965b6e7a2301d",
+    "src/backend/serial/wasm_simd128/field.rs": "267e27b3aac6e61baacf81b2cda47634050d95deb8df636597e50476ec31cb6a",
+    "src/backend/serial/wasm_simd128/lanes.rs": "af0cb7a0554f0e6cef18a09ad896b662d1c9e8142bd6929704facb89572f3fe1",
+    "src/backend/serial/wasm_simd128/mod.rs": "94687bf10a52e5212d5f934cc418ff6c02bab028767d92015637beeb18799069",
     "src/backend/vector/avx2/constants.rs": "95f19d41ad1796d892734ba9125f6442dcb049f6392d31c1ec61d5b4a011102b",
     "src/backend/vector/avx2/edwards.rs": "6734cadeec567675b94b7278c9f4d21f53120a1a6c79b61261cc18b2fbb1d624",
     "src/backend/vector/avx2/field.rs": "9c904f61332c605850dc3a60808dc2981777facdf60ebf5f3bc8a325dea66fff",
@@ -78,17 +180,27 @@
     "src/backend/vector/scalar_mul/vartime_double_base.rs": "d1330c64e64343d2e3a79f01fa2b3ba6c004bc270f9796eee3117364cc726ee5",
     "src/constants.rs": "f2de2d3e6c0cedc301475cc6043e0baa1418c677998ebce8863fa04a6e14a6b0",
     "src/diagnostics.rs": "737e956565a9fac8b9b7245c259a3d776227812b4c735eea49abdf5f4b44ff63",
-    "src/edwards.rs": "d1c26007682aef4a52a190c28d0155d1b0a4b3d0b6b99ba661f2723e506405e1",
+    "src/edwards.rs": "7bbfa84f6e61d4e213efc2274a62b106bdf0553b7d8f0c5c803df81264ce763b",
     "src/edwards/halving.rs": "bd953f5d3fa5d70d9b4d341a2445e316a9bc80598deddb098ca0d8b22f7300bf",
+    "src/edwards/simd128/dense.rs": "fd34222407bb36c5e64271cea6b2b78e1e27864e2a54b7118695021a1eb2f151",
+    "src/edwards/simd128/mod.rs": "c6f3042f0cfdd13e7bc75b8b5652b916db66f6ca2dbfb77dd2186acb4903d382",
     "src/field.rs": "75fa7d6055d1f19aa9e4a2d231c6f2d4a74dfa62f0eb7e49a40b45462f709a01",
-    "src/lib.rs": "d8041dbc74e84df6a01cc0186a80501e5642d421734222950d8e0d5a50fc9701",
+    "src/lib.rs": "25581c147312ddcd6418608d02a3a0bb563a811cc49af5b385791d84399f14d4",
     "src/macros.rs": "2d848f7d36d69108f1ff0d641537c726bcefb40721f42ca2180176af14d081f3",
-    "src/montgomery.rs": "a73e82639ee3255e09850ab7ed0d0281e7f30e8f3e5775d8fcf0f1187f669950",
+    "src/montgomery.rs": "bd530245bf70f1a436522cad618b4cd964483ea8f0e13633d13a9b0a5d36f2b0",
+    "src/montgomery/simd128.rs": "f9b63bc054bb8a5f5639fd4da24dc9d9963e745e7afd24b6bb4dc574ed56a4ae",
     "src/ristretto.rs": "ea4f8f8c3785a8ccf17013610582a8c73d59c60693cf5a6298030a10c142c352",
     "src/scalar.rs": "d60cd7ef2ef08072f9e073a43b3485a631dc732daf22054cceff00f96afaa4af",
     "src/traits.rs": "67dc6e016c53c69225200a8cd2e76f152783d23149a11b7306f5de7cff37d92c",
     "src/window.rs": "2124ce6436f9c9b753605c406de00443002a9f2c81cf2a24cbd0df0f7885f219"
   },
   "historicalExperimentReceipt": "ED-BATCH.json",
-  "note": "ED-BATCH and NEWSTACK retain their historical independent receipts. The frozen pre-backend newstack copy preserves the first combined replay layer byte-for-byte; ed-batch follows it, then backend-inline.patch reaches the current compiled source, including Cargo.toml, build.rs and montgomery.rs. The existing newstack.patch remains unchanged as the newer independent NEWSTACK receipt. This ordered replay and the final file hashes define the combined compiled state."
+  "note": "ED-BATCH, NEWSTACK, SIMD128-SOURCE and X25519-SIMD128-SOURCE retain their independent historical receipts. The first four immutable layers end at the original Ed fixed/dense SIMD verification source. The appended simd128-x25519 layer records shared-field visibility/header composition, root higher-order target_feature closure fixes and the experimental fixed-schedule X25519 module. SIMD128-SHARED-SOURCE records current composition without rewriting older source pins. Ordered replay from PORT-SOURCE and final compiledFileHashes define the current compiled state. Supporting receipt/generator hashes are verified separately; compiled-source patch replay does not execute the generator. The final simd128-x25519-erasure layer records local scalar-copy guarding and mutable borrowing; its independent source receipt preserves the preceding composition history.",
+  "supportingFileHashes": {
+    "SIMD128-SOURCE.json": "53bd9974c728b875a026fe87072b7fb7cde6af4594007f908a5714b574b87336",
+    "tools/generate-simd128-field.py": "0080ad25801945b26008d7fdf53131797a29f504704c6dc8a976ad6c0dc689e0",
+    "X25519-SIMD128-SOURCE.json": "4014f3767cb8164a63e36cd37d90cb68666a290e392f0401ef8dd19b2e907058",
+    "SIMD128-SHARED-SOURCE.json": "a432510a3f927b41c71431b82a1a9e9c7606455a285484566d8d9a6f1462a686",
+    "X25519-SIMD128-ERASURE-SOURCE.json": "f8b8161df44cadf5394cb736b319a1c3642af61411aaa6a4f793aacf1f697cd8"
+  }
 }

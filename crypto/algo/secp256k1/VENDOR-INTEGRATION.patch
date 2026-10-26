@@ -47,6 +47,17 @@
 +pub use prepared::{FreshQWindowBatchWorkspace, FreshQWindowTable, QWindowOperationCounts};
 +pub use prepared::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
 +pub use prepared::public_schnorr_lift_even_with_y;
+@@ -61,0 +67,2 @@
++
++pub use prepared::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
+--- vendor/k256/src/arithmetic/field.rs
++++ vendor/k256/src/arithmetic/field.rs
+@@ -58,0 +59,5 @@
++    // Read-only limb view for the separate public SIMD verifier. Native/debug
++    // builds use canonical conversion; no existing secret operation calls this.
++    #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
++    pub(crate) fn public_verification_limbs26(&self) -> [u32;10] { self.0.0 }
++
 --- vendor/k256/src/arithmetic/mul.rs
 +++ vendor/k256/src/arithmetic/mul.rs
 @@ -236,0 +237,33 @@
@@ -255,6 +266,10 @@
 +    }
 +}
 +
+@@ -146,0 +309,3 @@
++
++mod simd4;
++pub use simd4::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/fresh.rs
 @@ -0,0 +1,86 @@
@@ -874,7 +889,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/generator_wide.rs
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,80 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Public G-only window experiment. Q remains the factory's native width-five
 +//! table and all point formulas are the existing public Jacobian formulas.
@@ -952,6 +967,9 @@
 +        core::mem::size_of::<table::AlignedTable>()
 +    }
 +}
++
++// Module-private read-only view; every entry is the existing frozen public G12 prefix.
++pub(super) fn public_generator_point(index:usize)->&'static AffinePoint { &table::GENERATOR.0[index] }
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/generator_wide_recode.rs
 @@ -0,0 +1,34 @@
@@ -21717,6 +21735,1558 @@
 +    Some(AffinePoint::new(x, y))
 +}
 --- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4.rs
+@@ -0,0 +1,11 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Independent public-verification SIMD128 experiment; no secret operations.
++mod field;
++mod lanes;
++pub use field::{PublicField1, PublicField4};
++
++mod equations;
++mod point;
++pub use equations::{PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace};
++mod msm_points;
++pub use msm_points::{PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
+--- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4/equations.rs
+@@ -0,0 +1,231 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Exact independent equations, with either fixed quads or dense public adds.
++use super::super::pipeline::signed_wnaf_into;
++use super::super::{NativeVerificationTable, Scalar, decompose_scalar, generator_wide};
++use super::point::{Point1, Point4, RawAffine};
++use elliptic_curve::scalar::IsHigh;
++#[path = "../generator_wide_recode.rs"]
++mod recode;
++
++/// Already admitted public equation r = x(kG+lQ) mod n. This type does not
++/// validate signature or inverse bytes; strict enclosing APIs do so each call.
++#[derive(Clone, Copy)]
++pub struct PublicSimd4Equation {
++    /// Generator coefficient.
++    pub k: Scalar,
++    /// Public-key coefficient.
++    pub l: Scalar,
++    /// Compact signature's canonical scalar r.
++    pub r: Scalar,
++}
++/// Two independent-equation SIMD scheduling experiments.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum PublicSimd4Schedule {
++    /// Keep four records in fixed SIMD lanes.
++    FixedQuartets,
++    /// At each bit and term, group additions to distinct records.
++    DenseMixedAdds,
++}
++#[derive(Clone, Copy)]
++struct Digits {
++    g: [[i16; 129]; 2],
++    q: [[i8; 129]; 2],
++}
++impl Digits {
++    const ZERO: Self = Self {
++        g: [[0; 129]; 2],
++        q: [[0; 129]; 2],
++    };
++    fn new(eq: &PublicSimd4Equation) -> Self {
++        let mut out = Self::ZERO;
++        let (a, b) = decompose_scalar(&eq.k);
++        for (term, c) in [a, b].into_iter().enumerate() {
++            let negative = bool::from(c.is_high());
++            let c = if negative { -c } else { c };
++            let bytes = c.to_bytes();
++            debug_assert!(bytes[..16].iter().all(|&v| v == 0));
++            recode::recode::<12>(
++                u64::from_be_bytes(bytes[24..].try_into().unwrap()),
++                u64::from_be_bytes(bytes[16..24].try_into().unwrap()),
++                negative,
++                &mut out.g[term],
++            );
++        }
++        let (a, b) = decompose_scalar(&eq.l);
++        signed_wnaf_into(a, &mut out.q[0]);
++        signed_wnaf_into(b, &mut out.q[1]);
++        out
++    }
++    fn get(&self, term: usize, bit: usize) -> i16 {
++        if term < 2 {
++            self.g[term][bit]
++        } else {
++            i16::from(self.q[term - 2][bit])
++        }
++    }
++}
++/// Caller-owned fresh public SIMD scratch. Every invocation overwrites all
++/// admitted digits and accumulators, with no retained key or result cache.
++pub struct PublicSimd4Workspace<const N: usize> {
++    rows: [Point1; N],
++    digits: [Digits; N],
++}
++impl<const N: usize> Default for PublicSimd4Workspace<N> {
++    fn default() -> Self {
++        Self {
++            rows: [Point1::IDENTITY; N],
++            digits: [Digits::ZERO; N],
++        }
++    }
++}
++impl<const N: usize> PublicSimd4Workspace<N> {
++    /// Exact target-dependent row/digit scratch, excluding native Q factory.
++    pub const fn storage_bytes(&self) -> usize {
++        core::mem::size_of::<Self>()
++    }
++    /// Solve each ordinary public equation independently. Native tables must
++    /// have been constructed from validated keys. No randomized batch relation
++    /// or result caching replaces any equation. False/absent rows skip no later
++    /// equation. Capacity failures leave outputs unchanged.
++    pub fn verify_with_g12(
++        &mut self,
++        tables: &[&NativeVerificationTable],
++        equations: &[Option<PublicSimd4Equation>],
++        output: &mut [bool],
++        schedule: PublicSimd4Schedule,
++    ) -> bool {
++        let len = equations.len();
++        if len > N || tables.len() != len || output.len() < len {
++            return false;
++        }
++        for (i, eq) in equations.iter().enumerate() {
++            self.rows[i] = Point1::IDENTITY;
++            self.digits[i] = eq.as_ref().map_or(Digits::ZERO, Digits::new);
++        }
++        match schedule {
++            PublicSimd4Schedule::FixedQuartets => self.fixed(tables, len),
++            PublicSimd4Schedule::DenseMixedAdds => self.dense(tables, len),
++        }
++        for start in (0..len).step_by(4) {
++            let count = (len - start).min(4);
++            let rows = core::array::from_fn(|i| {
++                if i < count {
++                    self.rows[start + i]
++                } else {
++                    Point1::IDENTITY
++                }
++            });
++            let r = core::array::from_fn(|i| {
++                if i < count {
++                    equations[start + i].map_or(Scalar::ONE, |e| e.r)
++                } else {
++                    Scalar::ONE
++                }
++            });
++            let result = Point4::gather(&rows).x_matches(&r);
++            for i in 0..count {
++                output[start + i] = equations[start + i].is_some() && result[i];
++            }
++        }
++        true
++    }
++    fn point(table: &NativeVerificationTable, term: usize, digit: i16) -> RawAffine {
++        let odd = (usize::from(digit.unsigned_abs()) - 1) / 2;
++        let p = if term < 2 {
++            generator_wide::public_generator_point(2 * odd + term)
++        } else {
++            &table.points[8 * (term - 2) + odd]
++        };
++        RawAffine::from_native(p)
++    }
++    fn fixed(&mut self, tables: &[&NativeVerificationTable], len: usize) {
++        for start in (0..len).step_by(4) {
++            let count = (len - start).min(4);
++            let filler = RawAffine::from_native(&tables[start].points[0]);
++            let mut acc = Point4::identity();
++            for bit in (0..129).rev() {
++                acc = acc.double();
++                for term in 0..4 {
++                    let mut points = [filler; 4];
++                    let mut active = 0;
++                    let mut negative = 0;
++                    for lane in 0..count {
++                        let i = start + lane;
++                        let digit = self.digits[i].get(term, bit);
++                        if digit != 0 {
++                            points[lane] = Self::point(tables[i], term, digit);
++                            active |= 1 << lane;
++                            negative |= u8::from(digit < 0) << lane;
++                        }
++                    }
++                    if active != 0 {
++                        acc = acc.add_affine(&points, negative, active);
++                    }
++                }
++            }
++            self.rows[start..start + count].copy_from_slice(&acc.scatter()[..count]);
++        }
++    }
++    fn flush(&mut self, indices: &[usize; 4], points: &[RawAffine; 4], negative: u8, count: usize) {
++        let rows = core::array::from_fn(|lane| {
++            if lane < count {
++                self.rows[indices[lane]]
++            } else {
++                Point1::IDENTITY
++            }
++        });
++        let result = Point4::gather(&rows)
++            .add_affine(points, negative, ((1u16 << count) - 1) as u8)
++            .scatter();
++        for lane in 0..count {
++            self.rows[indices[lane]] = result[lane];
++        }
++    }
++    fn dense(&mut self, tables: &[&NativeVerificationTable], len: usize) {
++        if len == 0 {
++            return;
++        }
++        let filler = RawAffine::from_native(&tables[0].points[0]);
++        for bit in (0..129).rev() {
++            for start in (0..len).step_by(4) {
++                let count = (len - start).min(4);
++                let rows = core::array::from_fn(|i| {
++                    if i < count {
++                        self.rows[start + i]
++                    } else {
++                        Point1::IDENTITY
++                    }
++                });
++                let result = Point4::gather(&rows).double().scatter();
++                self.rows[start..start + count].copy_from_slice(&result[..count]);
++            }
++            // Each term visits every record at most once, so all live queued
++            // indices are distinct. Flush each term before the next term; this
++            // preserves the existing per-record G0,G1,Q0,Q1 addition order.
++            for term in 0..4 {
++                let mut indices = [0; 4];
++                let mut points = [filler; 4];
++                let mut negative = 0;
++                let mut count = 0;
++                for i in 0..len {
++                    let digit = self.digits[i].get(term, bit);
++                    if digit == 0 {
++                        continue;
++                    }
++                    indices[count] = i;
++                    points[count] = Self::point(tables[i], term, digit);
++                    negative |= u8::from(digit < 0) << count;
++                    count += 1;
++                    if count == 4 {
++                        self.flush(&indices, &points, negative, 4);
++                        count = 0;
++                        negative = 0;
++                    }
++                }
++                if count != 0 {
++                    self.flush(&indices, &points, negative, count);
++                }
++            }
++        }
++    }
++}
+--- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4/field.rs
+@@ -0,0 +1,411 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Public four-lane radix-26 field arithmetic. The interleaved multiplication
++//! schedule is mechanically widened from pinned RustCrypto k256 0.13.4
++//! field_10x26.rs; no unrestricted convolution coefficient is folded early.
++use super::lanes::{Wide, Word};
++
++/// Four independent public secp256k1 field elements in ten limb vectors.
++///
++/// This is variable-time verification scratch, never secret-key arithmetic.
++/// Addition sums magnitudes, negate(m) requires actual magnitude <=m, and
++/// multiplication/squaring require each input magnitude <=8. Their output
++/// magnitude is one. Normalization follows the same bounds as k256 10x26.
++#[derive(Clone, Copy)]
++pub struct PublicField4(pub(super) [Word; 10]);
++
++impl PublicField4 {
++    /// Whether this artifact uses existing Wasm SIMD128 intrinsics.
++    pub const fn uses_wasm_simd128() -> bool {
++        cfg!(all(target_family = "wasm", target_feature = "simd128"))
++    }
++    /// Four zero lanes.
++    pub fn zero() -> Self {
++        Self([Word::splat(0); 10])
++    }
++    /// Four multiplicative identity lanes.
++    pub fn one() -> Self {
++        let mut v = Self::zero();
++        v.0[0] = Word::splat(1);
++        v
++    }
++    /// Decode four canonical field encodings. Reject every value >=p.
++    pub fn from_canonical_bytes(values: &[[u8; 32]; 4]) -> Option<Self> {
++        const P: [u8; 32] = [
++            255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
++            255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 254, 255, 255, 252, 47,
++        ];
++        if values.iter().any(|v| v >= &P) {
++            return None;
++        }
++        Some(Self::from_bytes_unchecked(values))
++    }
++    pub(super) fn from_bytes_unchecked(values: &[[u8; 32]; 4]) -> Self {
++        let limbs = values.map(|v| PublicField1::from_bytes(&v));
++        Self(core::array::from_fn(|i| {
++            Word::from(core::array::from_fn(|lane| limbs[lane].0[i]))
++        }))
++    }
++    /// Pack four opaque public field lanes, preserving their magnitudes.
++    pub fn from_lanes(values: &[PublicField1; 4]) -> Self {
++        Self(core::array::from_fn(|i| {
++            Word::from(core::array::from_fn(|lane| values[lane].0[i]))
++        }))
++    }
++    /// Unpack every lane without canonical encoding or reduction.
++    pub fn to_lanes(&self) -> [PublicField1; 4] {
++        let limbs = self.0.map(Word::array);
++        core::array::from_fn(|lane| PublicField1(core::array::from_fn(|i| limbs[i][lane])))
++    }
++    /// Canonical big-endian encodings of every lane.
++    pub fn to_canonical_bytes(&self) -> [[u8; 32]; 4] {
++        let v = self.normalize();
++        let limbs = v.0.map(Word::array);
++        core::array::from_fn(|lane| {
++            PublicField1(core::array::from_fn(|i| limbs[i][lane])).to_bytes()
++        })
++    }
++    /// Limb-wise addition; caller maintains the documented magnitude bound.
++    #[inline(always)]
++    pub fn add(&self, b: &Self) -> Self {
++        Self(core::array::from_fn(|i| self.0[i] + b.0[i]))
++    }
++    /// Add a multiple of p and subtract self; magnitude must bound self.
++    #[inline(always)]
++    pub fn negate(&self, magnitude: u32) -> Self {
++        debug_assert!(magnitude <= 31);
++        let constants = [
++            0x3fffc2f, 0x3ffffbf, 0x3ffffff, 0x3ffffff, 0x3ffffff, 0x3ffffff, 0x3ffffff, 0x3ffffff,
++            0x3ffffff, 0x3fffff,
++        ];
++        Self(core::array::from_fn(|i| {
++            Word::splat(constants[i] * 2 * (magnitude + 1)) - self.0[i]
++        }))
++    }
++    /// Multiply every limb by a small integer, scaling the magnitude.
++    #[inline(always)]
++    pub fn mul_small(&self, n: u32) -> Self {
++        Self(self.0.map(|v| v.mul_small(n)))
++    }
++    #[inline(always)]
++    fn correction(&self, x: Word) -> Self {
++        let mut t = self.0;
++        t[0] = t[0] + x.mul_small(977);
++        t[1] = t[1] + x.shl(6);
++        for i in 0..9 {
++            t[i + 1] = t[i + 1] + (t[i] >> 26);
++            t[i] = t[i] & Word::splat(0x3ffffff);
++        }
++        Self(t)
++    }
++    /// Reduce the magnitude to one, permitting a representative >=p.
++    #[inline(always)]
++    pub fn normalize_weak(&self) -> Self {
++        let mut t = *self;
++        let x = t.0[9] >> 22;
++        t.0[9] = t.0[9] & Word::splat(0x3fffff);
++        t.correction(x)
++    }
++    /// Canonically reduce all four lanes modulo p.
++    #[inline(always)]
++    pub fn normalize(&self) -> Self {
++        let t = self.normalize_weak();
++        let mut middle = t.0[2];
++        for i in 3..9 {
++            middle = middle & t.0[i];
++        }
++        let carry = (t.0[1] + Word::splat(64) + ((t.0[0] + Word::splat(977)) >> 26))
++            .gt(Word::splat(0x3ffffff));
++        let overflow = (t.0[9] >> 22).gt(Word::splat(0))
++            | (t.0[9].eq(Word::splat(0x3fffff)) & middle.eq(Word::splat(0x3ffffff)) & carry);
++        let mut corrected = t.correction(Word::splat(1));
++        corrected.0[9] = corrected.0[9] & Word::splat(0x3fffff);
++        Self::select_word(&t, &corrected, overflow)
++    }
++    #[inline(always)]
++    pub(super) fn zero_word(&self) -> Word {
++        let t = self.normalize_weak();
++        let mut z0 = Word::splat(0);
++        for v in t.0 {
++            z0 = z0 | v;
++        }
++        let mut z1 = (t.0[0] ^ Word::splat(0x3d0)) & (t.0[1] ^ Word::splat(0x40));
++        for i in 2..9 {
++            z1 = z1 & t.0[i];
++        }
++        z1 = z1 & (t.0[9] ^ Word::splat(0x3c00000));
++        z0.eq(Word::splat(0)) | z1.eq(Word::splat(0x3ffffff))
++    }
++    /// Bit i is set exactly when lane i represents zero modulo p.
++    #[inline(always)]
++    pub fn zero_mask(&self) -> u8 {
++        self.zero_word().bits()
++    }
++    /// Choose b for each set mask bit and a otherwise.
++    #[inline(always)]
++    pub fn select(a: &Self, b: &Self, mask: u8) -> Self {
++        Self::select_word(a, b, Word::mask(mask))
++    }
++    #[inline(always)]
++    pub(super) fn select_word(a: &Self, b: &Self, mask: Word) -> Self {
++        Self(core::array::from_fn(|i| Word::select(a.0[i], b.0[i], mask)))
++    }
++    #[inline(always)]
++    fn mul_inner(&self, rhs: &Self) -> Self {
++        let m = 0x3FFFFFFu64;
++        let rr0 = 0x3D10u64;
++        let rr1 = 0x400u64;
++
++        let a0 = self.0[0];
++        let a1 = self.0[1];
++        let a2 = self.0[2];
++        let a3 = self.0[3];
++        let a4 = self.0[4];
++        let a5 = self.0[5];
++        let a6 = self.0[6];
++        let a7 = self.0[7];
++        let a8 = self.0[8];
++        let a9 = self.0[9];
++
++        let b0 = rhs.0[0];
++        let b1 = rhs.0[1];
++        let b2 = rhs.0[2];
++        let b3 = rhs.0[3];
++        let b4 = rhs.0[4];
++        let b5 = rhs.0[5];
++        let b6 = rhs.0[6];
++        let b7 = rhs.0[7];
++        let b8 = rhs.0[8];
++        let b9 = rhs.0[9];
++
++        let mut c: Wide;
++        let mut d: Wide;
++
++        d = a0 * b9
++            + a1 * b8
++            + a2 * b7
++            + a3 * b6
++            + a4 * b5
++            + a5 * b4
++            + a6 * b3
++            + a7 * b2
++            + a8 * b1
++            + a9 * b0;
++        let t9 = (d & m).narrow();
++        d >>= 26;
++
++        c = a0 * b0;
++        d +=
++            a1 * b9 + a2 * b8 + a3 * b7 + a4 * b6 + a5 * b5 + a6 * b4 + a7 * b3 + a8 * b2 + a9 * b1;
++        let u0 = (d & m).narrow();
++        d >>= 26;
++        c += (u0 * Word::splat(rr0 as u32));
++        let t0 = (c & m).narrow();
++        c >>= 26;
++        c += (u0 * Word::splat(rr1 as u32));
++
++        c += a0 * b1 + a1 * b0;
++        d += a2 * b9 + a3 * b8 + a4 * b7 + a5 * b6 + a6 * b5 + a7 * b4 + a8 * b3 + a9 * b2;
++        let u1 = (d & m).narrow();
++        d >>= 26;
++        c += (u1 * Word::splat(rr0 as u32));
++        let t1 = (c & m).narrow();
++        c >>= 26;
++        c += (u1 * Word::splat(rr1 as u32));
++
++        c += a0 * b2 + a1 * b1 + a2 * b0;
++        d += a3 * b9 + a4 * b8 + a5 * b7 + a6 * b6 + a7 * b5 + a8 * b4 + a9 * b3;
++        let u2 = (d & m).narrow();
++        d >>= 26;
++        c += (u2 * Word::splat(rr0 as u32));
++        let t2 = (c & m).narrow();
++        c >>= 26;
++        c += (u2 * Word::splat(rr1 as u32));
++
++        c += a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0;
++        d += a4 * b9 + a5 * b8 + a6 * b7 + a7 * b6 + a8 * b5 + a9 * b4;
++        let u3 = (d & m).narrow();
++        d >>= 26;
++        c += (u3 * Word::splat(rr0 as u32));
++        let t3 = (c & m).narrow();
++        c >>= 26;
++        c += (u3 * Word::splat(rr1 as u32));
++
++        c += a0 * b4 + a1 * b3 + a2 * b2 + a3 * b1 + a4 * b0;
++        d += a5 * b9 + a6 * b8 + a7 * b7 + a8 * b6 + a9 * b5;
++        let u4 = (d & m).narrow();
++        d >>= 26;
++        c += (u4 * Word::splat(rr0 as u32));
++        let t4 = (c & m).narrow();
++        c >>= 26;
++        c += (u4 * Word::splat(rr1 as u32));
++
++        c += a0 * b5 + a1 * b4 + a2 * b3 + a3 * b2 + a4 * b1 + a5 * b0;
++        d += a6 * b9 + a7 * b8 + a8 * b7 + a9 * b6;
++        let u5 = (d & m).narrow();
++        d >>= 26;
++        c += (u5 * Word::splat(rr0 as u32));
++        let t5 = (c & m).narrow();
++        c >>= 26;
++        c += (u5 * Word::splat(rr1 as u32));
++
++        c += a0 * b6 + a1 * b5 + a2 * b4 + a3 * b3 + a4 * b2 + a5 * b1 + a6 * b0;
++        d += a7 * b9 + a8 * b8 + a9 * b7;
++        let u6 = (d & m).narrow();
++        d >>= 26;
++        c += (u6 * Word::splat(rr0 as u32));
++        let t6 = (c & m).narrow();
++        c >>= 26;
++        c += (u6 * Word::splat(rr1 as u32));
++
++        c += a0 * b7 + a1 * b6 + a2 * b5 + a3 * b4 + a4 * b3 + a5 * b2 + a6 * b1 + a7 * b0;
++        d += a8 * b9 + a9 * b8;
++        let u7 = (d & m).narrow();
++        d >>= 26;
++        c += (u7 * Word::splat(rr0 as u32));
++        let d32 = d.narrow();
++        let t7 = (c & m).narrow();
++        c >>= 26;
++        c += (u7 * Word::splat(rr1 as u32));
++
++        c +=
++            a0 * b8 + a1 * b7 + a2 * b6 + a3 * b5 + a4 * b4 + a5 * b3 + a6 * b2 + a7 * b1 + a8 * b0;
++        d = d32.widen() + a9 * b9;
++        let u8 = (d & m).narrow();
++        d >>= 26;
++        c += (u8 * Word::splat(rr0 as u32));
++        let d32 = d.narrow();
++
++        let r3 = t3;
++        let r4 = t4;
++        let r5 = t5;
++        let r6 = t6;
++        let r7 = t7;
++
++        let r8 = (c & m).narrow();
++        c >>= 26;
++        c += (u8 * Word::splat(rr1 as u32));
++        c += (d32 * Word::splat(rr0 as u32)) + t9.widen();
++        let r9 = (c & (m >> 4)).narrow();
++        c >>= 22;
++        c += d * (rr1 << 4);
++
++        d = c * (rr0 >> 4) + t0.widen();
++        let r0 = (d & m).narrow();
++        d >>= 26;
++        let d32 = d.narrow();
++        d = d32.widen() + c * (rr1 >> 4) + t1.widen();
++        let r1 = (d & m).narrow();
++        d >>= 26;
++        let d32 = d.narrow();
++        d = d32.widen() + t2.widen();
++        let r2 = d.narrow();
++
++        Self([r0, r1, r2, r3, r4, r5, r6, r7, r8, r9])
++    }
++
++    /// Multiply four independent fields using widening SIMD products.
++    pub fn mul(&self, b: &Self) -> Self {
++        self.mul_inner(b)
++    }
++    /// Square four independent fields; the inlined schedule exposes symmetry.
++    pub fn square(&self) -> Self {
++        self.mul_inner(self)
++    }
++}
++
++/// One lane's normalized radix-26 public table coordinate.
++#[derive(Clone, Copy)]
++pub struct PublicField1(pub(super) [u32; 10]);
++impl PublicField1 {
++    /// Zero lane.
++    pub const ZERO: Self = Self([0; 10]);
++    /// Multiplicative identity lane.
++    pub const ONE: Self = Self([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
++    /// Decode one canonical lane; rejects values >=p.
++    pub fn from_canonical_bytes(bytes: &[u8; 32]) -> Option<Self> {
++        PublicField4::from_canonical_bytes(&[*bytes; 4]).map(|v| v.to_lanes()[0])
++    }
++    /// Canonical big-endian encoding of one lane.
++    pub fn to_canonical_bytes(&self) -> [u8; 32] {
++        PublicField4::from_lanes(&[*self; 4]).normalize().to_lanes()[0].to_bytes()
++    }
++    pub(super) fn from_bytes(bytes: &[u8; 32]) -> Self {
++        let w0 = (bytes[31] as u32)
++            | ((bytes[30] as u32) << 8)
++            | ((bytes[29] as u32) << 16)
++            | (((bytes[28] & 0x3) as u32) << 24);
++        let w1 = (((bytes[28] >> 2) as u32) & 0x3f)
++            | ((bytes[27] as u32) << 6)
++            | ((bytes[26] as u32) << 14)
++            | (((bytes[25] & 0xf) as u32) << 22);
++        let w2 = (((bytes[25] >> 4) as u32) & 0xf)
++            | ((bytes[24] as u32) << 4)
++            | ((bytes[23] as u32) << 12)
++            | (((bytes[22] & 0x3f) as u32) << 20);
++        let w3 = (((bytes[22] >> 6) as u32) & 0x3)
++            | ((bytes[21] as u32) << 2)
++            | ((bytes[20] as u32) << 10)
++            | ((bytes[19] as u32) << 18);
++        let w4 = (bytes[18] as u32)
++            | ((bytes[17] as u32) << 8)
++            | ((bytes[16] as u32) << 16)
++            | (((bytes[15] & 0x3) as u32) << 24);
++        let w5 = (((bytes[15] >> 2) as u32) & 0x3f)
++            | ((bytes[14] as u32) << 6)
++            | ((bytes[13] as u32) << 14)
++            | (((bytes[12] & 0xf) as u32) << 22);
++        let w6 = (((bytes[12] >> 4) as u32) & 0xf)
++            | ((bytes[11] as u32) << 4)
++            | ((bytes[10] as u32) << 12)
++            | (((bytes[9] & 0x3f) as u32) << 20);
++        let w7 = (((bytes[9] >> 6) as u32) & 0x3)
++            | ((bytes[8] as u32) << 2)
++            | ((bytes[7] as u32) << 10)
++            | ((bytes[6] as u32) << 18);
++        let w8 = (bytes[5] as u32)
++            | ((bytes[4] as u32) << 8)
++            | ((bytes[3] as u32) << 16)
++            | (((bytes[2] & 0x3) as u32) << 24);
++        let w9 = (((bytes[2] >> 2) as u32) & 0x3f)
++            | ((bytes[1] as u32) << 6)
++            | ((bytes[0] as u32) << 14);
++
++        Self([w0, w1, w2, w3, w4, w5, w6, w7, w8, w9])
++    }
++    pub(super) fn to_bytes(self) -> [u8; 32] {
++        let mut r = [0u8; 32];
++        r[0] = (self.0[9] >> 14) as u8;
++        r[1] = (self.0[9] >> 6) as u8;
++        r[2] = ((self.0[9] as u8 & 0x3Fu8) << 2) | ((self.0[8] >> 24) as u8 & 0x3);
++        r[3] = (self.0[8] >> 16) as u8;
++        r[4] = (self.0[8] >> 8) as u8;
++        r[5] = self.0[8] as u8;
++        r[6] = (self.0[7] >> 18) as u8;
++        r[7] = (self.0[7] >> 10) as u8;
++        r[8] = (self.0[7] >> 2) as u8;
++        r[9] = ((self.0[7] as u8 & 0x3u8) << 6) | ((self.0[6] >> 20) as u8 & 0x3fu8);
++        r[10] = (self.0[6] >> 12) as u8;
++        r[11] = (self.0[6] >> 4) as u8;
++        r[12] = ((self.0[6] as u8 & 0xfu8) << 4) | ((self.0[5] >> 22) as u8 & 0xfu8);
++        r[13] = (self.0[5] >> 14) as u8;
++        r[14] = (self.0[5] >> 6) as u8;
++        r[15] = ((self.0[5] as u8 & 0x3fu8) << 2) | ((self.0[4] >> 24) as u8 & 0x3u8);
++        r[16] = (self.0[4] >> 16) as u8;
++        r[17] = (self.0[4] >> 8) as u8;
++        r[18] = self.0[4] as u8;
++        r[19] = (self.0[3] >> 18) as u8;
++        r[20] = (self.0[3] >> 10) as u8;
++        r[21] = (self.0[3] >> 2) as u8;
++        r[22] = ((self.0[3] as u8 & 0x3u8) << 6) | ((self.0[2] >> 20) as u8 & 0x3fu8);
++        r[23] = (self.0[2] >> 12) as u8;
++        r[24] = (self.0[2] >> 4) as u8;
++        r[25] = ((self.0[2] as u8 & 0xfu8) << 4) | ((self.0[1] >> 22) as u8 & 0xfu8);
++        r[26] = (self.0[1] >> 14) as u8;
++        r[27] = (self.0[1] >> 6) as u8;
++        r[28] = ((self.0[1] as u8 & 0x3fu8) << 2) | ((self.0[0] >> 24) as u8 & 0x3u8);
++        r[29] = (self.0[0] >> 16) as u8;
++        r[30] = (self.0[0] >> 8) as u8;
++        r[31] = self.0[0] as u8;
++        r
++    }
++}
+--- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4/lanes.rs
+@@ -0,0 +1,315 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Existing Wasm SIMD128 operations and a checked native four-lane model.
++#[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++#[cfg(target_arch = "wasm32")]
++use core::arch::wasm32::*;
++#[cfg(all(target_arch = "wasm64", target_feature = "simd128"))]
++use core::arch::wasm64::*;
++use core::ops::{Add, AddAssign, BitAnd, BitOr, BitXor, Mul, Shr, ShrAssign, Sub};
++
++#[derive(Clone, Copy)]
++pub(super) struct Word(
++    #[cfg(all(target_family = "wasm", target_feature = "simd128"))] v128,
++    #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))] [u32; 4],
++);
++#[derive(Clone, Copy)]
++pub(super) struct Wide(
++    #[cfg(all(target_family = "wasm", target_feature = "simd128"))] v128,
++    #[cfg(all(target_family = "wasm", target_feature = "simd128"))] v128,
++    #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))] [u64; 4],
++);
++impl Word {
++    #[inline(always)]
++    pub(super) fn from(a: [u32; 4]) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(u32x4(a[0], a[1], a[2], a[3]))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(a)
++        }
++    }
++    #[inline(always)]
++    pub(super) fn splat(a: u32) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(u32x4_splat(a))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self([a; 4])
++        }
++    }
++    pub(super) fn array(self) -> [u32; 4] {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            [
++                u32x4_extract_lane::<0>(self.0),
++                u32x4_extract_lane::<1>(self.0),
++                u32x4_extract_lane::<2>(self.0),
++                u32x4_extract_lane::<3>(self.0),
++            ]
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            self.0
++        }
++    }
++    #[inline(always)]
++    pub(super) fn eq(self, b: Self) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(i32x4_eq(self.0, b.0))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(core::array::from_fn(|i| {
++                if self.0[i] == b.0[i] { u32::MAX } else { 0 }
++            }))
++        }
++    }
++    #[inline(always)]
++    pub(super) fn gt(self, b: Self) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(u32x4_gt(self.0, b.0))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(core::array::from_fn(|i| {
++                if self.0[i] > b.0[i] { u32::MAX } else { 0 }
++            }))
++        }
++    }
++    #[inline(always)]
++    pub(super) fn bits(self) -> u8 {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            i32x4_bitmask(self.0) as u8
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            (0..4).fold(0, |m, i| m | (((self.0[i] >> 31) as u8) << i))
++        }
++    }
++    #[inline(always)]
++    pub(super) fn mask(bits: u8) -> Self {
++        Self::from(core::array::from_fn(|i| {
++            0u32.wrapping_sub(u32::from(bits & (1 << i) != 0))
++        }))
++    }
++    #[inline(always)]
++    pub(super) fn select(a: Self, b: Self, mask: Self) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(v128_bitselect(b.0, a.0, mask.0))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(core::array::from_fn(|i| {
++                (a.0[i] & !mask.0[i]) | (b.0[i] & mask.0[i])
++            }))
++        }
++    }
++    #[inline(always)]
++    pub(super) fn mul_small(self, n: u32) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(i32x4_mul(self.0, u32x4_splat(n)))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(
++                self.0
++                    .map(|a| a.checked_mul(n).expect("radix26 magnitude bound")),
++            )
++        }
++    }
++    #[inline(always)]
++    pub(super) fn shl(self, n: u32) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(i32x4_shl(self.0, n))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(self.0.map(|a| a << n))
++        }
++    }
++    #[inline(always)]
++    pub(super) fn widen(self) -> Wide {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Wide(
++                u64x2_extend_low_u32x4(self.0),
++                u64x2_extend_high_u32x4(self.0),
++            )
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Wide(self.0.map(u64::from))
++        }
++    }
++}
++macro_rules! word_op {
++    ($trait:ident, $method:ident, $intr:ident, $native:expr) => {
++        impl $trait for Word {
++            type Output = Self;
++            #[inline(always)]
++            fn $method(self, b: Self) -> Self {
++                #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++                {
++                    Self($intr(self.0, b.0))
++                }
++                #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++                {
++                    Self(core::array::from_fn(|i| ($native)(self.0[i], b.0[i])))
++                }
++            }
++        }
++    };
++}
++word_op!(Add, add, i32x4_add, |a: u32, b: u32| a
++    .checked_add(b)
++    .expect("radix26 addition bound"));
++word_op!(Sub, sub, i32x4_sub, |a: u32, b: u32| a
++    .checked_sub(b)
++    .expect("radix26 subtraction bound"));
++word_op!(BitAnd, bitand, v128_and, |a: u32, b: u32| a & b);
++word_op!(BitOr, bitor, v128_or, |a: u32, b: u32| a | b);
++word_op!(BitXor, bitxor, v128_xor, |a: u32, b: u32| a ^ b);
++impl Shr<u32> for Word {
++    type Output = Self;
++    #[inline(always)]
++    fn shr(self, n: u32) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(u32x4_shr(self.0, n))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(self.0.map(|a| a >> n))
++        }
++    }
++}
++impl Mul for Word {
++    type Output = Wide;
++    #[inline(always)]
++    fn mul(self, b: Self) -> Wide {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Wide(
++                u64x2_extmul_low_u32x4(self.0, b.0),
++                u64x2_extmul_high_u32x4(self.0, b.0),
++            )
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Wide(core::array::from_fn(|i| {
++                u64::from(self.0[i]) * u64::from(b.0[i])
++            }))
++        }
++    }
++}
++impl Wide {
++    #[inline(always)]
++    pub(super) fn narrow(self) -> Word {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Word(i32x4_shuffle::<0, 2, 4, 6>(self.0, self.1))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Word(self.0.map(|a| a as u32))
++        }
++    }
++}
++impl Add for Wide {
++    type Output = Self;
++    #[inline(always)]
++    fn add(self, b: Self) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(i64x2_add(self.0, b.0), i64x2_add(self.1, b.1))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(core::array::from_fn(|i| {
++                self.0[i]
++                    .checked_add(b.0[i])
++                    .expect("interleaved carry schedule u64 bound")
++            }))
++        }
++    }
++}
++impl AddAssign for Wide {
++    #[inline(always)]
++    fn add_assign(&mut self, b: Self) {
++        *self = *self + b;
++    }
++}
++impl BitAnd<u64> for Wide {
++    type Output = Self;
++    #[inline(always)]
++    fn bitand(self, n: u64) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(
++                v128_and(self.0, u64x2_splat(n)),
++                v128_and(self.1, u64x2_splat(n)),
++            )
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(self.0.map(|a| a & n))
++        }
++    }
++}
++impl Shr<u32> for Wide {
++    type Output = Self;
++    #[inline(always)]
++    fn shr(self, n: u32) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            Self(u64x2_shr(self.0, n), u64x2_shr(self.1, n))
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(self.0.map(|a| a >> n))
++        }
++    }
++}
++impl ShrAssign<u32> for Wide {
++    #[inline(always)]
++    fn shr_assign(&mut self, n: u32) {
++        *self = *self >> n;
++    }
++}
++impl Mul<u64> for Wide {
++    type Output = Self;
++    #[inline(always)]
++    fn mul(self, n: u64) -> Self {
++        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
++        {
++            if n.is_power_of_two() {
++                Self(
++                    i64x2_shl(self.0, n.trailing_zeros()),
++                    i64x2_shl(self.1, n.trailing_zeros()),
++                )
++            } else {
++                Self(
++                    i64x2_mul(self.0, u64x2_splat(n)),
++                    i64x2_mul(self.1, u64x2_splat(n)),
++                )
++            }
++        }
++        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
++        {
++            Self(self.0.map(|a| {
++                a.checked_mul(n)
++                    .expect("interleaved reduction product u64 bound")
++            }))
++        }
++    }
++}
+--- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs
+@@ -0,0 +1,360 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Four independent public Jacobian operations on the existing SIMD128 field.
++//! Formulas and lazy bounds match the scalar public_jacobian module. Finite
++//! points enter only through validated AffinePoint values; no unchecked public
++//! coordinate constructor is exposed. Secret multiplication is unchanged.
++
++use super::super::super::{
++    AffinePoint, FieldElement, ProjectivePoint, projective::ENDOMORPHISM_BETA,
++};
++use super::{PublicField1 as F1, PublicField4 as F4};
++use elliptic_curve::group::prime::PrimeCurveAffine;
++
++/// Opaque single-lane affine scratch, created from an already validated point.
++#[derive(Clone, Copy)]
++pub struct PublicSimdAffine {
++    x: F1,
++    y: F1,
++    infinity: bool,
++}
++
++impl PublicSimdAffine {
++    /// Affine identity for unused lanes.
++    pub const IDENTITY: Self = Self {
++        x: F1::ZERO,
++        y: F1::ZERO,
++        infinity: true,
++    };
++
++    /// Convert a validated public affine point to radix26 scratch. Construction
++    /// and normalization remain inside the measured verification call.
++    pub fn from_affine(point: &AffinePoint) -> Self {
++        if bool::from(point.is_identity()) {
++            return Self::IDENTITY;
++        }
++        Self {
++            x: F1::from_bytes(&point.x.normalize().to_bytes().into()),
++            y: F1::from_bytes(&point.y.normalize().to_bytes().into()),
++            infinity: false,
++        }
++    }
++
++    /// Derive four public endomorphism images with one four-lane field multiply.
++    pub fn endomorphism4(points: &[Self; 4]) -> [Self; 4] {
++        let beta = F1::from_bytes(&ENDOMORPHISM_BETA.normalize().to_bytes().into());
++        let x = F4::from_lanes(&points.map(|p| p.x));
++        let images = x.mul(&F4::from_lanes(&[beta; 4])).to_lanes();
++        core::array::from_fn(|i| Self {
++            x: images[i],
++            ..points[i]
++        })
++    }
++}
++
++/// Opaque scalar storage for a public SIMD bucket. Coordinates retain the
++/// scalar Jacobian bounds X<=6,Y<=3,Z<=2 and x=X/Z²,y=Y/Z³.
++#[derive(Clone, Copy)]
++pub struct PublicSimdPoint {
++    x: F1,
++    y: F1,
++    z: F1,
++    infinity: bool,
++}
++
++impl PublicSimdPoint {
++    /// Additive identity, suitable for caller-owned scratch backing.
++    pub const IDENTITY: Self = Self {
++        x: F1::ZERO,
++        y: F1::ONE,
++        z: F1::ZERO,
++        infinity: true,
++    };
++
++    /// First-entry bucket assignment without a full point-addition formula.
++    /// The supplied scratch came from a validated affine point this call.
++    pub fn from_affine(point: &PublicSimdAffine, negative: bool) -> Self {
++        if point.infinity {
++            return Self::IDENTITY;
++        }
++        let y = if negative {
++            F4::from_lanes(&[point.y; 4]).negate(1).to_lanes()[0]
++        } else {
++            point.y
++        };
++        Self {
++            x: point.x,
++            y,
++            z: F1::ONE,
++            infinity: false,
++        }
++    }
++
++    /// Identity test without any affine conversion.
++    pub fn is_identity(&self) -> bool {
++        self.infinity
++    }
++
++    /// Convert a public result for differential tests or a group-type consumer.
++    /// Finite conversion performs an inversion; batch acceptance uses the
++    /// identity flag directly and does not invoke this method.
++    pub fn to_affine(&self) -> AffinePoint {
++        if self.infinity {
++            return AffinePoint::IDENTITY;
++        }
++        let field = |value: &F1| {
++            let bytes = value.to_canonical_bytes();
++            Option::<FieldElement>::from(FieldElement::from_bytes((&bytes).into())).unwrap()
++        };
++        let zinv = field(&self.z).invert().unwrap();
++        let zz = zinv.square();
++        AffinePoint::new(
++            (field(&self.x) * zz).normalize(),
++            (field(&self.y) * zz * zinv).normalize(),
++        )
++    }
++
++    /// Group-type convenience conversion. Prefer to_affine when a caller needs
++    /// affine coordinates directly, to avoid a second conversion/inversion.
++    pub fn to_projective(&self) -> ProjectivePoint {
++        self.to_affine().into()
++    }
++}
++
++/// Four independently evolving public Jacobian points across SIMD lanes.
++#[derive(Clone, Copy)]
++pub struct PublicSimdPoint4 {
++    x: F4,
++    y: F4,
++    z: F4,
++    infinity: u8,
++}
++
++impl PublicSimdPoint4 {
++    /// Four identity lanes.
++    pub fn identity() -> Self {
++        Self {
++            x: F4::zero(),
++            y: F4::one(),
++            z: F4::zero(),
++            infinity: 15,
++        }
++    }
++
++    /// Pack bucket coordinates without encoding, normalization or inversion.
++    pub fn from_points(points: &[PublicSimdPoint; 4]) -> Self {
++        Self {
++            x: F4::from_lanes(&points.map(|p| p.x)),
++            y: F4::from_lanes(&points.map(|p| p.y)),
++            z: F4::from_lanes(&points.map(|p| p.z)),
++            infinity: (0..4).fold(0, |mask, i| mask | (u8::from(points[i].infinity) << i)),
++        }
++    }
++
++    /// Unpack every lane while retaining the lazy coordinate magnitudes.
++    pub fn to_points(&self) -> [PublicSimdPoint; 4] {
++        let x = self.x.to_lanes();
++        let y = self.y.to_lanes();
++        let z = self.z.to_lanes();
++        core::array::from_fn(|i| PublicSimdPoint {
++            x: x[i],
++            y: y[i],
++            z: z[i],
++            infinity: self.infinity & (1 << i) != 0,
++        })
++    }
++
++    /// Select b for set public lane-mask bits, a otherwise.
++    pub fn select(a: &Self, b: &Self, mask: u8) -> Self {
++        Self {
++            x: F4::select(&a.x, &b.x, mask),
++            y: F4::select(&a.y, &b.y, mask),
++            z: F4::select(&a.z, &b.z, mask),
++            infinity: ((a.infinity & !mask) | (b.infinity & mask)) & 15,
++        }
++    }
++
++    /// Negate each finite public lane, preserving identity and output bounds.
++    pub fn negate(&self) -> Self {
++        let result = Self {
++            y: self.y.negate(3).normalize_weak(),
++            ..*self
++        };
++        Self::select(&result, &Self::identity(), self.infinity)
++    }
++
++    /// Four copies of the established public dbl-2009-l formula.
++    pub fn double(&self) -> Self {
++        if self.infinity == 15 {
++            return *self;
++        }
++        let a = self.x.square();
++        let b = self.y.square();
++        let c = b.square();
++        let d = self
++            .x
++            .add(&b)
++            .square()
++            .add(&a.negate(1))
++            .add(&c.negate(1))
++            .mul_small(2)
++            .normalize_weak();
++        let e = a.mul_small(3);
++        let f = e.square();
++        let x = f.add(&d.mul_small(2).negate(2));
++        let y = e
++            .mul(&d.add(&x.negate(4)))
++            .add(&c.mul_small(8).negate(8))
++            .normalize_weak();
++        let z = self.y.mul(&self.z).mul_small(2);
++        let result = Self {
++            x,
++            y,
++            z,
++            infinity: 0,
++        };
++        Self::select(&result, &Self::identity(), self.infinity)
++    }
++
++    /// Four established madd-2004-hmv operations. Each exceptional lane is
++    /// explicitly selected as identity, doubled point or unchanged operand.
++    pub fn add_affine(&self, points: &[PublicSimdAffine; 4], negative: u8) -> Self {
++        let qx = F4::from_lanes(&points.map(|p| p.x));
++        let y = F4::from_lanes(&points.map(|p| p.y));
++        let qy = F4::select(&y, &y.negate(1), negative);
++        let qinf = (0..4).fold(0, |mask, i| mask | (u8::from(points[i].infinity) << i));
++        let q = Self::select(
++            &Self {
++                x: qx,
++                y: qy,
++                z: F4::one(),
++                infinity: 0,
++            },
++            &Self::identity(),
++            qinf,
++        );
++        if self.infinity == 15 {
++            return q;
++        }
++        if qinf == 15 {
++            return *self;
++        }
++        let zz = self.z.square();
++        let u = qx.mul(&zz);
++        let s = qy.mul(&zz).mul(&self.z);
++        let h = u.add(&self.x.negate(6));
++        let r = s.add(&self.y.negate(3));
++        let hz = h.zero_mask();
++        let rz = r.zero_mask();
++        let hh = h.square();
++        let hhh = h.mul(&hh);
++        let v = self.x.mul(&hh);
++        let x = r
++            .square()
++            .add(&hhh.negate(1))
++            .add(&v.mul_small(2).negate(2));
++        let y = r.mul(&v.add(&x.negate(6))).add(&self.y.mul(&hhh).negate(1));
++        let z = self.z.mul(&h);
++        let mut result = Self {
++            x,
++            y,
++            z,
++            infinity: 0,
++        };
++        let finite = !(self.infinity | qinf) & 15;
++        let equal = hz & rz & finite;
++        if equal != 0 {
++            result = Self::select(&result, &self.double(), equal);
++        }
++        result = Self::select(&result, &Self::identity(), hz & !rz & finite);
++        result = Self::select(&result, &q, self.infinity);
++        Self::select(&result, self, qinf)
++    }
++
++    /// Four established add-1998-cmo-2 operations with all public exceptional
++    /// cases handled per lane, retaining X<=6,Y<=3,Z<=2 after any sequence.
++    pub fn add(&self, other: &Self) -> Self {
++        if self.infinity == 15 {
++            return *other;
++        }
++        if other.infinity == 15 {
++            return *self;
++        }
++        let z1z1 = self.z.square();
++        let z2z2 = other.z.square();
++        let u1 = self.x.mul(&z2z2);
++        let u2 = other.x.mul(&z1z1);
++        let s1 = self.y.mul(&other.z).mul(&z2z2);
++        let s2 = other.y.mul(&self.z).mul(&z1z1);
++        let h = u2.add(&u1.negate(1));
++        let r = s2.add(&s1.negate(1));
++        let hz = h.zero_mask();
++        let rz = r.zero_mask();
++        let hh = h.square();
++        let hhh = h.mul(&hh);
++        let v = u1.mul(&hh);
++        let x = r
++            .square()
++            .add(&hhh.negate(1))
++            .add(&v.mul_small(2).negate(2));
++        let y = r.mul(&v.add(&x.negate(6))).add(&s1.mul(&hhh).negate(1));
++        let z = self.z.mul(&other.z).mul(&h);
++        let mut result = Self {
++            x,
++            y,
++            z,
++            infinity: 0,
++        };
++        let finite = !(self.infinity | other.infinity) & 15;
++        let equal = hz & rz & finite;
++        if equal != 0 {
++            result = Self::select(&result, &self.double(), equal);
++        }
++        result = Self::select(&result, &Self::identity(), hz & !rz & finite);
++        result = Self::select(&result, other, self.infinity);
++        Self::select(&result, self, other.infinity)
++    }
++
++    /// Sum all four lanes. Two public point4 additions perform the reduction;
++    /// no affine conversion or inverse is used.
++    pub fn sum_lanes(&self) -> PublicSimdPoint {
++        let lanes = self.to_points();
++        let a = Self::from_points(&[
++            lanes[0],
++            lanes[2],
++            PublicSimdPoint::IDENTITY,
++            PublicSimdPoint::IDENTITY,
++        ]);
++        let b = Self::from_points(&[
++            lanes[1],
++            lanes[3],
++            PublicSimdPoint::IDENTITY,
++            PublicSimdPoint::IDENTITY,
++        ]);
++        let pairs = a.add(&b).to_points();
++        Self::from_points(&[
++            pairs[0],
++            PublicSimdPoint::IDENTITY,
++            PublicSimdPoint::IDENTITY,
++            PublicSimdPoint::IDENTITY,
++        ])
++        .add(&Self::from_points(&[
++            pairs[1],
++            PublicSimdPoint::IDENTITY,
++            PublicSimdPoint::IDENTITY,
++            PublicSimdPoint::IDENTITY,
++        ]))
++        .to_points()[0]
++    }
++
++    /// Reduce four interleaved Pippenger sums: lane r contains
++    /// S_r=sum_q(q+1)B_(4q+r), R_r=sum_q B_(4q+r), with r=1..4.
++    /// Therefore sum_d dB_d=sum_r(4S_r-(4-r)R_r).
++    pub fn weighted_bucket_sum(sums: &Self, running: &Self) -> PublicSimdPoint {
++        let doubled = running.double();
++        let tripled = doubled.add(running);
++        let mut correction = Self::select(running, &doubled, 2);
++        correction = Self::select(&correction, &tripled, 1);
++        correction = Self::select(&correction, &Self::identity(), 8);
++        sums.double().double().add(&correction.negate()).sum_lanes()
++    }
++}
+--- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4/point.rs
+@@ -0,0 +1,206 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Four independent public Jacobian lanes, with explicit exceptional masks.
++use super::super::{AffinePoint, Scalar};
++use super::field::{PublicField1 as F1, PublicField4 as F4};
++
++#[derive(Clone, Copy)]
++pub(super) struct RawAffine {
++    pub(super) x: F1,
++    pub(super) y: F1,
++}
++impl RawAffine {
++    pub(super) fn from_native(p: &AffinePoint) -> Self {
++        #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
++        {
++            Self {
++                x: F1(p.x.public_verification_limbs26()),
++                y: F1(p.y.public_verification_limbs26()),
++            }
++        }
++        #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
++        {
++            Self {
++                x: F1::from_bytes(&p.x.to_bytes().into()),
++                y: F1::from_bytes(&p.y.to_bytes().into()),
++            }
++        }
++    }
++}
++#[derive(Clone, Copy)]
++pub(super) struct Point1 {
++    x: F1,
++    y: F1,
++    z: F1,
++    infinity: bool,
++}
++impl Point1 {
++    pub(super) const IDENTITY: Self = Self {
++        x: F1::ZERO,
++        y: F1::ONE,
++        z: F1::ZERO,
++        infinity: true,
++    };
++}
++#[derive(Clone, Copy)]
++pub(super) struct Point4 {
++    x: F4,
++    y: F4,
++    z: F4,
++    infinity: u8,
++}
++impl Point4 {
++    pub(super) fn identity() -> Self {
++        Self {
++            x: F4::zero(),
++            y: F4::one(),
++            z: F4::zero(),
++            infinity: 15,
++        }
++    }
++    pub(super) fn gather(rows: &[Point1; 4]) -> Self {
++        Self {
++            x: F4::from_lanes(&rows.map(|p| p.x)),
++            y: F4::from_lanes(&rows.map(|p| p.y)),
++            z: F4::from_lanes(&rows.map(|p| p.z)),
++            infinity: rows
++                .iter()
++                .enumerate()
++                .fold(0, |m, (i, p)| m | (u8::from(p.infinity) << i)),
++        }
++    }
++    pub(super) fn scatter(self) -> [Point1; 4] {
++        let x = self.x.to_lanes();
++        let y = self.y.to_lanes();
++        let z = self.z.to_lanes();
++        core::array::from_fn(|i| Point1 {
++            x: x[i],
++            y: y[i],
++            z: z[i],
++            infinity: self.infinity & (1 << i) != 0,
++        })
++    }
++    fn select(a: &Self, b: &Self, mask: u8) -> Self {
++        Self {
++            x: F4::select(&a.x, &b.x, mask),
++            y: F4::select(&a.y, &b.y, mask),
++            z: F4::select(&a.z, &b.z, mask),
++            infinity: (a.infinity & !mask) | (b.infinity & mask),
++        }
++    }
++    /// Existing dbl-2009-l,2M+5S. X<=6,Y<=3,Z<=2 at every boundary.
++    pub(super) fn double(&self) -> Self {
++        if self.infinity == 15 {
++            return Self::identity();
++        }
++        let a = self.x.square();
++        let b = self.y.square();
++        let c = b.square();
++        let d = self
++            .x
++            .add(&b)
++            .square()
++            .add(&a.negate(1))
++            .add(&c.negate(1))
++            .mul_small(2)
++            .normalize_weak();
++        let e = a.mul_small(3);
++        let f = e.square();
++        let x = f.add(&d.mul_small(2).negate(2));
++        let y = e
++            .mul(&d.add(&x.negate(4)))
++            .add(&c.mul_small(8).negate(8))
++            .normalize_weak();
++        let z = self.y.mul(&self.z).mul_small(2);
++        Self {
++            x,
++            y,
++            z,
++            infinity: self.infinity,
++        }
++    }
++    /// Existing madd-2004-hmv,8M+3S; every selected point came from a validated
++    /// native table. Inactive lanes preserve their original accumulator.
++    pub(super) fn add_affine(&self, points: &[RawAffine; 4], negative: u8, active: u8) -> Self {
++        if active == 0 {
++            return *self;
++        }
++        let qx = F4::from_lanes(&points.map(|p| p.x));
++        let qy = F4::from_lanes(&points.map(|p| p.y));
++        let qy = F4::select(&qy, &qy.negate(1), negative);
++        let affine = Self {
++            x: qx,
++            y: qy,
++            z: F4::one(),
++            infinity: 0,
++        };
++        if self.infinity & active == active {
++            return Self::select(self, &affine, active);
++        }
++        let zz = self.z.square();
++        let u = qx.mul(&zz);
++        let s = qy.mul(&zz).mul(&self.z);
++        let h = u.add(&self.x.negate(6));
++        let r = s.add(&self.y.negate(3));
++        let hh = h.square();
++        let hhh = h.mul(&hh);
++        let v = self.x.mul(&hh);
++        let x = r
++            .square()
++            .add(&hhh.negate(1))
++            .add(&v.mul_small(2).negate(2));
++        let y = r.mul(&v.add(&x.negate(6))).add(&self.y.mul(&hhh).negate(1));
++        let z = self.z.mul(&h);
++        let mut result = Self {
++            x,
++            y,
++            z,
++            infinity: 0,
++        };
++        let exceptional = h.zero_mask() & active & !self.infinity;
++        if exceptional != 0 {
++            let equal = exceptional & r.zero_mask();
++            if equal != 0 {
++                result = Self::select(&result, &self.double(), equal);
++            }
++            result.infinity |= exceptional & !equal;
++        }
++        result = Self::select(&result, &affine, self.infinity & active);
++        Self::select(self, &result, active)
++    }
++    /// Exact ECDSA X/Z² relation; r+n is considered only for r<p-n.
++    pub(super) fn x_matches(&self, r: &[Scalar; 4]) -> [bool; 4] {
++        let bytes = r.map(|s| <[u8; 32]>::from(s.to_bytes()));
++        let candidate = F4::from_bytes_unchecked(&bytes);
++        let zz = self.z.square();
++        let mut matched = self.x.add(&candidate.mul(&zz).negate(1)).zero_mask() & !self.infinity;
++        const P_MINUS_N: [u8; 32] = [
++            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0x45, 0x51, 0x23, 0x19, 0x50, 0xb7,
++            0x5f, 0xc4, 0x40, 0x2d, 0xa1, 0x72, 0x2f, 0xc9, 0xba, 0xee,
++        ];
++        const ORDER: [u8; 32] = [
++            0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
++            0xff, 0xfe, 0xba, 0xae, 0xdc, 0xe6, 0xaf, 0x48, 0xa0, 0x3b, 0xbf, 0xd2, 0x5e, 0x8c,
++            0xd0, 0x36, 0x41, 0x41,
++        ];
++        let mut eligible = 0;
++        let mut second = bytes;
++        for lane in 0..4 {
++            if bytes[lane] < P_MINUS_N {
++                eligible |= 1 << lane;
++                let mut carry = 0u16;
++                for i in (0..32).rev() {
++                    let n = u16::from(bytes[lane][i]) + u16::from(ORDER[i]) + carry;
++                    second[lane][i] = n as u8;
++                    carry = n >> 8;
++                }
++                debug_assert_eq!(carry, 0);
++            }
++        }
++        if eligible & !matched & !self.infinity != 0 {
++            let candidate = F4::from_bytes_unchecked(&second);
++            matched |=
++                self.x.add(&candidate.mul(&zz).negate(1)).zero_mask() & eligible & !self.infinity;
++        }
++        core::array::from_fn(|i| matched & (1 << i) != 0)
++    }
++}
+--- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/window8.rs
 @@ -0,0 +1,82 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
@@ -23569,7 +25139,9 @@
 +}
 --- vendor/k256/src/lib.rs
 +++ vendor/k256/src/lib.rs
-@@ -53,0 +54,9 @@
+@@ -1,0 +2 @@
++#![cfg_attr(target_arch = "wasm64", feature(simd_wasm64))]
+@@ -53,0 +55,9 @@
 +
 +#[cfg(feature = "arithmetic")]
 +pub use arithmetic::{NativeVerificationBatchWorkspace, NativeVerificationConstants, NativeVerificationTable, PackedNativeVerificationBatchWorkspace};
@@ -23579,3 +25151,7 @@
 +pub use arithmetic::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
 +#[cfg(feature = "arithmetic")]
 +pub use arithmetic::public_schnorr_lift_even_with_y;
+@@ -159,0 +170,3 @@
++
++#[cfg(feature = "arithmetic")]
++pub use arithmetic::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};

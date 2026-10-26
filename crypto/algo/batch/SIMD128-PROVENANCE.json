@@ -1,0 +1,171 @@
+{
+  "base_newstack": "9e0481d2930381d9888da50e76264aa315b3ad21",
+  "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "shared_field_original_commit": "ffe6a334",
+  "shared_field_local_cherry_pick": "7dc2cbc278a904ad75743eb73f33c0fef81a0ba3",
+  "license": "Apache-2.0 OR MIT for vendor point layer; Apache-2.0 for batch wrapper/tests/notes",
+  "external_implementation_copied": false,
+  "scope": "existing IC Wasm SIMD128 only; no IC/runtime/PocketIC/SDK/instruction-support or secret-arithmetic change",
+  "feature": "cdk-rsx-crypto-batch/wasm-msm-simd",
+  "backend": "four independent public Jacobian lanes, distinct-target mixed bucket updates, collision flush, exact four-interleaved digit-weight reduction",
+  "point_formulas": [
+    "existing public dbl-2009-l",
+    "existing public madd-2004-hmv",
+    "existing public add-1998-cmo-2"
+  ],
+  "invariants": [
+    "X<=6,Y<=3,Z<=2; every field multiply/square input magnitude<=8",
+    "identity/equal/opposite cases per lane",
+    "typed affine input only; no unchecked external point constructor",
+    "same original P/R/S/message/hint validation, complete transcript and full-field coefficients a1=1",
+    "all affine/radix26/GLV preparation occurs within call; no prior-call key/result cache"
+  ],
+  "capacity": {
+    "terms": 1001,
+    "batch_items": 500,
+    "affine_slots_glv": "2*terms",
+    "encoding_slots_glv": "2*terms",
+    "bucket_count": "2^(window-1)",
+    "windows": "2..8"
+  },
+  "native_tests": {
+    "batch_passed": 26,
+    "secp_passed": 43,
+    "point_chain_turns": 512,
+    "independent100_person_cohorts": 12,
+    "batch_counts": [
+      1,
+      8,
+      32,
+      100,
+      128,
+      500
+    ],
+    "messages": [
+      32,
+      256
+    ],
+    "additional_messages": [
+      0,
+      1,
+      31,
+      33,
+      63,
+      64,
+      65,
+      255,
+      257,
+      512,
+      2048,
+      8192
+    ],
+    "patterns": [
+      "valid",
+      "all-invalid",
+      "mixed",
+      "malformed/odd/noncanonical hints"
+    ],
+    "fullfield_term_windows": "2..8 through67terms; window7 also201/1001terms; GLV and full-width nonGLV",
+    "qualified_weighted_terms": "point+scalar equality for all201terms of fresh N100 corpus"
+  },
+  "native_n100_schedule": {
+    "prepared_affines": 402,
+    "groups": 19,
+    "first_assignments": 1150,
+    "vector_mixed_calls": 1789,
+    "mixed_lanes": 6285,
+    "collision_flushes": 389,
+    "bucket_blocks": 289
+  },
+  "native_target_limit_mib": 250,
+  "native_target_observed_mib": 34,
+  "ic_catalog_sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229",
+  "ic_instrumentation_sha256": "da5f8f0637fe34d611755b5d89d6497458846aa15f8f9f148fa28318592c02da",
+  "ic_build_or_measurement": false,
+  "performance_claim": false,
+  "source_sha256": {
+    "crypto/algo/batch/Cargo.toml": "ed74a399973f697a1210e6dd927cf0951a95a437c777fcbb4c1d4797aad0045f",
+    "crypto/algo/batch/src/lib.rs": "0e310382afd1e2c6fcbf89c6222f0794b6247075acd1a1c8be1483b79fe2b059",
+    "crypto/algo/batch/src/msm.rs": "b01e4eee9014ed82c35aac0c3932a02c7a3f51edc10a8a70168e5a6ebab60a96",
+    "crypto/algo/batch/src/schnorr_hints.rs": "d6ed308d69afc86968bc97ffee288040e2df83bed7a6c67bfa46f51acd5c507a",
+    "crypto/algo/batch/src/schnorr_hints/tests.rs": "476a161553eea0f340a27e77662f498e7e80447b543ba47c59d1f02a1ece8ec2",
+    "crypto/algo/batch/src/simd_msm.rs": "abf898a3d4d9f02822bf2a01b39273e811e1613eef3e05e838d75a7aa4660a99",
+    "crypto/algo/batch/src/simd_msm/tests.rs": "9e2793ac2d0d8538689153a210f9fad25be90e6545738d20879b2ab1f3ce1ce1",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "9611284664f073a8dd653ad1368df2c3ef0a9f3916fd204628148084fe621a73",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4.rs": "e8650f5fd5af662a442b0fe8622708f59604d6d4dc8fee396fe34721e70b91a9",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "621be1e5b141a2662739d33fabfad5de9b87114fd3be8791f6b13102f8a147d0",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs": "d1e506b0b4246d624c030c44e79b9661a77dc7b6d5b374a0aa895464202ba7bf",
+    "crypto/algo/secp256k1/vendor/k256/src/lib.rs": "7f37e30fadf6171013049801242054b7a65ff75e9360efa1eb0b1221f25b6d52",
+    "crypto/algo/secp256k1/src/tests/simd_msm_points_tests.rs": "687f58e2810424476097a335504cad65c89e7c6e84678066662957317aa5c3cb"
+  },
+  "native_logs": {
+    "crypto/tmp/schnorr-simd-points.log": {
+      "sha256": "34dabfa809d5296deb8d756e5049341ee5f8bbf83b842a1cbe3797eecca2d97c",
+      "results": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.28s"
+      ]
+    },
+    "crypto/tmp/schnorr-simd-msm.log": {
+      "sha256": "14aa71ee43bb870bdcad907e4b8657382f53893203ea59c4864b03383cc397bd",
+      "results": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 2.76s"
+      ]
+    },
+    "crypto/tmp/schnorr-simd-batch-full.log": {
+      "sha256": "bee3cd78608deea06cb88598c65c2b6654cc544d264972be107bf0ff71506887",
+      "results": [
+        "test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.54s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    "crypto/tmp/schnorr-simd-secp-full.log": {
+      "sha256": "8ddc4707c9186c84b63700eed0cea6423960c4d49ef22b9079b7580ad10ff1c7",
+      "results": [
+        "test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    }
+  },
+  "fresh_wire_adapter": {
+    "math_commit": "a49b4142",
+    "feature": "cdk-rsx-crypto-bench/wasm-schnorr-msm-simd",
+    "route": "existing fresh_verify_schnorr request/response schemas unchanged",
+    "backend_ids": {
+      "6": "SIMD GLV window7",
+      "7": "SIMD GLV window8",
+      "8": "SIMD nonGLV window6"
+    },
+    "scalar_control_ids": "0..5 unchanged; host/global registry untouched for root-owned selection",
+    "wasm_selection": "compile error if selected on Wasm without existing simd128 target feature; native uses scalar lane model",
+    "measured_scope": "input/hint validation, ordinary terms, scalar encodings, per-call radix26/GLV preparation, packing, SIMD point math, scatter/reduction, all-row exact fallback and destruction inside body; Wire/lifecycle/reply/pages in endpoint total",
+    "workspace_accounting": "includes ordinary term + encoding + affine/GLV + bucket Vec backing; no previous-call preparation/cache",
+    "native_feature_tests_passed": 5,
+    "native_default_control_tests_passed": 3,
+    "coverage": "100 distinct incoming keys; none/P/P+R hints; every verdict; valid/all-invalid/mixed; combined hint/scalar errors; all100 fallback; unchanged500-record Wire visitor budget",
+    "native_target_observed_mib": 203,
+    "native_target_limit_mib": 250,
+    "ic_build_or_measurement": false,
+    "server_created": false,
+    "sdk_changes": false,
+    "source_sha256": {
+      "crypto/bench/canister/Cargo.toml": "db4670c7f8930850369c0f203752517fc1ecb51981f76675529692401a436be6",
+      "crypto/bench/canister/src/fresh_schnorr.rs": "d87bb1ba7fd33769804e9ed7f5529895c6b3247569750477faa465cdaf99091f",
+      "crypto/bench/canister/src/fresh_schnorr_simd.rs": "ff30d202e299b24df0ab117f23ffefbf8ce8484a8023f35b8af59946a7f0297a",
+      "crypto/algo/batch/SIMD128-EXPERIMENT.md": "5b7f575fc44a974119850c4a61a21db78881c8f0196fcc31ed76f17f9f3f154a"
+    },
+    "logs": {
+      "crypto/tmp/schnorr-simd-wire-native.log": {
+        "sha256": "7f541f44c9cdbfff0e557abef728a239017455abd6a905621cf1fdf41def5de4",
+        "results": [
+          "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.17s"
+        ]
+      },
+      "crypto/tmp/schnorr-simd-wire-default-native.log": {
+        "sha256": "7bade54d46d6e3ac563bbed924fef5476e705de6971b8a4607cef3ae71fcf74a",
+        "results": [
+          "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.05s"
+        ]
+      }
+    }
+  }
+}

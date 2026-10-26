@@ -19,6 +19,8 @@
 //! implementations are still used for non-vectorized operations.
 
 use cfg_if::cfg_if;
+#[cfg(feature = "wasm-simd128-field")]
+pub(crate) mod wasm_simd128;
 
 cfg_if! {
     if #[cfg(curve25519_dalek_backend = "fiat")] {

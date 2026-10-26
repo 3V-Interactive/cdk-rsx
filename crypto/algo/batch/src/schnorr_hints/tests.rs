@@ -3,24 +3,24 @@ use crate::tests::{TestRng, hex, jacobian_glv_pippenger, jacobian_pippenger, wit
 use k256::elliptic_curve::bigint::Encoding;
 use std::{vec, vec::Vec};
 
-struct Row {
-    public: Vec<u8>,
-    message: Vec<u8>,
-    signature: Vec<u8>,
-    py: [u8; 32],
-    ry: [u8; 32],
-    expected: bool,
+pub(crate) struct Row {
+    pub(crate) public: Vec<u8>,
+    pub(crate) message: Vec<u8>,
+    pub(crate) signature: Vec<u8>,
+    pub(crate) py: [u8; 32],
+    pub(crate) ry: [u8; 32],
+    pub(crate) expected: bool,
 }
 
 impl Row {
-    fn item(&self) -> Item<'_> {
+    pub(crate) fn item(&self) -> Item<'_> {
         Item {
             public_key: &self.public,
             message: &self.message,
             signature: &self.signature,
         }
     }
-    fn hinted(&self, nonce: bool) -> HintedItem<'_> {
+    pub(crate) fn hinted(&self, nonce: bool) -> HintedItem<'_> {
         HintedItem {
             item: self.item(),
             public_y: &self.py,
@@ -29,7 +29,7 @@ impl Row {
     }
 }
 
-fn official() -> Vec<Row> {
+pub(crate) fn official() -> Vec<Row> {
     include_str!("../../tests/vectors/bip340.csv")
         .lines()
         .skip(1)
@@ -50,7 +50,7 @@ fn official() -> Vec<Row> {
         .collect()
 }
 
-fn cohort(count: usize, message_len: usize) -> Vec<Row> {
+pub(crate) fn cohort(count: usize, message_len: usize) -> Vec<Row> {
     (0..count)
         .map(|i| {
             let mut secret = [0; 32];

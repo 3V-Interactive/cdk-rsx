@@ -1,0 +1,76 @@
+{
+  "status": "Native and installed-Wasm SIMD correctness passed for 100 distinct secrets; the measured direct kernel beats the matched generic control. The shared-master population and final cleaned artifact are qualified separately.",
+  "base_commit": "ad39176b231e382bc751efa4198fd22d4ac21a5c",
+  "protocol": "Standard BLAKE3 derive_key(\"rsx.user-key.v1\", secret32 || user_id32), output32; four independent users.",
+  "upstream": {
+    "release": "BLAKE3 1.8.7",
+    "url": "https://github.com/BLAKE3-team/BLAKE3/tree/1.8.7",
+    "license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+    "retained_license_files": [
+      "vendor/blake3/LICENSE_CC0",
+      "vendor/blake3/LICENSE_A2",
+      "vendor/blake3/LICENSE_A2LLVM"
+    ],
+    "existing_receipt": "provenance/blake-candidates.json",
+    "use": "Existing shared BLAKE3 seven-round schedule, ARX and transpose retained. No new compression design."
+  },
+  "specifications": [
+    {
+      "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.tex",
+      "use": "Standard two-stage derive-key and single64-byte material root; reviewed2026-10-25."
+    },
+    {
+      "url": "https://github.com/BLAKE3-team/BLAKE3/blob/1.8.7/src/hazmat.rs",
+      "use": "Public context hash may be retained/hardcoded; tests reproduce standard hash_derive_key_context."
+    }
+  ],
+  "public_context": {
+    "domain_utf8": "rsx.user-key.v1",
+    "context_key_hex": "689195c7a6e31f2226263310d8e6c5bbf85e5c6c204c9467255bcd2b3468ef50",
+    "word_encoding": "little-endian",
+    "counter": 0,
+    "block_len": 64,
+    "flags": 75
+  },
+  "original_file_sha256": {
+    "crypto/algo/hash/src/blake_candidates.rs": "03c01d163ff73a2b3df06ee08dcab65e38c4811d681f42cf2502aeb314cbaa0b",
+    "crypto/algo/hash/src/blake_candidates/lanes.rs": "04e4c745c05b8c3dbaa8bd047b967791f312865eb9ac1c77eca3142a906a1078"
+  },
+  "modified_file_sha256": {
+    "src/blake_candidates.rs": "317c43a10fa5b465f43c1315a55d629132eb3b5bd3f5ac7bc9123e10c9317fa1",
+    "src/blake_candidates/lanes.rs": "4c52a065f3c99192949ceb16c8b2abb5a81df21eb1d90489d1638fa5415727b7",
+    "src/blake_candidates/user_derive4.rs": "01fcf2839501b3fb1414fccc965b0417a6e82204127cf68ae43c83488270b251",
+    "src/blake_candidates/user_derive4/tests.rs": "5f02add912e6f8ef0f5ff428fad55e77af666b348d47ad9b4d934dc27f7d3eb1",
+    "BLAKE3-USER-SIMD.md": "3ac4e88f1b8bd4ab4d409c6e769ea0c3b1dd85c6f54ec71f887687b878cf984a"
+  },
+  "local_changes": [
+    "Add typed load32_into for native/Wasm selected lane backends; read two complete16-byte halves directly into each eight-vector message half.",
+    "New stateless fixed-domain derive4 helper initializes explicit public context/IV/flag immediates, reuses shared round function and stores full output32.",
+    "Erase owned message/state/output vectors with volatile zero stores/compiler fences; original inputs/returned outputs remain caller-owned.",
+    "No secret-dependent branch/index/table lookup, no secret state/result across calls, no new dependency, no workspace/lockfile/SDK or central registry edit.",
+    "Add matched-layout generic/direct distinct-secret leaf cases, full scalar tails and complete outputs/checks; exact base fixture bytes unchanged."
+  ],
+  "validation": {
+    "hash_tests": 18,
+    "focused_fixture_tests": 4,
+    "jobs": 4,
+    "native_cache_MiB": 28,
+    "coverage": [
+      "All256 secret/ID bits and extreme byte values",
+      "Checked context words/flags match upstream",
+      "256 changed-input cohorts and per-lane independence",
+      "100 distinct complete outputs, last-byte corruption detection, changed next-call secrets and IDs",
+      "N1,3,4,5,7,8,31,32,99,100,101,128,500; two seeds; distinct/repeated IDs; no dummy-user tails",
+      "Fixture bounds fail before admission"
+    ],
+    "actual_simd": "Canonical wasm64+simd128 artifact blake3-direct-r3-20261025: all complete N100 outputs match the standard portable derive-key oracle. Exact results and current costs are in crypto/BENCHMARKS.md."
+  },
+  "cases": [
+    "user-key.blake3-derive.distinct-secret.generic-paired-simd4",
+    "user-key.blake3-derive.distinct-secret.direct-parts-simd4",
+    "user-key.blake3-derive.shared-master.generic-paired-simd4",
+    "user-key.blake3-derive.shared-master.direct-parts-simd4"
+  ],
+  "integration": "Four grouped paired rows use operations_per_run=N and identical four-Vec layouts. Population selects raw secrets only during fixture setup. user_kdf::derive4 reexports the direct kernel; Blake3UserKey::derive4 remains the independent generic control.",
+  "page_hypothesis": "The direct kernel avoids constructing the public context aggregate. In the combined R3 artifact, generic fixed-context bytes also moved into an already-accessed region; both paired paths pay equal page fees. Attribute the measured paired reduction to computation, and preserve linked-layout effects separately."
+}

@@ -70,3 +70,7 @@ ciphertexts, shared secrets and implicit-rejection keys. Native64 context sizes
 are 3136/4224 bytes for 512 public/secret contexts and 6208/7808 bytes for 768;
 these are object layouts, not peak-stack measurements. See [optimization notes](OPTIMIZATION.md)
 for the source analysis and qualification scope.
+
+An optional [`simd128` arithmetic leaf](SIMD128.md) is available for explicit
+qualification with the IC's existing Wasm SIMD128 operations. It is disabled by
+default; native lane-model checks precede actual Wasm measurement.

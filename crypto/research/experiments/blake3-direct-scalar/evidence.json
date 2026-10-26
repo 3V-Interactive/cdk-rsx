@@ -1,0 +1,1903 @@
+{
+  "format": "blake3-direct-scalar-rejection-v1",
+  "date": "2026-10-25",
+  "decision": "Reject the direct scalar helper and remove it from the supported API/cases; retain the measured direct four-user SIMD helper and generic algorithm controls.",
+  "source_commit": "55aec357ea0a6fb35483c0c1dab8194981b00b51",
+  "patch_sha256": "c191134d296305fc74c42927bf15e8d8af242b65a114baf7643727a2033ea9ef",
+  "result_reference": {
+    "local_path": "crypto/bench/results/blake3-direct-r3-100-20261025/results.json",
+    "sha256": "67cb7d1ff12e515459ebce0c8be28f4dc76ac45ac1ecc34d11c3063304f2af2a",
+    "status": "PASS",
+    "measured_rows": 15,
+    "actual_sample_calls": 45
+  },
+  "artifact": {
+    "local_manifest": "crypto/bench/artifacts/blake3-direct-r3-20261025/crypto-bench.manifest.json",
+    "manifest_sha256": "47eb4585ee1fd320e980953f9fb80855aaec5631ea9d67c2db6979b15783105c",
+    "wasm_sha256": "e9e12b526edd2426ea982aec7d9cceb5b8ab805d87c40063474fa9000882e4a5",
+    "build_reported_root_head": "9e0481d2930381d9888da50e76264aa315b3ad21",
+    "source_archive": {
+      "path": "/srv/shared/code/newstack/crypto/bench/artifacts/blake3-direct-r3-20261025/crypto-bench.source-archive.json.gz",
+      "bytes": 43601380,
+      "sha256": "f548f9b7025709f126f32ba494e2b92e88d6afab46102beb791ea353312cab8e"
+    },
+    "compiled_source_pins": [
+      {
+        "path": "/srv/shared/code/newstack/crypto/algo/hash/src/blake_candidates/user_derive4.rs",
+        "bytes": 3717,
+        "sha256": "01fcf2839501b3fb1414fccc965b0417a6e82204127cf68ae43c83488270b251"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/algo/hash/src/user_kdf/scalar.rs",
+        "bytes": 6480,
+        "sha256": "777feb4794fe3e4b23f9e22ff507a35e93e3a07c8d5e73531e29aa7429cbcba1"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/algo/hash/src/user_kdf.rs",
+        "bytes": 5889,
+        "sha256": "4182309bb03820ab028416b3f20f862c3e60a9fc0f704aff36af1959701c33c1"
+      },
+      {
+        "path": "/srv/shared/code/newstack/crypto/bench/cases/src/user_kdf_blake3.rs",
+        "bytes": 14204,
+        "sha256": "68e46b0cdc5b78f46a1c55d809f4e2256ccc0e54b98eefad328187922ac33dab"
+      }
+    ],
+    "qualification": "Build-reported HEAD is not a clean-tree claim. Exact Wasm, manifest and source archive pins control compiled source. Final cleanup artifact is qualified separately."
+  },
+  "measurement_contract": "Raw staged synthetic preexisting IKM32 and canonical ID32; exactly100 actual derive operations per call, one grouped run, all100 full32-byte outputs retained/checked by the fixtures. No X25519 agreement computation and no native wall-time claim.",
+  "scope": "Actual whole-message traces are authoritative. Body includes driver loop, dynamic calls, checksum-slot writes, probes and faults between probes. No baseline/page subtraction or extrapolation.",
+  "comparisons": {
+    "scalar_rejected": {
+      "direct_case": "user-key.blake3-derive.distinct-secret.fixed-public-domain-direct-scalar",
+      "control_case": "user-key.blake3-derive.distinct-secret.fixed-public-domain",
+      "direct_whole": 681837,
+      "control_whole": 592647,
+      "direct_body": 261144,
+      "control_body": 171954,
+      "page_each": 400000,
+      "additional_instructions": 89190
+    },
+    "simd_matched": {
+      "direct_case": "user-key.blake3-derive.distinct-secret.direct-parts-simd4",
+      "control_case": "user-key.blake3-derive.distinct-secret.generic-paired-simd4",
+      "direct_whole": 522918,
+      "control_whole": 573467,
+      "direct_body": 102225,
+      "control_body": 152774,
+      "page_each": 400000,
+      "saved_instructions": 50549,
+      "saved_percent_whole": 8.81463100753836
+    },
+    "cross_artifact_limit": "The earlier total652806 to current522918 includes different artifact page layout. Fixed-public generic controls also dropped from480000 to400000 page instructions. The full cross-artifact reduction is not a pure kernel gain; the matched same-artifact gain is50549 with equal page charges."
+  },
+  "native_validation_before_ic": {
+    "hash_tests_passed": 17,
+    "fixture_tests_passed": 4,
+    "every_input_bit": true,
+    "exact100_complete_outputs": true,
+    "changed_second_call_inputs": true,
+    "batch_sizes": [
+      1,
+      3,
+      4,
+      7,
+      99,
+      100,
+      128,
+      500
+    ],
+    "scope": "Native correctness and native code-generation inspection do not establish IC performance."
+  },
+  "rows": [
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.distinct-secret.direct-parts-simd4",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000000"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "522918",
+          "body_instructions": "102225",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "522918",
+          "body_instructions": "102225",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "522918",
+          "body_instructions": "102225",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.distinct-secret.domain-in-call",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000001"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "674227",
+          "body_instructions": "253534",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "674227",
+          "body_instructions": "253534",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "674227",
+          "body_instructions": "253534",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.distinct-secret.domain-in-call-simd4",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000002"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "654283",
+          "body_instructions": "233590",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "654283",
+          "body_instructions": "233590",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "654283",
+          "body_instructions": "233590",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.distinct-secret.fixed-public-domain",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000003"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "592647",
+          "body_instructions": "171954",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "592647",
+          "body_instructions": "171954",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "592647",
+          "body_instructions": "171954",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.distinct-secret.fixed-public-domain-direct-scalar",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000004"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "681837",
+          "body_instructions": "261144",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "681837",
+          "body_instructions": "261144",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "681837",
+          "body_instructions": "261144",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.distinct-secret.fixed-public-domain-simd4",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000005"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "572703",
+          "body_instructions": "152010",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "572703",
+          "body_instructions": "152010",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "572703",
+          "body_instructions": "152010",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.distinct-secret.fresh-context",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000006"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "863537",
+          "body_instructions": "442844",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "863537",
+          "body_instructions": "442844",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "863537",
+          "body_instructions": "442844",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.distinct-secret.generic-paired-simd4",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000007"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "573467",
+          "body_instructions": "152774",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "573467",
+          "body_instructions": "152774",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "573467",
+          "body_instructions": "152774",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.distinct-secret.immediate-context-simd4",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000008"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "572919",
+          "body_instructions": "152218",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "25",
+              "26"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "572919",
+          "body_instructions": "152218",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "25",
+              "26"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "572919",
+          "body_instructions": "152218",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "25",
+              "26"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.shared-master.domain-in-call",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000009"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "674227",
+          "body_instructions": "253534",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "674227",
+          "body_instructions": "253534",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "674227",
+          "body_instructions": "253534",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.shared-master.domain-in-call-simd4",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000010"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "654283",
+          "body_instructions": "233590",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "654283",
+          "body_instructions": "233590",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "654283",
+          "body_instructions": "233590",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.shared-master.fixed-public-domain",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000011"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "592647",
+          "body_instructions": "171954",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "592647",
+          "body_instructions": "171954",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "592647",
+          "body_instructions": "171954",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.shared-master.fixed-public-domain-direct-scalar",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000012"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "681837",
+          "body_instructions": "261144",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "681837",
+          "body_instructions": "261144",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "681837",
+          "body_instructions": "261144",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.shared-master.fixed-public-domain-simd4",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000013"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "572703",
+          "body_instructions": "152010",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "572703",
+          "body_instructions": "152010",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "572703",
+          "body_instructions": "152010",
+          "heap_page_instructions": "400000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    },
+    {
+      "row": {
+        "case_id": "user-key.blake3-derive.shared-master.fresh-context",
+        "message_len": 32,
+        "batch": 100,
+        "pattern": "valid",
+        "distinct": true,
+        "context": "fresh-message",
+        "mode": 0,
+        "seed": "1",
+        "label": "r000014"
+      },
+      "status": "measured",
+      "samples": [
+        {
+          "sample": 0,
+          "ok": true,
+          "whole_message_instructions": "863537",
+          "body_instructions": "442844",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 1,
+          "ok": true,
+          "whole_message_instructions": "863537",
+          "body_instructions": "442844",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        },
+        {
+          "sample": 2,
+          "ok": true,
+          "whole_message_instructions": "863537",
+          "body_instructions": "442844",
+          "heap_page_instructions": "480000",
+          "actual_batch": 100,
+          "actual_group_len": 100,
+          "iterations": 1,
+          "reply_ok": true,
+          "accessed_heap_regions": [
+            [
+              "16",
+              "18"
+            ],
+            [
+              "26",
+              "27"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "dirty_heap_regions": [
+            [
+              "16",
+              "17"
+            ],
+            [
+              "34",
+              "35"
+            ]
+          ],
+          "physical_attempts": 1,
+          "discarded_attempt_instructions": "0"
+        }
+      ]
+    }
+  ]
+}

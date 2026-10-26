@@ -14,50 +14,63 @@ Every primary row below receives and verifies the entire cohort in that call. No
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 178,735,946 | 1,787,359.46 | 174,638,580 | 2,880,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 163,707,970 | 1,637,079.7 | 159,138,438 | 2,880,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 219,618,874 | 2,196,188.74 | 215,521,508 | 2,880,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 204,590,898 | 2,045,908.98 | 200,021,366 | 2,880,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,708,519 | 1,667,085.19 | 162,611,153 | 2,880,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,680,543 | 1,516,805.43 | 147,111,011 | 2,880,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 214,796,464 | 2,147,964.64 | 210,701,560 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 214,878,833 | 2,148,788.33 | 210,781,607 | 800,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; valid | 100 | 231,616,708 | 2,316,167.08 | 228,387,714 | 400,000 | 13,203 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 199,768,119 | 1,997,681.19 | 195,201,049 | 720,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 199,850,488 | 1,998,504.88 | 195,281,096 | 800,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; valid | 100 | 216,915,273 | 2,169,152.73 | 212,807,203 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 234,079,931 | 2,340,799.31 | 229,985,027 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; valid | 100 | 250,903,775 | 2,509,037.75 | 247,674,781 | 400,000 | 13,203 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 219,051,586 | 2,190,515.86 | 214,484,516 | 720,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; valid | 100 | 236,202,340 | 2,362,023.4 | 232,094,270 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 193,196,903 | 1,931,969.03 | 189,101,999 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 178,168,558 | 1,781,685.58 | 173,601,488 | 720,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 181,393,407 | 1,813,934.07 | 177,298,503 | 800,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 181,252,045 | 1,812,520.45 | 177,154,819 | 800,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 166,365,062 | 1,663,650.62 | 161,797,992 | 800,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 166,223,700 | 1,662,237 | 161,654,308 | 800,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 161,796,883 | 1,617,968.83 | 157,699,441 | 2,240,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 146,768,907 | 1,467,689.07 | 142,199,299 | 2,240,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 158,958,486 | 1,589,584.86 | 154,861,044 | 2,400,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 143,930,510 | 1,439,305.1 | 139,360,902 | 2,400,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,261,706 | 1,662,617.06 | 162,164,264 | 2,160,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,233,730 | 1,512,337.3 | 146,664,122 | 2,160,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 178,436,874 | 1,784,368.74 | 174,339,508 | 2,400,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 163,408,898 | 1,634,088.98 | 158,839,366 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 219,319,802 | 2,193,198.02 | 215,222,436 | 2,400,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 204,291,826 | 2,042,918.26 | 199,722,294 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 173,035,809 | 1,730,358.09 | 168,938,367 | 1,120,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 158,007,833 | 1,580,078.33 | 153,438,225 | 1,120,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,377,169 | 1,663,771.69 | 162,279,727 | 1,600,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,349,193 | 1,513,491.93 | 146,779,585 | 1,600,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 167,119,577 | 1,671,195.77 | 163,022,135 | 2,240,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 152,091,601 | 1,520,916.01 | 147,521,993 | 2,240,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 177,960,672 | 1,779,606.72 | 173,863,230 | 4,000,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 162,932,696 | 1,629,326.96 | 158,363,088 | 4,000,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,409,447 | 1,664,094.47 | 162,312,081 | 2,400,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,122,645 | 1,661,226.45 | 162,025,203 | 2,240,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,381,471 | 1,513,814.71 | 146,811,939 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,094,669 | 1,510,946.69 | 146,525,061 | 2,240,000 | 19,603 | 3 | [E3](#e3) |
+| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 178,735,946 | 1,787,359.46 | 174,638,580 | 2,880,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 163,707,970 | 1,637,079.7 | 159,138,438 | 2,880,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 219,618,874 | 2,196,188.74 | 215,521,508 | 2,880,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 204,590,898 | 2,045,908.98 | 200,021,366 | 2,880,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,708,519 | 1,667,085.19 | 162,611,153 | 2,880,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,680,543 | 1,516,805.43 | 147,111,011 | 2,880,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 214,796,464 | 2,147,964.64 | 210,701,560 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 214,878,833 | 2,148,788.33 | 210,781,607 | 800,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; valid | 100 | 231,616,708 | 2,316,167.08 | 228,387,714 | 400,000 | 13,203 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 199,768,119 | 1,997,681.19 | 195,201,049 | 720,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 199,850,488 | 1,998,504.88 | 195,281,096 | 800,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; valid | 100 | 216,915,273 | 2,169,152.73 | 212,807,203 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 234,079,931 | 2,340,799.31 | 229,985,027 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; valid | 100 | 250,903,775 | 2,509,037.75 | 247,674,781 | 400,000 | 13,203 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 219,051,586 | 2,190,515.86 | 214,484,516 | 720,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; valid | 100 | 236,202,340 | 2,362,023.4 | 232,094,270 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 193,196,903 | 1,931,969.03 | 189,101,999 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 178,168,558 | 1,781,685.58 | 173,601,488 | 720,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 181,393,407 | 1,813,934.07 | 177,298,503 | 800,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 181,252,045 | 1,812,520.45 | 177,154,819 | 800,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 166,365,062 | 1,663,650.62 | 161,797,992 | 800,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 166,223,700 | 1,662,237 | 161,654,308 | 800,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 161,796,883 | 1,617,968.83 | 157,699,441 | 2,240,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 146,768,907 | 1,467,689.07 | 142,199,299 | 2,240,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 158,958,489 | 1,589,584.89 | 154,861,047 | 2,400,000 | 16,403 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 158,958,486 | 1,589,584.86 | 154,861,044 | 2,400,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 143,930,513 | 1,439,305.13 | 139,360,905 | 2,400,000 | 19,603 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 143,930,513 | 1,439,305.13 | 139,360,905 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 143,930,510 | 1,439,305.1 | 139,360,902 | 2,400,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 500 | 781,561,183 | 1,563,122.37 | 763,622,083 | 3,040,000 | 82,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 500 | 706,377,842 | 1,412,755.68 | 686,119,947 | 3,040,000 | 98,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,261,706 | 1,662,617.06 | 162,164,264 | 2,160,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,233,730 | 1,512,337.3 | 146,664,122 | 2,160,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 178,436,874 | 1,784,368.74 | 174,339,508 | 2,400,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 163,408,898 | 1,634,088.98 | 158,839,366 | 2,400,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 219,319,802 | 2,193,198.02 | 215,222,436 | 2,400,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 204,291,826 | 2,042,918.26 | 199,722,294 | 2,400,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 173,035,809 | 1,730,358.09 | 168,938,367 | 1,120,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 158,007,833 | 1,580,078.33 | 153,438,225 | 1,120,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,377,169 | 1,663,771.69 | 162,279,727 | 1,600,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,349,193 | 1,513,491.93 | 146,779,585 | 1,600,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 167,119,577 | 1,671,195.77 | 163,022,135 | 2,240,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 152,091,601 | 1,520,916.01 | 147,521,993 | 2,240,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 177,960,672 | 1,779,606.72 | 173,863,230 | 4,000,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 162,932,696 | 1,629,326.96 | 158,363,088 | 4,000,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 136,457,418 | 1,364,574.18 | 132,359,976 | 3,040,000 | 16,403 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 121,429,442 | 1,214,294.42 | 116,859,834 | 3,040,000 | 19,603 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 121,429,442 | 1,214,294.42 | 116,859,834 | 3,040,000 | 19,603 | 3 | [E2](#e2) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 500 | 666,133,450 | 1,332,266.9 | 648,194,350 | 3,680,000 | 82,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 500 | 590,950,109 | 1,181,900.22 | 570,692,214 | 3,680,000 | 98,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 191,740,201 | 1,917,402.01 | 187,642,759 | 3,040,000 | 16,403 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 176,712,225 | 1,767,122.25 | 172,142,617 | 3,040,000 | 19,603 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 176,712,225 | 1,767,122.25 | 172,142,617 | 3,040,000 | 19,603 | 3 | [E2](#e2) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,409,447 | 1,664,094.47 | 162,312,081 | 2,400,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; valid | 100 | 166,122,645 | 1,661,226.45 | 162,025,203 | 2,240,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,381,471 | 1,513,814.71 | 146,811,939 | 2,400,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; valid | 100 | 151,094,669 | 1,510,946.69 | 146,525,061 | 2,240,000 | 19,603 | 3 | [E6](#e6) |
 
 ## Full incoming-request Schnorr
 
@@ -65,18 +78,49 @@ Standard BIP340 x-only32 public keys, compact64 signatures and 32-byte messages 
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="individual" | 100 | 230,113,183 | 2,301,131.83 | 226,974,230 | 720,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="individual" | 100 | 200,110,752 | 2,001,107.52 | 195,893,930 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="individual" | 100 | 214,868,404 | 2,148,684.04 | 211,270,630 | 800,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 129,198,433 | 1,291,984.33 | 126,058,818 | 960,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 98,838,418 | 988,384.18 | 94,620,934 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 114,024,670 | 1,140,246.7 | 110,426,234 | 960,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 133,516,676 | 1,335,166.76 | 130,376,992 | 960,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 103,156,661 | 1,031,566.61 | 98,939,108 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 118,342,913 | 1,183,429.13 | 114,744,408 | 960,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 136,889,614 | 1,368,896.14 | 133,749,999 | 960,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 106,529,599 | 1,065,295.99 | 102,312,115 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 121,715,851 | 1,217,158.51 | 118,117,415 | 960,000 | 16,303 | 3 | [E4](#e4) |
+| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="individual" | 100 | 230,113,183 | 2,301,131.83 | 226,974,230 | 720,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="individual" | 100 | 200,110,752 | 2,001,107.52 | 195,893,930 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="individual" | 100 | 214,868,404 | 2,148,684.04 | 211,270,630 | 800,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 129,118,439 | 1,291,184.39 | 125,978,821 | 880,000 | 13,103 | 3 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 129,198,433 | 1,291,984.33 | 126,058,818 | 960,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 98,758,429 | 987,584.29 | 94,540,942 | 880,000 | 19,503 | 3 | [E7](#e7) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 98,758,429 | 987,584.29 | 94,540,942 | 880,000 | 19,503 | 3 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 98,838,418 | 988,384.18 | 94,620,934 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 113,944,681 | 1,139,446.81 | 110,346,242 | 880,000 | 16,303 | 3 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 114,024,670 | 1,140,246.7 | 110,426,234 | 960,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 133,516,676 | 1,335,166.76 | 130,376,992 | 960,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 103,156,661 | 1,031,566.61 | 98,939,108 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 118,342,913 | 1,183,429.13 | 114,744,408 | 960,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 136,889,614 | 1,368,896.14 | 133,749,999 | 960,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 106,529,599 | 1,065,295.99 | 102,312,115 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 121,715,851 | 1,217,158.51 | 118,117,415 | 960,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 1 | 14,493,807 | 14,493,807 | 14,123,889 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 81,516,637 | 815,166.37 | 77,299,150 | 1,040,000 | 19,503 | 3 | [E7](#e7) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 3 | 18,431,983 | 6,143,994.33 | 17,997,460 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 31 | 35,704,558 | 1,151,759.94 | 34,340,603 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 33 | 37,372,465 | 1,132,498.94 | 35,934,716 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 5 | 20,726,396 | 4,145,279.2 | 20,222,415 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 7 | 22,153,056 | 3,164,722.29 | 21,584,029 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 99 | 80,629,968 | 814,444.12 | 76,446,322 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 1 | 19,282,534 | 19,282,534 | 18,912,477 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 108,561,679 | 1,085,616.79 | 105,421,992 | 1,040,000 | 13,103 | 3 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 78,202,308 | 782,023.08 | 73,984,752 | 1,040,000 | 19,503 | 3 | [E7](#e7) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 78,202,308 | 782,023.08 | 73,984,752 | 1,040,000 | 19,503 | 3 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 93,388,560 | 933,885.6 | 89,790,052 | 1,040,000 | 16,303 | 3 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 3 | 24,066,806 | 8,022,268.67 | 23,632,144 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 31 | 43,483,712 | 1,402,700.39 | 42,119,688 | 720,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 33 | 44,455,852 | 1,347,147.03 | 43,018,034 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 5 | 27,640,170 | 5,528,034 | 27,136,050 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 7 | 29,276,422 | 4,182,346 | 28,707,256 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 99 | 77,644,044 | 784,283.27 | 73,460,329 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 1 | 19,166,662 | 19,166,662 | 18,796,744 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 90,688,065 | 906,880.65 | 86,470,578 | 1,040,000 | 19,503 | 3 | [E7](#e7) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 3 | 25,801,172 | 8,600,390.67 | 25,366,649 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 31 | 43,497,651 | 1,403,150.03 | 42,133,696 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 33 | 45,196,249 | 1,369,583.3 | 43,758,569 | 400,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 5 | 28,267,489 | 5,653,497.8 | 27,763,508 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 7 | 29,866,487 | 4,266,641 | 29,297,460 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; valid; acceptance="transcript-weighted aggregate; full fallback" | 99 | 89,668,554 | 905,742.97 | 85,484,908 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
 
 ## Full incoming-request AEAD
 
@@ -84,12 +128,12 @@ Every key, nonce, AAD, ciphertext and tag arrives in the measured call. Key cons
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire packed; distinct-keys; valid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,891,742 | 38,917.42 | 1,489,358 | 880,000 | 35,117 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire records; distinct-keys; valid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,443,625 | 44,436.25 | 1,600,008 | 880,000 | 35,307 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire packed; distinct-keys; valid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,873,592 | 38,735.92 | 1,471,208 | 880,000 | 35,117 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire records; distinct-keys; valid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,425,475 | 44,254.75 | 1,581,858 | 880,000 | 35,307 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire packed; distinct-keys; valid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,905,878 | 39,058.78 | 1,503,668 | 880,000 | 35,117 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire records; distinct-keys; valid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,443,181 | 44,431.81 | 1,599,709 | 880,000 | 35,307 | 3 | [E5](#e5) |
+| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire packed; distinct-keys; valid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,891,742 | 38,917.42 | 1,489,358 | 880,000 | 35,117 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire records; distinct-keys; valid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,443,625 | 44,436.25 | 1,600,008 | 880,000 | 35,307 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire packed; distinct-keys; valid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,873,592 | 38,735.92 | 1,471,208 | 880,000 | 35,117 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire records; distinct-keys; valid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,425,475 | 44,254.75 | 1,581,858 | 880,000 | 35,307 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire packed; distinct-keys; valid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,905,878 | 39,058.78 | 1,503,668 | 880,000 | 35,117 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire records; distinct-keys; valid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,443,181 | 44,431.81 | 1,599,709 | 880,000 | 35,307 | 3 | [E11](#e11) |
 
 ## HSS/NMVR positive-input research
 
@@ -99,149 +143,186 @@ All keys and records arrive in the measured update; parsing, transcript/coeffici
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per input | Body | Reported page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="paper"; signatureFormat="ast96" | 100 | 116,399,130 | 1,163,991.3 | 111,790,758 | 880,000 | 19,606 | 3 | [E6](#e6) |
-| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="paper"; signatureFormat="ast96" | 100 | 97,804,515 | 978,045.15 | 92,737,143 | 880,000 | 22,806 | 3 | [E6](#e6) |
-| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="author"; signatureFormat="ast96" | 100 | 113,922,382 | 1,139,223.82 | 109,314,010 | 880,000 | 19,606 | 3 | [E6](#e6) |
-| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="author"; signatureFormat="ast96" | 100 | 100,896,608 | 1,008,966.08 | 95,829,236 | 880,000 | 22,806 | 3 | [E6](#e6) |
-| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="paper"; signatureFormat="rec65" | 100 | 132,338,975 | 1,323,389.75 | 128,071,603 | 880,000 | 16,506 | 3 | [E6](#e6) |
-| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="paper"; signatureFormat="rec65" | 100 | 112,431,683 | 1,124,316.83 | 107,705,311 | 880,000 | 19,706 | 3 | [E6](#e6) |
-| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="author"; signatureFormat="rec65" | 100 | 131,541,467 | 1,315,414.67 | 127,274,095 | 880,000 | 16,506 | 3 | [E6](#e6) |
-| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="author"; signatureFormat="rec65" | 100 | 112,648,845 | 1,126,488.45 | 107,922,473 | 880,000 | 19,706 | 3 | [E6](#e6) |
-| `hss-positive-only/nmvr` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="not-applicable"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="not-applicable"; signatureFormat="ast96" | 100 | 115,021,424 | 1,150,214.24 | 110,413,190 | 880,000 | 19,606 | 3 | [E6](#e6) |
-| `hss-positive-only/nmvr` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="not-applicable"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="not-applicable"; signatureFormat="ast96" | 100 | 99,218,651 | 992,186.51 | 94,151,417 | 880,000 | 22,806 | 3 | [E6](#e6) |
-| `hss-positive-only/nmvr` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="not-applicable"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="not-applicable"; signatureFormat="rec65" | 100 | 131,809,635 | 1,318,096.35 | 127,542,401 | 880,000 | 16,506 | 3 | [E6](#e6) |
-| `hss-positive-only/nmvr` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="not-applicable"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="not-applicable"; signatureFormat="rec65" | 100 | 114,397,825 | 1,143,978.25 | 109,671,591 | 880,000 | 19,706 | 3 | [E6](#e6) |
+| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="paper"; signatureFormat="ast96" | 100 | 116,399,130 | 1,163,991.3 | 111,790,758 | 880,000 | 19,606 | 3 | [E12](#e12) |
+| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="paper"; signatureFormat="ast96" | 100 | 97,804,515 | 978,045.15 | 92,737,143 | 880,000 | 22,806 | 3 | [E12](#e12) |
+| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="author"; signatureFormat="ast96" | 100 | 113,922,382 | 1,139,223.82 | 109,314,010 | 880,000 | 19,606 | 3 | [E12](#e12) |
+| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="author"; signatureFormat="ast96" | 100 | 100,896,608 | 1,008,966.08 | 95,829,236 | 880,000 | 22,806 | 3 | [E12](#e12) |
+| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="paper"; signatureFormat="rec65" | 100 | 132,338,975 | 1,323,389.75 | 128,071,603 | 880,000 | 16,506 | 3 | [E12](#e12) |
+| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="paper"; signatureFormat="rec65" | 100 | 112,431,683 | 1,124,316.83 | 107,705,311 | 880,000 | 19,706 | 3 | [E12](#e12) |
+| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="author"; signatureFormat="rec65" | 100 | 131,541,467 | 1,315,414.67 | 127,274,095 | 880,000 | 16,506 | 3 | [E12](#e12) |
+| `hss-positive-only/hss` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="fixed320"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="author"; signatureFormat="rec65" | 100 | 112,648,845 | 1,126,488.45 | 107,922,473 | 880,000 | 19,706 | 3 | [E12](#e12) |
+| `hss-positive-only/nmvr` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="not-applicable"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="not-applicable"; signatureFormat="ast96" | 100 | 115,021,424 | 1,150,214.24 | 110,413,190 | 880,000 | 19,606 | 3 | [E12](#e12) |
+| `hss-positive-only/nmvr` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="not-applicable"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="not-applicable"; signatureFormat="ast96" | 100 | 99,218,651 | 992,186.51 | 94,151,417 | 880,000 | 22,806 | 3 | [E12](#e12) |
+| `hss-positive-only/nmvr` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="not-applicable"; inverse="computed"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="not-applicable"; signatureFormat="rec65" | 100 | 131,809,635 | 1,318,096.35 | 127,542,401 | 880,000 | 16,506 | 3 | [E12](#e12) |
+| `hss-positive-only/nmvr` | FULL / research aggregate | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; halfImplementation="not-applicable"; inverse="hinted"; keyEncoding="SEC1-65"; msm="jacobian-glv"; profile="not-applicable"; signatureFormat="rec65" | 100 | 114,397,825 | 1,143,978.25 | 109,671,591 | 880,000 | 19,706 | 3 | [E12](#e12) |
 
 The matched ordinary compact64 controls below use their separately encoded schema in this experiment and return N true individual verdicts. Their wrapper/corpus/artifact differs from the earlier full-request ECDSA table; do not merge the two costs or relabel an HSS aggregate as standard ECDSA.
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Reported page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `hss-matched/ordinary-compact64/fresh-w8` | FULL / ordinary control | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; inverse="hinted"; keyEncoding="SEC1-65"; ordinaryBackend="fresh-w8"; signatureFormat="ordinary-compact64" | 100 | 166,223,357 | 1,662,233.57 | 161,386,068 | 1,200,000 | 19,502 | 3 | [E6](#e6) |
-| `hss-matched/ordinary-compact64/packed` | FULL / ordinary control | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; inverse="hinted"; keyEncoding="SEC1-65"; ordinaryBackend="packed"; signatureFormat="ordinary-compact64" | 100 | 151,039,816 | 1,510,398.16 | 146,202,527 | 2,160,000 | 19,502 | 3 | [E6](#e6) |
+| `hss-matched/ordinary-compact64/fresh-w8` | FULL / ordinary control | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; inverse="hinted"; keyEncoding="SEC1-65"; ordinaryBackend="fresh-w8"; signatureFormat="ordinary-compact64" | 100 | 166,223,357 | 1,662,233.57 | 161,386,068 | 1,200,000 | 19,502 | 3 | [E12](#e12) |
+| `hss-matched/ordinary-compact64/packed` | FULL / ordinary control | 100 distinct synthetic signing keys, messages and signatures; all keys arrive in this call; inverse="hinted"; keyEncoding="SEC1-65"; ordinaryBackend="packed"; signatureFormat="ordinary-compact64" | 100 | 151,039,816 | 1,510,398.16 | 146,202,527 | 2,160,000 | 19,502 | 3 | [E12](#e12) |
 
-E6 recorded scope: Positive-input equation cost only. No general HSS authenticity/soundness claim. ast96/local rec65 carry nonce information absent from ordinary compact64. All parsing, benchmark transcript derivation, hints/inverses, half relation checks, allocation, MSMs and temporary cleanup remain in body; whole additionally includes Wire/runtime/raw-input cleanup/reply. Page charge is included in whole and must not be added/subtracted. No prior key preparation/cache call.
+E12 recorded scope: Positive-input equation cost only. No general HSS authenticity/soundness claim. ast96/local rec65 carry nonce information absent from ordinary compact64. All parsing, benchmark transcript derivation, hints/inverses, half relation checks, allocation, MSMs and temporary cleanup remain in body; whole additionally includes Wire/runtime/raw-input cleanup/reply. Page charge is included in whole and must not be added/subtracted. No prior key preparation/cache call.
 
 Coefficient policy: Public deterministic complete-call transcript SHA256 benchmark U; HSS coefficients share U and depend on each v. NMVR uses separate nonzero128-bit ChaCha20 draws from the public transcript seed. Positive replication policy only, not fresh IC entropy or a general coefficient soundness proof.
 
 ## Signatures: ECDSA, Schnorr, Ed25519 and RSA
 
 <details>
-<summary>112 measured staged configurations; expand all variants</summary>
+<summary>149 measured staged configurations; expand all variants</summary>
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `ed25519.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 66,489,882 | 664,898.82 | 65,955,879 | 640,000 | — | 1 | [E7](#e7) |
-| `ed25519.public.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 25,476,114 | 254,761.14 | 24,941,879 | 640,000 | — | 1 | [E7](#e7) |
-| `ed25519.public.validate` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 18,767,211 | 187,672.11 | 18,308,679 | 640,000 | — | 1 | [E7](#e7) |
-| `ed25519.secret.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 66,422,136 | 664,221.36 | 65,887,979 | 640,000 | — | 1 | [E7](#e7) |
-| `ed25519.sign` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 137,479,944 | 1,374,799.44 | 136,942,379 | 640,000 | — | 1 | [E7](#e7) |
-| `ed25519.sign.cached-key` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 72,028,227 | 720,282.27 | 71,410,479 | 800,000 | — | 1 | [E7](#e7) |
-| `ed25519.sign.prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 71,037,093 | 710,370.93 | 70,339,579 | 800,000 | — | 1 | [E7](#e7) |
-| `ed25519.verify` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 213,278,090 | 2,132,780.9 | 212,819,558 | 640,000 | — | 1 | [E7](#e7) |
-| `ed25519.verify.batch-prime-order` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 71,633,520 | 716,335.2 | 71,217,244 | 1,120,000 | — | 1 | [E7](#e7) |
-| `ed25519.verify.batch-prime-order.fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 269,450,547 | 2,694,505.47 | 269,034,131 | 1,200,000 | — | 1 | [E7](#e7) |
-| `ed25519.verify.batch-prime-order.fresh.affine-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 263,129,724 | 2,631,297.24 | 262,713,448 | 1,200,000 | — | 1 | [E7](#e7) |
-| `ed25519.verify.batch-prime-order.fresh.affine-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 265,034,932 | 2,650,349.32 | 264,618,656 | 1,200,000 | — | 1 | [E7](#e7) |
-| `ed25519.verify.batch-prime-order.fresh.affine-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 275,166,638 | 2,751,666.38 | 274,750,222 | 1,200,000 | — | 1 | [E7](#e7) |
-| `ed25519.verify.batch-prime-order.fresh.fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 269,455,646 | 2,694,556.46 | 269,036,684 | 1,200,000 | — | 1 | [E7](#e7) |
-| `ed25519.verify.many-strict` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 189,208,950 | 1,892,089.5 | 188,792,528 | 800,000 | — | 1 | [E7](#e7) |
-| `ed25519.verify.prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 189,825,868 | 1,898,258.68 | 188,966,758 | 1,280,000 | — | 1 | [E7](#e7) |
-| `rsa3072.baseline.fresh.digest` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 916,887,401 | 9,168,874.01 | 916,469,046 | 720,000 | — | 1 | [E7](#e7) |
-| `rsa3072.baseline.fresh.message` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 920,848,501 | 9,208,485.01 | 920,430,146 | 720,000 | — | 1 | [E7](#e7) |
-| `rsa3072.baseline.prepared.digest` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 772,883,001 | 7,728,830.01 | 772,464,746 | 720,000 | — | 1 | [E9](#e9) |
-| `rsa3072.baseline.prepared.message` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 776,844,101 | 7,768,441.01 | 776,425,846 | 720,000 | — | 1 | [E9](#e9) |
-| `rsa3072.outer4.fresh.digest` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 701,198,201 | 7,011,982.01 | 700,779,846 | 720,000 | — | 1 | [E7](#e7) |
-| `rsa3072.outer4.fresh.message` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 705,159,301 | 7,051,593.01 | 704,740,946 | 720,000 | — | 1 | [E7](#e7) |
-| `rsa3072.outer4.prepared.digest` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 544,506,201 | 5,445,062.01 | 544,087,946 | 720,000 | — | 1 | [E9](#e9) |
-| `rsa3072.outer4.prepared.message` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 548,467,301 | 5,484,673.01 | 548,049,046 | 720,000 | — | 1 | [E9](#e9) |
-| `rsa3072.parse` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,140,565 | 21,405.65 | 645,546 | 880,000 | — | 1 | [E9](#e9) |
-| `rsa3072.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,137,588,515 | 11,375,885.15 | 365,035,046 | 1,040,000 | — | 1 | [E9](#e9) |
-| `rsa3072.public31-compact.fresh.digest` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 752,708,902 | 7,527,089.02 | 752,290,647 | 720,000 | — | 1 | [E9](#e9) |
-| `rsa3072.public31-compact.fresh.message` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 756,670,002 | 7,566,700.02 | 756,251,747 | 720,000 | — | 1 | [E9](#e9) |
-| `rsa3072.public31-compact.within-call-key.digest` | STAGED / in-call | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 722,837,384 | 7,228,373.84 | 722,419,129 | 720,000 | — | 1 | [E8](#e8) |
-| `rsa3072.public31-compact.within-call-key.message` | STAGED / in-call | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 726,798,484 | 7,267,984.84 | 726,380,229 | 720,000 | — | 1 | [E8](#e8) |
-| `rsa3072.public31.fresh.digest` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 536,084,902 | 5,360,849.02 | 535,666,647 | 720,000 | — | 1 | [E9](#e9) |
-| `rsa3072.public31.fresh.message` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 540,046,102 | 5,400,461.02 | 539,627,747 | 720,000 | — | 1 | [E7](#e7) |
-| `rsa3072.public31.prepared.digest` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 489,827,848 | 4,898,278.48 | 489,409,593 | 720,000 | — | 1 | [E9](#e9) |
-| `rsa3072.public31.prepared.message` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 493,788,948 | 4,937,889.48 | 493,370,693 | 720,000 | — | 1 | [E9](#e9) |
-| `rsa3072.public31.within-call-key.digest` | STAGED / in-call | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 493,470,784 | 4,934,707.84 | 493,052,529 | 720,000 | — | 1 | [E8](#e8) |
-| `rsa3072.public31.within-call-key.message` | STAGED / in-call | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 497,431,884 | 4,974,318.84 | 497,013,629 | 720,000 | — | 1 | [E8](#e8) |
-| `secp256k1.bip340.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 105,908,428 | 1,059,084.28 | 105,372,279 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 250,919,030 | 2,509,190.3 | 46,451,479 | 720,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.prepare-native` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 249,888,849 | 2,498,888.49 | 47,572,079 | 1,040,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.sign` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 221,683,765 | 2,216,837.65 | 221,145,079 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.sign-context` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 117,041,797 | 1,170,417.97 | 116,102,679 | 960,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.verify` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 229,576,370 | 2,295,763.7 | 229,119,353 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.verify-midstate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 229,002,670 | 2,290,026.7 | 228,545,653 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.verify-native` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,727,495 | 2,027,274.95 | 202,270,478 | 800,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.verify-native-midstate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,153,795 | 2,021,537.95 | 201,696,778 | 800,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.verify-parsed` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 213,538,552 | 2,135,385.52 | 213,081,553 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.verify-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 204,718,131 | 2,047,181.31 | 204,261,114 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.bip340.verify-prepared-midstate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 204,144,431 | 2,041,444.31 | 203,687,414 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.batch-inverse` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 211,683,262 | 2,116,832.62 | 211,262,799 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-direct` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,756,574 | 2,107,565.74 | 210,336,225 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-direct-decode-once` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,683,674 | 2,106,836.74 | 210,263,325 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-direct.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 195,336,092 | 1,953,360.92 | 194,915,725 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-jacobian` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 189,308,914 | 1,893,089.14 | 188,888,565 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-jacobian-pipeline` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 188,796,937 | 1,887,969.37 | 188,376,588 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-jacobian-pipeline.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 173,376,455 | 1,733,764.55 | 172,956,088 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-jacobian.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 173,888,432 | 1,738,884.32 | 173,468,065 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-native` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 230,061,975 | 2,300,619.75 | 229,641,626 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-native-pipeline` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 229,549,998 | 2,295,499.98 | 229,129,649 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-window8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 177,265,549 | 1,772,655.49 | 176,845,200 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-window8-pipeline` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 176,959,007 | 1,769,590.07 | 176,538,658 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-window8-pipeline.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 161,538,525 | 1,615,385.25 | 161,118,158 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.fresh-hint-window8.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 161,845,067 | 1,618,450.67 | 161,424,700 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 105,825,828 | 1,058,258.28 | 105,291,179 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.parse-compressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 16,925,728 | 169,257.28 | 16,391,079 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.parse-uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,424,593 | 14,245.93 | 890,779 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 249,622,667 | 2,496,226.67 | 46,229,479 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.prepare-native` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 248,444,219 | 2,484,442.19 | 47,191,879 | 960,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.sign` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 205,223,700 | 2,052,237 | 204,685,135 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.sign-context` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 205,184,525 | 2,051,845.25 | 204,646,235 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 228,353,866 | 2,283,538.66 | 227,896,184 | 480,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-chain-inverse` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 290,925,727 | 2,909,257.27 | 290,467,904 | 480,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-jacobian-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 172,370,017 | 1,723,700.17 | 171,950,580 | 1,280,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-jacobian-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 156,869,524 | 1,568,695.24 | 156,450,080 | 1,280,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-native-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 213,122,878 | 2,131,228.78 | 212,703,441 | 1,280,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-native-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 197,622,385 | 1,976,223.85 | 197,202,941 | 1,280,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-window8-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 160,326,452 | 1,603,264.52 | 159,907,015 | 1,280,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-window8-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 144,825,959 | 1,448,259.59 | 144,406,515 | 1,280,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-per-key-window8-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 177,343,150 | 1,773,431.5 | 176,923,702 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-per-key-window8-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 161,842,668 | 1,618,426.68 | 161,423,202 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-projective-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,833,675 | 2,108,336.75 | 210,414,227 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-fresh-hint-projective-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 195,333,175 | 1,953,331.75 | 194,913,727 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-high-s` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 228,381,690 | 2,283,816.9 | 227,924,008 | 480,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-hint` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,886,486 | 2,108,864.86 | 210,428,804 | 640,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 201,585,667 | 2,015,856.67 | 201,127,985 | 720,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 184,113,587 | 1,841,135.87 | 183,655,905 | 880,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,984,571 | 1,839,845.71 | 183,564,222 | 800,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-decode-once` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,973,671 | 1,839,736.71 | 183,553,322 | 800,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-decode-once-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,295,563 | 1,832,955.63 | 182,875,196 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-jacobian` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 143,360,526 | 1,433,605.26 | 142,902,844 | 880,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-jacobian-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 143,231,510 | 1,432,315.1 | 142,811,161 | 800,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-jacobian-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 142,816,563 | 1,428,165.63 | 142,396,196 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-jacobian-window8` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 131,317,161 | 1,313,171.61 | 130,859,479 | 880,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-jacobian-window8-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 131,188,145 | 1,311,881.45 | 130,767,796 | 800,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-jacobian-window8-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 130,924,663 | 1,309,246.63 | 130,504,296 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-pipeline` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,658,994 | 1,836,589.94 | 183,238,645 | 800,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-pipeline-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 182,999,363 | 1,829,993.63 | 182,578,996 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-pool-baseline` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 184,113,574 | 1,841,135.74 | 183,655,905 | 880,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-pool-baseline-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,984,571 | 1,839,845.71 | 183,564,222 | 800,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-pool-baseline-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,306,463 | 1,833,064.63 | 182,886,096 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-pool-borrowed` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 184,016,850 | 1,840,168.5 | 183,559,181 | 800,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-pool-borrowed-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,887,147 | 1,838,871.47 | 183,466,798 | 720,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-pool-borrowed-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,209,963 | 1,832,099.63 | 182,789,596 | 480,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-hint-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,306,463 | 1,833,064.63 | 182,886,096 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-native-safegcd` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 192,974,692 | 1,929,746.92 | 192,517,010 | 720,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-parsed` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 212,411,566 | 2,124,115.66 | 211,953,884 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 203,566,370 | 2,035,663.7 | 203,108,688 | 560,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-prepared-hint` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 186,101,990 | 1,861,019.9 | 185,644,308 | 720,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 424,035,602 | 4,240,356.02 | 423,577,779 | 480,000 | — | 1 | [E7](#e7) |
-| `secp256k1.ecdsa.verify-safegcd` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 219,747,491 | 2,197,474.91 | 219,289,809 | 480,000 | — | 1 | [E7](#e7) |
-| `secp256k1.scalar.inverse-chain` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 81,193,370 | 811,933.7 | 80,660,979 | 400,000 | — | 1 | [E7](#e7) |
-| `secp256k1.scalar.inverse-safegcd` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,015,275 | 100,152.75 | 9,482,884 | 400,000 | — | 1 | [E7](#e7) |
-| `secp256k1.scalar.inverse-stein` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 18,621,950 | 186,219.5 | 18,089,559 | 400,000 | — | 1 | [E7](#e7) |
+| `ed25519.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 66,489,882 | 664,898.82 | 65,955,879 | 640,000 | — | 1 | [E21](#e21) |
+| `ed25519.public.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 25,476,114 | 254,761.14 | 24,941,879 | 640,000 | — | 1 | [E21](#e21) |
+| `ed25519.public.validate` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 18,767,211 | 187,672.11 | 18,308,679 | 640,000 | — | 1 | [E21](#e21) |
+| `ed25519.secret.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 66,422,136 | 664,221.36 | 65,887,979 | 640,000 | — | 1 | [E21](#e21) |
+| `ed25519.sign` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 137,479,944 | 1,374,799.44 | 136,942,379 | 640,000 | — | 1 | [E21](#e21) |
+| `ed25519.sign.cached-key` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 72,028,227 | 720,282.27 | 71,410,479 | 800,000 | — | 1 | [E21](#e21) |
+| `ed25519.sign.prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 71,037,093 | 710,370.93 | 70,339,579 | 800,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 213,278,090 | 2,132,780.9 | 212,819,558 | 640,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify.batch-prime-order` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 71,633,520 | 716,335.2 | 71,217,244 | 1,120,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify.batch-prime-order.fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 269,450,547 | 2,694,505.47 | 269,034,131 | 1,200,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify.batch-prime-order.fresh.affine-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 263,129,724 | 2,631,297.24 | 262,713,448 | 1,200,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify.batch-prime-order.fresh.affine-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 265,034,932 | 2,650,349.32 | 264,618,656 | 1,200,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify.batch-prime-order.fresh.affine-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 275,166,638 | 2,751,666.38 | 274,750,222 | 1,200,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify.batch-prime-order.fresh.fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 269,455,646 | 2,694,556.46 | 269,036,684 | 1,200,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify.many-strict` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 189,208,950 | 1,892,089.5 | 188,792,528 | 800,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify.prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 189,825,868 | 1,898,258.68 | 188,966,758 | 1,280,000 | — | 1 | [E21](#e21) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 1 | 2,626,293 | 2,626,293 | 2,213,046 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 2,626,293 | 2,626,293 | 2,213,046 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; invalid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 213,089,125 | 2,130,891.25 | 212,671,478 | 560,000 | — | 3 | [E18](#e18) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 100 | 213,105,392 | 2,131,053.92 | 212,687,745 | 560,000 | — | 3 | [E18](#e18) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 213,068,438 | 2,130,684.38 | 212,650,791 | 560,000 | — | 3 | [E20](#e20) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 101 | 215,240,472 | 2,131,093.78 | 214,822,787 | 560,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 101 | 215,203,543 | 2,130,728.15 | 214,785,858 | 560,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 2 | 4,738,996 | 2,369,498 | 4,325,711 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 2 | 4,740,110 | 2,370,055 | 4,326,825 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 3 | 6,885,751 | 2,295,250.33 | 6,472,428 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 6,886,890 | 2,295,630 | 6,473,567 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 4 | 8,994,025 | 2,248,506.25 | 8,580,664 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 9,000,980 | 2,250,245 | 8,587,619 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 5 | 11,112,591 | 2,222,518.2 | 10,699,192 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 5 | 11,119,571 | 2,223,914.2 | 10,706,172 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 99 | 210,995,460 | 2,131,267.27 | 210,577,851 | 560,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.scalar-cohort` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 210,943,600 | 2,130,743.43 | 210,525,991 | 560,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 1 | 5,131,168 | 5,131,168 | 4,717,921 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 5,131,168 | 5,131,168 | 4,717,921 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; invalid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 160,665,722 | 1,606,657.22 | 160,248,075 | 2,080,000 | — | 3 | [E18](#e18) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 100 | 160,499,695 | 1,604,996.95 | 160,082,048 | 2,080,000 | — | 3 | [E18](#e18) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 160,567,266 | 1,605,672.66 | 160,149,619 | 2,080,000 | — | 3 | [E20](#e20) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 101 | 164,288,005 | 1,626,613.91 | 163,870,320 | 2,080,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 101 | 164,402,356 | 1,627,746.1 | 163,984,671 | 2,080,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 2 | 6,517,303 | 3,258,651.5 | 6,104,018 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 2 | 6,426,803 | 3,213,401.5 | 6,013,518 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 3 | 7,727,067 | 2,575,689 | 7,313,744 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 7,753,315 | 2,584,438.33 | 7,339,992 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 4 | 8,964,298 | 2,241,074.5 | 8,550,937 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 8,887,136 | 2,221,784 | 8,473,775 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 5 | 13,122,563 | 2,624,512.6 | 12,709,164 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 5 | 13,047,911 | 2,609,582.2 | 12,634,512 | 480,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 99 | 159,741,372 | 1,613,549.21 | 159,323,763 | 2,080,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128-dense` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 159,781,294 | 1,613,952.46 | 159,363,685 | 2,080,000 | — | 1 | [E19](#e19) |
+| `ed25519.verify.strict-fresh.simd128x4` | STAGED / raw | size 256 B; invalid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 168,900,460 | 1,689,004.6 | 168,482,813 | 560,000 | — | 3 | [E18](#e18) |
+| `ed25519.verify.strict-fresh.simd128x4` | STAGED / raw | size 256 B; mixed; distinct=true; fresh-message; mode 0; seed 1 | 100 | 168,855,388 | 1,688,553.88 | 168,437,741 | 560,000 | — | 3 | [E18](#e18) |
+| `ed25519.verify.strict-fresh.simd128x4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 167,970,186 | 1,679,701.86 | 167,552,539 | 560,000 | — | 3 | [E20](#e20) |
+| `rsa3072.baseline.fresh.digest` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 916,887,401 | 9,168,874.01 | 916,469,046 | 720,000 | — | 1 | [E21](#e21) |
+| `rsa3072.baseline.fresh.message` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 920,848,501 | 9,208,485.01 | 920,430,146 | 720,000 | — | 1 | [E21](#e21) |
+| `rsa3072.baseline.prepared.digest` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 772,883,001 | 7,728,830.01 | 772,464,746 | 720,000 | — | 1 | [E23](#e23) |
+| `rsa3072.baseline.prepared.message` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 776,844,101 | 7,768,441.01 | 776,425,846 | 720,000 | — | 1 | [E23](#e23) |
+| `rsa3072.outer4.fresh.digest` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 701,198,201 | 7,011,982.01 | 700,779,846 | 720,000 | — | 1 | [E21](#e21) |
+| `rsa3072.outer4.fresh.message` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 705,159,301 | 7,051,593.01 | 704,740,946 | 720,000 | — | 1 | [E21](#e21) |
+| `rsa3072.outer4.prepared.digest` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 544,506,201 | 5,445,062.01 | 544,087,946 | 720,000 | — | 1 | [E23](#e23) |
+| `rsa3072.outer4.prepared.message` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 548,467,301 | 5,484,673.01 | 548,049,046 | 720,000 | — | 1 | [E23](#e23) |
+| `rsa3072.parse` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,140,565 | 21,405.65 | 645,546 | 880,000 | — | 1 | [E23](#e23) |
+| `rsa3072.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,137,588,515 | 11,375,885.15 | 365,035,046 | 1,040,000 | — | 1 | [E23](#e23) |
+| `rsa3072.public31-compact.fresh.digest` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 752,708,902 | 7,527,089.02 | 752,290,647 | 720,000 | — | 1 | [E23](#e23) |
+| `rsa3072.public31-compact.fresh.message` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 756,670,002 | 7,566,700.02 | 756,251,747 | 720,000 | — | 1 | [E23](#e23) |
+| `rsa3072.public31-compact.within-call-key.digest` | STAGED / in-call | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 722,837,384 | 7,228,373.84 | 722,419,129 | 720,000 | — | 1 | [E22](#e22) |
+| `rsa3072.public31-compact.within-call-key.message` | STAGED / in-call | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 726,798,484 | 7,267,984.84 | 726,380,229 | 720,000 | — | 1 | [E22](#e22) |
+| `rsa3072.public31.fresh.digest` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 536,084,902 | 5,360,849.02 | 535,666,647 | 720,000 | — | 1 | [E23](#e23) |
+| `rsa3072.public31.fresh.message` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 540,046,102 | 5,400,461.02 | 539,627,747 | 720,000 | — | 1 | [E21](#e21) |
+| `rsa3072.public31.prepared.digest` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 489,827,848 | 4,898,278.48 | 489,409,593 | 720,000 | — | 1 | [E23](#e23) |
+| `rsa3072.public31.prepared.message` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 493,788,948 | 4,937,889.48 | 493,370,693 | 720,000 | — | 1 | [E23](#e23) |
+| `rsa3072.public31.within-call-key.digest` | STAGED / in-call | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 493,470,784 | 4,934,707.84 | 493,052,529 | 720,000 | — | 1 | [E22](#e22) |
+| `rsa3072.public31.within-call-key.message` | STAGED / in-call | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 497,431,884 | 4,974,318.84 | 497,013,629 | 720,000 | — | 1 | [E22](#e22) |
+| `secp256k1.bip340.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 105,908,428 | 1,059,084.28 | 105,372,279 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 250,919,030 | 2,509,190.3 | 46,451,479 | 720,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.prepare-native` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 249,888,849 | 2,498,888.49 | 47,572,079 | 1,040,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.sign` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 221,683,765 | 2,216,837.65 | 221,145,079 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.sign-context` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 117,041,797 | 1,170,417.97 | 116,102,679 | 960,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.verify` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 229,576,370 | 2,295,763.7 | 229,119,353 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.verify-midstate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 229,002,670 | 2,290,026.7 | 228,545,653 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.verify-native` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,727,495 | 2,027,274.95 | 202,270,478 | 800,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.verify-native-midstate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,153,795 | 2,021,537.95 | 201,696,778 | 800,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.verify-parsed` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 213,538,552 | 2,135,385.52 | 213,081,553 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.verify-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 204,718,131 | 2,047,181.31 | 204,261,114 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.bip340.verify-prepared-midstate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 204,144,431 | 2,041,444.31 | 203,687,414 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.batch-inverse` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 211,683,262 | 2,116,832.62 | 211,262,799 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-direct` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,756,574 | 2,107,565.74 | 210,336,225 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-direct-decode-once` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,683,674 | 2,106,836.74 | 210,263,325 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-direct.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 195,336,092 | 1,953,360.92 | 194,915,725 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-jacobian` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 189,308,914 | 1,893,089.14 | 188,888,565 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-jacobian-pipeline` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 188,796,937 | 1,887,969.37 | 188,376,588 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-jacobian-pipeline.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 173,376,455 | 1,733,764.55 | 172,956,088 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-jacobian.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 173,888,432 | 1,738,884.32 | 173,468,065 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-native` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 230,061,975 | 2,300,619.75 | 229,641,626 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-native-pipeline` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 229,549,998 | 2,295,499.98 | 229,129,649 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-window8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 177,265,549 | 1,772,655.49 | 176,845,200 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-window8-pipeline` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 176,959,007 | 1,769,590.07 | 176,538,658 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-window8-pipeline.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 161,538,525 | 1,615,385.25 | 161,118,158 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.fresh-hint-window8.uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 161,845,067 | 1,618,450.67 | 161,424,700 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 105,825,828 | 1,058,258.28 | 105,291,179 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.parse-compressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 16,925,728 | 169,257.28 | 16,391,079 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.parse-uncompressed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,424,593 | 14,245.93 | 890,779 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.prepare` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 249,622,667 | 2,496,226.67 | 46,229,479 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.prepare-native` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 248,444,219 | 2,484,442.19 | 47,191,879 | 960,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.sign` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 205,223,700 | 2,052,237 | 204,685,135 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.sign-context` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 205,184,525 | 2,051,845.25 | 204,646,235 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 228,353,866 | 2,283,538.66 | 227,896,184 | 480,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-chain-inverse` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 290,925,727 | 2,909,257.27 | 290,467,904 | 480,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-jacobian-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 172,370,017 | 1,723,700.17 | 171,950,580 | 1,280,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-jacobian-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 156,869,524 | 1,568,695.24 | 156,450,080 | 1,280,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-native-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 213,122,878 | 2,131,228.78 | 212,703,441 | 1,280,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-native-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 197,622,385 | 1,976,223.85 | 197,202,941 | 1,280,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-window8-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 160,326,452 | 1,603,264.52 | 159,907,015 | 1,280,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-batch-tables-window8-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 144,825,959 | 1,448,259.59 | 144,406,515 | 1,280,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-per-key-window8-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 177,343,150 | 1,773,431.5 | 176,923,702 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-per-key-window8-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 161,842,668 | 1,618,426.68 | 161,423,202 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-projective-33` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,833,675 | 2,108,336.75 | 210,414,227 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-fresh-hint-projective-65` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 195,333,175 | 1,953,331.75 | 194,913,727 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-high-s` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 228,381,690 | 2,283,816.9 | 227,924,008 | 480,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-hint` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,886,486 | 2,108,864.86 | 210,428,804 | 640,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 201,585,667 | 2,015,856.67 | 201,127,985 | 720,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 184,113,587 | 1,841,135.87 | 183,655,905 | 880,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,984,571 | 1,839,845.71 | 183,564,222 | 800,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-decode-once` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,973,671 | 1,839,736.71 | 183,553,322 | 800,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-decode-once-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,295,563 | 1,832,955.63 | 182,875,196 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-jacobian` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 143,360,526 | 1,433,605.26 | 142,902,844 | 880,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-jacobian-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 143,231,510 | 1,432,315.1 | 142,811,161 | 800,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-jacobian-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 142,816,563 | 1,428,165.63 | 142,396,196 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-jacobian-window8` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 131,317,161 | 1,313,171.61 | 130,859,479 | 880,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-jacobian-window8-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 131,188,145 | 1,311,881.45 | 130,767,796 | 800,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-jacobian-window8-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 130,924,663 | 1,309,246.63 | 130,504,296 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-pipeline` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,658,994 | 1,836,589.94 | 183,238,645 | 800,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-pipeline-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 182,999,363 | 1,829,993.63 | 182,578,996 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-pool-baseline` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 184,113,574 | 1,841,135.74 | 183,655,905 | 880,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-pool-baseline-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,984,571 | 1,839,845.71 | 183,564,222 | 800,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-pool-baseline-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,306,463 | 1,833,064.63 | 182,886,096 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-pool-borrowed` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 184,016,850 | 1,840,168.5 | 183,559,181 | 800,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-pool-borrowed-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,887,147 | 1,838,871.47 | 183,466,798 | 720,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-pool-borrowed-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,209,963 | 1,832,099.63 | 182,789,596 | 480,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-hint-tuple-repeat` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 183,306,463 | 1,833,064.63 | 182,886,096 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-native-safegcd` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 192,974,692 | 1,929,746.92 | 192,517,010 | 720,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-parsed` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 212,411,566 | 2,124,115.66 | 211,953,884 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 203,566,370 | 2,035,663.7 | 203,108,688 | 560,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-prepared-hint` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 186,101,990 | 1,861,019.9 | 185,644,308 | 720,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 424,035,602 | 4,240,356.02 | 423,577,779 | 480,000 | — | 1 | [E21](#e21) |
+| `secp256k1.ecdsa.verify-safegcd` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 219,747,491 | 2,197,474.91 | 219,289,809 | 480,000 | — | 1 | [E21](#e21) |
+| `secp256k1.scalar.inverse-chain` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 81,193,370 | 811,933.7 | 80,660,979 | 400,000 | — | 1 | [E21](#e21) |
+| `secp256k1.scalar.inverse-safegcd` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,015,275 | 100,152.75 | 9,482,884 | 400,000 | — | 1 | [E21](#e21) |
+| `secp256k1.scalar.inverse-stein` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 18,621,950 | 186,219.5 | 18,089,559 | 400,000 | — | 1 | [E21](#e21) |
 
 </details>
 
@@ -252,200 +333,305 @@ Coefficient policy: Public deterministic complete-call transcript SHA256 benchma
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `aes128-blocks-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 5,941,837 | 59,418.37 | 4,958,977 | 880,000 | — | 1 | [E7](#e7) |
-| `aes128-blocks-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,769,137 | 47,691.37 | 3,786,277 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,626,443 | 106,264.43 | 9,408,777 | 880,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 8,500,043 | 85,000.43 | 7,282,377 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-open-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 11,340,565 | 113,405.65 | 10,201,880 | 800,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-open-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,144,773 | 91,447.73 | 7,845,980 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,586,643 | 105,866.43 | 9,368,777 | 880,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 8,460,043 | 84,600.43 | 7,242,177 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 17,097,507 | 170,975.07 | 6,930,677 | 880,000 | — | 1 | [E8](#e8) |
-| `aes128gcm-seal-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 11,297,167 | 112,971.67 | 10,157,080 | 800,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-seal-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,101,275 | 91,012.75 | 7,801,180 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-seal-prepared64-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 18,058,860 | 180,588.6 | 7,810,380 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes128gcm-seal-reference-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,338,560 | 173,385.6 | 7,090,080 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-open-batched-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,776,365 | 127,763.65 | 11,637,580 | 800,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-open-batched-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 11,472,773 | 114,727.73 | 10,173,980 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 14,072,243 | 140,722.43 | 12,854,577 | 880,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,895,243 | 128,952.43 | 11,677,577 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-seal-batched-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,734,461 | 127,344.61 | 11,594,380 | 800,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-seal-batched-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 11,430,869 | 114,308.69 | 10,130,780 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-seal-batched-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 23,828,654 | 238,286.54 | 10,139,980 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 14,026,737 | 140,267.37 | 12,808,977 | 880,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,849,537 | 128,495.37 | 11,631,777 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes128gcmsiv-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 24,927,307 | 249,273.07 | 11,320,277 | 880,000 | — | 1 | [E8](#e8) |
-| `aes128gcmsiv-seal-reference-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 25,168,354 | 251,683.54 | 11,479,680 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes256-blocks-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 7,489,043 | 74,890.43 | 6,506,077 | 880,000 | — | 1 | [E7](#e7) |
-| `aes256-blocks-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 5,792,843 | 57,928.43 | 4,809,877 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,733,543 | 127,335.43 | 11,515,877 | 880,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,779,543 | 97,795.43 | 8,561,877 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-open-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 13,422,365 | 134,223.65 | 12,283,580 | 800,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-open-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,424,273 | 104,242.73 | 9,125,480 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,693,743 | 126,937.43 | 11,475,877 | 880,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,739,543 | 97,395.43 | 8,521,677 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 20,484,107 | 204,841.07 | 8,210,177 | 880,000 | — | 1 | [E8](#e8) |
-| `aes256gcm-seal-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 13,378,967 | 133,789.67 | 12,238,780 | 800,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-seal-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,380,875 | 103,808.75 | 9,080,680 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-seal-prepared64-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 21,445,754 | 214,457.54 | 9,089,880 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes256gcm-seal-reference-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 20,725,454 | 207,254.54 | 8,369,580 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-open-batched-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,429,865 | 174,298.65 | 16,291,080 | 800,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-open-batched-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 15,605,473 | 156,054.73 | 14,306,680 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 19,501,443 | 195,014.43 | 18,283,777 | 880,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,804,043 | 178,040.43 | 16,586,377 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-seal-batched-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,387,861 | 173,878.61 | 16,247,780 | 800,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-seal-batched-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 15,563,469 | 155,634.69 | 14,263,380 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-seal-batched-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 33,390,460 | 333,904.6 | 14,272,580 | 1,120,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 19,455,337 | 194,553.37 | 18,237,577 | 880,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,757,737 | 177,577.37 | 16,539,977 | 1,200,000 | — | 1 | [E7](#e7) |
-| `aes256gcmsiv-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 35,264,107 | 352,641.07 | 16,228,477 | 880,000 | — | 1 | [E8](#e8) |
-| `aes256gcmsiv-seal-reference-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 35,505,760 | 355,057.6 | 16,387,880 | 1,120,000 | — | 1 | [E7](#e7) |
-| `ascon-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,035,643 | 40,356.43 | 2,817,977 | 960,000 | — | 1 | [E7](#e7) |
-| `ascon-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,348,243 | 43,482.43 | 3,130,577 | 1,280,000 | — | 1 | [E7](#e7) |
-| `ascon-open-unrolled` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,919,243 | 39,192.43 | 2,701,577 | 1,200,000 | — | 1 | [E7](#e7) |
-| `ascon-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,977,837 | 39,778.37 | 2,760,077 | 960,000 | — | 1 | [E7](#e7) |
-| `ascon-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,290,237 | 42,902.37 | 3,072,477 | 1,280,000 | — | 1 | [E7](#e7) |
-| `ascon-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,239,107 | 62,391.07 | 2,760,977 | 960,000 | — | 1 | [E8](#e8) |
-| `ascon-seal-unrolled` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,867,637 | 38,676.37 | 2,649,877 | 1,200,000 | — | 1 | [E7](#e7) |
-| `ascon-seal-unrolled-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,896,507 | 58,965.07 | 2,338,377 | 960,000 | — | 1 | [E8](#e8) |
-| `chacha20-blocks` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,888,173 | 28,881.73 | 1,671,577 | 880,000 | — | 1 | [E7](#e7) |
-| `chacha20-inplace-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,054,967 | 30,549.67 | 1,838,477 | 880,000 | — | 1 | [E7](#e7) |
-| `chacha20-inplace-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,048,767 | 30,487.67 | 1,832,277 | 880,000 | — | 1 | [E7](#e7) |
-| `chacha20-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,945,567 | 29,455.67 | 1,729,077 | 960,000 | — | 1 | [E7](#e7) |
-| `chacha20-simd-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,413,657 | 24,136.57 | 1,196,284 | 880,000 | — | 1 | [E7](#e7) |
-| `chacha20-simd-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,408,357 | 24,083.57 | 1,190,984 | 880,000 | — | 1 | [E7](#e7) |
-| `chacha20-simd4-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,262,457 | 22,624.57 | 1,045,084 | 880,000 | — | 1 | [E7](#e7) |
-| `chacha20-simd4-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,257,157 | 22,571.57 | 1,039,784 | 880,000 | — | 1 | [E7](#e7) |
-| `chacha20-words-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,046,857 | 30,468.57 | 1,829,484 | 960,000 | — | 1 | [E7](#e7) |
-| `chacha20-words-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,041,557 | 30,415.57 | 1,824,184 | 960,000 | — | 1 | [E7](#e7) |
-| `chachapoly-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,977,443 | 39,774.43 | 2,759,777 | 960,000 | — | 1 | [E7](#e7) |
-| `chachapoly-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,279,643 | 42,796.43 | 3,061,977 | 1,280,000 | — | 1 | [E7](#e7) |
-| `chachapoly-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,934,137 | 39,341.37 | 2,716,377 | 960,000 | — | 1 | [E7](#e7) |
-| `chachapoly-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,236,137 | 42,361.37 | 3,018,377 | 1,280,000 | — | 1 | [E7](#e7) |
-| `chachapoly-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,141,413 | 61,414.13 | 2,706,877 | 960,000 | — | 1 | [E8](#e8) |
-| `chachapoly-wide-simd-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,140,372 | 31,403.72 | 1,921,484 | 880,000 | — | 1 | [E7](#e7) |
-| `chachapoly-wide-simd-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,099,868 | 30,998.68 | 1,877,284 | 880,000 | — | 1 | [E7](#e7) |
-| `chachapoly-wide-simd-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,397,440 | 53,974.4 | 1,800,484 | 960,000 | — | 1 | [E8](#e8) |
-| `chachapoly-wide-simd4-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,989,172 | 29,891.72 | 1,770,284 | 880,000 | — | 1 | [E7](#e7) |
-| `chachapoly-wide-simd4-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,949,068 | 29,490.68 | 1,726,484 | 880,000 | — | 1 | [E7](#e7) |
-| `chachapoly-wide-simd4-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,246,640 | 52,466.4 | 1,649,684 | 960,000 | — | 1 | [E8](#e8) |
-| `chachapoly-wide-words-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,892,242 | 38,922.42 | 2,673,284 | 960,000 | — | 1 | [E7](#e7) |
-| `chachapoly-wide-words-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,852,238 | 38,522.38 | 2,629,584 | 960,000 | — | 1 | [E7](#e7) |
-| `chachapoly-wide-words-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,069,810 | 60,698.1 | 2,552,784 | 960,000 | — | 1 | [E8](#e8) |
-| `ghash-blocks` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,994,067 | 29,940.67 | 2,488,177 | 720,000 | — | 1 | [E7](#e7) |
-| `ghash-blocks-prepared64-fresh` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,542,295 | 25,422.95 | 2,205,104 | 480,000 | — | 1 | [E7](#e7) |
-| `ghash-blocks-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,487,285 | 24,872.85 | 2,150,094 | 480,000 | — | 1 | [E7](#e7) |
-| `hchacha20` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,052,133 | 10,521.33 | 546,277 | 720,000 | — | 1 | [E7](#e7) |
-| `hchacha20-simd` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,012,623 | 10,126.23 | 511,284 | 800,000 | — | 1 | [E7](#e7) |
-| `poly1305-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,288,533 | 12,885.33 | 790,877 | 720,000 | — | 1 | [E7](#e7) |
-| `poly1305-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,277,133 | 12,771.33 | 779,477 | 720,000 | — | 1 | [E7](#e7) |
-| `poly1305-verify` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,322,433 | 13,224.33 | 824,777 | 720,000 | — | 1 | [E7](#e7) |
-| `poly1305-wide-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,216,623 | 12,166.23 | 715,284 | 800,000 | — | 1 | [E7](#e7) |
-| `poly1305-wide-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,202,523 | 12,025.23 | 701,184 | 800,000 | — | 1 | [E7](#e7) |
-| `poly1305-wide-verify` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,245,623 | 12,456.23 | 747,584 | 800,000 | — | 1 | [E7](#e7) |
-| `polyval-blocks` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,755,867 | 27,558.67 | 2,249,977 | 720,000 | — | 1 | [E7](#e7) |
-| `polyval-blocks-prepared64-fresh` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,378,025 | 23,780.25 | 2,040,904 | 480,000 | — | 1 | [E7](#e7) |
-| `polyval-blocks-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,341,015 | 23,410.15 | 2,003,894 | 480,000 | — | 1 | [E7](#e7) |
-| `symmetric-buffer-copy` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,672,803 | 16,728.03 | 456,277 | 880,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,230,843 | 42,308.43 | 3,013,177 | 960,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,533,043 | 45,330.43 | 3,315,377 | 1,280,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,187,537 | 41,875.37 | 2,969,777 | 960,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,489,537 | 44,895.37 | 3,271,777 | 1,280,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,648,107 | 66,481.07 | 2,960,277 | 960,000 | — | 1 | [E8](#e8) |
-| `xchachapoly-wide-simd-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,329,442 | 33,294.42 | 2,110,484 | 880,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-wide-simd-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,288,568 | 32,885.68 | 2,065,984 | 880,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-wide-simd-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,839,534 | 58,395.34 | 1,989,284 | 960,000 | — | 1 | [E8](#e8) |
-| `xchachapoly-wide-simd4-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,177,881 | 31,778.81 | 1,879,284 | 880,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-wide-simd4-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,137,477 | 31,374.77 | 1,835,184 | 880,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-wide-simd4-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,688,734 | 56,887.34 | 1,838,484 | 960,000 | — | 1 | [E8](#e8) |
-| `xchachapoly-wide-words-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,203,751 | 42,037.51 | 2,905,084 | 960,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-wide-words-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,163,447 | 41,634.47 | 2,861,084 | 960,000 | — | 1 | [E7](#e7) |
-| `xchachapoly-wide-words-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,634,704 | 66,347.04 | 2,864,384 | 960,000 | — | 1 | [E8](#e8) |
+| `aes128-blocks-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 5,941,837 | 59,418.37 | 4,958,977 | 880,000 | — | 1 | [E21](#e21) |
+| `aes128-blocks-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,769,137 | 47,691.37 | 3,786,277 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,626,443 | 106,264.43 | 9,408,777 | 880,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 8,500,043 | 85,000.43 | 7,282,377 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-open-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 11,340,565 | 113,405.65 | 10,201,880 | 800,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-open-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,144,773 | 91,447.73 | 7,845,980 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,586,643 | 105,866.43 | 9,368,777 | 880,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 8,460,043 | 84,600.43 | 7,242,177 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 17,097,507 | 170,975.07 | 6,930,677 | 880,000 | — | 1 | [E22](#e22) |
+| `aes128gcm-seal-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 11,297,167 | 112,971.67 | 10,157,080 | 800,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-seal-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,101,275 | 91,012.75 | 7,801,180 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-seal-prepared64-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 18,058,860 | 180,588.6 | 7,810,380 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes128gcm-seal-reference-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,338,560 | 173,385.6 | 7,090,080 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-open-batched-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,776,365 | 127,763.65 | 11,637,580 | 800,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-open-batched-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 11,472,773 | 114,727.73 | 10,173,980 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 14,072,243 | 140,722.43 | 12,854,577 | 880,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,895,243 | 128,952.43 | 11,677,577 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-seal-batched-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,734,461 | 127,344.61 | 11,594,380 | 800,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-seal-batched-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 11,430,869 | 114,308.69 | 10,130,780 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-seal-batched-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 23,828,654 | 238,286.54 | 10,139,980 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 14,026,737 | 140,267.37 | 12,808,977 | 880,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,849,537 | 128,495.37 | 11,631,777 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes128gcmsiv-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 24,927,307 | 249,273.07 | 11,320,277 | 880,000 | — | 1 | [E22](#e22) |
+| `aes128gcmsiv-seal-reference-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 25,168,354 | 251,683.54 | 11,479,680 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes256-blocks-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 7,489,043 | 74,890.43 | 6,506,077 | 880,000 | — | 1 | [E21](#e21) |
+| `aes256-blocks-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 5,792,843 | 57,928.43 | 4,809,877 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,733,543 | 127,335.43 | 11,515,877 | 880,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,779,543 | 97,795.43 | 8,561,877 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-open-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 13,422,365 | 134,223.65 | 12,283,580 | 800,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-open-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,424,273 | 104,242.73 | 9,125,480 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,693,743 | 126,937.43 | 11,475,877 | 880,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,739,543 | 97,395.43 | 8,521,677 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 20,484,107 | 204,841.07 | 8,210,177 | 880,000 | — | 1 | [E22](#e22) |
+| `aes256gcm-seal-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 13,378,967 | 133,789.67 | 12,238,780 | 800,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-seal-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 10,380,875 | 103,808.75 | 9,080,680 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-seal-prepared64-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 21,445,754 | 214,457.54 | 9,089,880 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes256gcm-seal-reference-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 20,725,454 | 207,254.54 | 8,369,580 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-open-batched-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,429,865 | 174,298.65 | 16,291,080 | 800,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-open-batched-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 15,605,473 | 156,054.73 | 14,306,680 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 19,501,443 | 195,014.43 | 18,283,777 | 880,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,804,043 | 178,040.43 | 16,586,377 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-seal-batched-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,387,861 | 173,878.61 | 16,247,780 | 800,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-seal-batched-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 15,563,469 | 155,634.69 | 14,263,380 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-seal-batched-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 33,390,460 | 333,904.6 | 14,272,580 | 1,120,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 19,455,337 | 194,553.37 | 18,237,577 | 880,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 17,757,737 | 177,577.37 | 16,539,977 | 1,200,000 | — | 1 | [E21](#e21) |
+| `aes256gcmsiv-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 35,264,107 | 352,641.07 | 16,228,477 | 880,000 | — | 1 | [E22](#e22) |
+| `aes256gcmsiv-seal-reference-records` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 35,505,760 | 355,057.6 | 16,387,880 | 1,120,000 | — | 1 | [E21](#e21) |
+| `ascon-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,035,643 | 40,356.43 | 2,817,977 | 960,000 | — | 1 | [E21](#e21) |
+| `ascon-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,348,243 | 43,482.43 | 3,130,577 | 1,280,000 | — | 1 | [E21](#e21) |
+| `ascon-open-unrolled` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,919,243 | 39,192.43 | 2,701,577 | 1,200,000 | — | 1 | [E21](#e21) |
+| `ascon-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,977,837 | 39,778.37 | 2,760,077 | 960,000 | — | 1 | [E21](#e21) |
+| `ascon-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,290,237 | 42,902.37 | 3,072,477 | 1,280,000 | — | 1 | [E21](#e21) |
+| `ascon-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,239,107 | 62,391.07 | 2,760,977 | 960,000 | — | 1 | [E22](#e22) |
+| `ascon-seal-unrolled` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,867,637 | 38,676.37 | 2,649,877 | 1,200,000 | — | 1 | [E21](#e21) |
+| `ascon-seal-unrolled-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,896,507 | 58,965.07 | 2,338,377 | 960,000 | — | 1 | [E22](#e22) |
+| `chacha20-blocks` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,888,173 | 28,881.73 | 1,671,577 | 880,000 | — | 1 | [E21](#e21) |
+| `chacha20-inplace-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,054,967 | 30,549.67 | 1,838,477 | 880,000 | — | 1 | [E21](#e21) |
+| `chacha20-inplace-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,048,767 | 30,487.67 | 1,832,277 | 880,000 | — | 1 | [E21](#e21) |
+| `chacha20-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,945,567 | 29,455.67 | 1,729,077 | 960,000 | — | 1 | [E21](#e21) |
+| `chacha20-simd-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,413,657 | 24,136.57 | 1,196,284 | 880,000 | — | 1 | [E21](#e21) |
+| `chacha20-simd-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,408,357 | 24,083.57 | 1,190,984 | 880,000 | — | 1 | [E21](#e21) |
+| `chacha20-simd4-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,262,457 | 22,624.57 | 1,045,084 | 880,000 | — | 1 | [E21](#e21) |
+| `chacha20-simd4-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,257,157 | 22,571.57 | 1,039,784 | 880,000 | — | 1 | [E21](#e21) |
+| `chacha20-words-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,046,857 | 30,468.57 | 1,829,484 | 960,000 | — | 1 | [E21](#e21) |
+| `chacha20-words-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,041,557 | 30,415.57 | 1,824,184 | 960,000 | — | 1 | [E21](#e21) |
+| `chachapoly-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,977,443 | 39,774.43 | 2,759,777 | 960,000 | — | 1 | [E21](#e21) |
+| `chachapoly-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,279,643 | 42,796.43 | 3,061,977 | 1,280,000 | — | 1 | [E21](#e21) |
+| `chachapoly-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,934,137 | 39,341.37 | 2,716,377 | 960,000 | — | 1 | [E21](#e21) |
+| `chachapoly-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,236,137 | 42,361.37 | 3,018,377 | 1,280,000 | — | 1 | [E21](#e21) |
+| `chachapoly-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,141,413 | 61,414.13 | 2,706,877 | 960,000 | — | 1 | [E22](#e22) |
+| `chachapoly-wide-simd-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,140,372 | 31,403.72 | 1,921,484 | 880,000 | — | 1 | [E21](#e21) |
+| `chachapoly-wide-simd-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,099,868 | 30,998.68 | 1,877,284 | 880,000 | — | 1 | [E21](#e21) |
+| `chachapoly-wide-simd-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,397,440 | 53,974.4 | 1,800,484 | 960,000 | — | 1 | [E22](#e22) |
+| `chachapoly-wide-simd4-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,989,172 | 29,891.72 | 1,770,284 | 880,000 | — | 1 | [E21](#e21) |
+| `chachapoly-wide-simd4-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,949,068 | 29,490.68 | 1,726,484 | 880,000 | — | 1 | [E21](#e21) |
+| `chachapoly-wide-simd4-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,246,640 | 52,466.4 | 1,649,684 | 960,000 | — | 1 | [E22](#e22) |
+| `chachapoly-wide-words-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,892,242 | 38,922.42 | 2,673,284 | 960,000 | — | 1 | [E21](#e21) |
+| `chachapoly-wide-words-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,852,238 | 38,522.38 | 2,629,584 | 960,000 | — | 1 | [E21](#e21) |
+| `chachapoly-wide-words-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,069,810 | 60,698.1 | 2,552,784 | 960,000 | — | 1 | [E22](#e22) |
+| `ghash-blocks` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,994,067 | 29,940.67 | 2,488,177 | 720,000 | — | 1 | [E21](#e21) |
+| `ghash-blocks-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,542,295 | 25,422.95 | 2,205,104 | 480,000 | — | 1 | [E21](#e21) |
+| `ghash-blocks-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,487,285 | 24,872.85 | 2,150,094 | 480,000 | — | 1 | [E21](#e21) |
+| `hchacha20` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,052,133 | 10,521.33 | 546,277 | 720,000 | — | 1 | [E21](#e21) |
+| `hchacha20-simd` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,012,623 | 10,126.23 | 511,284 | 800,000 | — | 1 | [E21](#e21) |
+| `poly1305-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,288,533 | 12,885.33 | 790,877 | 720,000 | — | 1 | [E21](#e21) |
+| `poly1305-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,277,133 | 12,771.33 | 779,477 | 720,000 | — | 1 | [E21](#e21) |
+| `poly1305-verify` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,322,433 | 13,224.33 | 824,777 | 720,000 | — | 1 | [E21](#e21) |
+| `poly1305-wide-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,216,623 | 12,166.23 | 715,284 | 800,000 | — | 1 | [E21](#e21) |
+| `poly1305-wide-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,202,523 | 12,025.23 | 701,184 | 800,000 | — | 1 | [E21](#e21) |
+| `poly1305-wide-verify` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,245,623 | 12,456.23 | 747,584 | 800,000 | — | 1 | [E21](#e21) |
+| `polyval-blocks` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,755,867 | 27,558.67 | 2,249,977 | 720,000 | — | 1 | [E21](#e21) |
+| `polyval-blocks-prepared64-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,378,025 | 23,780.25 | 2,040,904 | 480,000 | — | 1 | [E21](#e21) |
+| `polyval-blocks-prepared64-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,341,015 | 23,410.15 | 2,003,894 | 480,000 | — | 1 | [E21](#e21) |
+| `symmetric-buffer-copy` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,672,803 | 16,728.03 | 456,277 | 880,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,230,843 | 42,308.43 | 3,013,177 | 960,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-open-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,533,043 | 45,330.43 | 3,315,377 | 1,280,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,187,537 | 41,875.37 | 2,969,777 | 960,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-seal-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,489,537 | 44,895.37 | 3,271,777 | 1,280,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-seal-prepared-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,648,107 | 66,481.07 | 2,960,277 | 960,000 | — | 1 | [E22](#e22) |
+| `xchachapoly-wide-simd-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,329,442 | 33,294.42 | 2,110,484 | 880,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-wide-simd-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,288,568 | 32,885.68 | 2,065,984 | 880,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-wide-simd-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,839,534 | 58,395.34 | 1,989,284 | 960,000 | — | 1 | [E22](#e22) |
+| `xchachapoly-wide-simd4-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,177,881 | 31,778.81 | 1,879,284 | 880,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-wide-simd4-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,137,477 | 31,374.77 | 1,835,184 | 880,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-wide-simd4-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 5,688,734 | 56,887.34 | 1,838,484 | 960,000 | — | 1 | [E22](#e22) |
+| `xchachapoly-wide-words-open-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,203,751 | 42,037.51 | 2,905,084 | 960,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-wide-words-seal-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,163,447 | 41,634.47 | 2,861,084 | 960,000 | — | 1 | [E21](#e21) |
+| `xchachapoly-wide-words-seal-records` | PRIOR-CALL context | size 256 B; valid; distinct=false; fresh-message; mode 0; seed 1 | 100 | 6,634,704 | 66,347.04 | 2,864,384 | 960,000 | — | 1 | [E22](#e22) |
 
 </details>
 
 ## Hashes, HMAC and KDFs
 
 <details>
-<summary>75 measured staged configurations; expand all variants</summary>
+<summary>180 measured staged configurations; expand all variants</summary>
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `ascon-cxof128` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 7,866,473 | 78,664.73 | 7,360,477 | 800,000 | — | 1 | [E7](#e7) |
-| `ascon-hash256` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,335,467 | 63,354.67 | 5,829,577 | 800,000 | — | 1 | [E7](#e7) |
-| `ascon-xof128` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,976,973 | 69,769.73 | 6,470,977 | 800,000 | — | 1 | [E7](#e7) |
-| `blake2s-direct-scalar` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,742,013 | 17,420.13 | 1,321,247 | 480,000 | — | 1 | [E7](#e7) |
-| `blake2s-hash` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,900,744 | 19,007.44 | 1,474,216 | 560,000 | — | 1 | [E7](#e7) |
-| `blake2s-keyed-direct-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,826,819 | 18,268.19 | 1,405,947 | 560,000 | — | 1 | [E7](#e7) |
-| `blake2s-keyed-direct-scalar` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,034,519 | 20,345.19 | 1,613,647 | 400,000 | — | 1 | [E7](#e7) |
-| `blake2s-keyed-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,257,020 | 22,570.2 | 1,830,316 | 560,000 | — | 1 | [E7](#e7) |
-| `blake2s-keyed-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,182,987 | 21,829.87 | 1,756,516 | 560,000 | — | 1 | [E7](#e7) |
-| `blake2s-keyed-simd4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,072,845 | 10,728.45 | 651,973 | 400,000 | — | 1 | [E7](#e7) |
-| `blake2s-keyed-simd4-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,070,745 | 10,707.45 | 649,873 | 560,000 | — | 1 | [E7](#e7) |
-| `blake2s-simd4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 905,364 | 9,053.64 | 484,598 | 400,000 | — | 1 | [E7](#e7) |
-| `blake3-derive-direct-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,676,013 | 16,760.13 | 1,255,247 | 480,000 | — | 1 | [E7](#e7) |
-| `blake3-derive-direct-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,218,313 | 12,183.13 | 797,547 | 480,000 | — | 1 | [E7](#e7) |
-| `blake3-derive-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,856,144 | 18,561.44 | 1,429,616 | 640,000 | — | 1 | [E7](#e7) |
-| `blake3-derive-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,398,544 | 13,985.44 | 972,016 | 640,000 | — | 1 | [E7](#e7) |
-| `blake3-derive-simd4-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 782,789 | 7,827.89 | 362,023 | 400,000 | — | 1 | [E7](#e7) |
-| `blake3-direct-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,423,013 | 14,230.13 | 1,002,247 | 480,000 | — | 1 | [E7](#e7) |
-| `blake3-direct-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,054,613 | 10,546.13 | 633,847 | 480,000 | — | 1 | [E7](#e7) |
-| `blake3-keyed-direct-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,344,713 | 13,447.13 | 923,947 | 400,000 | — | 1 | [E7](#e7) |
-| `blake3-keyed-direct-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 975,913 | 9,759.13 | 555,147 | 400,000 | — | 1 | [E7](#e7) |
-| `blake3-keyed-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,524,144 | 15,241.44 | 1,097,616 | 560,000 | — | 1 | [E7](#e7) |
-| `blake3-keyed-reused` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,653,577 | 16,535.77 | 987,216 | 1,040,000 | — | 1 | [E7](#e7) |
-| `blake3-keyed-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,155,344 | 11,553.44 | 728,816 | 560,000 | — | 1 | [E7](#e7) |
-| `blake3-keyed-simd4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 783,014 | 7,830.14 | 362,248 | 400,000 | — | 1 | [E7](#e7) |
-| `blake3-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,543,644 | 15,436.44 | 1,117,116 | 560,000 | — | 1 | [E7](#e7) |
-| `blake3-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,174,844 | 11,748.44 | 748,316 | 560,000 | — | 1 | [E7](#e7) |
-| `blake3-simd4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 862,339 | 8,623.39 | 441,573 | 480,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-expand-bulk-prk-fresh` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 7,718,084 | 77,180.84 | 7,291,416 | 560,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-expand-bulk-prk-reused` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,725,875 | 67,258.75 | 6,299,207 | 560,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-expand-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 7,718,084 | 77,180.84 | 7,291,416 | 560,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-expand-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,717,907 | 67,179.07 | 6,291,716 | 560,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-extract` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,588,484 | 45,884.84 | 4,161,816 | 560,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-extract-no-salt` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,669,984 | 36,699.84 | 3,243,316 | 640,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-extract-no-salt-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,831,184 | 48,311.84 | 4,404,516 | 640,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-full` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,797,690 | 97,976.9 | 9,370,916 | 560,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-full-bulk-salt` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 8,806,877 | 88,068.77 | 8,380,103 | 560,000 | — | 1 | [E7](#e7) |
-| `hkdf-sha256-user-key-distinct-full` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,721,350 | 47,213.5 | 4,300,424 | 480,000 | — | 3 | [E10](#e10) |
-| `hkdf-sha256-user-key-distinct-full` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,229,556 | 42,295.56 | 3,808,630 | 480,000 | — | 3 | [E11](#e11) |
-| `hkdf-sha256-user-key-distinct-salt-reused` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,331,320 | 33,313.2 | 2,910,394 | 480,000 | — | 3 | [E11](#e11) |
-| `hkdf-sha256-user-key-master-full` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,721,244 | 47,212.44 | 4,300,424 | 480,000 | — | 3 | [E10](#e10) |
-| `hkdf-sha256-user-key-master-full` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,229,450 | 42,294.5 | 3,808,630 | 480,000 | — | 3 | [E11](#e11) |
-| `hkdf-sha256-user-key-master-reused` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,669,045 | 16,690.45 | 1,248,365 | 480,000 | — | 3 | [E10](#e10) |
-| `hkdf-sha256-user-key-master-reused` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,549,392 | 15,493.92 | 1,128,712 | 480,000 | — | 3 | [E11](#e11) |
-| `hmac-sha256-bulk-key-fresh` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,588,890 | 45,888.9 | 4,162,116 | 560,000 | — | 1 | [E7](#e7) |
-| `hmac-sha256-bulk-key-reused` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,598,279 | 35,982.79 | 3,171,505 | 560,000 | — | 1 | [E7](#e7) |
-| `hmac-sha256-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,588,784 | 45,887.84 | 4,162,116 | 560,000 | — | 1 | [E7](#e7) |
-| `hmac-sha256-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,589,607 | 35,896.07 | 3,163,416 | 560,000 | — | 1 | [E7](#e7) |
-| `hmac-sha256-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,831,384 | 48,313.84 | 4,404,716 | 640,000 | — | 1 | [E7](#e7) |
-| `hmac-sha256-verify` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,717,607 | 37,176.07 | 3,291,416 | 560,000 | — | 1 | [E7](#e7) |
-| `hmac-sha512-bulk-key-fresh` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,843,690 | 48,436.9 | 4,416,916 | 560,000 | — | 1 | [E7](#e7) |
-| `hmac-sha512-bulk-key-reused` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,422,621 | 34,226.21 | 2,995,847 | 560,000 | — | 1 | [E7](#e7) |
-| `hmac-sha512-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,843,690 | 48,436.9 | 4,416,916 | 560,000 | — | 1 | [E7](#e7) |
-| `hmac-sha512-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,410,528 | 34,105.28 | 2,984,016 | 560,000 | — | 1 | [E7](#e7) |
-| `hmac-sha512-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 5,138,590 | 51,385.9 | 4,711,816 | 640,000 | — | 1 | [E7](#e7) |
-| `sha256-compress-optimized` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,545,984 | 25,459.84 | 2,119,316 | 560,000 | — | 1 | [E7](#e7) |
-| `sha256-compress-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,610,184 | 26,101.84 | 2,183,516 | 560,000 | — | 1 | [E7](#e7) |
-| `sha256-optimized` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,050,990 | 30,509.9 | 2,624,216 | 560,000 | — | 1 | [E7](#e7) |
-| `sha256-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,222,590 | 32,225.9 | 2,795,816 | 640,000 | — | 1 | [E7](#e7) |
-| `sha256-stream-63` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,269,990 | 32,699.9 | 2,843,216 | 560,000 | — | 1 | [E7](#e7) |
-| `sha512-borrowed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,886,284 | 28,862.84 | 2,459,616 | 640,000 | — | 1 | [E7](#e7) |
-| `sha512-compress` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,957,050 | 19,570.5 | 1,530,416 | 560,000 | — | 1 | [E7](#e7) |
-| `sha512-compress-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,982,650 | 19,826.5 | 1,556,016 | 560,000 | — | 1 | [E7](#e7) |
-| `sha512-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,820,384 | 28,203.84 | 2,393,716 | 640,000 | — | 1 | [E7](#e7) |
-| `user-key.blake3-derive.distinct-secret.domain-in-call` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 674,334 | 6,743.34 | 253,641 | 480,000 | — | 3 | [E10](#e10) |
-| `user-key.blake3-derive.distinct-secret.domain-in-call-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 654,390 | 6,543.9 | 233,697 | 480,000 | — | 3 | [E10](#e10) |
-| `user-key.blake3-derive.distinct-secret.fixed-public-domain` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 672,750 | 6,727.5 | 252,057 | 480,000 | — | 3 | [E10](#e10) |
-| `user-key.blake3-derive.distinct-secret.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 652,806 | 6,528.06 | 232,113 | 480,000 | — | 3 | [E10](#e10) |
-| `user-key.blake3-derive.distinct-secret.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 652,806 | 6,528.06 | 232,113 | 480,000 | — | 3 | [E11](#e11) |
-| `user-key.blake3-derive.distinct-secret.fresh-context` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 863,636 | 8,636.36 | 442,943 | 480,000 | — | 3 | [E10](#e10) |
-| `user-key.blake3-derive.shared-master.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 652,806 | 6,528.06 | 232,113 | 480,000 | — | 3 | [E10](#e10) |
-| `user-key.blake3-keyed-prf.uniform-master.one-block` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 644,769 | 6,447.69 | 224,076 | 480,000 | — | 3 | [E10](#e10) |
-| `user-key.blake3-keyed-prf.uniform-master.reference` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 596,036 | 5,960.36 | 175,343 | 400,000 | — | 3 | [E10](#e10) |
-| `user-key.blake3-keyed-prf.uniform-master.reference` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 596,036 | 5,960.36 | 175,343 | 400,000 | — | 3 | [E11](#e11) |
-| `user-key.blake3-keyed-prf.uniform-master.simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 646,883 | 6,468.83 | 226,190 | 480,000 | — | 3 | [E10](#e10) |
+| `ascon-cxof128` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 7,866,473 | 78,664.73 | 7,360,477 | 800,000 | — | 1 | [E21](#e21) |
+| `ascon-hash256` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,335,467 | 63,354.67 | 5,829,577 | 800,000 | — | 1 | [E21](#e21) |
+| `ascon-xof128` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,976,973 | 69,769.73 | 6,470,977 | 800,000 | — | 1 | [E21](#e21) |
+| `blake2s-direct-scalar` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,742,013 | 17,420.13 | 1,321,247 | 480,000 | — | 1 | [E21](#e21) |
+| `blake2s-hash` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,900,744 | 19,007.44 | 1,474,216 | 560,000 | — | 1 | [E21](#e21) |
+| `blake2s-keyed-direct-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,826,819 | 18,268.19 | 1,405,947 | 560,000 | — | 1 | [E21](#e21) |
+| `blake2s-keyed-direct-scalar` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,034,519 | 20,345.19 | 1,613,647 | 400,000 | — | 1 | [E21](#e21) |
+| `blake2s-keyed-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,257,020 | 22,570.2 | 1,830,316 | 560,000 | — | 1 | [E21](#e21) |
+| `blake2s-keyed-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,182,987 | 21,829.87 | 1,756,516 | 560,000 | — | 1 | [E21](#e21) |
+| `blake2s-keyed-simd4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,072,845 | 10,728.45 | 651,973 | 400,000 | — | 1 | [E21](#e21) |
+| `blake2s-keyed-simd4-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,070,745 | 10,707.45 | 649,873 | 560,000 | — | 1 | [E21](#e21) |
+| `blake2s-simd4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 905,364 | 9,053.64 | 484,598 | 400,000 | — | 1 | [E21](#e21) |
+| `blake3-derive-direct-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,676,013 | 16,760.13 | 1,255,247 | 480,000 | — | 1 | [E21](#e21) |
+| `blake3-derive-direct-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,218,313 | 12,183.13 | 797,547 | 480,000 | — | 1 | [E21](#e21) |
+| `blake3-derive-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,856,144 | 18,561.44 | 1,429,616 | 640,000 | — | 1 | [E21](#e21) |
+| `blake3-derive-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,398,544 | 13,985.44 | 972,016 | 640,000 | — | 1 | [E21](#e21) |
+| `blake3-derive-simd4-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 782,789 | 7,827.89 | 362,023 | 400,000 | — | 1 | [E21](#e21) |
+| `blake3-direct-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,423,013 | 14,230.13 | 1,002,247 | 480,000 | — | 1 | [E21](#e21) |
+| `blake3-direct-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,054,613 | 10,546.13 | 633,847 | 480,000 | — | 1 | [E21](#e21) |
+| `blake3-keyed-direct-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,344,713 | 13,447.13 | 923,947 | 400,000 | — | 1 | [E21](#e21) |
+| `blake3-keyed-direct-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 975,913 | 9,759.13 | 555,147 | 400,000 | — | 1 | [E21](#e21) |
+| `blake3-keyed-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,524,144 | 15,241.44 | 1,097,616 | 560,000 | — | 1 | [E21](#e21) |
+| `blake3-keyed-reused` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,653,577 | 16,535.77 | 987,216 | 1,040,000 | — | 1 | [E21](#e21) |
+| `blake3-keyed-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,155,344 | 11,553.44 | 728,816 | 560,000 | — | 1 | [E21](#e21) |
+| `blake3-keyed-simd4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 783,014 | 7,830.14 | 362,248 | 400,000 | — | 1 | [E21](#e21) |
+| `blake3-portable` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,543,644 | 15,436.44 | 1,117,116 | 560,000 | — | 1 | [E21](#e21) |
+| `blake3-selected` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,174,844 | 11,748.44 | 748,316 | 560,000 | — | 1 | [E21](#e21) |
+| `blake3-simd4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 862,339 | 8,623.39 | 441,573 | 480,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-expand-bulk-prk-fresh` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 7,718,084 | 77,180.84 | 7,291,416 | 560,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-expand-bulk-prk-reused` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,725,875 | 67,258.75 | 6,299,207 | 560,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-expand-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 7,718,084 | 77,180.84 | 7,291,416 | 560,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-expand-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,717,907 | 67,179.07 | 6,291,716 | 560,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-extract` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,588,484 | 45,884.84 | 4,161,816 | 560,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-extract-no-salt` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,669,984 | 36,699.84 | 3,243,316 | 640,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-extract-no-salt-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,831,184 | 48,311.84 | 4,404,516 | 640,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-full` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 9,797,690 | 97,976.9 | 9,370,916 | 560,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-full-bulk-salt` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 8,806,877 | 88,068.77 | 8,380,103 | 560,000 | — | 1 | [E21](#e21) |
+| `hkdf-sha256-user-key-distinct-full` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,721,350 | 47,213.5 | 4,300,424 | 480,000 | — | 3 | [E24](#e24) |
+| `hkdf-sha256-user-key-distinct-full` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,229,556 | 42,295.56 | 3,808,630 | 480,000 | — | 3 | [E25](#e25) |
+| `hkdf-sha256-user-key-distinct-salt-reused` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,331,320 | 33,313.2 | 2,910,394 | 480,000 | — | 3 | [E25](#e25) |
+| `hkdf-sha256-user-key-master-full` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,721,244 | 47,212.44 | 4,300,424 | 480,000 | — | 3 | [E24](#e24) |
+| `hkdf-sha256-user-key-master-full` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,229,450 | 42,294.5 | 3,808,630 | 480,000 | — | 3 | [E25](#e25) |
+| `hkdf-sha256-user-key-master-reused` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,669,045 | 16,690.45 | 1,248,365 | 480,000 | — | 3 | [E24](#e24) |
+| `hkdf-sha256-user-key-master-reused` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,549,392 | 15,493.92 | 1,128,712 | 480,000 | — | 3 | [E25](#e25) |
+| `hmac-sha256-bulk-key-fresh` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,588,890 | 45,888.9 | 4,162,116 | 560,000 | — | 1 | [E21](#e21) |
+| `hmac-sha256-bulk-key-reused` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,598,279 | 35,982.79 | 3,171,505 | 560,000 | — | 1 | [E21](#e21) |
+| `hmac-sha256-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,588,784 | 45,887.84 | 4,162,116 | 560,000 | — | 1 | [E21](#e21) |
+| `hmac-sha256-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,589,607 | 35,896.07 | 3,163,416 | 560,000 | — | 1 | [E21](#e21) |
+| `hmac-sha256-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,831,384 | 48,313.84 | 4,404,716 | 640,000 | — | 1 | [E21](#e21) |
+| `hmac-sha256-verify` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,717,607 | 37,176.07 | 3,291,416 | 560,000 | — | 1 | [E21](#e21) |
+| `hmac-sha512-bulk-key-fresh` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,843,690 | 48,436.9 | 4,416,916 | 560,000 | — | 1 | [E21](#e21) |
+| `hmac-sha512-bulk-key-reused` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,422,621 | 34,226.21 | 2,995,847 | 560,000 | — | 1 | [E21](#e21) |
+| `hmac-sha512-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,843,690 | 48,436.9 | 4,416,916 | 560,000 | — | 1 | [E21](#e21) |
+| `hmac-sha512-prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,410,528 | 34,105.28 | 2,984,016 | 560,000 | — | 1 | [E21](#e21) |
+| `hmac-sha512-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 5,138,590 | 51,385.9 | 4,711,816 | 640,000 | — | 1 | [E21](#e21) |
+| `sha256-compress-optimized` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,545,984 | 25,459.84 | 2,119,316 | 560,000 | — | 1 | [E21](#e21) |
+| `sha256-compress-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,610,184 | 26,101.84 | 2,183,516 | 560,000 | — | 1 | [E21](#e21) |
+| `sha256-optimized` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,050,990 | 30,509.9 | 2,624,216 | 560,000 | — | 1 | [E21](#e21) |
+| `sha256-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,222,590 | 32,225.9 | 2,795,816 | 640,000 | — | 1 | [E21](#e21) |
+| `sha256-stream-63` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 3,269,990 | 32,699.9 | 2,843,216 | 560,000 | — | 1 | [E21](#e21) |
+| `sha512-borrowed` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,886,284 | 28,862.84 | 2,459,616 | 640,000 | — | 1 | [E21](#e21) |
+| `sha512-compress` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,957,050 | 19,570.5 | 1,530,416 | 560,000 | — | 1 | [E21](#e21) |
+| `sha512-compress-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 1,982,650 | 19,826.5 | 1,556,016 | 560,000 | — | 1 | [E21](#e21) |
+| `sha512-reference` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 2,820,384 | 28,203.84 | 2,393,716 | 640,000 | — | 1 | [E21](#e21) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 416,593 | 416,593 | 2,335 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 522,918 | 5,229.18 | 102,225 | 400,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 522,918 | 5,229.18 | 102,225 | 400,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 128 | 553,193 | 4,321.82 | 130,722 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 420,183 | 140,061 | 5,777 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 32 | 449,321 | 14,041.28 | 33,018 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 419,096 | 104,774 | 4,521 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 500 | 1,115,390 | 2,230.78 | 669,325 | 560,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 7 | 424,637 | 60,662.43 | 9,873 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 8 | 423,419 | 52,927.38 | 8,592 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 524,136 | 5,294.3 | 103,506 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 674,227 | 6,742.27 | 253,534 | 480,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 674,335 | 6,743.35 | 253,642 | 480,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 674,334 | 6,743.34 | 253,641 | 480,000 | — | 3 | [E24](#e24) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 578,332 | 578,332 | 164,004 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 686,419 | 6,864.19 | 265,726 | 560,000 | — | 3 | [E14](#e14) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 128 | 717,177 | 5,602.95 | 294,706 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 582,026 | 194,008.67 | 167,550 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 32 | 611,649 | 19,114.03 | 195,346 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 581,011 | 145,252.75 | 166,366 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 500 | 1,285,791 | 2,571.58 | 839,726 | 720,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 7 | 586,556 | 83,793.71 | 171,722 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 8 | 585,403 | 73,175.38 | 170,506 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 687,572 | 6,945.17 | 266,942 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 578,332 | 578,332 | 164,004 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 731,899 | 7,318.99 | 311,206 | 560,000 | — | 3 | [E14](#e14) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 128 | 775,383 | 6,057.68 | 352,912 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 582,026 | 194,008.67 | 167,550 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 32 | 626,223 | 19,569.47 | 209,920 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 582,859 | 145,714.75 | 168,214 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 500 | 1,513,071 | 3,026.14 | 1,067,006 | 720,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 7 | 588,404 | 84,057.71 | 173,570 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 8 | 589,069 | 73,633.63 | 174,172 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 731,234 | 7,386.2 | 310,604 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 654,283 | 6,542.83 | 233,590 | 480,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 654,391 | 6,543.91 | 233,698 | 480,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.distinct-secret.domain-in-call-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 654,390 | 6,543.9 | 233,697 | 480,000 | — | 3 | [E24](#e24) |
+| `user-key.blake3-derive.distinct-secret.fixed-public-domain` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 592,647 | 5,926.47 | 171,954 | 400,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.distinct-secret.fixed-public-domain` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 592,749 | 5,927.49 | 172,056 | 400,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.distinct-secret.fixed-public-domain` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 672,750 | 6,727.5 | 252,057 | 480,000 | — | 3 | [E24](#e24) |
+| `user-key.blake3-derive.distinct-secret.fixed-public-domain-direct-scalar` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 681,837 | 6,818.37 | 261,144 | 400,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.distinct-secret.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 572,703 | 5,727.03 | 152,010 | 400,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.distinct-secret.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 572,805 | 5,728.05 | 152,112 | 400,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.distinct-secret.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 652,806 | 6,528.06 | 232,113 | 480,000 | — | 3 | [E24](#e24) |
+| `user-key.blake3-derive.distinct-secret.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 652,806 | 6,528.06 | 232,113 | 480,000 | — | 3 | [E25](#e25) |
+| `user-key.blake3-derive.distinct-secret.fresh-context` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 863,537 | 8,635.37 | 442,844 | 480,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.distinct-secret.fresh-context` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 863,637 | 8,636.37 | 442,944 | 480,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.distinct-secret.fresh-context` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 863,636 | 8,636.36 | 442,943 | 480,000 | — | 3 | [E24](#e24) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 416,584 | 416,584 | 2,326 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 573,467 | 5,734.67 | 152,774 | 400,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 573,467 | 5,734.67 | 152,774 | 400,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 128 | 617,854 | 4,826.98 | 195,383 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 420,174 | 140,058 | 5,768 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 32 | 465,598 | 14,549.94 | 49,295 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 421,261 | 105,315.25 | 6,686 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 500 | 1,367,539 | 2,735.08 | 921,474 | 560,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 7 | 426,644 | 60,949.14 | 11,880 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 8 | 427,600 | 53,450 | 12,773 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 572,511 | 5,782.94 | 151,881 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.distinct-secret.immediate-context-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 572,919 | 5,729.19 | 152,218 | 400,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 416,593 | 416,593 | 2,335 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 522,918 | 5,229.18 | 102,225 | 400,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 128 | 553,299 | 4,322.65 | 130,722 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 420,289 | 140,096.33 | 5,777 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 32 | 449,321 | 14,041.28 | 33,018 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 418,990 | 104,747.5 | 4,521 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 500 | 1,115,284 | 2,230.57 | 669,325 | 560,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 7 | 424,531 | 60,647.29 | 9,873 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 8 | 423,419 | 52,927.38 | 8,592 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 524,136 | 5,294.3 | 103,506 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.domain-in-call` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 674,227 | 6,742.27 | 253,534 | 480,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.shared-master.domain-in-call` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 674,335 | 6,743.35 | 253,642 | 480,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 578,332 | 578,332 | 164,004 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 686,419 | 6,864.19 | 265,726 | 560,000 | — | 3 | [E14](#e14) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 128 | 717,283 | 5,603.77 | 294,706 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 582,132 | 194,044 | 167,550 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 32 | 611,649 | 19,114.03 | 195,346 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 580,905 | 145,226.25 | 166,366 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 500 | 1,285,685 | 2,571.37 | 839,726 | 720,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 7 | 586,450 | 83,778.57 | 171,722 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 8 | 585,403 | 73,175.38 | 170,506 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 687,572 | 6,945.17 | 266,942 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 578,332 | 578,332 | 164,004 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 731,899 | 7,318.99 | 311,206 | 560,000 | — | 3 | [E14](#e14) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 128 | 775,489 | 6,058.51 | 352,912 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 582,132 | 194,044 | 167,550 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 32 | 626,223 | 19,569.47 | 209,920 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 582,753 | 145,688.25 | 168,214 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 500 | 1,512,965 | 3,025.93 | 1,067,006 | 720,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 7 | 588,298 | 84,042.57 | 173,570 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 8 | 589,069 | 73,633.63 | 174,172 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 731,234 | 7,386.2 | 310,604 | 560,000 | — | 1 | [E13](#e13) |
+| `user-key.blake3-derive.shared-master.domain-in-call-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 654,283 | 6,542.83 | 233,590 | 480,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.shared-master.domain-in-call-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 654,391 | 6,543.91 | 233,698 | 480,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.shared-master.fixed-public-domain` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 592,647 | 5,926.47 | 171,954 | 400,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.shared-master.fixed-public-domain` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 592,749 | 5,927.49 | 172,056 | 400,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.shared-master.fixed-public-domain-direct-scalar` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 681,837 | 6,818.37 | 261,144 | 400,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.shared-master.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 572,703 | 5,727.03 | 152,010 | 400,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.shared-master.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 572,805 | 5,728.05 | 152,112 | 400,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.shared-master.fixed-public-domain-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 652,806 | 6,528.06 | 232,113 | 480,000 | — | 3 | [E24](#e24) |
+| `user-key.blake3-derive.shared-master.fresh-context` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 863,537 | 8,635.37 | 442,844 | 480,000 | — | 3 | [E15](#e15) |
+| `user-key.blake3-derive.shared-master.fresh-context` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 863,637 | 8,636.37 | 442,944 | 480,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 1 | 416,584 | 416,584 | 2,326 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 573,467 | 5,734.67 | 152,774 | 400,000 | — | 3 | [E16](#e16) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 128 | 617,960 | 4,827.81 | 195,383 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 3 | 420,280 | 140,093.33 | 5,768 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 32 | 465,598 | 14,549.94 | 49,295 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 4 | 421,155 | 105,288.75 | 6,686 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 500 | 1,367,433 | 2,734.87 | 921,474 | 560,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 7 | 426,538 | 60,934 | 11,880 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 8 | 427,600 | 53,450 | 12,773 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-derive.shared-master.generic-paired-simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 99 | 572,511 | 5,782.94 | 151,881 | 400,000 | — | 1 | [E17](#e17) |
+| `user-key.blake3-keyed-prf.uniform-master.one-block` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 644,769 | 6,447.69 | 224,076 | 480,000 | — | 3 | [E24](#e24) |
+| `user-key.blake3-keyed-prf.uniform-master.reference` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 596,036 | 5,960.36 | 175,343 | 400,000 | — | 3 | [E24](#e24) |
+| `user-key.blake3-keyed-prf.uniform-master.reference` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 596,036 | 5,960.36 | 175,343 | 400,000 | — | 3 | [E25](#e25) |
+| `user-key.blake3-keyed-prf.uniform-master.simd4` | STAGED / in-call | size 32 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 646,883 | 6,468.83 | 226,190 | 480,000 | — | 3 | [E24](#e24) |
 
 </details>
 
@@ -456,66 +642,66 @@ Coefficient policy: Public deterministic complete-call transcript SHA256 benchma
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `dhkem.x25519.decap.cached` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 208,061,610 | 2,080,616.1 | 207,447,079 | 880,000 | — | 1 | [E7](#e7) |
-| `dhkem.x25519.decap.cold` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 272,549,150 | 2,725,491.5 | 271,934,479 | 880,000 | — | 1 | [E7](#e7) |
-| `dhkem.x25519.encap` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 276,908,439 | 2,769,084.39 | 276,289,679 | 880,000 | — | 1 | [E7](#e7) |
-| `dhkem.x25519.encap.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 266,331,976 | 2,663,319.76 | 265,825,284 | 1,040,000 | — | 1 | [E7](#e7) |
-| `dhkem.x25519.encap.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 276,994,483 | 2,769,944.83 | 276,487,651 | 1,040,000 | — | 1 | [E7](#e7) |
-| `dhkem.x25519.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 69,914,487 | 699,144.87 | 69,301,179 | 880,000 | — | 1 | [E7](#e7) |
-| `dhkem.x25519.recipient.import` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 65,553,753 | 655,537.53 | 64,940,179 | 880,000 | — | 1 | [E7](#e7) |
-| `hpke.base.export` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,159,524 | 41,595.24 | 3,546,279 | 800,000 | — | 1 | [E7](#e7) |
-| `hpke.base.receiver.setup.cached-key` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 224,839,987 | 2,248,399.87 | 221,062,979 | 880,000 | — | 1 | [E7](#e7) |
-| `hpke.base.receiver.setup.cold` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,306,074 | 2,893,060.74 | 285,529,079 | 880,000 | — | 1 | [E7](#e7) |
-| `hpke.base.receiver.setup.epoch-key-in-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 223,986,003 | 2,239,860.03 | 220,317,541 | 1,280,000 | — | 1 | [E7](#e7) |
-| `hpke.base.receiver.setup.epoch-key-in-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 221,497,891 | 2,214,978.91 | 217,829,429 | 1,280,000 | — | 1 | [E7](#e7) |
-| `hpke.base.receiver.setup.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 274,460,539 | 2,744,605.39 | 270,791,937 | 1,040,000 | — | 1 | [E7](#e7) |
-| `hpke.base.receiver.setup.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 285,101,936 | 2,851,019.36 | 281,433,334 | 1,040,000 | — | 1 | [E7](#e7) |
-| `hpke.base.receiver.setup.prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 220,565,887 | 2,205,658.87 | 216,788,879 | 880,000 | — | 1 | [E7](#e7) |
-| `hpke.base.sender.setup` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,418,474 | 2,894,184.74 | 285,637,179 | 880,000 | — | 1 | [E7](#e7) |
-| `hpke.base.sender.setup.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 278,853,295 | 2,788,532.95 | 275,180,793 | 1,040,000 | — | 1 | [E7](#e7) |
-| `hpke.base.sender.setup.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,564,242 | 2,895,642.42 | 285,891,870 | 1,040,000 | — | 1 | [E7](#e7) |
-| `hpke.base.session.open` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,453,447 | 64,534.47 | 2,975,379 | 880,000 | — | 1 | [E7](#e7) |
-| `hpke.base.session.open.single-context` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,072,148 | 60,721.48 | 2,634,207 | 560,000 | — | 1 | [E7](#e7) |
-| `hpke.base.session.seal` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,483,668 | 64,836.68 | 2,935,779 | 880,000 | — | 1 | [E7](#e7) |
-| `hpke.base.session.seal.single-context` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,032,391 | 60,323.91 | 2,595,107 | 560,000 | — | 1 | [E7](#e7) |
-| `hpke.base.single.open` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 220,657,477 | 2,206,574.77 | 219,399,079 | 960,000 | — | 1 | [E7](#e7) |
-| `hpke.base.single.open.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 274,639,164 | 2,746,391.64 | 273,418,032 | 1,120,000 | — | 1 | [E7](#e7) |
-| `hpke.base.single.open.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 285,280,431 | 2,852,804.31 | 284,059,429 | 1,120,000 | — | 1 | [E7](#e7) |
-| `hpke.base.single.seal` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,540,738 | 2,895,407.38 | 288,210,779 | 960,000 | — | 1 | [E7](#e7) |
-| `hpke.base.single.seal.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 279,015,525 | 2,790,155.25 | 277,789,993 | 1,120,000 | — | 1 | [E7](#e7) |
-| `hpke.base.single.seal.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,726,472 | 2,897,264.72 | 288,501,070 | 1,120,000 | — | 1 | [E7](#e7) |
-| `hpke.exported-aead.open` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,219,977 | 42,199.77 | 2,961,579 | 880,000 | — | 1 | [E7](#e7) |
-| `hpke.exported-aead.seal` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,458,638 | 64,586.38 | 2,925,079 | 880,000 | — | 1 | [E7](#e7) |
-| `mlkem512.decapsulate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 157,109,992 | 1,571,099.92 | 156,687,247 | 1,280,000 | — | 1 | [E9](#e9) |
-| `mlkem512.decapsulate-expanded-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 121,970,630 | 1,219,706.3 | 121,547,885 | 1,120,000 | — | 1 | [E9](#e9) |
-| `mlkem512.decapsulate-fresh-key` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 170,476,692 | 1,704,766.92 | 170,053,947 | 960,000 | — | 1 | [E9](#e9) |
-| `mlkem512.decapsulate-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 156,824,906 | 1,568,249.06 | 156,402,161 | 960,000 | — | 1 | [E9](#e9) |
-| `mlkem512.encapsulate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 120,990,130 | 1,209,901.3 | 118,414,947 | 1,600,000 | — | 1 | [E9](#e9) |
-| `mlkem512.encapsulate-expanded-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 83,679,579 | 836,795.79 | 81,104,396 | 1,280,000 | — | 1 | [E9](#e9) |
-| `mlkem512.encapsulate-fresh-key` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 126,305,030 | 1,263,050.3 | 123,729,847 | 1,280,000 | — | 1 | [E9](#e9) |
-| `mlkem512.encapsulate-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 120,624,722 | 1,206,247.22 | 118,049,539 | 1,280,000 | — | 1 | [E9](#e9) |
-| `mlkem512.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 112,322,730 | 1,123,227.3 | 103,672,149 | 1,600,000 | — | 1 | [E9](#e9) |
-| `mlkem512.public-key-decode` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 8,589,126 | 85,891.26 | 5,929,039 | 1,200,000 | — | 1 | [E9](#e9) |
-| `mlkem512.secret-key-decode` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 20,078,922 | 200,789.22 | 13,670,339 | 1,440,000 | — | 1 | [E9](#e9) |
-| `mlkem768.decapsulate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 236,716,220 | 2,367,162.2 | 236,293,475 | 1,600,000 | — | 1 | [E9](#e9) |
-| `mlkem768.decapsulate-expanded-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 165,109,757 | 1,651,097.57 | 164,687,118 | 1,280,000 | — | 1 | [E9](#e9) |
-| `mlkem768.decapsulate-fresh-key` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 256,570,120 | 2,565,701.2 | 256,147,375 | 1,120,000 | — | 1 | [E9](#e9) |
-| `mlkem768.decapsulate-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 236,396,374 | 2,363,963.74 | 235,973,735 | 1,120,000 | — | 1 | [E9](#e9) |
-| `mlkem768.encapsulate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 187,966,264 | 1,879,662.64 | 184,495,081 | 1,920,000 | — | 1 | [E9](#e9) |
-| `mlkem768.encapsulate-expanded-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 113,692,516 | 1,136,925.16 | 110,221,439 | 1,440,000 | — | 1 | [E9](#e9) |
-| `mlkem768.encapsulate-fresh-key` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 195,863,164 | 1,958,631.64 | 192,391,981 | 1,440,000 | — | 1 | [E9](#e9) |
-| `mlkem768.encapsulate-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 187,527,038 | 1,875,270.38 | 184,055,961 | 1,440,000 | — | 1 | [E9](#e9) |
-| `mlkem768.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 179,097,756 | 1,790,977.56 | 166,559,175 | 2,080,000 | — | 1 | [E9](#e9) |
-| `mlkem768.public-key-decode` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,312,328 | 123,123.28 | 8,577,041 | 1,360,000 | — | 1 | [E9](#e9) |
-| `mlkem768.secret-key-decode` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 29,350,524 | 293,505.24 | 20,129,141 | 1,760,000 | — | 1 | [E9](#e9) |
-| `x25519.dh` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,962,586 | 2,029,625.86 | 202,393,079 | 640,000 | — | 1 | [E7](#e7) |
-| `x25519.dh.batch-inversion-experimental` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 189,428,640 | 1,894,286.4 | 189,004,431 | 480,000 | — | 1 | [E7](#e7) |
-| `x25519.dh.independent.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 204,569,774 | 2,045,697.74 | 204,143,644 | 480,000 | — | 1 | [E7](#e7) |
-| `x25519.dh.independent.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,676,562 | 2,026,765.62 | 202,250,432 | 480,000 | — | 1 | [E7](#e7) |
-| `x25519.dh.one-local-key.scalar-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,651,795 | 2,026,517.95 | 202,227,586 | 480,000 | — | 1 | [E7](#e7) |
-| `x25519.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 65,297,176 | 652,971.76 | 64,765,179 | 640,000 | — | 1 | [E7](#e7) |
-| `x25519.keygen.independent.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 51,927,802 | 519,278.02 | 51,501,566 | 480,000 | — | 1 | [E7](#e7) |
-| `x25519.keygen.independent.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 65,026,768 | 650,267.68 | 64,600,532 | 480,000 | — | 1 | [E7](#e7) |
+| `dhkem.x25519.decap.cached` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 208,061,610 | 2,080,616.1 | 207,447,079 | 880,000 | — | 1 | [E21](#e21) |
+| `dhkem.x25519.decap.cold` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 272,549,150 | 2,725,491.5 | 271,934,479 | 880,000 | — | 1 | [E21](#e21) |
+| `dhkem.x25519.encap` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 276,908,439 | 2,769,084.39 | 276,289,679 | 880,000 | — | 1 | [E21](#e21) |
+| `dhkem.x25519.encap.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 266,331,976 | 2,663,319.76 | 265,825,284 | 1,040,000 | — | 1 | [E21](#e21) |
+| `dhkem.x25519.encap.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 276,994,483 | 2,769,944.83 | 276,487,651 | 1,040,000 | — | 1 | [E21](#e21) |
+| `dhkem.x25519.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 69,914,487 | 699,144.87 | 69,301,179 | 880,000 | — | 1 | [E21](#e21) |
+| `dhkem.x25519.recipient.import` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 65,553,753 | 655,537.53 | 64,940,179 | 880,000 | — | 1 | [E21](#e21) |
+| `hpke.base.export` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,159,524 | 41,595.24 | 3,546,279 | 800,000 | — | 1 | [E21](#e21) |
+| `hpke.base.receiver.setup.cached-key` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 224,839,987 | 2,248,399.87 | 221,062,979 | 880,000 | — | 1 | [E21](#e21) |
+| `hpke.base.receiver.setup.cold` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,306,074 | 2,893,060.74 | 285,529,079 | 880,000 | — | 1 | [E21](#e21) |
+| `hpke.base.receiver.setup.epoch-key-in-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 223,986,003 | 2,239,860.03 | 220,317,541 | 1,280,000 | — | 1 | [E21](#e21) |
+| `hpke.base.receiver.setup.epoch-key-in-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 221,497,891 | 2,214,978.91 | 217,829,429 | 1,280,000 | — | 1 | [E21](#e21) |
+| `hpke.base.receiver.setup.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 274,460,539 | 2,744,605.39 | 270,791,937 | 1,040,000 | — | 1 | [E21](#e21) |
+| `hpke.base.receiver.setup.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 285,101,936 | 2,851,019.36 | 281,433,334 | 1,040,000 | — | 1 | [E21](#e21) |
+| `hpke.base.receiver.setup.prepared` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 220,565,887 | 2,205,658.87 | 216,788,879 | 880,000 | — | 1 | [E21](#e21) |
+| `hpke.base.sender.setup` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,418,474 | 2,894,184.74 | 285,637,179 | 880,000 | — | 1 | [E21](#e21) |
+| `hpke.base.sender.setup.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 278,853,295 | 2,788,532.95 | 275,180,793 | 1,040,000 | — | 1 | [E21](#e21) |
+| `hpke.base.sender.setup.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,564,242 | 2,895,642.42 | 285,891,870 | 1,040,000 | — | 1 | [E21](#e21) |
+| `hpke.base.session.open` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,453,447 | 64,534.47 | 2,975,379 | 880,000 | — | 1 | [E21](#e21) |
+| `hpke.base.session.open.single-context` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,072,148 | 60,721.48 | 2,634,207 | 560,000 | — | 1 | [E21](#e21) |
+| `hpke.base.session.seal` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,483,668 | 64,836.68 | 2,935,779 | 880,000 | — | 1 | [E21](#e21) |
+| `hpke.base.session.seal.single-context` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,032,391 | 60,323.91 | 2,595,107 | 560,000 | — | 1 | [E21](#e21) |
+| `hpke.base.single.open` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 220,657,477 | 2,206,574.77 | 219,399,079 | 960,000 | — | 1 | [E21](#e21) |
+| `hpke.base.single.open.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 274,639,164 | 2,746,391.64 | 273,418,032 | 1,120,000 | — | 1 | [E21](#e21) |
+| `hpke.base.single.open.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 285,280,431 | 2,852,804.31 | 284,059,429 | 1,120,000 | — | 1 | [E21](#e21) |
+| `hpke.base.single.seal` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,540,738 | 2,895,407.38 | 288,210,779 | 960,000 | — | 1 | [E21](#e21) |
+| `hpke.base.single.seal.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 279,015,525 | 2,790,155.25 | 277,789,993 | 1,120,000 | — | 1 | [E21](#e21) |
+| `hpke.base.single.seal.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 289,726,472 | 2,897,264.72 | 288,501,070 | 1,120,000 | — | 1 | [E21](#e21) |
+| `hpke.exported-aead.open` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 4,219,977 | 42,199.77 | 2,961,579 | 880,000 | — | 1 | [E21](#e21) |
+| `hpke.exported-aead.seal` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 6,458,638 | 64,586.38 | 2,925,079 | 880,000 | — | 1 | [E21](#e21) |
+| `mlkem512.decapsulate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 157,109,992 | 1,571,099.92 | 156,687,247 | 1,280,000 | — | 1 | [E23](#e23) |
+| `mlkem512.decapsulate-expanded-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 121,970,630 | 1,219,706.3 | 121,547,885 | 1,120,000 | — | 1 | [E23](#e23) |
+| `mlkem512.decapsulate-fresh-key` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 170,476,692 | 1,704,766.92 | 170,053,947 | 960,000 | — | 1 | [E23](#e23) |
+| `mlkem512.decapsulate-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 156,824,906 | 1,568,249.06 | 156,402,161 | 960,000 | — | 1 | [E23](#e23) |
+| `mlkem512.encapsulate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 120,990,130 | 1,209,901.3 | 118,414,947 | 1,600,000 | — | 1 | [E23](#e23) |
+| `mlkem512.encapsulate-expanded-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 83,679,579 | 836,795.79 | 81,104,396 | 1,280,000 | — | 1 | [E23](#e23) |
+| `mlkem512.encapsulate-fresh-key` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 126,305,030 | 1,263,050.3 | 123,729,847 | 1,280,000 | — | 1 | [E23](#e23) |
+| `mlkem512.encapsulate-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 120,624,722 | 1,206,247.22 | 118,049,539 | 1,280,000 | — | 1 | [E23](#e23) |
+| `mlkem512.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 112,322,730 | 1,123,227.3 | 103,672,149 | 1,600,000 | — | 1 | [E23](#e23) |
+| `mlkem512.public-key-decode` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 8,589,126 | 85,891.26 | 5,929,039 | 1,200,000 | — | 1 | [E23](#e23) |
+| `mlkem512.secret-key-decode` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 20,078,922 | 200,789.22 | 13,670,339 | 1,440,000 | — | 1 | [E23](#e23) |
+| `mlkem768.decapsulate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 236,716,220 | 2,367,162.2 | 236,293,475 | 1,600,000 | — | 1 | [E23](#e23) |
+| `mlkem768.decapsulate-expanded-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 165,109,757 | 1,651,097.57 | 164,687,118 | 1,280,000 | — | 1 | [E23](#e23) |
+| `mlkem768.decapsulate-fresh-key` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 256,570,120 | 2,565,701.2 | 256,147,375 | 1,120,000 | — | 1 | [E23](#e23) |
+| `mlkem768.decapsulate-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 236,396,374 | 2,363,963.74 | 235,973,735 | 1,120,000 | — | 1 | [E23](#e23) |
+| `mlkem768.encapsulate` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 187,966,264 | 1,879,662.64 | 184,495,081 | 1,920,000 | — | 1 | [E23](#e23) |
+| `mlkem768.encapsulate-expanded-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 113,692,516 | 1,136,925.16 | 110,221,439 | 1,440,000 | — | 1 | [E23](#e23) |
+| `mlkem768.encapsulate-fresh-key` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 195,863,164 | 1,958,631.64 | 192,391,981 | 1,440,000 | — | 1 | [E23](#e23) |
+| `mlkem768.encapsulate-same-call-key` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 187,527,038 | 1,875,270.38 | 184,055,961 | 1,440,000 | — | 1 | [E23](#e23) |
+| `mlkem768.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 179,097,756 | 1,790,977.56 | 166,559,175 | 2,080,000 | — | 1 | [E23](#e23) |
+| `mlkem768.public-key-decode` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,312,328 | 123,123.28 | 8,577,041 | 1,360,000 | — | 1 | [E23](#e23) |
+| `mlkem768.secret-key-decode` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 29,350,524 | 293,505.24 | 20,129,141 | 1,760,000 | — | 1 | [E23](#e23) |
+| `x25519.dh` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,962,586 | 2,029,625.86 | 202,393,079 | 640,000 | — | 1 | [E21](#e21) |
+| `x25519.dh.batch-inversion-experimental` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 189,428,640 | 1,894,286.4 | 189,004,431 | 480,000 | — | 1 | [E21](#e21) |
+| `x25519.dh.independent.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 204,569,774 | 2,045,697.74 | 204,143,644 | 480,000 | — | 1 | [E21](#e21) |
+| `x25519.dh.independent.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,676,562 | 2,026,765.62 | 202,250,432 | 480,000 | — | 1 | [E21](#e21) |
+| `x25519.dh.one-local-key.scalar-cohort` | PRIOR-CALL context | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 202,651,795 | 2,026,517.95 | 202,227,586 | 480,000 | — | 1 | [E21](#e21) |
+| `x25519.keygen` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 65,297,176 | 652,971.76 | 64,765,179 | 640,000 | — | 1 | [E21](#e21) |
+| `x25519.keygen.independent.fresh-call.batch-experimental` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 51,927,802 | 519,278.02 | 51,501,566 | 480,000 | — | 1 | [E21](#e21) |
+| `x25519.keygen.independent.fresh-call.scalar-cohort` | STAGED / in-call | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 65,026,768 | 650,267.68 | 64,600,532 | 480,000 | — | 1 | [E21](#e21) |
 
 </details>
 
@@ -526,51 +712,61 @@ Coefficient policy: Public deterministic complete-call transcript SHA256 benchma
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `batch.bip340.individual-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 229,454,433 | 2,294,544.33 | 229,034,975 | 480,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-glv-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 163,043,869 | 1,630,438.69 | 162,627,697 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-glv-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 149,565,268 | 1,495,652.68 | 149,149,114 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-glv-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 142,681,199 | 1,426,811.99 | 142,265,045 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-glv-pippenger-w8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 141,448,512 | 1,414,485.12 | 141,032,340 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-jacobian-glv-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 131,017,938 | 1,310,179.38 | 130,601,784 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-jacobian-glv-pippenger-w8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 135,226,777 | 1,352,267.77 | 134,810,605 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-jacobian-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 138,557,275 | 1,385,572.75 | 138,141,121 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-jacobian-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 143,562,431 | 1,435,624.31 | 143,146,277 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-pippenger-w4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 185,208,831 | 1,852,088.31 | 184,792,689 | 1,040,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 170,691,121 | 1,706,911.21 | 170,274,967 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 166,847,931 | 1,668,479.31 | 166,431,777 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 176,819,891 | 1,768,198.91 | 176,403,737 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-signed-pippenger-w4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 182,757,343 | 1,827,573.43 | 182,341,207 | 1,040,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-signed-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 163,260,221 | 1,632,602.21 | 162,844,079 | 1,040,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-signed-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 152,121,580 | 1,521,215.8 | 151,705,426 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-signed-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 151,286,978 | 1,512,869.78 | 150,870,824 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-straus` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 313,514,982 | 3,135,149.82 | 313,098,688 | 960,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-straus-fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 313,521,975 | 3,135,219.75 | 313,100,903 | 960,000 | — | 1 | [E9](#e9) |
-| `batch.bip340.transcript-w5-fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 170,698,114 | 1,706,981.14 | 170,277,182 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.individual-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 422,984,761 | 4,229,847.61 | 422,565,163 | 480,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-glv-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 157,301,319 | 1,573,013.19 | 156,885,147 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-glv-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 144,151,741 | 1,441,517.41 | 143,735,587 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-glv-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 137,170,111 | 1,371,701.11 | 136,753,957 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-glv-pippenger-w8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 135,982,912 | 1,359,829.12 | 135,566,740 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 125,465,777 | 1,254,657.77 | 125,049,623 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 129,743,683 | 1,297,436.83 | 129,327,511 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 133,195,891 | 1,331,958.91 | 132,779,737 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 137,844,341 | 1,378,443.41 | 137,428,187 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-pippenger-w4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 179,803,561 | 1,798,035.61 | 179,387,419 | 1,040,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 165,381,943 | 1,653,819.43 | 164,965,789 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 161,319,825 | 1,613,198.25 | 160,903,671 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 171,067,141 | 1,710,671.41 | 170,650,987 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-signed-pippenger-w4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 177,168,915 | 1,771,689.15 | 176,752,779 | 1,040,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-signed-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 157,908,704 | 1,579,087.04 | 157,492,562 | 1,040,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-signed-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 146,835,766 | 1,468,357.66 | 146,419,612 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-signed-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 145,691,645 | 1,456,916.45 | 145,275,491 | 880,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-straus` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 310,816,783 | 3,108,167.83 | 310,400,489 | 960,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-straus-fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 310,823,779 | 3,108,237.79 | 310,402,705 | 960,000 | — | 1 | [E9](#e9) |
-| `batch.ecdsa-explicit-r.transcript-w5-fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 165,388,939 | 1,653,889.39 | 164,968,005 | 880,000 | — | 1 | [E9](#e9) |
-| `fourq.research.agree` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 246,596,471 | 2,465,964.71 | 246,171,223 | 560,000 | — | 1 | [E9](#e9) |
-| `fourq.research.public` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 96,364,781 | 963,647.81 | 95,942,343 | 480,000 | — | 1 | [E9](#e9) |
-| `fourq.research.validate` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,970,454 | 129,704.54 | 12,552,312 | 480,000 | — | 1 | [E9](#e9) |
-| `secp256k1.experimental.explicit-r` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 423,030,250 | 4,230,302.5 | 422,572,733 | 480,000 | — | 1 | [E7](#e7) |
-| `secp256k1.experimental.inverse-encoded` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,273,080 | 2,102,730.8 | 209,815,704 | 480,000 | — | 1 | [E7](#e7) |
+| `batch.bip340.individual-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 229,454,433 | 2,294,544.33 | 229,034,975 | 480,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-glv-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 163,043,869 | 1,630,438.69 | 162,627,697 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-glv-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 149,565,268 | 1,495,652.68 | 149,149,114 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-glv-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 142,681,199 | 1,426,811.99 | 142,265,045 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-glv-pippenger-w8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 141,448,512 | 1,414,485.12 | 141,032,340 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-jacobian-glv-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 131,017,938 | 1,310,179.38 | 130,601,784 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-jacobian-glv-pippenger-w8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 135,226,777 | 1,352,267.77 | 134,810,605 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-jacobian-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 138,557,275 | 1,385,572.75 | 138,141,121 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-jacobian-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 143,562,431 | 1,435,624.31 | 143,146,277 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-pippenger-w4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 185,208,831 | 1,852,088.31 | 184,792,689 | 1,040,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 170,691,121 | 1,706,911.21 | 170,274,967 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 166,847,931 | 1,668,479.31 | 166,431,777 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 176,819,891 | 1,768,198.91 | 176,403,737 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-signed-pippenger-w4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 182,757,343 | 1,827,573.43 | 182,341,207 | 1,040,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-signed-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 163,260,221 | 1,632,602.21 | 162,844,079 | 1,040,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-signed-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 152,121,580 | 1,521,215.8 | 151,705,426 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-signed-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 151,286,978 | 1,512,869.78 | 150,870,824 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-straus` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 313,514,982 | 3,135,149.82 | 313,098,688 | 960,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-straus-fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 313,521,975 | 3,135,219.75 | 313,100,903 | 960,000 | — | 1 | [E23](#e23) |
+| `batch.bip340.transcript-w5-fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 170,698,114 | 1,706,981.14 | 170,277,182 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.individual-fresh` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 422,984,761 | 4,229,847.61 | 422,565,163 | 480,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-glv-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 157,301,319 | 1,573,013.19 | 156,885,147 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-glv-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 144,151,741 | 1,441,517.41 | 143,735,587 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-glv-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 137,170,111 | 1,371,701.11 | 136,753,957 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-glv-pippenger-w8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 135,982,912 | 1,359,829.12 | 135,566,740 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 125,465,777 | 1,254,657.77 | 125,049,623 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-jacobian-glv-pippenger-w8` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 129,743,683 | 1,297,436.83 | 129,327,511 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 133,195,891 | 1,331,958.91 | 132,779,737 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-jacobian-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 137,844,341 | 1,378,443.41 | 137,428,187 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-pippenger-w4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 179,803,561 | 1,798,035.61 | 179,387,419 | 1,040,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 165,381,943 | 1,653,819.43 | 164,965,789 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 161,319,825 | 1,613,198.25 | 160,903,671 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 171,067,141 | 1,710,671.41 | 170,650,987 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-signed-pippenger-w4` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 177,168,915 | 1,771,689.15 | 176,752,779 | 1,040,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-signed-pippenger-w5` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 157,908,704 | 1,579,087.04 | 157,492,562 | 1,040,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-signed-pippenger-w6` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 146,835,766 | 1,468,357.66 | 146,419,612 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-signed-pippenger-w7` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 145,691,645 | 1,456,916.45 | 145,275,491 | 880,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-straus` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 310,816,783 | 3,108,167.83 | 310,400,489 | 960,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-straus-fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 310,823,779 | 3,108,237.79 | 310,402,705 | 960,000 | — | 1 | [E23](#e23) |
+| `batch.ecdsa-explicit-r.transcript-w5-fallback` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 165,388,939 | 1,653,889.39 | 164,968,005 | 880,000 | — | 1 | [E23](#e23) |
+| `fourq.research.agree` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 246,596,471 | 2,465,964.71 | 246,171,223 | 560,000 | — | 1 | [E23](#e23) |
+| `fourq.research.public` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 96,364,781 | 963,647.81 | 95,942,343 | 480,000 | — | 1 | [E23](#e23) |
+| `fourq.research.validate` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 12,970,454 | 129,704.54 | 12,552,312 | 480,000 | — | 1 | [E23](#e23) |
+| `secp256k1.experimental.explicit-r` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 423,030,250 | 4,230,302.5 | 422,572,733 | 480,000 | — | 1 | [E21](#e21) |
+| `secp256k1.experimental.inverse-encoded` | STAGED / raw | size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | 100 | 210,273,080 | 2,102,730.8 | 209,815,704 | 480,000 | — | 1 | [E21](#e21) |
+
+</details>
+
+## Post-quantum: LightSABER and SABER
+
+<details>
+<summary>0 measured staged configurations; expand all variants</summary>
+
+| Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 
 </details>
 
@@ -579,254 +775,472 @@ Coefficient policy: Public deterministic complete-call transcript SHA256 benchma
 Controls consume the matching payload but skip cryptographic verification. Wrong-hint relation rejections are early-failure diagnostics, not full point-equation throughput. Invalid and mixed rows retain their own actual outcomes and costs.
 
 <details>
-<summary>244 full-request invalid/mixed/wrong-hint/control configurations</summary>
+<summary>462 full-request invalid/mixed/wrong-hint/control configurations</summary>
 
 | Algorithm / variant | Boundary | Parameters | N | Whole call | Per op | Body | Heap page fees | Request B | Samples | Evidence |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `fresh-ecdsa/batch-jacobian` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 178,515,956 | 1,785,159.56 | 174,418,590 | 2,880,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 178,559,199 | 1,785,591.99 | 174,461,833 | 2,880,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 54,368,456 | 543,684.56 | 50,270,712 | 2,880,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-jacobian` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 163,487,980 | 1,634,879.8 | 158,918,448 | 2,880,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 163,531,223 | 1,635,312.23 | 158,961,691 | 2,880,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 39,185,475 | 391,854.75 | 34,615,565 | 2,880,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 219,389,566 | 2,193,895.66 | 215,292,200 | 2,880,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 219,457,379 | 2,194,573.79 | 215,360,013 | 2,880,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 54,367,956 | 543,679.56 | 50,270,212 | 2,880,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 204,361,590 | 2,043,615.9 | 199,792,058 | 2,880,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 204,429,403 | 2,044,294.03 | 199,859,871 | 2,880,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-native` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 39,184,975 | 391,849.75 | 34,615,065 | 2,880,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,726,954 | 1,667,269.54 | 162,629,588 | 2,880,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,798,579 | 1,667,985.79 | 162,701,213 | 2,880,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 54,368,456 | 543,684.56 | 50,270,712 | 2,880,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,698,978 | 1,516,989.78 | 147,129,446 | 2,880,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,770,603 | 1,517,706.03 | 147,201,071 | 2,880,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/batch-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 39,185,475 | 391,854.75 | 34,615,565 | 2,880,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,102,467 | 41,024.67 | 7,701 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,836 | 41,048.36 | 7,748 | 720,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 214,562,886 | 2,145,628.86 | 210,467,982 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 214,645,255 | 2,146,452.55 | 210,548,029 | 800,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 214,632,145 | 2,146,321.45 | 210,537,241 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 214,714,514 | 2,147,145.14 | 210,617,288 | 800,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 20,672,441 | 206,724.41 | 16,577,537 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 20,754,810 | 207,548.1 | 16,657,584 | 800,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; compressed; ordinary; many-keys-distinct; control | 100 | 3,236,557 | 32,365.57 | 7,701 | 320,000 | 13,203 | 1 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; invalid | 100 | 231,383,130 | 2,313,831.3 | 228,154,136 | 400,000 | 13,203 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; mixed | 100 | 231,452,389 | 2,314,523.89 | 228,223,395 | 400,000 | 13,203 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,574,622 | 45,746.22 | 7,690 | 720,000 | 19,603 | 1 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,991 | 45,769.91 | 7,737 | 720,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 199,534,541 | 1,995,345.41 | 194,967,471 | 720,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 199,616,910 | 1,996,169.1 | 195,047,518 | 800,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 199,603,800 | 1,996,038 | 195,036,730 | 720,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 199,686,169 | 1,996,861.69 | 195,116,777 | 800,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 5,644,026 | 56,440.26 | 1,077,026 | 720,000 | 19,603 | 1 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 5,726,395 | 57,263.95 | 1,157,073 | 800,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; uncompressed; ordinary; many-keys-distinct; control | 100 | 4,115,622 | 41,156.22 | 7,690 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; invalid | 100 | 216,681,695 | 2,166,816.95 | 212,573,625 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; mixed | 100 | 216,750,954 | 2,167,509.54 | 212,642,884 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,102,467 | 41,024.67 | 7,701 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 233,850,623 | 2,338,506.23 | 229,755,719 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 233,918,436 | 2,339,184.36 | 229,823,532 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 50,968,041 | 509,680.41 | 46,873,137 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request / control | digest 32 B; compressed; ordinary; many-keys-distinct; control | 100 | 3,236,557 | 32,365.57 | 7,701 | 320,000 | 13,203 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; invalid | 100 | 250,674,467 | 2,506,744.67 | 247,445,473 | 400,000 | 13,203 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; mixed | 100 | 250,742,280 | 2,507,422.8 | 247,513,286 | 400,000 | 13,203 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,574,622 | 45,746.22 | 7,690 | 720,000 | 19,603 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 218,822,278 | 2,188,222.78 | 214,255,208 | 720,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 218,890,091 | 2,188,900.91 | 214,323,021 | 720,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 35,939,696 | 359,396.96 | 31,372,626 | 720,000 | 19,603 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request / control | digest 32 B; uncompressed; ordinary; many-keys-distinct; control | 100 | 4,115,622 | 41,156.22 | 7,690 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; invalid | 100 | 235,973,032 | 2,359,730.32 | 231,864,962 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; mixed | 100 | 236,040,845 | 2,360,408.45 | 231,932,775 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,102,467 | 41,024.67 | 7,701 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 192,976,913 | 1,929,769.13 | 188,882,009 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 193,020,156 | 1,930,201.56 | 188,925,252 | 720,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 50,968,541 | 509,685.41 | 46,873,637 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,574,622 | 45,746.22 | 7,690 | 720,000 | 19,603 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 177,948,568 | 1,779,485.68 | 173,381,498 | 720,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 177,991,811 | 1,779,918.11 | 173,424,741 | 720,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 35,940,196 | 359,401.96 | 31,373,126 | 720,000 | 19,603 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,102,467 | 41,024.67 | 7,701 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,836 | 41,048.36 | 7,748 | 720,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 181,407,400 | 1,814,074 | 177,312,496 | 800,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 181,270,480 | 1,812,704.8 | 177,173,254 | 800,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 181,481,239 | 1,814,812.39 | 177,386,335 | 800,000 | 16,403 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 181,342,105 | 1,813,421.05 | 177,244,879 | 800,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/native-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 50,968,541 | 509,685.41 | 46,873,637 | 720,000 | 16,403 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 51,050,910 | 510,509.1 | 46,953,684 | 800,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/native-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,574,622 | 45,746.22 | 7,690 | 720,000 | 19,603 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,991 | 45,769.91 | 7,737 | 720,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 166,379,055 | 1,663,790.55 | 161,811,985 | 800,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 166,242,135 | 1,662,421.35 | 161,672,743 | 800,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 166,452,894 | 1,664,528.94 | 161,885,824 | 800,000 | 19,603 | 3 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 166,313,760 | 1,663,137.6 | 161,744,368 | 800,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/native-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 35,940,196 | 359,401.96 | 31,373,126 | 720,000 | 19,603 | 1 | [E1](#e1) |
-| `fresh-ecdsa/native-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 36,022,565 | 360,225.65 | 31,453,173 | 800,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 161,985,977 | 1,619,859.77 | 157,888,535 | 2,240,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 161,829,440 | 1,618,294.4 | 157,731,998 | 2,240,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,129,947 | 531,299.47 | 49,032,115 | 2,160,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 146,958,001 | 1,469,580.01 | 142,388,393 | 2,240,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 146,801,464 | 1,468,014.64 | 142,231,856 | 2,240,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow10` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,946,966 | 379,469.66 | 33,376,968 | 2,160,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 159,037,575 | 1,590,375.75 | 154,940,133 | 2,400,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 158,937,194 | 1,589,371.94 | 154,839,752 | 2,400,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,129,947 | 531,299.47 | 49,032,115 | 2,160,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 144,009,599 | 1,440,095.99 | 139,439,991 | 2,400,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 143,909,218 | 1,439,092.18 | 139,339,610 | 2,400,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,946,966 | 379,469.66 | 33,376,968 | 2,160,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,277,214 | 1,662,772.14 | 162,179,772 | 2,160,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,350,660 | 1,663,506.6 | 162,253,218 | 2,160,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,129,947 | 531,299.47 | 49,032,115 | 2,160,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,249,238 | 1,512,492.38 | 146,679,630 | 2,160,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,322,684 | 1,513,226.84 | 146,753,076 | 2,160,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-gwindow8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,946,966 | 379,469.66 | 33,376,968 | 2,160,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-jacobian` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 178,216,884 | 1,782,168.84 | 174,119,518 | 2,400,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 178,260,127 | 1,782,601.27 | 174,162,761 | 2,400,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,531,969 | 535,319.69 | 49,434,225 | 2,400,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-jacobian` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 163,188,908 | 1,631,889.08 | 158,619,376 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 163,232,151 | 1,632,321.51 | 158,662,619 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 38,348,988 | 383,489.88 | 33,779,078 | 2,400,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 219,090,494 | 2,190,904.94 | 214,993,128 | 2,400,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 219,158,307 | 2,191,583.07 | 215,060,941 | 2,400,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,531,469 | 535,314.69 | 49,433,725 | 2,400,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 204,062,518 | 2,040,625.18 | 199,492,986 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 204,130,331 | 2,041,303.31 | 199,560,799 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-native` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 38,348,488 | 383,484.88 | 33,778,578 | 2,400,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 173,055,933 | 1,730,559.33 | 168,958,491 | 1,120,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 173,126,781 | 1,731,267.81 | 169,029,339 | 1,120,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 21,257,626 | 212,576.26 | 17,159,794 | 1,040,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 158,027,957 | 1,580,279.57 | 153,458,349 | 1,120,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 158,098,805 | 1,580,988.05 | 153,529,197 | 1,120,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q3-g8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 6,074,575 | 60,745.75 | 1,504,647 | 1,040,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,365,051 | 1,663,650.51 | 162,267,609 | 1,600,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,463,535 | 1,664,635.35 | 162,366,093 | 1,600,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 21,883,955 | 218,839.55 | 17,786,123 | 1,520,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,337,075 | 1,513,370.75 | 146,767,467 | 1,600,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,435,559 | 1,514,355.59 | 146,865,951 | 1,600,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q4-g8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 6,700,974 | 67,009.74 | 2,130,976 | 1,520,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 167,139,701 | 1,671,397.01 | 163,042,259 | 2,240,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 167,210,549 | 1,672,105.49 | 163,113,107 | 2,240,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 22,789,605 | 227,896.05 | 18,691,773 | 2,160,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 152,111,725 | 1,521,117.25 | 147,542,117 | 2,240,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 152,182,573 | 1,521,825.73 | 147,612,965 | 2,240,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q5-g8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 7,606,624 | 76,066.24 | 3,036,626 | 2,160,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 177,971,584 | 1,779,715.84 | 173,874,142 | 4,000,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 178,042,432 | 1,780,424.32 | 173,944,990 | 4,000,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 25,081,804 | 250,818.04 | 20,983,972 | 3,920,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 162,943,608 | 1,629,436.08 | 158,374,000 | 4,000,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 163,014,456 | 1,630,144.56 | 158,444,848 | 4,000,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-q6-g8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 9,898,823 | 98,988.23 | 5,328,825 | 3,920,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,427,882 | 1,664,278.82 | 162,330,516 | 2,400,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,141,080 | 1,661,410.8 | 162,043,638 | 2,240,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,499,507 | 1,664,995.07 | 162,402,141 | 2,400,000 | 16,403 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,212,705 | 1,662,127.05 | 162,115,263 | 2,240,000 | 16,403 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,531,969 | 535,319.69 | 49,434,225 | 2,400,000 | 16,403 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,157,811 | 531,578.11 | 49,059,979 | 2,160,000 | 16,403 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,399,906 | 1,513,999.06 | 146,830,374 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,113,104 | 1,511,131.04 | 146,543,496 | 2,240,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,471,531 | 1,514,715.31 | 146,901,999 | 2,400,000 | 19,603 | 3 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,184,729 | 1,511,847.29 | 146,615,121 | 2,240,000 | 19,603 | 3 | [E3](#e3) |
-| `fresh-ecdsa/packed-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 38,348,988 | 383,489.88 | 33,779,078 | 2,400,000 | 19,603 | 1 | [E2](#e2) |
-| `fresh-ecdsa/packed-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,974,830 | 379,748.3 | 33,404,832 | 2,160,000 | 19,603 | 1 | [E3](#e3) |
-| `fresh-schnorr/individual` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="individual" | 100 | 3,147,304 | 31,473.04 | 8,489 | 720,000 | 13,103 | 1 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="individual" | 100 | 230,217,706 | 2,302,177.06 | 227,078,753 | 720,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="individual" | 100 | 19,327,511 | 193,275.11 | 16,188,558 | 720,000 | 13,103 | 1 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="individual" | 100 | 230,199,358 | 2,301,993.58 | 227,060,405 | 720,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="individual" | 100 | 4,225,173 | 42,251.73 | 8,489 | 880,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="individual" | 100 | 200,245,825 | 2,002,458.25 | 196,029,003 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="individual" | 100 | 5,022,810 | 50,228.1 | 806,058 | 880,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="individual" | 100 | 200,211,591 | 2,002,115.91 | 195,994,769 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="individual" | 100 | 4,949,510 | 49,495.1 | 732,758 | 880,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="individual" | 100 | 4,596,710 | 45,967.1 | 379,958 | 880,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="individual" | 100 | 3,606,125 | 36,061.25 | 8,489 | 720,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="individual" | 100 | 215,001,227 | 2,150,012.27 | 211,403,453 | 800,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="individual" | 100 | 4,076,162 | 40,761.62 | 478,458 | 720,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="individual" | 100 | 214,968,163 | 2,149,681.63 | 211,370,389 | 800,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/individual` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="individual" | 100 | 3,977,662 | 39,776.62 | 379,958 | 720,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,147,304 | 31,473.04 | 8,489 | 720,000 | 13,103 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 356,120,840 | 3,561,208.4 | 352,981,155 | 960,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 21,136,433 | 211,364.33 | 17,996,428 | 960,000 | 13,103 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 356,171,500 | 3,561,715 | 353,031,815 | 960,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,173 | 42,251.73 | 8,489 | 880,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 294,631,075 | 2,946,310.75 | 290,413,521 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,363,601 | 63,636.01 | 2,145,727 | 960,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 294,665,849 | 2,946,658.49 | 290,448,295 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,289,621 | 62,896.21 | 2,071,817 | 960,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,933,293 | 59,332.93 | 1,715,489 | 960,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,606,125 | 36,061.25 | 8,489 | 720,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 325,191,777 | 3,251,917.77 | 321,593,271 | 960,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,733,406 | 57,334.06 | 2,134,580 | 960,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 325,227,721 | 3,252,277.21 | 321,629,215 | 960,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,474,245 | 54,742.45 | 1,875,489 | 960,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,147,304 | 31,473.04 | 8,489 | 720,000 | 13,103 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 360,579,379 | 3,605,793.79 | 357,439,625 | 960,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 21,151,448 | 211,514.48 | 18,011,374 | 960,000 | 13,103 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 360,583,978 | 3,605,839.78 | 357,444,224 | 960,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,173 | 42,251.73 | 8,489 | 880,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 299,089,614 | 2,990,896.14 | 294,871,991 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,378,616 | 63,786.16 | 2,160,673 | 960,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 299,078,327 | 2,990,783.27 | 294,860,704 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,304,636 | 63,046.36 | 2,086,763 | 960,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,948,308 | 59,483.08 | 1,730,435 | 960,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,606,125 | 36,061.25 | 8,489 | 720,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 329,650,316 | 3,296,503.16 | 326,051,741 | 960,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,748,421 | 57,484.21 | 2,149,526 | 960,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 329,640,199 | 3,296,401.99 | 326,041,624 | 960,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,489,260 | 54,892.6 | 1,890,435 | 960,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,147,304 | 31,473.04 | 8,489 | 720,000 | 13,103 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 364,115,165 | 3,641,151.65 | 360,975,480 | 960,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 21,125,477 | 211,254.77 | 17,985,472 | 960,000 | 13,103 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 364,129,942 | 3,641,299.42 | 360,990,257 | 960,000 | 13,103 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,173 | 42,251.73 | 8,489 | 880,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 302,625,400 | 3,026,254 | 298,407,846 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,352,645 | 63,526.45 | 2,134,771 | 960,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 302,624,291 | 3,026,242.91 | 298,406,737 | 960,000 | 19,503 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,278,665 | 62,786.65 | 2,060,861 | 960,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,922,337 | 59,223.37 | 1,704,533 | 960,000 | 19,503 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,606,125 | 36,061.25 | 8,489 | 720,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 333,186,102 | 3,331,861.02 | 329,587,596 | 960,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,722,450 | 57,224.5 | 2,123,624 | 960,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 333,186,163 | 3,331,861.63 | 329,587,657 | 960,000 | 16,303 | 3 | [E4](#e4) |
-| `fresh-schnorr/jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,463,289 | 54,632.89 | 1,864,533 | 960,000 | 16,303 | 1 | [E4](#e4) |
-| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire packed; distinct-keys; invalid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,224,042 | 32,240.42 | 821,658 | 880,000 | 35,117 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire packed; distinct-keys; mixed; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,892,642 | 38,926.42 | 1,490,258 | 880,000 | 35,117 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire records; distinct-keys; invalid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 3,775,925 | 37,759.25 | 932,308 | 880,000 | 35,307 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire records; distinct-keys; mixed; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,444,525 | 44,445.25 | 1,600,908 | 880,000 | 35,307 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire packed; distinct-keys; invalid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,205,892 | 32,058.92 | 803,508 | 880,000 | 35,117 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire packed; distinct-keys; mixed; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,874,492 | 38,744.92 | 1,472,108 | 880,000 | 35,117 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire records; distinct-keys; invalid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 3,757,775 | 37,577.75 | 914,158 | 880,000 | 35,307 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire records; distinct-keys; mixed; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,426,375 | 44,263.75 | 1,582,758 | 880,000 | 35,307 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire packed; distinct-keys; invalid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,365,678 | 33,656.78 | 963,468 | 880,000 | 35,117 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire packed; distinct-keys; mixed; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,635,778 | 36,357.78 | 1,233,568 | 880,000 | 35,117 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire records; distinct-keys; invalid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 3,902,981 | 39,029.81 | 1,059,509 | 880,000 | 35,307 | 3 | [E5](#e5) |
-| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire records; distinct-keys; mixed; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,173,081 | 41,730.81 | 1,329,609 | 880,000 | 35,307 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-jacobian` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 178,515,956 | 1,785,159.56 | 174,418,590 | 2,880,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 178,559,199 | 1,785,591.99 | 174,461,833 | 2,880,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 54,368,456 | 543,684.56 | 50,270,712 | 2,880,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-jacobian` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 163,487,980 | 1,634,879.8 | 158,918,448 | 2,880,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 163,531,223 | 1,635,312.23 | 158,961,691 | 2,880,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 39,185,475 | 391,854.75 | 34,615,565 | 2,880,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 219,389,566 | 2,193,895.66 | 215,292,200 | 2,880,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 219,457,379 | 2,194,573.79 | 215,360,013 | 2,880,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 54,367,956 | 543,679.56 | 50,270,212 | 2,880,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 204,361,590 | 2,043,615.9 | 199,792,058 | 2,880,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 204,429,403 | 2,044,294.03 | 199,859,871 | 2,880,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-native` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 39,184,975 | 391,849.75 | 34,615,065 | 2,880,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,726,954 | 1,667,269.54 | 162,629,588 | 2,880,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,798,579 | 1,667,985.79 | 162,701,213 | 2,880,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 54,368,456 | 543,684.56 | 50,270,712 | 2,880,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,698,978 | 1,516,989.78 | 147,129,446 | 2,880,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,770,603 | 1,517,706.03 | 147,201,071 | 2,880,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/batch-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 39,185,475 | 391,854.75 | 34,615,565 | 2,880,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,102,467 | 41,024.67 | 7,701 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,836 | 41,048.36 | 7,748 | 720,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 214,562,886 | 2,145,628.86 | 210,467,982 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 214,645,255 | 2,146,452.55 | 210,548,029 | 800,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 214,632,145 | 2,146,321.45 | 210,537,241 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 214,714,514 | 2,147,145.14 | 210,617,288 | 800,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 20,672,441 | 206,724.41 | 16,577,537 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 20,754,810 | 207,548.1 | 16,657,584 | 800,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; compressed; ordinary; many-keys-distinct; control | 100 | 3,236,557 | 32,365.57 | 7,701 | 320,000 | 13,203 | 1 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; invalid | 100 | 231,383,130 | 2,313,831.3 | 228,154,136 | 400,000 | 13,203 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; mixed | 100 | 231,452,389 | 2,314,523.89 | 228,223,395 | 400,000 | 13,203 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,574,622 | 45,746.22 | 7,690 | 720,000 | 19,603 | 1 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,991 | 45,769.91 | 7,737 | 720,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 199,534,541 | 1,995,345.41 | 194,967,471 | 720,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 199,616,910 | 1,996,169.1 | 195,047,518 | 800,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 199,603,800 | 1,996,038 | 195,036,730 | 720,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 199,686,169 | 1,996,861.69 | 195,116,777 | 800,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 5,644,026 | 56,440.26 | 1,077,026 | 720,000 | 19,603 | 1 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 5,726,395 | 57,263.95 | 1,157,073 | 800,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/direct` | FULL request / control | digest 32 B; uncompressed; ordinary; many-keys-distinct; control | 100 | 4,115,622 | 41,156.22 | 7,690 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; invalid | 100 | 216,681,695 | 2,166,816.95 | 212,573,625 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/direct` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; mixed | 100 | 216,750,954 | 2,167,509.54 | 212,642,884 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,102,467 | 41,024.67 | 7,701 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 233,850,623 | 2,338,506.23 | 229,755,719 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 233,918,436 | 2,339,184.36 | 229,823,532 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 50,968,041 | 509,680.41 | 46,873,137 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request / control | digest 32 B; compressed; ordinary; many-keys-distinct; control | 100 | 3,236,557 | 32,365.57 | 7,701 | 320,000 | 13,203 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; invalid | 100 | 250,674,467 | 2,506,744.67 | 247,445,473 | 400,000 | 13,203 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; compressed; ordinary; many-keys-distinct; mixed | 100 | 250,742,280 | 2,507,422.8 | 247,513,286 | 400,000 | 13,203 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,574,622 | 45,746.22 | 7,690 | 720,000 | 19,603 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 218,822,278 | 2,188,222.78 | 214,255,208 | 720,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 218,890,091 | 2,188,900.91 | 214,323,021 | 720,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 35,939,696 | 359,396.96 | 31,372,626 | 720,000 | 19,603 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request / control | digest 32 B; uncompressed; ordinary; many-keys-distinct; control | 100 | 4,115,622 | 41,156.22 | 7,690 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; invalid | 100 | 235,973,032 | 2,359,730.32 | 231,864,962 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native` | FULL request | digest 32 B; uncompressed; ordinary; many-keys-distinct; mixed | 100 | 236,040,845 | 2,360,408.45 | 231,932,775 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,102,467 | 41,024.67 | 7,701 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 192,976,913 | 1,929,769.13 | 188,882,009 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 193,020,156 | 1,930,201.56 | 188,925,252 | 720,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 50,968,541 | 509,685.41 | 46,873,637 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,574,622 | 45,746.22 | 7,690 | 720,000 | 19,603 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 177,948,568 | 1,779,485.68 | 173,381,498 | 720,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 177,991,811 | 1,779,918.11 | 173,424,741 | 720,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 35,940,196 | 359,401.96 | 31,373,126 | 720,000 | 19,603 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,102,467 | 41,024.67 | 7,701 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,836 | 41,048.36 | 7,748 | 720,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 181,407,400 | 1,814,074 | 177,312,496 | 800,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 181,270,480 | 1,812,704.8 | 177,173,254 | 800,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 181,481,239 | 1,814,812.39 | 177,386,335 | 800,000 | 16,403 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 181,342,105 | 1,813,421.05 | 177,244,879 | 800,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/native-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 50,968,541 | 509,685.41 | 46,873,637 | 720,000 | 16,403 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 51,050,910 | 510,509.1 | 46,953,684 | 800,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/native-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,574,622 | 45,746.22 | 7,690 | 720,000 | 19,603 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,991 | 45,769.91 | 7,737 | 720,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 166,379,055 | 1,663,790.55 | 161,811,985 | 800,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 166,242,135 | 1,662,421.35 | 161,672,743 | 800,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 166,452,894 | 1,664,528.94 | 161,885,824 | 800,000 | 19,603 | 3 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 166,313,760 | 1,663,137.6 | 161,744,368 | 800,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/native-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 35,940,196 | 359,401.96 | 31,373,126 | 720,000 | 19,603 | 1 | [E4](#e4) |
+| `fresh-ecdsa/native-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 36,022,565 | 360,225.65 | 31,453,173 | 800,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 161,985,977 | 1,619,859.77 | 157,888,535 | 2,240,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 161,829,440 | 1,618,294.4 | 157,731,998 | 2,240,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,129,947 | 531,299.47 | 49,032,115 | 2,160,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 146,958,001 | 1,469,580.01 | 142,388,393 | 2,240,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 146,801,464 | 1,468,014.64 | 142,231,856 | 2,240,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow10` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,946,966 | 379,469.66 | 33,376,968 | 2,160,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,909 | 41,049.09 | 7,745 | 720,000 | 16,403 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 159,037,578 | 1,590,375.78 | 154,940,136 | 2,400,000 | 16,403 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 159,037,575 | 1,590,375.75 | 154,940,133 | 2,400,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 158,937,197 | 1,589,371.97 | 154,839,755 | 2,400,000 | 16,403 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 158,937,194 | 1,589,371.94 | 154,839,752 | 2,400,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,129,955 | 531,299.55 | 49,032,123 | 2,160,000 | 16,403 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,129,947 | 531,299.47 | 49,032,115 | 2,160,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,064 | 45,770.64 | 7,734 | 720,000 | 19,603 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,064 | 45,770.64 | 7,734 | 720,000 | 19,603 | 1 | [E2](#e2) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 144,009,602 | 1,440,096.02 | 139,439,994 | 2,400,000 | 19,603 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 144,009,599 | 1,440,095.99 | 139,439,991 | 2,400,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 143,909,221 | 1,439,092.21 | 139,339,613 | 2,400,000 | 19,603 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 143,909,218 | 1,439,092.18 | 139,339,610 | 2,400,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,946,974 | 379,469.74 | 33,376,976 | 2,160,000 | 19,603 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,946,974 | 379,469.74 | 33,376,976 | 2,160,000 | 19,603 | 1 | [E2](#e2) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,946,966 | 379,469.66 | 33,376,968 | 2,160,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 500 | 17,967,597 | 35,935.19 | 31,823 | 1,200,000 | 82,004 | 1 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 500 | 781,358,928 | 1,562,717.86 | 763,419,828 | 3,040,000 | 82,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 500 | 781,245,043 | 1,562,490.09 | 763,305,943 | 3,040,000 | 82,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 500 | 254,538,421 | 509,076.84 | 236,599,001 | 2,800,000 | 82,004 | 1 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 500 | 20,286,898 | 40,573.8 | 32,329 | 1,200,000 | 98,004 | 1 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 500 | 706,175,587 | 1,412,351.17 | 685,917,692 | 3,040,000 | 98,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 500 | 706,061,702 | 1,412,123.4 | 685,803,807 | 3,040,000 | 98,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 500 | 179,200,075 | 358,400.15 | 158,941,860 | 2,800,000 | 98,004 | 1 | [E3](#e3) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,277,214 | 1,662,772.14 | 162,179,772 | 2,160,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,350,660 | 1,663,506.6 | 162,253,218 | 2,160,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,129,947 | 531,299.47 | 49,032,115 | 2,160,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,249,238 | 1,512,492.38 | 146,679,630 | 2,160,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,322,684 | 1,513,226.84 | 146,753,076 | 2,160,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-gwindow8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,946,966 | 379,469.66 | 33,376,968 | 2,160,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-jacobian` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 178,216,884 | 1,782,168.84 | 174,119,518 | 2,400,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 178,260,127 | 1,782,601.27 | 174,162,761 | 2,400,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,531,969 | 535,319.69 | 49,434,225 | 2,400,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-jacobian` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 163,188,908 | 1,631,889.08 | 158,619,376 | 2,400,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-jacobian` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 163,232,151 | 1,632,321.51 | 158,662,619 | 2,400,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-jacobian` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 38,348,988 | 383,489.88 | 33,779,078 | 2,400,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 219,090,494 | 2,190,904.94 | 214,993,128 | 2,400,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 219,158,307 | 2,191,583.07 | 215,060,941 | 2,400,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,531,469 | 535,314.69 | 49,433,725 | 2,400,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 204,062,518 | 2,040,625.18 | 199,492,986 | 2,400,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 204,130,331 | 2,041,303.31 | 199,560,799 | 2,400,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-native` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 38,348,488 | 383,484.88 | 33,778,578 | 2,400,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 173,055,933 | 1,730,559.33 | 168,958,491 | 1,120,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 173,126,781 | 1,731,267.81 | 169,029,339 | 1,120,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 21,257,626 | 212,576.26 | 17,159,794 | 1,040,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 158,027,957 | 1,580,279.57 | 153,458,349 | 1,120,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 158,098,805 | 1,580,988.05 | 153,529,197 | 1,120,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q3-g8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 6,074,575 | 60,745.75 | 1,504,647 | 1,040,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,365,051 | 1,663,650.51 | 162,267,609 | 1,600,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,463,535 | 1,664,635.35 | 162,366,093 | 1,600,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 21,883,955 | 218,839.55 | 17,786,123 | 1,520,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,337,075 | 1,513,370.75 | 146,767,467 | 1,600,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,435,559 | 1,514,355.59 | 146,865,951 | 1,600,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q4-g8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 6,700,974 | 67,009.74 | 2,130,976 | 1,520,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 167,139,701 | 1,671,397.01 | 163,042,259 | 2,240,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 167,210,549 | 1,672,105.49 | 163,113,107 | 2,240,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 22,789,605 | 227,896.05 | 18,691,773 | 2,160,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 152,111,725 | 1,521,117.25 | 147,542,117 | 2,240,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 152,182,573 | 1,521,825.73 | 147,612,965 | 2,240,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q5-g8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 7,606,624 | 76,066.24 | 3,036,626 | 2,160,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 177,971,584 | 1,779,715.84 | 173,874,142 | 4,000,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 178,042,432 | 1,780,424.32 | 173,944,990 | 4,000,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 25,081,804 | 250,818.04 | 20,983,972 | 3,920,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 162,943,608 | 1,629,436.08 | 158,374,000 | 4,000,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 163,014,456 | 1,630,144.56 | 158,444,848 | 4,000,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-q6-g8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 9,898,823 | 98,988.23 | 5,328,825 | 3,920,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,909 | 41,049.09 | 7,745 | 720,000 | 16,403 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 136,629,602 | 1,366,296.02 | 132,532,160 | 3,040,000 | 16,403 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 136,289,022 | 1,362,890.22 | 132,191,580 | 3,040,000 | 16,403 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 23,703,655 | 237,036.55 | 19,605,823 | 2,800,000 | 16,403 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,064 | 45,770.64 | 7,734 | 720,000 | 19,603 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,064 | 45,770.64 | 7,734 | 720,000 | 19,603 | 1 | [E2](#e2) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 121,601,626 | 1,216,016.26 | 117,032,018 | 3,040,000 | 19,603 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 121,261,046 | 1,212,610.46 | 116,691,438 | 3,040,000 | 19,603 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 8,520,674 | 85,206.74 | 3,950,676 | 2,800,000 | 19,603 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 8,520,674 | 85,206.74 | 3,950,676 | 2,800,000 | 19,603 | 1 | [E2](#e2) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 500 | 17,967,597 | 35,935.19 | 31,823 | 1,200,000 | 82,004 | 1 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 500 | 665,706,279 | 1,331,412.56 | 647,767,179 | 3,680,000 | 82,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 500 | 665,782,655 | 1,331,565.31 | 647,843,555 | 3,680,000 | 82,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 500 | 103,749,652 | 207,499.3 | 85,810,301 | 3,440,000 | 82,004 | 1 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 500 | 20,286,898 | 40,573.8 | 32,329 | 1,200,000 | 98,004 | 1 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 500 | 590,522,938 | 1,181,045.88 | 570,265,043 | 3,680,000 | 98,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 500 | 590,599,314 | 1,181,198.63 | 570,341,419 | 3,680,000 | 98,004 | 3 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-dense-g12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 500 | 28,411,306 | 56,822.61 | 8,153,160 | 3,440,000 | 98,004 | 1 | [E3](#e3) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,909 | 41,049.09 | 7,745 | 720,000 | 16,403 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 192,178,482 | 1,921,784.82 | 188,081,040 | 3,040,000 | 16,403 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 192,096,125 | 1,920,961.25 | 187,998,683 | 3,040,000 | 16,403 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 23,703,655 | 237,036.55 | 19,605,823 | 2,800,000 | 16,403 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,064 | 45,770.64 | 7,734 | 720,000 | 19,603 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,064 | 45,770.64 | 7,734 | 720,000 | 19,603 | 1 | [E2](#e2) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 177,150,506 | 1,771,505.06 | 172,580,898 | 3,040,000 | 19,603 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 177,068,149 | 1,770,681.49 | 172,498,541 | 3,040,000 | 19,603 | 3 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 8,520,674 | 85,206.74 | 3,950,676 | 2,800,000 | 19,603 | 1 | [E1](#e1) |
+| `fresh-ecdsa/packed-simd4-fixed-g12` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 8,520,674 | 85,206.74 | 3,950,676 | 2,800,000 | 19,603 | 1 | [E2](#e2) |
+| `fresh-ecdsa/packed-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,842 | 41,048.42 | 7,754 | 720,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request / control | digest 32 B; compressed; hinted; many-keys-distinct; control | 100 | 4,104,911 | 41,049.11 | 7,747 | 720,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,427,882 | 1,664,278.82 | 162,330,516 | 2,400,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; invalid | 100 | 166,141,080 | 1,661,410.8 | 162,043,638 | 2,240,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,499,507 | 1,664,995.07 | 162,402,141 | 2,400,000 | 16,403 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; compressed; hinted; many-keys-distinct; mixed | 100 | 166,212,705 | 1,662,127.05 | 162,115,263 | 2,240,000 | 16,403 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,531,969 | 535,319.69 | 49,434,225 | 2,400,000 | 16,403 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request / wrong-hint diagnostic | digest 32 B; compressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 53,157,811 | 531,578.11 | 49,059,979 | 2,160,000 | 16,403 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,576,997 | 45,769.97 | 7,743 | 720,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request / control | digest 32 B; uncompressed; hinted; many-keys-distinct; control | 100 | 4,577,066 | 45,770.66 | 7,736 | 720,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,399,906 | 1,513,999.06 | 146,830,374 | 2,400,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; invalid | 100 | 151,113,104 | 1,511,131.04 | 146,543,496 | 2,240,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,471,531 | 1,514,715.31 | 146,901,999 | 2,400,000 | 19,603 | 3 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request | digest 32 B; uncompressed; hinted; many-keys-distinct; mixed | 100 | 151,184,729 | 1,511,847.29 | 146,615,121 | 2,240,000 | 19,603 | 3 | [E6](#e6) |
+| `fresh-ecdsa/packed-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 38,348,988 | 383,489.88 | 33,779,078 | 2,400,000 | 19,603 | 1 | [E5](#e5) |
+| `fresh-ecdsa/packed-window8` | FULL request / wrong-hint diagnostic | digest 32 B; uncompressed; hinted; many-keys-distinct; wrong-hint diagnostic | 100 | 37,974,830 | 379,748.3 | 33,404,832 | 2,160,000 | 19,603 | 1 | [E6](#e6) |
+| `fresh-schnorr/individual` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="individual" | 100 | 3,147,304 | 31,473.04 | 8,489 | 720,000 | 13,103 | 1 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="individual" | 100 | 230,217,706 | 2,302,177.06 | 227,078,753 | 720,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="individual" | 100 | 19,327,511 | 193,275.11 | 16,188,558 | 720,000 | 13,103 | 1 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="individual" | 100 | 230,199,358 | 2,301,993.58 | 227,060,405 | 720,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="individual" | 100 | 4,225,173 | 42,251.73 | 8,489 | 880,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="individual" | 100 | 200,245,825 | 2,002,458.25 | 196,029,003 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="individual" | 100 | 5,022,810 | 50,228.1 | 806,058 | 880,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="individual" | 100 | 200,211,591 | 2,002,115.91 | 195,994,769 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="individual" | 100 | 4,949,510 | 49,495.1 | 732,758 | 880,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="individual" | 100 | 4,596,710 | 45,967.1 | 379,958 | 880,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="individual" | 100 | 3,606,125 | 36,061.25 | 8,489 | 720,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="individual" | 100 | 215,001,227 | 2,150,012.27 | 211,403,453 | 800,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="individual" | 100 | 4,076,162 | 40,761.62 | 478,458 | 720,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="individual" | 100 | 214,968,163 | 2,149,681.63 | 211,370,389 | 800,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/individual` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="individual" | 100 | 3,977,662 | 39,776.62 | 379,958 | 720,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,147,307 | 31,473.07 | 8,489 | 720,000 | 13,103 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,147,304 | 31,473.04 | 8,489 | 720,000 | 13,103 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 356,040,846 | 3,560,408.46 | 352,901,158 | 880,000 | 13,103 | 3 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 356,120,840 | 3,561,208.4 | 352,981,155 | 960,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 21,056,438 | 210,564.38 | 17,916,430 | 880,000 | 13,103 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 21,136,433 | 211,364.33 | 17,996,428 | 960,000 | 13,103 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 356,091,506 | 3,560,915.06 | 352,951,818 | 880,000 | 13,103 | 3 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 356,171,500 | 3,561,715 | 353,031,815 | 960,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,176 | 42,251.76 | 8,489 | 880,000 | 19,503 | 1 | [E7](#e7) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,176 | 42,251.76 | 8,489 | 880,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,173 | 42,251.73 | 8,489 | 880,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 294,551,086 | 2,945,510.86 | 290,333,529 | 880,000 | 19,503 | 3 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 294,631,075 | 2,946,310.75 | 290,413,521 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,283,541 | 62,835.41 | 2,065,734 | 880,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,363,601 | 63,636.01 | 2,145,727 | 960,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 294,585,860 | 2,945,858.6 | 290,368,303 | 880,000 | 19,503 | 3 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 294,665,849 | 2,946,658.49 | 290,448,295 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / noncanonical-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; noncanonical-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,891,784 | 58,917.84 | 1,673,977 | 880,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / noncanonical-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; noncanonical-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,535,052 | 55,350.52 | 1,317,245 | 880,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / odd-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; odd-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,891,784 | 58,917.84 | 1,673,977 | 880,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / odd-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; odd-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,535,052 | 55,350.52 | 1,317,245 | 880,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,209,631 | 62,096.31 | 1,991,824 | 880,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,289,621 | 62,896.21 | 2,071,817 | 960,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,853,303 | 58,533.03 | 1,635,496 | 880,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,933,293 | 59,332.93 | 1,715,489 | 960,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,606,128 | 36,061.28 | 8,489 | 720,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,606,125 | 36,061.25 | 8,489 | 720,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 325,111,788 | 3,251,117.88 | 321,513,279 | 880,000 | 16,303 | 3 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 325,191,777 | 3,251,917.77 | 321,593,271 | 960,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,653,346 | 56,533.46 | 2,054,587 | 880,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,733,406 | 57,334.06 | 2,134,580 | 960,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 325,147,732 | 3,251,477.32 | 321,549,223 | 880,000 | 16,303 | 3 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 325,227,721 | 3,252,277.21 | 321,629,215 | 960,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / noncanonical-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; noncanonical-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,076,004 | 50,760.04 | 1,477,245 | 880,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / odd-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; odd-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,076,004 | 50,760.04 | 1,477,245 | 880,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,394,255 | 53,942.55 | 1,795,496 | 880,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,474,245 | 54,742.45 | 1,875,489 | 960,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,147,304 | 31,473.04 | 8,489 | 720,000 | 13,103 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 360,579,379 | 3,605,793.79 | 357,439,625 | 960,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 21,151,448 | 211,514.48 | 18,011,374 | 960,000 | 13,103 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 360,583,978 | 3,605,839.78 | 357,444,224 | 960,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,173 | 42,251.73 | 8,489 | 880,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 299,089,614 | 2,990,896.14 | 294,871,991 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,378,616 | 63,786.16 | 2,160,673 | 960,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 299,078,327 | 2,990,783.27 | 294,860,704 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,304,636 | 63,046.36 | 2,086,763 | 960,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,948,308 | 59,483.08 | 1,730,435 | 960,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,606,125 | 36,061.25 | 8,489 | 720,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 329,650,316 | 3,296,503.16 | 326,051,741 | 960,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,748,421 | 57,484.21 | 2,149,526 | 960,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 329,640,199 | 3,296,401.99 | 326,041,624 | 960,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,489,260 | 54,892.6 | 1,890,435 | 960,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,147,304 | 31,473.04 | 8,489 | 720,000 | 13,103 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 364,115,165 | 3,641,151.65 | 360,975,480 | 960,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 21,125,477 | 211,254.77 | 17,985,472 | 960,000 | 13,103 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 364,129,942 | 3,641,299.42 | 360,990,257 | 960,000 | 13,103 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,173 | 42,251.73 | 8,489 | 880,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 302,625,400 | 3,026,254 | 298,407,846 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,352,645 | 63,526.45 | 2,134,771 | 960,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 302,624,291 | 3,026,242.91 | 298,406,737 | 960,000 | 19,503 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,278,665 | 62,786.65 | 2,060,861 | 960,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,922,337 | 59,223.37 | 1,704,533 | 960,000 | 19,503 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,606,125 | 36,061.25 | 8,489 | 720,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 333,186,102 | 3,331,861.02 | 329,587,596 | 960,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,722,450 | 57,224.5 | 2,123,624 | 960,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 333,186,163 | 3,331,861.63 | 329,587,657 | 960,000 | 16,303 | 3 | [E10](#e10) |
+| `fresh-schnorr/jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,463,289 | 54,632.89 | 1,864,533 | 960,000 | 16,303 | 1 | [E10](#e10) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 1 | 371,108 | 371,108 | 1,689 | 320,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 1 | 16,579,512 | 16,579,512 | 16,209,594 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 1 | 521,559 | 521,559 | 151,414 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 1 | 14,493,807 | 14,493,807 | 14,123,889 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 1 | 520,214 | 520,214 | 150,069 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 1 | 513,158 | 513,158 | 143,013 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,176 | 42,251.76 | 8,489 | 880,000 | 19,503 | 1 | [E7](#e7) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 3 | 435,871 | 145,290.33 | 1,847 | 320,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 3 | 24,155,502 | 8,051,834 | 23,720,979 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 3 | 627,452 | 209,150.67 | 192,702 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 3 | 24,373,153 | 8,124,384.33 | 23,938,630 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 3 | 624,641 | 208,213.67 | 189,891 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 3 | 610,529 | 203,509.67 | 175,779 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 31 | 1,367,239 | 44,104.48 | 3,853 | 320,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 31 | 96,251,476 | 3,104,886.32 | 94,887,521 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 31 | 2,148,512 | 69,306.84 | 784,330 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 31 | 96,465,315 | 3,111,784.35 | 95,101,360 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 31 | 2,125,177 | 68,554.1 | 760,995 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 31 | 2,012,281 | 64,912.29 | 648,099 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 33 | 1,440,587 | 43,654.15 | 3,476 | 320,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 33 | 101,584,182 | 3,078,308.55 | 100,146,433 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 33 | 2,583,152 | 78,277.33 | 1,145,176 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 33 | 102,107,595 | 3,094,169.55 | 100,669,846 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 33 | 2,558,351 | 77,525.79 | 1,120,375 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 33 | 2,438,399 | 73,890.88 | 1,000,423 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 5 | 505,465 | 101,093 | 1,983 | 320,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 5 | 30,376,345 | 6,075,269 | 29,872,364 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 5 | 737,905 | 147,581 | 233,697 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 5 | 30,711,853 | 6,142,370.6 | 30,207,872 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 5 | 733,628 | 146,725.6 | 229,420 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 5 | 712,460 | 142,492 | 208,252 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 7 | 570,691 | 81,527.29 | 2,163 | 320,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 7 | 36,016,933 | 5,145,276.14 | 35,447,906 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 7 | 848,482 | 121,211.71 | 279,228 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 7 | 36,030,970 | 5,147,281.43 | 35,461,943 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 7 | 842,739 | 120,391.29 | 273,485 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 7 | 814,515 | 116,359.29 | 245,261 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 99 | 4,191,278 | 42,336.14 | 8,432 | 880,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 99 | 274,543,256 | 2,773,164.2 | 270,359,540 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 99 | 6,474,891 | 65,402.94 | 2,290,855 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 99 | 274,189,891 | 2,769,594.86 | 270,006,175 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 99 | 6,401,712 | 64,663.76 | 2,217,676 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w7` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 99 | 6,048,842 | 61,099.41 | 1,864,876 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 1 | 371,108 | 371,108 | 1,689 | 320,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 1 | 21,781,379 | 21,781,379 | 21,411,322 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 1 | 536,494 | 536,494 | 166,210 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 1 | 19,282,534 | 19,282,534 | 18,912,477 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 1 | 535,149 | 535,149 | 164,865 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 1 | 528,093 | 528,093 | 157,809 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,147,307 | 31,473.07 | 8,489 | 720,000 | 13,103 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 335,604,752 | 3,356,047.52 | 332,464,995 | 1,040,000 | 13,103 | 3 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 21,316,300 | 213,163 | 18,176,223 | 1,040,000 | 13,103 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; none; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 335,456,704 | 3,354,567.04 | 332,316,947 | 1,040,000 | 13,103 | 3 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,176 | 42,251.76 | 8,489 | 880,000 | 19,503 | 1 | [E7](#e7) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,176 | 42,251.76 | 8,489 | 880,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 274,115,631 | 2,741,156.31 | 269,898,005 | 1,040,000 | 19,503 | 3 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,544,190 | 65,441.9 | 2,326,244 | 1,040,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 273,951,697 | 2,739,516.97 | 269,734,071 | 1,040,000 | 19,503 | 3 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / noncanonical-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; noncanonical-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,152,361 | 61,523.61 | 1,934,485 | 1,040,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / noncanonical-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; noncanonical-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,795,629 | 57,956.29 | 1,577,753 | 1,040,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / odd-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; odd-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,152,361 | 61,523.61 | 1,934,485 | 1,040,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / odd-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; odd-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,795,629 | 57,956.29 | 1,577,753 | 1,040,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,470,278 | 64,702.78 | 2,252,332 | 1,040,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 6,113,880 | 61,138.8 | 1,896,004 | 1,040,000 | 19,503 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 3,606,128 | 36,061.28 | 8,489 | 720,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 100 | 304,676,333 | 3,046,763.33 | 301,077,755 | 1,040,000 | 16,303 | 3 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,913,995 | 59,139.95 | 2,315,097 | 1,040,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 100 | 304,513,569 | 3,045,135.69 | 300,914,991 | 1,040,000 | 16,303 | 3 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / noncanonical-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; noncanonical-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,336,581 | 53,365.81 | 1,737,753 | 1,040,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / odd-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; odd-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,336,581 | 53,365.81 | 1,737,753 | 1,040,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 100 | 5,654,832 | 56,548.32 | 2,056,004 | 1,040,000 | 16,303 | 1 | [E8](#e8) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 3 | 435,871 | 145,290.33 | 1,847 | 320,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 3 | 30,238,802 | 10,079,600.67 | 29,804,140 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 3 | 642,166 | 214,055.33 | 207,277 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 3 | 30,442,333 | 10,147,444.33 | 30,007,671 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 3 | 639,355 | 213,118.33 | 204,466 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 3 | 625,243 | 208,414.33 | 190,354 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 31 | 1,367,239 | 44,104.48 | 3,853 | 320,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 31 | 104,371,145 | 3,366,811.13 | 103,007,121 | 720,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 31 | 2,483,807 | 80,122.81 | 1,119,556 | 720,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 31 | 104,022,133 | 3,355,552.68 | 102,658,109 | 720,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 31 | 2,460,472 | 79,370.06 | 1,096,221 | 720,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 31 | 2,347,576 | 75,728.26 | 983,325 | 720,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 33 | 1,440,583 | 43,654.03 | 3,472 | 320,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 33 | 108,891,497 | 3,299,742.33 | 107,453,679 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 33 | 2,598,017 | 78,727.79 | 1,159,972 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 33 | 109,011,157 | 3,303,368.39 | 107,573,339 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 33 | 2,573,216 | 77,976.24 | 1,135,171 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 33 | 2,453,264 | 74,341.33 | 1,015,219 | 720,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 5 | 505,465 | 101,093 | 1,983 | 320,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 5 | 37,112,658 | 7,422,531.6 | 36,608,538 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 5 | 753,186 | 150,637.2 | 248,839 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 5 | 36,614,118 | 7,322,823.6 | 36,109,998 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 5 | 748,909 | 149,781.8 | 244,562 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 5 | 727,741 | 145,548.2 | 223,394 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 7 | 570,691 | 81,527.29 | 2,163 | 320,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 7 | 43,170,396 | 6,167,199.43 | 42,601,230 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 7 | 863,723 | 123,389 | 294,330 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 7 | 42,981,312 | 6,140,187.43 | 42,412,146 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 7 | 857,980 | 122,568.57 | 288,587 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 7 | 829,756 | 118,536.57 | 260,363 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 99 | 4,191,278 | 42,336.14 | 8,432 | 880,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 99 | 271,475,934 | 2,742,181.15 | 267,292,219 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 99 | 6,489,904 | 65,554.59 | 2,305,799 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 99 | 271,333,561 | 2,740,743.04 | 267,149,846 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 99 | 6,416,725 | 64,815.4 | 2,232,620 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-glv-w8` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 99 | 6,063,855 | 61,251.06 | 1,879,820 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 1 | 371,108 | 371,108 | 1,689 | 320,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 1 | 21,624,047 | 21,624,047 | 21,254,129 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 1 | 513,098 | 513,098 | 142,953 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 1 | 19,166,662 | 19,166,662 | 18,796,744 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 1 | 511,753 | 511,753 | 141,608 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 1 | 504,697 | 504,697 | 134,552 | 400,000 | 198 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 100 | 4,225,176 | 42,251.76 | 8,489 | 880,000 | 19,503 | 1 | [E7](#e7) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 3 | 435,871 | 145,290.33 | 1,847 | 320,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 3 | 31,686,913 | 10,562,304.33 | 31,252,390 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 3 | 616,573 | 205,524.33 | 181,823 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 3 | 31,765,889 | 10,588,629.67 | 31,331,366 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 3 | 613,762 | 204,587.33 | 179,012 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 3 | 599,650 | 199,883.33 | 164,900 | 400,000 | 588 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 31 | 1,367,239 | 44,104.48 | 3,853 | 320,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 31 | 104,268,048 | 3,363,485.42 | 102,904,093 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 31 | 2,126,948 | 68,611.23 | 762,766 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 31 | 104,456,969 | 3,369,579.65 | 103,093,014 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 31 | 2,103,613 | 67,858.48 | 739,431 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 31 | 1,990,717 | 64,216.68 | 626,535 | 400,000 | 6,048 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 33 | 1,440,587 | 43,654.15 | 3,476 | 320,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 33 | 109,897,151 | 3,330,216.7 | 108,459,471 | 400,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 33 | 2,239,962 | 67,877.64 | 802,055 | 400,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 33 | 109,561,337 | 3,320,040.52 | 108,123,657 | 400,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 33 | 2,215,161 | 67,126.09 | 777,254 | 400,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 33 | 2,095,209 | 63,491.18 | 657,302 | 400,000 | 6,438 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 5 | 505,465 | 101,093 | 1,983 | 320,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 5 | 38,229,548 | 7,645,909.6 | 37,725,567 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 5 | 727,610 | 145,522 | 223,402 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 5 | 38,147,061 | 7,629,412.2 | 37,643,080 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 5 | 723,333 | 144,666.6 | 219,125 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 5 | 702,165 | 140,433 | 197,957 | 400,000 | 978 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 7 | 570,691 | 81,527.29 | 2,163 | 320,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 7 | 43,844,065 | 6,263,437.86 | 43,275,038 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 7 | 836,820 | 119,545.71 | 267,566 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 7 | 43,606,428 | 6,229,489.71 | 43,037,401 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 7 | 831,077 | 118,725.29 | 261,823 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 7 | 802,853 | 114,693.29 | 233,599 | 400,000 | 1,368 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / control | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; control; acceptance="transcript-weighted aggregate; full fallback" | 99 | 4,191,278 | 42,336.14 | 8,432 | 880,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid; acceptance="transcript-weighted aggregate; full fallback" | 99 | 283,785,507 | 2,866,520.27 | 279,601,791 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / invalid-s diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; invalid-s; acceptance="transcript-weighted aggregate; full fallback" | 99 | 6,422,668 | 64,875.43 | 2,238,632 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; mixed; acceptance="transcript-weighted aggregate; full fallback" | 99 | 283,955,912 | 2,868,241.54 | 279,772,196 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-nonce-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-nonce-y; acceptance="transcript-weighted aggregate; full fallback" | 99 | 6,349,489 | 64,136.25 | 2,165,453 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-schnorr/simd-jacobian-w6` | FULL request / wrong-public-y diagnostic | size 32 B; BIP340 x-only32/signature64; public-and-nonce-y; many-keys-distinct; wrong-public-y; acceptance="transcript-weighted aggregate; full fallback" | 99 | 5,996,619 | 60,571.91 | 1,812,653 | 1,040,000 | 19,308 | 1 | [E9](#e9) |
+| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire packed; distinct-keys; invalid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,224,042 | 32,240.42 | 821,658 | 880,000 | 35,117 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire packed; distinct-keys; mixed; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,892,642 | 38,926.42 | 1,490,258 | 880,000 | 35,117 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire records; distinct-keys; invalid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 3,775,925 | 37,759.25 | 932,308 | 880,000 | 35,307 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort` | FULL request | size 256 B; Wire records; distinct-keys; mixed; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,444,525 | 44,445.25 | 1,600,908 | 880,000 | 35,307 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire packed; distinct-keys; invalid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,205,892 | 32,058.92 | 803,508 | 880,000 | 35,117 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire packed; distinct-keys; mixed; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,874,492 | 38,744.92 | 1,472,108 | 880,000 | 35,117 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire records; distinct-keys; invalid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 3,757,775 | 37,577.75 | 914,158 | 880,000 | 35,307 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/cohort-poly2` | FULL request | size 256 B; Wire records; distinct-keys; mixed; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,426,375 | 44,263.75 | 1,582,758 | 880,000 | 35,307 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire packed; distinct-keys; invalid; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,365,678 | 33,656.78 | 963,468 | 880,000 | 35,117 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire packed; distinct-keys; mixed; buffer="inplace"; layout="packed"; operation="authenticated open" | 100 | 3,635,778 | 36,357.78 | 1,233,568 | 880,000 | 35,117 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire records; distinct-keys; invalid; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 3,902,981 | 39,029.81 | 1,059,509 | 880,000 | 35,307 | 3 | [E11](#e11) |
+| `fresh-symmetric/chachapoly/optimized` | FULL request | size 256 B; Wire records; distinct-keys; mixed; buffer="inplace"; layout="records"; operation="authenticated open" | 100 | 4,173,081 | 41,730.81 | 1,329,609 | 880,000 | 35,307 | 3 | [E11](#e11) |
 
 </details>
 
@@ -836,24 +1250,24 @@ Configuration rejections remain recorded even when another parameter set later s
 
 | Algorithm / variant | Parameters | Status | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| `aes128gcm-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E7 |
-| `aes128gcmsiv-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E7 |
-| `aes256gcm-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E7 |
-| `aes256gcmsiv-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E7 |
-| `ascon-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E7 |
-| `ascon-seal-unrolled-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E7 |
-| `chachapoly-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E7 |
-| `chachapoly-wide-simd-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E7 |
-| `chachapoly-wide-simd4-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E7 |
-| `chachapoly-wide-words-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E7 |
-| `rsa3072.public31-compact.within-call-key.digest` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | RSA within-call key reuse requires the repeated-key population | E9 |
-| `rsa3072.public31-compact.within-call-key.message` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | RSA within-call key reuse requires the repeated-key population | E9 |
-| `rsa3072.public31.within-call-key.digest` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | RSA within-call key reuse requires the repeated-key population | E9 |
-| `rsa3072.public31.within-call-key.message` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | RSA within-call key reuse requires the repeated-key population | E9 |
-| `xchachapoly-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E7 |
-| `xchachapoly-wide-simd-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E7 |
-| `xchachapoly-wide-simd4-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E7 |
-| `xchachapoly-wide-words-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E7 |
+| `aes128gcm-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E21 |
+| `aes128gcmsiv-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E21 |
+| `aes256gcm-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E21 |
+| `aes256gcmsiv-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E21 |
+| `ascon-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E21 |
+| `ascon-seal-unrolled-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E21 |
+| `chachapoly-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E21 |
+| `chachapoly-wide-simd-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E21 |
+| `chachapoly-wide-simd4-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E21 |
+| `chachapoly-wide-words-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E21 |
+| `rsa3072.public31-compact.within-call-key.digest` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | RSA within-call key reuse requires the repeated-key population | E23 |
+| `rsa3072.public31-compact.within-call-key.message` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | RSA within-call key reuse requires the repeated-key population | E23 |
+| `rsa3072.public31.within-call-key.digest` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | RSA within-call key reuse requires the repeated-key population | E23 |
+| `rsa3072.public31.within-call-key.message` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | RSA within-call key reuse requires the repeated-key population | E23 |
+| `xchachapoly-seal-prepared-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | fixed-key record cases require distinct=false; inputs and nonces vary by record | E21 |
+| `xchachapoly-wide-simd-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E21 |
+| `xchachapoly-wide-simd4-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E21 |
+| `xchachapoly-wide-words-seal-records` | N=100; size 256 B; valid; distinct=true; fresh-message; mode 0; seed 1 | setup-rejected | prepared record cases require distinct=false; input/AAD and nonces still vary per record | E21 |
 | HSS general authenticity/soundness | — | unestablished | Positive-input aggregate equation timings above do not qualify general signature acceptance. | — |
 | Schnorr half-size hints | — | pending | No qualifying installed-Wasm evidence supplied; ordinary BIP340 and even-Y coordinate hints do not qualify a half-size-coefficient variant. | — |
 
@@ -863,21 +1277,80 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 | ID | Run | Captured rows / planned | Run status | Measured configs | Failed/pending configs |
 | --- | --- | ---: | --- | ---: | ---: |
-| E1 | `bench/results/fresh-wire-baseline100-20261025` | 12 / not recorded | PASS | 56 | 0 |
-| E2 | `bench/results/fresh-wire-round1-100-20261025` | 16 / not recorded | PASS | 80 | 0 |
-| E3 | `bench/results/fresh-wire-round2-window100-r2-20261025` | 16 / not recorded | PASS | 80 | 0 |
-| E4 | `bench/results/schnorr-wire-round2-100-20261025` | 12 / not recorded | PASS | 72 | 0 |
-| E5 | `bench/results/symmetric-wire-round2-100-20261025` | 6 / not recorded | PASS | 18 | 0 |
-| E6 | `bench/results/hss-rand-first100-20261025` | 14 / not recorded | PASS | 14 | 0 |
-| E7 | `bench/results/round1-all383-bulk100-20261025` | 303 / 383 | rows-only; run incomplete | 289 | 14 |
-| E8 | `bench/results/round1-shared18-bulk100-20261025` | 18 / 18 | PASS | 18 | 0 |
-| E9 | `bench/results/round1-tail80-bulk100-20261025` | 80 / 80 | PARTIAL | 76 | 4 |
-| E10 | `bench/results/user-kdf32-before-20261025` | 12 / 12 | PASS | 12 | 0 |
-| E11 | `bench/results/user-kdf32-fast-20261025` | 6 / 6 | PASS | 6 | 0 |
+| E1 | `bench/results/ecdsa-simd-firstwave100-matrix-20261026` | 6 / not recorded | PASS | 30 | 0 |
+| E2 | `bench/results/ecdsa-simd-firstwave100-valid-20261026` | 3 / not recorded | PASS | 9 | 0 |
+| E3 | `bench/results/ecdsa-simd-firstwave500-matrix-20261026` | 4 / not recorded | PASS | 20 | 0 |
+| E4 | `bench/results/fresh-wire-baseline100-20261025` | 12 / not recorded | PASS | 56 | 0 |
+| E5 | `bench/results/fresh-wire-round1-100-20261025` | 16 / not recorded | PASS | 80 | 0 |
+| E6 | `bench/results/fresh-wire-round2-window100-r2-20261025` | 16 / not recorded | PASS | 80 | 0 |
+| E7 | `bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01` | 4 / not recorded | PASS | 8 | 0 |
+| E8 | `bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02` | 6 / not recorded | PASS | 48 | 0 |
+| E9 | `bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03` | 21 / not recorded | PASS | 147 | 0 |
+| E10 | `bench/results/schnorr-wire-round2-100-20261025` | 12 / not recorded | PASS | 72 | 0 |
+| E11 | `bench/results/symmetric-wire-round2-100-20261025` | 6 / not recorded | PASS | 18 | 0 |
+| E12 | `bench/results/hss-rand-first100-20261025` | 14 / not recorded | PASS | 14 | 0 |
+| E13 | `bench/results/blake3-contextual-r4-capacity-20261026` | 36 / 36 | PASS | 36 | 0 |
+| E14 | `bench/results/blake3-contextual-r4-n100-20261026` | 4 / 4 | PASS | 4 | 0 |
+| E15 | `bench/results/blake3-direct-r3-100-20261025` | 15 / 15 | PASS | 15 | 0 |
+| E16 | `bench/results/blake3-final-100-20261025` | 14 / 14 | PASS | 14 | 0 |
+| E17 | `bench/results/blake3-final-capacity-20261025` | 36 / 36 | PASS | 36 | 0 |
+| E18 | `bench/results/r4-ed25519-simd-errors-n100-m256-s3-20261026` | 6 / 6 | PASS | 6 | 0 |
+| E19 | `bench/results/r4-ed25519-simd-tails-m256-20261026` | 28 / 28 | PASS | 28 | 0 |
+| E20 | `bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025` | 3 / 3 | PASS | 3 | 0 |
+| E21 | `bench/results/round1-all383-bulk100-20261025` | 303 / 383 | rows-only; run incomplete | 289 | 14 |
+| E22 | `bench/results/round1-shared18-bulk100-20261025` | 18 / 18 | PASS | 18 | 0 |
+| E23 | `bench/results/round1-tail80-bulk100-20261025` | 80 / 80 | PARTIAL | 76 | 4 |
+| E24 | `bench/results/user-kdf32-before-20261025` | 12 / 12 | PASS | 12 | 0 |
+| E25 | `bench/results/user-kdf32-fast-20261025` | 6 / 6 | PASS | 6 | 0 |
 
 <a id="e1"></a>
 
 <details><summary>E1: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Corpus SHA256: `1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177`.
+- Local evidence `bench/results/ecdsa-simd-firstwave100-matrix-20261026/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/ecdsa-simd-firstwave100-matrix-20261026/host-receipt.json`: SHA256 `b77f70800edc40b3894fcb8f465bc6d3f5eea88412659a08e36466c7e661f1ad`.
+- Local evidence `bench/results/ecdsa-simd-firstwave100-matrix-20261026/results.json`: SHA256 `f2117465b950f346f990f32c93e7aba7487116bb7407623c82637e730962eb30`.
+
+</details>
+
+<a id="e2"></a>
+
+<details><summary>E2: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Corpus SHA256: `1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177`.
+- Local evidence `bench/results/ecdsa-simd-firstwave100-valid-20261026/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/ecdsa-simd-firstwave100-valid-20261026/host-receipt.json`: SHA256 `41097c3f88f5d86f79eb12b87b5c3c8a1493f2d7ead0d271646f5036181fe33e`.
+- Local evidence `bench/results/ecdsa-simd-firstwave100-valid-20261026/results.json`: SHA256 `9d933b89d7d2b606be05678ba8ef51c8b72474d9acea537211fcc6688c574e2a`.
+
+</details>
+
+<a id="e3"></a>
+
+<details><summary>E3: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Corpus SHA256: `58a576a3f306bfec415961981d52bd07c46b35eed74ed24ce8b5fe88f65c8ac4`.
+- Local evidence `bench/results/ecdsa-simd-firstwave500-matrix-20261026/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/ecdsa-simd-firstwave500-matrix-20261026/host-receipt.json`: SHA256 `75e1bcdf53dc65891c6430e97d92fdb9dbdaa88bb27609b3390e9432f452a628`.
+- Local evidence `bench/results/ecdsa-simd-firstwave500-matrix-20261026/results.json`: SHA256 `85c806d490f82bf4a8c94d13c460bead7c6fbcfe1dec7c3d2670d77d7eca1854`.
+
+</details>
+
+<a id="e4"></a>
+
+<details><summary>E4: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `200500e8332521d0bc019da7a1de3136c9321433f679faa82b361a32717714df`.
 - Manifest SHA256: `d186719d872485cff1a9bbb872a2acec592a2ca738eada4d92812ea60614f4c0`.
@@ -890,9 +1363,9 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e2"></a>
+<a id="e5"></a>
 
-<details><summary>E2: artifact, source and file pins</summary>
+<details><summary>E5: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `cb71303a0d3d7c4da1684b15358fd19a5af9737f1145cdbc86d9c341724529e6`.
 - Manifest SHA256: `0312833232136a880f42b99cf2aa01306606f7d783cae18cf41e81cd3614dfe0`.
@@ -905,9 +1378,9 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e3"></a>
+<a id="e6"></a>
 
-<details><summary>E3: artifact, source and file pins</summary>
+<details><summary>E6: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `161728c46330185eecc684b912820b0a2500a2c7b99464bc31251a8b303098c8`.
 - Manifest SHA256: `58f918aa4124bb289d31a17059b54a14cc256c1bc91516fd72f7d0b9957d99cf`.
@@ -920,9 +1393,102 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e4"></a>
+<a id="e7"></a>
 
-<details><summary>E4: artifact, source and file pins</summary>
+<details><summary>E7: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Corpus SHA256: `7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42`.
+- Interface SHA256: `73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f`.
+- Archived-source verification: Every canonical output and archived source matched its original hash; no live source reinterpretation..
+- Recorded full-request scope: Fresh standard BIP34032B publicX/64B signature/32B message plus optional checked even-Y coordinates all arrive in one call. No prior preparation or point/result cache. Body includes all input validation, fresh descriptors/workspace, transcript/MSM and complete individual fallback if aggregate fails, plus temporary destruction. Endpoint includes actual Wire/lifecycle/reply/page charges. Accepted aggregate rows use the prototype transcript-weighted policy, not N independent single equations. Whole-message and physical-attempt/DTS totals remain separate; no controls/page subtraction.
+- Host source `../../bench/minima-graph/measurement.mjs`: SHA256 `9e3e3aefd89450a949e1238b1cb93ac0078c0ddaf3b0752ee7ab70411deeb99a`.
+- Host source `../../bench/minima/measurement.mjs`: SHA256 `929c2328d89a780393b92c339af3af6518cf0189897abef660733e80a8b78ce2`.
+- Host source `../../bench/minima/pic-http.mjs`: SHA256 `34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f`.
+- Host source `../../cdk-rsx/ver1/tools/wire-client.mjs`: SHA256 `87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/abstract/modular.js`: SHA256 `82be07e6154b3783e73df561c2bc3a0bf7ed6ea4424282da03dc94b4f20ee967`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/abstract/weierstrass.js`: SHA256 `149fd490c6871c20a538103ce711b9fc706dc217d889aeafb438572729b0f0dc`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/package.json`: SHA256 `cbffd40393726bf2d7ced0f769edd56b1b8a6a092cc2f0641fd3b8e8e78cf605`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/secp256k1.js`: SHA256 `db1bc543816e481a1d20dd70bdd69d2677415b4917c2f1b66bfb55eea1144c42`.
+- Host source `artifacts.mjs`: SHA256 `5db1c431abf9db561e5a05e4be95f29acb76727bcab8a15889bb1f7f52cbb365`.
+- Host source `profile.mjs`: SHA256 `bf840ecfed6c508463431a391367807a496b5a1a854ce29ccc298e4ab9d84a9e`.
+- Host source `schnorr-wire-vectors.mjs`: SHA256 `6d1684ab26f47f4911f32c8e4dc1591ac6b37ebc7bf40e96d26709a5a8731041`.
+- Host source `schnorr-wire.mjs`: SHA256 `aa32b55cd8e5390a2a84e26db2ac6cf0b3f49bfdb6cc6352c3d4cc6e8377cb5e`.
+- Normalized sample/request/response/trace identities SHA256: `725b8ff67192a1939de79cbb263cecafd813f89ee19dd218647b6d2b25841cee`; exact packet/output hashes and paths remain in the pinned input.
+- Local evidence `bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/host-receipt.json`: SHA256 `96f2489a65b8b9ed593d0f582bf92bd82c8f73fb7b670b5b6b894d416655e353`.
+- Local evidence `bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/results.json`: SHA256 `b3ecd0b810e0e3d4bcb65733bf4220de45b88dabde84c4af3b535f1af53d1b0d`.
+
+</details>
+
+<a id="e8"></a>
+
+<details><summary>E8: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Corpus SHA256: `7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42`.
+- Interface SHA256: `73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f`.
+- Archived-source verification: Every canonical output and archived source matched its original hash; no live source reinterpretation..
+- Recorded full-request scope: Fresh standard BIP34032B publicX/64B signature/32B message plus optional checked even-Y coordinates all arrive in one call. No prior preparation or point/result cache. Body includes all input validation, fresh descriptors/workspace, transcript/MSM and complete individual fallback if aggregate fails, plus temporary destruction. Endpoint includes actual Wire/lifecycle/reply/page charges. Accepted aggregate rows use the prototype transcript-weighted policy, not N independent single equations. Whole-message and physical-attempt/DTS totals remain separate; no controls/page subtraction.
+- Host source `../../bench/minima-graph/measurement.mjs`: SHA256 `9e3e3aefd89450a949e1238b1cb93ac0078c0ddaf3b0752ee7ab70411deeb99a`.
+- Host source `../../bench/minima/measurement.mjs`: SHA256 `929c2328d89a780393b92c339af3af6518cf0189897abef660733e80a8b78ce2`.
+- Host source `../../bench/minima/pic-http.mjs`: SHA256 `34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f`.
+- Host source `../../cdk-rsx/ver1/tools/wire-client.mjs`: SHA256 `87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/abstract/modular.js`: SHA256 `82be07e6154b3783e73df561c2bc3a0bf7ed6ea4424282da03dc94b4f20ee967`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/abstract/weierstrass.js`: SHA256 `149fd490c6871c20a538103ce711b9fc706dc217d889aeafb438572729b0f0dc`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/package.json`: SHA256 `cbffd40393726bf2d7ced0f769edd56b1b8a6a092cc2f0641fd3b8e8e78cf605`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/secp256k1.js`: SHA256 `db1bc543816e481a1d20dd70bdd69d2677415b4917c2f1b66bfb55eea1144c42`.
+- Host source `artifacts.mjs`: SHA256 `5db1c431abf9db561e5a05e4be95f29acb76727bcab8a15889bb1f7f52cbb365`.
+- Host source `profile.mjs`: SHA256 `bf840ecfed6c508463431a391367807a496b5a1a854ce29ccc298e4ab9d84a9e`.
+- Host source `schnorr-wire-vectors.mjs`: SHA256 `6d1684ab26f47f4911f32c8e4dc1591ac6b37ebc7bf40e96d26709a5a8731041`.
+- Host source `schnorr-wire.mjs`: SHA256 `aa32b55cd8e5390a2a84e26db2ac6cf0b3f49bfdb6cc6352c3d4cc6e8377cb5e`.
+- Normalized sample/request/response/trace identities SHA256: `d59b79ee4be87deba32140042f04dc812a3aacce1a9adf97a1ff473050931d61`; exact packet/output hashes and paths remain in the pinned input.
+- Local evidence `bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/host-receipt.json`: SHA256 `2fe085c117150ce9bbafee59d481963c1d9f50473cc0d8712ba20931a78283e2`.
+- Local evidence `bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/results.json`: SHA256 `bebe5d935bfa98b92d03179f59b60d5401c62c08ae3e158302bfe9f50ec809f8`.
+
+</details>
+
+<a id="e9"></a>
+
+<details><summary>E9: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Corpus SHA256: `7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42`.
+- Interface SHA256: `73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f`.
+- Archived-source verification: Every canonical output and archived source matched its original hash; no live source reinterpretation..
+- Recorded full-request scope: Fresh standard BIP34032B publicX/64B signature/32B message plus optional checked even-Y coordinates all arrive in one call. No prior preparation or point/result cache. Body includes all input validation, fresh descriptors/workspace, transcript/MSM and complete individual fallback if aggregate fails, plus temporary destruction. Endpoint includes actual Wire/lifecycle/reply/page charges. Accepted aggregate rows use the prototype transcript-weighted policy, not N independent single equations. Whole-message and physical-attempt/DTS totals remain separate; no controls/page subtraction.
+- Host source `../../bench/minima-graph/measurement.mjs`: SHA256 `9e3e3aefd89450a949e1238b1cb93ac0078c0ddaf3b0752ee7ab70411deeb99a`.
+- Host source `../../bench/minima/measurement.mjs`: SHA256 `929c2328d89a780393b92c339af3af6518cf0189897abef660733e80a8b78ce2`.
+- Host source `../../bench/minima/pic-http.mjs`: SHA256 `34b915647f36ae546a6b006c7ceff00792ce18ecb34a7f05d0557e8dca034c9f`.
+- Host source `../../cdk-rsx/ver1/tools/wire-client.mjs`: SHA256 `87ba2bbe10a93a91cfd5e26110a4cec6a156fe1e133441be7af844ff3ceac979`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/abstract/modular.js`: SHA256 `82be07e6154b3783e73df561c2bc3a0bf7ed6ea4424282da03dc94b4f20ee967`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/abstract/weierstrass.js`: SHA256 `149fd490c6871c20a538103ce711b9fc706dc217d889aeafb438572729b0f0dc`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/package.json`: SHA256 `cbffd40393726bf2d7ced0f769edd56b1b8a6a092cc2f0641fd3b8e8e78cf605`.
+- Host source `../../tests/pocketic/node_modules/@noble/curves/secp256k1.js`: SHA256 `db1bc543816e481a1d20dd70bdd69d2677415b4917c2f1b66bfb55eea1144c42`.
+- Host source `artifacts.mjs`: SHA256 `5db1c431abf9db561e5a05e4be95f29acb76727bcab8a15889bb1f7f52cbb365`.
+- Host source `profile.mjs`: SHA256 `bf840ecfed6c508463431a391367807a496b5a1a854ce29ccc298e4ab9d84a9e`.
+- Host source `schnorr-wire-vectors.mjs`: SHA256 `6d1684ab26f47f4911f32c8e4dc1591ac6b37ebc7bf40e96d26709a5a8731041`.
+- Host source `schnorr-wire.mjs`: SHA256 `aa32b55cd8e5390a2a84e26db2ac6cf0b3f49bfdb6cc6352c3d4cc6e8377cb5e`.
+- Normalized sample/request/response/trace identities SHA256: `f03a21805479a72b9673ccfe6512ba3edbbe2e561242a85c433e48ad2c1cdc11`; exact packet/output hashes and paths remain in the pinned input.
+- Local evidence `bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03/host-receipt.json`: SHA256 `1686522082390424770218420519d8ba20157b3d32b2cd8e5b8b72ccfdb32601`.
+- Local evidence `bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03/results.json`: SHA256 `1dcf2b78433eb0a2cf7e1d6ef3c5d8864520022f9a43883123a4c4061942b5d7`.
+
+</details>
+
+<a id="e10"></a>
+
+<details><summary>E10: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `672b78c57f180295ae2a513e10d44ed225dad79fba92dba3f1c4671b7cd6cfb5`.
 - Manifest SHA256: `c781c1138190ae4e0e156980a987c863acde9d6495892bc7558b300e08af8092`.
@@ -951,9 +1517,9 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e5"></a>
+<a id="e11"></a>
 
-<details><summary>E5: artifact, source and file pins</summary>
+<details><summary>E11: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `672b78c57f180295ae2a513e10d44ed225dad79fba92dba3f1c4671b7cd6cfb5`.
 - Manifest SHA256: `c781c1138190ae4e0e156980a987c863acde9d6495892bc7558b300e08af8092`.
@@ -978,9 +1544,9 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e6"></a>
+<a id="e12"></a>
 
-<details><summary>E6: artifact, source and file pins</summary>
+<details><summary>E12: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `de1e0caaf7cef12d8c56e4b8cf09cfc771274f1a0d79314dc29baf8e7618e1c2`.
 - Manifest SHA256: `f29148f108de8cda5a9b1f1445e7362fc4dca27eec1ed9662abfb7fd24428d3f`.
@@ -995,9 +1561,129 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e7"></a>
+<a id="e13"></a>
 
-<details><summary>E7: artifact, source and file pins</summary>
+<details><summary>E13: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Local evidence `bench/results/blake3-contextual-r4-capacity-20261026/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/blake3-contextual-r4-capacity-20261026/host-receipt.json`: SHA256 `bd3d5f788af31871d14c9f90aa8efb54d3f1f69349db824e916c65b080610f81`.
+- Local evidence `bench/results/blake3-contextual-r4-capacity-20261026/plan.json`: SHA256 `59f702f382bae1bc29f945d61d57fe37f25c1aa860e87ce7281c4463e1f0e135`.
+- Local evidence `bench/results/blake3-contextual-r4-capacity-20261026/results.json`: SHA256 `039885b62f1ed63c402a0394ac4379b2043c1769fb7186210041cfcc38632acf`.
+
+</details>
+
+<a id="e14"></a>
+
+<details><summary>E14: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Local evidence `bench/results/blake3-contextual-r4-n100-20261026/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/blake3-contextual-r4-n100-20261026/host-receipt.json`: SHA256 `5b5c04283398ab428067a984d64ad6b0bfadba684815883eefeea03cada43982`.
+- Local evidence `bench/results/blake3-contextual-r4-n100-20261026/plan.json`: SHA256 `f8d3922262b65245c550aa847484b8861e9608c04c010955820c29160b992516`.
+- Local evidence `bench/results/blake3-contextual-r4-n100-20261026/results.json`: SHA256 `0fbaacdf993875814099a7ac8803e265f34e75cb253c7e1f879e8d8cbec5df22`.
+
+</details>
+
+<a id="e15"></a>
+
+<details><summary>E15: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `e9e12b526edd2426ea982aec7d9cceb5b8ab805d87c40063474fa9000882e4a5`.
+- Manifest SHA256: `47eb4585ee1fd320e980953f9fb80855aaec5631ea9d67c2db6979b15783105c`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10255.
+- Local evidence `bench/results/blake3-direct-r3-100-20261025/artifact.json`: SHA256 `4377732de35558ec5c76b2f58e282175c7731077550a0ef4515982351f682c3c`.
+- Local evidence `bench/results/blake3-direct-r3-100-20261025/host-receipt.json`: SHA256 `f2e955c0a89481ad211bb991af077b9e1ef63955338d6f902905bed3fc211adf`.
+- Local evidence `bench/results/blake3-direct-r3-100-20261025/plan.json`: SHA256 `364b3be8db76a1a1630e59f9824c05fd72846bcf5a1e99f89ffbc34e8f64d89d`.
+- Local evidence `bench/results/blake3-direct-r3-100-20261025/results.json`: SHA256 `67cb7d1ff12e515459ebce0c8be28f4dc76ac45ac1ecc34d11c3063304f2af2a`.
+
+</details>
+
+<a id="e16"></a>
+
+<details><summary>E16: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `85ce9a44949a3e4ef2b583da534bb6ce817c66f3866d00b47d709e51a5e5c241`.
+- Manifest SHA256: `9d7e70e855416d8ddddb387a46b51edb0111e519a9cf82d859e2e7abea6e7288`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10252.
+- Local evidence `bench/results/blake3-final-100-20261025/artifact.json`: SHA256 `588982fdbf42129719d6fe488e9f8385323a4998d99966568182df54752c3f73`.
+- Local evidence `bench/results/blake3-final-100-20261025/host-receipt.json`: SHA256 `a3610992c08f0bd3bded516b6ff5687a44b9700f73b97c38929ead98d2908939`.
+- Local evidence `bench/results/blake3-final-100-20261025/plan.json`: SHA256 `51f69d8363a961583281db62c59beedf53263089c1affbec2791f2781e1d8a76`.
+- Local evidence `bench/results/blake3-final-100-20261025/results.json`: SHA256 `d045fd91d14864885a0285733981758daeb3bf50c8af064e7350760db9937e43`.
+
+</details>
+
+<a id="e17"></a>
+
+<details><summary>E17: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `85ce9a44949a3e4ef2b583da534bb6ce817c66f3866d00b47d709e51a5e5c241`.
+- Manifest SHA256: `9d7e70e855416d8ddddb387a46b51edb0111e519a9cf82d859e2e7abea6e7288`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10252.
+- Local evidence `bench/results/blake3-final-capacity-20261025/artifact.json`: SHA256 `588982fdbf42129719d6fe488e9f8385323a4998d99966568182df54752c3f73`.
+- Local evidence `bench/results/blake3-final-capacity-20261025/host-receipt.json`: SHA256 `fa18edd2c535494e95899336e47692d296d5f079351659f2eec9984d58797aeb`.
+- Local evidence `bench/results/blake3-final-capacity-20261025/plan.json`: SHA256 `69fcf69e0d09c4169579905095bd829a3f5bef5834cf5555231dc248ee5ec6b0`.
+- Local evidence `bench/results/blake3-final-capacity-20261025/results.json`: SHA256 `caf6e609fbee9a529486b73c85338ce081a17f7ca92414eaff1d052883f118c5`.
+
+</details>
+
+<a id="e18"></a>
+
+<details><summary>E18: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Local evidence `bench/results/r4-ed25519-simd-errors-n100-m256-s3-20261026/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/r4-ed25519-simd-errors-n100-m256-s3-20261026/host-receipt.json`: SHA256 `d507a4b082a6e37b7ac9e790cdce985c5ededdb31f03c92965f49806e7cc6482`.
+- Local evidence `bench/results/r4-ed25519-simd-errors-n100-m256-s3-20261026/plan.json`: SHA256 `321460bb08071c70b1a92e9a2bb94c7dc1cebdf4e9ec0759b5a85be61a32d7b1`.
+- Local evidence `bench/results/r4-ed25519-simd-errors-n100-m256-s3-20261026/results.json`: SHA256 `1408f2ca12c6012aa9b6c14f0390925ef07a35f483c039ce1fae0cfe92dca66b`.
+
+</details>
+
+<a id="e19"></a>
+
+<details><summary>E19: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Local evidence `bench/results/r4-ed25519-simd-tails-m256-20261026/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/r4-ed25519-simd-tails-m256-20261026/host-receipt.json`: SHA256 `ff91915d3968bd641a6625f03bd9e660dcd39e83d168940971ce74f11aeba012`.
+- Local evidence `bench/results/r4-ed25519-simd-tails-m256-20261026/plan.json`: SHA256 `1f8865d0e0e844f0bed2759120bcb90f8f70e10f9f6c875ff6250d07d52ec0bc`.
+- Local evidence `bench/results/r4-ed25519-simd-tails-m256-20261026/results.json`: SHA256 `3977ec24fefc8e18002c71a6b6f4e908376237db67e08b8c3da5fc8d84639f7b`.
+
+</details>
+
+<a id="e20"></a>
+
+<details><summary>E20: artifact, source and file pins</summary>
+
+- Canonical Wasm SHA256: `5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4`.
+- Manifest SHA256: `3ac08d9fa84ef09d24aa0c4935a523d5009bfe6865e1bfc8af8dc7b296bcd1c7`.
+- Build-reported HEAD (factory): `9e0481d2930381d9888da50e76264aa315b3ad21`; SDK revision from receipts: `33f54b62b46a6693ff6e193a752e052eaa124884`.
+- Target/toolchain: `wasm64-unknown-unknown` / `nightly-2026-10-15`; archived source files: 10286.
+- Local evidence `bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/artifact.json`: SHA256 `ecefce328c53d073c793ddda72936b41dcd6cdab1a291baf413b197a7ace653e`.
+- Local evidence `bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/host-receipt.json`: SHA256 `a312126bb8194056587b7bdc622a2a6db609e0035029fe5349dfc1caeab138ef`.
+- Local evidence `bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/plan.json`: SHA256 `746229745edb5645e7a633889d2343b791a857ffb86d130b48ba45519a699e4f`.
+- Local evidence `bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/results.json`: SHA256 `63493a2cab57c8524c9d37166976f9de6e747a94507647c55514f1c53847294c`.
+
+</details>
+
+<a id="e21"></a>
+
+<details><summary>E21: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `cb71303a0d3d7c4da1684b15358fd19a5af9737f1145cdbc86d9c341724529e6`.
 - Manifest SHA256: `0312833232136a880f42b99cf2aa01306606f7d783cae18cf41e81cd3614dfe0`.
@@ -1010,9 +1696,9 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e8"></a>
+<a id="e22"></a>
 
-<details><summary>E8: artifact, source and file pins</summary>
+<details><summary>E22: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `cb71303a0d3d7c4da1684b15358fd19a5af9737f1145cdbc86d9c341724529e6`.
 - Manifest SHA256: `0312833232136a880f42b99cf2aa01306606f7d783cae18cf41e81cd3614dfe0`.
@@ -1025,9 +1711,9 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e9"></a>
+<a id="e23"></a>
 
-<details><summary>E9: artifact, source and file pins</summary>
+<details><summary>E23: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `cb71303a0d3d7c4da1684b15358fd19a5af9737f1145cdbc86d9c341724529e6`.
 - Manifest SHA256: `0312833232136a880f42b99cf2aa01306606f7d783cae18cf41e81cd3614dfe0`.
@@ -1040,9 +1726,9 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e10"></a>
+<a id="e24"></a>
 
-<details><summary>E10: artifact, source and file pins</summary>
+<details><summary>E24: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `672b78c57f180295ae2a513e10d44ed225dad79fba92dba3f1c4671b7cd6cfb5`.
 - Manifest SHA256: `c781c1138190ae4e0e156980a987c863acde9d6495892bc7558b300e08af8092`.
@@ -1055,9 +1741,9 @@ Input files and receipt hashes below pin the source of every row. Artifact hashe
 
 </details>
 
-<a id="e11"></a>
+<a id="e25"></a>
 
-<details><summary>E11: artifact, source and file pins</summary>
+<details><summary>E25: artifact, source and file pins</summary>
 
 - Canonical Wasm SHA256: `0cf0dd4f9b319559c66764abf3973216cf6f5f05c0e938bbb7e12904a9e57639`.
 - Manifest SHA256: `813b78cf29a320193432c8dae0317f7e41b25b0475dd9473e92d91088b963be1`.
@@ -1074,12 +1760,26 @@ Regenerate from the repository root (repeat either input flag to add another exp
 
 ```sh
 python3 crypto/bench/benchmark-table.py \
+  --fresh-ecdsa crypto/bench/results/ecdsa-simd-firstwave100-matrix-20261026/results.json \
+  --fresh-ecdsa crypto/bench/results/ecdsa-simd-firstwave100-valid-20261026/results.json \
+  --fresh-ecdsa crypto/bench/results/ecdsa-simd-firstwave500-matrix-20261026/results.json \
   --fresh-ecdsa crypto/bench/results/fresh-wire-baseline100-20261025/results.json \
   --fresh-ecdsa crypto/bench/results/fresh-wire-round1-100-20261025/results.json \
   --fresh-ecdsa crypto/bench/results/fresh-wire-round2-window100-r2-20261025/results.json \
+  --fresh-schnorr crypto/bench/results/schnorr-simd-r4-n100-pr-valid-20261026-msm-01/results.json \
+  --fresh-schnorr crypto/bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/results.json \
+  --fresh-schnorr crypto/bench/results/schnorr-simd-r4-odd-tails-20261026-msm-03/results.json \
   --fresh-schnorr crypto/bench/results/schnorr-wire-round2-100-20261025/results.json \
   --fresh-symmetric crypto/bench/results/symmetric-wire-round2-100-20261025/results.json \
   --hss-research crypto/bench/results/hss-rand-first100-20261025/measurement-summary.json \
+  --staged crypto/bench/results/blake3-contextual-r4-capacity-20261026/results.json \
+  --staged crypto/bench/results/blake3-contextual-r4-n100-20261026/results.json \
+  --staged crypto/bench/results/blake3-direct-r3-100-20261025/results.json \
+  --staged crypto/bench/results/blake3-final-100-20261025/results.json \
+  --staged crypto/bench/results/blake3-final-capacity-20261025/results.json \
+  --staged crypto/bench/results/r4-ed25519-simd-errors-n100-m256-s3-20261026/results.json \
+  --staged crypto/bench/results/r4-ed25519-simd-tails-m256-20261026/results.json \
+  --staged crypto/bench/results/r4-ed25519-simd-valid-n100-m256-s3-20261025/results.json \
   --staged crypto/bench/results/round1-all383-bulk100-20261025/rows.jsonl \
   --staged crypto/bench/results/round1-shared18-bulk100-20261025/results.json \
   --staged crypto/bench/results/round1-tail80-bulk100-20261025/results.json \

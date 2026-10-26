@@ -1,0 +1,46 @@
+Read-only SIMD128 secp256k1 field review
+Frozen commit: ffe6a33400c91cee12495ad0f023ead300df5f01
+
+No introduced arithmetic defect found in the reviewed primitive files.
+
+The interleaved radix-26 multiplication/reduction schedule preserves the pinned
+scalar operation order and narrowing locations. Conservative nonnegative bounds
+for all low input limbs <=2^30-1 and top input limbs <=2^26-1 keep every wide
+product/addition below 2^64 (largest upper bound 0x9000011fc0000609). All 27
+narrow operations stay below 2^32. The largest conservative narrow bound is
+0x800000fe, so unsigned widening and bit-preserving narrowing matter even when
+the field limbs themselves are small. The output remains within magnitude one.
+See bounds.py and bounds-receipt.json; the script evaluates the exact frozen
+schedule with independent conservative mask ranges, not sampled carry values.
+
+The pinned Rust stdarch definitions confirm u64x2_extmul_low/high_u32x4 zero
+extend lanes 0/1 and 2/3 respectively. Paired-wide i32x4_shuffle<0,2,4,6> keeps
+each u64 lane's low word in the original four-lane order. It does not saturate
+or sign extend. Logical u32/u64 shifts, unsigned greater-than, all-ones equality
+masks, bitmask lane ordering and v128_bitselect(b,a,mask) match the native model.
+All shifts used by the kernel are below their lane width; power-of-two wide
+products use the intended in-range shift. No cross-lane carry is introduced.
+
+Weak/full normalization, p canonicalization and zero_word follow the retained
+scalar formulas. Zero checks accept the internal zero representatives as well
+as canonical zero; normalization chooses the corrected representative per lane.
+All externally accepted byte values are strictly below p. PublicField1 remains
+opaque and pack/unpack preserves limbs rather than re-decoding them. Lazy
+magnitude discipline remains the caller's responsibility; this primitive does
+not establish that future point formulas keep their operands within bounds.
+
+An isolated native executable compiled the byte-identical frozen field.rs and
+lanes.rs with overflow checks and debug assertions enabled. Independent Python
+integer modulo-p comparisons passed 5,577 four-lane groups: 18,148 lane
+multiplications, 18,148 squares, full loose input bounds, addition/negation,
+selection, cancellation, magnitude-31 normalization, and internal k*p zero
+representatives through 62*p. Canonical encodings and 10,114 zero masks matched.
+No candidate source, dependency, SDK, runtime or canister was modified.
+
+Coverage limits: this native run executes the scalar-array model, not actual
+Wasm SIMD instructions. SIMD semantics were checked against the pinned Rust
+intrinsic source, but compiled instruction execution still needs the root-owned
+artifact gate. The frozen commit contains no point/wrapper implementation, so
+per-lane equal/opposite/infinity masks, rare-X comparison, public parsing and
+full-call result/accounting remain a separate integration review. This is
+bounded arithmetic evidence, not a security proof or IC performance result.

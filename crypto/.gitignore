@@ -6,4 +6,5 @@
 # Frozen binary known-answer fixtures are source inputs, not build products.
 !/algo/rsa/fixtures/*.bin
 !/algo/mlkem/tests/vectors/*.bin
+!/algo/saber/tests/vectors/kat0-entropy.bin
 !/algo/**/vendor/**/Cargo.toml.orig

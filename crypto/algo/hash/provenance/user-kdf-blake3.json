@@ -1,5 +1,5 @@
 {
-  "status": "New protocol candidates; native correctness does not qualify IC instruction performance.",
+  "status": "Standard BLAKE3 derive-key application example with measured direct four-user SIMD fast path and intentional generic algorithm controls. Rejected direct scalar experiment archived after native correctness and actual IC measurement; final cleaned artifact is qualified separately.",
   "standard_derive": {
     "context_utf8": "rsx.user-key.v1",
     "context_bytes": 15,
@@ -9,19 +9,12 @@
     "constant_origin": "Pinned BLAKE3 1.8.7 hash_derive_key_context, reproduced by examples/public_user_domain.rs and checked against the same standard API in tests.",
     "one_block_flags": "DERIVE_KEY_MATERIAL | CHUNK_START | CHUNK_END | ROOT; counter=0, block_len=64"
   },
-  "separate_uniform_master_prf": {
-    "definition": "BLAKE3.keyed_hash(uniform_master32, literal_domain15 || canonical_user_id32)",
-    "message_bytes": 47,
-    "output_bytes": 32,
-    "key_requirement": "Already high-entropy uniformly random 32-byte master; no raw-DH or password-extraction claim.",
-    "one_block_flags": "KEYED_HASH | CHUNK_START | CHUNK_END | ROOT; counter=0, block_len=47"
-  },
-  "protocol_scope": "Neither construction is RFC 5869 HKDF or an RFC 9180 HPKE key schedule. Public fixed-domain preparation is independent of user secrets and IDs.",
+  "protocol_scope": "This derive-key example is not RFC 5869 HKDF or an RFC 9180 HPKE key schedule. It replaces only key derivation, not X25519 agreement. Real applications choose their own globally unique application/purpose domain; the literal example domain is frozen for benchmark comparisons. The general caller-context/material API remains available. Public fixed-domain preparation is independent of user secrets and IDs.",
   "sources": [
     {
       "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/master/blake3.tex",
       "sections": "Specification: Modes, Chunk Chaining Values, Compression Function; Key Derivation",
-      "use": "Standard derive-key/keyed modes, fixed-root flags and public context semantics. No paper code copied."
+      "use": "Standard derive-key mode, fixed-root flags and public context semantics. No paper code copied."
     },
     {
       "url": "https://github.com/BLAKE3-team/BLAKE3/blob/1.8.7/src/hazmat.rs",
@@ -32,13 +25,22 @@
       "url": "https://github.com/BLAKE3-team/BLAKE3/tree/1.8.7",
       "crate_checksum": "6d9e454fc11f76977dc803893aff6304ed33d6a26efae8696573bea74baa27ae",
       "license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
-      "use": "Existing pinned compression platform and existing four-message kernels; no vendor source changed or newly copied."
+      "retained_licenses": [
+        "../vendor/blake3/LICENSE_CC0",
+        "../vendor/blake3/LICENSE_A2",
+        "../vendor/blake3/LICENSE_A2LLVM"
+      ],
+      "source_files": {
+        "src/lib.rs": "a187904c4b12ea7c100557c0f167cc91a034e391ddeb56c9db65f7d400a4b566",
+        "src/portable.rs": "85ed8cd8f601e6801c0a26358c7ac70e29759445cfe39c584f40af072a201601"
+      },
+      "use": "Existing pinned compression platform and four-message kernels; direct SIMD leaf reuses the existing standard rounds and word-lane backend. The rejected direct scalar adaptation is retained only in the experiment archive. No vendor source changed."
     }
   ],
   "bench_fixture": {
     "canonical_pair_bytes": 64,
     "primary": "100 distinct synthetic preexisting IKM32 and canonical ID32; exact HKDF619 seed contract; no actual X25519 output or cost claim.",
-    "secondary": "One shared raw master32 and 100 canonical IDs; keyed-PRF alternative requires uniform-master semantics.",
+    "secondary": "One shared raw master32 and 100 canonical IDs, under the same standard derive-key construction.",
     "work": "Every full 32-byte output retained and checked; actual group size N; four-message groups plus exact scalar tails through batch500.",
     "domain_preparation": "Fresh per-user, once inside each call, or explicitly named validated build-time public constant. No prior user/secret-derived cache.",
     "seed1_N100_pair_corpus_sha256": {
@@ -46,12 +48,29 @@
       "shared_master": "ae76aebed5ee5a639cc4819bd5e76c8a00f9dfee03b6f774898c079d32d880b7"
     },
     "message_len_parameter": 32,
-    "changed_inputs": "Each of all 13 cases changes every raw IKM and canonical ID after its first call in a native typed-fixture test; every complete second-call output must match a fresh standard oracle and differ from its first-call value."
+    "supported_cases": "Ten generic derive-key controls plus four matched-layout SIMD cases covering distinct secrets and one shared master; no rejected scalar or constructor-only cases remain registered.",
+    "changed_inputs": "Supported fixtures change raw IKM and canonical IDs after their first call in native typed-fixture tests; every complete second-call output must match a fresh standard oracle and differ from its first-call value."
   },
   "local_changes": [
     "Add crate-private checked-context constructor and standard one-block derive64 to existing Blake3DeriveKey.",
-    "Add fixed typed secret32/ID32 user derivation helpers and explicit uniform-master keyed PRF alternatives.",
+    "Add fixed typed secret32/ID32 user derivation helpers; the fixed example domain does not replace the general caller-context/material derive API.",
     "Use stack material buffers and existing selected/packed compression; owned material and scalar chaining state are explicitly wiped.",
-    "Add 13 benchmark cases without editing the registry or lockfile; root performs actual wasm64 qualification."
-  ]
+    "Reexport the direct four-user SIMD helper as user_kdf::derive4; it borrows secret32/ID32 halves and wipes owned vectors without constructing joined byte-material buffers.",
+    "Keep Blake3UserKey and its derive4 implementation as intentional generic algorithm references; do not reroute the matched control through the direct helper.",
+    "Remove rejected scalar APIs, tests and cases after actual IC measurement; preserve the source patch and normalized evidence in research/experiments/blake3-direct-scalar. Root owns central registry changes and final artifact qualification."
+  ],
+  "removed_experiment": {
+    "commits": [
+      "e2970c7074e1539a81ffffa39df4da7f09dfcb30",
+      "ad39176b231e382bc751efa4198fd22d4ac21a5c"
+    ],
+    "scope": "Bespoke uniform-master keyed-PRF helpers and all three keyed-PRF cases removed from the supported user-KDF API. Frozen source and measurement archives retain the rejected experiment."
+  },
+  "rejected_direct_scalar": {
+    "source_commit": "55aec357ea0a6fb35483c0c1dab8194981b00b51",
+    "build_reported_root_head": "9e0481d2930381d9888da50e76264aa315b3ad21",
+    "qualification_scope": "Native differential and full-output fixture checks passed; actual IC N100 measurements were slower than the generic scalar control. Exact Wasm, manifest and archived source pins identify the compiled source, independently of build-reported HEAD.",
+    "evidence": "../../../research/experiments/blake3-direct-scalar/evidence.json",
+    "record": "../../../research/experiments/blake3-direct-scalar/README.md"
+  }
 }

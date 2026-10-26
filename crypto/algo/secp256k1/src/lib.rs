@@ -105,3 +105,7 @@ extern crate std;
 
 #[cfg(test)]
 mod tests;
+
+pub use ecdsa::{
+    FreshEcdsaSimdSchedule, Simd4FreshEcdsaWorkspace, verify_fresh_simd4_batch_prehash_with_hints,
+};

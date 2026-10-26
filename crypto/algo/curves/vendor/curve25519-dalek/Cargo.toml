@@ -132,6 +132,9 @@ default-features = false
 optional = true
 
 [features]
+experimental-montgomery-simd128 = ["wasm-simd128-field", "zeroize"]
+wasm-simd128-field = []
+wasm-simd128-verify = ["wasm-simd128-field", "alloc"]
 experimental-montgomery-batch = []
 experimental-montgomery-inline-select = []
 dalek-serial32 = []

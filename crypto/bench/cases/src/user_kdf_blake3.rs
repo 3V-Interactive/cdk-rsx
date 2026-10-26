@@ -17,9 +17,6 @@ enum Mode {
     InCallFour,
     Static,
     StaticFour,
-    PrfReference,
-    Prf,
-    PrfFour,
 }
 struct Fixture {
     mode: Mode,
@@ -39,18 +36,11 @@ fn fill(mut seed: u64) -> [u8; 32] {
     })
 }
 
-fn reference(mode: Mode, secret: &[u8; 32], id: &[u8; 32]) -> [u8; 32] {
-    if matches!(mode, Mode::Prf | Mode::PrfFour | Mode::PrfReference) {
-        let mut input = [0; 47];
-        input[..15].copy_from_slice(k::USER_KEY_DOMAIN.as_bytes());
-        input[15..].copy_from_slice(id);
-        *h::blake3::keyed_hash(secret, &input).as_bytes()
-    } else {
-        let mut input = [0; 64];
-        input[..32].copy_from_slice(secret);
-        input[32..].copy_from_slice(id);
-        h::blake3::derive_key(k::USER_KEY_DOMAIN, &input)
-    }
+fn reference(secret: &[u8; 32], id: &[u8; 32]) -> [u8; 32] {
+    let mut input = [0; 64];
+    input[..32].copy_from_slice(secret);
+    input[32..].copy_from_slice(id);
+    h::blake3::derive_key(k::USER_KEY_DOMAIN, &input)
 }
 
 fn prepare(p: &Params, population: Population, mode: Mode) -> Result<Box<dyn Operation>, String> {
@@ -78,7 +68,7 @@ fn prepare_fixture(p: &Params, population: Population, mode: Mode) -> Result<Fix
         let mut id = [0; 32];
         id[..8].copy_from_slice(&p.seed.to_be_bytes());
         id[24..].copy_from_slice(&(if p.distinct { index as u64 + 1 } else { 1 }).to_be_bytes());
-        expected.push(reference(mode, &secret, &id));
+        expected.push(reference(&secret, &id));
         secrets.push(secret);
         ids.push(id);
     }
@@ -111,25 +101,6 @@ impl Fixture {
             index += 1;
         }
     }
-
-    fn prf(&mut self, four: bool) {
-        let master = black_box(&self.secrets[0]);
-        let mut index = 0;
-        if four {
-            while index + 4 <= self.ids.len() {
-                let ids = black_box(core::array::from_fn(|i| &self.ids[index + i]));
-                let output: &mut [[u8; 32]; 4] =
-                    (&mut self.outputs[index..index + 4]).try_into().unwrap();
-                k::blake3_uniform_master_user_prf4(master, ids, black_box(output));
-                index += 4;
-            }
-        }
-        while index < self.ids.len() {
-            self.outputs[index] =
-                k::blake3_uniform_master_user_prf(master, black_box(&self.ids[index]));
-            index += 1;
-        }
-    }
 }
 
 impl Operation for Fixture {
@@ -154,16 +125,6 @@ impl Operation for Fixture {
                 let domain = k::Blake3UserKey::fixed_public_domain();
                 self.derive(&domain, matches!(self.mode, Mode::StaticFour));
             }
-            Mode::PrfReference => {
-                for index in 0..self.secrets.len() {
-                    self.outputs[index] = reference(
-                        self.mode,
-                        black_box(&self.secrets[index]),
-                        black_box(&self.ids[index]),
-                    );
-                }
-            }
-            Mode::Prf | Mode::PrfFour => self.prf(matches!(self.mode, Mode::PrfFour)),
         }
         let mut checksum = 0u64;
         for output in &self.outputs {
@@ -265,27 +226,6 @@ definitions!(
         "user-key.blake3-derive.shared-master.fixed-public-domain-simd4",
         "New protocol secondary population: shared master32||ID32; validated public derive context constant; four independent user outputs per SIMD group"
     ),
-    (
-        prf_reference,
-        SharedMaster,
-        PrfReference,
-        "user-key.blake3-keyed-prf.uniform-master.reference",
-        "Different uniform32-master PRF protocol: standard keyed BLAKE3(master, domain15||ID32); same-call fresh standard keyed hashing; not a raw-DH extractor"
-    ),
-    (
-        prf_scalar,
-        SharedMaster,
-        Prf,
-        "user-key.blake3-keyed-prf.uniform-master.one-block",
-        "Different uniform32-master PRF protocol: exact standard keyed BLAKE3 domain15||ID32 in one short block; no secret-context preparation/cache"
-    ),
-    (
-        prf_four,
-        SharedMaster,
-        PrfFour,
-        "user-key.blake3-keyed-prf.uniform-master.simd4",
-        "Different uniform32-master PRF protocol: domain15||ID32, four independent standard keyed BLAKE3 outputs using existing SIMD; no prior secret cache"
-    ),
 );
 
 #[cfg(test)]
@@ -364,7 +304,7 @@ mod tests {
         let secret = fill((1 ^ 0xc127_893e_568b_23a9u64).wrapping_add(99));
         assert_eq!(
             k::Blake3UserKey::fixed_public_domain().derive(&secret, &id),
-            reference(Mode::Fresh, &secret, &id)
+            reference(&secret, &id)
         );
     }
 
@@ -388,9 +328,6 @@ mod tests {
             (Population::SharedMaster, Mode::InCallFour),
             (Population::SharedMaster, Mode::Static),
             (Population::SharedMaster, Mode::StaticFour),
-            (Population::SharedMaster, Mode::PrfReference),
-            (Population::SharedMaster, Mode::Prf),
-            (Population::SharedMaster, Mode::PrfFour),
         ] {
             let mut fixture = prepare_fixture(&params, population, mode).unwrap();
             fixture.run(0);
@@ -401,8 +338,7 @@ mod tests {
             for index in 0..100 {
                 fixture.secrets[index][31] ^= 0x80;
                 fixture.ids[index][15] ^= 1;
-                fixture.expected[index] =
-                    reference(mode, &fixture.secrets[index], &fixture.ids[index]);
+                fixture.expected[index] = reference(&fixture.secrets[index], &fixture.ids[index]);
             }
             fixture.run(1);
             fixture.check().unwrap();

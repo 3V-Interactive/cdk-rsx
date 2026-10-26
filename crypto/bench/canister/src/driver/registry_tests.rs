@@ -8,6 +8,88 @@ use std::{collections::BTreeSet, hint::black_box};
 // Adding or removing a case requires reviewing its semantic work shape here;
 // there is no fixed registry length and no unknown-ID fallback.
 const COHORT_CASES: &[&str] = &[
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem512.simd128-keygen",
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem768.simd128-keygen",
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem512.simd128-encapsulate-fresh-key",
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem768.simd128-encapsulate-fresh-key",
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem512.simd128-decapsulate-fresh-key",
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem768.simd128-decapsulate-fresh-key",
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem512.simd128-encapsulate-expanded-same-call-key",
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem768.simd128-encapsulate-expanded-same-call-key",
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem512.simd128-decapsulate-expanded-same-call-key",
+    #[cfg(feature = "mlkem-simd128")]
+    "mlkem768.simd128-decapsulate-expanded-same-call-key",
+    "lightsaber-keygen-scalar-schoolbook-fresh",
+    "lightsaber-keygen-simd-schoolbook-fresh",
+    "lightsaber-keygen-simd-karatsuba-fresh",
+    "lightsaber-keygen-simd-toom4-fresh",
+    "lightsaber-encapsulate-scalar-schoolbook-fresh",
+    "lightsaber-encapsulate-simd-schoolbook-fresh",
+    "lightsaber-encapsulate-simd-karatsuba-fresh",
+    "lightsaber-encapsulate-simd-toom4-fresh",
+    "lightsaber-decapsulate-scalar-schoolbook-fresh",
+    "lightsaber-decapsulate-simd-schoolbook-fresh",
+    "lightsaber-decapsulate-simd-karatsuba-fresh",
+    "lightsaber-decapsulate-simd-toom4-fresh",
+    "saber-keygen-scalar-schoolbook-fresh",
+    "saber-keygen-simd-schoolbook-fresh",
+    "saber-keygen-simd-karatsuba-fresh",
+    "saber-keygen-simd-toom4-fresh",
+    "saber-encapsulate-scalar-schoolbook-fresh",
+    "saber-encapsulate-simd-schoolbook-fresh",
+    "saber-encapsulate-simd-karatsuba-fresh",
+    "saber-encapsulate-simd-toom4-fresh",
+    "saber-decapsulate-scalar-schoolbook-fresh",
+    "saber-decapsulate-simd-schoolbook-fresh",
+    "saber-decapsulate-simd-karatsuba-fresh",
+    "saber-decapsulate-simd-toom4-fresh",
+    "saber-polynomial-scalar-schoolbook",
+    "saber-polynomial-simd-schoolbook",
+    "saber-polynomial-simd-karatsuba",
+    "saber-polynomial-simd-toom4",
+    #[cfg(feature = "x25519-simd128")]
+    "x25519.dh.independent.fresh-call.simd-control.scalar",
+    #[cfg(feature = "x25519-simd128")]
+    "x25519.dh.independent.fresh-call.simd-control.global-inverse",
+    #[cfg(feature = "x25519-simd128")]
+    "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+    #[cfg(feature = "x25519-simd128")]
+    "x25519.dh.independent.fresh-call.simd128.global-inverse",
+    #[cfg(feature = "x25519-simd128")]
+    "x25519.dh.one-local-key.fresh-call.simd-control.scalar",
+    #[cfg(feature = "x25519-simd128")]
+    "x25519.dh.one-local-key.fresh-call.simd-control.global-inverse",
+    #[cfg(feature = "x25519-simd128")]
+    "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+    #[cfg(feature = "x25519-simd128")]
+    "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+    "secp256k1.ecdsa.fresh-simd4-fixed-g12-33",
+    "secp256k1.ecdsa.fresh-simd4-fixed-g12-65",
+    "secp256k1.ecdsa.fresh-simd4-dense-g12-33",
+    "secp256k1.ecdsa.fresh-simd4-dense-g12-65",
+    #[cfg(feature = "ed25519-simd128")]
+    "ed25519.verify.strict-fresh.scalar-cohort",
+    #[cfg(feature = "ed25519-simd128")]
+    "ed25519.verify.strict-fresh.simd128x4",
+    #[cfg(feature = "ed25519-simd128")]
+    "ed25519.verify.strict-fresh.simd128-dense",
+    "user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4",
+    "user-key.blake3-derive.distinct-secret.domain-in-call-generic-paired-simd4",
+    "user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4",
+    "user-key.blake3-derive.shared-master.domain-in-call-generic-paired-simd4",
+    "user-key.blake3-derive.shared-master.generic-paired-simd4",
+    "user-key.blake3-derive.shared-master.direct-parts-simd4",
+    "user-key.blake3-derive.distinct-secret.generic-paired-simd4",
+    "user-key.blake3-derive.distinct-secret.direct-parts-simd4",
     "user-key.blake3-derive.distinct-secret.fresh-context",
     "user-key.blake3-derive.distinct-secret.domain-in-call",
     "user-key.blake3-derive.distinct-secret.domain-in-call-simd4",
@@ -18,9 +100,6 @@ const COHORT_CASES: &[&str] = &[
     "user-key.blake3-derive.shared-master.domain-in-call-simd4",
     "user-key.blake3-derive.shared-master.fixed-public-domain",
     "user-key.blake3-derive.shared-master.fixed-public-domain-simd4",
-    "user-key.blake3-keyed-prf.uniform-master.reference",
-    "user-key.blake3-keyed-prf.uniform-master.one-block",
-    "user-key.blake3-keyed-prf.uniform-master.simd4",
     "aes128-blocks-fresh",
     "aes128-blocks-prepared",
     "aes128gcm-open-fresh",
@@ -488,7 +567,14 @@ fn complete_registry_declares_and_executes_logical_batches_once_per_phase() {
                     && case.id.ends_with("-one-key"));
             let inputs = Params {
                 distinct: !shared_key,
-                message_len: if case.id.starts_with("hkdf-sha256-user-key-")
+                message_len: if case.id.starts_with("saber-polynomial-") {
+                    512
+                } else if case.id.starts_with("mlkem")
+                    || case.id.starts_with("lightsaber-")
+                    || case.id.starts_with("saber-")
+                {
+                    32
+                } else if case.id.starts_with("hkdf-sha256-user-key-")
                     || case.id.starts_with("user-key.")
                 {
                     32

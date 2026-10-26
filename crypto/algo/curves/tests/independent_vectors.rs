@@ -441,6 +441,20 @@ fn independent_signing_answers() {
         ),
     ];
     for (name, seed, public, message, signature) in cases {
+        #[cfg(feature = "wasm-simd128-verify")]
+        {
+            let item = VerificationItem {
+                key: public,
+                message,
+                signature,
+            };
+            let mut verdicts = [Err(Error::Bounds); 4];
+            verify_strict_simd128(&[item; 4], &mut verdicts).unwrap();
+            assert_eq!(verdicts, [Ok(true); 4], "SIMD RFC/OpenSSL {name}");
+            verdicts.fill(Err(Error::Bounds));
+            verify_strict_simd128_dense(&[item; 4], &mut verdicts).unwrap();
+            assert_eq!(verdicts, [Ok(true); 4], "dense SIMD RFC/OpenSSL {name}");
+        }
         assert_eq!(SigningKey::from_seed(seed).public_key(), *public, "{name}");
         assert_eq!(sign(seed, message), *signature, "{name}");
         assert_eq!(
@@ -1114,6 +1128,28 @@ fn independent_mixed_order_and_mode_domains() {
         ),
     ];
     for (name, public, message, signature, expected) in cases {
+        #[cfg(feature = "wasm-simd128-verify")]
+        {
+            let item = VerificationItem {
+                key: public,
+                message,
+                signature,
+            };
+            let mut verdicts = [Err(Error::Bounds); 4];
+            verify_strict_simd128(&[item; 4], &mut verdicts).unwrap();
+            assert_eq!(
+                verdicts,
+                [Ok(*expected); 4],
+                "SIMD strict mixed-order/rejection {name}"
+            );
+            verdicts.fill(Err(Error::Bounds));
+            verify_strict_simd128_dense(&[item; 4], &mut verdicts).unwrap();
+            assert_eq!(
+                verdicts,
+                [Ok(*expected); 4],
+                "dense SIMD strict mixed-order/rejection {name}"
+            );
+        }
         assert_eq!(verify(public, message, signature), Ok(*expected), "{name}");
         assert_eq!(
             PreparedPublicKey::from_bytes(public)

@@ -4,6 +4,10 @@ use rand_core::{CryptoRng, RngCore};
 use subtle::ConstantTimeEq;
 use zeroize::{Zeroize, Zeroizing};
 
+/// Opt-in constant-time four-ladder SIMD128 with caller-owned buffers.
+#[cfg(feature = "x25519-simd128")]
+pub mod simd128;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Error {
     NonContributory,

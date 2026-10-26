@@ -39,6 +39,7 @@ impl<const CT_LEN: usize> AsRef<[u8; CT_LEN]> for CipherText<CT_LEN> {
 
 /// Stored as u16 for space, but arithmetic as u32 for perf
 #[derive(Clone, Copy, Default)]
+#[repr(transparent)]
 pub(crate) struct Z(pub(crate) u16);
 
 // Default is zero, so `Z`, `[Z; 256]` and `[[Z; 256]; K]` implement `Zeroize`
@@ -76,6 +77,7 @@ impl Z {
 
     #[inline(always)]
     #[allow(clippy::cast_possible_truncation)] // rem as u16; for perf
+    #[cfg(not(feature = "simd128"))]
     pub(crate) fn mul(self, other: Self) -> Self {
         const M: u64 = (1u64 << 36).div_ceil(Q as u64);
         debug_assert!(self.0 < Q);
@@ -89,6 +91,7 @@ impl Z {
 
     #[inline(always)]
     #[allow(clippy::cast_possible_truncation)] // rem as u16; for perf
+    #[cfg(not(feature = "simd128"))]
     pub(crate) fn base_mul(self, a1: Self, b0: Self, b1: Self, gamma: Self) -> Self {
         // 1: c0 ← a0 · b0 + a1 · b1 · γ    ▷ steps 1-2 done modulo q
         // Reduce a1*b1 with the existing canonical multiply, then use the
@@ -100,6 +103,7 @@ impl Z {
 
     #[inline(always)]
     #[allow(clippy::cast_possible_truncation)] // rem as u16; for perf
+    #[cfg(not(feature = "simd128"))]
     pub(crate) fn base_mul2(self, a1: Self, b0: Self, b1: Self) -> Self {
         // 2: c1 ← a0 · b1 + a1 · b0
         const M: u64 = (1u64 << 36).div_ceil(Q as u64);

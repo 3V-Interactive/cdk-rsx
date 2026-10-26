@@ -1,0 +1,57 @@
+{
+  "base_commit": "9e0481d2930381d9888da50e76264aa315b3ad21",
+  "license": "Apache-2.0 OR MIT for vendor SIMD adaptation; Apache-2.0 for wrapper tests/documentation",
+  "upstream_field_source": "vendor/k256/src/arithmetic/field/field_10x26.rs",
+  "upstream_field_sha256": "ff7125f6b64634dd84750c0a1ec1b57203ce684450136dffe49986d130153c76",
+  "scope": "Public-only four-lane field experiment; scalar/secret backends unchanged. Exact new source content is pinned here separately from imported historical exact.patch.",
+  "primitive_native_tests": "2 differential/boundary tests PASS; 1,024 four-lane random pairs plus magnitude/carry edges; no Wasm cost claim.",
+  "files": {
+    "vendor/k256/src/arithmetic/prepared/simd4.rs": "e45fa08e807a714896b2111f38f8d47adbf3633f6b1622dbcc8789fe5bc13463",
+    "vendor/k256/src/arithmetic/prepared/simd4/field.rs": "e737de297854231782d6159f984325963379dfd8f6bc00bed34c92f73c1f872a",
+    "vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": "9bd2c93188e625a25ffdcfe1e8a93c70c6cd88882ca114c0f4761152595e5b5b",
+    "src/tests/simd4_field_tests.rs": "7f0b5e5840ed63c75b1bb4c38ac3070fe97f2c1b017807c40f73fd99a9bc5773",
+    "vendor/k256/src/arithmetic/prepared/simd4/point.rs": "31105d5ecea8a43302ab473d50dd5a0a9ce4d1183cfd32f4305e6761973fcdea",
+    "vendor/k256/src/arithmetic/prepared/simd4/equations.rs": "b042809568320d844c264680f58ceaecf605f52230280ad407dbcef25e13ebfe",
+    "src/ecdsa/simd4.rs": "cb2ec1aafc3db9ab98b15178b6c0ed835faf704723b6efca787321b937d44625",
+    "src/ecdsa/simd4/tests.rs": "b23c30748b919a3704cf65ebc5c94a4444bf98e679f722c2623a062530bc53b1",
+    "tools/analyze_public_simd_schedule.py": "27921181d9891df0c9cf2283891f29d0b686a8714dc0545f753ddf465fe2859c",
+    "SIMD128-SCHEDULE-100.json": "98dd0f80ff5f82c0d47b02f4f1e0fd28439a880815c5092ab19197ab1cfbbbc2"
+  },
+  "integration_base": "ffe6a33400c91cee12495ad0f023ead300df5f01",
+  "native_integration_tests": "Full 46-test secp suite PASS; focused 7 SIMD tests PASS, including strict rare-X and all capacities. Actual Wasm/PocketIC remains pending.",
+  "primitive_review": {
+    "commit": "ffe6a33400c91cee12495ad0f023ead300df5f01",
+    "directory": "/srv/shared/code/newstack/playground/crypto-lanes-20261025/rsa_opt/crypto/tmp/reviews/simd4_ffe6a334",
+    "review_sha256": "7a01455cecf56df149e69d9e69967da14f1d9e35b59f4808a621214add75ace6",
+    "review_receipt_sha256": "4f2d8b1b001ee5390e206591ecb2ef96f20bc8a74952d54bddb76f9d7382371e",
+    "probe_receipt_sha256": "483b2e00b45a6a810ceaccf7c8b65922ccadcc7f5fddaea18e70d1af227fca96",
+    "bounds_receipt_sha256": "c9007c304c07180e1875b8cc6de8c8d7b1a07da47c62ac3baa9aca014f5ebd67",
+    "scope": "Independent exact-source native model and interval bounds; not SIMD execution, point integration, audit or IC timing."
+  },
+  "secret_backend_files_unchanged": {
+    "vendor/k256/src/arithmetic/field/field_10x26.rs": "ff7125f6b64634dd84750c0a1ec1b57203ce684450136dffe49986d130153c76",
+    "vendor/k256/src/arithmetic/field/field_5x52.rs": "4b66af61536fc0fba7847c39aac0c238729afcf14b3bd94593550ce6d8df63d9",
+    "vendor/k256/src/arithmetic/scalar.rs": "6fd5bf6f2019fc30c5e239d2b52373bca17c839600637be225ef9f7a738ee685",
+    "vendor/k256/src/arithmetic/mul.rs": "cfad0cf1d77e5398235bb7bdcc406949f8b45df8aa70a243641a592e4941ea0d",
+    "vendor/k256/src/arithmetic/projective.rs": "bd029fa6203050858d554da98427b32e5197f4a27a66e54fb5e9f83848360e78",
+    "vendor/k256/src/arithmetic/affine.rs": "9c7ee4306cbf87e1d4cf205a7be54c58d72aa5ab358688cb40db6c85e728dd51",
+    "vendor/k256/src/arithmetic/fixed_base.rs": "8c5538d07901b214fefa0557cbfd3dd986ed60d6096250bb0b67e65e1f3f7757",
+    "vendor/k256/src/arithmetic/fixed_base_table.rs": "9cd99ff0fda9857e5f5d1ac96d6bd593d9b0302e012cde2111680666c723c97c"
+  },
+  "native_adapter_tests": {
+    "secp_full": 46,
+    "simd_case_tests": 2,
+    "fresh_wire_tests": 4,
+    "host_packet_tests": 8,
+    "all": "PASS",
+    "private_target_mib": 237,
+    "parallel_jobs": 4,
+    "wasm_pic": "not run in this lane; root-owned canonical gate"
+  },
+  "adapter_files": {
+    "crypto/bench/cases/src/secp256k1/simd4.rs": "15eabbc4f964776e59eb34ea543b18c4ac34302a39612aedbeec6a11c62736fc",
+    "crypto/bench/canister/src/fresh/batch/simd4.rs": "f889823fed0e567904d9cb4e8e65bdb538d8507220c2031c1b0bec1b4c7e67d3",
+    "crypto/bench/fresh-wire-vectors.mjs": "addce9b9281cbdbc3f1c38806ccd3436b793ba36de01ab3754ab1dd42511ad61",
+    "crypto/bench/fresh-wire-vectors.test.mjs": "9688f1499b978e49c6b2cb7297a1c2082f649bb843791f15edd9eb1c57dd7c6f"
+  }
+}

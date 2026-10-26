@@ -14,6 +14,7 @@ const BATCH_CAPACITY: usize = 128;
 mod fresh;
 mod generator_wide;
 mod pipeline;
+mod simd4;
 
 #[derive(Clone, Copy)]
 enum Kind {
@@ -324,6 +325,7 @@ pub fn cases() -> Vec<Case> {
     .chain(pipeline::cases())
     .chain(fresh::cases())
     .chain(generator_wide::cases())
+    .chain(simd4::cases())
     .collect()
 }
 

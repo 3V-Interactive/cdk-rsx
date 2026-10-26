@@ -131,6 +131,10 @@ def hss_summary():
 
 
 class ReportTests(unittest.TestCase):
+    def test_prepared_type_names_do_not_imply_prior_call_setup(self):
+        for case in ["ghash-blocks-prepared64-fresh", "polyval-blocks-prepared64-fresh", "dhkem.x25519.recipient.import", "secp256k1.ecdsa.fresh-hint-direct-decode-once"]:
+            self.assertEqual(report.boundary(case, "construct prepared or cached object now; no prepared cache"), "STAGED / raw")
+
     def test_user_key_context_reuse_is_inside_call(self):
         for case in ["hkdf-sha256-user-key-master-reused", "hkdf-sha256-user-key-distinct-salt-reused", "user-key.blake3-derive.distinct-secret.fixed-public-domain-simd4"]:
             self.assertEqual(report.category(case), report.CATEGORIES[2])
@@ -291,6 +295,28 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(mixed.params["reportedCryptoWork"]["aggregate_accepted"], {"some": True})
         self.assertEqual(mixed.params["reportedCryptoWork"]["individual_checks"], 0)
 
+    def test_simd_schnorr_layouts_preserve_their_glv_and_bucket_contract(self):
+        for backend, name, factor, buckets in [
+            (6, "simd-jacobian-glv-w7", 2, 64),
+            (7, "simd-jacobian-glv-w8", 2, 128),
+            (8, "simd-jacobian-w6", 1, 32),
+        ]:
+            raw = schnorr()
+            raw.update(backend=name, backendId=backend)
+            for sample in [*raw["samples"], raw["control"], *raw["diagnostics"]]:
+                reply = sample["reply"]
+                reply["backend"] = backend
+                if not reply["control"]:
+                    reply.update(workspace_encodings=201 * factor, workspace_buckets=buckets)
+            source = self.source(f"schnorr-simd-{backend}", [raw], kind="fresh-schnorr")
+            _, rows = report.collect([("fresh-schnorr", source)])
+            self.assertTrue(any(row.params["pattern"] == "valid" for row in rows))
+            broken = copy.deepcopy(raw)
+            broken["samples"][0]["reply"]["workspace_encodings"] = 201 * (3 - factor)
+            with self.assertRaisesRegex(ValueError, "workspace validation"):
+                report.collect([("fresh-schnorr", self.source(
+                    f"schnorr-simd-{backend}-wrong-layout", [broken], kind="fresh-schnorr"))])
+
     def test_symmetric_layouts_outputs_and_in_call_key_construction_remain_explicit(self):
         source = self.source("symmetric", [symmetric(), symmetric("packed")], kind="fresh-symmetric")
         sources, rows = report.collect([("fresh-symmetric", source)])
@@ -387,6 +413,10 @@ class ReportTests(unittest.TestCase):
         for case, description, expected in cases:
             self.assertEqual(report.boundary(case, description), expected, case)
         self.assertEqual(report.category("batch.bip340.transcript-pippenger-w5"), report.CATEGORIES[4])
+        for case in ("lightsaber-keygen-simd-toom4-fresh",
+                     "saber-decapsulate-simd-karatsuba-fresh",
+                     "saber-polynomial-simd-schoolbook"):
+            self.assertEqual(report.category(case), report.CATEGORIES[5])
         with self.assertRaisesRegex(ValueError, "unclassified"):
             report.category("unknown-algorithm")
 

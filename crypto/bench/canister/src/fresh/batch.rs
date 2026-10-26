@@ -6,6 +6,7 @@ use cdk_rsx_crypto_secp256k1::{
 mod generator_wide;
 pub(super) use generator_wide::generator_window;
 pub(super) mod qwindow;
+pub(super) mod simd4;
 
 pub(super) struct Outcome {
     pub capacity: u16,
@@ -16,6 +17,9 @@ pub(super) struct Outcome {
 }
 
 pub(super) fn run(items: &[FreshEcdsaItem], backend: u8, output: &mut [bool]) -> Outcome {
+    if backend >= 20 {
+        return simd4::run(items, backend, output);
+    }
     if backend >= 16 {
         return qwindow::run(items, backend, output);
     }

@@ -5,7 +5,7 @@
 //! policy from strict single verification, which permits mixed-order points.
 #![no_std]
 
-#[cfg(feature = "batch")]
+#[cfg(any(feature = "batch", feature = "wasm-simd128-verify"))]
 extern crate alloc;
 
 pub mod ed25519;

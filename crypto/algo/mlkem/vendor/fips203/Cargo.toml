@@ -60,6 +60,8 @@ default-rng = ["rand_core/getrandom"]
 ml-kem-1024 = []
 ml-kem-512 = []
 ml-kem-768 = []
+simd128 = []
+simd128-q15 = ["simd128"]
 
 [lib]
 name = "fips203"

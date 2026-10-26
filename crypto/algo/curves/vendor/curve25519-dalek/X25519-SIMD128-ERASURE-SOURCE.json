@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-26",
+  "scope": "Local scalar-copy erasure follow-up to the composed SIMD128 X25519 source; arithmetic, ladder schedule and caller input ownership are unchanged.",
+  "historical_receipts": [
+    {
+      "path": "X25519-SIMD128-SOURCE.json",
+      "sha256": "4014f3767cb8164a63e36cd37d90cb68666a290e392f0401ef8dd19b2e907058"
+    },
+    {
+      "path": "SIMD128-SHARED-SOURCE.json",
+      "sha256": "a432510a3f927b41c71431b82a1a9e9c7606455a285484566d8d9a6f1462a686"
+    }
+  ],
+  "source_change": {
+    "path": "src/montgomery/simd128.rs",
+    "before_sha256": "df54ab800741b1cf9b8116d26021bb6be3406d33c44585a79ffa7c03c4b2a0e1",
+    "after_sha256": "f9b63bc054bb8a5f5639fd4da24dc9d9963e745e7afd24b6bb4dc574ed56a4ae",
+    "details": [
+      "Protect each local four-scalar k cohort in Zeroizing before entering the ladder.",
+      "Borrow that cohort as &mut [[u8;32];4] into the ladder instead of making a separate by-value unguarded scalar-array copy.",
+      "The guard erases the local raw/clamped scalar cohort when its scope ends. Original borrowed caller keys remain caller-owned."
+    ]
+  },
+  "layer": {
+    "path": "simd128-x25519-erasure.patch",
+    "sha256": "184f09e29df5dd087e34c27345a690d728175f42d7e68cd831c76c38adcdb968"
+  },
+  "verification_scope": "Only this compiled file changed relative to the preceding five-layer inventory. Full imported-source and ordered replay are checked by crypto/tmp/replay-curve-layers.py. Root reports combined X/Ed20 native tests plus full adapter tests passed again; this metadata operation did not rerun tests or build/qualify Wasm. Root canonical build is independently owned."
+}

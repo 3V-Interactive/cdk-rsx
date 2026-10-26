@@ -1,0 +1,15 @@
+--- a/src/montgomery/simd128.rs
++++ b/src/montgomery/simd128.rs
+@@ -169,2 +169 @@
+-fn ladder(scalar: [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
+-    let mut scalar = Zeroizing::new(scalar);
++fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
+@@ -250 +249 @@
+-        let k = core::array::from_fn(|lane| {
++        let mut k = Zeroizing::new(core::array::from_fn(|lane| {
+@@ -253 +252 @@
+-        });
++        }));
+@@ -259 +258 @@
+-            let (x, z) = ladder(k, u);
++            let (x, z) = ladder(&mut k, u);

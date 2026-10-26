@@ -5,7 +5,8 @@ import {schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1
 export const ORDER = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 export const FIELD = 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
 export const BACKENDS = Object.freeze({individual: 0, 'pippenger-w5': 1,
-  'jacobian-w6': 2, 'jacobian-w7': 3, 'jacobian-glv-w7': 4, 'jacobian-glv-w8': 5});
+  'jacobian-w6': 2, 'jacobian-w7': 3, 'jacobian-glv-w7': 4, 'jacobian-glv-w8': 5,
+  'simd-jacobian-glv-w7': 6, 'simd-jacobian-glv-w8': 7, 'simd-jacobian-w6': 8});
 export const HINTS = Object.freeze(['none', 'public-y', 'public-and-nonce-y']);
 export const PATTERNS = Object.freeze(['valid', 'invalid', 'mixed', 'invalid-s',
   'wrong-public-y', 'wrong-nonce-y', 'odd-public-y', 'odd-nonce-y',
@@ -113,8 +114,8 @@ export function validateReply(reply, count, pattern, backend, hintMode, {control
   assert.equal(reply.prior_call_preparation, false);
   if (!control && backend !== 0) {
     assert.equal(reply.workspace_terms, 2 * count + 1);
-    assert.equal(reply.workspace_encodings, (2 * count + 1) * (backend >= 4 ? 2 : 1));
-    assert.equal(reply.workspace_buckets, {1: 31, 2: 32, 3: 64, 4: 64, 5: 128}[backend]);
+    assert.equal(reply.workspace_encodings, (2 * count + 1) * ([4, 5, 6, 7].includes(backend) ? 2 : 1));
+    assert.equal(reply.workspace_buckets, {1: 31, 2: 32, 3: 64, 4: 64, 5: 128, 6: 64, 7: 128, 8: 32}[backend]);
     assert.ok(BigInt(reply.workspace_bytes) > 0n);
   } else {
     assert.equal(reply.workspace_terms, 0); assert.equal(reply.workspace_encodings, 0);

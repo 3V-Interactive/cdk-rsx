@@ -1,0 +1,30 @@
+{
+  "base_revision": "9e0481d2930381d9888da50e76264aa315b3ad21",
+  "license": "BSD-3-Clause",
+  "upstream_package": "curve25519-dalek 4.1.3",
+  "upstream_revision": "5312a0311ec40df95be953eacfa8a11b9a34bc54",
+  "shared_field_revision": "68647c5b495e5a6a5fceeac52aaa1e711fbb5103",
+  "field_changes": [
+    "Shared field::reduce visibility widened to pub(crate); exact carry body unchanged.",
+    "Field/lanes header describes shared mathematical scope rather than public-only point scheduling.",
+    "No public Ed25519 table/NAF selection is called by the X25519 path."
+  ],
+  "new_module": "src/montgomery/simd128.rs",
+  "new_code": [
+    "Fixed255 RFC7748 Montgomery ladder, four independent scalar/u lanes.",
+    "Per-lane bitselect swaps with fixed memory addresses; exact widened a24 products.",
+    "Fixed Dalek inversion addition chain per vector, or global vector-prefix products +one scalar inverse.",
+    "RFC7748 coordinate codec; accept noncanonical aliases/twists; per-output allzero rejection.",
+    "Caller-owned no-allocation workspace cleared on success/drop; raw input/output remain caller-owned."
+  ],
+  "native_qualification": "RFC7748, differential full100/500 outputs/tails, zero-peer lanes, clamp/encoding boundaries and fresh benchmark topology/pattern parity. See research receipt for commands.",
+  "compiled_wasm_qualification": "Pending root canonical build and compiled constant-time/actual-SIMD inspection.",
+  "performance_qualification": "Not measured. Native emulated-lane timings are not IC evidence.",
+  "research": "../../../../research/x25519-simd128/research.md",
+  "field_sha256": {
+    "field.rs": "4bdf7078f333e2ef422ace826e9a3593b8b2993e3f0877da40b050345f846158",
+    "lanes.rs": "af0cb7a0554f0e6cef18a09ad896b662d1c9e8142bd6929704facb89572f3fe1",
+    "mod.rs": "94687bf10a52e5212d5f934cc418ff6c02bab028767d92015637beeb18799069"
+  },
+  "workspace_contract": "scratch_len(N, PerFour)=0; scratch_len(N, Global)=ceil(N/4), each Scratch496B before allocator bookkeeping"
+}

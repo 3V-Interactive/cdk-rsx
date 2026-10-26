@@ -101,7 +101,7 @@ impl Workspace<'_> {
     }
 }
 
-fn digit(bytes: &EncodedScalar, offset: usize, width: usize) -> usize {
+pub(super) fn digit(bytes: &EncodedScalar, offset: usize, width: usize) -> usize {
     let byte = offset / 8;
     let mut value = usize::from(bytes[32 - byte]);
     if byte < 32 {
@@ -110,7 +110,7 @@ fn digit(bytes: &EncodedScalar, offset: usize, width: usize) -> usize {
     (value >> (offset % 8)) & ((1 << width) - 1)
 }
 
-fn recenter(bytes: &mut EncodedScalar, width: usize, bits: usize) {
+pub(super) fn recenter(bytes: &mut EncodedScalar, width: usize, bits: usize) {
     let mask = (1usize << width) - 1;
     let mut carry = 0;
     for group in 0..bits.div_ceil(width) {
