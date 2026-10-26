@@ -1,0 +1,9 @@
+The final curated SHA artifact passes the bounded compiled gate. Its prepared SHA256 is `b1676095f70a1d44a45b8db3758410b2d2497b173081838e43015bfd2f1b44e0`.
+
+Twenty retained SHA functions preserve the fixed `2b11` operations. Five bodies are byte-identical; twelve match after resolving call indices/module naming. The remaining sixteen constant operands contain identical relocated initialization values/panic text or expected renamed SMS4 panic-location metadata. All inspected raw bodies equal their installed bodies. No arithmetic, error-path, branch, bulk-copy or wipe change was found.
+
+Ragged SHA4 retains its 480-byte frame with no bulk copy and borrows its original context for finalization. Its normal success path clears the original 416-byte context: packed words, four byte tails and lengths. Snapshot digest uses one 416-byte guarded clone in a 432-byte frame; finalize/drop retain the fixed cleanup. The byte-tail wipe helper is byte-identical. Other equal/aligned/fixed SHA4 backing cleanup remains unchanged. SMS4 compression has no linear-memory frame or bulk copy; schedules remain virtual Wasm locals, serial chaining is preserved, and its 104-byte context cleanup is unchanged. Unused frame reservations are not claimed erased.
+
+The independent production-source gate pins the exact SIMD4 source and mechanically equivalent SMS4 source, with the default scalar SHA256 unchanged. This preserves the prior standard-output, tail and atomic-error source proofs. This is not a formal constant-time/taint audit or a guarantee covering ordinary SSA, intrinsic results, compiler spills, every frame byte or caller copies.
+
+AES reports the curated primary 90 calls pass with the same tuples as `2b11`; the remaining curated campaign gates were still pending at this freeze. No IC/native tests or builds were run by this reviewer. Final runtime costs must use the selected artifact's own receipts.
