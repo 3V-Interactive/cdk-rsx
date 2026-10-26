@@ -1,0 +1,53 @@
+{
+  "name": "ic-certification",
+  "version": "3.2.0",
+  "source": "https://crates.io/api/v1/crates/ic-certification/3.2.0/download",
+  "crate_sha256": "754e3037360152de7e5f2bd0ccf51db8864b6a03c5a2b4ffc6a65286c0e2ffa7",
+  "upstream_repository": "https://github.com/dfinity/response-verification",
+  "upstream_git": "37c1565e04ac0fdd449619e5e25f51b985d98c05",
+  "upstream_path": "packages/ic-certification",
+  "license": "Apache-2.0",
+  "upstream_file_sha256": {
+    "Cargo.toml": "e77ad9a53ce8182f5dc485e092569f3b3e3bc98a3476c140fd11f35e1338fdd1",
+    "LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "README.md": "0bcc75e1f553a89306f2ecda28020d846a91c62f21c251b24c0f7598a4a6dace",
+    "src/certificate.rs": "92e49bff681271f709de6417d894dd5cf2add0b9cb3f1595d913947425356188",
+    "src/hash_tree/mod.rs": "309ba5f2003d05445603844a3e02e37048766a1d6acd89189aa48e6059c04fe5",
+    "src/hash_tree/tests.rs": "81f997e6bbdd73369eb4f9f42d0bff104e6b1e016aecd6a4bc8c880a18cb2cd6",
+    "src/lib.rs": "6565b40e8cddacbed301f08eeb147db3d3edcd1b711f501badb51f8f76ac2629",
+    "src/nested_rb_tree.rs": "9f705f28225ddbc99e9e45b1e89ef8e996c2219fa2843a94fde60582cabbf3f8",
+    "src/rb_tree/mod.rs": "ab5d63504393ea749baf9b58e98227d9da8a44739334b7ef39a1e153f02544f0",
+    "src/rb_tree/tests.rs": "8efed9449a6a14c0292886e17cbb09f973234bebef94b71331b0492029cbcbd0"
+  },
+  "integration": {
+    "backend": "cdk-rsx-crypto-hash::Sha256",
+    "algorithm": "SHA-256 required by the IC hash-tree protocol",
+    "changed_upstream_files": [
+      "Cargo.toml",
+      "src/hash_tree/mod.rs"
+    ],
+    "added_tests": "src/hash_tree/backend_vectors.rs",
+    "preserved": [
+      "domain separators",
+      "tree shapes",
+      "lookup behavior",
+      "CBOR witness bytes",
+      "all upstream tests"
+    ]
+  },
+  "integrated_file_sha256": {
+    "Cargo.toml": "f4d6fd5e0b7f7946784630973540ee42cde7f95d8c7e4005189a1e89ee12b345",
+    "LICENSE": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "README.md": "0bcc75e1f553a89306f2ecda28020d846a91c62f21c251b24c0f7598a4a6dace",
+    "UPSTREAM.md": "821accbb7e8ff0bb5d82f018935f701238c3e7f191bd6629b0ec53c2dc411b99",
+    "VENDOR-INTEGRATION.patch": "a6cca5bc8723ded7675c788170ae1c2770fccd3fe947628871f1b81dfdc240b8",
+    "src/certificate.rs": "92e49bff681271f709de6417d894dd5cf2add0b9cb3f1595d913947425356188",
+    "src/hash_tree/backend_vectors.rs": "2ce03a1435c977fe731d98659470ae9164e0a7df1b431e4ffbbba5220030790f",
+    "src/hash_tree/mod.rs": "f14539e6ea42d36b594c1f1bf21e55fa1721bf05963c5452013c8e4b731dcea7",
+    "src/hash_tree/tests.rs": "81f997e6bbdd73369eb4f9f42d0bff104e6b1e016aecd6a4bc8c880a18cb2cd6",
+    "src/lib.rs": "6565b40e8cddacbed301f08eeb147db3d3edcd1b711f501badb51f8f76ac2629",
+    "src/nested_rb_tree.rs": "9f705f28225ddbc99e9e45b1e89ef8e996c2219fa2843a94fde60582cabbf3f8",
+    "src/rb_tree/mod.rs": "ab5d63504393ea749baf9b58e98227d9da8a44739334b7ef39a1e153f02544f0",
+    "src/rb_tree/tests.rs": "8efed9449a6a14c0292886e17cbb09f973234bebef94b71331b0492029cbcbd0"
+  }
+}

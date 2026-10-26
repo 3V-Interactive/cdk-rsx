@@ -1,0 +1,92 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -72,2 +72,2 @@
+-[dependencies.sha2]
+-version = "0.10"
++[dependencies.cdk-rsx-crypto-hash]
++path = "../../../crypto/algo/hash"
+--- a/src/hash_tree/mod.rs
++++ b/src/hash_tree/mod.rs
+@@ -2,0 +3 @@
++use cdk_rsx_crypto_hash::Sha256;
+@@ -4 +4,0 @@
+-use sha2::Digest;
+@@ -384 +384 @@
+-    fn domain_sep(&self, hasher: &mut sha2::Sha256) {
++    fn domain_sep(&self, hasher: &mut Sha256) {
+@@ -392,2 +392,6 @@
+-        hasher.update([domain_sep.len() as u8]);
+-        hasher.update(domain_sep.as_bytes());
++        hasher
++            .update(&[domain_sep.len() as u8])
++            .expect("IC hash tree input fits SHA-256");
++        hasher
++            .update(domain_sep.as_bytes())
++            .expect("IC hash tree input fits SHA-256");
+@@ -399 +403 @@
+-        let mut hasher = sha2::Sha256::new();
++        let mut hasher = Sha256::new();
+@@ -405,2 +409,6 @@
+-                hasher.update(nodes.0.digest());
+-                hasher.update(nodes.1.digest());
++                hasher
++                    .update(&nodes.0.digest())
++                    .expect("IC hash tree input fits SHA-256");
++                hasher
++                    .update(&nodes.1.digest())
++                    .expect("IC hash tree input fits SHA-256");
+@@ -409,2 +417,6 @@
+-                hasher.update(label.as_bytes());
+-                hasher.update(node.digest());
++                hasher
++                    .update(label.as_bytes())
++                    .expect("IC hash tree input fits SHA-256");
++                hasher
++                    .update(&node.digest())
++                    .expect("IC hash tree input fits SHA-256");
+@@ -413 +425,3 @@
+-                hasher.update(bytes.as_ref());
++                hasher
++                    .update(bytes.as_ref())
++                    .expect("IC hash tree input fits SHA-256");
+@@ -420 +434 @@
+-        hasher.finalize().into()
++        hasher.finalize()
+@@ -780,3 +794,3 @@
+-    h.update(&l[..]);
+-    h.update(&r[..]);
+-    h.finalize().into()
++    h.update(&l[..]).expect("IC hash tree input fits SHA-256");
++    h.update(&r[..]).expect("IC hash tree input fits SHA-256");
++    h.finalize()
+@@ -788,2 +802,2 @@
+-    h.update(data);
+-    h.finalize().into()
++    h.update(data).expect("IC hash tree input fits SHA-256");
++    h.finalize()
+@@ -795,6 +809,7 @@
+-    h.update(label);
+-    h.update(&content_hash[..]);
+-    h.finalize().into()
+-}
+-
+-fn domain_sep(s: &str) -> sha2::Sha256 {
++    h.update(label).expect("IC hash tree input fits SHA-256");
++    h.update(&content_hash[..])
++        .expect("IC hash tree input fits SHA-256");
++    h.finalize()
++}
++
++fn domain_sep(s: &str) -> Sha256 {
+@@ -802,3 +817,4 @@
+-    let mut h = sha2::Sha256::new();
+-    h.update(&buf[..]);
+-    h.update(s.as_bytes());
++    let mut h = Sha256::new();
++    h.update(&buf[..]).expect("IC hash tree input fits SHA-256");
++    h.update(s.as_bytes())
++        .expect("IC hash tree input fits SHA-256");
+@@ -809,0 +826,3 @@
++
++#[cfg(test)]
++mod backend_vectors;
