@@ -1,0 +1,66 @@
+{
+  "scope": "Private source/native correctness only; precedes Takt/Reactor merge and integrated hash-facade wiring. Integration references are commit identities, not additional qualification.",
+  "source_base": "f9892f331ff093f9cf934ec9d9491ce2c915e045",
+  "sdk_gitlink": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "private_frozen_commits": [
+    "13bdd7926f9306fb73a980b948d7277b32b1eb01",
+    "a01e4292f0552eeb4925b16c91214c150bfe4335"
+  ],
+  "source_patch": {
+    "path": "source/rechain-source.patch",
+    "command": "git diff --binary --unified=0 f9892f331ff093f9cf934ec9d9491ce2c915e045 a01e4292f0552eeb4925b16c91214c150bfe4335",
+    "bytes": 186792,
+    "sha256": "cf0db4dd06d7c505514d8e30cb579e517b6b70c1cc4f8863f58c2087f1043ff0",
+    "apply": "git apply --unidiff-zero"
+  },
+  "source_tree_oids": {
+    "crypto/algo/hash": "5db5dd3682f76878379cad85d4832fdc6eac7506",
+    "crypto/algo/hash/vendor/blake3": "ca269cf990ed0a3e28f5b6d0d01d1ce71367fbae"
+  },
+  "blake3": {
+    "version": "1.8.7",
+    "features": [
+      "pure",
+      "zeroize",
+      "wasm32_simd"
+    ],
+    "implementation": "crypto/algo/hash/vendor/blake3; streaming unkeyed Hasher"
+  },
+  "certification": {
+    "name": "ic-certification",
+    "version": "3.2.0",
+    "upstream_git": "37c1565e04ac0fdd449619e5e25f51b985d98c05",
+    "upstream_crate_sha256": "754e3037360152de7e5f2bd0ccf51db8864b6a03c5a2b4ffc6a65286c0e2ffa7",
+    "backend": "cdk-rsx-crypto-hash::Sha256",
+    "production_sources": {
+      "rrt/vendor/ic-certification/src/hash_tree/mod.rs": "f14539e6ea42d36b594c1f1bf21e55fa1721bf05963c5452013c8e4b731dcea7",
+      "crypto/algo/hash/src/sha256.rs": "59d5e5610be7ed0678453861c44fb096ef58bd6653a08ff53d0fc8b7d00293b1",
+      "crypto/algo/hash/Cargo.toml": "9e975c8ba1c08d32a07435d276041f3ed6dacea1e67170b02788be1cb5c5552f"
+    }
+  },
+  "integration_references_only": {
+    "certification_cherry_pick": "02134f743b1145bdc60efb68029a2d169b112bc6",
+    "rechain_cherry_pick": "e2d19693f90d50eefd47cc7345cbe647b26061dd",
+    "later_takt_reactor_merge": "849d8c01d733aecfe68663d25e3763d87c7a9cc0",
+    "later_workspace_manifests": "3fc4162efe5a525f48798c782cbfd94cf4fe81fc",
+    "later_hash_facade": "736b181546b483664cec49ca66c1ef908078b162"
+  },
+  "receipt_inventory_differences": {
+    "rrt/vendor/ic-certification/PROVENANCE.json": {
+      "tested_sha256": "01a137f7a2b3907ac01bac4ce3790f1ce1a588510464c9359a80e91020cd9c29",
+      "frozen_sha256": "0efd5018eb6dff18b225e5e21764de18a9ce25a4a363f7ab12543a4aeb731cd8",
+      "classification": "non-code documentation/provenance/integration-patch formatting only"
+    },
+    "rrt/vendor/ic-certification/UPSTREAM.md": {
+      "tested_sha256": "67b480356926728ce7adc23445fb6a23ac884e67b9c8b92d66c60d208a6e42f0",
+      "frozen_sha256": "821accbb7e8ff0bb5d82f018935f701238c3e7f191bd6629b0ec53c2dc411b99",
+      "classification": "non-code documentation/provenance/integration-patch formatting only"
+    },
+    "rrt/vendor/ic-certification/VENDOR-INTEGRATION.patch": {
+      "tested_sha256": "e84a4686ca5e53fd076e15eeec6fd0e0560d034c960bb1c639513293d13f0ca9",
+      "frozen_sha256": "a6cca5bc8723ded7675c788170ae1c2770fccd3fe947628871f1b81dfdc240b8",
+      "classification": "non-code documentation/provenance/integration-patch formatting only"
+    }
+  },
+  "unchanged_after_native_validation": "All Rust production/test source and crate Cargo.toml hashes in tested_source_files_sha256 equal source_files_sha256. Only the three explicitly archived non-code artifacts differ."
+}

@@ -1,0 +1,182 @@
+    Updating crates.io index
+     Locking 66 packages to highest compatible versions
+      Adding generic-array v0.14.7 (available: v0.14.9)
+      Adding rstest v0.23.0 (available: v0.28.0)
+ Downloading crates ...
+  Downloaded rstest_macros v0.23.0
+  Downloaded futures-timer v3.0.4
+  Downloaded rstest v0.23.0
+  Downloaded relative-path v1.9.3
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling version_check v0.9.5
+   Compiling typenum v1.20.1
+   Compiling subtle v2.6.1
+   Compiling generic-array v0.14.7
+   Compiling find-msvc-tools v0.1.15
+   Compiling serde_core v1.0.229
+   Compiling shlex v2.0.1
+   Compiling cc v1.10.0
+   Compiling futures-core v0.3.34
+   Compiling equivalent v1.0.3
+   Compiling syn v3.0.9
+   Compiling memchr v2.8.3
+   Compiling winnow v1.0.4
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling semver v1.0.28
+   Compiling futures-sink v0.3.34
+   Compiling hashbrown v0.17.1
+   Compiling futures-channel v0.3.34
+   Compiling blake3 v1.8.7 (/srv/shared/code/newstack/playground/hash-transition-20261026/rechain/crypto/algo/hash/vendor/blake3)
+   Compiling rustc_version v0.4.1
+   Compiling indexmap v2.14.2
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling aho-corasick v1.1.5
+   Compiling futures-task v0.3.34
+   Compiling futures-io v0.3.34
+   Compiling pin-project-lite v0.2.17
+   Compiling slab v0.4.12
+   Compiling regex-syntax v0.8.11
+   Compiling futures-macro v0.3.34
+   Compiling toml_datetime v1.1.2+spec-1.1.0
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.229
+   Compiling zeroize v1.9.1
+   Compiling arrayvec v0.7.8
+   Compiling futures-util v0.3.34
+   Compiling toml_edit v0.25.17+spec-1.1.0
+   Compiling regex-automata v0.4.18
+   Compiling serde_derive v1.0.229
+   Compiling rstest_macros v0.23.0
+   Compiling hmac v0.12.1
+   Compiling constant_time_eq v0.4.2
+   Compiling cpufeatures v0.2.17
+   Compiling cpufeatures v0.3.1
+   Compiling regex v1.13.1
+   Compiling futures-executor v0.3.34
+   Compiling sha2 v0.10.9
+   Compiling hkdf v0.12.4
+   Compiling proc-macro-crate v3.5.0
+   Compiling blake2 v0.10.6
+   Compiling syn v2.0.119
+   Compiling glob v0.3.4
+   Compiling relative-path v1.9.3
+   Compiling cdk-rsx-crypto-hash v0.1.0 (/srv/shared/code/newstack/playground/hash-transition-20261026/rechain/crypto/algo/hash)
+   Compiling futures v0.3.34
+   Compiling serde_bytes v0.11.19
+   Compiling futures-timer v3.0.4
+   Compiling half v1.8.3
+   Compiling hex v0.4.3
+   Compiling serde_cbor v0.11.2
+   Compiling ic-certification v3.2.0 (/srv/shared/code/newstack/playground/hash-transition-20261026/rechain/rrt/vendor/ic-certification)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/hash_tree/mod.rs:445:21
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<Storage> {
+    |                     ^^^^^                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<'_, Storage> {
+    |                                                               +++
+
+warning: `ic-certification` (lib) generated 1 warning (run `cargo fix --lib -p ic-certification` to apply 1 suggestion)
+   Compiling rstest v0.23.0
+warning: hiding a lifetime that's elided elsewhere is confusing
+ --> src/hash_tree/tests.rs:5:48
+  |
+5 | fn lookup_path<P: AsRef<[&'static str]>>(tree: &HashTree<Vec<u8>>, path: P) -> LookupResult {
+  |                                                ^^^^^^^^^^^^^^^^^^              ^^^^^^^^^^^^ the same lifetime is hidden here
+  |                                                |
+  |                                                the lifetime is elided here
+  |
+  = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+  |
+5 | fn lookup_path<P: AsRef<[&'static str]>>(tree: &HashTree<Vec<u8>>, path: P) -> LookupResult<'_> {
+  |                                                                                            ++++
+
+warning: `ic-certification` (lib test) generated 2 warnings (1 duplicate) (run `cargo fix --lib -p ic-certification --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 11.19s
+     Running unittests src/lib.rs (rrt/tmp/hash-transition-native/target/x86_64-unknown-linux-gnu/debug/build/ic-certification/7b47a4ad71494bda/out/ic_certification-7b47a4ad71494bda)
+
+running 63 tests
+test certificate::tests::serialize_to_cbor ... ok
+test certificate::tests::serialize_to_cbor_with_delegation ... ok
+test hash_tree::backend_vectors::ic_hash_tree_backend_preserves_protocol_bytes ... ok
+test hash_tree::tests::can_lookup_paths_1 ... ok
+test hash_tree::tests::can_lookup_paths_2 ... ok
+test hash_tree::backend_vectors::labeled_hashes_cross_sha256_padding_and_block_boundaries ... ok
+test hash_tree::tests::can_lookup_paths_3 ... ok
+test hash_tree::tests::can_lookup_paths_4 ... ok
+test hash_tree::tests::can_lookup_paths_5 ... ok
+test hash_tree::tests::can_lookup_paths_6 ... ok
+test hash_tree::tests::can_lookup_paths_7 ... ok
+test hash_tree::tests::can_lookup_paths_8 ... ok
+test hash_tree::tests::can_lookup_subtrees_1 ... ok
+test hash_tree::tests::can_lookup_subtrees_2 ... ok
+test hash_tree::tests::can_lookup_subtrees_3 ... ok
+test hash_tree::backend_vectors::leaf_hashes_cross_sha256_padding_and_block_boundaries ... ok
+test hash_tree::tests::can_lookup_subtrees_4 ... ok
+test hash_tree::tests::can_lookup_subtrees_5 ... ok
+test hash_tree::tests::can_lookup_subtrees_6 ... ok
+test hash_tree::tests::can_lookup_subtrees_7 ... ok
+test hash_tree::tests::can_lookup_subtrees_8 ... ok
+test hash_tree::tests::spec_example ... ok
+test hash_tree::tests::spec_example_pruned ... ok
+test hash_tree::tests::works_with_simple_tree ... ok
+test nested_rb_tree::tests::merge_hash_trees_inconsistent_structure::case_1_mismatched_pruned - should panic ... ok
+test nested_rb_tree::tests::merge_hash_trees_inconsistent_structure::case_2_mismatched_labeled - should panic ... ok
+test nested_rb_tree::tests::merge_hash_trees_inconsistent_structure::case_3_mismatched_leaves - should panic ... ok
+test nested_rb_tree::tests::merge_hash_trees_inconsistent_structure::case_4_mismatched_leaf_and_fork - should panic ... ok
+test nested_rb_tree::tests::merge_hash_trees_inconsistent_structure::case_5_mismatched_fork_and_leaf - should panic ... ok
+test nested_rb_tree::tests::merge_hash_trees_inconsistent_structure::case_6_mismatched_label_and_fork - should panic ... ok
+test nested_rb_tree::tests::merge_hash_trees_inconsistent_structure::case_7_mismatched_fork_and_label - should panic ... ok
+test nested_rb_tree::tests::merge_hash_trees_inconsistent_structure::case_8_mismatched_leaf_and_fork - should panic ... ok
+test nested_rb_tree::tests::merge_hash_trees_inconsistent_structure::case_9_mismatched_fork_and_leaf - should panic ... ok
+test nested_rb_tree::tests::delete_removes_empty_subpaths ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_01_empty_labeled ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_02_labeled_empty ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_03_empty_leaf ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_04_leaf_empty ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_05_pruned_pruned ... ok
+test nested_rb_tree::tests::merge_hash_trees_merge_witness ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_06_pruned_labeled ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_07_labeled_pruned ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_08_pruned_leaf ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_09_leaf_pruned ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_10_empty_pruned ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_11_pruned_empty ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_12_empty_empty ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_13_fork_fork ... ok
+test nested_rb_tree::tests::merge_hash_trees_operation::case_14_leaf_leaf ... ok
+test nested_rb_tree::tests::nested_tree_operation ... ok
+test nested_rb_tree::tests::should_display_labels_and_hex_hashes ... ok
+test rb_tree::tests::simple_delete_test ... ok
+test rb_tree::tests::simple_delete_test_2 ... ok
+test rb_tree::tests::test_key_bounds ... ok
+test rb_tree::tests::test_nested_witness ... ok
+test rb_tree::tests::test_prefix_neighbor ... ok
+test rb_tree::tests::test_witness_key_range ... ok
+test rb_tree::tests::test_witness_value_range ... ok
+test rb_tree::tests::test_ordering ... ok
+test rb_tree::tests::test_iter ... ok
+test rb_tree::tests::test_witness ... ok
+test rb_tree::tests::test_equality ... ok
+test rb_tree::tests::map_model_test ... ok
+
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests ic_certification
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

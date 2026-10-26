@@ -1,0 +1,282 @@
+{
+  "origin": "These expected values already occur in the frozen Rust tests; the packet records them without rebuilding Rust. Original BLAKE3 oracle is @noble/hashes 1.8.0; original IC SHA-256 oracle is Python hashlib.",
+  "block_format": "blake3-parent-payload-v2",
+  "fingerprint_domain": "rechain:idempotency:blake3:v1",
+  "pattern": "Byte i is i % 251, starting at zero. Optional u64 JSON values use decimal strings.",
+  "blake3_oracle": {
+    "package": "@noble/hashes",
+    "version": "1.8.0",
+    "source_sha256": "2320c4ff609f67553995ae340ca056954f4d1a89d54d8a9bf6218b5691c6c698"
+  },
+  "blocks": [
+    {
+      "parent_hex": null,
+      "payload_mod251_length": 0,
+      "expected_hex": "14c225197bfe7953d77da389ecfda90fd1c2d168cb447def90420bce49ca7c65"
+    },
+    {
+      "parent_hex": null,
+      "payload_mod251_length": 61,
+      "expected_hex": "8e24e262cf2e55501343ed48acff676d850f19019ec2ed5eb91a4dc59d203b64"
+    },
+    {
+      "parent_hex": null,
+      "payload_mod251_length": 62,
+      "expected_hex": "5bb979d23423a4b8dc69181f44574d49a7d61cb71441b4a0397b73bd4428e00e"
+    },
+    {
+      "parent_hex": null,
+      "payload_mod251_length": 1021,
+      "expected_hex": "82b68d8cf6535e34fd74836dcb2d9a2d5011f591ca15d4f0540a44e87289e0fd"
+    },
+    {
+      "parent_hex": null,
+      "payload_mod251_length": 1022,
+      "expected_hex": "f7b9c0fd1e25da2ec04ec7338d063a6a55781c8d584a83753c39fef3ca7bd240"
+    },
+    {
+      "parent_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "payload_mod251_length": 0,
+      "expected_hex": "e9e6b7078aff60278aa8faaa92670394324d56f095bff6d2ee13ab0e86cf8040"
+    },
+    {
+      "parent_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "payload_mod251_length": 29,
+      "expected_hex": "d092baee4da11fce7645400b924d5c31f0a48fb14554410cc27826ff5e9996d5"
+    },
+    {
+      "parent_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "payload_mod251_length": 30,
+      "expected_hex": "008a5bb3c1c526f9006899f0f9a039dcbd0f8e604c71a40e927de033fb85a057"
+    },
+    {
+      "parent_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "payload_mod251_length": 989,
+      "expected_hex": "70f3f7a71f62928487aca4bafcc02c7a3a7800b5c4c13f0f5224e3c0e12c53ff"
+    },
+    {
+      "parent_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "payload_mod251_length": 990,
+      "expected_hex": "a11f3eaf20ae761b4145d808b9ab4d96b84accd62fd92baac5278322dd37bbfd"
+    },
+    {
+      "parent_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "payload_mod251_length": 4097,
+      "expected_hex": "9fee898cf90b150d8a10af2032bdd5921c4230320711ff81b855216166713f6c"
+    }
+  ],
+  "chain": [
+    {
+      "payload_mod251_length": 0,
+      "expected_hex": "14c225197bfe7953d77da389ecfda90fd1c2d168cb447def90420bce49ca7c65"
+    },
+    {
+      "payload_mod251_length": 65,
+      "expected_hex": "3217f01db2c48e97fdd4d96141075324a622cb85faedd60484a83223d14fdb42"
+    },
+    {
+      "payload_mod251_length": 1025,
+      "expected_hex": "4bf9ce582e94ade98d05f6dd34c695e60756258ae09542e9bf9481d23534d692"
+    }
+  ],
+  "fingerprints": [
+    {
+      "caller_hex": "04",
+      "memo_hex": null,
+      "created_at_time": null,
+      "expire_at": null,
+      "identity_mod251_length": 0,
+      "expected_hex": "37c23df2f5b6ba7834068c336dc211ef45a13de77b1fbb4e270631185aa43447"
+    },
+    {
+      "caller_hex": "04",
+      "memo_hex": "",
+      "created_at_time": null,
+      "expire_at": null,
+      "identity_mod251_length": 0,
+      "expected_hex": "6d6fb78315f1bb5fbcc6c80ba32d75479b127dcd582af8c53088c0d1dbdb619c"
+    },
+    {
+      "caller_hex": "04",
+      "memo_hex": null,
+      "created_at_time": "0",
+      "expire_at": null,
+      "identity_mod251_length": 0,
+      "expected_hex": "612dd21400b5a35ff107a0eb41c39e9d799775362a94c50dafb8b4316a113ee5"
+    },
+    {
+      "caller_hex": "04",
+      "memo_hex": null,
+      "created_at_time": null,
+      "expire_at": "0",
+      "identity_mod251_length": 0,
+      "expected_hex": "f3d8ab9fa2ff74a41900754c1a9d8ad75672a13d281939c54b982a48a51a117d"
+    },
+    {
+      "caller_hex": "010203",
+      "memo_hex": "00ff0080",
+      "created_at_time": "72623859790382856",
+      "expire_at": "18446744073709551615",
+      "identity_mod251_length": 1030,
+      "expected_hex": "f3fe8b8c4e6f9cf231fd378eaaae15259b81f51889134e3b9b70976fee2828e0"
+    },
+    {
+      "caller_hex": "010203",
+      "memo_hex": null,
+      "created_at_time": null,
+      "expire_at": null,
+      "identity_mod251_length": 0,
+      "expected_hex": "3b2e8bb3eba7fde93ae47dd34758768653a441f1c01893fcdba50189aca0024d"
+    }
+  ],
+  "certification": [
+    {
+      "node": "empty",
+      "expected_hex": "4e3ed35c4e2d1ee89996483fb6260a64cffb6c47dbab216e7930e82f8190d120"
+    },
+    {
+      "node": "fork",
+      "left_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "right_hex": "fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0efeeedecebeae9e8e7e6e5e4e3e2e1e0",
+      "expected_hex": "60d7d1fa8edc029aa8a8e55a2ba838ce88c91e689b069ce94e099a2dab8a9089"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 0,
+      "expected_hex": "d001f3e7b82166c6d343a1efe776e96ac02a23a51e0898bc2c4e323fce0e622c"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 1,
+      "expected_hex": "11da38ec7ff5f437609f2096d39a9a557cfe6c411f121fd5cb42296a44a33d83"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 38,
+      "expected_hex": "0063e21d9e55b8774dee61064a4ce0f666e10eeb9fc683381a2a862c321eca33"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 39,
+      "expected_hex": "08bcdf51192d0cee81e5d9cf1b4db86b76f6352b70ac9339cd44e7a5ef5a4c01"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 46,
+      "expected_hex": "1155863645644bf7878c16698871a47e363ab4780701e4cf681e8803749d817b"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 47,
+      "expected_hex": "3de2723963e6dd35dd4b942c3c6e131f89a8a6a8713ff86e0600b0b7e4be6725"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 48,
+      "expected_hex": "d4dec7e77551bb0b627744118faadffd5fa4aaff08888c353d024fb3040d40bc"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 63,
+      "expected_hex": "bd804b6f72a0f9f91b5d0ec3094d0946cce800443e2b6dbc87dc3fb292947374"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 64,
+      "expected_hex": "5a5b31e274ba4afb5d2baa13d96a957785a443a70cbe208c7abb0977de56c380"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 65,
+      "expected_hex": "e79351de483eeea77e115305d6d7a61477125251923bbd1eceab3f715892a3bd"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 1024,
+      "expected_hex": "3fd655ee56aa11449a25435d092790819331d95fd582831a1b051d086793f5c4"
+    },
+    {
+      "node": "leaf",
+      "data_mod251_length": 4097,
+      "expected_hex": "399ab7c8e748f76d95c40a2e8d2ba983c1fe608373074280134de7133c257825"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 0,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "01b6b8a2f7f177cc1dc36d31201691e529fc91904fbda360055f6d6e602ef98b"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 1,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "05a565996dae6fe4497114102644b56291864d18a087a5e7137e187fd2f7d460"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 3,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "759683b9420604099ec0e6ceed5ff933416b037714ce7bb606859f04663befd3"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 4,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "728bc72c198dce3895b7b246fdd67e939ec9a76ca4cdd2348118baf93c844c19"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 5,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "50df0bf2529fdce4b20ab3eff844db2263404c216c5942bddbb36c07a7258087"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 6,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "d1105e97f5e4f17a896ea5fd204f8cde85d0932a31889e3bd64e47c4644b09a0"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 7,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "c82fe8170e78abbc23cc0cf6b19fe1f3fe8fe4c54ff0a01169b070e645f964f9"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 11,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "249cabd6f03d813d774fc8cb65340e1f2acd57a8492fd14abe572e7b09652bd1"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 12,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "14bc054754c5cb2106b034dbf3e0c246ce9fbebcdda4301a7d14f3f4f892f5ef"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 13,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "cddf9c4b06b049f47301c90e3b51232aa57248e7d3b03725c4355444cac982d5"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 15,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "96a5fb20bbf9f1bafa87f62e3cb551d3c253cd656014e7ee91e7291c5db20c2d"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 16,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "29246ec90a1297b7b7a6e07f5fd45d05c1a42471c912a7936b471b0dc66c6c11"
+    },
+    {
+      "node": "labeled",
+      "label_mod251_length": 17,
+      "content_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "expected_hex": "81dba73709265141cb3c891ed66ce84b2e58ae1c39564620e8bd4acf2d2372e5"
+    }
+  ]
+}
