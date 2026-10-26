@@ -28,7 +28,7 @@ pub fn encode_reply_with_limits<T: Serialize>(
 
 #[cfg(target_family = "wasm")]
 pub use crate::wasm::{
-    argument, argument_bytes, argument_bytes_with_limit, argument_with_limits, reply,
+    argument, argument_bytes, argument_bytes_with_limit, argument_with_limits, reply, reply_with_limits,
 };
 
 /// Select the optional small ordinary-heap codec pool for new allocations.
