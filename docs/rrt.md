@@ -130,7 +130,7 @@ the `reactor_cell` artifact stem consumed by the shared harness.
 HRRT uses [`hrrt/tools/build.py`](../hrrt/tools/build.py), which accepts `fourcans`
 or `chat`. It preserves ordinary Wasm startup and adds generated Wire metadata;
 never apply the retained `prepare` transform. The builder requires an explicit
-leased target beneath `rrt/tmp` and artifacts beneath `rrt/tmp/hrrt`. Fourcans
+leased target and artifacts beneath `rrt/tmp/hrrt`. Fourcans
 also requires an existing `--block-verifier` executable from
 [`rrt-fourcans-wire-verify`](../rrt/tests/fourcans-wire-verify/).
 `codec-locality` is an explicit HRRT build feature; featureless builds use System

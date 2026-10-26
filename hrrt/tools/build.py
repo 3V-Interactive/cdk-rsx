@@ -34,7 +34,6 @@ if output.exists() and any(output.iterdir()):
     p.error('Output directory must be absent or empty; preserve failed builds under their original path')
 output.mkdir(parents=True,exist_ok=True)
 assert output.is_relative_to(root/'rrt/tmp/hrrt'), 'Keep HRRT artifacts inside newstack/rrt/tmp/hrrt'
-assert target.is_relative_to(root/'rrt/tmp'), 'Use an explicitly leased target inside newstack/rrt/tmp'
 assert os.environ.get('CARGO_UNSTABLE_CHECKSUM_FRESHNESS')=='true'
 assert os.environ.get('CARGO_BUILD_FINGERPRINT')=='content'
 env={**os.environ,'CARGO_TARGET_DIR':str(target)}
