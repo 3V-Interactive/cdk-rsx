@@ -1,0 +1,18 @@
+[
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/target",
+    "logical_bytes": 31768981
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-native-target",
+    "logical_bytes": 35805129
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/x-field/crypto/tmp/r10-x-field-native",
+    "logical_bytes": 63853203
+  },
+  {
+    "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/x-ladder/crypto/tmp/x-r10-target",
+    "logical_bytes": 40122981
+  }
+]

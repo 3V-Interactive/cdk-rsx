@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Check actual bounded-u32 a24 source with intervals and Python bigint oracle."""
-import ast,hashlib,json,random,re
+import argparse,ast,hashlib,json,random,re
 from pathlib import Path
 import importlib.util
+args_parser=argparse.ArgumentParser();args_parser.add_argument('--out',type=Path);args=args_parser.parse_args()
 ROOT=Path(__file__).resolve().parents[2]
 p=Path(__file__).with_name('probe.py');sp=importlib.util.spec_from_file_location('p',p);m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
 text=m.FIELD.read_text();body=re.sub(r'//[^\n]*','',m.body(text,'a24_into'))
@@ -58,5 +59,5 @@ for x in cases:
  out=op(x);assert all(v<=b for v,b in zip(out,m.R))
  assert m.integer(out)%m.P == m.integer(x)*121665%m.P
 report={'source_sha256':hashlib.sha256(m.FIELD.read_bytes()).hexdigest(),'source_body_sha256':hashlib.sha256(m.pure(body).encode()).hexdigest(),'input_upper_bounds':m.INPUT,'output_upper_bounds':[v.hi for v in bounds],'maxima':MAX,'checked_bigint_cases':len(cases),'per_limb_quotient_remainder_identity':True,'top_fold_modulus_identity':True,'constant_time_scope':'source fixed schedule; actual emitted code pending root'}
-Path(__file__).with_name('r10-a24-proof.json').write_text(json.dumps(report,indent=2)+'\n')
+if args.out: args.out.write_text(json.dumps(report,indent=2)+'\n')
 print(json.dumps(report,indent=2))

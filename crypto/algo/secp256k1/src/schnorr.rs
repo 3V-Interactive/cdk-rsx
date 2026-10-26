@@ -247,3 +247,7 @@ pub fn schnorr_verify_with_challenge(
 ) -> Result<bool, Error> {
     SchnorrPublicKey::from_bytes(public_key)?.verify_with_challenge(message, signature, challenge)
 }
+
+#[cfg(test)]
+#[path = "schnorr/equation_tests.rs"]
+mod equation_tests;

@@ -59,9 +59,13 @@ transcript, challenge or weights, and no validated points are saved between call
 `HintedItem` requires P-Y; nonce Y may be present or absent per row. Cohorts with
 no hints use the ordinary `Item` API.
 
-`schnorr_hints::verify_single` uses the established public joint multiplication
-without batch coefficients. P-only checks the standard final parity and x;
-P+R compares with the checked even nonce point without a final affine inversion.
+`schnorr_hints::verify_single` checks an exact individual equation without
+batch coefficients. P-only retains the public joint multiplication, final parity
+and x check. P+R builds a fresh odd-multiple key table within the call and uses
+public Jacobian arithmetic with the smaller G8 generator prefix. It compares
+both projective coordinates against the checked nonce point, without a final
+affine inversion or a prior-call key cache. The challenge has an exact fixed32
+SHA-256 midstate path; arbitrary message lengths retain standard tagged hashing.
 The hinted batch uses the existing caller-owned workspace and MSM selection.
 `Error::PublicY(i)` and `NonceY(i)` reject malformed hints; `Input(error)` retains
 the core error. Full fallback rechecks every record and every supplied hint.
@@ -98,7 +102,7 @@ through the checked unit-Z leaf. Denser calls use generic mixed addition.
 Both routes preserve coordinate checks, exceptional cases and full fallback.
 Selected point helpers inline to avoid costly aggregate return copies. Actual
 page costs and nested stack usage remain separate from a function's frame size.
-See the [current optimization report](../../research/benchmarks/2026-10-26-schnorr-x25519-r10.md),
+See the [current optimization report](../../research/benchmarks/2026-10-26-crypto-r11.md),
 [carry](../secp256k1/SIMD128-CARRY.md) and
 [affine-pair](../secp256k1/SIMD128-AFFINE-PAIR.md) notes.
 The [R4 experiment](SIMD128-EXPERIMENT.md) retains dated evidence;

@@ -1,0 +1,38 @@
+{
+  "previous_source_commit": "f04f7a512eaaa7c24b7f20d3e30f5a22a6a90f84",
+  "parent_source_sha256": "560a840d9dedd2031d6c393879e4fc5173e51fea44289b6acae7a42158d019c5",
+  "only_runtime_change": "two aggregate Fe copies replaced with fixed ten-iteration interleaved vector stores",
+  "ladder_arithmetic_prefix_unchanged": true,
+  "public_limb_range": [
+    0,
+    10
+  ],
+  "unchanged_function_body_sha256": {
+    "run": "93da779fdb287cf7f6ad985b15988a0104ec9c8801b09def6ce2baf798648ac0",
+    "invert_into": "8ddc6265b040361ca25a9c9d342f32564ca32da1b21d336be2117df4b806ddf5",
+    "output": "52a69f1e744ee333371141b196480818a3d60d5b7e2e702d04124eee7a1d8f02",
+    "agree_independent": "140e0e46586c414cd61c2982a2d9da527acdd8152ce71b87fa254df069a1e5eb",
+    "agree_one_local": "56b59fe3918b03b6d30115a3076398a3850fc7716d4f381c759eea159da1b536",
+    "bit_mask": "0b817027941c82373d7d2bf4c2b0780fae4bc8cdda4f4914b02d8559611a0898",
+    "adjacent_bits": "ca7603526b4a2c51942e52d2bcc4e9a2ed074ac43564f4b2c468c23e093b06b7"
+  },
+  "compiled_before": {
+    "artifact": "r11-fixed-candidate-20261026",
+    "prepared_sha256": "faa640836c1817dcf0ecf89d229160ef457f2189f539adefb98a4c21eb867d8c",
+    "function_index": 1673,
+    "body_sha256": "9b55caf7c94304af903077e4c556750ea6ec4fd1ab7dd400aae78717236e7ef3",
+    "frame_bytes": 2528,
+    "unwiped_fe_copy_staging": [
+      2368,
+      2528
+    ],
+    "reviewer": "crypto_ed_batch"
+  },
+  "compiled_after": "pending root rebuild; must confirm direct vector stores and complete owned guard wiping",
+  "native_passed": 38,
+  "native_failed": 0,
+  "native_log_sha256": "af2a33aeabbd98abe043d895cf6eee1c137bd139c33fe3f6e95905f65a148ff7",
+  "private_target_mib": 64,
+  "target_name": "r11-output-limbs-native",
+  "inversion_chain_proof_sha256": "6896b7cfcd7efe4b12e09f0ebe1d7e6e8bcb87f7a17a64f0b766d0c86ca58016"
+}

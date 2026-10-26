@@ -341,3 +341,27 @@ every plaintext/wiped byte. `symmetric-wire-codec.fixture.json` is a native-deri
 host-test fixture with test identities 17/18; actual calls always use identifiers
 from their canonical artifact interface. No server is needed for the native and
 host correctness tests.
+
+## Live bidirectional interoperability
+
+The [interop matrix](interop-README.md) sends fresh laboratory keys and reference
+signatures into the compiled canister, then checks actual canister-produced
+keys/signatures against Noble/OpenSSL. It covers Schnorr, ECDSA, Ed25519 and
+mixed-party X25519, including the optimized hinted/SIMD paths and invalid inputs.
+Reuse its saved random corpus for matched builds. These signing/DH fixture calls
+include reference-check and output-construction work; their instruction totals
+are not isolated primitive benchmark costs.
+
+For **100 different one-signature calls**, use the fixed-corpus runner below.
+It records a preliminary noop update separately, then verifies one fresh
+P/R-hinted signature in each measured update. It reports actual mean/min/max
+whole instructions; it never divides a bulk call to claim an unbatched cost.
+The retained corpus is deliberately pinned for this comparison.
+
+```sh
+mkdir -p crypto/tmp
+gzip -dc crypto/research/experiments/2026-10-26-crypto-r11/evidence/single/corpus.json.gz > crypto/tmp/schnorr-corpus.json
+node crypto/bench/schnorr-single-calls.mjs \
+  --artifact /absolute/new-artifact --out /absolute/new-results \
+  --pocket-ic /absolute/pocket-ic --corpus crypto/tmp/schnorr-corpus.json
+```

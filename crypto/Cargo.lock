@@ -169,6 +169,7 @@ dependencies = [
  "chacha20",
  "k256",
  "rand_core 0.6.4",
+ "sha2",
 ]
 
 [[package]]
@@ -179,6 +180,7 @@ dependencies = [
  "cdk-rsx-crypto-batch",
  "cdk-rsx-crypto-bench-api",
  "cdk-rsx-crypto-bench-cases",
+ "cdk-rsx-crypto-curves",
  "cdk-rsx-crypto-secp256k1",
  "cdk-rsx-crypto-symmetric",
  "cdk-rsx-platform",

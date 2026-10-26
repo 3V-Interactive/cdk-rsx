@@ -86,9 +86,27 @@ fn wscale(a: Wide, factor: u64) -> Wide {
         )
     }
 }
-#[inline]
+// Inline through guarded ladder state when SIMD is globally available. Keep
+// the explicit target-feature entry for opt-in builds without that flag.
 #[cfg_attr(
-    any(target_arch = "wasm32", target_arch = "wasm64"),
+    all(
+        any(target_arch = "wasm32", target_arch = "wasm64"),
+        target_feature = "simd128"
+    ),
+    inline(always)
+)]
+#[cfg_attr(
+    not(all(
+        any(target_arch = "wasm32", target_arch = "wasm64"),
+        target_feature = "simd128"
+    )),
+    inline
+)]
+#[cfg_attr(
+    all(
+        any(target_arch = "wasm32", target_arch = "wasm64"),
+        not(target_feature = "simd128")
+    ),
     target_feature(enable = "simd128")
 )]
 pub(super) fn mul_into(out: &mut Fe, a: &Fe, b: &Fe) {
@@ -234,9 +252,27 @@ pub(super) fn mul_into(out: &mut Fe, a: &Fe, b: &Fe) {
     let z0 = wadd(a0, wscale(b4, 38));
     reduce_into(out, [z0, z1, z2, z3, z4, z5, z6, z7, z8, z9])
 }
-#[inline]
+// Inline through guarded ladder state when SIMD is globally available. Keep
+// the explicit target-feature entry for opt-in builds without that flag.
 #[cfg_attr(
-    any(target_arch = "wasm32", target_arch = "wasm64"),
+    all(
+        any(target_arch = "wasm32", target_arch = "wasm64"),
+        target_feature = "simd128"
+    ),
+    inline(always)
+)]
+#[cfg_attr(
+    not(all(
+        any(target_arch = "wasm32", target_arch = "wasm64"),
+        target_feature = "simd128"
+    )),
+    inline
+)]
+#[cfg_attr(
+    all(
+        any(target_arch = "wasm32", target_arch = "wasm64"),
+        not(target_feature = "simd128")
+    ),
     target_feature(enable = "simd128")
 )]
 pub(super) fn square_into(out: &mut Fe, a: &Fe) {

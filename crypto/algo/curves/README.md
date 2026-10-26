@@ -5,7 +5,8 @@ messages. It has no SDK, IC call, persistence, clock or ambient entropy dependen
 Callers own keys, prepared state, randomness and output buffers.
 See the [preferred measured paths](../../best.md) and
 [dated best-pick report](../../research/benchmarks/2026-10-26-best-picks.md) for installed qualification
-and exact workload boundaries.
+and exact workload boundaries. The [X25519 optimization report](../../research/benchmarks/2026-10-26-crypto-r11.md)
+records the selected field/inversion paths and compiled guarded-output checks.
 
 X25519 accepts every 32-byte coordinate encoding specified by RFC 7748, including
 noncanonical representatives and high-bit aliases. Agreement rejects all-zero

@@ -1,0 +1,41 @@
+[
+  {
+    "path": "playground/crypto-best-r8-20261026/secp/crypto/tmp/r8-secp/target",
+    "removedBytes": 31736323,
+    "reason": "Completed private native cache; source/proofs/logs preserved"
+  },
+  {
+    "path": "playground/crypto-schnorr-next-20261026/admission-native",
+    "removedBytes": 0,
+    "reason": "Completed private native cache; source/proofs/logs preserved"
+  },
+  {
+    "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-output-limbs-native",
+    "removedBytes": 63839807,
+    "reason": "Completed private native cache; source/proofs/logs preserved"
+  },
+  {
+    "path": "crypto/tmp/x25519-simd-qualification/kernels-disassembly.txt",
+    "gzip": "crypto/tmp/x25519-simd-qualification/kernels-disassembly.txt.gz",
+    "rawBytes": 26716308,
+    "gzipBytes": 4247624,
+    "rawSha256": "b4ff5d82199ab011f5f68834406ac3f4488e7526185dc366d86e296f38f07012",
+    "reason": "Old temporary disassembly losslessly compressed; unique evidence retained"
+  },
+  {
+    "path": "crypto/tmp/x25519-simd-qualification/r6-disassembly.txt",
+    "gzip": "crypto/tmp/x25519-simd-qualification/r6-disassembly.txt.gz",
+    "rawBytes": 29385662,
+    "gzipBytes": 4677239,
+    "rawSha256": "2e7ff392e20cacbd44e99a0d7fa8d6ddbf76bb98ed4b9eed1efd76b325964ac5",
+    "reason": "Old temporary disassembly losslessly compressed; unique evidence retained"
+  },
+  {
+    "path": "crypto/tmp/x25519-simd-qualification/raw-disassembly.txt",
+    "gzip": "crypto/tmp/x25519-simd-qualification/raw-disassembly.txt.gz",
+    "rawBytes": 28586305,
+    "gzipBytes": 4553587,
+    "rawSha256": "92708de3f1cba4be2cb05248bffac8fed61ca2d1be3ab1cf3b5f805b8ad420e7",
+    "reason": "Old temporary disassembly losslessly compressed; unique evidence retained"
+  }
+]

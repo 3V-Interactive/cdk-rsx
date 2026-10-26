@@ -1,0 +1,24 @@
+{
+  "base": "f6d0b9ae25d4e7949636621399c9f5b791d33e56",
+  "field_sha256": "e99ec16fcb54c84fe5fb203cf961e128eef72a4fb6ba57c47f6cc9dacce4c852",
+  "arithmetic_body_sha256_unchanged": {
+    "carry": "69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f",
+    "reduce_into": "c7fd20354091dfb5d59151c2bf6a16e5b451d2e2a56f8a66bd6891f09775ab76",
+    "wsub": "f51f311d31e5047ff26b06abece429fa549f6b8c937e9213857480903b36a41b",
+    "wscale": "fbfdfbccb89ea47f328d20606f28cd8afb4b0ab305afd016537e7ea64fab1b86",
+    "mul_into": "9d635b7e524fb31d47dce2c0caf8169f21a8b1fb0b777180408df11a10c1266d",
+    "square_into": "72dbfbb16ff0d71fecc8f60e10900c0093e2e27ab13c4a9f36034615d39c0d17",
+    "add_into": "f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6",
+    "a24_into": "8dc1e5b8afa6785fc7d34c96ec64444b25a58148b85fd2581e7a839f5aa8081a",
+    "shl": "d172dd708566465aa16bddf59569e2db8acc0f58ad04493ff952cbb6db3834a0",
+    "shr": "d2b7acbf1c6d2ace8df13c5080496448d950c7cfaaaf2e57d0754be2359a249b",
+    "and": "451a45e5b51284f9533b8c5f6cab8f00211bb6646d46dc50f66262345a69fbff",
+    "carry_narrow": "61be80b1b383b40da89b0b3d29c5800deb8fa0f73fef88f5f07adf35c0b3a212",
+    "sub_into": "db546ec2e88af694fc49101c6c528beb79fb0ffe3ed9608236dffa436a8cb95e"
+  },
+  "native_passed": 38,
+  "native_failed": 0,
+  "native_log_sha256": "acd0b428981472533f4e47451d93ab38a91f0ee1a8e6b7bee54bed961eb0e92b",
+  "private_target_mib": 64,
+  "actual_wasm_cost": "pending root; native does not establish inlining on Wasm"
+}

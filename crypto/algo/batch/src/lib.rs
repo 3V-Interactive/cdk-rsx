@@ -33,6 +33,11 @@ const CHALLENGE_TAG: [u8; 32] = [
     0x7b, 0xb5, 0x2d, 0x7a, 0x9f, 0xef, 0x58, 0x32, 0x3e, 0xb1, 0xbf, 0x7a, 0x40, 0x7d, 0xb3, 0x82,
     0xd2, 0xf3, 0xf2, 0xd8, 0x1b, 0xb1, 0x22, 0x4f, 0x49, 0xfe, 0x51, 0x8f, 0x6d, 0x48, 0xd3, 0x7c,
 ];
+// SHA256 state after the exact 64-byte CHALLENGE_TAG || CHALLENGE_TAG block.
+// The test derives this public hash state from the standard IV and tag.
+const CHALLENGE_MIDSTATE: [u32; 8] = [
+    0x9cecba11, 0x23925381, 0x11679112, 0xd1627e0f, 0x97c87550, 0x003cc765, 0x90f61164, 0x33e9b66a,
+];
 
 #[derive(Clone, Copy)]
 pub struct Item<'a> {
@@ -149,6 +154,11 @@ fn challenge_with_prefix(
     r: &[u8; 32],
     message: &[u8],
 ) -> Scalar {
+    if let Ok(message) = message.try_into() {
+        return <Scalar as Reduce<U256>>::reduce_bytes(
+            &challenge_hash32(public, r, message).into(),
+        );
+    }
     let digest = prefix
         .clone()
         .chain_update(r)
@@ -156,6 +166,32 @@ fn challenge_with_prefix(
         .chain_update(message)
         .finalize();
     <Scalar as Reduce<U256>>::reduce_bytes(&digest)
+}
+
+fn challenge_fresh(public: &[u8; 32], r: &[u8; 32], message: &[u8]) -> Scalar {
+    if let Ok(message) = message.try_into() {
+        <Scalar as Reduce<U256>>::reduce_bytes(&challenge_hash32(public, r, message).into())
+    } else {
+        challenge_with_prefix(&challenge_prefix(), public, r, message)
+    }
+}
+
+fn challenge_hash32(public: &[u8; 32], r: &[u8; 32], message: &[u8; 32]) -> [u8; 32] {
+    // Prefix already accounts for 64 bytes. The two remaining blocks contain
+    // r||P, then message||padding with the full 160-byte (1280-bit) length.
+    let mut blocks = [sha2::digest::core_api::Block::<Sha256>::default(); 2];
+    blocks[0][..32].copy_from_slice(r);
+    blocks[0][32..].copy_from_slice(public);
+    blocks[1][..32].copy_from_slice(message);
+    blocks[1][32] = 0x80;
+    blocks[1][56..].copy_from_slice(&1280u64.to_be_bytes());
+    let mut state = CHALLENGE_MIDSTATE;
+    sha2::compress256(&mut state, &blocks);
+    let mut digest = [0; 32];
+    for (out, word) in digest.chunks_exact_mut(4).zip(state) {
+        out.copy_from_slice(&word.to_be_bytes());
+    }
+    digest
 }
 
 fn store_prepared_item(

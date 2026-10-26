@@ -1,0 +1,36 @@
+{
+  "source_commit": "007d7c0e62289109404a1a6e6214aa2cd0a6a9eb",
+  "core_original_commit": "61d941e36b622725e37e2f1b86f7c1012bbb377d",
+  "core_private_cherry_pick": "0fd15bcd",
+  "candidate": "Fresh exact single Schnorr checked-Some(R) caller G8",
+  "status": "native correctness PASS; root actual Wasm pending",
+  "source": {
+    "crypto/algo/batch/src/schnorr_hints.rs": "06a10abcb2c4e4c81fefdc5f46f8a425851a1a47ff41fb8c180e7ec9822d023b"
+  },
+  "eligibility": "After existing shape, canonical/even/curve P/R hint checks, canonical s and exact challenge e; only r_point Some enters helper::<8>. None uses unchanged existing joint multiplication, final identity/parity/x checks.",
+  "work": "Fresh Q table created inside each individual invocation; no prior-call table/key/result state. Each supplied hint is rechecked. All-record fallback loop and errors unchanged. Independent equations have no batch coefficients.",
+  "tests": [
+    {
+      "suite": "batch wasm-msm-simd",
+      "passed": 33,
+      "failed": 0,
+      "log": "crypto/tmp/r11-single-g8-batch.log",
+      "sha256": "24fe0b663caead04878506ab628d1f189e21c43564515eaef24a97d50c7dfc41"
+    },
+    {
+      "suite": "secp256k1",
+      "passed": 58,
+      "failed": 0,
+      "log": "crypto/tmp/r11-single-g8-secp.log",
+      "sha256": "1da6494d208768aa69004f876b5d688c85aead563c9f117f58fea8354f5cf92b"
+    }
+  ],
+  "coverage": "19official vectors; both DirectField/Sec1, P-only/P+R; s=0; malformed/canonical/odd coordinates; arbitrary messages; cohorts1/8/32/100/128/500; complete fallback. Kernel independently tests G8/G12/identity/zero/full-width/split carry/opposite-Y.",
+  "comparison_patch": {
+    "path": "crypto/tmp/r11-single-g12-one-line.patch",
+    "sha256": "9d760a9067d3178aedfb21ecbdf10e4ec439cec845ad10adc590ec3997e7f7dd",
+    "scope": "Exactly one const argument8->12; identical existing endpoint/backend0/metadata/corpus; no runtime mode.",
+    "source_g12_sha256": "82253d13491638115ffb489594a4b509a9a2b5a09cf8fa8638bec489e0b59771"
+  },
+  "core_receipt": "/srv/shared/code/newstack/playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/schnorr-individual/receipt.json"
+}

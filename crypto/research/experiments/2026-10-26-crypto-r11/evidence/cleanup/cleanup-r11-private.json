@@ -1,0 +1,17 @@
+[
+  {
+    "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/target",
+    "bytes": 32102355,
+    "reason": "Completed private native cache only; final root native suite passes and all source/notes/logs/proofs are preserved"
+  },
+  {
+    "path": "playground/crypto-r11-20261026/schnorr/crypto/tmp/r11-native-target",
+    "bytes": 39290717,
+    "reason": "Completed private native cache only; final root native suite passes and all source/notes/logs/proofs are preserved"
+  },
+  {
+    "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-x-field-native",
+    "bytes": 63838225,
+    "reason": "Completed private native cache only; final root native suite passes and all source/notes/logs/proofs are preserved"
+  }
+]

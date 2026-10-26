@@ -11,10 +11,10 @@ use field::{a24_into, add_into, mul_into, square_into, sub_into};
 
 use crate::backend::serial::wasm_simd128::{
     field::Fe,
-    lanes::{pack, V},
+    lanes::{V, pack},
 };
 use crate::field::FieldElement;
-use core::sync::atomic::{compiler_fence, Ordering};
+use core::sync::atomic::{Ordering, compiler_fence};
 use subtle::ConstantTimeEq;
 use zeroize::{Zeroize, Zeroizing};
 
@@ -199,34 +199,57 @@ fn bit_mask(word: V, bit: u32) -> V {
     }
 }
 
+// Fixed public exponents, alternating caller-owned output and one guarded
+// temporary. Even powers require only one final field copy, never one per
+// square. Inputs/output are distinct borrows; all temporary state is erased.
 #[inline]
-fn square_n(mut x: Fe, n: usize) -> Fe {
-    for _ in 0..n {
-        x = x.square();
+fn square_n_into<const N: usize>(out: &mut Fe, input: &Fe) {
+    debug_assert!(N > 0);
+    square_into(out, input);
+    let mut temporary = SecretFields([Fe::zero()]);
+    for _ in 0..(N - 1) / 2 {
+        square_into(&mut temporary.0[0], out);
+        square_into(out, &temporary.0[0]);
     }
-    x
+    if N % 2 == 0 {
+        square_into(&mut temporary.0[0], out);
+        *out = temporary.0[0];
+    }
 }
 
-fn invert(x: &Fe) -> Fe {
-    // Exactly Dalek field.rs pow22501 + invert, with four independent lanes.
-    // The exponent is p-2, so zero maps to zero without a conditional branch.
-    let mut t = SecretFields([Fe::zero(); 10]);
-    t.0[0] = x.square();
-    t.0[1] = t.0[0].square().square();
-    t.0[2] = x.mul(&t.0[1]);
-    t.0[3] = t.0[0].mul(&t.0[2]);
-    t.0[4] = t.0[2].mul(&t.0[3].square());
-    t.0[5] = square_n(t.0[4], 5).mul(&t.0[4]);
-    t.0[6] = square_n(t.0[5], 10).mul(&t.0[5]);
-    t.0[7] = square_n(t.0[6], 20).mul(&t.0[6]);
-    t.0[8] = square_n(t.0[7], 10).mul(&t.0[5]);
-    t.0[9] = square_n(t.0[8], 50).mul(&t.0[8]);
-    t.0[7] = square_n(t.0[9], 100).mul(&t.0[9]);
-    t.0[8] = square_n(t.0[7], 50).mul(&t.0[8]);
-    square_n(t.0[8], 5).mul(&t.0[3])
+fn invert_into(out: &mut Fe, x: &Fe) {
+    // The same Dalek p-2 addition chain:254 squares and11 multiplies.
+    // Selected X-only kernels retain the closed R bound after every result.
+    // All exponents are positive, so inversion of zero remains zero.
+    let mut t = SecretFields([Fe::zero(); 11]);
+    let [t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, w] = &mut t.0;
+    square_into(t0, x);
+    square_n_into::<2>(t1, t0);
+    mul_into(t2, x, t1);
+    mul_into(t3, t0, t2);
+    square_into(w, t3);
+    mul_into(t4, t2, w);
+    square_n_into::<5>(w, t4);
+    mul_into(t5, w, t4);
+    square_n_into::<10>(w, t5);
+    mul_into(t6, w, t5);
+    square_n_into::<20>(w, t6);
+    mul_into(t7, w, t6);
+    square_n_into::<10>(w, t7);
+    mul_into(t8, w, t5);
+    square_n_into::<50>(w, t8);
+    mul_into(t9, w, t8);
+    square_n_into::<100>(w, t9);
+    mul_into(t7, w, t9);
+    square_n_into::<50>(w, t7);
+    mul_into(t6, w, t8);
+    square_n_into::<5>(w, t6);
+    mul_into(out, w, t3);
 }
 
-fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
+// The caller constructs guarded output storage before entering the ladder.
+// Write it before local guards drop, avoiding an aggregate return staging area.
+fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4], output: &mut [Fe; 2]) {
     for bytes in scalar.iter_mut() {
         bytes[0] &= 248;
         bytes[31] &= 127;
@@ -313,7 +336,12 @@ fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
         add_into(a, aa, d);
         mul_into(z2, e, a);
     }
-    (*x2, *z2)
+    // Copy vectors directly: aggregate Fe Copy can introduce an unguarded
+    // compiler staging buffer even though the destination is caller-guarded.
+    for i in 0..10 {
+        output[0].0[i] = x2.0[i];
+        output[1].0[i] = z2.0[i];
+    }
 }
 
 fn output(group: usize, x: &Fe, z_inverse: &Fe, output: &mut [[u8; 32]], valid: &mut [bool]) {
@@ -350,27 +378,18 @@ fn run(
     for group in 0..len.div_ceil(4) {
         let mut k = Zeroizing::new(core::array::from_fn(|lane| {
             let i = group * 4 + lane;
-            if i < len {
-                scalar(i)
-            } else {
-                [0u8; 32]
-            }
+            if i < len { scalar(i) } else { [0u8; 32] }
         }));
         let u = core::array::from_fn(|lane| {
             let i = group * 4 + lane;
-            if i < len {
-                public[i]
-            } else {
-                [9u8; 32]
-            }
+            if i < len { public[i] } else { [9u8; 32] }
         });
-        let projective = SecretFields({
-            let (x, z) = ladder(&mut k, u);
-            [x, z]
-        });
+        let mut projective = SecretFields([Fe::zero(); 2]);
+        ladder(&mut k, u, &mut projective.0);
         match inversion {
             Inversion::PerFour => {
-                let zi = SecretFields([invert(&projective.0[1])]);
+                let mut zi = SecretFields([Fe::zero()]);
+                invert_into(&mut zi.0[0], &projective.0[1]);
                 output(group, &projective.0[0], &zi.0[0], output_bytes, valid);
             }
             Inversion::Global => {
@@ -474,7 +493,9 @@ mod tests {
     fn vector_inverse_and_a24_match_scalar() {
         let x = [0u8, 1, 19, 255].map(|b| FieldElement::from_bytes(&[b; 32]));
         let f = Fe::from_fields(x.each_ref());
-        let inv = invert(&f).fields();
+        let mut inverse = Fe::zero();
+        invert_into(&mut inverse, &f);
+        let inv = inverse.fields();
         let mut scaled = Fe::zero();
         a24_into(&mut scaled, &f);
         let scaled = scaled.fields();

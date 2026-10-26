@@ -102,7 +102,7 @@
 @@ -4 +4 @@
 -use super::mul::{decompose_scalar, wnaf_128_vartime};
 +use super::mul::{GlvConstants, decompose_scalar, decompose_scalar_with_constants, wnaf_128_vartime};
-@@ -6,0 +7,18 @@
+@@ -6,0 +7,19 @@
 +mod window8;
 +mod fresh_tables;
 +pub use fresh_tables::NativeVerificationBatchWorkspace;
@@ -119,9 +119,10 @@
 +mod fresh;
 +mod msm;
 +mod schnorr_hints;
++mod schnorr_single;
 +pub use schnorr_hints::public_schnorr_lift_even_with_y;
 +pub use msm::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
-@@ -58,0 +77,144 @@
+@@ -58,0 +78,144 @@
 +fn digits_with_constants(
 +    k: &Scalar,
 +    l: &Scalar,
@@ -266,7 +267,7 @@
 +    }
 +}
 +
-@@ -146,0 +309,3 @@
+@@ -146,0 +310,3 @@
 +
 +mod simd4;
 +pub use simd4::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
@@ -21735,6 +21736,87 @@
 +    Some(AffinePoint::new(x, y))
 +}
 --- /dev/null
++++ vendor/k256/src/arithmetic/prepared/schnorr_single.rs
+@@ -0,0 +1,78 @@
++// SPDX-License-Identifier: Apache-2.0 OR MIT
++//! Fresh exact public Schnorr equations using the existing Jacobian formulas.
++//! No parsing, hashing, randomized aggregation or secret multiplication occurs.
++use super::super::public_jacobian::PublicJacobian;
++use super::generator_wide::public_generator_point;
++use super::pipeline::signed_wnaf_into;
++use super::{decompose_scalar, AffinePoint, NativeVerificationTable, ProjectivePoint, Scalar};
++use elliptic_curve::{group::prime::PrimeCurveAffine, scalar::IsHigh};
++
++#[path = "generator_wide_recode.rs"]
++mod recode;
++
++impl ProjectivePoint {
++    /// Check the exact public equation s*G-e*P=R, with fresh key preparation
++    /// inside this call. W selects the existing G8 or G12 prefix at compile
++    /// time; Q uses eight odd multiples and their endomorphism images.
++    ///
++    /// This is a variable-time equation helper, not a complete BIP340 parser.
++    /// The caller must already validate canonical/even/on-curve public and
++    /// nonce coordinates, canonical s, and the exact standard challenge e.
++    /// Typed points cannot import unchecked coordinates. Identity P/R reject;
++    /// s=0 and e=0 remain legal scalars and the exact equation decides validity.
++    /// No table, point, scalar or successful result is retained across calls.
++    pub fn verify_schnorr_equation_fresh_vartime<const W: usize>(
++        s: &Scalar,
++        public: &AffinePoint,
++        challenge: &Scalar,
++        nonce: &AffinePoint,
++    ) -> bool {
++        const {
++            assert!(matches!(W, 8 | 12));
++        }
++        if bool::from(public.is_identity()) || bool::from(nonce.is_identity()) {
++            return false;
++        }
++        let Ok(key) = crate::PublicKey::from_affine(*public) else {
++            return false;
++        };
++        let table = NativeVerificationTable::from_public_key(&key);
++        let mut g = [[0i16; 129]; 2];
++        let (a, b) = decompose_scalar(s);
++        for (row, component) in [a, b].into_iter().enumerate() {
++            let negative = bool::from(component.is_high());
++            let small = if negative { -component } else { component };
++            let bytes = small.to_bytes();
++            debug_assert!(bytes[..16].iter().all(|&byte| byte == 0));
++            recode::recode::<W>(
++                u64::from_be_bytes(bytes[24..].try_into().unwrap()),
++                u64::from_be_bytes(bytes[16..24].try_into().unwrap()),
++                negative,
++                &mut g[row],
++            );
++        }
++        let mut q = [[0i8; 129]; 2];
++        let (a, b) = decompose_scalar(&-*challenge);
++        signed_wnaf_into(a, &mut q[0]);
++        signed_wnaf_into(b, &mut q[1]);
++        let mut acc = PublicJacobian::IDENTITY;
++        for bit in (0..129).rev() {
++            acc = acc.double();
++            for term in 0..2 {
++                let digit = g[term][bit];
++                if digit != 0 {
++                    let odd = (digit.unsigned_abs() as usize - 1) / 2;
++                    acc = acc.add_affine(public_generator_point(2 * odd + term), digit < 0);
++                }
++            }
++            for term in 0..2 {
++                let digit = q[term][bit];
++                if digit != 0 {
++                    let odd = (digit.unsigned_abs() as usize - 1) / 2;
++                    acc = acc.add_affine(&table.points[8 * term + odd], digit < 0);
++                }
++            }
++        }
++        acc.matches_affine(nonce)
++    }
++}
+--- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4.rs
 @@ -0,0 +1,11 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
@@ -22953,7 +23035,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs
-@@ -0,0 +1,691 @@
+@@ -0,0 +1,694 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Four independent public Jacobian operations on the existing SIMD128 field.
 +//! Formulas and lazy bounds match the scalar public_jacobian module. Finite
@@ -23110,6 +23192,7 @@
 +
 +impl PublicSimdPoint4 {
 +    /// Four identity lanes.
++    #[inline(always)]
 +    pub fn identity() -> Self {
 +        Self {
 +            x: F4::zero(),
@@ -23288,6 +23371,7 @@
 +    }
 +
 +    /// Four copies of the established public dbl-2009-l formula.
++    #[inline(always)]
 +    pub fn double(&self) -> Self {
 +        if self.infinity == 15 {
 +            return *self;
@@ -23548,6 +23632,7 @@
 +
 +    /// Four established add-1998-cmo-2 operations with all public exceptional
 +    /// cases handled per lane, retaining X<=6,Y<=3,Z<=2 after any sequence.
++    #[inline(always)]
 +    pub fn add(&self, other: &Self) -> Self {
 +        if self.infinity == 15 {
 +            return *other;
@@ -25537,7 +25622,7 @@
 +];
 --- /dev/null
 +++ vendor/k256/src/arithmetic/public_jacobian.rs
-@@ -0,0 +1,182 @@
+@@ -0,0 +1,197 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Variable-time Jacobian arithmetic used only by public verification.
 +//!
@@ -25551,6 +25636,7 @@
 +//! and opposite points. Only validated affine points enter this module.
 +
 +use super::{AffinePoint, FieldElement, Scalar};
++use elliptic_curve::group::prime::PrimeCurveAffine;
 +
 +/// Private process-local public accumulator. The lazy-reduction invariants are
 +/// X magnitude <= 6, Y <= 3, and Z <= 2. Every multiplication/square operand is
@@ -25585,6 +25671,20 @@
 +            (self.x * square).normalize(),
 +            (self.y * square * inverse).normalize(),
 +        )
++    }
++
++    /// Compare a finite public result with a validated affine target without
++    /// inversion. Both coordinates are checked; opposite-Y points never match.
++    pub(super) fn matches_affine(&self, point: &AffinePoint) -> bool {
++        if self.infinity || bool::from(point.is_identity()) {
++            return false;
++        }
++        let zz = self.z.square();
++        if !bool::from((self.x + (point.x * zz).negate(1)).normalizes_to_zero()) {
++            return false;
++        }
++        let zzz = zz * self.z;
++        bool::from((self.y + (point.y * zzz).negate(1)).normalizes_to_zero())
 +    }
 +
 +    /// Public-input Jacobian addition,12M+4S. This is the same unscaled

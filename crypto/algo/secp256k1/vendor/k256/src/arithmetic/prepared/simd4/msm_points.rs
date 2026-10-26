@@ -154,6 +154,7 @@ pub struct PublicSimdPoint4 {
 
 impl PublicSimdPoint4 {
     /// Four identity lanes.
+    #[inline(always)]
     pub fn identity() -> Self {
         Self {
             x: F4::zero(),
@@ -332,6 +333,7 @@ impl PublicSimdPoint4 {
     }
 
     /// Four copies of the established public dbl-2009-l formula.
+    #[inline(always)]
     pub fn double(&self) -> Self {
         if self.infinity == 15 {
             return *self;
@@ -592,6 +594,7 @@ impl PublicSimdPoint4 {
 
     /// Four established add-1998-cmo-2 operations with all public exceptional
     /// cases handled per lane, retaining X<=6,Y<=3,Z<=2 after any sequence.
+    #[inline(always)]
     pub fn add(&self, other: &Self) -> Self {
         if self.infinity == 15 {
             return *other;

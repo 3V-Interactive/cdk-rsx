@@ -269,6 +269,55 @@
           "afterSha256": "c5ca02d0233e9d016d7a0ddf2dd96ae7b5667f8b408b469b130790e2fbe343d1"
         }
       }
+    },
+    {
+      "path": "simd128-x25519-r11.patch",
+      "sha256": "38887e81662cabe50d5b2ac6630e36194c5db0c8404f6ef6e1cf6d2024c9b3d9",
+      "scope": "X-only selected field kernel inlining, guarded PerFour inversion and caller-owned guarded vector-wise ladder output; arithmetic field bodies and Global suffix are unchanged. Shared Ed fields and public acceptance rules remain unchanged.",
+      "sourceReceipt": "X25519-R11-SOURCE.json",
+      "sourceReceiptSha256": "555b0a79c916033e94930a1b740008d147fc8ab8963e4c26df6bb70ce38c5a30",
+      "changedFiles": {
+        "src/montgomery/simd128.rs": {
+          "beforeSha256": "f64669b47d1b082ecb788ba0262aa3fb93d415c7e81979f2c78c4e8f428effa2",
+          "afterSha256": "560a840d9dedd2031d6c393879e4fc5173e51fea44289b6acae7a42158d019c5"
+        },
+        "src/montgomery/simd128/field.rs": {
+          "beforeSha256": "af82a1f5e88626823506c555adde0a7745a2ae9e8e49b940b98b3303649d1b57",
+          "afterSha256": "e99ec16fcb54c84fe5fb203cf961e128eef72a4fb6ba57c47f6cc9dacce4c852"
+        },
+        "tools/x25519-field/a24-proof.py": {
+          "beforeSha256": "41484a826dec201664f7ade53bb80be28e0aa862b0a6cd0ab887600a9f5e3818",
+          "afterSha256": "85be4f9f74e9819700e14e1b109c042ed2bf9ccb3b040c9361d2e8cdb6d49dbe"
+        },
+        "tools/x25519-field/r11/README.md": {
+          "beforeSha256": null,
+          "afterSha256": "f202a7883e1043d4cfa6353d85b98f446574e992c20f2a25b9d6f49d0d47122a"
+        },
+        "tools/x25519-field/r11/inline-receipt.json": {
+          "beforeSha256": null,
+          "afterSha256": "af04056f36d6defd4f3ac0a9c6861757b9f2ef3306d7381311de15095f83a96e"
+        },
+        "tools/x25519-field/r11/inversion-proof.json": {
+          "beforeSha256": null,
+          "afterSha256": "a6f3f6285c54f5b5bc2bf9d1e2cd308fc2554fac1a943cddc5a3aa4a7cab5698"
+        },
+        "tools/x25519-field/r11/inversion-receipt.json": {
+          "beforeSha256": null,
+          "afterSha256": "e0c6869639ded7f24efd4eb01634732e507ff4e4daf451a51d3b4edf21905aa8"
+        },
+        "tools/x25519-field/r11/invert-proof.py": {
+          "beforeSha256": null,
+          "afterSha256": "900d6870b7eb8368afd323ff6c0da35170e8a469cc4f031b64388f43f97facb0"
+        },
+        "tools/x25519-field/r11/ladder-output-receipt.json": {
+          "beforeSha256": null,
+          "afterSha256": "a66f222c71a379b0d45e96fd3b01779bd32a87786fd56686080054589b7677d3"
+        },
+        "tools/x25519-field/r11/ladder-vector-output-receipt.json": {
+          "beforeSha256": null,
+          "afterSha256": "d07e93f21744e660f056a32f997a83115d601c8c28aee9eebb2020f27a521356"
+        }
+      }
     }
   ],
   "compiledFilesVerified": 60,
@@ -327,8 +376,8 @@
     "src/lib.rs": "25581c147312ddcd6418608d02a3a0bb563a811cc49af5b385791d84399f14d4",
     "src/macros.rs": "2d848f7d36d69108f1ff0d641537c726bcefb40721f42ca2180176af14d081f3",
     "src/montgomery.rs": "bd530245bf70f1a436522cad618b4cd964483ea8f0e13633d13a9b0a5d36f2b0",
-    "src/montgomery/simd128.rs": "f64669b47d1b082ecb788ba0262aa3fb93d415c7e81979f2c78c4e8f428effa2",
-    "src/montgomery/simd128/field.rs": "af82a1f5e88626823506c555adde0a7745a2ae9e8e49b940b98b3303649d1b57",
+    "src/montgomery/simd128.rs": "560a840d9dedd2031d6c393879e4fc5173e51fea44289b6acae7a42158d019c5",
+    "src/montgomery/simd128/field.rs": "e99ec16fcb54c84fe5fb203cf961e128eef72a4fb6ba57c47f6cc9dacce4c852",
     "src/ristretto.rs": "ea4f8f8c3785a8ccf17013610582a8c73d59c60693cf5a6298030a10c142c352",
     "src/scalar.rs": "d60cd7ef2ef08072f9e073a43b3485a631dc732daf22054cceff00f96afaa4af",
     "src/traits.rs": "67dc6e016c53c69225200a8cd2e76f152783d23149a11b7306f5de7cff37d92c",
@@ -352,12 +401,20 @@
     "tools/x25519-field/square32-proof.json": "5faa40234b86938a546593a9ee4207baad67072fe20702841f95104b01561c36",
     "X25519-PAIRED-LIMB-SOURCE.json": "dddf7b917fef5107fa3da88b1dc87aa00091475383a2b695d2cecfa4ebe01beb",
     "tools/x25519-field/R10.md": "028926effa33f99d5281ebb8fda01446b166395445a340781b2a22f7bb088f90",
-    "tools/x25519-field/a24-proof.py": "41484a826dec201664f7ade53bb80be28e0aa862b0a6cd0ab887600a9f5e3818",
+    "tools/x25519-field/a24-proof.py": "85be4f9f74e9819700e14e1b109c042ed2bf9ccb3b040c9361d2e8cdb6d49dbe",
     "tools/x25519-field/r10-a24-native.json": "e70ae23da87d683cfba710473426fe852334d974564f6c5b82a38c3a08240a19",
     "tools/x25519-field/r10-a24-proof.json": "3ab11b318d32acd62d1b23efdbce4972d4086bcd1194d2ef03e87462f2d2314f",
     "tools/x25519-field/r10-carry-native.json": "3cfa9db95b2cda589479ad9ee294735aeedeef23d97ed58a04ead1d91bfbb531",
     "tools/x25519-field/r10-carry-proof.json": "22497ff7a08f4d50a213e3bdc4744ae1d84ddc143b7078b1e113164b79532854",
     "tools/x25519-field/r10-final-proof.json": "c5ca02d0233e9d016d7a0ddf2dd96ae7b5667f8b408b469b130790e2fbe343d1",
-    "X25519-R10-SOURCE.json": "ab09803124b9fac784bffac66a3d5be58062b5d1ca66c4fd53cbbf785fdda6c1"
+    "X25519-R10-SOURCE.json": "ab09803124b9fac784bffac66a3d5be58062b5d1ca66c4fd53cbbf785fdda6c1",
+    "tools/x25519-field/r11/README.md": "f202a7883e1043d4cfa6353d85b98f446574e992c20f2a25b9d6f49d0d47122a",
+    "tools/x25519-field/r11/inline-receipt.json": "af04056f36d6defd4f3ac0a9c6861757b9f2ef3306d7381311de15095f83a96e",
+    "tools/x25519-field/r11/inversion-proof.json": "a6f3f6285c54f5b5bc2bf9d1e2cd308fc2554fac1a943cddc5a3aa4a7cab5698",
+    "tools/x25519-field/r11/inversion-receipt.json": "e0c6869639ded7f24efd4eb01634732e507ff4e4daf451a51d3b4edf21905aa8",
+    "tools/x25519-field/r11/invert-proof.py": "900d6870b7eb8368afd323ff6c0da35170e8a469cc4f031b64388f43f97facb0",
+    "X25519-R11-SOURCE.json": "555b0a79c916033e94930a1b740008d147fc8ab8963e4c26df6bb70ce38c5a30",
+    "tools/x25519-field/r11/ladder-output-receipt.json": "a66f222c71a379b0d45e96fd3b01779bd32a87786fd56686080054589b7677d3",
+    "tools/x25519-field/r11/ladder-vector-output-receipt.json": "d07e93f21744e660f056a32f997a83115d601c8c28aee9eebb2020f27a521356"
   }
 }

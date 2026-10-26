@@ -23,6 +23,54 @@ fn fixed_challenge_tag_matches_literal_hash_and_original_challenge() {
     }
 }
 
+#[test]
+fn fixed32_challenge_midstate_and_digest_match_streaming_at_all_boundaries() {
+    let mut state = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+        0x5be0cd19,
+    ];
+    let mut block = sha2::digest::core_api::Block::<Sha256>::default();
+    block[..32].copy_from_slice(&CHALLENGE_TAG);
+    block[32..].copy_from_slice(&CHALLENGE_TAG);
+    sha2::compress256(&mut state, core::slice::from_ref(&block));
+    assert_eq!(state, CHALLENGE_MIDSTATE);
+    for seed in 0..256u32 {
+        let public: [u8; 32] = Sha256::digest(seed.to_le_bytes()).into();
+        let r: [u8; 32] = Sha256::digest(public).into();
+        for len in [
+            0, 1, 31, 32, 33, 55, 56, 57, 63, 64, 65, 119, 120, 121, 255, 256, 257, 511, 512, 513,
+            2048, 8192,
+        ] {
+            if seed >= 8 && len != 32 {
+                continue;
+            }
+            let message = vec![seed as u8; len];
+            let digest = tagged(b"BIP0340/challenge")
+                .chain_update(r)
+                .chain_update(public)
+                .chain_update(&message)
+                .finalize();
+            let expected = <Scalar as Reduce<U256>>::reduce_bytes(&digest);
+            assert_eq!(challenge_fresh(&public, &r, &message), expected);
+            assert_eq!(
+                challenge_with_prefix(&challenge_prefix(), &public, &r, &message),
+                expected
+            );
+            if len == 32 {
+                let actual = challenge_hash32(&public, &r, message.as_slice().try_into().unwrap());
+                assert_eq!(actual[..], digest[..]);
+                if seed < 16 {
+                    let encoded = actual
+                        .iter()
+                        .map(|byte| std::format!("{byte:02x}"))
+                        .collect::<std::string::String>();
+                    std::println!("fixed32_noble {seed} {encoded}");
+                }
+            }
+        }
+    }
+}
+
 struct Vector {
     public: Vec<u8>,
     message: Vec<u8>,
