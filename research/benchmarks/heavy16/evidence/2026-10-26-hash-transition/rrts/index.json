@@ -1,0 +1,23 @@
+{
+  "scope": "Exact compact audit copies; original raw traces/artifacts remain local. Heap verifier revision is preserved separately.",
+  "files": [
+    {
+      "original_path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/before/rrts-heavy16/heavy16-audit.json",
+      "copy": "before-audit.json",
+      "bytes": 5437,
+      "sha256": "b32e98dbfd7ca3a660d03ada2d6eead043d6fd48368741e9c864ff8ff439615c"
+    },
+    {
+      "original_path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/after/rrts-heavy16/heavy16-audit.json",
+      "copy": "after-audit.json",
+      "bytes": 5380,
+      "sha256": "c354dd2f8fab576c7bbe05759786189014f7d420cc8a20dc71a0afb1233a6677"
+    },
+    {
+      "original_path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/rrts-matched-comparison.json",
+      "copy": "matched-comparison.json",
+      "bytes": 4934,
+      "sha256": "b9ba970f8a0d7b7db7d76980e6cf330371b870d3a034be8cfc697c6e7864f2bd"
+    }
+  ]
+}

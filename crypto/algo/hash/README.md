@@ -6,6 +6,13 @@ BLAKE2s-256 hash/keyed MAC and the pinned BLAKE3 implementation. Algorithms
 borrow inputs; outputs are fixed arrays or caller-provided slices. None needs
 an allocator. `baseline` exposes independently maintained RustCrypto controls.
 
+`sha256_simd4::{sha2564, Sha256x4}` groups four independent standard SHA-256
+messages. `sha256_sms4::{sha256_sms4, Sha256Sms4}` schedules consecutive blocks
+of a long message while preserving serial chaining. The default short-stream
+kernel stays scalar. See the [API guide](../../SHA256.md) for choosing a path
+and the [qualified measurements](../../research/benchmarks/2026-10-26-sha256-simd.md)
+for complete instruction/page costs, standard vectors and emitted wipe checks.
+
 `Sha256::update` and `Sha512::update` borrow full blocks directly and retain one
 partial block. `digest` does not consume a stream; `finalize` does. HMAC keys
 prepare inner/outer chaining states once; `.stream()` creates an independent
