@@ -72,7 +72,7 @@ impl<Ops> Workflow<Ops> { pub fn new(operations: Ops) -> Self { Self { operation
 #[allow(unused_variables)] impl<Ops: Bindings> flow::Definition for Workflow<Ops> {
 type Data = Progress; type Error = Error;
 const ID: &'static str = WORKFLOW_ID; const VERSION: u32 = DEFINITION_VERSION; const START: u32 = START;
-const SIGNATURE:Option<[u8;32]>=Some([172, 17, 143, 181, 181, 130, 239, 69, 41, 14, 229, 210, 211, 57, 5, 251, 71, 84, 71, 116, 189, 40, 135, 210, 86, 182, 55, 176, 39, 180, 223, 125]);
+const SIGNATURE:Option<[u8;32]>=Some([96, 207, 159, 162, 40, 56, 159, 173, 189, 150, 53, 36, 14, 227, 142, 238, 229, 173, 52, 87, 178, 141, 20, 197, 108, 117, 221, 125, 82, 4, 106, 0]);
 fn kind(&self, node:u32)->flow::NodeKind { match node {
 2 => flow::NodeKind::Local,
 4 => flow::NodeKind::Remote,
