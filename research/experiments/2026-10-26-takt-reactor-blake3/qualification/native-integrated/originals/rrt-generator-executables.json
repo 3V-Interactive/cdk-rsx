@@ -1,0 +1,82 @@
+[
+  {
+    "test_target": "coordination",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/c51ec7e01d0a5f7f/out/coordination-c51ec7e01d0a5f7f",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17222536,
+    "sha256": "27404dd6fe0ac8129d4cfd4263882df7c6b0be53f6b3adc69daba74c732d9b4d",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  },
+  {
+    "test_target": "fuzz",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/3f95039fe0a504f5/out/fuzz-3f95039fe0a504f5",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17573976,
+    "sha256": "6aae60a1cc03cedeb7c5f4676842e2ca152512768f773f7b959cc353505aed6a",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  },
+  {
+    "test_target": "generated",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/e8db1460c62ce000/out/generated-e8db1460c62ce000",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17194896,
+    "sha256": "a742dd0123c726d96fd6dc357c14061f9e416d10e00c158d79c226cbb5eac3dc",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  },
+  {
+    "test_target": "handler",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/3308ec31171aa54f/out/handler-3308ec31171aa54f",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17182904,
+    "sha256": "f9d4d195a3e38af0dcf26f6e24c6546965bae797bd6d367d1ed2f5670663dd70",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  },
+  {
+    "test_target": "heap",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/48613a20dc456ad3/out/heap-48613a20dc456ad3",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17012328,
+    "sha256": "ffdd2e03b1b45ec1f7dc355ea99a375db3cc4d7324d7021c222a3b8ddab7c80f",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  },
+  {
+    "test_target": "inspection",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/d39fd895b65e7632/out/inspection-d39fd895b65e7632",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17313776,
+    "sha256": "df5912865d99c7758b37171ee96c42f78eeca214baa8d3b272dd54c91b92c688",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  },
+  {
+    "test_target": "recipes",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/2affbf71085df48d/out/recipes-2affbf71085df48d",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17248392,
+    "sha256": "b8d1cf76ab3ee21edad0b88d20e395f8969a2c2757b552141c11d8cc05889b4c",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  },
+  {
+    "test_target": "remote",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/0958223de81f800d/out/remote-0958223de81f800d",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17273384,
+    "sha256": "a014154044575a6bb183b50da9944c56b0be6887f409f0c9a7dcc47e370e1b5b",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  },
+  {
+    "test_target": "state_names",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/583cc32e3f1d78e2/out/state_names-583cc32e3f1d78e2",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17009600,
+    "sha256": "e8872491963f03e2663abec5233f2b307c7ee6eee9c917ea4dab327a403440bb",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  },
+  {
+    "test_target": "validation",
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/e11120fa37bbb973/out/validation-e11120fa37bbb973",
+    "cwd": "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator",
+    "bytes": 17329704,
+    "sha256": "72699e24c52ab82555cc5442cfd2a5c4f1747c6592f7434462b5966a15704d30",
+    "compiled_under": "rrt-focused: Cargo locked/offline finished the initial test profile before entering trybuild; executable mtime precedes that attempt completion."
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "scope": "Integrated native correctness only, separate immutable failed and corrected phases. No IC execution or performance evidence in this packet.",
+  "requested_main_baseline": "0724e8681312bdb74fbdf601a8f3b062085217a5",
+  "actual_pre_fix_compilation_source": "4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0",
+  "actual_post_fix_compilation_source": "bb26d3700e60618298925dd9b05b0ba75a9fe63d",
+  "sdk_source": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "fixture_regeneration_private_commit": "52c31853de8a246486e2b2f037c1c0df04960f71",
+  "fixture_correction_integrated_commit": "bb26d3700e60618298925dd9b05b0ba75a9fe63d",
+  "compiler_identity": "originals/toolchain.txt",
+  "source_inventory_before": "originals/source-before.json",
+  "source_inventory_after": "originals/source-after-fixture-correction.json",
+  "source_inventory_file_count": 599,
+  "source_delta": "Exactly26generatedfixture SIGNATURE lines; all other source/config hashes equal. Actual JSON/bindings/source-map hashes and real owner CLI identities are in the immutable fixture-regeneration receipts.",
+  "pre_fix_phase": {
+    "passed": 108,
+    "failed": 9,
+    "index": "originals/before-fixture-correction-index.json",
+    "all_failure_differences": "SIGNATURE constants only; originals/rrt-fixture-failure-inventory.json and full logs retain exact values."
+  },
+  "effective_corrected_scope": {
+    "rrt": 59,
+    "rrts": 54,
+    "hrrt_unchanged_inputs": 27,
+    "total_passed": 140,
+    "failed": 0,
+    "compiler_UI_harnesses_omitted": 2,
+    "compiler_UI_fixture_cases_not_claimed": 10
+  },
+  "hrrt_attribution": "HRRT27checks were completed before fixture correction; all its source/config/dependency inputs in the snapshot remain byte-identical because only26RRT/RRtsgeneratedfixture SIGNATURE lines changed. HRRTresults are carried forward without rerunning unchanged tests.",
+  "original_final_receipt_sha256": "29368a287473684a0c49a5815ac30d511b70da047f45d1063c6de58e0b249c9d",
+  "source_known_generation_receipts": [
+    "fixture-regeneration/regenerated.json",
+    "fixture-regeneration/checked.json",
+    "fixture-regeneration/independent-noble.json"
+  ],
+  "original_private_rechain_packet": "research/experiments/2026-10-26-rechain-hash-transition/; unchanged by this work"
+}

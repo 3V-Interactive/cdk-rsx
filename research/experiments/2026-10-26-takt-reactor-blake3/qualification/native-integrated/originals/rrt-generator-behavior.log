@@ -1,0 +1,52 @@
+warning: unused workspace dependency `candid`
+  --> Cargo.toml:42:1
+   |
+42 | candid = { package = "cdk-rsx-candid", path = "../cdk-rsx/ver1/crates/cdk-rsx-candid", version = "=0.10.38" }
+   | ^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `candid`
+warning: workspace (manifest) generated 1 warning
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling ic_principal v0.1.5
+   Compiling cdk-rsx-memory-abi v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-memory-abi)
+   Compiling cdk-rsx-engine-nyxus v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus)
+   Compiling cdk-rsx-engine-hylix v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-engine-hylix)
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-timers)
+   Compiling cdk-rsx-collections v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-collections)
+   Compiling cdk-rsx-store v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-store)
+   Compiling cdk-rsx-common v0.1.0 (/srv/shared/code/newstack/rrt/crates/cdk-rsx-common)
+   Compiling cdk-rsx v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx)
+   Compiling cdk-rsx-reactor v0.1.0 (/srv/shared/code/newstack/rrt/crates/cdk-rsx-reactor)
+   Compiling cdk-rsx-takt v0.1.0 (/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt)
+   Compiling cdk-rsx-takt-generator v0.1.0 (/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator)
+warning: function `dataBytes` should have a snake case name
+  --> crates/cdk-rsx-takt-generator/tests/remote.rs:58:12
+   |
+58 |     pub fn dataBytes(value: &memory::Progress) -> usize {
+   |            ^^^^^^^^^ help: convert the identifier to snake case: `data_bytes`
+   |
+   = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: function `errorBytes` should have a snake case name
+  --> crates/cdk-rsx-takt-generator/tests/remote.rs:61:12
+   |
+61 |     pub fn errorBytes(value: &memory::Error) -> usize {
+   |            ^^^^^^^^^^ help: convert the identifier to snake case: `error_bytes`
+
+warning: constant `policy` should have an upper case name
+  --> crates/cdk-rsx-takt-generator/tests/remote.rs:64:15
+   |
+64 |     pub const policy: flow::Policy<memory::Error> = flow::Policy {
+   |               ^^^^^^
+   |
+   = note: `#[warn(non_upper_case_globals)]` (part of `#[warn(nonstandard_style)]`) on by default
+help: convert the identifier to upper case
+   |
+64 -     pub const policy: flow::Policy<memory::Error> = flow::Policy {
+64 +     pub const POLICY: flow::Policy<memory::Error> = flow::Policy {
+   |
+
+warning: `cdk-rsx-takt-generator` (test "remote") generated 3 warnings (run `cargo fix --test "remote" -p cdk-rsx-takt-generator` to apply 1 suggestion)

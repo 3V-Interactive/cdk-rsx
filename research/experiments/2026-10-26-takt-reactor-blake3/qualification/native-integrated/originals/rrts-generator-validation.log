@@ -1,0 +1,47 @@
+warning: unused workspace dependency `cdk-rsx-sys`
+  --> Cargo.toml:22:1
+   |
+22 | cdk-rsx-sys = { path = "../cdk-rsx/ver1/crates/cdk-rsx-sys" }
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `cdk-rsx-sys`
+warning: workspace (manifest) generated 1 warning
+   Compiling cdk-rsx-rrts-common v0.1.0 (/srv/shared/code/newstack/rrts/crates/cdk-rsx-rrts-common)
+   Compiling cdk-rsx-rrts-takt-generator v0.1.0 (/srv/shared/code/newstack/rrts/crates/cdk-rsx-rrts-takt-generator)
+   Compiling cdk-rsx-rrts-reactor v0.1.0 (/srv/shared/code/newstack/rrts/crates/cdk-rsx-rrts-reactor)
+   Compiling cdk-rsx-rrts-takt v0.1.0 (/srv/shared/code/newstack/rrts/crates/cdk-rsx-rrts-takt)
+warning: method `share` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/cell.rs:10:19
+   |
+ 8 | impl<T: HylixValue> Cell<T> {
+   | --------------------------- method in this implementation
+ 9 |     pub(crate) fn new(value:T)->Self { Self { value:cdk_rsx_collections::hylix::SharedCell::new(value) } }
+10 |     pub(crate) fn share(&self)->Self { Self { value:self.value.share() } }
+   |                   ^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `range` is never used
+  --> crates/cdk-rsx-rrts-takt/src/memory/node_table.rs:84:19
+   |
+10 | impl<D: PayloadContract, E: PayloadContract> NodeTable<D, E> {
+   | ------------------------------------------------------------ method in this implementation
+...
+84 |     pub(crate) fn range(&self, range: impl RangeBounds<u32>) -> impl Iterator<Item = Read<'_, Node<D, E>>> {
+   |                   ^^^^^
+
+warning: `cdk-rsx-rrts-takt` (lib) generated 2 warnings
+    Finished `test` profile [unoptimized] target(s) in 13.29s
+     Running tests/validation.rs (rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/e702a55c03ac45fa/out/validation-e702a55c03ac45fa)
+
+running 6 tests
+test exact_workflow_filename_contract ... ok
+test strict_json_and_duplicate_decoded_keys ... ok
+test target_bindings_reject_unused_ports ... ok
+test definition_fingerprint_tracks_semantic_graph_and_target_binding_changes ... ok
+test all_registered_source_workflows_remain_valid_format_one ... ok
+test source_validation_corpus ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

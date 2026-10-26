@@ -1,0 +1,112 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "rrt/Cargo.toml",
+    "-p",
+    "cdk-rsx-rechain",
+    "-p",
+    "cdk-rsx-takt-generator",
+    "--locked",
+    "--offline",
+    "-j4"
+  ],
+  "cwd": "/srv/shared/code/newstack",
+  "started_at": "2026-10-26T19:48:08.198352+00:00",
+  "source_head_start": "4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0",
+  "target": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target",
+  "profile": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "cache_stop_threshold_bytes": 625000000,
+  "native_only": true,
+  "physical_target_samples": [
+    {
+      "at": "2026-10-26T19:48:08.202151+00:00",
+      "bytes": 4096
+    },
+    {
+      "at": "2026-10-26T19:48:10.215210+00:00",
+      "bytes": 25612288
+    },
+    {
+      "at": "2026-10-26T19:48:12.226292+00:00",
+      "bytes": 60108800
+    },
+    {
+      "at": "2026-10-26T19:48:14.238444+00:00",
+      "bytes": 105766912
+    },
+    {
+      "at": "2026-10-26T19:48:16.250387+00:00",
+      "bytes": 135143424
+    },
+    {
+      "at": "2026-10-26T19:48:18.262820+00:00",
+      "bytes": 159232000
+    },
+    {
+      "at": "2026-10-26T19:48:20.275527+00:00",
+      "bytes": 194801664
+    },
+    {
+      "at": "2026-10-26T19:48:22.288494+00:00",
+      "bytes": 226713600
+    },
+    {
+      "at": "2026-10-26T19:48:24.301324+00:00",
+      "bytes": 247111680
+    },
+    {
+      "at": "2026-10-26T19:48:26.314560+00:00",
+      "bytes": 275288064
+    },
+    {
+      "at": "2026-10-26T19:48:28.328250+00:00",
+      "bytes": 445104128
+    },
+    {
+      "at": "2026-10-26T19:48:30.352191+00:00",
+      "bytes": 581980160
+    },
+    {
+      "at": "2026-10-26T19:48:32.375957+00:00",
+      "bytes": 686706688
+    }
+  ],
+  "resource_stop": "Private target approached 700MB ceiling; stop and coordinate before more Cargo work.",
+  "exit_code": -2,
+  "finished_at": "2026-10-26T19:48:32.382604+00:00",
+  "source_head_end": "4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0",
+  "log_sha256": "8b5bd884bd6a3c69e6788ec9fd2de7d1a3a58d413d3004a9ea31d5a454349d1f",
+  "test_result_lines": [
+    "test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "test_executables": [
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rechain/9830304b6d16c3a0/out/cdk_rsx_rechain-9830304b6d16c3a0",
+      "bytes": 4858744,
+      "sha256": "ad13ad8ba9583725432d642b8272bd9ac2f024f885f0c554c36db7ef5329a4d2"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/1f674a430fd15f3c/out/cdk_rsx_takt_generator-1f674a430fd15f3c",
+      "bytes": 1606400,
+      "sha256": "02669dc205003608eeca2b2da302006b89b7fff0c68d28d47970fd8c3d128b1a"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/2a044aa759c54c9d/out/takt_gen-2a044aa759c54c9d",
+      "bytes": 1077744,
+      "sha256": "331e1a4fe81888fc88e1c112b9327f5e4a541a13373226de7cfb529d3ccd517f"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/bd113c3a627d761f/out/compiler-bd113c3a627d761f",
+      "bytes": 5716160,
+      "sha256": "c15f95cb8efedcf0e189a88da07d28e4e9c6a3edbb505eeb2c73182cfd692203"
+    }
+  ]
+}

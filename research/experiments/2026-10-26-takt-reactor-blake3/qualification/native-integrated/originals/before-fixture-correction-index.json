@@ -1,0 +1,165 @@
+{
+  "phase": "Integrated main before generator fixture correction",
+  "summary": "before-fixture-correction.json",
+  "passed": 108,
+  "failed": 9,
+  "failure_classification": "All9 observed RRTgenerator equality failures differ only in generated SIGNATURE constants; no other assertion failure observed. Compiler UI phase incomplete under resourceguard.",
+  "source_head": "4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0",
+  "sdk_source": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "native_execution": "Complete and stopped for root Heavy window; no active Cargo/testrunner owned by this lane.",
+  "cache_status": "Private target retained temporarily for read-only RRT/RRts CLIborrow by Taktregeneration owner; do not retire while borrowed.",
+  "files": {
+    "before-fixture-correction.json": {
+      "bytes": 79388,
+      "sha256": "34cf452683d52786bd725b37d58f7539f3e5586eaca14334db5d140e2ed6584d"
+    },
+    "cache-retirements.json": {
+      "bytes": 3851,
+      "sha256": "5b37a912959ae121f75c4909072412e135a13d54d4277e4d61828a2f642963ec"
+    },
+    "hrrt-Cargo.lock": {
+      "bytes": 32993,
+      "sha256": "6288bd603c39aef75b166300ce61d4f8c8ed7334c749507ae6b517ed1d3843ac"
+    },
+    "hrrt-focused.json": {
+      "bytes": 5650,
+      "sha256": "64294d1a3baede168f7dad6fc36636a42e40d2bc1ae6bad830d87ee0b9cdd7ff"
+    },
+    "hrrt-focused.log": {
+      "bytes": 6798,
+      "sha256": "143c1396275e3ba8a2b378e271449ec99c9d7eb74ef10749111bb067da58f8c2"
+    },
+    "incomplete-ui-attempt/.lock": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "incomplete-ui-attempt/Cargo.lock": {
+      "bytes": 30139,
+      "sha256": "90f8c7746dca155f3cc0de62e6e4342b8fc129ef45cf1298b4ddce2a7f9199f1"
+    },
+    "incomplete-ui-attempt/Cargo.toml": {
+      "bytes": 2764,
+      "sha256": "2d28fde3d312e714b3acc601387de119c4fcab2b0cfec12d967c800e893b1d8d"
+    },
+    "incomplete-ui-attempt/main.rs": {
+      "bytes": 64,
+      "sha256": "be6cb2790d5fc2c807fc9d121f817f199d0ed8a5e271bf3bf314a13315277858"
+    },
+    "rrt-Cargo.lock": {
+      "bytes": 42986,
+      "sha256": "527c5e4a555f696f44d6d6ba2ac38d2077e9b07286ff44bda4918cbd97db60b4"
+    },
+    "rrt-fixture-failure-inventory-initial.json": {
+      "bytes": 5058,
+      "sha256": "81759157796eea570146b25a3d4ab4620ef9d3b98532b54fcea013ca5e2930e1"
+    },
+    "rrt-fixture-failure-inventory.json": {
+      "bytes": 5058,
+      "sha256": "81759157796eea570146b25a3d4ab4620ef9d3b98532b54fcea013ca5e2930e1"
+    },
+    "rrt-focused.json": {
+      "bytes": 3814,
+      "sha256": "0be09140564b9a2b727a8b71a3b4796e02f09a833f2ac3784cc1bcb04d5f0d5a"
+    },
+    "rrt-focused.log": {
+      "bytes": 17988,
+      "sha256": "8b5bd884bd6a3c69e6788ec9fd2de7d1a3a58d413d3004a9ea31d5a454349d1f"
+    },
+    "rrt-generator-behavior.json": {
+      "bytes": 2887,
+      "sha256": "d48c091af0611367ee5e7a51d9d90ad3cc85d0837b2bba39059271d3ffe0e4c7"
+    },
+    "rrt-generator-behavior.log": {
+      "bytes": 2963,
+      "sha256": "bdcce09e3f2062eb141bc16ee8a284132ea3187018ac2213d0e506a0e95910a0"
+    },
+    "rrt-generator-binaries.json": {
+      "bytes": 1576,
+      "sha256": "cd119ac0db1e71c1df0cf82e94005175acf3ca82aebcb353204d26f8e4e17040"
+    },
+    "rrt-generator-binaries.log": {
+      "bytes": 15010,
+      "sha256": "d5c2c33684cb921ec65a87f7c3288a3bc5b86a8348a23f772cc5780aae621333"
+    },
+    "rrt-generator-executables.json": {
+      "bytes": 5943,
+      "sha256": "3242e86e78e0edc73a43c7c4d4ab913c3dd9126642bba653a900e2fe569d38b4"
+    },
+    "rrt-generator-remaining-executables.json": {
+      "bytes": 5341,
+      "sha256": "13979d0d9476127356a1410ded5e6446cf57c195093000badce18c8d24bd3495"
+    },
+    "rrt-generator-remaining-results.json": {
+      "bytes": 4185,
+      "sha256": "27a2f2889f0b367de3996f55b42312a8e3af93971685fcb849579a4614597984"
+    },
+    "rrt-generator-remaining.json": {
+      "bytes": 5224,
+      "sha256": "60dcbb667461677bd45765351eac0ee68e6ed8e13262b3b0c1f5fb22103b2a71"
+    },
+    "rrt-generator-remaining.log": {
+      "bytes": 198681,
+      "sha256": "69a1fc487ef847781f64f17d6e883ddc0c3ebe2d8bc43a403b4665ee98938e49"
+    },
+    "rrt-rechain-docs.json": {
+      "bytes": 2397,
+      "sha256": "f9c3336312fdd3a74b207073baa3afb19f2783af6b66da91da63cc93940d8f39"
+    },
+    "rrt-rechain-docs.log": {
+      "bytes": 2692,
+      "sha256": "570bd076a692704c276fd619cb516dae551364e747e710fbccbe1ad0b72e53e3"
+    },
+    "rrts-Cargo.lock": {
+      "bytes": 42044,
+      "sha256": "2fe2d8bfc6ab3e8530d594aee5b3b23b7c7e06bd7b4e3042d7b427b962a3f3ee"
+    },
+    "rrts-cli-borrow.json": {
+      "bytes": 488,
+      "sha256": "2df83d8e697751874c70d594c3bcd6e7bc9ebc0161f460242cdef23bb1c55658"
+    },
+    "rrts-generator-validation.json": {
+      "bytes": 4858,
+      "sha256": "fa691c895c0a31b79a806304e38a515ba995133c2d55663788903fab713dbfdf"
+    },
+    "rrts-generator-validation.log": {
+      "bytes": 2458,
+      "sha256": "07651637b816363fa5d655be89590c846b97a510ccb01d9d0944e6ac61294945"
+    },
+    "rrts-rechain.json": {
+      "bytes": 3934,
+      "sha256": "fc69b13ce8bb456dc5c0a842300efff216637d26a5dc6361feae8262b44b5b43"
+    },
+    "rrts-rechain.log": {
+      "bytes": 4673,
+      "sha256": "be8043b5c3be1b33a04da32526cb2ffc3a2f492187143df8d9b53c58000a69d0"
+    },
+    "run-native.py": {
+      "bytes": 3530,
+      "sha256": "3a6a626bafc51e261b0e49757278e23ad4711f766f734ee003efd19cd161ac22"
+    },
+    "run-test-binaries-continue.py": {
+      "bytes": 850,
+      "sha256": "ee8f273962958f9c34b312641c97d3d3bdaeffafa3d22242e9b6c02f39c94063"
+    },
+    "run-test-binaries.py": {
+      "bytes": 481,
+      "sha256": "5564de72c874bb12a3bfcb0798f1daffb3e037b1a23b20e2d4e5292c8541056d"
+    },
+    "runner-attempt1.py": {
+      "bytes": 3242,
+      "sha256": "8252180f89313f8e2bb16d0ee7d102613f7519a10972ab07e7db66d9913250b6"
+    },
+    "runner-attempt2.py": {
+      "bytes": 3320,
+      "sha256": "baff2e5e5d313ad110744395dfa603cfa369e6b8a3901c429abf8022fc252dd1"
+    },
+    "source-before.json": {
+      "bytes": 76618,
+      "sha256": "f3d5e31ae4482ef1f6100646b9becc327f0689e6924b412fbb5a04257290e52a"
+    },
+    "toolchain.txt": {
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    }
+  }
+}

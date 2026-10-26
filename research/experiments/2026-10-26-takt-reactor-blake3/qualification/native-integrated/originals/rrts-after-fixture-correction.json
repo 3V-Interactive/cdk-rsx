@@ -1,0 +1,282 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "rrts/Cargo.toml",
+    "-p",
+    "cdk-rsx-rrts-rechain",
+    "-p",
+    "cdk-rsx-rrts-takt-generator",
+    "--locked",
+    "--offline",
+    "-j4",
+    "--",
+    "--skip",
+    "rustc_checks_real_owned_carriers_and_generated_connections"
+  ],
+  "cwd": "/srv/shared/code/newstack",
+  "started_at": "2026-10-26T20:06:19.326902+00:00",
+  "source_head_start": "bb26d3700e60618298925dd9b05b0ba75a9fe63d",
+  "target": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target",
+  "profile": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "cache_stop_threshold_bytes": 1000000000,
+  "minimum_disk_free_bytes": 629145600,
+  "native_only": true,
+  "launcher_sha256": "3a6a626bafc51e261b0e49757278e23ad4711f766f734ee003efd19cd161ac22",
+  "physical_target_samples": [
+    {
+      "at": "2026-10-26T20:06:19.346231+00:00",
+      "bytes": 756228096,
+      "disk_free_bytes": 1150205952
+    },
+    {
+      "at": "2026-10-26T20:06:19.863842+00:00",
+      "bytes": 756731904,
+      "disk_free_bytes": 1149693952
+    },
+    {
+      "at": "2026-10-26T20:06:20.381656+00:00",
+      "bytes": 776183808,
+      "disk_free_bytes": 1130430464
+    },
+    {
+      "at": "2026-10-26T20:06:20.900260+00:00",
+      "bytes": 776003584,
+      "disk_free_bytes": 1130409984
+    },
+    {
+      "at": "2026-10-26T20:06:21.418288+00:00",
+      "bytes": 776830976,
+      "disk_free_bytes": 1129578496
+    },
+    {
+      "at": "2026-10-26T20:06:21.936019+00:00",
+      "bytes": 776835072,
+      "disk_free_bytes": 1129537536
+    },
+    {
+      "at": "2026-10-26T20:06:22.453177+00:00",
+      "bytes": 776835072,
+      "disk_free_bytes": 1129537536
+    },
+    {
+      "at": "2026-10-26T20:06:22.970324+00:00",
+      "bytes": 776835072,
+      "disk_free_bytes": 1129537536
+    },
+    {
+      "at": "2026-10-26T20:06:23.486829+00:00",
+      "bytes": 776835072,
+      "disk_free_bytes": 1129480192
+    },
+    {
+      "at": "2026-10-26T20:06:24.003912+00:00",
+      "bytes": 776835072,
+      "disk_free_bytes": 1129480192
+    },
+    {
+      "at": "2026-10-26T20:06:24.521298+00:00",
+      "bytes": 776835072,
+      "disk_free_bytes": 1129480192
+    },
+    {
+      "at": "2026-10-26T20:06:25.038552+00:00",
+      "bytes": 778412032,
+      "disk_free_bytes": 1127825408
+    },
+    {
+      "at": "2026-10-26T20:06:25.556373+00:00",
+      "bytes": 782471168,
+      "disk_free_bytes": 1123766272
+    },
+    {
+      "at": "2026-10-26T20:06:26.073552+00:00",
+      "bytes": 786587648,
+      "disk_free_bytes": 1119649792
+    },
+    {
+      "at": "2026-10-26T20:06:26.591304+00:00",
+      "bytes": 786591744,
+      "disk_free_bytes": 1119645696
+    },
+    {
+      "at": "2026-10-26T20:06:27.108862+00:00",
+      "bytes": 786591744,
+      "disk_free_bytes": 1119645696
+    },
+    {
+      "at": "2026-10-26T20:06:27.626371+00:00",
+      "bytes": 786591744,
+      "disk_free_bytes": 1119645696
+    },
+    {
+      "at": "2026-10-26T20:06:28.143879+00:00",
+      "bytes": 787841024,
+      "disk_free_bytes": 1118396416
+    },
+    {
+      "at": "2026-10-26T20:06:28.661170+00:00",
+      "bytes": 790745088,
+      "disk_free_bytes": 1115492352
+    },
+    {
+      "at": "2026-10-26T20:06:29.178792+00:00",
+      "bytes": 795836416,
+      "disk_free_bytes": 1110388736
+    },
+    {
+      "at": "2026-10-26T20:06:29.695384+00:00",
+      "bytes": 795848704,
+      "disk_free_bytes": 1110388736
+    },
+    {
+      "at": "2026-10-26T20:06:30.212804+00:00",
+      "bytes": 795848704,
+      "disk_free_bytes": 1110384640
+    },
+    {
+      "at": "2026-10-26T20:06:30.730590+00:00",
+      "bytes": 797753344,
+      "disk_free_bytes": 1108480000
+    },
+    {
+      "at": "2026-10-26T20:06:31.248547+00:00",
+      "bytes": 797753344,
+      "disk_free_bytes": 1108480000
+    },
+    {
+      "at": "2026-10-26T20:06:31.765755+00:00",
+      "bytes": 797753344,
+      "disk_free_bytes": 1108480000
+    },
+    {
+      "at": "2026-10-26T20:06:32.283181+00:00",
+      "bytes": 797753344,
+      "disk_free_bytes": 1108484096
+    },
+    {
+      "at": "2026-10-26T20:06:32.800907+00:00",
+      "bytes": 800555008,
+      "disk_free_bytes": 1105489920
+    },
+    {
+      "at": "2026-10-26T20:06:33.319595+00:00",
+      "bytes": 805564416,
+      "disk_free_bytes": 1087889408
+    },
+    {
+      "at": "2026-10-26T20:06:33.838029+00:00",
+      "bytes": 900169728,
+      "disk_free_bytes": 1005998080
+    },
+    {
+      "at": "2026-10-26T20:06:34.355657+00:00",
+      "bytes": 984604672,
+      "disk_free_bytes": 921563136
+    },
+    {
+      "at": "2026-10-26T20:06:34.873149+00:00",
+      "bytes": 984604672,
+      "disk_free_bytes": 921554944
+    }
+  ],
+  "exit_code": 0,
+  "finished_at": "2026-10-26T20:06:35.141927+00:00",
+  "source_head_end": "bb26d3700e60618298925dd9b05b0ba75a9fe63d",
+  "log_sha256": "38c72d1af34cbc4b47bb0c38bffa3318f27be917fa18d1618e2c937fb7c8e6d4",
+  "test_result_lines": [
+    "test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s",
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "test_executables": [
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-rechain/3f56b97f828e53c6/out/cdk_rsx_rechain-3f56b97f828e53c6",
+      "bytes": 5107880,
+      "sha256": "e0a3c559532b8f349bd2867deb632a3672e262ff8046d4c15588d01b1f080a03"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/266807ba3555e957/out/cdk_rsx_takt_generator-266807ba3555e957",
+      "bytes": 1606392,
+      "sha256": "cacf82c4ff95a76495abf42e6e53b5364861554a58c304b591290ee3b6e0b3e1"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/8acf9dbce5d234d1/out/takt_gen-8acf9dbce5d234d1",
+      "bytes": 1077744,
+      "sha256": "d2f67e0737aa7fed7ddab855b1b1c573dbfbac7a4248f552471a487cb90949a5"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/98968338a95972be/out/compiler-98968338a95972be",
+      "bytes": 5716160,
+      "sha256": "3f9fb30dd71b505d11eb8f85beb4245ddc744051298da58eca86fd6632030c55"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/5bbea40246935a86/out/coordination-5bbea40246935a86",
+      "bytes": 17261464,
+      "sha256": "640424954e0f49c3be4c22dfe912d539cffab0906e93e696a93a0c94a72c0a0f"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/5b83bc07fea46918/out/fuzz-5b83bc07fea46918",
+      "bytes": 17612736,
+      "sha256": "98ca8e50bb2cba705a094884165f0229d65f2cd75fd0abd9d6318f22408c910f"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/d393082489e30031/out/generated-d393082489e30031",
+      "bytes": 17233736,
+      "sha256": "4e362fd719f220d14cb789501c82b9d950f176c33795afda7bf1d771c14e2feb"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/591684f37235f528/out/handler-591684f37235f528",
+      "bytes": 17221800,
+      "sha256": "6a72c9ee0e79528cfd0c69c39e0a8cde57128b95a02c8dc02811e870e23f7283"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/07d277d6d9b08c67/out/heap-07d277d6d9b08c67",
+      "bytes": 17012392,
+      "sha256": "98220f5c104e1fbbca5e341a48e7d207da4e8cef49b7570e3aade107fd893bbb"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/e1155ce398d0e0e3/out/inspection-e1155ce398d0e0e3",
+      "bytes": 17352304,
+      "sha256": "66a2641e4a7cbbb637199dc78f5ec926aaabcee025c79b2f6a713ddd45276525"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/7c9dbe9d3abbfa72/out/recipes-7c9dbe9d3abbfa72",
+      "bytes": 17287240,
+      "sha256": "99c78a873ed57f9d586c6f7720ea51082a79f308fa4e74e40b40566ca1909c8a"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/598ae744f86b4d97/out/remote-598ae744f86b4d97",
+      "bytes": 17312256,
+      "sha256": "ac8a18c0ab301f3acfb674fe2e3a08615471cb54c5470ee27ef77ae1ddfec48a"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/d75ede74acd5d72a/out/state_names-d75ede74acd5d72a",
+      "bytes": 17113008,
+      "sha256": "e82097f8498127e8216184752c238a5d66d88af717471c4751497241befe7759"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/f22b351fda47e06c/out/validation-f22b351fda47e06c",
+      "bytes": 17329816,
+      "sha256": "69a66e4e697fd4a7e1f40c7926aae1b9269c97245b040c5fad21c032268b92be"
+    }
+  ]
+}

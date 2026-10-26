@@ -1,0 +1,136 @@
+{
+  "oracle": "@noble/hashes 1.8.0 BLAKE3, independent of Rust vendor implementation",
+  "checked": 26,
+  "rows": [
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/contract.rs",
+      "frameBytes": 629,
+      "signatureHex": "04e23108f41c03b08364b53ce43646da7d24a9f68b90ea502b1418bc0843ca0d"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/controls.rs",
+      "frameBytes": 2009,
+      "signatureHex": "5a9597480de5d7e7be55d4b5df1ea025c2eea651a3d906148a1b170923a4bec6"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/coordination.rs",
+      "frameBytes": 930,
+      "signatureHex": "8eb68ba86ee391f9dbb4213a191d7f25ec7a32489f981564488946de0689694f"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-1.rs",
+      "frameBytes": 3411,
+      "signatureHex": "9cae7fbc35d3f59072271da6f66c4e0140c211d18110e9d3b6d31fa450cf6ae7"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-2.rs",
+      "frameBytes": 5061,
+      "signatureHex": "60cf9fa228389fadbd9635240ee38eeee5ad3457b28d14c56c75dd7d52046a00"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-3.rs",
+      "frameBytes": 7073,
+      "signatureHex": "4d9c01ff4de7b682d65c57cff1a6b806e79664fdce8b884e396c3ce3c1165739"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/fuzz/seed-4.rs",
+      "frameBytes": 5446,
+      "signatureHex": "4851d677cc905dcdee619567beb9f6925c3bcc0c08b6412a856b61124aa0f93a"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/handler.rs",
+      "frameBytes": 704,
+      "signatureHex": "1069dc29df41073f9ca60f813f6dd5f37151615173b4576329172e75e10fa0bd"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/inspection.rs",
+      "frameBytes": 2187,
+      "signatureHex": "0194eb45228e5d67446949b8ca9bf07729cd6af9e801e25ff43dbed217133e2e"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/policy.rs",
+      "frameBytes": 947,
+      "signatureHex": "7a8a8afed5dc453d8ff458450079552b7975377e0f4e278f8d77259eb6fc28bd"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/recipes.rs",
+      "frameBytes": 1863,
+      "signatureHex": "f265f43211aa0f355e184c65d4cd00f4f73f5b251256fe2106c18c5ca65a5f82"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/remote.rs",
+      "frameBytes": 888,
+      "signatureHex": "7e18273569f8a33a7ecede073ee5e9f99b8090a0a2fe6d1802c675c8dde54345"
+    },
+    {
+      "output": "rrt/crates/cdk-rsx-takt-generator/tests/fixtures/state-names.rs",
+      "frameBytes": 1951,
+      "signatureHex": "c042676be98d8d8e3ad1e910687d1ec95c0f8776acb7c405a49c0580c16dd613"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/contract.rs",
+      "frameBytes": 629,
+      "signatureHex": "04e23108f41c03b08364b53ce43646da7d24a9f68b90ea502b1418bc0843ca0d"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/controls.rs",
+      "frameBytes": 2009,
+      "signatureHex": "5a9597480de5d7e7be55d4b5df1ea025c2eea651a3d906148a1b170923a4bec6"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/coordination.rs",
+      "frameBytes": 930,
+      "signatureHex": "8eb68ba86ee391f9dbb4213a191d7f25ec7a32489f981564488946de0689694f"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-1.rs",
+      "frameBytes": 3411,
+      "signatureHex": "9cae7fbc35d3f59072271da6f66c4e0140c211d18110e9d3b6d31fa450cf6ae7"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-2.rs",
+      "frameBytes": 5061,
+      "signatureHex": "60cf9fa228389fadbd9635240ee38eeee5ad3457b28d14c56c75dd7d52046a00"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-3.rs",
+      "frameBytes": 7073,
+      "signatureHex": "4d9c01ff4de7b682d65c57cff1a6b806e79664fdce8b884e396c3ce3c1165739"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/fuzz/seed-4.rs",
+      "frameBytes": 5446,
+      "signatureHex": "4851d677cc905dcdee619567beb9f6925c3bcc0c08b6412a856b61124aa0f93a"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/handler.rs",
+      "frameBytes": 704,
+      "signatureHex": "1069dc29df41073f9ca60f813f6dd5f37151615173b4576329172e75e10fa0bd"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/inspection.rs",
+      "frameBytes": 2187,
+      "signatureHex": "0194eb45228e5d67446949b8ca9bf07729cd6af9e801e25ff43dbed217133e2e"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/policy.rs",
+      "frameBytes": 947,
+      "signatureHex": "7a8a8afed5dc453d8ff458450079552b7975377e0f4e278f8d77259eb6fc28bd"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/recipes.rs",
+      "frameBytes": 1863,
+      "signatureHex": "f265f43211aa0f355e184c65d4cd00f4f73f5b251256fe2106c18c5ca65a5f82"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/remote.rs",
+      "frameBytes": 888,
+      "signatureHex": "7e18273569f8a33a7ecede073ee5e9f99b8090a0a2fe6d1802c675c8dde54345"
+    },
+    {
+      "output": "rrts/crates/cdk-rsx-rrts-takt-generator/tests/fixtures/state-names.rs",
+      "frameBytes": 1951,
+      "signatureHex": "c042676be98d8d8e3ad1e910687d1ec95c0f8776acb7c405a49c0580c16dd613"
+    }
+  ]
+}
