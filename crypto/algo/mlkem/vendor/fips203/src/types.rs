@@ -54,6 +54,7 @@ impl Z {
 
     #[inline(always)]
     #[allow(clippy::cast_possible_truncation)] // res as u16; for perf
+    #[cfg(not(feature = "simd128"))]
     pub(crate) fn add(self, other: Self) -> Self {
         debug_assert!(self.0 < Q);
         debug_assert!(other.0 < Q);

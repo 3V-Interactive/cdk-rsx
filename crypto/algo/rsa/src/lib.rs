@@ -27,7 +27,9 @@ pub enum Error {
 
 unsafe extern "C" {
     fn rsx_rsa_baseline_validate(key: *const u8, len: usize) -> i64;
+    #[cfg(test)]
     fn rsx_rsa_baseline_prepare(key: *const u8, len: usize, out: *mut u8) -> i64;
+    fn rsx_rsa_public31_prepare(key: *const u8, len: usize, out: *mut u8) -> i64;
 }
 
 macro_rules! verifiers {
@@ -155,7 +157,7 @@ impl PreparedPublicKey {
         };
         // SAFETY: the owned aligned output has the C-asserted exact layout.
         if unsafe {
-            rsx_rsa_baseline_prepare(
+            rsx_rsa_public31_prepare(
                 key.modulus.as_ptr(),
                 MODULUS_BYTES,
                 out.words.as_mut_ptr().cast(),
@@ -231,3 +233,6 @@ impl PreparedPublicKey {
 }
 
 const _: () = assert!(core::mem::size_of::<PreparedPublicKey>() == PREPARED_BYTES);
+
+#[cfg(test)]
+mod prepared_tests;

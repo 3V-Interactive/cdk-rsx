@@ -130,6 +130,16 @@ validation and implicit-rejection behavior.
 - [x] Check the combined artifact against ECDSA, Ed25519, X25519 and LightSABER
       controls. Keep rejected alternatives and intermediate results as evidence.
 
+## Best-pick optimization round
+
+- [x] Screen public secp256k1 arithmetic and strict Ed25519 verification.
+- [x] Reuse selected X25519 kernels in fresh DHKEM/HPKE compositions.
+- [x] Screen BLAKE3 and authenticated-encryption computation and copying;
+      retain the measured hash changes and restore the faster AEAD control.
+- [x] Screen the selected ML-KEM and LightSABER/SABER implementations.
+- [x] Measure matching before/after calls, review the combined winners and update
+      the preferred choices; retain unsuccessful experiments separately.
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.

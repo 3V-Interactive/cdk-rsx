@@ -134,3 +134,20 @@ fn base_multiply_accumulate_matches_integer_reference_without_lane_mixing() {
         assert_eq!(h, expected, "base product case {case}");
     }
 }
+
+#[test]
+fn polynomial_addition_covers_all_canonical_pairs_and_preserves_other_input() {
+    // 0<=a+b<=6656<32768, matching the existing SIMD butterfly add bounds.
+    for a in 0..Q {
+        for first in (0..Q).step_by(256) {
+            let b = core::array::from_fn(|i| Z(((first + i as u32) % Q) as u16));
+            let original_b = b;
+            let mut out = [Z(a as u16); 256];
+            kernel::add_poly(&mut out, &b);
+            for i in 0..256 {
+                assert_eq!(u32::from(out[i].0), (a + u32::from(b[i].0)) % Q);
+            }
+            assert_eq!(b, original_b);
+        }
+    }
+}

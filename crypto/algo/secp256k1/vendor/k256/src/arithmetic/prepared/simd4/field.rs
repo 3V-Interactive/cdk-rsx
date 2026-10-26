@@ -334,6 +334,17 @@ impl PublicField1 {
     pub const ZERO: Self = Self([0; 10]);
     /// Multiplicative identity lane.
     pub const ONE: Self = Self([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    // The affine scratch constructors retain magnitude one. Negate just this
+    // lane for scalar bucket assignment, using the exact same 4*p limb bias as
+    // PublicField4::negate(1), without packing/unpacking three duplicate lanes.
+    pub(super) fn negate_unit(&self) -> Self {
+        const FOUR_P: [u32; 10] = [
+            0x3fffc2f * 4, 0x3ffffbf * 4, 0x3ffffff * 4, 0x3ffffff * 4,
+            0x3ffffff * 4, 0x3ffffff * 4, 0x3ffffff * 4, 0x3ffffff * 4,
+            0x3ffffff * 4, 0x3fffff * 4,
+        ];
+        Self(core::array::from_fn(|i| FOUR_P[i] - self.0[i]))
+    }
     /// Decode one canonical lane; rejects values >=p.
     pub fn from_canonical_bytes(bytes: &[u8; 32]) -> Option<Self> {
         PublicField4::from_canonical_bytes(&[*bytes; 4]).map(|v| v.to_lanes()[0])

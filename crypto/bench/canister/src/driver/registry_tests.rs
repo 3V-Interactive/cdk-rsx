@@ -72,6 +72,18 @@ const COHORT_CASES: &[&str] = &[
     "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
     #[cfg(feature = "x25519-simd128")]
     "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+    #[cfg(feature = "x25519-simd128")]
+    "dhkem.x25519.encap.fresh-call.simd128",
+    #[cfg(feature = "x25519-simd128")]
+    "dhkem.x25519.decap.fresh-call.simd128",
+    #[cfg(feature = "x25519-simd128")]
+    "hpke.base.sender.setup.fresh-call.simd128",
+    #[cfg(feature = "x25519-simd128")]
+    "hpke.base.receiver.setup.fresh-call.simd128",
+    #[cfg(feature = "x25519-simd128")]
+    "hpke.base.single.seal.fresh-call.simd128",
+    #[cfg(feature = "x25519-simd128")]
+    "hpke.base.single.open.fresh-call.simd128",
     "secp256k1.ecdsa.fresh-simd4-fixed-g12-33",
     "secp256k1.ecdsa.fresh-simd4-fixed-g12-65",
     "secp256k1.ecdsa.fresh-simd4-dense-g12-33",

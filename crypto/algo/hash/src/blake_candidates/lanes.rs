@@ -92,7 +92,7 @@ mod selected {
         }
     }
 
-    pub(crate) fn store(words: [Four; 8], outputs: &mut [[u8; 32]; 4]) {
+    pub(crate) fn store(words: &[Four; 8], outputs: &mut [[u8; 32]; 4]) {
         for (w, vector) in words.iter().enumerate() {
             for (i, word) in vector.0.iter().enumerate() {
                 outputs[i][w * 4..w * 4 + 4].copy_from_slice(&word.to_le_bytes());
@@ -218,7 +218,7 @@ mod selected {
         }
     }
 
-    pub(crate) fn store(words: [Four; 8], outputs: &mut [[u8; 32]; 4]) {
+    pub(crate) fn store(words: &[Four; 8], outputs: &mut [[u8; 32]; 4]) {
         for group in 0..2 {
             let packed = transpose(core::array::from_fn(|i| words[group * 4 + i].0));
             for i in 0..4 {

@@ -21,9 +21,15 @@ verification paths; signing and secret arithmetic retain their established
 constant-time implementation. Raw validation, inverse/hint checks, full-width
 coefficients and full failure handling retain their respective API contracts.
 Fresh derived tables and workspace are rebuilt in the call, without a retained
-key or result cache. See [carry](SIMD128-CARRY.md), [marshalling](SIMD128-MARSHAL.md),
+key or result cache. In optimized Wasm64 builds, validated affine coordinates
+are normalized before their read-only radix-26 limbs are copied into public
+scratch; other backends retain canonical byte conversion. A negative first
+bucket entry negates its single public Y coordinate directly. Existing point
+formulas, hint checks and secret arithmetic are unchanged. See [carry](SIMD128-CARRY.md), [marshalling](SIMD128-MARSHAL.md),
 [finite lanes](SIMD128-FINITE.md), [affine pairs](SIMD128-AFFINE-PAIR.md) and
 the [current measured choices](../../best.md) for architecture and qualification.
+The [dated best-pick report](../../research/benchmarks/2026-10-26-best-picks.md) records the selected
+artifact, validation and workload boundaries.
 
 ECDSA uses exactly 32 prehashed bytes, canonical 33/65-byte compressed/uncompressed
 SEC1 keys and compact 64-byte `r || s` signatures. Signature scalars must satisfy

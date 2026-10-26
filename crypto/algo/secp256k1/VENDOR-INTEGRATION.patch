@@ -21984,7 +21984,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/field.rs
-@@ -0,0 +1,424 @@
+@@ -0,0 +1,435 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Public four-lane radix-26 field arithmetic. The interleaved multiplication
 +//! schedule is mechanically widened from pinned RustCrypto k256 0.13.4
@@ -22321,6 +22321,17 @@
 +    pub const ZERO: Self = Self([0; 10]);
 +    /// Multiplicative identity lane.
 +    pub const ONE: Self = Self([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
++    // The affine scratch constructors retain magnitude one. Negate just this
++    // lane for scalar bucket assignment, using the exact same 4*p limb bias as
++    // PublicField4::negate(1), without packing/unpacking three duplicate lanes.
++    pub(super) fn negate_unit(&self) -> Self {
++        const FOUR_P: [u32; 10] = [
++            0x3fffc2f * 4, 0x3ffffbf * 4, 0x3ffffff * 4, 0x3ffffff * 4,
++            0x3ffffff * 4, 0x3ffffff * 4, 0x3ffffff * 4, 0x3ffffff * 4,
++            0x3ffffff * 4, 0x3fffff * 4,
++        ];
++        Self(core::array::from_fn(|i| FOUR_P[i] - self.0[i]))
++    }
 +    /// Decode one canonical lane; rejects values >=p.
 +    pub fn from_canonical_bytes(bytes: &[u8; 32]) -> Option<Self> {
 +        PublicField4::from_canonical_bytes(&[*bytes; 4]).map(|v| v.to_lanes()[0])
@@ -22729,7 +22740,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs
-@@ -0,0 +1,601 @@
+@@ -0,0 +1,616 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Four independent public Jacobian operations on the existing SIMD128 field.
 +//! Formulas and lazy bounds match the scalar public_jacobian module. Finite
@@ -22765,10 +22776,25 @@
 +        if bool::from(point.is_identity()) {
 +            return Self::IDENTITY;
 +        }
-+        Self {
-+            x: F1::from_bytes(&point.x.normalize().to_bytes().into()),
-+            y: F1::from_bytes(&point.y.normalize().to_bytes().into()),
-+            infinity: false,
++        #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
++        {
++            // A validated affine may retain a noncanonical Y after negation.
++            // Normalize before using the read-only 10x26 limb view; this has
++            // exactly the same magnitude-one canonical limbs as byte decode.
++            Self {
++                x: F1(point.x.normalize().public_verification_limbs26()),
++                y: F1(point.y.normalize().public_verification_limbs26()),
++                infinity: false,
++            }
++        }
++        #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
++        {
++            // to_bytes already performs full normalization on every backend.
++            Self {
++                x: F1::from_bytes(&point.x.to_bytes().into()),
++                y: F1::from_bytes(&point.y.to_bytes().into()),
++                infinity: false,
++            }
 +        }
 +    }
 +
@@ -22810,7 +22836,7 @@
 +            return Self::IDENTITY;
 +        }
 +        let y = if negative {
-+            F4::from_lanes(&[point.y; 4]).negate(1).to_lanes()[0]
++            point.y.negate_unit()
 +        } else {
 +            point.y
 +        };

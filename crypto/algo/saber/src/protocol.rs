@@ -87,8 +87,11 @@ fn pack(poly: &Polynomial, bits: usize, out: &mut [u8]) {
         _ => unreachable!("SABER packing width"),
     }
 }
-fn unpack(bytes: &[u8], bits: usize) -> Polynomial {
-    let mut out = [0; 256];
+fn unpack(bytes: &[u8], bits: usize, out: &mut Polynomial) {
+    // The selected fixed-width decoders overwrite every coefficient. Decode
+    // directly into the caller's existing buffer, avoiding an additional
+    // zeroed 512-byte return value and its copy into secret vector storage.
+    debug_assert_eq!(bytes.len(), bits * 32);
     match bits {
         13 => {
             for (b, c) in bytes.chunks_exact(13).zip(out.chunks_exact_mut(8)) {
@@ -139,7 +142,6 @@ fn unpack(bytes: &[u8], bits: usize) -> Polynomial {
         }
         _ => unreachable!("SABER packing width"),
     }
-    out
 }
 #[inline(always)]
 fn cbd10(word: u32) -> u16 {
@@ -184,7 +186,8 @@ fn matrix_vector(
     for row in 0..p.l {
         for col in 0..p.l {
             stream.read(&mut buf);
-            let mut a = unpack(&buf, 13);
+            let mut a = [0u16; 256];
+            unpack(&buf, 13, &mut a);
             let (target, index) = if transpose { (col, row) } else { (row, col) };
             polynomial::multiply_accumulate(&a, &s[index], &mut out[target], backend);
             a.zeroize();
@@ -208,7 +211,7 @@ fn decode_vector(bytes: &[u8], p: Params, bits: usize) -> Zeroizing<[Polynomial;
     let mut out = Zeroizing::new([[0; 256]; 3]);
     let width = bits * 32;
     for i in 0..p.l {
-        out[i] = unpack(&bytes[i * width..(i + 1) * width], bits);
+        unpack(&bytes[i * width..(i + 1) * width], bits, &mut out[i]);
     }
     out
 }
@@ -262,7 +265,8 @@ fn cpa_dec(p: Params, backend: Backend, sk: &[u8], ct: &[u8]) -> Zeroizing<[u8; 
     let s = decode_vector(sk, p, 13);
     let b = decode_vector(ct, p, 10);
     let mut v = inner(&b, &s, p, backend);
-    let mut cm = unpack(&ct[p.l * 320..], p.et);
+    let mut cm = [0u16; 256];
+    unpack(&ct[p.l * 320..], p.et, &mut cm);
     let mut message = Zeroizing::new([0; 32]);
     let h2 = (1 << 8) - (1 << (10 - p.et - 1)) + 4;
     for i in 0..256 {

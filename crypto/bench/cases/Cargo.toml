@@ -24,7 +24,7 @@ cdk-rsx-crypto-batch = { path = "../../algo/batch" }
 [features]
 mlkem-simd128 = ["cdk-rsx-crypto-mlkem/simd128"]
 mlkem-simd128-q15 = ["mlkem-simd128", "cdk-rsx-crypto-mlkem/simd128-q15"]
-x25519-simd128 = ["cdk-rsx-crypto-curves/x25519-simd128", "experimental-batch-inversion"]
+x25519-simd128 = ["cdk-rsx-crypto-curves/x25519-simd128", "cdk-rsx-crypto-hpke/x25519-simd128", "experimental-batch-inversion"]
 ed25519-simd128 = ["cdk-rsx-crypto-curves/wasm-simd128-verify"]
 generator-window14 = ["cdk-rsx-crypto-secp256k1/generator-window14"]
 default = ["experimental-batch-inversion"]

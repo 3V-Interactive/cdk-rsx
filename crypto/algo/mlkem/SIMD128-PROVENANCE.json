@@ -45,7 +45,8 @@
     "The field quotient remains the reference(p-t*q)/65536 with signedlow16t. Saturating narrowing is exact because its input is in(-q,q); canonical correction maps into[0,q).",
     "Only bounded16-byte loads/stores and compile-time feature entry require unsafe; Z is transparentu16. Existing hash, validation, re-encryption and constant-time rejection selection remain unchanged.",
     "Added independent integer-oracle random/basis polynomial tests and exhaustive3329^2 operand-pair checks; dedicated leaf delegates unchanged complete100-record fixture and all full-output checks.",
-    "Separate q15 feature replaces widening Montgomery reduction with Q15(p)-Q15(t*q), followed by exact halving. Since p-t*q is a multiple of65536, the identical rounding offset cancels exactly; both products and the doubled quotient remain within nonsaturating/no-overflow ranges. Exhaustive all3329^2 domain and full FIPS/KEM/cohort checks run independently for this feature. No relaxed SIMD or arithmetic-schema change."
+    "Separate q15 feature replaces widening Montgomery reduction with Q15(p)-Q15(t*q), followed by exact halving. Since p-t*q is a multiple of65536, the identical rounding offset cancels exactly; both products and the doubled quotient remain within nonsaturating/no-overflow ranges. Exhaustive all3329^2 domain and full FIPS/KEM/cohort checks run independently for this feature. No relaxed SIMD or arithmetic-schema change.",
+    "R8 whole-polynomial addition reuses the checked canonical add_mod path; all3329^2 canonical pairs and full KEM outputs pass native comparisons. Installed costs are pinned separately in the dated best-pick report."
   ],
   "registry_proposal": {
     "leaf": "crypto/bench/cases/src/mlkem_simd.rs",

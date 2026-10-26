@@ -4,6 +4,9 @@ use cdk_rsx_crypto_bench_api::{Case, Operation, Params, Pattern};
 use cdk_rsx_crypto_curves::x25519::{self as x, simd128};
 use core::hint::black_box;
 
+#[path = "curves_simd128/hpke.rs"]
+mod hpke;
+
 #[derive(Clone, Copy)]
 enum Mode {
     Scalar,
@@ -13,6 +16,12 @@ enum Mode {
 }
 
 pub fn cases() -> Vec<Case> {
+    let mut cases = x25519_cases();
+    cases.extend(hpke::cases());
+    cases
+}
+
+fn x25519_cases() -> Vec<Case> {
     vec![
         Case {
             id: "x25519.dh.independent.fresh-call.simd-control.scalar",
@@ -252,6 +261,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn composition_cases_append_without_changing_x25519_control_groups() {
+        let all = cases();
+        assert_eq!(x25519_cases().len(), 8);
+        assert_eq!(all.len(), 14);
+        for (i, case) in all.iter().enumerate() {
+            assert!(all[..i].iter().all(|prior| prior.id != case.id));
+        }
+    }
+
+    #[test]
     fn every_record_matches_in_all_real_cohorts_and_patterns() {
         for batch in [1, 8, 32, 100, 128, 500] {
             for pattern in [Pattern::Valid, Pattern::Invalid, Pattern::Mixed] {
@@ -263,7 +282,7 @@ mod tests {
                         pattern,
                         distinct,
                     };
-                    for topology in cases().chunks_exact(4) {
+                    for topology in x25519_cases().chunks_exact(4) {
                         let mut expected = None;
                         for case in topology {
                             let mut op = (case.prepare)(&p).unwrap();

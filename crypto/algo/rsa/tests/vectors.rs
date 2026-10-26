@@ -121,6 +121,8 @@ fn public_benchmark_fixtures_are_valid_for_all_kernels() {
     assert_eq!(cohort.len(), 500 * 1056);
     for row in cohort.chunks_exact(1056) {
         let key = PublicKey::from_modulus(&row[..384]).unwrap();
+        let prepared = PreparedPublicKey::new(&key).unwrap();
+        let digest: &[u8; 32] = row[640..672].try_into().unwrap();
         for backend in [
             Backend::Baseline,
             Backend::Outer4,
@@ -128,6 +130,8 @@ fn public_benchmark_fixtures_are_valid_for_all_kernels() {
             Backend::Public31Compact,
         ] {
             assert!(key.verify(&row[384..640], &row[672..1056], backend));
+            assert!(prepared.verify(&row[384..640], &row[672..1056], backend));
+            assert!(prepared.verify_digest(digest, &row[672..1056], backend));
         }
     }
 }

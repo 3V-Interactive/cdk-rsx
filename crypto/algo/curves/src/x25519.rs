@@ -112,6 +112,29 @@ pub fn public_keys_batch_experimental<'a>(
     Ok(())
 }
 
+/// Independent public derivations directly from borrowed raw private bytes.
+/// Uses the same constant-time fixed-base multiplication and shared final map
+/// inversion as `public_keys_batch_experimental`, without constructing an
+/// intermediate array of owned secret-key objects. Each scalar is clamped by
+/// the fixed-base backend. Bounds failures leave caller buffers untouched;
+/// successful calls clear secret-derived scratch. Callers erase raw inputs.
+#[cfg(feature = "experimental-batch-inversion")]
+pub fn public_keys_from_bytes_batch_experimental(
+    private: &[[u8; 32]],
+    output: &mut [[u8; 32]],
+    scratch: &mut [BatchScratch],
+) -> Result<(), Error> {
+    if private.len() != output.len() || output.len() != scratch.len() {
+        return Err(Error::Bounds);
+    }
+    curve25519_dalek::montgomery::MontgomeryPoint::mul_base_clamped_batch(
+        private.iter().copied(),
+        scratch,
+        |i, bytes| output[i] = bytes,
+    );
+    Ok(())
+}
+
 /// Experimental independent local-secret/peer pairs with caller-owned scratch.
 /// Every all-zero result is checked separately. The synchronous consumer runs
 /// once per record, in reverse index order, and owns its checked shared secret.
@@ -265,6 +288,16 @@ mod tests {
         for i in 0..N {
             assert_eq!(&public[i], secrets[i].public_key().as_bytes());
         }
+        let raw: [[u8; 32]; N] = core::array::from_fn(|i| [i as u8; 32]);
+        let mut direct = [[0xa5; 32]; N];
+        public_keys_from_bytes_batch_experimental(&raw, &mut direct, &mut scratch).unwrap();
+        assert_eq!(direct, public);
+        assert_eq!(
+            public_keys_from_bytes_batch_experimental(&raw[..N - 1], &mut direct, &mut scratch),
+            Err(Error::Bounds)
+        );
+        assert_eq!(direct, public);
+        public_keys_from_bytes_batch_experimental(&[], &mut [], &mut []).unwrap();
         // Include low-order, noncanonical, high-bit and twist encodings. RFC
         // 7748 permits their bytes; each individual zero result must reject.
         public[0] = [0; 32];

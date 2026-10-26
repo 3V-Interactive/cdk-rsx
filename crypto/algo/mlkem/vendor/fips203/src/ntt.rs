@@ -9,7 +9,7 @@ use crate::{Q, ZETA};
 mod simd128;
 
 #[cfg(feature = "simd128")]
-pub(crate) use simd128::{multiply_ntts_acc, ntt, ntt_inv};
+pub(crate) use simd128::{add_poly, multiply_ntts_acc, ntt, ntt_inv};
 
 
 

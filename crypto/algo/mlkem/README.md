@@ -9,6 +9,9 @@ Public matrix generation streams one polynomial through multiplication, reducing
 source-level matrix scratch from 2048/4608 bytes to 512 bytes for 512/768. This
 is a storage bound, not a measured Wasm peak-stack or page claim. Choose the `mlkem512` or `mlkem768` module. It supplies
 KEM primitives, not sender authentication or an application encryption envelope.
+See the [preferred paths](../../best.md) and
+[dated best-pick report](../../research/benchmarks/2026-10-26-best-picks.md) for qualified artifacts and
+complete-operation input/preparation boundaries.
 
 ```rust
 use cdk_rsx_crypto_mlkem::{CryptoRng, Error, RngCore, mlkem768};
@@ -44,10 +47,10 @@ origins, with [MIT](LICENSE-MIT) and [Apache](LICENSE-APACHE) licenses retained.
 [Tests](tests/vectors.rs) execute all 120 supported NIST keygen/encapsulation/
 decapsulation cases in [the vector directory](tests/vectors), plus boundary,
 mutation, round-trip and failing-RNG cases. [Differential tests](tests/differential.rs)
-compare 32 distinct key/encapsulation cohorts for each parameter set with the
+compare distinct key/encapsulation cohorts for each parameter set with the
 untouched registry pin, including byte-exact implicit-rejection outputs. The [research note](../../research/alternatives.md)
-describes implicit rejection, protocol limits and pending compiled-Wasm
-constant-time/performance qualification.
+describes implicit rejection and protocol limits. Installed qualification and
+targeted compiled-code review are recorded in the current reports linked above.
 
 
 The benchmark registers fresh-key encapsulation/decapsulation, which import and
@@ -66,11 +69,16 @@ public-key hash and decoded polynomial coefficients once inside each call.
 explicit contexts; callers still supply fresh entropy for each encapsulation.
 Contexts retain no ciphertext verdict or successful-operation cache, and all
 fields erase on drop. Encoded-key and expanded-key operations have identical
-ciphertexts, shared secrets and implicit-rejection keys. Native64 context sizes
-are 3136/4224 bytes for 512 public/secret contexts and 6208/7808 bytes for 768;
-these are object layouts, not peak-stack measurements. See [optimization notes](OPTIMIZATION.md)
+ciphertexts, shared secrets and implicit-rejection keys. Context object layouts
+are separate from compiled peak-stack and page measurements. See [optimization notes](OPTIMIZATION.md)
 for the source analysis and qualification scope.
 
-An optional [`simd128` arithmetic leaf](SIMD128.md) is available for explicit
-qualification with the IC's existing Wasm SIMD128 operations. It is disabled by
-default; native lane-model checks precede actual Wasm measurement.
+The optional [`simd128` arithmetic leaf](SIMD128.md) uses existing Wasm SIMD128
+operations for NTT, pointwise multiplication and whole-polynomial addition.
+Addition updates the caller-owned polynomial eight canonical coefficients at a
+time with the existing butterfly `add_mod`: each sum is below 2q and one masked
+subtraction restores the canonical range. Buffer ownership, erasure, encoded
+outputs and implicit rejection are unchanged. The separate `simd128-q15` feature
+selects an exact Q15 Montgomery quotient and implies `simd128`; default builds
+retain scalar arithmetic. Native lane-model proofs and artifact-specific Wasm
+qualification remain distinct evidence.
