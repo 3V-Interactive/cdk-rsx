@@ -13,7 +13,7 @@ use k256::PublicKey;
 use k256::elliptic_curve::{PrimeField, group::prime::PrimeCurveAffine, sec1::ToEncodedPoint};
 use k256::sha2::{Digest, Sha256};
 use msm::{Term, Window};
-use simd_msm::{PublicSimdAffine, PublicSimdPoint};
+use simd_msm::PublicSimdPoint;
 
 const MAX_COLUMNS: usize = 32;
 // This domain fixes curve, protocol version, base/scalar order, scalar digit
@@ -305,15 +305,13 @@ fn decode_columns(params: Params, proof: &[u8], columns: &mut [Term]) -> Result<
 }
 
 fn reconstruction_is_identity(params: Params, columns: &[Term]) -> bool {
-    let point = |index: usize| {
-        PublicSimdPoint::from_affine(&PublicSimdAffine::from_affine(&columns[index].point), false)
-    };
-    let mut result = point(params.columns() - 1);
+    let mut result =
+        k256::PublicMsmPoint::IDENTITY.add_affine(&columns[params.columns() - 1].point, false);
     for column in (0..params.columns() - 1).rev() {
         for _ in 0..params.digit_bits() {
             result = result.double();
         }
-        result = result.add(&point(column));
+        result = result.add_affine(&columns[column].point, false);
     }
     result.is_identity()
 }

@@ -2,6 +2,7 @@ use super::*;
 use crate::schnorr_hints::tests::{Row, cohort, official};
 use crate::tests::{hex, jacobian_glv_pippenger, with_workspace};
 use k256::ProjectivePoint;
+use simd_msm::PublicSimdAffine;
 use std::{vec, vec::Vec};
 
 fn window(bits: u8) -> Window {
@@ -68,6 +69,71 @@ fn split_checks(
         .unwrap();
         (reconstruction, relation)
     })
+}
+
+#[test]
+fn scalar_horner_matches_padded_simd_for_real_columns_identity_and_cancellation() {
+    fn padded_simd(params: Params, columns: &[Term]) -> bool {
+        let point = |index: usize| {
+            PublicSimdPoint::from_affine(
+                &PublicSimdAffine::from_affine(&columns[index].point),
+                false,
+            )
+        };
+        let mut result = point(params.columns() - 1);
+        for column in (0..params.columns() - 1).rev() {
+            for _ in 0..params.digit_bits() {
+                result = result.double();
+            }
+            result = result.add(&point(column));
+        }
+        result.is_identity()
+    }
+    fn check(params: Params, columns: &[Term], expected: bool) {
+        assert_eq!(padded_simd(params, columns), expected);
+        assert_eq!(reconstruction_is_identity(params, columns), expected);
+    }
+    let rows = cohort(3, 32);
+    let items: Vec<_> = rows.iter().map(|row| row.hinted(true)).collect();
+    for b in [8, 16, 32] {
+        let params = Params::new(b, 128).unwrap();
+        with_radix(rows.len(), params, false, |workspace| {
+            let mut proof = vec![0; params.proof_bytes()];
+            prove(&items, params, &mut proof, workspace, window(6)).unwrap();
+            let mut columns = vec![Term::ZERO; params.columns()];
+            decode_columns(params, &proof, &mut columns).unwrap();
+            check(params, &columns, true);
+            columns[0].point =
+                (ProjectivePoint::from(columns[0].point) + ProjectivePoint::GENERATOR).to_affine();
+            check(params, &columns, false);
+        });
+        let mut columns = vec![Term::ZERO; params.columns()];
+        check(params, &columns, true);
+        let mut beta_q = ProjectivePoint::GENERATOR;
+        for _ in 0..b {
+            beta_q = beta_q.double();
+        }
+        columns[0].point = (-beta_q).to_affine();
+        columns[1].point = AffinePoint::GENERATOR;
+        check(params, &columns, true);
+        columns[0].point = (-beta_q + ProjectivePoint::GENERATOR).to_affine();
+        check(params, &columns, false);
+        // Equal points exercise the mixed-add doubling case in the scalar
+        // chain. Negated cancellation also exercises odd finite Y coordinates.
+        columns[0].point = beta_q.to_affine();
+        check(params, &columns, false);
+        columns[1].point = -AffinePoint::GENERATOR;
+        check(params, &columns, true);
+        columns.fill(Term::ZERO);
+        columns[params.columns() - 1].point = AffinePoint::GENERATOR;
+        check(params, &columns, false);
+        let mut top_q = ProjectivePoint::GENERATOR;
+        for _ in 0..(256 - usize::from(b)) {
+            top_q = top_q.double();
+        }
+        columns[0].point = (-top_q).to_affine();
+        check(params, &columns, true);
+    }
 }
 
 #[test]
