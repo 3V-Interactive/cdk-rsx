@@ -46,18 +46,11 @@ macro_rules! karatsuba {
             $child(&a[$half..], &b[$half..], high);
             let mut sa = Zeroizing::new([0u16; $half]);
             let mut sb = Zeroizing::new([0u16; $half]);
-            for i in 0..$half {
-                sa[i] = a[i].wrapping_add(a[i + $half]);
-                sb[i] = b[i].wrapping_add(b[i + $half]);
-            }
+            unsafe { simd::karatsuba_sums::<$half>(a, b, &mut sa[..], &mut sb[..]) };
             let mut middle = Zeroizing::new([0u16; $n]);
             $child(&sa[..], &sb[..], &mut middle[..]);
-            for i in 0..$n {
-                middle[i] = middle[i].wrapping_sub(low[i]).wrapping_sub(high[i]);
-            }
-            for i in 0..$n {
-                out[i + $half] = out[i + $half].wrapping_add(middle[i]);
-            }
+            unsafe { simd::karatsuba_subtract::<$n>(&mut middle[..], low, high) };
+            unsafe { simd::karatsuba_add::<$n>(&mut out[$half..], &middle[..]) };
         }
     };
 }

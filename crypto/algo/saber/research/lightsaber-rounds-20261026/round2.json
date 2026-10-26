@@ -1,0 +1,26 @@
+{
+  "round": 2,
+  "parent_candidate": "9359b75d2c116829283f38334f35234757ed3ee8",
+  "candidate": "Explicit8-coefficient Karatsuba sums and cross-term combination",
+  "profile_trigger": {
+    "source": "root baseline decap physical/boundary profile",
+    "conv32_combination_blocks": [
+      5107200,
+      3897600
+    ],
+    "qualification": "Source boundary blocks, not per-line allocations"
+  },
+  "changes": [
+    "Vectorize A0+A1 and B0+B1 into owned scratch",
+    "Vectorize middle -= low+high and overlapping out += middle in two separate passes",
+    "Use const-size helpers for32/64/128/256 products",
+    "Preserve every16-bit coefficient and all existing Zeroizing guards"
+  ],
+  "native_tests": [
+    "1024 full16-bit register-leaf products",
+    "128 full16-bit64-coefficient convolutions",
+    "Official full KATs, caller RNG failures and malformed implicit rejection",
+    "Independent official C100 records per parameter, four backends and both malformed outputs"
+  ],
+  "status": "Native passed; actual IC qualification pending after round1 checkpoint; no changes to round1 commit"
+}

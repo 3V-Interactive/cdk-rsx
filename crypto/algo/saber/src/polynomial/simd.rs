@@ -205,9 +205,80 @@ pub(super) unsafe fn convolution16(a: &[u16], b: &[u16], out: &mut [u16]) {
     store(&mut out[24..], high[1]);
 }
 
+#[inline]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
+pub(super) unsafe fn karatsuba_sums<const HALF: usize>(
+    a: &[u16],
+    b: &[u16],
+    sa: &mut [u16],
+    sb: &mut [u16],
+) {
+    for i in (0..HALF).step_by(8) {
+        store(&mut sa[i..], add(load(&a[i..]), load(&a[i + HALF..])));
+        store(&mut sb[i..], add(load(&b[i..]), load(&b[i + HALF..])));
+    }
+}
+#[inline]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
+pub(super) unsafe fn karatsuba_subtract<const N: usize>(
+    middle: &mut [u16],
+    low: &[u16],
+    high: &[u16],
+) {
+    // Finish every middle coefficient before overlapping out += middle.
+    for i in (0..N).step_by(8) {
+        let value = sub(sub(load(&middle[i..]), load(&low[i..])), load(&high[i..]));
+        store(&mut middle[i..], value);
+    }
+}
+#[inline]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
+pub(super) unsafe fn karatsuba_add<const N: usize>(out: &mut [u16], middle: &[u16]) {
+    for i in (0..N).step_by(8) {
+        let value = add(load(&out[i..]), load(&middle[i..]));
+        store(&mut out[i..], value);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn vector_karatsuba_combinations_preserve_full16bit_convolution() {
+        for seed in 0..128u64 {
+            let mut state = seed + 1;
+            let mut a = [0u16; 64];
+            let mut b = [0u16; 64];
+            for value in a.iter_mut().chain(&mut b) {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                *value = state as u16;
+            }
+            if seed == 0 {
+                a.fill(u16::MAX);
+                b.fill(u16::MAX);
+            }
+            let mut expected = [0u16; 128];
+            for i in 0..64 {
+                for j in 0..64 {
+                    expected[i + j] = expected[i + j].wrapping_add(a[i].wrapping_mul(b[j]));
+                }
+            }
+            let mut actual = [0x9371u16; 128];
+            super::super::conv64(&a, &b, &mut actual);
+            assert_eq!(actual, expected, "seed {seed}");
+        }
+    }
     #[test]
     fn register_leaf_overwrites_all_coefficients_and_preserves_all_guard_bits() {
         for seed in 0..1024u64 {
