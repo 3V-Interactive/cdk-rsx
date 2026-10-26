@@ -1,0 +1,101 @@
+{
+  "status": "PASS_BOUNDED_MAIN_HASH_INTEGRATION_SOURCE",
+  "head": "849d8c01d733aecfe68663d25e3763d87c7a9cc0",
+  "hash_commits": [
+    "02134f74",
+    "e2d19693",
+    "849d8c01"
+  ],
+  "source_pins": [
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/block.rs",
+      "sha256": "88301a601521f025cf532a56adfbb7f31d0b6cbb235950a6623403fd3857c015"
+    },
+    {
+      "path": "rrt/crates/cdk-rsx-rechain/src/idempotency/identity.rs",
+      "sha256": "d5e5aafc5399d457a341babf456b356e8bb52cc784f4097f8cba7b117f5ba8f3"
+    },
+    {
+      "path": "rrt/Cargo.toml",
+      "sha256": "f34879b8f7065380407e0c05b7ee85b651b8a359fb7f7491e70dd70279c2a422"
+    },
+    {
+      "path": "rrt/Cargo.lock",
+      "sha256": "527c5e4a555f696f44d6d6ba2ac38d2077e9b07286ff44bda4918cbd97db60b4"
+    },
+    {
+      "path": "rrts/crates/cdk-rsx-rrts-rechain/src/block.rs",
+      "sha256": "88301a601521f025cf532a56adfbb7f31d0b6cbb235950a6623403fd3857c015"
+    },
+    {
+      "path": "rrts/crates/cdk-rsx-rrts-rechain/src/idempotency/identity.rs",
+      "sha256": "d5e5aafc5399d457a341babf456b356e8bb52cc784f4097f8cba7b117f5ba8f3"
+    },
+    {
+      "path": "rrts/Cargo.toml",
+      "sha256": "e72a9d65dad6073f8d609267baa5a4382d0a8595d242538cc98ab0a20b328841"
+    },
+    {
+      "path": "rrts/Cargo.lock",
+      "sha256": "2fe2d8bfc6ab3e8530d594aee5b3b23b7c7e06bd7b4e3042d7b427b962a3f3ee"
+    },
+    {
+      "path": "hrrt/crates/hrrt-rechain/src/block.rs",
+      "sha256": "4a537bd9c9d83467521bc9cc3824410305f5bdc3eb51d493121cf33b7516a53b"
+    },
+    {
+      "path": "hrrt/crates/hrrt-rechain/src/idempotency/mod.rs",
+      "sha256": "50fb1e291ae0daecf48fb8d3b110f5deae56118937d9d79a1931c4189c3abf47"
+    },
+    {
+      "path": "hrrt/Cargo.toml",
+      "sha256": "79bee3f43ea7aae5ba88efb26aa0bd96389eecf204141fc8f0f75262765c2ca9"
+    },
+    {
+      "path": "hrrt/Cargo.lock",
+      "sha256": "6288bd603c39aef75b166300ce61d4f8c8ed7334c749507ae6b517ed1d3843ac"
+    }
+  ],
+  "workspace_resolution": {
+    "rrt": {
+      "blake3_version": "1.8.7",
+      "blake3_source": "local-qualified-vendor",
+      "ic_certification_version": "3.2.0",
+      "ic_certification_source": "local-SHA256-backend-fork"
+    },
+    "rrts": {
+      "blake3_version": "1.8.7",
+      "blake3_source": "local-qualified-vendor",
+      "ic_certification_version": "3.2.0",
+      "ic_certification_source": "local-SHA256-backend-fork"
+    },
+    "hrrt": {
+      "blake3_version": "1.8.7",
+      "blake3_source": "local-qualified-vendor",
+      "ic_certification_version": "3.2.0",
+      "ic_certification_source": "local-SHA256-backend-fork"
+    }
+  },
+  "remaining_active_runtime_generator_sha_sources": [],
+  "certification_integrated_file_hashes_match_provenance": 13,
+  "ic_pricing_source_sha256": "da5f8f0637fe34d611755b5d89d6497458846aa15f8f9f148fa28318592c02da",
+  "pricing_binary_contract": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "pricing_catalog_id": "593a25a7fca34ea95347c764ae7d87034c3ae7267796490c3daef528cfe9d8f8",
+  "checks": [
+    "Rechain block frame remains ASCII rc, one-byte parent presence, optional fixed32B parent, exact native-Wire payload; new advertised algorithm label is explicit in all3ports and independent host.",
+    "Replay domain now names BLAKE3; caller/memo/identity lengths, option tags and BE-u64 creation/expiry fields retain old framing; receipt timestamps remain excluded. Index/expiry/dispatch memory code is unchanged.",
+    "Takt signatures preserve canonical JSON, original state-key order, zero separators and serialized RustBindings. Semantic-source policy retains its domain, versions, LE lengths/count and exact source bytes.",
+    "Reactor and Takt runtime production source has no diff across hash commits; no timers/queues/callback identities/retry/physical accounting changes found.",
+    "All3 workspace/lock pairs bind the same pinned BLAKE3 vendor/pure+zeroize+wasm32_simd features and the same ic-certification fork. Remaining lock sha2 is transitive through general crypto hash; no active application call/dependency missed.",
+    "IC certificate domain/framing/tree semantics remain SHA256 through the qualified scalar hasher; independent host certificate reconstruction stays in the IC agent.",
+    "Remaining SHA in frozen Motoko controls and host artifact/module/source/provenance receipts is intentionally outside the new application contract, not an old-format compatibility path.",
+    "No memory version, migration/legacy adapter or SDK change in hash commits. Fresh prototype installation scope is documented; this is not an in-place upgrade proof."
+  ],
+  "ownership_scope": "Application hash payloads/identity/definition metadata are existing protocol records. The vendor zeroize feature exposes Zeroize; it is not an automatic general guarantee that every Hasher local/register/staging copy is erased. The separately reviewed generic SHA4 explicit-secret-backing gate remains distinct.",
+  "limitations": [
+    "Source/dependency/provenance review only; native/actual Wasm/Heavy16 and complete work/runtime cost comparisons belong to owners.",
+    "Does not independently qualify unrelated heap-facade736b1815; matched controls must carry the intended baseline facade.",
+    "Source instrumentation hash pins context; actual measurement catalog/session/binary bytes remain authoritative."
+  ],
+  "scope": "Read-only main source, no builds/native/PIC/Cargo/runtime or SDK writes; only private evidence written."
+}

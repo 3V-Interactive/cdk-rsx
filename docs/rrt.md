@@ -73,6 +73,8 @@ identities and deadlines. IC certified-tree hashing remains protocol-mandated
 SHA-256. Management module hashes and source/artifact integrity receipts retain
 their SHA-256 contracts. The host independently verifies block BLAKE3 using pinned
 `@noble/hashes` 1.8.0 and reconstructs IC certificate trees with the IC agent.
+The [qualification record](../research/experiments/2026-10-26-takt-reactor-blake3/qualification/README.md)
+keeps source, native and actual IC evidence distinct.
 
 ## Composed certification
 
