@@ -81,9 +81,11 @@ pub enum Error {
 }
 
 /// Caller-owned public scratch, with no allocations or saved validated points.
-/// `terms` needs 2*N+1 entries; `checks` needs 2*N+1+params.columns(). MSM scratch
-/// needs that many encodings/affines and 2^(window.bits()-1) buckets. The prover
-/// also uses bounded stack storage for at most 32 projective column results.
+/// `terms` needs 2*N+1 entries; `checks` needs 2*N+1+params.columns(). The
+/// verifier and reference prover need that many MSM encodings/affines and
+/// 2^(window.bits()-1) buckets. `prove` needs at least 4*(2*N+1) encodings/affines
+/// and four times the buckets in addition to those minimums. Both provers use
+/// bounded stack storage for at most 32 projective column results.
 pub struct RadixWorkspace<'a> {
     pub terms: &'a mut [Term],
     pub checks: &'a mut [Term],
@@ -188,11 +190,12 @@ fn encode_columns(columns: &[PublicSimdPoint; MAX_COLUMNS], params: Params, proo
     }
 }
 
-/// Compute the m extra post-filter small-scalar MSMs and encode their points.
+/// Reference control: compute m separate post-filter small-scalar MSMs and
+/// encode their points. The default `prove` processes four columns together.
 /// This constructs a witness, not a validity verdict: an invalid batch can have
 /// perfectly correct columns, which the independent reconstruction must reject.
 /// Exact proof-buffer length is required; disregard its contents on `Err`.
-pub fn prove(
+pub fn prove_reference_columns(
     items: &[schnorr_hints::HintedItem<'_>],
     params: Params,
     proof: &mut [u8],
@@ -231,11 +234,12 @@ pub fn prove(
     Ok(())
 }
 
-/// Alternative prover with one independent column per SIMD lane. It produces
-/// exactly the same certificate as `prove`. In addition to normal workspace,
+/// Produce the certificate with one independent column per SIMD lane. It
+/// produces exactly the same certificate as `prove_reference_columns`.
+/// In addition to normal workspace,
 /// supply at least 4*(2*N+1) MSM encodings/affines and four times the buckets.
 /// This larger scratch and scheduling are excluded from protocol parameters.
-pub fn prove_four_columns(
+pub fn prove(
     items: &[schnorr_hints::HintedItem<'_>],
     params: Params,
     proof: &mut [u8],
@@ -256,48 +260,6 @@ pub fn prove_four_columns(
     let mut columns = [PublicSimdPoint::IDENTITY; MAX_COLUMNS];
     for first in (0..params.columns()).step_by(4) {
         let points = simd_msm::weighted_msm_radix4_vartime(
-            &workspace.terms[..count],
-            &mut workspace.msm,
-            window,
-            usize::from(params.digit_bits()),
-            first,
-            4,
-        )
-        .map_err(Error::Msm)?;
-        columns[first..first + 4].copy_from_slice(&points);
-    }
-    encode_columns(&columns, params, proof);
-    Ok(())
-}
-
-/// Stream four independent column lanes with one broadcast base per update.
-/// The certificate is identical to both other provers. In addition to normal
-/// workspace, supply four times the buckets and enough encoding slots for
-/// `ceil(4*(2*N+1)*ceil((digit_bits+2)/window_bits)/ENCODING_BYTES)`. Normal
-/// workspace already covers that packed encoding bound for W5, W6 and W7;
-/// affine scratch retains the normal 2*N+1+columns capacity requirement.
-pub fn prove_four_columns_streamed(
-    items: &[schnorr_hints::HintedItem<'_>],
-    params: Params,
-    proof: &mut [u8],
-    workspace: &mut RadixWorkspace<'_>,
-    window: Window,
-) -> Result<(), Error> {
-    if proof.len() != params.proof_bytes() {
-        return Err(Error::ProofLength);
-    }
-    prepare(items, params, workspace, window)?;
-    let count = 2 * items.len() + 1;
-    let groups = (usize::from(params.digit_bits()) + 2).div_ceil(usize::from(window.bits()));
-    let encoded_slots = (4 * count * groups).div_ceil(msm::ENCODING_BYTES);
-    if workspace.msm.encodings.len() < encoded_slots
-        || workspace.msm.buckets.len() < 4 * (1 << (window.bits() - 1))
-    {
-        return Err(Error::Workspace);
-    }
-    let mut columns = [PublicSimdPoint::IDENTITY; MAX_COLUMNS];
-    for first in (0..params.columns()).step_by(4) {
-        let points = simd_msm::weighted_msm_radix4_streamed_vartime(
             &workspace.terms[..count],
             &mut workspace.msm,
             window,

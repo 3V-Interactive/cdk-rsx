@@ -27,8 +27,8 @@ fn parameters(
     challenge_bits: u16,
     window_bits: u8,
 ) -> Result<(Params, Window), String> {
-    if ![5, 6, 7].contains(&window_bits) {
-        return Err("radix window must be 5, 6 or 7".into());
+    if !(2..=8).contains(&window_bits) {
+        return Err("radix window must be in 2..8".into());
     }
     let params = Params::new(digit_bits, challenge_bits).map_err(|error| format!("{error:?}"))?;
     let window = Window::new(window_bits).map_err(|error| format!("{error:?}"))?;
@@ -116,21 +116,8 @@ fn with_workspace<T>(
 ) -> (T, Storage) {
     let original_count = 2 * count + 1;
     let check_count = original_count + params.columns();
-    let scratch_count = match prover_mode {
-        1 => check_count.max(4 * original_count),
-        2 => {
-            // Streamed proof digits occupy one byte per recoded window, packed
-            // into the existing scalar-encoding backing. Common preparation
-            // independently requires enough slots for every check term.
-            let windows =
-                (usize::from(params.digit_bits()) + 2).div_ceil(usize::from(window.bits()));
-            let packed = (4 * original_count * windows).div_ceil(batch::msm::ENCODING_BYTES);
-            check_count.max(packed)
-        }
-        _ => check_count,
-    };
-    let affine_count = if prover_mode == 1 {
-        scratch_count
+    let scratch_count = if prover_mode == 1 {
+        check_count.max(4 * original_count)
     } else {
         check_count
     };
@@ -140,13 +127,13 @@ fn with_workspace<T>(
     // The bounded checker uses one encoding per term, without GLV expansion.
     // The same backing is sufficient for each small-digit prover column.
     let mut encodings = vec![[0; batch::msm::ENCODING_BYTES]; scratch_count];
-    let mut affine = vec![PublicSimdAffine::IDENTITY; affine_count];
+    let mut affine = vec![PublicSimdAffine::IDENTITY; scratch_count];
     let mut buckets = vec![PublicSimdPoint::IDENTITY; bucket_count];
     let storage = Storage {
         terms: original_count as u16,
         checks: check_count as u16,
         encodings: scratch_count as u16,
-        affines: affine_count as u16,
+        affines: scratch_count as u16,
         buckets: bucket_count as u16,
         bytes: (terms.len() * size_of::<Term>()
             + checks.len() * size_of::<Term>()
@@ -208,8 +195,8 @@ pub(crate) fn query(
         proof_instructions: 0,
         body_instructions: 0,
     };
-    if prover_mode > 2 {
-        report.error = "radix prover mode must be 0, 1 or 2".into();
+    if prover_mode > 1 {
+        report.error = "radix prover mode must be 0 or 1".into();
     } else if items.is_empty() || items.len() > MAX_QUERY_RECORDS {
         report.error = "radix query requires 1..105 fresh records".into();
     } else if items
@@ -242,15 +229,7 @@ pub(crate) fn query(
                         prover_mode,
                         |workspace| {
                             if prover_mode == 1 {
-                                radix_certificate::prove_four_columns(
-                                    black_box(&descriptors),
-                                    params,
-                                    &mut proof,
-                                    workspace,
-                                    window,
-                                )
-                            } else if prover_mode == 2 {
-                                radix_certificate::prove_four_columns_streamed(
+                                radix_certificate::prove(
                                     black_box(&descriptors),
                                     params,
                                     &mut proof,
@@ -258,7 +237,7 @@ pub(crate) fn query(
                                     window,
                                 )
                             } else {
-                                radix_certificate::prove(
+                                radix_certificate::prove_reference_columns(
                                     black_box(&descriptors),
                                     params,
                                     &mut proof,
@@ -446,8 +425,8 @@ mod tests {
         let source = rows(5);
         let reference = query(&source, 16, 128, 7, false, 0);
         assert!(reference.ok, "{}", reference.error);
-        for mode in 0..=2 {
-            for window in 5..=7 {
+        for mode in 0..=1 {
+            for window in 2..=8 {
                 let report = query(&source, 16, 128, window, false, mode);
                 assert!(report.ok, "mode{mode}/window{window}: {}", report.error);
                 assert_eq!(report.individual_checks, 5);
@@ -467,7 +446,7 @@ mod tests {
                 assert_eq!(checked.workspace_affines, checks);
             }
         }
-        assert!(!query(&source, 16, 128, 7, false, 3).ok);
+        assert!(!query(&source, 16, 128, 7, false, 2).ok);
     }
 
     #[test]

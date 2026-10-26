@@ -465,42 +465,6 @@ impl PublicSimdPoint4 {
         self.add_affine_refs(points.each_ref(), negative)
     }
 
-    /// Broadcast one validated public affine base into the selected lanes.
-    /// Unselected lanes retain their previous point; only low mask bits matter.
-    /// The shared mixed-add kernel performs the same exceptional-case checks
-    /// as four distinct inputs, without copying four affine scratch values.
-    #[inline(always)]
-    pub fn add_affine_broadcast(&self, point: &PublicSimdAffine, active: u8, negative: u8) -> Self {
-        let points = core::array::from_fn(|lane| {
-            if active & (1 << lane) != 0 {
-                point
-            } else {
-                &PublicSimdAffine::IDENTITY
-            }
-        });
-        self.add_affine_refs(points, negative)
-    }
-
-    /// Broadcast through the checked unit-Z mixed-add leaf. Every selected
-    /// finite accumulator must have Z=1 for the fast formula; the established
-    /// leaf checks this and falls back for the whole group when necessary.
-    #[inline(always)]
-    pub fn add_affine_z1_broadcast(
-        &self,
-        point: &PublicSimdAffine,
-        active: u8,
-        negative: u8,
-    ) -> Self {
-        let points = core::array::from_fn(|lane| {
-            if active & (1 << lane) != 0 {
-                point
-            } else {
-                &PublicSimdAffine::IDENTITY
-            }
-        });
-        self.add_affine_z1_refs(points, negative)
-    }
-
     /// Add indexed validated affine inputs without materializing affine values.
     /// Only the active prefix is read; unused indices may be arbitrary.
     pub fn add_affine_indexed(
