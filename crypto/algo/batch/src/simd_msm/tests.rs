@@ -190,6 +190,41 @@ fn borrowed_affine_inputs_match_group_oracle_for_signs_tails_and_z1_fallback() {
     for projective in [false, true] {
         let before = PublicSimdPoint4::from_points(&initial);
         let before = if projective { before.double() } else { before };
+        for mask in 0u8..16 {
+            let chosen = [1usize, 4, 3, 0];
+            let indices = core::array::from_fn(|lane| {
+                if mask & (1 << lane) != 0 {
+                    chosen[lane]
+                } else {
+                    usize::MAX
+                }
+            });
+            for negative in 0u8..16 {
+                let actual = before
+                    .add_affine_masked_indexed(&affine, &indices, mask, negative)
+                    .to_points();
+                for lane in 0..4 {
+                    let mut expected = if projective {
+                        base[lane].double()
+                    } else {
+                        base[lane]
+                    };
+                    if mask & (1 << lane) != 0 {
+                        let input = oracle[chosen[lane]];
+                        expected += if negative & (1 << lane) == 0 {
+                            input
+                        } else {
+                            -input
+                        };
+                    }
+                    assert_eq!(
+                        actual[lane].to_projective(),
+                        expected,
+                        "mask{mask}/negative{negative}/projective{projective}/lane{lane}"
+                    );
+                }
+            }
+        }
         for chosen in [[1usize, 4, 3, 0], [2, 6, 0, 4], [1, 1, 1, 1]] {
             for count in 0..=4 {
                 let mut indices = chosen;

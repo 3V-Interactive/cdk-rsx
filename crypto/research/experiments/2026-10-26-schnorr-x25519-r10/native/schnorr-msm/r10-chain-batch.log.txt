@@ -1,0 +1,322 @@
+   Compiling version_check v0.9.5
+   Compiling zeroize v1.9.1
+   Compiling typenum v1.20.1
+   Compiling subtle v2.6.1
+   Compiling const-oid v0.9.6
+   Compiling rand_core v0.6.4
+   Compiling generic-array v0.14.9
+   Compiling ff v0.13.1
+   Compiling der v0.7.10
+   Compiling base16ct v0.2.0
+   Compiling group v0.13.0
+   Compiling cpufeatures v0.2.17
+   Compiling autocfg v1.5.1
+   Compiling cfg-if v1.0.5
+   Compiling num-traits v0.2.19
+   Compiling crypto-bigint v0.6.1
+   Compiling crypto-common v0.1.6
+   Compiling block-buffer v0.10.4
+   Compiling sec1 v0.7.3
+   Compiling crypto-bigint v0.5.5
+   Compiling digest v0.10.7
+   Compiling hmac v0.12.1
+   Compiling rfc6979 v0.4.0
+   Compiling signature v2.2.0
+   Compiling sha2 v0.10.9
+   Compiling inout v0.1.4
+   Compiling cipher v0.4.4
+   Compiling chacha20 v0.9.1
+   Compiling elliptic-curve v0.13.8
+   Compiling ecdsa v0.16.9
+   Compiling k256 v0.13.4 (/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/algo/secp256k1/vendor/k256)
+warning: unnecessary qualification
+   --> algo/secp256k1/vendor/k256/src/arithmetic/field.rs:497:21
+    |
+497 |         iter.reduce(core::ops::Add::add).unwrap_or(Self::ZERO)
+    |                     ^^^^^^^^^^^^^^^^^^^
+    |
+note: the lint level is defined here
+   --> algo/secp256k1/vendor/k256/src/lib.rs:17:5
+    |
+ 17 |     unused_qualifications
+    |     ^^^^^^^^^^^^^^^^^^^^^
+help: remove the unnecessary path segments
+    |
+497 -         iter.reduce(core::ops::Add::add).unwrap_or(Self::ZERO)
+497 +         iter.reduce(Add::add).unwrap_or(Self::ZERO)
+    |
+
+warning: unnecessary qualification
+   --> algo/secp256k1/vendor/k256/src/arithmetic/field.rs:510:21
+    |
+510 |         iter.reduce(core::ops::Mul::mul).unwrap_or(Self::ONE)
+    |                     ^^^^^^^^^^^^^^^^^^^
+    |
+help: remove the unnecessary path segments
+    |
+510 -         iter.reduce(core::ops::Mul::mul).unwrap_or(Self::ONE)
+510 +         iter.reduce(Mul::mul).unwrap_or(Self::ONE)
+    |
+
+warning: unnecessary qualification
+  --> algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_tables.rs:43:9
+   |
+43 |         core::mem::size_of::<Self>()
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: remove the unnecessary path segments
+   |
+43 -         core::mem::size_of::<Self>()
+43 +         size_of::<Self>()
+   |
+
+warning: unnecessary qualification
+  --> algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_packed.rs:54:9
+   |
+54 |         core::mem::size_of::<Self>()
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: remove the unnecessary path segments
+   |
+54 -         core::mem::size_of::<Self>()
+54 +         size_of::<Self>()
+   |
+
+warning: unnecessary qualification
+  --> algo/secp256k1/vendor/k256/src/arithmetic/prepared/generator_wide.rs:75:9
+   |
+75 |         core::mem::size_of::<table::AlignedTable>()
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: remove the unnecessary path segments
+   |
+75 -         core::mem::size_of::<table::AlignedTable>()
+75 +         size_of::<table::AlignedTable>()
+   |
+
+warning: unnecessary qualification
+   --> algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_qwindow.rs:140:9
+    |
+140 |         core::mem::size_of::<Self>()
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: remove the unnecessary path segments
+    |
+140 -         core::mem::size_of::<Self>()
+140 +         size_of::<Self>()
+    |
+
+warning: unnecessary qualification
+   --> algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs:119:50
+    |
+119 |     pub const fn storage_bytes(&self) -> usize { core::mem::size_of::<Self>() }
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: remove the unnecessary path segments
+    |
+119 -     pub const fn storage_bytes(&self) -> usize { core::mem::size_of::<Self>() }
+119 +     pub const fn storage_bytes(&self) -> usize { size_of::<Self>() }
+    |
+
+warning: unnecessary qualification
+   --> algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs:152:50
+    |
+152 |     pub const fn storage_bytes(&self) -> usize { core::mem::size_of::<Self>() }
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: remove the unnecessary path segments
+    |
+152 -     pub const fn storage_bytes(&self) -> usize { core::mem::size_of::<Self>() }
+152 +     pub const fn storage_bytes(&self) -> usize { size_of::<Self>() }
+    |
+
+warning: unnecessary qualification
+  --> algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/equations.rs:84:9
+   |
+84 |         core::mem::size_of::<Self>()
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: remove the unnecessary path segments
+   |
+84 -         core::mem::size_of::<Self>()
+84 +         size_of::<Self>()
+   |
+
+warning: unnecessary qualification
+   --> algo/secp256k1/vendor/k256/src/arithmetic/scalar.rs:718:21
+    |
+718 |         iter.reduce(core::ops::Add::add).unwrap_or(Self::ZERO)
+    |                     ^^^^^^^^^^^^^^^^^^^
+    |
+help: remove the unnecessary path segments
+    |
+718 -         iter.reduce(core::ops::Add::add).unwrap_or(Self::ZERO)
+718 +         iter.reduce(Add::add).unwrap_or(Self::ZERO)
+    |
+
+warning: unnecessary qualification
+   --> algo/secp256k1/vendor/k256/src/arithmetic/scalar.rs:730:21
+    |
+730 |         iter.reduce(core::ops::Mul::mul).unwrap_or(Self::ONE)
+    |                     ^^^^^^^^^^^^^^^^^^^
+    |
+help: remove the unnecessary path segments
+    |
+730 -         iter.reduce(core::ops::Mul::mul).unwrap_or(Self::ONE)
+730 +         iter.reduce(Mul::mul).unwrap_or(Self::ONE)
+    |
+
+warning: use of deprecated struct `elliptic_curve::generic_array::GenericArray`: please upgrade to generic-array 1.x
+  --> algo/secp256k1/vendor/k256/src/lib.rs:77:20
+   |
+77 |     generic_array::GenericArray,
+   |                    ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated struct `elliptic_curve::generic_array::GenericArray`: please upgrade to generic-array 1.x
+   --> algo/secp256k1/vendor/k256/src/lib.rs:130:28
+    |
+130 | pub type CompressedPoint = GenericArray<u8, U33>;
+    |                            ^^^^^^^^^^^^
+
+warning: use of deprecated struct `elliptic_curve::generic_array::GenericArray`: please upgrade to generic-array 1.x
+   --> algo/secp256k1/vendor/k256/src/lib.rs:151:22
+    |
+151 | pub type WideBytes = GenericArray<u8, U64>;
+    |                      ^^^^^^^^^^^^
+
+warning: the `must_use` attribute cannot be used on trait methods in impl blocks
+   --> algo/secp256k1/vendor/k256/src/arithmetic/field.rs:281:7
+    |
+281 |     #[must_use]
+    |       ^^^^^^^^
+    |
+    = help: the `must_use` attribute can be applied to data types, foreign functions, functions, inherent methods, provided trait methods, required trait methods, and traits
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+    = note: `#[warn(unused_attributes)]` (part of `#[warn(unused)]`) on by default
+
+warning: the `must_use` attribute cannot be used on trait methods in impl blocks
+   --> algo/secp256k1/vendor/k256/src/arithmetic/field.rs:286:7
+    |
+286 |     #[must_use]
+    |       ^^^^^^^^
+    |
+    = help: the `must_use` attribute can be applied to data types, foreign functions, functions, inherent methods, provided trait methods, required trait methods, and traits
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+
+warning: the `must_use` attribute cannot be used on trait methods in impl blocks
+   --> algo/secp256k1/vendor/k256/src/arithmetic/projective.rs:452:7
+    |
+452 |     #[must_use]
+    |       ^^^^^^^^
+    |
+    = help: the `must_use` attribute can be applied to data types, foreign functions, functions, inherent methods, provided trait methods, required trait methods, and traits
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+
+warning: the `must_use` attribute cannot be used on trait methods in impl blocks
+   --> algo/secp256k1/vendor/k256/src/arithmetic/scalar.rs:242:7
+    |
+242 |     #[must_use]
+    |       ^^^^^^^^
+    |
+    = help: the `must_use` attribute can be applied to data types, foreign functions, functions, inherent methods, provided trait methods, required trait methods, and traits
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+
+warning: the `must_use` attribute cannot be used on trait methods in impl blocks
+   --> algo/secp256k1/vendor/k256/src/arithmetic/scalar.rs:247:7
+    |
+247 |     #[must_use]
+    |       ^^^^^^^^
+    |
+    = help: the `must_use` attribute can be applied to data types, foreign functions, functions, inherent methods, provided trait methods, required trait methods, and traits
+    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+
+warning: use of deprecated associated function `elliptic_curve::generic_array::GenericArray::<T, N>::from_slice`: please upgrade to generic-array 1.x
+  --> algo/secp256k1/vendor/k256/src/schnorr/verifying.rs:80:69
+   |
+80 |         let maybe_affine_point = AffinePoint::decompact(FieldBytes::from_slice(bytes));
+   |                                                                     ^^^^^^^^^^
+
+warning: use of deprecated method `elliptic_curve::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+  --> algo/secp256k1/vendor/k256/src/schnorr/verifying.rs:97:53
+   |
+97 |         self.verify_prehash(digest.finalize_fixed().as_slice(), signature)
+   |                                                     ^^^^^^^^
+
+   Compiling cdk-rsx-crypto-secp256k1 v0.1.0 (/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/algo/secp256k1)
+   Compiling cdk-rsx-crypto-batch v0.1.0 (/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/algo/batch)
+warning: use of deprecated method `k256::elliptic_curve::generic_array::GenericArray::<T, N>::as_slice`: please upgrade to generic-array 1.x
+   --> algo/secp256k1/src/schnorr.rs:225:48
+    |
+225 |     !bool::from(point.y_is_odd()) && point.x().as_slice() == r
+    |                                                ^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `cdk-rsx-crypto-secp256k1` (lib) generated 1 warning
+warning: `k256` (lib) generated 21 warnings (run `cargo fix --lib -p k256` to apply 16 suggestions)
+    Finished `test` profile [optimized] target(s) in 12.27s
+     Running unittests src/lib.rs (crypto/tmp/r10-native-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-crypto-batch/b8b6a416df34a40f/out/cdk_rsx_crypto_batch-b8b6a416df34a40f)
+
+running 32 tests
+native point_bytes=144 term_bytes=136 max_caller_workspace_bytes=205889 max_GLV_workspace_bytes=220634 jacobian_point_bytes=152 max_jacobian_GLV_workspace_bytes=221658
+test public_scalar::tests::radix32_matches_independent_python_integer_vectors ... ok
+test tests::fixed_challenge_tag_matches_literal_hash_and_original_challenge ... ok
+test tests::framing_commits_every_field_count_order_and_message_boundary ... ok
+test tests::rejection_sampling_never_reduces_invalid_values_or_falls_back_to_a_fixed_weight ... ok
+test tests::native_workspace_layout_is_explicit_and_direct_msm_bounds_are_independent ... ok
+test tests::canonical_zero_s_is_an_equation_failure_and_noncanonical_scalars_are_errors ... ok
+test tests::malformed_inputs_workspace_limits_rng_failure_and_recovery_fail_closed ... ok
+test public_scalar::tests::radix32_public_products_and_glv_match_established_arithmetic ... ok
+test schnorr_hints::tests::malformed_hints_canonical_fields_odd_roots_zero_s_and_rng_errors_fail_closed ... ok
+test schnorr_hints::tests::hints_preserve_exact_prepared_points_scalars_and_complete_transcript ... ok
+test tests::signed_pippenger_preserves_long_carries_at_every_scalar_bit ... ok
+test tests::public_jacobian_addition_handles_identity_equal_opposite_and_long_chains ... ok
+test simd_msm::tests::borrowed_affine_inputs_match_group_oracle_for_signs_tails_and_z1_fallback ... ok
+test ecdsa_tests::explicit_r_transcript_strict_ranges_low_s_and_failure_recovery ... ok
+test ecdsa_tests::explicit_r_independent_weights_reject_duplicate_and_adversarial_key_cancellation ... ok
+test tests::cancellation_attacks_defeat_unit_or_fixed_coefficients_but_not_bound_coefficients ... ok
+qualified_n100 pattern=0 width=7 glv=true native_us=7391 schedule=Stats { prepared_affines: 402, groups: 19, first_assignments: 1160, vector_mixed_calls: 1629, mixed_lanes: 6283, collision_flushes: 0, bucket_blocks: 290, sharded_top_groups: 1, affine_z1_calls: 290, affine_z1_lanes: 1143 } immediate=Stats { prepared_affines: 402, groups: 19, first_assignments: 1154, vector_mixed_calls: 1802, mixed_lanes: 6289, collision_flushes: 420, bucket_blocks: 289, sharded_top_groups: 0, affine_z1_calls: 0, affine_z1_lanes: 0 }
+test schnorr_hints::tests::failed_checked_lifts_preserve_original_x_errors_and_all100_fallback ... ok
+qualified_n100 pattern=0 width=8 glv=true native_us=7608 schedule=Stats { prepared_affines: 402, groups: 17, first_assignments: 1949, vector_mixed_calls: 1142, mixed_lanes: 4453, collision_flushes: 0, bucket_blocks: 513, sharded_top_groups: 1, affine_z1_calls: 425, affine_z1_lanes: 1678 } immediate=Stats { prepared_affines: 402, groups: 17, first_assignments: 1946, vector_mixed_calls: 1166, mixed_lanes: 4456, collision_flushes: 96, bucket_blocks: 513, sharded_top_groups: 0, affine_z1_calls: 0, affine_z1_lanes: 0 }
+test tests::every_official_bip340_vector_matches_single_and_both_batch_engines ... ok
+test schnorr_hints::tests::official_vectors_match_standard_individual_and_both_checked_lifts ... ok
+qualified_n100 pattern=0 width=6 glv=false native_us=9031 schedule=Stats { prepared_affines: 201, groups: 43, first_assignments: 1355, vector_mixed_calls: 1893, mixed_lanes: 7124, collision_flushes: 0, bucket_blocks: 340, sharded_top_groups: 0, affine_z1_calls: 340, affine_z1_lanes: 1338 } immediate=Stats { prepared_affines: 201, groups: 43, first_assignments: 1355, vector_mixed_calls: 1972, mixed_lanes: 7124, collision_flushes: 409, bucket_blocks: 340, sharded_top_groups: 0, affine_z1_calls: 0, affine_z1_lanes: 0 }
+test schnorr_hints::tests::arbitrary_message_lengths_match_reference_without_changing_signatures ... ok
+test tests::valid_batches_and_one_invalid_in_first_middle_or_last_position ... ok
+qualified_n100 pattern=1 width=7 glv=true native_us=7373 schedule=Stats { prepared_affines: 402, groups: 19, first_assignments: 1157, vector_mixed_calls: 1623, mixed_lanes: 6275, collision_flushes: 0, bucket_blocks: 290, sharded_top_groups: 1, affine_z1_calls: 290, affine_z1_lanes: 1145 } immediate=Stats { prepared_affines: 402, groups: 19, first_assignments: 1151, vector_mixed_calls: 1776, mixed_lanes: 6281, collision_flushes: 360, bucket_blocks: 289, sharded_top_groups: 0, affine_z1_calls: 0, affine_z1_lanes: 0 }
+qualified_n100 pattern=1 width=8 glv=true native_us=7580 schedule=Stats { prepared_affines: 402, groups: 17, first_assignments: 1967, vector_mixed_calls: 1135, mixed_lanes: 4419, collision_flushes: 0, bucket_blocks: 513, sharded_top_groups: 1, affine_z1_calls: 423, affine_z1_lanes: 1666 } immediate=Stats { prepared_affines: 402, groups: 17, first_assignments: 1964, vector_mixed_calls: 1151, mixed_lanes: 4422, collision_flushes: 76, bucket_blocks: 513, sharded_top_groups: 0, affine_z1_calls: 0, affine_z1_lanes: 0 }
+qualified_n100 pattern=1 width=6 glv=false native_us=8963 schedule=Stats { prepared_affines: 201, groups: 43, first_assignments: 1357, vector_mixed_calls: 1872, mixed_lanes: 7124, collision_flushes: 0, bucket_blocks: 340, sharded_top_groups: 0, affine_z1_calls: 340, affine_z1_lanes: 1342 } immediate=Stats { prepared_affines: 201, groups: 43, first_assignments: 1357, vector_mixed_calls: 1989, mixed_lanes: 7124, collision_flushes: 434, bucket_blocks: 340, sharded_top_groups: 0, affine_z1_calls: 0, affine_z1_lanes: 0 }
+qualified_n100 pattern=2 width=7 glv=true native_us=7424 schedule=Stats { prepared_affines: 402, groups: 19, first_assignments: 1158, vector_mixed_calls: 1621, mixed_lanes: 6269, collision_flushes: 0, bucket_blocks: 290, sharded_top_groups: 1, affine_z1_calls: 289, affine_z1_lanes: 1139 } immediate=Stats { prepared_affines: 402, groups: 19, first_assignments: 1152, vector_mixed_calls: 1780, mixed_lanes: 6275, collision_flushes: 378, bucket_blocks: 289, sharded_top_groups: 0, affine_z1_calls: 0, affine_z1_lanes: 0 }
+qualified_n100 pattern=2 width=8 glv=true native_us=7596 schedule=Stats { prepared_affines: 402, groups: 17, first_assignments: 1966, vector_mixed_calls: 1131, mixed_lanes: 4428, collision_flushes: 0, bucket_blocks: 513, sharded_top_groups: 1, affine_z1_calls: 432, affine_z1_lanes: 1700 } immediate=Stats { prepared_affines: 402, groups: 17, first_assignments: 1963, vector_mixed_calls: 1166, mixed_lanes: 4431, collision_flushes: 105, bucket_blocks: 513, sharded_top_groups: 0, affine_z1_calls: 0, affine_z1_lanes: 0 }
+qualified_n100 pattern=2 width=6 glv=false native_us=9055 schedule=Stats { prepared_affines: 201, groups: 43, first_assignments: 1357, vector_mixed_calls: 1903, mixed_lanes: 7135, collision_flushes: 0, bucket_blocks: 340, sharded_top_groups: 0, affine_z1_calls: 340, affine_z1_lanes: 1338 } immediate=Stats { prepared_affines: 201, groups: 43, first_assignments: 1357, vector_mixed_calls: 1987, mixed_lanes: 7135, collision_flushes: 429, bucket_blocks: 340, sharded_top_groups: 0, affine_z1_calls: 0, affine_z1_lanes: 0 }
+test simd_msm::tests::qualified_saved_n100_full_incoming_schedule_and_scalar_oracle ... ok
+simd_n100_schedule=Stats { prepared_affines: 402, groups: 19, first_assignments: 1156, vector_mixed_calls: 1627, mixed_lanes: 6279, collision_flushes: 0, bucket_blocks: 290, sharded_top_groups: 1, affine_z1_calls: 290, affine_z1_lanes: 1141 }
+test simd_msm::tests::simd_bip340_official_vectors_and_exact_full_field_weights_match_qualified_kernel ... ok
+density_policy n=100 width=7 encodings=402 buckets=64 affinity=true affine_calls=290
+density_policy n=100 width=8 encodings=402 buckets=128 affinity=true affine_calls=428
+test simd_msm::tests::simd_many_distinct_hundred_person_cohorts_and_message_boundaries_match ... ok
+test simd_msm::tests::simd_msm_matches_naive_full_width_terms_windows_and_capacity_edges ... ok
+test simd_msm::tests::deferred_queue_preserves_repeated_equal_opposite_points_and_partial_tails ... ok
+density_policy n=128 width=7 encodings=514 buckets=64 affinity=false affine_calls=0
+density_policy n=128 width=8 encodings=514 buckets=128 affinity=true affine_calls=468
+test tests::unsigned_pippenger_all_windows_and_binary_straus_match_naive_public_msm ... ok
+test tests::failed_batch_fallback_checks_every_record_and_has_bounded_cost ... ok
+test ecdsa_tests::explicit_r_valid_and_failed_cohorts_match_every_individual_at_1_to_500 ... ok
+density_policy n=256 width=7 encodings=1026 buckets=64 affinity=false affine_calls=0
+density_policy n=256 width=8 encodings=1026 buckets=128 affinity=false affine_calls=0
+test ecdsa_tests::explicit_r_matches_all_independent_producer_verdicts_and_low_s_policy ... ok
+density_policy n=500 width=7 encodings=2002 buckets=64 affinity=false affine_calls=0
+density_policy n=500 width=8 encodings=2002 buckets=128 affinity=false affine_calls=0
+test schnorr_hints::tests::fresh_distinct_cohorts_valid_invalid_mixed_and_complete_fallback_through500 ... ok
+test simd_msm::tests::simd_fresh_distinct_cohorts_and_bad_hints_preserve_every_verdict_through500 ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.94s
+
+   Doc-tests cdk_rsx_crypto_batch
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

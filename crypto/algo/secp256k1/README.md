@@ -1,11 +1,12 @@
 # secp256k1
 
 The private public-verification SIMD field uses exact paired-limb Karatsuba
-multiplication and a separately specialized schoolbook square. A compile-time
+multiplication and a separately specialized schoolbook square with bounded
+pre-scaled limbs. A compile-time
 choice shares the carry/reduction code; there is no runtime arithmetic selector.
 Polynomial and interval checks cover both paths. This matters on the IC: fewer
 products can still cost more after reconstruction, as the
-[current optimization experiment](../../research/experiments/2026-10-26-schnorr-x25519/README.md)
+[current optimization experiment](../../research/experiments/2026-10-26-schnorr-x25519-r10/README.md)
 shows. Secret signing/key-agreement arithmetic is separate and unchanged.
 
 

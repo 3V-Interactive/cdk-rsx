@@ -72,6 +72,24 @@ def square_body():
     lines.append('    reduce_into(out, [z0,z1,z2,z3,z4,z5,z6,z7,z8,z9])')
     return '\n'.join(lines) + '\n'
 
+def a24_body():
+    lines=[]
+    for i in range(10):
+        bits=26 if i%2==0 else 25
+        lines.append(f'    let hi{i} = scale(shr(a.0[{i}], 15), 121665);')
+        lines.append(f'    let lo{i} = scale(and(a.0[{i}], pack([32767; 4])), 121665);')
+        part=f'add(lo{i}, shl(and(hi{i}, pack([{(1 << (bits-15))-1}; 4])), 15))'
+        if i: part=f'add({part}, c{i-1})'
+        lines.append(f'    let p{i} = {part};')
+        lines.append(f'    let c{i} = add(shr(hi{i}, {bits-15}), shr(p{i}, {bits}));')
+        if i<2: lines.append(f'    let z{i} = and(p{i}, pack([{(1 << bits)-1}; 4]));')
+        else: lines.append(f'    out.0[{i}] = and(p{i}, pack([{(1 << bits)-1}; 4]));')
+    lines.extend(['    let folded = add(z0, scale(c9, 19));',
+                  '    out.0[0] = and(folded, pack([67108863; 4]));',
+                  '    out.0[1] = add(z1, shr(folded, 26));'])
+    return '\n'.join(lines)+'\n'
+
+
 def replace(source, name, text):
     start = source.index('{', source.index('fn '+name+'(')) + 1
     end, depth = start, 1
@@ -81,11 +99,12 @@ def replace(source, name, text):
     return source[:start] + '\n' + text + source[end-1:]
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(); parser.add_argument('--square', action='store_true'); parser.add_argument('--check', action='store_true')
+    parser = argparse.ArgumentParser(); parser.add_argument('--square', action='store_true'); parser.add_argument('--check', action='store_true'); parser.add_argument('--a24', action='store_true')
     args = parser.parse_args()
     source = FIELD.read_text()
-    name = 'square_into' if args.square else 'mul_into'
-    expected = square_body() if args.square else body()
+    assert not (args.square and args.a24)
+    name = 'a24_into' if args.a24 else ('square_into' if args.square else 'mul_into')
+    expected = a24_body() if args.a24 else (square_body() if args.square else body())
     if args.check:
         import re
         begin=source.index('{',source.index('fn '+name+'('))+1

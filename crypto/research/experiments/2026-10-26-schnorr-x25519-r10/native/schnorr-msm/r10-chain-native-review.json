@@ -1,0 +1,68 @@
+{
+  "status": "PASS native/source proof; IC cost pending",
+  "base": "6d612fcebdbd4587e648cdf290efd9c49673a838",
+  "commit": "611e24974396402206509a71c649514250202db0",
+  "sources": [
+    {
+      "path": "crypto/algo/batch/src/simd_msm.rs",
+      "sha256": "ad0e71ed2b923e89448a7fd2ee8e2b3fd790989d44e70fec3df31d816bbbaf9b"
+    },
+    {
+      "path": "crypto/algo/batch/src/simd_msm/tests.rs",
+      "sha256": "22ccf810a33c3ef8a8703f81d330d14dca36a7e4ab6fae011eb7f1ae0c71e043"
+    },
+    {
+      "path": "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs",
+      "sha256": "dc2aee99d9558391b8e516e4fe327a8912f000a3ed83b32704561fe5f9582e02"
+    }
+  ],
+  "logs": [
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-batch-final.log",
+      "sha256": "115a8926897504647aa97a1494b61bcb67c7d04a182d0316f1fe3384dbcb32f0",
+      "tests_passed": 32
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-secp.log",
+      "sha256": "3665732f2320ede1836935fad506078bca32950a2ae778026a1be4e6cddf13d1",
+      "tests_passed": 55
+    }
+  ],
+  "proof": [
+    "Each nonzero signed digit is either one first affine assignment or one signed linked descriptor; no input update is omitted.",
+    "Input-slot i is at most2001. Descriptor (i<<1)|sign is at most4003, disjoint from u16::MAX sentinel; a compile-time bound protects future MAX_TERMS changes.",
+    "Each link points to an earlier input in the same bucket, so lists are acyclic. Fresh heads can reach only links written in the current window.",
+    "Before the affinity phase all occupied buckets are fresh affine assignments at literal Z=1 or identity; the existing checked Z1 leaf remains authoritative.",
+    "At most one active SIMD lane owns each bucket. Cursor assignment is monotonic; only completed lanes scatter. Completed lanes clear to identity before reactivation.",
+    "Affine input masks preserve lane positions, ignore inactive indices and supply identity padding. Formulas and X<=6,Y<=3,Z<=2/max-product8 bounds are unchanged.",
+    "Window sums/Horner, full256-bit transcript coefficients, exact GLV splits, input validation and full-record failure fallback are unchanged. Existing density/window policy retained.",
+    "The old queue kernel is cfg(test) only as the differential oracle, not a runtime backend."
+  ],
+  "new_stack_metadata": {
+    "links_slots": 2002,
+    "links_bytes": 4004,
+    "heads_slots": 128,
+    "heads_bytes": 256,
+    "sum_bytes": 4260,
+    "additional_scalar_and_point_locals": "Actual stack prologue/peak and pages require canonical inspection"
+  },
+  "coverage": [
+    "19official BIP340 vectors and exact archived100-person raw/hint/full-weight term parity",
+    "naive full-width MSM through1001terms/2002GLVencodings",
+    "all16 sparse masks, all signs, ignored inactive indices, unit/nonunit, identity/equal/opposite inputs",
+    "valid/invalid/mixed and message boundaries throughN500; odd/count1 tests",
+    "all55secp tests"
+  ],
+  "stats_contract": "Actual vector API calls and active input lanes retained; collision count is zero because linked traversal has no queue collisions. Schedule order intentionally differs.",
+  "field_lanes_point_rs_unchanged": true,
+  "caller_heap_backing_unchanged": true,
+  "native_target_kib": 36224,
+  "native_target_budget_kib": 102400,
+  "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "no_wasm_or_pic": true,
+  "risks": [
+    "4260B bounded stack metadata can change page admissions.",
+    "Point4 return/assignment copies can offset gather/scatter savings; emitted code and whole-message cost decide."
+  ],
+  "no_further_variants": true
+}

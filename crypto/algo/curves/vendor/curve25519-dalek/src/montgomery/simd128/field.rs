@@ -1,6 +1,7 @@
 // Selected X25519 output-parameter kernels; shared Ed field is unchanged.
 // Dalek4.1.3 serial32 / shared SIMD field, BSD-3-Clause, with an exact
-// even/odd Karatsuba product. Carry/output bounds and subtraction are unchanged.
+// even/odd Karatsuba product and fixed forward carry chains. Input/output
+// bounds and represented field values are unchanged.
 use crate::backend::serial::wasm_simd128::{field::Fe, lanes::*};
 #[cfg(target_arch = "wasm32")]
 use core::arch::wasm32::*;
@@ -22,17 +23,18 @@ fn carry(z: &mut [Wide; 10], i: usize) {
     target_feature(enable = "simd128")
 )]
 fn reduce_into(out: &mut Fe, mut z: [Wide; 10]) {
-    // The exact serial32 carry schedule and bounds, applied independently to
-    // all four u64 lanes. Input products fit u64; the final narrow is exact.
+    // A fixed forward chain needs one fewer carry than the interleaved
+    // latency-oriented schedule. Every carry preserves the represented integer;
+    // folding bit255 changes it by a multiple ofp. Products fitu64, outputs
+    // remain <=radix-1+65536, and final narrowing is exact (see tools proof).
     carry(&mut z, 0);
-    carry(&mut z, 4);
     carry(&mut z, 1);
-    carry(&mut z, 5);
     carry(&mut z, 2);
-    carry(&mut z, 6);
     carry(&mut z, 3);
-    carry(&mut z, 7);
     carry(&mut z, 4);
+    carry(&mut z, 5);
+    carry(&mut z, 6);
+    carry(&mut z, 7);
     carry(&mut z, 8);
     let c = wshr(z[9], 25);
     let c19 = wadd(wadd(wshl(c, 4), wshl(c, 1)), c);
@@ -96,7 +98,7 @@ pub(super) fn mul_into(out: &mut Fe, a: &Fe, b: &Fe) {
     // odd outputs C-A-B. Every subtraction is nonnegative termwise.
     // Inputs <=2*(radix-1+65536) keep (even+odd)*19 <2^32 and
     // all convolution sums <2^62. The reconstructed z values are identical
-    // to the original 100-product formula, so reduction returns the same limbs.
+    // to the original 100-product formula; reduction keeps the field value and R bound.
     let x = &a.0;
     let y = &b.0;
     let s0 = add(x[0], x[1]);
@@ -243,7 +245,7 @@ pub(super) fn square_into(out: &mut Fe, a: &Fe) {
     // Even limbs need at most2x, odd limbs at most4x: for inputs <=2R the
     // largest pre-doubled limb is268959736 (<2^29). The separate *19 values
     // also fitu32, so every widened product remains exact. Raw z coefficients
-    // and the fixed reduction/output envelope are unchanged.
+    // and the output envelope are unchanged.
     let x = &a.0;
     let x0_2 = add(x[0], x[0]);
     let x1_2 = add(x[1], x[1]);
@@ -367,8 +369,78 @@ pub(super) fn add_into(out: &mut Fe, a: &Fe, b: &Fe) {
     target_feature(enable = "simd128")
 )]
 pub(super) fn a24_into(out: &mut Fe, a: &Fe) {
-    let c = pack([121665; 4]);
-    reduce_into(out, core::array::from_fn(|i| product(a.0[i], c)));
+    // Split each limb at15bits so both products by121665 fitu32. Recover
+    // the exact radix25/26 quotient and remainder before passing the carry.
+    // Every partial addition fitsu32 for inputs<=2R; final fold returns<=R.
+    // Fixed schedule, no widened/full64-bit constant multiplication needed.
+    let hi0 = scale(shr(a.0[0], 15), 121665);
+    let lo0 = scale(and(a.0[0], pack([32767; 4])), 121665);
+    let p0 = add(lo0, shl(and(hi0, pack([2047; 4])), 15));
+    let c0 = add(shr(hi0, 11), shr(p0, 26));
+    let z0 = and(p0, pack([67108863; 4]));
+    let hi1 = scale(shr(a.0[1], 15), 121665);
+    let lo1 = scale(and(a.0[1], pack([32767; 4])), 121665);
+    let p1 = add(add(lo1, shl(and(hi1, pack([1023; 4])), 15)), c0);
+    let c1 = add(shr(hi1, 10), shr(p1, 25));
+    let z1 = and(p1, pack([33554431; 4]));
+    let hi2 = scale(shr(a.0[2], 15), 121665);
+    let lo2 = scale(and(a.0[2], pack([32767; 4])), 121665);
+    let p2 = add(add(lo2, shl(and(hi2, pack([2047; 4])), 15)), c1);
+    let c2 = add(shr(hi2, 11), shr(p2, 26));
+    out.0[2] = and(p2, pack([67108863; 4]));
+    let hi3 = scale(shr(a.0[3], 15), 121665);
+    let lo3 = scale(and(a.0[3], pack([32767; 4])), 121665);
+    let p3 = add(add(lo3, shl(and(hi3, pack([1023; 4])), 15)), c2);
+    let c3 = add(shr(hi3, 10), shr(p3, 25));
+    out.0[3] = and(p3, pack([33554431; 4]));
+    let hi4 = scale(shr(a.0[4], 15), 121665);
+    let lo4 = scale(and(a.0[4], pack([32767; 4])), 121665);
+    let p4 = add(add(lo4, shl(and(hi4, pack([2047; 4])), 15)), c3);
+    let c4 = add(shr(hi4, 11), shr(p4, 26));
+    out.0[4] = and(p4, pack([67108863; 4]));
+    let hi5 = scale(shr(a.0[5], 15), 121665);
+    let lo5 = scale(and(a.0[5], pack([32767; 4])), 121665);
+    let p5 = add(add(lo5, shl(and(hi5, pack([1023; 4])), 15)), c4);
+    let c5 = add(shr(hi5, 10), shr(p5, 25));
+    out.0[5] = and(p5, pack([33554431; 4]));
+    let hi6 = scale(shr(a.0[6], 15), 121665);
+    let lo6 = scale(and(a.0[6], pack([32767; 4])), 121665);
+    let p6 = add(add(lo6, shl(and(hi6, pack([2047; 4])), 15)), c5);
+    let c6 = add(shr(hi6, 11), shr(p6, 26));
+    out.0[6] = and(p6, pack([67108863; 4]));
+    let hi7 = scale(shr(a.0[7], 15), 121665);
+    let lo7 = scale(and(a.0[7], pack([32767; 4])), 121665);
+    let p7 = add(add(lo7, shl(and(hi7, pack([1023; 4])), 15)), c6);
+    let c7 = add(shr(hi7, 10), shr(p7, 25));
+    out.0[7] = and(p7, pack([33554431; 4]));
+    let hi8 = scale(shr(a.0[8], 15), 121665);
+    let lo8 = scale(and(a.0[8], pack([32767; 4])), 121665);
+    let p8 = add(add(lo8, shl(and(hi8, pack([2047; 4])), 15)), c7);
+    let c8 = add(shr(hi8, 11), shr(p8, 26));
+    out.0[8] = and(p8, pack([67108863; 4]));
+    let hi9 = scale(shr(a.0[9], 15), 121665);
+    let lo9 = scale(and(a.0[9], pack([32767; 4])), 121665);
+    let p9 = add(add(lo9, shl(and(hi9, pack([1023; 4])), 15)), c8);
+    let c9 = add(shr(hi9, 10), shr(p9, 25));
+    out.0[9] = and(p9, pack([33554431; 4]));
+    let folded = add(z0, scale(c9, 19));
+    out.0[0] = and(folded, pack([67108863; 4]));
+    out.0[1] = add(z1, shr(folded, 26));
+}
+#[inline]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
+fn shl(a: V, bits: u32) -> V {
+    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+    {
+        u32x4_shl(a, bits)
+    }
+    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+    {
+        core::array::from_fn(|i| a[i] << bits)
+    }
 }
 #[inline]
 #[cfg_attr(
@@ -416,7 +488,7 @@ fn carry_narrow(z: &mut [V; 10], i: usize) {
     target_feature(enable = "simd128")
 )]
 pub(super) fn sub_into(out: &mut Fe, a: &Fe, b: &Fe) {
-    // Same16p bias and exact carry order as shared Fe::sub/reduce. Each limb
+    // Same16p bias, with the fixed forward carry chain above. Each limb
     // input is <3.5*2^26 (odd <3.5*2^25), so adding16p stays <2^31.
     // Bias exceeds b. Carry propagation adds <32; final c*19 <608. Every
     // intermediate fitsu32; widened lanes are unnecessary for subtraction.
@@ -426,14 +498,13 @@ pub(super) fn sub_into(out: &mut Fe, a: &Fe, b: &Fe) {
         sub(add(a.0[i], pack([16 * p; 4])), b.0[i])
     });
     carry_narrow(&mut z, 0);
-    carry_narrow(&mut z, 4);
     carry_narrow(&mut z, 1);
-    carry_narrow(&mut z, 5);
     carry_narrow(&mut z, 2);
-    carry_narrow(&mut z, 6);
     carry_narrow(&mut z, 3);
-    carry_narrow(&mut z, 7);
     carry_narrow(&mut z, 4);
+    carry_narrow(&mut z, 5);
+    carry_narrow(&mut z, 6);
+    carry_narrow(&mut z, 7);
     carry_narrow(&mut z, 8);
     let c = shr(z[9], 25);
     z[0] = add(z[0], scale(c, 19));

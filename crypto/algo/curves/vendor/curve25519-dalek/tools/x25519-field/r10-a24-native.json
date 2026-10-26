@@ -1,0 +1,18 @@
+{
+  "base": "6d612fcebdbd4587e648cdf290efd9c49673a838",
+  "first_candidate": "d64a9540584f867b0a37a34044f2f5a499d6b2ef",
+  "passed": 37,
+  "failed": 0,
+  "native_log_sha256": "f634acf9ea5a2c9f96c592945ecd43f633afd01bc2912218ad50f5cad367213e",
+  "target_mib": 64,
+  "features": [
+    "x25519-simd128",
+    "dalek-serial32"
+  ],
+  "packages": [
+    "cdk-rsx-crypto-curves",
+    "cdk-rsx-crypto-hpke"
+  ],
+  "overflow_and_debug_assertions": true,
+  "actual_wasm": "pending root"
+}

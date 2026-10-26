@@ -183,6 +183,7 @@ impl PublicSimdPoint4 {
 
     /// Gather indexed buckets in the original residue lanes. Only the low four
     /// mask bits matter; inactive indices are never dereferenced.
+    #[inline(always)]
     pub fn gather_masked(points: &[PublicSimdPoint], indices: &[usize; 4], mask: u8) -> Self {
         let mask = mask & 15;
         if mask == 0 {
@@ -219,6 +220,7 @@ impl PublicSimdPoint4 {
     /// Scatter only the low four active mask lanes, retaining residue order.
     /// Bounds and distinctness checks precede every write; inactive indices may
     /// be arbitrary. No full point array or field encoding is materialized.
+    #[inline(always)]
     pub fn scatter_masked(&self, points: &mut [PublicSimdPoint], indices: &[usize; 4], mask: u8) {
         let mask = mask & 15;
         if mask == 0 {
@@ -306,6 +308,7 @@ impl PublicSimdPoint4 {
     }
 
     /// Select b for set public lane-mask bits, a otherwise.
+    #[inline(always)]
     pub fn select(a: &Self, b: &Self, mask: u8) -> Self {
         Self {
             x: F4::select(&a.x, &b.x, mask),
@@ -404,8 +407,16 @@ impl PublicSimdPoint4 {
         count: usize,
     ) -> [&'a PublicSimdAffine; 4] {
         assert!(count <= 4, "at most four affine SIMD inputs");
+        Self::affine_refs_masked(points, indices, ((1u16 << count) - 1) as u8)
+    }
+
+    fn affine_refs_masked<'a>(
+        points: &'a [PublicSimdAffine],
+        indices: &[usize; 4],
+        mask: u8,
+    ) -> [&'a PublicSimdAffine; 4] {
         core::array::from_fn(|lane| {
-            if lane < count {
+            if mask & (1 << lane) != 0 {
                 &points[indices[lane]]
             } else {
                 &PublicSimdAffine::IDENTITY
@@ -413,6 +424,23 @@ impl PublicSimdPoint4 {
         })
     }
 
+    /// Add borrowed affine inputs in their original SIMD lanes. Inactive
+    /// indices are ignored and use identity padding; only low mask bits matter.
+    #[inline(always)]
+    pub fn add_affine_masked_indexed(
+        &self,
+        points: &[PublicSimdAffine],
+        indices: &[usize; 4],
+        mask: u8,
+        negative: u8,
+    ) -> Self {
+        self.add_affine_refs(
+            Self::affine_refs_masked(points, indices, mask & 15),
+            negative,
+        )
+    }
+
+    #[inline(always)]
     fn add_affine_refs(&self, points: [&PublicSimdAffine; 4], negative: u8) -> Self {
         let qinf = (0..4).fold(0, |mask, i| mask | (u8::from(points[i].infinity) << i));
         if qinf == 15 {

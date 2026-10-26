@@ -21,7 +21,9 @@ INPUT = [2*r for r in R]
 P = (1 << 255) - 19
 OFFSETS = [sum(BITS[:i]) for i in range(10)]
 MAX = {}
-UNCHANGED_BODY_SHA256 = {'carry': '69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f', 'reduce_into': '3267c00a367fc170857874615b1623014a0e4cc15b7b19d5932334fe6265c6dc', 'add_into': 'f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6', 'a24_into': '2a1f44e893b10f47a1363fc9ed3a9edc491572bda53785b04d681e3287c7a024', 'sub_into': 'd30ca16168cf2c5ccfef81e67fdf86c68a0008cd6a474b00f2d3b7a66fd1647a'}
+UNCHANGED_BODY_SHA256 = {'carry': '69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f', 'add_into': 'f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6'}
+REDUCER_REST_SHA256 = {'reduce_into': 'e0b0e2a0664d9ab719fa62ab285cc6aac4eba48ae305068d27eddef637d4ee53', 'sub_into': 'a79797c7bdfd47697403e61fa892c70147b47ff86e34514d475c573de7635f82'}
+SCHEDULE = list(range(9))+[0]
 
 
 def body(text, name):
@@ -137,7 +139,7 @@ def oracle_coefficients(square):
 
 def reduce(z):
     z = list(z)
-    for i in [0,4,1,5,2,6,3,7,4,8]:
+    for i in SCHEDULE[:-1]:
         z[i+1] += z[i] >> BITS[i]
         z[i] &= (1 << BITS[i])-1
     z[0] += 19*(z[9] >> 25); z[9] &= (1 << 25)-1
@@ -146,13 +148,14 @@ def reduce(z):
     return z
 
 
-def reduce_bounds(z):
+def reduce_bounds(z, width=64):
     z=list(z)
-    for i in [0,4,1,5,2,6,3,7,4,8]:
+    for i in SCHEDULE[:-1]:
         z[i+1] += z[i] >> BITS[i]
-        assert z[i+1] < 1 << 64
+        assert z[i+1] < 1 << width
         z[i] = min(z[i],(1 << BITS[i])-1)
     z[0] += 19*(z[9] >> 25)
+    assert z[0] < 1 << width
     z[9] = min(z[9],(1 << 25)-1)
     z[1] += z[0] >> 26; z[0]=min(z[0],(1 << 26)-1)
     assert all(v <= r for v,r in zip(z,R)), (z,R)
@@ -165,10 +168,19 @@ def integer(x): return sum(v << b for v,b in zip(x,OFFSETS))
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--out',type=Path); args=ap.parse_args()
     text = FIELD.read_text()
+    for name,expected_hash in REDUCER_REST_SHA256.items():
+        normalized=pure(body(text,name))
+        schedule=[int(i) for i in re.findall(r'carry(?:_narrow)?\(&mutz,(\d+)\);',normalized)]
+        assert schedule == SCHEDULE, (name,schedule)
+        rest=re.sub(r'carry(?:_narrow)?\(&mutz,\d+\);','',normalized)
+        assert hashlib.sha256(rest.encode()).hexdigest() == expected_hash, name
+    # Every ordinary carry preserves the integer; top-fold differs by q*p.
+    assert all((1 << OFFSETS[i])*(1 << BITS[i]) == (1 << OFFSETS[i+1]) for i in range(9))
+    assert (1 << 255)-19 == P
     for name, expected_hash in UNCHANGED_BODY_SHA256.items():
         assert hashlib.sha256(pure(body(text,name)).encode()).hexdigest() == expected_hash, name
     report = {'source_sha256':hashlib.sha256(FIELD.read_bytes()).hexdigest(),
-              'input_inclusive_bounds':INPUT,'output_inclusive_bounds':R,'operations':{}, 'unchanged_body_sha256':UNCHANGED_BODY_SHA256}
+              'input_inclusive_bounds':INPUT,'output_inclusive_bounds':R,'operations':{}, 'unchanged_body_sha256':UNCHANGED_BODY_SHA256, 'reducer_noncarry_sha256':REDUCER_REST_SHA256, 'carry_schedule':SCHEDULE}
     rng = random.Random(0x9325519)
     all_maxima = {}
     for name,square in [('mul_into',False),('square_into',True)]:
@@ -196,6 +208,11 @@ def main():
             'maximum_carry_output_probe':output, 'carry_output_inclusive_bounds':reduce_bounds(maxima), 'maximum_intermediates':dict(MAX)}
         for key,value in MAX.items(): all_maxima[key] = max(all_maxima.get(key,0),value)
     report['maximum_intermediates']=all_maxima
+    sub_hi=[16*((1 << b)-(19 if i==0 else 1))+((1 << b)*7//2-1) for i,b in enumerate(BITS)]
+    sub_lo=[16*((1 << b)-(19 if i==0 else 1))-((1 << b)*7//2-1) for i,b in enumerate(BITS)]
+    assert all(v >= 0 for v in sub_lo) and max(sub_hi) < 1 << 31
+    report['subtraction_full_3_5_radix']={'minimum_inputs_after_bias':sub_lo,'maximum_inputs_after_bias':sub_hi,
+        'output_upper_bounds':reduce_bounds(sub_hi,32)}
     assert report['operations']['mul_into']['distinct_source_products']==75
     if args.out:
         args.out.write_text(json.dumps(report,indent=2)+'\n')

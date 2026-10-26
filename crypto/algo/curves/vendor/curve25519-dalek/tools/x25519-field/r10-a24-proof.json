@@ -1,0 +1,37 @@
+{
+  "source_sha256": "af82a1f5e88626823506c555adde0a7745a2ae9e8e49b940b98b3303649d1b57",
+  "source_body_sha256": "8dc1e5b8afa6785fc7d34c96ec64444b25a58148b85fd2581e7a839f5aa8081a",
+  "input_upper_bounds": [
+    134348798,
+    67239934,
+    134348798,
+    67239934,
+    134348798,
+    67239934,
+    134348798,
+    67239934,
+    134348798,
+    67239934
+  ],
+  "output_upper_bounds": [
+    67108863,
+    33554432,
+    67108863,
+    33554431,
+    67108863,
+    33554431,
+    67108863,
+    33554431,
+    67108863,
+    33554431
+  ],
+  "maxima": {
+    "mul32": 3986597055,
+    "shl32": 67076096,
+    "add32": 4053916956
+  },
+  "checked_bigint_cases": 8195,
+  "per_limb_quotient_remainder_identity": true,
+  "top_fold_modulus_identity": true,
+  "constant_time_scope": "source fixed schedule; actual emitted code pending root"
+}

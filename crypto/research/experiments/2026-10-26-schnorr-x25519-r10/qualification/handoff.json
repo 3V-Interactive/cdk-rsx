@@ -1,0 +1,745 @@
+{
+  "status": "PASS",
+  "artifactPath": "/srv/shared/code/newstack/crypto/bench/artifacts/r10-inline-candidate-20261026",
+  "wasmSha256": "7456922377c8903d25dc81838dfc1292ff19aa85d1d4f147a9a0aa1ca2be0cb0",
+  "base": "6d612fcebdbd4587e648cdf290efd9c49673a838",
+  "selectedCommits": [
+    "9edaf2df",
+    "a71a755d",
+    "d64a9540",
+    "cf33c24e",
+    "611e24974396402206509a71c649514250202db0",
+    "c5e8c835df163096b6dccab46e88aeb7eec2a293"
+  ],
+  "auditPath": "/srv/shared/code/newstack/crypto/bench/results/r10-final-audit-20261026/qualification.json",
+  "auditSha256": "888675fa3c21589323f3f7e71770cf80d4d42def9a6a4ab8032813fca832d6c3",
+  "comparisonCsv": "/srv/shared/code/newstack/crypto/bench/results/r10-final-audit-20261026/comparison.csv",
+  "comparisonSha256": "ec484b922d60be8c0fd5899d04fce2c727f06b3931af5e935cd9c8c14b871284",
+  "selectedCounts": {
+    "selectedServers": 12,
+    "selectedTraces": 289,
+    "selectedTimedSamples": 110,
+    "selectedTimedOperations": 12392,
+    "selectedDiagnostics": 13,
+    "selectedScopes": 92
+  },
+  "allRoundCounts": {
+    "servers": 25,
+    "traces": 378,
+    "timedSamples": 140,
+    "timedOperations": 18592,
+    "diagnostics": 17,
+    "qualifiedScopes": 92
+  },
+  "corpora": [
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/schnorr-wire-round2-100-20261025/generated-corpus.json",
+      "sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/r7-schnorr-selected-closure-20261026/boundaries/generated-corpus.json",
+      "sha256": "ad504d7dec8a9609313d874de2fb206080d89caa5f12eb2932fd028106b7e70b"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/fresh-wire-baseline100-20261025/generated-corpus.json",
+      "sha256": "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177"
+    }
+  ],
+  "primary": [
+    {
+      "kind": "FULL",
+      "phase": "qual",
+      "dataset": "schnorr100",
+      "case": "schnorr/simd-jacobian-glv-w7",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "58204653",
+        "58204653",
+        "58204653"
+      ],
+      "body": [
+        "53987166",
+        "53987166",
+        "53987166"
+      ],
+      "pages": [
+        "1040000",
+        "1040000",
+        "1040000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "qual",
+      "dataset": "schnorr100",
+      "case": "schnorr/simd-jacobian-glv-w8",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "59316529",
+        "59316529",
+        "59316529"
+      ],
+      "body": [
+        "55098973",
+        "55098973",
+        "55098973"
+      ],
+      "pages": [
+        "1040000",
+        "1040000",
+        "1040000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "qual",
+      "dataset": "schnorr100",
+      "case": "schnorr/jacobian-glv-w7",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "98221038",
+        "98221038",
+        "98221038"
+      ],
+      "body": [
+        "94003551",
+        "94003551",
+        "94003551"
+      ],
+      "pages": [
+        "960000",
+        "960000",
+        "960000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x100",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "68061599",
+        "68061599",
+        "68061599"
+      ],
+      "body": [
+        "67635459",
+        "67635459",
+        "67635459"
+      ],
+      "pages": [
+        "480000",
+        "480000",
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x100",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "68060982",
+        "68060982",
+        "68060982"
+      ],
+      "body": [
+        "67634948",
+        "67634948",
+        "67634948"
+      ],
+      "pages": [
+        "480000",
+        "480000",
+        "480000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "qual",
+      "dataset": "schnorr500",
+      "case": "schnorr/simd-jacobian-glv-w8",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "220587949"
+      ],
+      "body": [
+        "202638140"
+      ],
+      "pages": [
+        "2160000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x500",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "338203778"
+      ],
+      "body": [
+        "337650693"
+      ],
+      "pages": [
+        "960000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x500",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "338201111"
+      ],
+      "body": [
+        "337648182"
+      ],
+      "pages": [
+        "960000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x500",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "373099268"
+      ],
+      "body": [
+        "372546183"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x500",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 500,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "373096601"
+      ],
+      "body": [
+        "372543672"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 1,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3336460"
+      ],
+      "body": [
+        "2922652"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 3,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3339882"
+      ],
+      "body": [
+        "2925774"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 5,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "6033494"
+      ],
+      "body": [
+        "5619048"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.global-inverse",
+      "N": 7,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "6036848"
+      ],
+      "body": [
+        "5622170"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 1,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3336444"
+      ],
+      "body": [
+        "2922636"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 3,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3339962"
+      ],
+      "body": [
+        "2925748"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 5,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "6033352"
+      ],
+      "body": [
+        "5619012"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.global-inverse",
+      "N": 7,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "6036696"
+      ],
+      "body": [
+        "5622124"
+      ],
+      "pages": [
+        "480000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 1,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3390420"
+      ],
+      "body": [
+        "2976612"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 3,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3393842"
+      ],
+      "body": [
+        "2979734"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 5,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "6371420"
+      ],
+      "body": [
+        "5956974"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 7,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "6374774"
+      ],
+      "body": [
+        "5960096"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 1,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3390404"
+      ],
+      "body": [
+        "2976596"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 3,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "3393922"
+      ],
+      "body": [
+        "2979708"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 5,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "6371278"
+      ],
+      "body": [
+        "5956938"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-tails",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 7,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "6374622"
+      ],
+      "body": [
+        "5960050"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "qual",
+      "dataset": "ecdsa100",
+      "case": "ecdsa/packed-simd4-dense-g12",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "113218950",
+        "113218950",
+        "113218950"
+      ],
+      "body": [
+        "108649342",
+        "108649342",
+        "108649342"
+      ],
+      "pages": [
+        "3040000",
+        "3040000",
+        "3040000"
+      ]
+    },
+    {
+      "kind": "FULL",
+      "phase": "qual",
+      "dataset": "ecdsa100",
+      "case": "ecdsa/packed-gwindow12",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "143930513",
+        "143930513",
+        "143930513"
+      ],
+      "body": [
+        "139360905",
+        "139360905",
+        "139360905"
+      ],
+      "pages": [
+        "2400000",
+        "2400000",
+        "2400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "hpke256",
+      "case": "hpke.base.sender.setup.fresh-call.simd128",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "whole": [
+        "141504766",
+        "141534085",
+        "141534085"
+      ],
+      "body": [
+        "137830811",
+        "137860130",
+        "137860130"
+      ],
+      "pages": [
+        "1120000",
+        "1120000",
+        "1120000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "hpke256",
+      "case": "hpke.base.receiver.setup.fresh-call.simd128",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "whole": [
+        "137161196",
+        "137190515",
+        "137190515"
+      ],
+      "body": [
+        "133491241",
+        "133520560",
+        "133520560"
+      ],
+      "pages": [
+        "1120000",
+        "1120000",
+        "1120000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-perfour100",
+      "case": "x25519.dh.independent.fresh-call.simd128.per-four-inverse",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "74936123"
+      ],
+      "body": [
+        "74509983"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "qual",
+      "dataset": "x-perfour100",
+      "case": "x25519.dh.one-local-key.fresh-call.simd128.per-four-inverse",
+      "N": 100,
+      "size": 32,
+      "pattern": "valid",
+      "whole": [
+        "74935506"
+      ],
+      "body": [
+        "74509472"
+      ],
+      "pages": [
+        "400000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "inline",
+      "dataset": "dependents256",
+      "case": "ed25519.verify.strict-fresh.simd128-dense",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "whole": [
+        "142979685"
+      ],
+      "body": [
+        "142562038"
+      ],
+      "pages": [
+        "2080000"
+      ]
+    },
+    {
+      "kind": "staged",
+      "phase": "inline",
+      "dataset": "dependents256",
+      "case": "blake3-simd4",
+      "N": 100,
+      "size": 256,
+      "pattern": "valid",
+      "whole": [
+        "778314"
+      ],
+      "body": [
+        "357548"
+      ],
+      "pages": [
+        "400000"
+      ]
+    }
+  ],
+  "runtimeVerification": {
+    "path": "/srv/shared/code/newstack/crypto/bench/results/r10-final-audit-20261026/runtime-final-verification.json",
+    "sha256": "c5e5b16afe28bc2ea8b24cfe67bdb7bc58a5b8a7d5dd3654e9cf7aaf6c32e49b",
+    "runtimeRustCargoRecords": 344,
+    "allCompiledInputRecords": 450
+  },
+  "native": {
+    "path": "/srv/shared/code/newstack/crypto/tmp/r10-20261026/inline-native.json",
+    "log": "/srv/shared/code/newstack/crypto/tmp/r10-20261026/inline-native.log",
+    "status": "PASS",
+    "passed": 317,
+    "ignored": 1,
+    "suites": 39,
+    "log_sha256": "58abf6d40ed7b9565675e3f7b292189ecef6d5c2978e2794637063dd6262a9ae",
+    "free_before_build": 1878257664
+  },
+  "sourceAndBuild": "/srv/shared/code/newstack/crypto/tmp/r10-20261026/inline-build.json",
+  "dataEnd": 2033449,
+  "staticLimit": 2097152,
+  "allOwnedServersClosedExit0": true,
+  "globalTargetLeaseReturned": true,
+  "noMoreBuildsOrMeasurements": true,
+  "hpkeLifetime": "Samples2/3 drop and wipe prior retained output slots within current body; fresh contexts/no prior preparation do not imply empty output slots. First and steady are reported separately.",
+  "accounting": "Whole/body/page views overlap; no subtraction. FULL signature raw bytes include incoming signatures, public keys and hints. X/HPKE are staged fixtures; no claim of full incoming-wire cost.",
+  "sourceScope": "Archived sources and all outputs rehashed by loadArtifact. Source freshness true during build. Live344 Rust/Cargo and other compiled C/assembly inputs match publication; postpublication documentation/metadata changes are outside runtime identity. SDK33f tracked clean.",
+  "baselineArtifact": "r9-selected-final2-20261026",
+  "baselineWasmSha256": "f998b04946c7ba0a12804ae2f875fddc41f025197cb12b72880c0745553ef4cc",
+  "baselineProfiles": "/srv/shared/code/newstack/crypto/bench/results/r10-profile-audit-20261026/qualification.json",
+  "review": "/srv/shared/code/newstack/crypto/research/experiments/2026-10-26-schnorr-x25519-r10/review.md"
+}

@@ -1,0 +1,1747 @@
+{
+  "status": "PASS",
+  "artifact": "crypto/bench/artifacts/r9-selected-final2-20261026",
+  "wasm_sha256": "f998b04946c7ba0a12804ae2f875fddc41f025197cb12b72880c0745553ef4cc",
+  "base": "6d612fcebdbd4587e648cdf290efd9c49673a838",
+  "runtime_source_match": {
+    "artifact": "crypto/bench/artifacts/r9-selected-final2-20261026",
+    "wasm_sha256": "f998b04946c7ba0a12804ae2f875fddc41f025197cb12b72880c0745553ef4cc",
+    "live_runtime_source_records": 344,
+    "mismatches": [],
+    "baseline_scope": "FULLSchnorrW7N100P+RY andSTAGEDXindependent/globalN100;existingboundedtop200symbolizationandprofilelimits;extraSchnorrcontrolpairkeptseparate."
+  },
+  "profiles": [
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "whole": "59045253",
+      "body": "54827766",
+      "pages": "1040000",
+      "observer_instruction_delta": "0",
+      "ledger": {
+        "static_instructions": "57124193",
+        "dynamic_instructions": "847207",
+        "api_instructions": "33853",
+        "stable_api_instructions": "0",
+        "heap_page_instructions": "1040000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "59045253",
+        "reported_instructions": "59045253",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "profile_truncated": false,
+      "page_details_truncated": false,
+      "physical_stack_details_truncated": true,
+      "module_origin_map_truncated": false,
+      "module_origin_map_unavailable": false,
+      "source_coverage": {
+        "queried_points": 510,
+        "points_with_source_line": 477,
+        "points_with_archived_source": 477
+      },
+      "symbolized_blocks": 200,
+      "recorded_blocks": 1356,
+      "source_attribution": "Block boundary locations only. Prepaid block charges are not assigned to individual source lines; inline frames are compiler frames, not dynamic caller stacks. API/page/unknown charges remain in the complete execution ledgers.",
+      "source": "/srv/shared/code/newstack/crypto/bench/results/r10-profile-schnorr100-20261026/source-verify.json",
+      "source_sha256": "30fb89802283c35b3d9c1abfdeee13c26adf83ed6f8d97298ca5c3e89f4eca92",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "whole": "4225176",
+      "body": "8489",
+      "pages": "880000",
+      "observer_instruction_delta": "0",
+      "ledger": {
+        "static_instructions": "3285331",
+        "dynamic_instructions": "26342",
+        "api_instructions": "33503",
+        "stable_api_instructions": "0",
+        "heap_page_instructions": "880000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "4225176",
+        "reported_instructions": "4225176",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "profile_truncated": false,
+      "page_details_truncated": false,
+      "physical_stack_details_truncated": true,
+      "module_origin_map_truncated": false,
+      "module_origin_map_unavailable": false,
+      "source_coverage": {
+        "queried_points": 408,
+        "points_with_source_line": 400,
+        "points_with_archived_source": 400
+      },
+      "symbolized_blocks": 200,
+      "recorded_blocks": 779,
+      "source_attribution": "Block boundary locations only. Prepaid block charges are not assigned to individual source lines; inline frames are compiler frames, not dynamic caller stacks. API/page/unknown charges remain in the complete execution ledgers.",
+      "source": "/srv/shared/code/newstack/crypto/bench/results/r10-profile-schnorr100-20261026/source-control.json",
+      "source_sha256": "449c49e02b6590baa571381913c46c6d5a2cb4d4107e486c0bb329775d3b2097",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "whole": "69581849",
+      "body": "69155709",
+      "pages": "480000",
+      "observer_instruction_delta": "0",
+      "ledger": {
+        "static_instructions": "68978002",
+        "dynamic_instructions": "118795",
+        "api_instructions": "5052",
+        "stable_api_instructions": "0",
+        "heap_page_instructions": "480000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "69581849",
+        "reported_instructions": "69581849",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "profile_truncated": false,
+      "page_details_truncated": false,
+      "physical_stack_details_truncated": true,
+      "module_origin_map_truncated": false,
+      "module_origin_map_unavailable": false,
+      "source_coverage": {
+        "queried_points": 428,
+        "points_with_source_line": 412,
+        "points_with_archived_source": 412
+      },
+      "symbolized_blocks": 200,
+      "recorded_blocks": 542,
+      "source_attribution": "Block boundary locations only. Prepaid block charges are not assigned to individual source lines; inline frames are compiler frames, not dynamic caller stacks. API/page/unknown charges remain in the complete execution ledgers.",
+      "source": "/srv/shared/code/newstack/crypto/bench/results/r10-profile-x25519-independent100-20261026/source-profile-0.json",
+      "source_sha256": "62e4229ba4c6891827c47f3e5140a291e9812ea9babfeb62c278d5d206a635aa",
+      "limitations": [
+        "Block totals allocate prepaid IC charges; they do not count executed operators.",
+        "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+        "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+      ]
+    }
+  ],
+  "captured_traces": 12,
+  "owned_servers": [
+    {
+      "workload": "schnorr100",
+      "pid": 2986618,
+      "clean_exit0": true,
+      "host_receipt_sha256": "e4b736e945abedd85d939e692fa0ff07c8b250de2761fd3b17f6d4cd18a74847",
+      "results_sha256": "77b49df9480645087522a50d94b93757aad0cab3218933d60e79ba6af8c59be6",
+      "binary_cleanup": {
+        "reason": "Owned server stopped; redundant executable removed",
+        "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+      }
+    },
+    {
+      "workload": "x25519-independent100",
+      "pid": 2986598,
+      "clean_exit0": true,
+      "host_receipt_sha256": "e251bef85bfe0e1a36a2103f204e241f5122acc4fab133c9b11e589b49963d47",
+      "results_sha256": "54d7a9b61018974ee5498de13b607f35632d2ca0a5967a8dcba08aa1cb3a260a",
+      "binary_cleanup": {
+        "frozen_blob": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+        "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+        "verified_after_shutdown": true,
+        "source_read_only": true,
+        "owned_server_pid": 2986598,
+        "owned_server_pid_absent": true,
+        "copied_binary_bytes_removed": 320847376,
+        "scope": "Only this completed owned server copy; hash checked after clean exit and replaced by private read-only SHA-addressed blob symlink. Traces/results unchanged."
+      }
+    }
+  ],
+  "scope": "Onecomputeprofile/referencepairperrequestedworkload;existingSchnorrhostaddsonetinycontrolpair,separate. Primarywhole/body/pagesmatchR8. No profileorpage subtraction. No newcompiler/runtime/SDK/hostprotocol changes.",
+  "completeness": "Allcapturedinstruction/pageledgersreconcilewith0unexplainedcharges. Originmapsavailableandnottruncated. Sourcequeryisboundedtop200blocks;linecoverageisreportedonlyoverqueriedboundaries. Physicalstackdetailstruncatedbyexistingboundedprofilerandnotusedasanexhaustivecallgraph.",
+  "interpretation": "FunctionvaluesaggregateprepaidICchargesatthephysicalWasmfunction;blockboundariesandinliningarecompilerlocations,notexactexecutedoperatororper-source-linecounts.",
+  "hot_functions": [
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 1,
+      "function_index": 2091,
+      "names": [
+        "mul"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::mul",
+      "static_instructions": "27982042",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "27982042",
+      "percent_of_whole": 47.39084105541897,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "19459",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 2,
+      "function_index": 2093,
+      "names": [
+        "square"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::square",
+      "static_instructions": "9511133",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "9511133",
+      "percent_of_whole": 16.10820941016207,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "7841",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 3,
+      "function_index": 2100,
+      "names": [
+        "add_affine_refs"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::add_affine_refs",
+      "static_instructions": "2416040",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "2416040",
+      "percent_of_whole": 4.091844606034629,
+      "lowest_symbolized_block_offset": "17",
+      "lowest_symbolized_block_hits": "1387",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 4,
+      "function_index": 2179,
+      "names": [
+        "compress256"
+      ],
+      "physical_name": "sha2[f8b65bd47af0a0a3]::sha256::compress256",
+      "static_instructions": "2062112",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "2062112",
+      "percent_of_whole": 3.4924263937017934,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "416",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 5,
+      "function_index": 1776,
+      "names": [
+        "weighted_msm_with_stats_vartime"
+      ],
+      "physical_name": "cdk_rsx_crypto_batch[41418bc213c74e4f]::simd_msm::weighted_msm_with_stats_vartime",
+      "static_instructions": "1512243",
+      "dynamic_instructions": "507768",
+      "attributed_instructions": "2020011",
+      "percent_of_whole": 3.4211234559364154,
+      "lowest_symbolized_block_offset": "3876",
+      "lowest_symbolized_block_hits": "133",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 6,
+      "function_index": 1772,
+      "names": [
+        "prepare_terms"
+      ],
+      "physical_name": "cdk_rsx_crypto_batch[41418bc213c74e4f]::simd_msm::prepare_terms",
+      "static_instructions": "1757767",
+      "dynamic_instructions": "78888",
+      "attributed_instructions": "1836655",
+      "percent_of_whole": 3.1105887546963342,
+      "lowest_symbolized_block_offset": "310",
+      "lowest_symbolized_block_hits": "51",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 7,
+      "function_index": 1745,
+      "names": [
+        "flush_deferred<true>"
+      ],
+      "physical_name": "cdk_rsx_crypto_batch[41418bc213c74e4f]::simd_msm::flush_deferred::<true: bool>",
+      "static_instructions": "1772552",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1772552",
+      "percent_of_whole": 3.002022872185847,
+      "lowest_symbolized_block_offset": "19",
+      "lowest_symbolized_block_hits": "1581",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 8,
+      "function_index": 2105,
+      "names": [
+        "scatter_masked"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::scatter_masked",
+      "static_instructions": "1661316",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1661316",
+      "percent_of_whole": 2.813631774937098,
+      "lowest_symbolized_block_offset": "7",
+      "lowest_symbolized_block_hits": "1581",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 9,
+      "function_index": 93,
+      "names": [
+        "next_element<ic_wire::native::decode::Access<postcard::de::deserializer::SeqAccess<postcard::de::flavors::Slice>>, u8>"
+      ],
+      "physical_name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<u8>",
+      "static_instructions": "1279200",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1279200",
+      "percent_of_whole": 2.1664739077331077,
+      "lowest_symbolized_block_offset": "11",
+      "lowest_symbolized_block_hits": "10400",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 10,
+      "function_index": 2103,
+      "names": [
+        "gather_masked"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::gather_masked",
+      "static_instructions": "1187511",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1187511",
+      "percent_of_whole": 2.0111879273343107,
+      "lowest_symbolized_block_offset": "7",
+      "lowest_symbolized_block_hits": "1871",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 11,
+      "function_index": 2109,
+      "names": [
+        "add"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::add",
+      "static_instructions": "808284",
+      "dynamic_instructions": "19344",
+      "attributed_instructions": "827628",
+      "percent_of_whole": 1.4016842302293124,
+      "lowest_symbolized_block_offset": "75",
+      "lowest_symbolized_block_hits": "598",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 12,
+      "function_index": 102,
+      "names": [
+        "next_element<ic_wire::native::decode::Access<postcard::de::deserializer::SeqAccess<postcard::de::flavors::Slice>>, alloc::vec::Vec<u8, alloc::alloc::Global>>"
+      ],
+      "physical_name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<alloc[2519689bb586058]::vec::Vec<u8>>",
+      "static_instructions": "720600",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "720600",
+      "percent_of_whole": 1.220419870162975,
+      "lowest_symbolized_block_offset": "348",
+      "lowest_symbolized_block_hits": "6400",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 13,
+      "function_index": 92,
+      "names": [
+        "deserialize<u8, ic_wire::native::decode::Bounded<&mut postcard::de::deserializer::Deserializer<postcard::de::flavors::Slice>>>"
+      ],
+      "physical_name": "<[u8; 32: usize] as serde_core[604b6eca39be2759]::de::Deserialize>::deserialize::<ic_wire[cc69fc6ddf27d3cd]::native::decode::Bounded<&mut postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>>",
+      "static_instructions": "522400",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "522400",
+      "percent_of_whole": 0.8847451292993866,
+      "lowest_symbolized_block_offset": "106",
+      "lowest_symbolized_block_hits": "400",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 14,
+      "function_index": 2325,
+      "names": [
+        "__multi3"
+      ],
+      "physical_name": "__multi3",
+      "static_instructions": "378378",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "378378",
+      "percent_of_whole": 0.6408271296593478,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "6006",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 15,
+      "function_index": 2102,
+      "names": [
+        "add_affine_z1_refs"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::add_affine_z1_refs",
+      "static_instructions": "307878",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "307878",
+      "percent_of_whole": 0.5214271839939444,
+      "lowest_symbolized_block_offset": "127",
+      "lowest_symbolized_block_hits": "194",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 16,
+      "function_index": 2106,
+      "names": [
+        "double"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::double",
+      "static_instructions": "226962",
+      "dynamic_instructions": "3472",
+      "attributed_instructions": "230434",
+      "percent_of_whole": 0.3902667670845614,
+      "lowest_symbolized_block_offset": "58",
+      "lowest_symbolized_block_hits": "180",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 17,
+      "function_index": 2049,
+      "names": [
+        "square"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::square",
+      "static_instructions": "215600",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "215600",
+      "percent_of_whole": 0.36514366362356004,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "400",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 18,
+      "function_index": 1906,
+      "names": [
+        "allocate<2, 1, cdk_rsx_platform::wasm::RuntimePages>"
+      ],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+      "static_instructions": "189057",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "189057",
+      "percent_of_whole": 0.3201900074845983,
+      "lowest_symbolized_block_offset": "56",
+      "lowest_symbolized_block_hits": "411",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 19,
+      "function_index": 202,
+      "names": [
+        "__canister_method_fresh_verify_schnorr"
+      ],
+      "physical_name": "canister_update fresh_verify_schnorr",
+      "static_instructions": "92338",
+      "dynamic_instructions": "79497",
+      "attributed_instructions": "171835",
+      "percent_of_whole": 0.2910225484172284,
+      "lowest_symbolized_block_offset": "2842",
+      "lowest_symbolized_block_hits": "50",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 20,
+      "function_index": 2108,
+      "names": [
+        "add_affine_indexed"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::add_affine_indexed",
+      "static_instructions": "168603",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "168603",
+      "percent_of_whole": 0.28554878069537615,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "1387",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 21,
+      "function_index": 1755,
+      "names": [
+        "next"
+      ],
+      "physical_name": "<cdk_rsx_crypto_batch[41418bc213c74e4f]::Coefficients>::next",
+      "static_instructions": "159924",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "159924",
+      "percent_of_whole": 0.2708498852566522,
+      "lowest_symbolized_block_offset": "544",
+      "lowest_symbolized_block_hits": "500",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 22,
+      "function_index": 1900,
+      "names": [
+        "release<2, 1, cdk_rsx_platform::wasm::RuntimePages>"
+      ],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+      "static_instructions": "156760",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "156760",
+      "percent_of_whole": 0.2654912834398389,
+      "lowest_symbolized_block_offset": "41",
+      "lowest_symbolized_block_hits": "411",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 23,
+      "function_index": 2129,
+      "names": [
+        "public_schnorr_lift_even_with_y"
+      ],
+      "physical_name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::schnorr_hints::public_schnorr_lift_even_with_y",
+      "static_instructions": "148400",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "148400",
+      "percent_of_whole": 0.2513326515850478,
+      "lowest_symbolized_block_offset": "39",
+      "lowest_symbolized_block_hits": "200",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 24,
+      "function_index": 2037,
+      "names": [
+        "mul"
+      ],
+      "physical_name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::mul",
+      "static_instructions": "143200",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "143200",
+      "percent_of_whole": 0.2425258470820677,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "200",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "rank": 25,
+      "function_index": 1748,
+      "names": [
+        "challenge_with_prefix"
+      ],
+      "physical_name": "cdk_rsx_crypto_batch[41418bc213c74e4f]::challenge_with_prefix",
+      "static_instructions": "97400",
+      "dynamic_instructions": "43100",
+      "attributed_instructions": "140500",
+      "percent_of_whole": 0.23795308320552036,
+      "lowest_symbolized_block_offset": "288",
+      "lowest_symbolized_block_hits": "100",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 1,
+      "function_index": 93,
+      "names": [
+        "next_element<ic_wire::native::decode::Access<postcard::de::deserializer::SeqAccess<postcard::de::flavors::Slice>>, u8>"
+      ],
+      "physical_name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<u8>",
+      "static_instructions": "1279200",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1279200",
+      "percent_of_whole": 30.275661889587557,
+      "lowest_symbolized_block_offset": "11",
+      "lowest_symbolized_block_hits": "10400",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 2,
+      "function_index": 102,
+      "names": [
+        "next_element<ic_wire::native::decode::Access<postcard::de::deserializer::SeqAccess<postcard::de::flavors::Slice>>, alloc::vec::Vec<u8, alloc::alloc::Global>>"
+      ],
+      "physical_name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<alloc[2519689bb586058]::vec::Vec<u8>>",
+      "static_instructions": "720600",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "720600",
+      "percent_of_whole": 17.054910848684173,
+      "lowest_symbolized_block_offset": "197",
+      "lowest_symbolized_block_hits": "100",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 3,
+      "function_index": 92,
+      "names": [
+        "deserialize<u8, ic_wire::native::decode::Bounded<&mut postcard::de::deserializer::Deserializer<postcard::de::flavors::Slice>>>"
+      ],
+      "physical_name": "<[u8; 32: usize] as serde_core[604b6eca39be2759]::de::Deserialize>::deserialize::<ic_wire[cc69fc6ddf27d3cd]::native::decode::Bounded<&mut postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>>",
+      "static_instructions": "522400",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "522400",
+      "percent_of_whole": 12.36398199743632,
+      "lowest_symbolized_block_offset": "9",
+      "lowest_symbolized_block_hits": "400",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 4,
+      "function_index": 1906,
+      "names": [
+        "allocate<2, 1, cdk_rsx_platform::wasm::RuntimePages>"
+      ],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+      "static_instructions": "187083",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "187083",
+      "percent_of_whole": 4.427815551352181,
+      "lowest_symbolized_block_offset": "11",
+      "lowest_symbolized_block_hits": "410",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 5,
+      "function_index": 1900,
+      "names": [
+        "release<2, 1, cdk_rsx_platform::wasm::RuntimePages>"
+      ],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+      "static_instructions": "155139",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "155139",
+      "percent_of_whole": 3.6717760396253314,
+      "lowest_symbolized_block_offset": "7",
+      "lowest_symbolized_block_hits": "410",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 6,
+      "function_index": 1923,
+      "names": [
+        "realloc"
+      ],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::realloc",
+      "static_instructions": "86573",
+      "dynamic_instructions": "25440",
+      "attributed_instructions": "112013",
+      "percent_of_whole": 2.6510848305490704,
+      "lowest_symbolized_block_offset": "11",
+      "lowest_symbolized_block_hits": "305",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 7,
+      "function_index": 130,
+      "names": [
+        "{closure#1}<(alloc::vec::Vec<cdk_rsx_crypto_bench::api::FreshSchnorrItem, alloc::alloc::Global>, u8, bool)>"
+      ],
+      "physical_name": "cdk_rsx[4c4c2e39bac50248]::wasm::argument_with_limits::<(alloc[2519689bb586058]::vec::Vec<cdk_rsx_crypto_bench[c4b5546a0e39a796]::api::FreshSchnorrItem>, u8, bool)>::{closure#1}",
+      "static_instructions": "84037",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "84037",
+      "percent_of_whole": 1.9889585664597167,
+      "lowest_symbolized_block_offset": "462",
+      "lowest_symbolized_block_hits": "100",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 8,
+      "function_index": 1903,
+      "names": [
+        "slots"
+      ],
+      "physical_name": "cdk_rsx_platform[a2afae959cc98898]::transient::slots",
+      "static_instructions": "57158",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "57158",
+      "percent_of_whole": 1.3527957178588537,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "816",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 9,
+      "function_index": 1904,
+      "names": [
+        "clear_free"
+      ],
+      "physical_name": "cdk_rsx_platform[a2afae959cc98898]::transient::clear_free",
+      "static_instructions": "40813",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "40813",
+      "percent_of_whole": 0.9659479273762797,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "474",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 10,
+      "function_index": 1739,
+      "names": [
+        "try_extend"
+      ],
+      "physical_name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+      "static_instructions": "29801",
+      "dynamic_instructions": "256",
+      "attributed_instructions": "30057",
+      "percent_of_whole": 0.711378650262143,
+      "lowest_symbolized_block_offset": "7",
+      "lowest_symbolized_block_hits": "222",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 11,
+      "function_index": 2246,
+      "names": [
+        "grow_one<u8, alloc::alloc::Global>"
+      ],
+      "physical_name": "<alloc[2519689bb586058]::raw_vec::RawVec<u8>>::grow_one",
+      "static_instructions": "22800",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "22800",
+      "percent_of_whole": 0.5396224914654443,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "400",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 12,
+      "function_index": 2243,
+      "names": [
+        "finish_grow<alloc::alloc::Global>"
+      ],
+      "physical_name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+      "static_instructions": "18600",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "18600",
+      "percent_of_whole": 0.4402183483007572,
+      "lowest_symbolized_block_offset": "1",
+      "lowest_symbolized_block_hits": "400",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 13,
+      "function_index": 1738,
+      "names": [
+        "try_extend"
+      ],
+      "physical_name": "<ic_wire[cc69fc6ddf27d3cd]::native::GrowingOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+      "static_instructions": "16275",
+      "dynamic_instructions": "94",
+      "attributed_instructions": "16369",
+      "percent_of_whole": 0.38741581415780074,
+      "lowest_symbolized_block_offset": "271",
+      "lowest_symbolized_block_hits": "93",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 14,
+      "function_index": 1905,
+      "names": [
+        "rebin_page<2, 1>"
+      ],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::rebin_page",
+      "static_instructions": "13106",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "13106",
+      "percent_of_whole": 0.31018826198009264,
+      "lowest_symbolized_block_offset": "5",
+      "lowest_symbolized_block_hits": "682",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 15,
+      "function_index": 202,
+      "names": [
+        "__canister_method_fresh_verify_schnorr"
+      ],
+      "physical_name": "canister_update fresh_verify_schnorr",
+      "static_instructions": "11869",
+      "dynamic_instructions": "256",
+      "attributed_instructions": "12125",
+      "percent_of_whole": 0.2869702942551979,
+      "lowest_symbolized_block_offset": "2392",
+      "lowest_symbolized_block_hits": "100",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 16,
+      "function_index": 95,
+      "names": [
+        "serialize_field<&mut postcard::ser::serializer::Serializer<&mut ic_wire::native::InlineOutput>, alloc::vec::Vec<bool, alloc::alloc::Global>>"
+      ],
+      "physical_name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<alloc[2519689bb586058]::vec::Vec<bool>>",
+      "static_instructions": "11244",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "11244",
+      "percent_of_whole": 0.26611909184374805,
+      "lowest_symbolized_block_offset": "253",
+      "lowest_symbolized_block_hits": "200",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 17,
+      "function_index": 1740,
+      "names": [
+        "try_push"
+      ],
+      "physical_name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_push",
+      "static_instructions": "6032",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "6032",
+      "percent_of_whole": 0.14276328370699823,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "208",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 18,
+      "function_index": 1921,
+      "names": [
+        "alloc"
+      ],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::alloc",
+      "static_instructions": "5355",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "5355",
+      "percent_of_whole": 0.12674028253497605,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "105",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 19,
+      "function_index": 103,
+      "names": [],
+      "physical_name": "<postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>::try_take_varint_u64",
+      "static_instructions": "4141",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "4141",
+      "percent_of_whole": 0.0980077516297546,
+      "lowest_symbolized_block_offset": null,
+      "lowest_symbolized_block_hits": null,
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 20,
+      "function_index": 1692,
+      "names": [
+        "__rust_realloc"
+      ],
+      "physical_name": "__rustc[f82961561223361d]::__rust_realloc",
+      "static_instructions": "3355",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "3355",
+      "percent_of_whole": 0.07940497626607744,
+      "lowest_symbolized_block_offset": "1",
+      "lowest_symbolized_block_hits": "305",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 21,
+      "function_index": 1909,
+      "names": [],
+      "physical_name": "cdk_rsx_platform[a2afae959cc98898]::wasm::ensure_pool",
+      "static_instructions": "1680",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1680",
+      "percent_of_whole": 0.03976165726587484,
+      "lowest_symbolized_block_offset": null,
+      "lowest_symbolized_block_hits": null,
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 22,
+      "function_index": 1922,
+      "names": [],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::dealloc",
+      "static_instructions": "1470",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1470",
+      "percent_of_whole": 0.03479145010764049,
+      "lowest_symbolized_block_offset": null,
+      "lowest_symbolized_block_hits": null,
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 23,
+      "function_index": 1691,
+      "names": [],
+      "physical_name": "__rustc[f82961561223361d]::__rust_dealloc",
+      "static_instructions": "1050",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1050",
+      "percent_of_whole": 0.024851035791171774,
+      "lowest_symbolized_block_offset": null,
+      "lowest_symbolized_block_hits": null,
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 24,
+      "function_index": 1690,
+      "names": [],
+      "physical_name": "__rustc[f82961561223361d]::__rust_alloc",
+      "static_instructions": "918",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "918",
+      "percent_of_whole": 0.021726905577424467,
+      "lowest_symbolized_block_offset": null,
+      "lowest_symbolized_block_hits": null,
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "rank": 25,
+      "function_index": 91,
+      "names": [],
+      "physical_name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+      "static_instructions": "514",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "514",
+      "percent_of_whole": 0.012165173711106946,
+      "lowest_symbolized_block_offset": null,
+      "lowest_symbolized_block_hits": null,
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 1,
+      "function_index": 1409,
+      "names": [
+        "mul_into"
+      ],
+      "physical_name": "curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::field::mul_into",
+      "static_instructions": "34064800",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "34064800",
+      "percent_of_whole": 48.95644552360199,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "31600",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 2,
+      "function_index": 1408,
+      "names": [
+        "square_into"
+      ],
+      "physical_name": "curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::field::square_into",
+      "static_instructions": "20153250",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "20153250",
+      "percent_of_whole": 28.96337233004544,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "25350",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 3,
+      "function_index": 1404,
+      "names": [
+        "ladder"
+      ],
+      "physical_name": "curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::ladder",
+      "static_instructions": "14015825",
+      "dynamic_instructions": "51200",
+      "attributed_instructions": "14067025",
+      "percent_of_whole": 20.216515085708632,
+      "lowest_symbolized_block_offset": "11",
+      "lowest_symbolized_block_hits": "25",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 4,
+      "function_index": 1407,
+      "names": [
+        "agree_independent"
+      ],
+      "physical_name": "curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::agree_independent",
+      "static_instructions": "171592",
+      "dynamic_instructions": "42544",
+      "attributed_instructions": "214136",
+      "percent_of_whole": 0.3077469240577381,
+      "lowest_symbolized_block_offset": "90",
+      "lowest_symbolized_block_hits": "1",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 5,
+      "function_index": 1347,
+      "names": [
+        "mul"
+      ],
+      "physical_name": "<curve25519_dalek[b4328d81d3f60499]::backend::serial::wasm_simd128::field::Fe>::mul",
+      "static_instructions": "116500",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "116500",
+      "percent_of_whole": 0.16742872124596747,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "100",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 6,
+      "function_index": 1355,
+      "names": [
+        "square_inner"
+      ],
+      "physical_name": "<curve25519_dalek[b4328d81d3f60499]::backend::serial::u32::field::FieldElement2625>::square_inner",
+      "static_instructions": "91186",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "91186",
+      "percent_of_whole": 0.13104854399600677,
+      "lowest_symbolized_block_offset": "41",
+      "lowest_symbolized_block_hits": "254",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 7,
+      "function_index": 1358,
+      "names": [
+        "as_bytes"
+      ],
+      "physical_name": "<curve25519_dalek[b4328d81d3f60499]::backend::serial::u32::field::FieldElement2625>::as_bytes",
+      "static_instructions": "91000",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "91000",
+      "percent_of_whole": 0.13078123290457544,
+      "lowest_symbolized_block_offset": "5",
+      "lowest_symbolized_block_hits": "200",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 8,
+      "function_index": 1332,
+      "names": [
+        "black_box<u8>"
+      ],
+      "physical_name": "subtle[cc0e5142ba0169e8]::black_box::<u8>",
+      "static_instructions": "79200",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "79200",
+      "percent_of_whole": 0.11382278731914698,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "6600",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 9,
+      "function_index": 1406,
+      "names": [
+        "output"
+      ],
+      "physical_name": "curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::output",
+      "static_instructions": "60125",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "60125",
+      "percent_of_whole": 0.0864090288833802,
+      "lowest_symbolized_block_offset": "7",
+      "lowest_symbolized_block_hits": "25",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 10,
+      "function_index": 890,
+      "names": [
+        "run"
+      ],
+      "physical_name": "<cdk_rsx_crypto_bench_cases[d872c72a1a7b02fa]::curves_simd128::Cohort as cdk_rsx_crypto_bench_api[86b3b5ce49c585f3]::Operation>::run",
+      "static_instructions": "31668",
+      "dynamic_instructions": "12400",
+      "attributed_instructions": "44068",
+      "percent_of_whole": 0.0633326084795476,
+      "lowest_symbolized_block_offset": "27",
+      "lowest_symbolized_block_hits": "1",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 11,
+      "function_index": 1360,
+      "names": [
+        "pow2k"
+      ],
+      "physical_name": "<curve25519_dalek[b4328d81d3f60499]::backend::serial::u32::field::FieldElement2625>::pow2k",
+      "static_instructions": "40264",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "40264",
+      "percent_of_whole": 0.05786566551285523,
+      "lowest_symbolized_block_offset": "5",
+      "lowest_symbolized_block_hits": "8",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 12,
+      "function_index": 1415,
+      "names": [
+        "default"
+      ],
+      "physical_name": "<curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::Scratch as core[23ba65e0649d823f]::default::Default>::default",
+      "static_instructions": "7950",
+      "dynamic_instructions": "12000",
+      "attributed_instructions": "19950",
+      "percent_of_whole": 0.028671270290618462,
+      "lowest_symbolized_block_offset": "1",
+      "lowest_symbolized_block_hits": "25",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 13,
+      "function_index": 1353,
+      "names": [
+        "mul"
+      ],
+      "physical_name": "<&curve25519_dalek[b4328d81d3f60499]::backend::serial::u32::field::FieldElement2625 as core[23ba65e0649d823f]::ops::arith::Mul>::mul",
+      "static_instructions": "14858",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "14858",
+      "percent_of_whole": 0.021353269873584418,
+      "lowest_symbolized_block_offset": "57",
+      "lowest_symbolized_block_hits": "23",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 14,
+      "function_index": 1337,
+      "names": [
+        "drop_glue<zeroize::Zeroizing<[[u8; 32]; 4]>>"
+      ],
+      "physical_name": "core[23ba65e0649d823f]::ptr::drop_glue::<zeroize[65c06ee9b7c62cb5]::Zeroizing<[[u8; 32: usize]; 4: usize]>>",
+      "static_instructions": "12825",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "12825",
+      "percent_of_whole": 0.01843153090111187,
+      "lowest_symbolized_block_offset": "1",
+      "lowest_symbolized_block_hits": "25",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 15,
+      "function_index": 892,
+      "names": [
+        "check"
+      ],
+      "physical_name": "<cdk_rsx_crypto_bench_cases[d872c72a1a7b02fa]::curves_simd128::Cohort as cdk_rsx_crypto_bench_api[86b3b5ce49c585f3]::Operation>::check",
+      "static_instructions": "11657",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "11657",
+      "percent_of_whole": 0.01675293221943556,
+      "lowest_symbolized_block_offset": "147",
+      "lowest_symbolized_block_hits": "1",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 16,
+      "function_index": 1416,
+      "names": [
+        "drop"
+      ],
+      "physical_name": "<curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::Scratch as core[23ba65e0649d823f]::ops::drop::Drop>::drop",
+      "static_instructions": "3450",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "3450",
+      "percent_of_whole": 0.004958189599129509,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "25",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 17,
+      "function_index": 1739,
+      "names": [
+        "try_extend"
+      ],
+      "physical_name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+      "static_instructions": "2747",
+      "dynamic_instructions": "45",
+      "attributed_instructions": "2792",
+      "percent_of_whole": 0.00401254068428104,
+      "lowest_symbolized_block_offset": "7",
+      "lowest_symbolized_block_hits": "17",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 18,
+      "function_index": 208,
+      "names": [
+        "__canister_method_run"
+      ],
+      "physical_name": "canister_update run",
+      "static_instructions": "1994",
+      "dynamic_instructions": "502",
+      "attributed_instructions": "2496",
+      "percent_of_whole": 0.003587142388239784,
+      "lowest_symbolized_block_offset": "291",
+      "lowest_symbolized_block_hits": "1",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 19,
+      "function_index": 1906,
+      "names": [
+        "allocate<2, 1, cdk_rsx_platform::wasm::RuntimePages>"
+      ],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+      "static_instructions": "1105",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1105",
+      "percent_of_whole": 0.0015880578281269875,
+      "lowest_symbolized_block_offset": "11",
+      "lowest_symbolized_block_hits": "2",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 20,
+      "function_index": 53,
+      "names": [
+        "serialize<ic_wire::native::encode::Checked<&mut postcard::ser::serializer::Serializer<&mut ic_wire::native::InlineOutput>>>"
+      ],
+      "physical_name": "<u64 as serde_core[604b6eca39be2759]::ser::Serialize>::serialize::<ic_wire[cc69fc6ddf27d3cd]::native::encode::Checked<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>>>",
+      "static_instructions": "1063",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "1063",
+      "percent_of_whole": 0.0015276972590941066,
+      "lowest_symbolized_block_offset": "5",
+      "lowest_symbolized_block_hits": "10",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 21,
+      "function_index": 1900,
+      "names": [
+        "release<2, 1, cdk_rsx_platform::wasm::RuntimePages>"
+      ],
+      "physical_name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+      "static_instructions": "867",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "867",
+      "percent_of_whole": 0.0012460146036073288,
+      "lowest_symbolized_block_offset": "41",
+      "lowest_symbolized_block_hits": "2",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 22,
+      "function_index": 1359,
+      "names": [
+        "pow22501"
+      ],
+      "physical_name": "<curve25519_dalek[b4328d81d3f60499]::backend::serial::u32::field::FieldElement2625>::pow22501",
+      "static_instructions": "862",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "862",
+      "percent_of_whole": 0.0012388288215796047,
+      "lowest_symbolized_block_offset": "5",
+      "lowest_symbolized_block_hits": "1",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 23,
+      "function_index": 123,
+      "names": [
+        "{closure#0}<core::result::Result<cdk_rsx_crypto_bench::api::Report, cdk_rsx_store::Error>, cdk_rsx_store::{impl#12}::with::{closure_env#0}<cdk_rsx_crypto_bench::root::memory::v1::Memory, core::result::Result<cdk_rsx_crypto_bench::api::Report, cdk_rsx_store::Error>, cdk_rsx_crypto_bench::root::{impl#1}::with::{closure_env#0}<cdk_rsx_crypto_bench::api::Report, cdk_rsx_crypto_bench::run::{closure_env#0}>>>"
+      ],
+      "physical_name": "<cdk_rsx_store[5af716f4ad61ca7e]::backend::Store>::with::<core[23ba65e0649d823f]::result::Result<cdk_rsx_crypto_bench[c4b5546a0e39a796]::api::Report, cdk_rsx_store[5af716f4ad61ca7e]::Error>, <cdk_rsx_store[5af716f4ad61ca7e]::Actor<cdk_rsx_crypto_bench[c4b5546a0e39a796]::root::memory::v1::Memory>>::with<core[23ba65e0649d823f]::result::Result<cdk_rsx_crypto_bench[c4b5546a0e39a796]::api::Report, cdk_rsx_store[5af716f4ad61ca7e]::Error>, <cdk_rsx_crypto_bench[c4b5546a0e39a796]::root::App>::with<cdk_rsx_crypto_bench[c4b5546a0e39a796]::api::Report, cdk_rsx_crypto_bench[c4b5546a0e39a796]::run::{closure#0}>::{closure#0}>::{closure#0}>::{closure#0}",
+      "static_instructions": "543",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "543",
+      "percent_of_whole": 0.0007803759282108184,
+      "lowest_symbolized_block_offset": "13",
+      "lowest_symbolized_block_hits": "1",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 24,
+      "function_index": 1903,
+      "names": [
+        "slots"
+      ],
+      "physical_name": "cdk_rsx_platform[a2afae959cc98898]::transient::slots",
+      "static_instructions": "436",
+      "dynamic_instructions": "0",
+      "attributed_instructions": "436",
+      "percent_of_whole": 0.0006266001928175263,
+      "lowest_symbolized_block_offset": "3",
+      "lowest_symbolized_block_hits": "4",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "rank": 25,
+      "function_index": 1864,
+      "names": [
+        "insert"
+      ],
+      "physical_name": "<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>::insert",
+      "static_instructions": "199",
+      "dynamic_instructions": "96",
+      "attributed_instructions": "295",
+      "percent_of_whole": 0.0004239611396357116,
+      "lowest_symbolized_block_offset": "9",
+      "lowest_symbolized_block_hits": "1",
+      "source_note": "Function-attributed prepaidcharges;notexactexecutedoperatorcount. Lowestretainedblockisnotalwaysfunctionentry."
+    }
+  ],
+  "dynamic_bulk_charges": [
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1776,
+      "function": "cdk_rsx_crypto_batch[41418bc213c74e4f]::simd_msm::weighted_msm_with_stats_vartime",
+      "category": "bulk_length",
+      "events": 1896,
+      "instructions": 507768
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 202,
+      "function": "canister_update fresh_verify_schnorr",
+      "category": "bulk_length",
+      "events": 672,
+      "instructions": 79497
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1772,
+      "function": "cdk_rsx_crypto_batch[41418bc213c74e4f]::simd_msm::prepare_terms",
+      "category": "bulk_length",
+      "events": 966,
+      "instructions": 78888
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1748,
+      "function": "cdk_rsx_crypto_batch[41418bc213c74e4f]::challenge_with_prefix",
+      "category": "bulk_length",
+      "events": 600,
+      "instructions": 43100
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1747,
+      "function": "cdk_rsx_crypto_batch[41418bc213c74e4f]::store_prepared_item",
+      "category": "bulk_length",
+      "events": 300,
+      "instructions": 28800
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 2114,
+      "function": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::identity",
+      "category": "bulk_length",
+      "events": 171,
+      "instructions": 26448
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1923,
+      "function": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::realloc",
+      "category": "bulk_length",
+      "events": 305,
+      "instructions": 25440
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 2109,
+      "function": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::add",
+      "category": "bulk_length",
+      "events": 39,
+      "instructions": 19344
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1777,
+      "function": "cdk_rsx_crypto_batch[41418bc213c74e4f]::simd_msm::weighted_bucket_streams",
+      "category": "bulk_length",
+      "events": 36,
+      "instructions": 17856
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1775,
+      "function": "cdk_rsx_crypto_batch[41418bc213c74e4f]::simd_msm::verify_hinted_batch",
+      "category": "bulk_length",
+      "events": 527,
+      "instructions": 13043
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 2106,
+      "function": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::double",
+      "category": "bulk_length",
+      "events": 7,
+      "instructions": 3472
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 2110,
+      "function": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::sum_lanes",
+      "category": "bulk_length",
+      "events": 14,
+      "instructions": 1736
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1742,
+      "function": "cdk_rsx_crypto_batch[41418bc213c74e4f]::tagged",
+      "category": "bulk_length",
+      "events": 8,
+      "instructions": 561
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1746,
+      "function": "cdk_rsx_crypto_batch[41418bc213c74e4f]::challenge_prefix",
+      "category": "bulk_length",
+      "events": 4,
+      "instructions": 321
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1774,
+      "function": "cdk_rsx_crypto_batch[41418bc213c74e4f]::simd_msm::aggregate",
+      "category": "bulk_length",
+      "events": 3,
+      "instructions": 280
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1739,
+      "function": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+      "category": "bulk_length",
+      "events": 129,
+      "instructions": 256
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1693,
+      "function": "__rustc[f82961561223361d]::__rust_alloc_zeroed",
+      "category": "bulk_length",
+      "events": 2,
+      "instructions": 200
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1738,
+      "function": "<ic_wire[cc69fc6ddf27d3cd]::native::GrowingOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+      "category": "bulk_length",
+      "events": 94,
+      "instructions": 101
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "verify",
+      "function_index": 1864,
+      "function": "<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>::insert",
+      "category": "bulk_length",
+      "events": 1,
+      "instructions": 96
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "function_index": 1923,
+      "function": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::realloc",
+      "category": "bulk_length",
+      "events": 305,
+      "instructions": 25440
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "function_index": 202,
+      "function": "canister_update fresh_verify_schnorr",
+      "category": "bulk_length",
+      "events": 2,
+      "instructions": 256
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "function_index": 1739,
+      "function": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+      "category": "bulk_length",
+      "events": 129,
+      "instructions": 256
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "function_index": 1693,
+      "function": "__rustc[f82961561223361d]::__rust_alloc_zeroed",
+      "category": "bulk_length",
+      "events": 2,
+      "instructions": 200
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "function_index": 1864,
+      "function": "<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>::insert",
+      "category": "bulk_length",
+      "events": 1,
+      "instructions": 96
+    },
+    {
+      "workload": "schnorr100",
+      "kind": "control",
+      "function_index": 1738,
+      "function": "<ic_wire[cc69fc6ddf27d3cd]::native::GrowingOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+      "category": "bulk_length",
+      "events": 93,
+      "instructions": 94
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "function_index": 1404,
+      "function": "curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::ladder",
+      "category": "bulk_length",
+      "events": 150,
+      "instructions": 51200
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "function_index": 1407,
+      "function": "curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::agree_independent",
+      "category": "bulk_length",
+      "events": 251,
+      "instructions": 42544
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "function_index": 890,
+      "function": "<cdk_rsx_crypto_bench_cases[d872c72a1a7b02fa]::curves_simd128::Cohort as cdk_rsx_crypto_bench_api[86b3b5ce49c585f3]::Operation>::run",
+      "category": "bulk_length",
+      "events": 25,
+      "instructions": 12400
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "function_index": 1415,
+      "function": "<curve25519_dalek[b4328d81d3f60499]::montgomery::simd128::Scratch as core[23ba65e0649d823f]::default::Default>::default",
+      "category": "bulk_length",
+      "events": 75,
+      "instructions": 12000
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "function_index": 208,
+      "function": "canister_update run",
+      "category": "bulk_length",
+      "events": 4,
+      "instructions": 502
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "function_index": 1864,
+      "function": "<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>::insert",
+      "category": "bulk_length",
+      "events": 1,
+      "instructions": 96
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "function_index": 1739,
+      "function": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+      "category": "bulk_length",
+      "events": 16,
+      "instructions": 45
+    },
+    {
+      "workload": "x25519-independent100",
+      "kind": "compute",
+      "function_index": 1693,
+      "function": "__rustc[f82961561223361d]::__rust_alloc_zeroed",
+      "category": "bulk_length",
+      "events": 1,
+      "instructions": 8
+    }
+  ],
+  "files": {
+    "script": "/srv/shared/code/newstack/crypto/tmp/r10-20261026/audit-profiles.py",
+    "script_sha256": "12b9d235401f7eae6ed9c89d3513346282580444418b7e09804699562879d003"
+  },
+  "build_target": "ExclusiveleaseheldidleuntilRootcombinedfreeze/GO;nocompilerbuildperformed."
+}

@@ -148,6 +148,13 @@ validation and implicit-rejection behavior.
 - [x] Reduce Schnorr bucket marshalling and repeated eligibility reads.
 - [x] Qualify combined winners on fresh N100/N500 calls and dependent controls.
 
+## Next bulk-crypto round (R10)
+
+- [x] Profile the selected R9 artifact and confirm current IC instruction pricing.
+- [x] Screen bounded square, carry, scalar-mask and bucket-local candidates natively.
+- [x] Measure the combined candidates and retain actual IC winners.
+- [x] Review compiled secret paths and qualify fresh N100/N500/error controls.
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.
