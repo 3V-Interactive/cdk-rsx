@@ -155,13 +155,14 @@ fn with_workspace<T>(
     // All vectors drop inside the surrounding body/phase counters.
 }
 
-pub(crate) fn query(
+fn query_impl(
     items: &[FreshSchnorrItem],
     digit_bits: u8,
     challenge_bits: u16,
     window_bits: u8,
     filter_only: bool,
     prover_mode: u8,
+    fast: bool,
 ) -> RadixQueryReport {
     let start = instructions();
     let mut report = RadixQueryReport {
@@ -195,7 +196,7 @@ pub(crate) fn query(
         proof_instructions: 0,
         body_instructions: 0,
     };
-    if prover_mode > 1 {
+    if prover_mode > if fast { 2 } else { 1 } {
         report.error = "radix prover mode must be 0 or 1".into();
     } else if items.is_empty() || items.len() > MAX_QUERY_RECORDS {
         report.error = "radix query requires 1..105 fresh records".into();
@@ -221,21 +222,32 @@ pub(crate) fn query(
                 } else {
                     let proof_start = instructions();
                     let descriptors = hinted(&report.accepted);
-                    let mut proof = vec![0; params.proof_bytes()];
+                    let extended = fast && prover_mode == 2;
+                    let bytes = if extended {
+                        radix_certificate::checkpoints::proof_bytes(params)
+                    } else {
+                        params.proof_bytes()
+                    };
+                    let mut proof = vec![0; bytes];
                     let (result, storage) = with_workspace(
                         report.accepted.len(),
                         params,
                         window,
-                        prover_mode,
+                        u8::from(prover_mode > 0),
                         |workspace| {
-                            if prover_mode == 1 {
+                            if prover_mode > 0 {
+                                let (prefix, suffix) = proof.split_at_mut(params.proof_bytes());
                                 radix_certificate::prove(
                                     black_box(&descriptors),
                                     params,
-                                    &mut proof,
+                                    prefix,
                                     workspace,
                                     window,
-                                )
+                                )?;
+                                if extended {
+                                    radix_certificate::checkpoints::extend(params, prefix, suffix)?;
+                                }
+                                Ok(())
                             } else {
                                 radix_certificate::prove_reference_columns(
                                     black_box(&descriptors),
@@ -276,12 +288,13 @@ pub(crate) fn query(
     report
 }
 
-pub(crate) fn verify(
+fn verify_impl(
     items: &[FreshSchnorrItem],
     proof: &[u8],
     digit_bits: u8,
     challenge_bits: u16,
     window_bits: u8,
+    fast: bool,
 ) -> RadixVerifyReport {
     let start = instructions();
     let mut report = RadixVerifyReport {
@@ -324,7 +337,14 @@ pub(crate) fn verify(
                 report.certificate_attempts = 1;
                 let (result, storage) =
                     with_workspace(items.len(), params, window, 0, |workspace| {
-                        radix_certificate::verify(
+                        let verify = if fast
+                            && proof.len() == radix_certificate::checkpoints::proof_bytes(params)
+                        {
+                            radix_certificate::checkpoints::verify
+                        } else {
+                            radix_certificate::verify
+                        };
+                        verify(
                             black_box(&descriptors),
                             params,
                             black_box(proof),
@@ -355,6 +375,61 @@ pub(crate) fn verify(
     }
     report.body_instructions = instructions() - start;
     report
+}
+
+pub(crate) fn query(
+    items: &[FreshSchnorrItem],
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+    filter_only: bool,
+    prover_mode: u8,
+) -> RadixQueryReport {
+    query_impl(
+        items,
+        digit_bits,
+        challenge_bits,
+        window_bits,
+        filter_only,
+        prover_mode,
+        false,
+    )
+}
+pub(crate) fn fast_query(
+    items: &[FreshSchnorrItem],
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+    filter_only: bool,
+    prover_mode: u8,
+) -> RadixQueryReport {
+    query_impl(
+        items,
+        digit_bits,
+        challenge_bits,
+        window_bits,
+        filter_only,
+        prover_mode,
+        true,
+    )
+}
+pub(crate) fn verify(
+    items: &[FreshSchnorrItem],
+    proof: &[u8],
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+) -> RadixVerifyReport {
+    verify_impl(items, proof, digit_bits, challenge_bits, window_bits, false)
+}
+pub(crate) fn fast_verify(
+    items: &[FreshSchnorrItem],
+    proof: &[u8],
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+) -> RadixVerifyReport {
+    verify_impl(items, proof, digit_bits, challenge_bits, window_bits, true)
 }
 
 #[cfg(all(test, feature = "wasm-schnorr-msm-simd"))]

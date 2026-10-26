@@ -209,6 +209,35 @@ fn fresh_schnorr_radix_verify(
     radix::verify(&items, &proof, digit_bits, challenge_bits, window_bits)
 }
 
+#[cdk_rsx::query(request_limits=RADIX_REQUEST,response_limits=RADIX_RESPONSE)]
+fn fresh_schnorr_radix_fast_query(
+    items: Vec<api::FreshSchnorrItem>,
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+    filter_only: bool,
+    prover_mode: u8,
+) -> api::RadixQueryReport {
+    radix::fast_query(
+        &items,
+        digit_bits,
+        challenge_bits,
+        window_bits,
+        filter_only,
+        prover_mode,
+    )
+}
+#[cdk_rsx::update(request_limits=RADIX_REQUEST,response_limits=RADIX_RESPONSE)]
+fn fresh_schnorr_radix_fast_verify(
+    items: Vec<api::FreshSchnorrItem>,
+    proof: cdk_rsx::wire::bytes::ByteBuf,
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+) -> api::RadixVerifyReport {
+    radix::fast_verify(&items, &proof, digit_bits, challenge_bits, window_bits)
+}
+
 /// Public synthetic laboratory seeds only. Never expose this benchmark as an
 /// application signing service. No input or derived key is retained.
 #[cdk_rsx::update(request_limits=interop::LIMITS,response_limits=interop::LIMITS)]

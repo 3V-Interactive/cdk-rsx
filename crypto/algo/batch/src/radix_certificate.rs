@@ -15,6 +15,8 @@ use k256::sha2::{Digest, Sha256};
 use msm::{Term, Window};
 use simd_msm::PublicSimdPoint;
 
+pub mod checkpoints;
+
 const MAX_COLUMNS: usize = 32;
 // This domain fixes curve, protocol version, base/scalar order, scalar digit
 // order and canonical point encoding. Changing any contract needs a new domain.
