@@ -37,52 +37,139 @@ fn xof(seed: &[u8]) -> sha3::Shake128Reader {
     h.finalize_xof()
 }
 fn pack(poly: &Polynomial, bits: usize, out: &mut [u8]) {
-    let mut reservoir = 0u32;
-    let mut available = 0usize;
-    let mut pos = 0;
-    let mask = (1u32 << bits) - 1;
-    for &coefficient in poly {
-        reservoir |= (coefficient as u32 & mask) << available;
-        available += bits;
-        while available >= 8 {
-            out[pos] = reservoir as u8;
-            pos += 1;
-            reservoir >>= 8;
-            available -= 8;
+    // Every protocol width has a fixed, byte-aligned group. Overlapping word
+    // stores below cover the same bytes and never extend beyond that group.
+    match bits {
+        13 => {
+            for (c, b) in poly.chunks_exact(8).zip(out.chunks_exact_mut(13)) {
+                let lo = (c[0] & 8191) as u64
+                    | ((c[1] & 8191) as u64) << 13
+                    | ((c[2] & 8191) as u64) << 26
+                    | ((c[3] & 8191) as u64) << 39;
+                let hi = (c[4] & 8191) as u64
+                    | ((c[5] & 8191) as u64) << 13
+                    | ((c[6] & 8191) as u64) << 26
+                    | ((c[7] & 8191) as u64) << 39;
+                b[..8].copy_from_slice(&(lo | hi << 52).to_le_bytes());
+                b[5..].copy_from_slice(&(lo >> 40 | hi << 12).to_le_bytes());
+            }
         }
+        10 => {
+            for (c, b) in poly.chunks_exact(8).zip(out.chunks_exact_mut(10)) {
+                let lo = (c[0] & 1023) as u64
+                    | ((c[1] & 1023) as u64) << 10
+                    | ((c[2] & 1023) as u64) << 20
+                    | ((c[3] & 1023) as u64) << 30;
+                let hi = (c[4] & 1023) as u64
+                    | ((c[5] & 1023) as u64) << 10
+                    | ((c[6] & 1023) as u64) << 20
+                    | ((c[7] & 1023) as u64) << 30;
+                b[..8].copy_from_slice(&(lo | hi << 40).to_le_bytes());
+                b[2..].copy_from_slice(&(lo >> 16 | hi << 24).to_le_bytes());
+            }
+        }
+        3 => {
+            for (c, b) in poly.chunks_exact(8).zip(out.chunks_exact_mut(3)) {
+                let word = (c[0] & 7) as u32
+                    | ((c[1] & 7) as u32) << 3
+                    | ((c[2] & 7) as u32) << 6
+                    | ((c[3] & 7) as u32) << 9
+                    | ((c[4] & 7) as u32) << 12
+                    | ((c[5] & 7) as u32) << 15
+                    | ((c[6] & 7) as u32) << 18
+                    | ((c[7] & 7) as u32) << 21;
+                b[..2].copy_from_slice(&(word as u16).to_le_bytes());
+                b[2] = (word >> 16) as u8;
+            }
+        }
+        4 => {
+            for (c, b) in poly.chunks_exact(2).zip(out) {
+                *b = (c[0] & 15) as u8 | ((c[1] & 15) as u8) << 4;
+            }
+        }
+        _ => unreachable!("SABER packing width"),
     }
 }
 fn unpack(bytes: &[u8], bits: usize) -> Polynomial {
     let mut out = [0; 256];
-    let mut reservoir = 0u32;
-    let mut available = 0usize;
-    let mut pos = 0;
-    for coefficient in &mut out {
-        while available < bits {
-            reservoir |= (bytes[pos] as u32) << available;
-            pos += 1;
-            available += 8;
+    match bits {
+        13 => {
+            for (b, c) in bytes.chunks_exact(13).zip(out.chunks_exact_mut(8)) {
+                let lo = u64::from_le_bytes(b[..8].try_into().expect("word"));
+                let hi = u64::from_le_bytes(b[5..].try_into().expect("word"));
+                c[0] = lo as u16 & 8191;
+                c[1] = (lo >> 13) as u16 & 8191;
+                c[2] = (lo >> 26) as u16 & 8191;
+                c[3] = (lo >> 39) as u16 & 8191;
+                c[4] = (hi >> 12) as u16 & 8191;
+                c[5] = (hi >> 25) as u16 & 8191;
+                c[6] = (hi >> 38) as u16 & 8191;
+                c[7] = (hi >> 51) as u16;
+            }
         }
-        *coefficient = (reservoir & ((1 << bits) - 1)) as u16;
-        reservoir >>= bits;
-        available -= bits;
+        10 => {
+            for (b, c) in bytes.chunks_exact(10).zip(out.chunks_exact_mut(8)) {
+                let lo = u64::from_le_bytes(b[..8].try_into().expect("word"));
+                let hi = u32::from_le_bytes(b[6..].try_into().expect("word"));
+                c[0] = lo as u16 & 1023;
+                c[1] = (lo >> 10) as u16 & 1023;
+                c[2] = (lo >> 20) as u16 & 1023;
+                c[3] = (lo >> 30) as u16 & 1023;
+                c[4] = (lo >> 40) as u16 & 1023;
+                c[5] = (lo >> 50) as u16 & 1023;
+                c[6] = (hi >> 12) as u16 & 1023;
+                c[7] = (hi >> 22) as u16;
+            }
+        }
+        3 => {
+            for (b, c) in bytes.chunks_exact(3).zip(out.chunks_exact_mut(8)) {
+                let word = u16::from_le_bytes([b[0], b[1]]) as u32 | (b[2] as u32) << 16;
+                c[0] = word as u16 & 7;
+                c[1] = (word >> 3) as u16 & 7;
+                c[2] = (word >> 6) as u16 & 7;
+                c[3] = (word >> 9) as u16 & 7;
+                c[4] = (word >> 12) as u16 & 7;
+                c[5] = (word >> 15) as u16 & 7;
+                c[6] = (word >> 18) as u16 & 7;
+                c[7] = (word >> 21) as u16;
+            }
+        }
+        4 => {
+            for (b, c) in bytes.iter().zip(out.chunks_exact_mut(2)) {
+                c[0] = (b & 15) as u16;
+                c[1] = (b >> 4) as u16;
+            }
+        }
+        _ => unreachable!("SABER packing width"),
     }
     out
+}
+#[inline(always)]
+fn cbd10(word: u32) -> u16 {
+    (word & 31)
+        .count_ones()
+        .wrapping_sub(((word >> 5) & 31).count_ones()) as u16
+        & 8191
 }
 fn secret(seed: &[u8; 32], p: Params) -> Zeroizing<[Polynomial; 3]> {
     let mut out = Zeroizing::new([[0; 256]; 3]);
     let mut stream = xof(seed);
-    let mut buf = Zeroizing::new([0u8; 321]);
-    let half = p.mu / 2;
-    let mask = (1u16 << half) - 1;
+    let mut buf = Zeroizing::new([0u8; 320]);
     for poly in &mut out[..p.l] {
         stream.read(&mut buf[..p.mu * 32]);
-        for (i, c) in poly.iter_mut().enumerate() {
-            let bit = i * p.mu;
-            let word = u16::from_le_bytes([buf[bit / 8], buf[bit / 8 + 1]]) >> (bit % 8);
-            let a = (word & mask).count_ones() as u16;
-            let b = ((word >> half) & mask).count_ones() as u16;
-            *c = a.wrapping_sub(b) & 8191;
+        if p.mu == 10 {
+            for (b, c) in buf[..320].chunks_exact(5).zip(poly.chunks_exact_mut(4)) {
+                let word = u32::from_le_bytes(b[..4].try_into().expect("word")) as u64
+                    | (b[4] as u64) << 32;
+                c[0] = cbd10(word as u32);
+                c[1] = cbd10((word >> 10) as u32);
+                c[2] = cbd10((word >> 20) as u32);
+                c[3] = cbd10((word >> 30) as u32);
+            }
+        } else {
+            for (&b, c) in buf[..256].iter().zip(poly.iter_mut()) {
+                *c = (b & 15).count_ones().wrapping_sub((b >> 4).count_ones()) as u16 & 8191;
+            }
         }
     }
     out
@@ -251,3 +338,6 @@ pub(crate) fn decapsulate(p: Params, backend: Backend, sk: &[u8], ct: &[u8], ss:
     kr[32..].copy_from_slice(&sha256(ct));
     *ss = sha256(&kr[..]);
 }
+
+#[cfg(test)]
+mod tests;
