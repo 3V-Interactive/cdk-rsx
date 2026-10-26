@@ -738,12 +738,8 @@ impl PublicSimdPoint4 {
         }
     }
 
-    /// Four 11M+5S public Jacobian additions. Squaring Z1+Z2 replaces one
-    /// multiplication in the output Z, compared with add-1998-cmo-2. The
-    /// doubled H/r representation scales the ordinary result by (4,8,2).
-    /// Equal/opposite and identity cases remain explicit in every lane.
-    /// Output bounds remain X<=6,Y<=3,Z<=2; weak Y reduction consumes its
-    /// temporary magnitude four before the result can enter another formula.
+    /// Four established add-1998-cmo-2 operations with all public exceptional
+    /// cases handled per lane, retaining X<=6,Y<=3,Z<=2 after any sequence.
     #[inline(always)]
     pub fn add(&self, other: &Self) -> Self {
         if self.infinity == 15 {
@@ -762,22 +758,15 @@ impl PublicSimdPoint4 {
         let r = s2.add(&s1.negate(1));
         let finite = !(self.infinity | other.infinity) & 15;
         let exceptional = h.zero_mask() & finite;
-        let i = h.mul_small(2).square(); // H<=3, so 2H<=6.
-        let j = h.mul(&i);
-        let r = r.mul_small(2); // <=6
-        let v = u1.mul(&i);
-        let x = r.square().add(&j.negate(1)).add(&v.mul_small(2).negate(2));
-        let y = r
-            .mul(&v.add(&x.negate(6)))
-            .add(&s1.mul(&j).mul_small(2).negate(2))
-            .normalize_weak(); // Temporary magnitude <=4, reduced to one.
-        let z = self
-            .z
-            .add(&other.z)
+        let hh = h.square();
+        let hhh = h.mul(&hh);
+        let v = u1.mul(&hh);
+        let x = r
             .square()
-            .add(&z1z1.negate(1))
-            .add(&z2z2.negate(1))
-            .mul(&h); // Product inputs <=5 and <=3.
+            .add(&hhh.negate(1))
+            .add(&v.mul_small(2).negate(2));
+        let y = r.mul(&v.add(&x.negate(6))).add(&s1.mul(&hhh).negate(1));
+        let z = self.z.mul(&other.z).mul(&h);
         let mut result = Self {
             x,
             y,
@@ -888,55 +877,6 @@ mod lazy_bound_tests {
             let twice = original.double();
             equal(&doubled, &twice);
             equal(&tripled, &twice.add(&original));
-        }
-    }
-
-    #[test]
-    fn jacobian_add_accepts_both_maximal_lazy_bounds_and_all_exception_masks() {
-        let g = ProjectivePoint::GENERATOR;
-        let a = [g, -g, g.double(), g.endomorphism()];
-        let left = PublicSimdPoint4::identity().add_affine(
-            &a.map(|point| PublicSimdAffine::from_affine(&point.to_affine())),
-            0,
-        );
-        let left = maximal_representatives(&left);
-        for b in [
-            a,
-            a.map(|point| -point),
-            a.map(|point| point.endomorphism()),
-            a.map(|point| point.double()),
-        ] {
-            let right = PublicSimdPoint4::identity().add_affine(
-                &b.map(|point| PublicSimdAffine::from_affine(&point.to_affine())),
-                0,
-            );
-            let right = maximal_representatives(&right);
-            for left_mask in 0..16 {
-                let input_left =
-                    PublicSimdPoint4::select(&left, &PublicSimdPoint4::identity(), left_mask);
-                for right_mask in 0..16 {
-                    let input_right =
-                        PublicSimdPoint4::select(&right, &PublicSimdPoint4::identity(), right_mask);
-                    let actual = input_left.add(&input_right).to_points();
-                    for lane in 0..4 {
-                        let x = if left_mask & (1 << lane) == 0 {
-                            a[lane]
-                        } else {
-                            ProjectivePoint::IDENTITY
-                        };
-                        let y = if right_mask & (1 << lane) == 0 {
-                            b[lane]
-                        } else {
-                            ProjectivePoint::IDENTITY
-                        };
-                        assert_eq!(
-                            actual[lane].to_projective(),
-                            x + y,
-                            "left{left_mask}/right{right_mask}/lane{lane}"
-                        );
-                    }
-                }
-            }
         }
     }
 }

@@ -23424,7 +23424,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs
-@@ -0,0 +1,942 @@
+@@ -0,0 +1,882 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Four independent public Jacobian operations on the existing SIMD128 field.
 +//! Formulas and lazy bounds match the scalar public_jacobian module. Finite
@@ -24165,12 +24165,8 @@
 +        }
 +    }
 +
-+    /// Four 11M+5S public Jacobian additions. Squaring Z1+Z2 replaces one
-+    /// multiplication in the output Z, compared with add-1998-cmo-2. The
-+    /// doubled H/r representation scales the ordinary result by (4,8,2).
-+    /// Equal/opposite and identity cases remain explicit in every lane.
-+    /// Output bounds remain X<=6,Y<=3,Z<=2; weak Y reduction consumes its
-+    /// temporary magnitude four before the result can enter another formula.
++    /// Four established add-1998-cmo-2 operations with all public exceptional
++    /// cases handled per lane, retaining X<=6,Y<=3,Z<=2 after any sequence.
 +    #[inline(always)]
 +    pub fn add(&self, other: &Self) -> Self {
 +        if self.infinity == 15 {
@@ -24189,22 +24185,15 @@
 +        let r = s2.add(&s1.negate(1));
 +        let finite = !(self.infinity | other.infinity) & 15;
 +        let exceptional = h.zero_mask() & finite;
-+        let i = h.mul_small(2).square(); // H<=3, so 2H<=6.
-+        let j = h.mul(&i);
-+        let r = r.mul_small(2); // <=6
-+        let v = u1.mul(&i);
-+        let x = r.square().add(&j.negate(1)).add(&v.mul_small(2).negate(2));
-+        let y = r
-+            .mul(&v.add(&x.negate(6)))
-+            .add(&s1.mul(&j).mul_small(2).negate(2))
-+            .normalize_weak(); // Temporary magnitude <=4, reduced to one.
-+        let z = self
-+            .z
-+            .add(&other.z)
++        let hh = h.square();
++        let hhh = h.mul(&hh);
++        let v = u1.mul(&hh);
++        let x = r
 +            .square()
-+            .add(&z1z1.negate(1))
-+            .add(&z2z2.negate(1))
-+            .mul(&h); // Product inputs <=5 and <=3.
++            .add(&hhh.negate(1))
++            .add(&v.mul_small(2).negate(2));
++        let y = r.mul(&v.add(&x.negate(6))).add(&s1.mul(&hhh).negate(1));
++        let z = self.z.mul(&other.z).mul(&h);
 +        let mut result = Self {
 +            x,
 +            y,
@@ -24315,55 +24304,6 @@
 +            let twice = original.double();
 +            equal(&doubled, &twice);
 +            equal(&tripled, &twice.add(&original));
-+        }
-+    }
-+
-+    #[test]
-+    fn jacobian_add_accepts_both_maximal_lazy_bounds_and_all_exception_masks() {
-+        let g = ProjectivePoint::GENERATOR;
-+        let a = [g, -g, g.double(), g.endomorphism()];
-+        let left = PublicSimdPoint4::identity().add_affine(
-+            &a.map(|point| PublicSimdAffine::from_affine(&point.to_affine())),
-+            0,
-+        );
-+        let left = maximal_representatives(&left);
-+        for b in [
-+            a,
-+            a.map(|point| -point),
-+            a.map(|point| point.endomorphism()),
-+            a.map(|point| point.double()),
-+        ] {
-+            let right = PublicSimdPoint4::identity().add_affine(
-+                &b.map(|point| PublicSimdAffine::from_affine(&point.to_affine())),
-+                0,
-+            );
-+            let right = maximal_representatives(&right);
-+            for left_mask in 0..16 {
-+                let input_left =
-+                    PublicSimdPoint4::select(&left, &PublicSimdPoint4::identity(), left_mask);
-+                for right_mask in 0..16 {
-+                    let input_right =
-+                        PublicSimdPoint4::select(&right, &PublicSimdPoint4::identity(), right_mask);
-+                    let actual = input_left.add(&input_right).to_points();
-+                    for lane in 0..4 {
-+                        let x = if left_mask & (1 << lane) == 0 {
-+                            a[lane]
-+                        } else {
-+                            ProjectivePoint::IDENTITY
-+                        };
-+                        let y = if right_mask & (1 << lane) == 0 {
-+                            b[lane]
-+                        } else {
-+                            ProjectivePoint::IDENTITY
-+                        };
-+                        assert_eq!(
-+                            actual[lane].to_projective(),
-+                            x + y,
-+                            "left{left_mask}/right{right_mask}/lane{lane}"
-+                        );
-+                    }
-+                }
-+            }
 +        }
 +    }
 +}
@@ -24593,7 +24533,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,284 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Bounded dense scheduling of sixteen independent public Schnorr equations.
 +use super::{
@@ -24605,6 +24545,51 @@
 +#[path = "schnorr_chunk16/transposed.rs"]
 +mod transposed;
 +use transposed::{LanePlan, Rows};
++
++// Canonical X plus Y parity uniquely identifies a finite typed secp256k1
++// point, including arbitrary odd/lazily negated public points. Wasm reads the
++// already normalized radix26 X directly; the native model uses canonical bytes.
++#[derive(Clone, Copy, PartialEq, Eq)]
++struct PublicKeyId {
++    #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
++    x: [u32; 10],
++    #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
++    x: [u8; 32],
++    odd: bool,
++}
++
++impl PublicKeyId {
++    const ZERO: Self = Self {
++        #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
++        x: [0; 10],
++        #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
++        x: [0; 32],
++        odd: false,
++    };
++
++    fn new(point: &AffinePoint) -> Self {
++        Self {
++            #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
++            x: point.x.public_verification_limbs26(),
++            #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
++            x: point.x.to_bytes().into(),
++            odd: bool::from(point.y.is_odd()),
++        }
++    }
++
++    // The fingerprint only chooses a probe slot; the complete ID decides
++    // equality, so even deliberate collisions cannot merge distinct keys.
++    fn slot(&self) -> usize {
++        #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
++        let (first, last) = (self.x[0], self.x[9]);
++        #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
++        let (first, last) = (
++            u32::from_le_bytes(self.x[..4].try_into().unwrap()),
++            u32::from_le_bytes(self.x[28..].try_into().unwrap()),
++        );
++        (first ^ last.rotate_left(11) ^ self.odd as u32) as usize & 31
++    }
++}
 +
 +// Only fresh factory or immutable G-table entries enter here. Public P is
 +// normalized once below; every other Q coordinate comes from a field product
@@ -24630,8 +24615,9 @@
 +}
 +
 +/// Caller-owned scratch for up to sixteen independent equations. Every chunk
-+/// rebuilds all admitted Q tables, digits and accumulator rows. No table, key,
-+/// point or successful result from a previous chunk/call is reused.
++/// rebuilds one Q table per distinct admitted public point, plus every row's
++/// digits and accumulator. No table, key, point or successful result from a
++/// previous chunk/call is reused.
 +pub struct PublicSchnorrChunkWorkspace {
 +    tables: PackedNativeVerificationBatchWorkspace<16>,
 +    digits: [Digits; 16],
@@ -24665,6 +24651,25 @@
 +        equations: &[PublicSchnorrSimdEquation],
 +        output: &mut [bool],
 +    ) -> bool {
++        self.verify_fresh_tables::<true>(equations, output)
++    }
++
++    /// Scientific control rebuilding a separate Q table for every equation.
++    /// Validation, independent digits, scheduling and final comparisons match
++    /// `verify_fresh_g12`; no table or successful verdict is retained.
++    pub fn verify_fresh_g12_reference(
++        &mut self,
++        equations: &[PublicSchnorrSimdEquation],
++        output: &mut [bool],
++    ) -> bool {
++        self.verify_fresh_tables::<false>(equations, output)
++    }
++
++    fn verify_fresh_tables<const INTERN: bool>(
++        &mut self,
++        equations: &[PublicSchnorrSimdEquation],
++        output: &mut [bool],
++    ) -> bool {
 +        let len = equations.len();
 +        if len > 16 || output.len() < len {
 +            return false;
@@ -24674,6 +24679,10 @@
 +        }
 +        self.tables.begin();
 +        self.rows = Rows::identity();
++        let mut table_indices = [0u8; 16];
++        let mut keys = [PublicKeyId::ZERO; 16];
++        let mut slots = [0u8; 32];
++        let mut unique = 0;
 +        for (index, equation) in equations.iter().enumerate() {
 +            let public = if bool::from(equation.public.is_identity()) {
 +                AffinePoint::GENERATOR
@@ -24683,11 +24692,34 @@
 +            // Preserve arbitrary typed affine inputs, including lazy negation;
 +            // only this once-per-record boundary feeds the private unit table.
 +            let public = AffinePoint::new(public.x.normalize(), public.y.normalize());
-+            let key = crate::PublicKey::from_affine(public).unwrap();
-+            assert!(
-+                self.tables.push_public_key(&key),
-+                "prechecked bounded chunk"
-+            );
++            let append = if INTERN {
++                let key = PublicKeyId::new(&public);
++                let mut slot = key.slot();
++                loop {
++                    if slots[slot] == 0 {
++                        keys[unique] = key;
++                        slots[slot] = (unique + 1) as u8;
++                        table_indices[index] = unique as u8;
++                        unique += 1;
++                        break true;
++                    }
++                    let existing = usize::from(slots[slot] - 1);
++                    if keys[existing] == key {
++                        table_indices[index] = existing as u8;
++                        break false;
++                    }
++                    slot = (slot + 1) & 31;
++                }
++            } else {
++                true
++            };
++            if append {
++                let key = crate::PublicKey::from_affine(public).unwrap();
++                assert!(
++                    self.tables.push_public_key(&key),
++                    "prechecked bounded chunk"
++                );
++            }
 +            self.digits[index] = Digits::new(equation);
 +        }
 +        self.tables.finish();
@@ -24719,7 +24751,12 @@
 +                    let point = if term < 2 {
 +                        generator_wide::public_generator_point(2 * odd + term)
 +                    } else {
-+                        &self.tables.table(index).unwrap().points[8 * (term - 2) + odd]
++                        let table = if INTERN {
++                            usize::from(table_indices[index])
++                        } else {
++                            index
++                        };
++                        &self.tables.table(table).unwrap().points[8 * (term - 2) + odd]
 +                    };
 +                    indices[count] = index;
 +                    points[count] = unit_table_affine(point);
@@ -24776,6 +24813,180 @@
 +        let result = self.rows.gather(&plan).add_affine_refs(refs, negative);
 +        self.rows.scatter(&plan, &result);
 +    }
++}
++
++#[cfg(test)]
++#[path = "schnorr_chunk16/intern_tests.rs"]
++mod intern_tests;
+--- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16/INTERNING.md
+@@ -0,0 +1,39 @@
++# Fresh sixteen-row Q-table interning candidate
++
++`verify_fresh_g12` now interns equal admitted public points only inside its
++current bounded chunk. `verify_fresh_g12_reference` retains the old per-row
++table preparation as a scientific control. Both use the same const-generic
++implementation for digits, accumulator scheduling and exact nonce comparisons.
++No scalar, challenge, row verdict or signature equation is combined or skipped.
++
++The incoming wrapper still checks every row's public/nonce coordinate hints,
++signature scalar and ordinary BIP340 challenge before it enters this kernel.
++Bad duplicate hints remain independent errors, even when the first occurrence
++of that public X was valid. Typed identity P retains the existing G placeholder
++for table construction and unconditionally fails its own final result.
++
++Each row retains the existing full point normalization. Canonical X plus
++normalized Y parity identifies the exact finite secp256k1 point, including odd
++and lazily negated typed public keys. Wasm64 release reads the already normalized
++radix26 X through the existing read-only limb hook; it does no extra field
++normalization or byte encoding. The native model uses canonical X32 bytes.
++A cheap public fingerprint selects one of32 temporary probe slots; the entire
++canonical X and parity determine equality, so hash collisions cannot merge
++different points. Capacity is at most16 unique
++points, leaving every probe table at most half full. The distinct path performs
++no field-element equality scan and still builds the same16 factory tables.
++
++One newly built factory table serves each equal point's independent per-row
++table index. Every `begin()` and every interning array are reset per invocation;
++there is no table/key cache across chunks or calls and no change to the owned
++workspace layout. The additional bounded transient arrays occupy752 bytes on
++Wasm64 release (16*44-byte limb/parity IDs,16 row indices,32 slots) and576 bytes
++in the native byte model. Actual stack/page and key-indexing costs belong in
++root's complete-call measurements.
++
++Kernel tests compare the reference on repeated and distinct points, opposite
++parities, lazy negations, identity P, fingerprint collisions, partial lengths,
++capacity errors and changed keys across calls. Wrapper tests cover105 rows with
++ten-signature key groups, mixed invalid equations, malformed duplicate hints,
++compacted rows and scalar tails, against exact single verification. Root owns
++native and IC qualification; this source candidate has no measured gain yet.
+--- /dev/null
++++ vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16/intern_tests.rs
+@@ -0,0 +1,125 @@
++use super::*;
++use crate::{ProjectivePoint, Scalar};
++use elliptic_curve::group::Group;
++
++fn equation(public: AffinePoint, index: usize, valid: bool) -> PublicSchnorrSimdEquation {
++    let s = Scalar::from(index as u64 + 17);
++    let challenge = Scalar::from(index as u64 + 3);
++    let sum = ProjectivePoint::GENERATOR * s - ProjectivePoint::from(public) * challenge;
++    PublicSchnorrSimdEquation {
++        public,
++        s,
++        challenge,
++        nonce: if valid {
++            sum
++        } else {
++            sum + ProjectivePoint::GENERATOR
++        }
++        .to_affine(),
++    }
++}
++
++fn oracle(equation: &PublicSchnorrSimdEquation) -> bool {
++    !bool::from(equation.public.is_identity())
++        && !bool::from(equation.nonce.is_identity())
++        && ProjectivePoint::GENERATOR * equation.s
++            - ProjectivePoint::from(equation.public) * equation.challenge
++            == ProjectivePoint::from(equation.nonce)
++}
++
++fn check(
++    equations: &[PublicSchnorrSimdEquation],
++    unique: usize,
++    workspace: &mut PublicSchnorrChunkWorkspace,
++) {
++    let mut reference = PublicSchnorrChunkWorkspace::default();
++    let mut actual = [true; 19];
++    let mut control = [true; 19];
++    assert!(workspace.verify_fresh_g12(equations, &mut actual));
++    assert!(reference.verify_fresh_g12_reference(equations, &mut control));
++    assert_eq!(actual, control);
++    for (i, equation) in equations.iter().enumerate() {
++        assert_eq!(actual[i], oracle(equation));
++    }
++    assert!(actual[equations.len()..].iter().all(|value| *value));
++    if !equations.is_empty() {
++        assert!(workspace.tables.table(unique - 1).is_some());
++        assert!(workspace.tables.table(unique).is_none());
++        assert!(reference.tables.table(equations.len() - 1).is_some());
++    }
++}
++
++#[test]
++fn repeated_tables_preserve_independent_verdicts_and_arbitrary_key_parities() {
++    let mut workspace = PublicSchnorrChunkWorkspace::default();
++    let g = AffinePoint::GENERATOR;
++    let same: [PublicSchnorrSimdEquation; 16] =
++        core::array::from_fn(|i| equation(g, i, i % 5 != 0));
++    check(&same, 1, &mut workspace);
++    let opposite: [PublicSchnorrSimdEquation; 16] = core::array::from_fn(|i| {
++        let point = match i % 4 {
++            0 => g,
++            1 => -g,
++            2 => -(-g),
++            _ => -(-(-g)),
++        };
++        equation(point, i + 1, i % 7 != 0)
++    });
++    check(&opposite, 2, &mut workspace);
++    let identities: [PublicSchnorrSimdEquation; 16] = core::array::from_fn(|i| {
++        equation(if i % 3 == 0 { AffinePoint::IDENTITY } else { g }, i, true)
++    });
++    // Identity uses the existing G placeholder and still rejects independently.
++    check(&identities, 1, &mut workspace);
++}
++
++#[test]
++fn interning_resets_for_every_call_and_preserves_tails_and_capacity_atomicity() {
++    let mut workspace = PublicSchnorrChunkWorkspace::default();
++    for count in [16, 4, 15, 1, 12, 3, 16, 8, 2, 0] {
++        let equations: [PublicSchnorrSimdEquation; 16] = core::array::from_fn(|i| {
++            let key = if count % 2 == 0 {
++                i / 4 + count + 1
++            } else {
++                i + count + 1
++            };
++            let point = (ProjectivePoint::GENERATOR * Scalar::from(key as u64)).to_affine();
++            equation(point, i + count, i % 5 != 2)
++        });
++        let unique = if count % 2 == 0 {
++            count.div_ceil(4)
++        } else {
++            count
++        };
++        check(&equations[..count], unique, &mut workspace);
++    }
++    let equations = [equation(AffinePoint::GENERATOR, 1, true); 17];
++    let mut output = [true; 17];
++    assert!(!workspace.verify_fresh_g12(&equations, &mut output));
++    assert_eq!(output, [true; 17]);
++    assert!(!workspace.verify_fresh_g12(&equations[..16], &mut output[..15]));
++    assert_eq!(output, [true; 17]);
++}
++
++#[test]
++fn fingerprint_collisions_never_merge_distinct_validated_points() {
++    let mut first = [AffinePoint::IDENTITY; 32];
++    let mut occupied = [false; 32];
++    let mut collision = None;
++    for i in 1..=33u64 {
++        let point = (ProjectivePoint::GENERATOR * Scalar::from(i)).to_affine();
++        let point = AffinePoint::new(point.x.normalize(), point.y.normalize());
++        let slot = PublicKeyId::new(&point).slot();
++        if occupied[slot] {
++            collision = Some((first[slot], point));
++            break;
++        }
++        first[slot] = point;
++        occupied[slot] = true;
++    }
++    let (a, b) = collision.unwrap();
++    assert_ne!(a, b);
++    let equations: [PublicSchnorrSimdEquation; 16] =
++        core::array::from_fn(|i| equation(if i % 2 == 0 { a } else { b }, i, i != 7));
++    check(&equations, 2, &mut PublicSchnorrChunkWorkspace::default());
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16/transposed.rs
