@@ -101,4 +101,6 @@ pub fn verify_independent_chunk16(
 }
 
 #[cfg(test)]
+mod repeated_key_tests;
+#[cfg(test)]
 mod tests;
