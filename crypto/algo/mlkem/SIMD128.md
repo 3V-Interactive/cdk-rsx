@@ -80,3 +80,27 @@ are opcode-accounting estimates; compiler output and whole-call instruction/page
 savings must be established by actual canonical Wasm qualification. No relaxed
 SIMD instruction is used. Select it with
 `--features cdk-rsx-crypto-mlkem/simd128-q15` for a separate matched artifact.
+
+
+The SIMD benchmark leaf now runs an independent official-vector gate before
+ordinary fixture preparation. It checks every output byte through fixed SHA256
+commitments generated offline from the pinned NIST files, without executing the
+candidate arithmetic during generation. The target checks official keygen public
+and secret encodings, encapsulation ciphertext/shared key, valid decapsulation
+and a published modified-ciphertext rejection key for both raw and expanded APIs.
+The generator independently confirms each rejection key as Python SHAKE256
+J(z || c). Selected cases and hashes are recorded in
+[`KAT-PROVENANCE.json`](../../bench/cases/src/mlkem_simd/KAT-PROVENANCE.json).
+The eight selected official cases use10304 bytes of static inputs/commitments;
+SHA256 itself first checks the standard abc digest. These commitments cover full
+encodings and all32 shared-key bytes; they are cryptographic commitments rather
+than stored copies of every expected output byte.
+
+The gate also rejects noncanonical public/secret coefficients. Every admitted
+SIMD fixture reruns its parameter set's gate; no successful gate, key or expanded
+context is cached between calls. Gate work and its contexts finish before the
+ordinary fixture is created. `Operation::run`, logical work and retained-output
+checks are unchanged. Target qualification must archive successful setup and
+report the gate's setup instruction/page costs separately from the N100 body;
+old artifact receipts remain frozen. The generator's `--check` validates both
+the10304-byte payload and its source/case metadata without modifying them.

@@ -14,6 +14,7 @@ fn compute(
         .map(|_| Scratch::default())
         .collect();
     agree_independent(private, peers, &mut out, &mut valid, &mut scratch, mode).unwrap();
+
     (out, valid)
 }
 
@@ -218,4 +219,37 @@ fn bounds_failure_is_atomic() {
     );
     assert_eq!(out, [[0xa5; 32]]);
     assert_eq!(valid, [true]);
+}
+
+#[test]
+fn independent_openssl_c_oracle_covers_full_cohort_and_encoding_boundaries() {
+    let data = include_bytes!("x25519-oracles/openssl-x25519.dat");
+    assert_eq!(data.len(), 408 * 97);
+    let private: Vec<[u8; 32]> = data
+        .chunks_exact(97)
+        .map(|r| r[..32].try_into().unwrap())
+        .collect();
+    let peers: Vec<[u8; 32]> = data
+        .chunks_exact(97)
+        .map(|r| r[32..64].try_into().unwrap())
+        .collect();
+    let expected: Vec<[u8; 32]> = data
+        .chunks_exact(97)
+        .map(|r| r[64..96].try_into().unwrap())
+        .collect();
+    let expected_valid: Vec<bool> = data.chunks_exact(97).map(|r| r[96] == 1).collect();
+    let saved_private = private.clone();
+    assert_eq!(expected_valid.iter().filter(|v| **v).count(), 392);
+    for mode in [Inversion::PerFour, Inversion::Global] {
+        // Compare every retained selected-path result directly with the
+        // frozen independent C answers.
+        assert_eq!(
+            compute(&private, &peers, mode),
+            (expected.clone(), expected_valid.clone())
+        );
+        assert_eq!(
+            private, saved_private,
+            "only the internal guarded group is clamped"
+        );
+    }
 }

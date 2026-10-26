@@ -1,0 +1,607 @@
+--- a/src/montgomery/simd128.rs
++++ b/src/montgomery/simd128.rs
+@@ -7,0 +8,3 @@
++mod field;
++use field::{a24_into, add_into, mul_into, square_into, sub_into};
++
+@@ -9,2 +12,2 @@
+-    field::{Fe, reduce},
+-    lanes::{V, pack, product},
++    field::Fe,
++    lanes::{V, pack},
+@@ -132,8 +134,0 @@
+-}
+-
+-#[inline]
+-fn mul_a24(a: &Fe) -> Fe {
+-    // A reduced limb (<2^27) times 121665 exceeds u32. In particular, never use
+-    // lanes::scale here: it intentionally returns only the low32 product.
+-    let c = pack([121665; 4]);
+-    reduce(core::array::from_fn(|i| product(a.0[i], c)))
+@@ -175,3 +169,0 @@
+-    // FieldElement's RFC7748 codec ignores bit255 and accepts p..p+18. No
+-    // canonical-coordinate, curve-membership, sign or subgroup check belongs
+-    // here. Raw peer bytes are public, including coordinates on the twist.
+@@ -180 +172 @@
+-        Fe::from_fields([&u[0], &u[1], &u[2], &u[3]]),
++        Fe::from_fields(u.each_ref()),
+@@ -183 +175 @@
+-        Fe::from_fields([&u[0], &u[1], &u[2], &u[3]]),
++        Fe::from_fields(u.each_ref()),
+@@ -185,0 +178,3 @@
++    let mut t = SecretFields([Fe::zero(); 9]);
++    let [u, x2, z2, x3, z3] = &mut q.0;
++    let [a, aa, b, bb, e, c, d, da, cb] = &mut t.0;
+@@ -187 +181,0 @@
+-    let mut t = SecretFields([Fe::zero(); 9]);
+@@ -191 +184,0 @@
+-        let [_, x2, z2, x3, z3] = &mut q.0;
+@@ -195,13 +188,20 @@
+-        t.0[0] = q.0[1].add(&q.0[2]); // A
+-        t.0[1] = t.0[0].square(); // AA
+-        t.0[2] = q.0[1].sub(&q.0[2]); // B
+-        t.0[3] = t.0[2].square(); // BB
+-        t.0[4] = t.0[1].sub(&t.0[3]); // E
+-        t.0[5] = q.0[3].add(&q.0[4]); // C
+-        t.0[6] = q.0[3].sub(&q.0[4]); // D
+-        t.0[7] = t.0[6].mul(&t.0[0]); // DA
+-        t.0[8] = t.0[5].mul(&t.0[2]); // CB
+-        q.0[3] = t.0[7].add(&t.0[8]).square();
+-        q.0[4] = q.0[0].mul(&t.0[7].sub(&t.0[8]).square());
+-        q.0[1] = t.0[1].mul(&t.0[3]);
+-        q.0[2] = t.0[4].mul(&t.0[1].add(&mul_a24(&t.0[4])));
++        add_into(a, x2, z2);
++        square_into(aa, a);
++        sub_into(b, x2, z2);
++        square_into(bb, b);
++        sub_into(e, aa, bb);
++        add_into(c, x3, z3);
++        sub_into(d, x3, z3);
++        mul_into(da, d, a);
++        mul_into(cb, c, b);
++        // A/B/C/D are dead after DA/CB; reuse their guarded slots, never create
++        // an unguarded named field-result buffer or alias an input/output borrow.
++        add_into(a, da, cb);
++        square_into(x3, a);
++        sub_into(b, da, cb);
++        square_into(c, b);
++        mul_into(z3, u, c);
++        mul_into(x2, aa, bb);
++        a24_into(d, e);
++        add_into(a, aa, d);
++        mul_into(z2, e, a);
+@@ -210 +209,0 @@
+-    let [_, x2, z2, x3, z3] = &mut q.0;
+@@ -214 +213 @@
+-    (q.0[1], q.0[2])
++    (*x2, *z2)
+@@ -368 +367,3 @@
+-        let scaled = mul_a24(&f).fields();
++        let mut scaled = Fe::zero();
++        a24_into(&mut scaled, &f);
++        let scaled = scaled.fields();
+--- /dev/null
++++ b/src/montgomery/simd128/field.rs
+@@ -0,0 +1,483 @@
++// Selected X25519 output-parameter kernels; shared Ed field is unchanged.
++// Adapted verbatim arithmetic from Dalek4.1.3 serial32 / shared SIMD field,
++// BSD-3-Clause. New carry variant has fixed u32x4 bounds documented below.
++use crate::backend::serial::wasm_simd128::{field::Fe, lanes::*};
++#[cfg(target_arch = "wasm32")]
++use core::arch::wasm32::*;
++#[cfg(target_arch = "wasm64")]
++use core::arch::wasm64::*;
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn carry(z: &mut [Wide; 10], i: usize) {
++    let bits = if i % 2 == 0 { 26 } else { 25 };
++    z[i + 1] = wadd(z[i + 1], wshr(z[i], bits));
++    z[i] = wmask(z[i], bits);
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn reduce_into(out: &mut Fe, mut z: [Wide; 10]) {
++    // The exact serial32 carry schedule and bounds, applied independently to
++    // all four u64 lanes. Input products fit u64; the final narrow is exact.
++    carry(&mut z, 0);
++    carry(&mut z, 4);
++    carry(&mut z, 1);
++    carry(&mut z, 5);
++    carry(&mut z, 2);
++    carry(&mut z, 6);
++    carry(&mut z, 3);
++    carry(&mut z, 7);
++    carry(&mut z, 4);
++    carry(&mut z, 8);
++    let c = wshr(z[9], 25);
++    let c19 = wadd(wadd(wshl(c, 4), wshl(c, 1)), c);
++    z[0] = wadd(z[0], c19);
++    z[9] = wmask(z[9], 25);
++    carry(&mut z, 0);
++    for i in 0..10 {
++        out.0[i] = narrow(z[i]);
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(super) fn mul_into(out: &mut Fe, a: &Fe, b: &Fe) {
++    let x = &a.0;
++    let y = &b.0;
++    let x1_2 = add(x[1], x[1]);
++    let x3_2 = add(x[3], x[3]);
++    let x5_2 = add(x[5], x[5]);
++    let x7_2 = add(x[7], x[7]);
++    let x9_2 = add(x[9], x[9]);
++    let y1_19 = scale(y[1], 19);
++    let y2_19 = scale(y[2], 19);
++    let y3_19 = scale(y[3], 19);
++    let y4_19 = scale(y[4], 19);
++    let y5_19 = scale(y[5], 19);
++    let y6_19 = scale(y[6], 19);
++    let y7_19 = scale(y[7], 19);
++    let y8_19 = scale(y[8], 19);
++    let y9_19 = scale(y[9], 19);
++    let z0 = wadd(
++        wadd(
++            wadd(product(x[0], y[0]), product(x1_2, y9_19)),
++            wadd(
++                product(x[2], y8_19),
++                wadd(product(x3_2, y7_19), product(x[4], y6_19)),
++            ),
++        ),
++        wadd(
++            wadd(product(x5_2, y5_19), product(x[6], y4_19)),
++            wadd(
++                product(x7_2, y3_19),
++                wadd(product(x[8], y2_19), product(x9_2, y1_19)),
++            ),
++        ),
++    );
++    let z1 = wadd(
++        wadd(
++            wadd(product(x[0], y[1]), product(x[1], y[0])),
++            wadd(
++                product(x[2], y9_19),
++                wadd(product(x[3], y8_19), product(x[4], y7_19)),
++            ),
++        ),
++        wadd(
++            wadd(product(x[5], y6_19), product(x[6], y5_19)),
++            wadd(
++                product(x[7], y4_19),
++                wadd(product(x[8], y3_19), product(x[9], y2_19)),
++            ),
++        ),
++    );
++    let z2 = wadd(
++        wadd(
++            wadd(product(x[0], y[2]), product(x1_2, y[1])),
++            wadd(
++                product(x[2], y[0]),
++                wadd(product(x3_2, y9_19), product(x[4], y8_19)),
++            ),
++        ),
++        wadd(
++            wadd(product(x5_2, y7_19), product(x[6], y6_19)),
++            wadd(
++                product(x7_2, y5_19),
++                wadd(product(x[8], y4_19), product(x9_2, y3_19)),
++            ),
++        ),
++    );
++    let z3 = wadd(
++        wadd(
++            wadd(product(x[0], y[3]), product(x[1], y[2])),
++            wadd(
++                product(x[2], y[1]),
++                wadd(product(x[3], y[0]), product(x[4], y9_19)),
++            ),
++        ),
++        wadd(
++            wadd(product(x[5], y8_19), product(x[6], y7_19)),
++            wadd(
++                product(x[7], y6_19),
++                wadd(product(x[8], y5_19), product(x[9], y4_19)),
++            ),
++        ),
++    );
++    let z4 = wadd(
++        wadd(
++            wadd(product(x[0], y[4]), product(x1_2, y[3])),
++            wadd(
++                product(x[2], y[2]),
++                wadd(product(x3_2, y[1]), product(x[4], y[0])),
++            ),
++        ),
++        wadd(
++            wadd(product(x5_2, y9_19), product(x[6], y8_19)),
++            wadd(
++                product(x7_2, y7_19),
++                wadd(product(x[8], y6_19), product(x9_2, y5_19)),
++            ),
++        ),
++    );
++    let z5 = wadd(
++        wadd(
++            wadd(product(x[0], y[5]), product(x[1], y[4])),
++            wadd(
++                product(x[2], y[3]),
++                wadd(product(x[3], y[2]), product(x[4], y[1])),
++            ),
++        ),
++        wadd(
++            wadd(product(x[5], y[0]), product(x[6], y9_19)),
++            wadd(
++                product(x[7], y8_19),
++                wadd(product(x[8], y7_19), product(x[9], y6_19)),
++            ),
++        ),
++    );
++    let z6 = wadd(
++        wadd(
++            wadd(product(x[0], y[6]), product(x1_2, y[5])),
++            wadd(
++                product(x[2], y[4]),
++                wadd(product(x3_2, y[3]), product(x[4], y[2])),
++            ),
++        ),
++        wadd(
++            wadd(product(x5_2, y[1]), product(x[6], y[0])),
++            wadd(
++                product(x7_2, y9_19),
++                wadd(product(x[8], y8_19), product(x9_2, y7_19)),
++            ),
++        ),
++    );
++    let z7 = wadd(
++        wadd(
++            wadd(product(x[0], y[7]), product(x[1], y[6])),
++            wadd(
++                product(x[2], y[5]),
++                wadd(product(x[3], y[4]), product(x[4], y[3])),
++            ),
++        ),
++        wadd(
++            wadd(product(x[5], y[2]), product(x[6], y[1])),
++            wadd(
++                product(x[7], y[0]),
++                wadd(product(x[8], y9_19), product(x[9], y8_19)),
++            ),
++        ),
++    );
++    let z8 = wadd(
++        wadd(
++            wadd(product(x[0], y[8]), product(x1_2, y[7])),
++            wadd(
++                product(x[2], y[6]),
++                wadd(product(x3_2, y[5]), product(x[4], y[4])),
++            ),
++        ),
++        wadd(
++            wadd(product(x5_2, y[3]), product(x[6], y[2])),
++            wadd(
++                product(x7_2, y[1]),
++                wadd(product(x[8], y[0]), product(x9_2, y9_19)),
++            ),
++        ),
++    );
++    let z9 = wadd(
++        wadd(
++            wadd(product(x[0], y[9]), product(x[1], y[8])),
++            wadd(
++                product(x[2], y[7]),
++                wadd(product(x[3], y[6]), product(x[4], y[5])),
++            ),
++        ),
++        wadd(
++            wadd(product(x[5], y[4]), product(x[6], y[3])),
++            wadd(
++                product(x[7], y[2]),
++                wadd(product(x[8], y[1]), product(x[9], y[0])),
++            ),
++        ),
++    );
++    reduce_into(out, [z0, z1, z2, z3, z4, z5, z6, z7, z8, z9])
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(super) fn square_into(out: &mut Fe, a: &Fe) {
++    let x = &a.0;
++    let y = x;
++    let x1_2 = add(x[1], x[1]);
++    let x3_2 = add(x[3], x[3]);
++    let x5_2 = add(x[5], x[5]);
++    let x7_2 = add(x[7], x[7]);
++    let x9_2 = add(x[9], x[9]);
++    let y5_19 = scale(y[5], 19);
++    let y6_19 = scale(y[6], 19);
++    let y7_19 = scale(y[7], 19);
++    let y8_19 = scale(y[8], 19);
++    let y9_19 = scale(y[9], 19);
++    let z0 = wadd(
++        wadd(
++            product(x[0], y[0]),
++            wadd(
++                wadd(product(x1_2, y9_19), product(x1_2, y9_19)),
++                wadd(product(x[2], y8_19), product(x[2], y8_19)),
++            ),
++        ),
++        wadd(
++            wadd(product(x3_2, y7_19), product(x3_2, y7_19)),
++            wadd(
++                wadd(product(x[4], y6_19), product(x[4], y6_19)),
++                product(x5_2, y5_19),
++            ),
++        ),
++    );
++    let z1 = wadd(
++        wadd(
++            wadd(product(x[0], y[1]), product(x[0], y[1])),
++            wadd(product(x[2], y9_19), product(x[2], y9_19)),
++        ),
++        wadd(
++            wadd(product(x[3], y8_19), product(x[3], y8_19)),
++            wadd(
++                wadd(product(x[4], y7_19), product(x[4], y7_19)),
++                wadd(product(x[5], y6_19), product(x[5], y6_19)),
++            ),
++        ),
++    );
++    let z2 = wadd(
++        wadd(
++            wadd(product(x[0], y[2]), product(x[0], y[2])),
++            wadd(
++                product(x1_2, y[1]),
++                wadd(product(x3_2, y9_19), product(x3_2, y9_19)),
++            ),
++        ),
++        wadd(
++            wadd(product(x[4], y8_19), product(x[4], y8_19)),
++            wadd(
++                wadd(product(x5_2, y7_19), product(x5_2, y7_19)),
++                product(x[6], y6_19),
++            ),
++        ),
++    );
++    let z3 = wadd(
++        wadd(
++            wadd(product(x[0], y[3]), product(x[0], y[3])),
++            wadd(product(x[1], y[2]), product(x[1], y[2])),
++        ),
++        wadd(
++            wadd(product(x[4], y9_19), product(x[4], y9_19)),
++            wadd(
++                wadd(product(x[5], y8_19), product(x[5], y8_19)),
++                wadd(product(x[6], y7_19), product(x[6], y7_19)),
++            ),
++        ),
++    );
++    let z4 = wadd(
++        wadd(
++            wadd(product(x[0], y[4]), product(x[0], y[4])),
++            wadd(
++                wadd(product(x1_2, y[3]), product(x1_2, y[3])),
++                product(x[2], y[2]),
++            ),
++        ),
++        wadd(
++            wadd(product(x5_2, y9_19), product(x5_2, y9_19)),
++            wadd(
++                wadd(product(x[6], y8_19), product(x[6], y8_19)),
++                product(x7_2, y7_19),
++            ),
++        ),
++    );
++    let z5 = wadd(
++        wadd(
++            wadd(product(x[0], y[5]), product(x[0], y[5])),
++            wadd(product(x[1], y[4]), product(x[1], y[4])),
++        ),
++        wadd(
++            wadd(product(x[2], y[3]), product(x[2], y[3])),
++            wadd(
++                wadd(product(x[6], y9_19), product(x[6], y9_19)),
++                wadd(product(x[7], y8_19), product(x[7], y8_19)),
++            ),
++        ),
++    );
++    let z6 = wadd(
++        wadd(
++            wadd(product(x[0], y[6]), product(x[0], y[6])),
++            wadd(
++                wadd(product(x1_2, y[5]), product(x1_2, y[5])),
++                wadd(product(x[2], y[4]), product(x[2], y[4])),
++            ),
++        ),
++        wadd(
++            product(x3_2, y[3]),
++            wadd(
++                wadd(product(x7_2, y9_19), product(x7_2, y9_19)),
++                product(x[8], y8_19),
++            ),
++        ),
++    );
++    let z7 = wadd(
++        wadd(
++            wadd(product(x[0], y[7]), product(x[0], y[7])),
++            wadd(product(x[1], y[6]), product(x[1], y[6])),
++        ),
++        wadd(
++            wadd(product(x[2], y[5]), product(x[2], y[5])),
++            wadd(
++                wadd(product(x[3], y[4]), product(x[3], y[4])),
++                wadd(product(x[8], y9_19), product(x[8], y9_19)),
++            ),
++        ),
++    );
++    let z8 = wadd(
++        wadd(
++            wadd(product(x[0], y[8]), product(x[0], y[8])),
++            wadd(
++                wadd(product(x1_2, y[7]), product(x1_2, y[7])),
++                wadd(product(x[2], y[6]), product(x[2], y[6])),
++            ),
++        ),
++        wadd(
++            wadd(product(x3_2, y[5]), product(x3_2, y[5])),
++            wadd(product(x[4], y[4]), product(x9_2, y9_19)),
++        ),
++    );
++    let z9 = wadd(
++        wadd(
++            wadd(product(x[0], y[9]), product(x[0], y[9])),
++            wadd(product(x[1], y[8]), product(x[1], y[8])),
++        ),
++        wadd(
++            wadd(product(x[2], y[7]), product(x[2], y[7])),
++            wadd(
++                wadd(product(x[3], y[6]), product(x[3], y[6])),
++                wadd(product(x[4], y[5]), product(x[4], y[5])),
++            ),
++        ),
++    );
++    reduce_into(out, [z0, z1, z2, z3, z4, z5, z6, z7, z8, z9])
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(super) fn add_into(out: &mut Fe, a: &Fe, b: &Fe) {
++    for i in 0..10 {
++        out.0[i] = add(a.0[i], b.0[i]);
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(super) fn a24_into(out: &mut Fe, a: &Fe) {
++    let c = pack([121665; 4]);
++    reduce_into(out, core::array::from_fn(|i| product(a.0[i], c)));
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn shr(a: V, b: u32) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        u32x4_shr(a, b)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        core::array::from_fn(|i| a[i] >> b)
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn and(a: V, b: V) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        v128_and(a, b)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        core::array::from_fn(|i| a[i] & b[i])
++    }
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn carry_narrow(z: &mut [V; 10], i: usize) {
++    let bits = if i % 2 == 0 { 26 } else { 25 };
++    z[i + 1] = add(z[i + 1], shr(z[i], bits));
++    z[i] = and(z[i], pack([(1u32 << bits) - 1; 4]));
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++pub(super) fn sub_into(out: &mut Fe, a: &Fe, b: &Fe) {
++    // Same16p bias and exact carry order as shared Fe::sub/reduce. Each limb
++    // input is <3.5*2^26 (odd <3.5*2^25), so adding16p stays <2^31.
++    // Bias exceeds b. Carry propagation adds <32; final c*19 <608. Every
++    // intermediate fitsu32; widened lanes are unnecessary for subtraction.
++    let mut z = core::array::from_fn(|i| {
++        let bits = if i % 2 == 0 { 26 } else { 25 };
++        let p = (1u32 << bits) - if i == 0 { 19 } else { 1 };
++        sub(add(a.0[i], pack([16 * p; 4])), b.0[i])
++    });
++    carry_narrow(&mut z, 0);
++    carry_narrow(&mut z, 4);
++    carry_narrow(&mut z, 1);
++    carry_narrow(&mut z, 5);
++    carry_narrow(&mut z, 2);
++    carry_narrow(&mut z, 6);
++    carry_narrow(&mut z, 3);
++    carry_narrow(&mut z, 7);
++    carry_narrow(&mut z, 4);
++    carry_narrow(&mut z, 8);
++    let c = shr(z[9], 25);
++    z[0] = add(z[0], scale(c, 19));
++    z[9] = and(z[9], pack([(1u32 << 25) - 1; 4]));
++    carry_narrow(&mut z, 0);
++    for i in 0..10 {
++        out.0[i] = z[i];
++    }
++}
+--- /dev/null
++++ b/tools/check-x25519-kernel-source.py
+@@ -0,0 +1,36 @@
++"""Check the selected kernels retain the qualified field arithmetic."""
++from pathlib import Path
++import hashlib
++import re
++
++root = Path(__file__).resolve().parents[1]
++source = root / "src/backend/serial/wasm_simd128/field.rs"
++assert hashlib.sha256(source.read_bytes()).hexdigest() == "267e27b3aac6e61baacf81b2cda47634050d95deb8df636597e50476ec31cb6a"
++reference = source.read_text()
++candidate = (root / "src/montgomery/simd128/field.rs").read_text()
++
++def body(text, name):
++    start = text.index(name)
++    start = text.index("{", start)
++    level, end = 1, start + 1
++    while level:
++        level += (text[end] == "{") - (text[end] == "}")
++        end += 1
++    return text[start + 1:end - 1]
++
++def normalize(text):
++    return re.sub(r"\s+", "", text)
++
++for name in ["mul", "square"]:
++    original = body(reference, "pub fn " + name + "(")
++    original = original.replace("self.0", "a.0").replace("reduce(", "reduce_into(out, ")
++    target = "fn " + name + "_into("
++    assert normalize(original) == normalize(body(candidate, target)), name
++original = body(reference, "pub(crate) fn reduce(")
++original = original.replace("Fe(core::array::from_fn(|i| narrow(z[i])))", "for i in 0..10 { out.0[i] = narrow(z[i]); }")
++assert normalize(original) == normalize(body(candidate, "fn reduce_into(")), "reduce"
++assert normalize(body(reference, "fn carry(")) == normalize(body(candidate, "fn carry(")), "carry"
++frozen = root.parents[3] / "research/experiments/x25519-output-kernels/2c3f3718-field.rs.txt"
++assert hashlib.sha256(frozen.read_bytes()).hexdigest() == "f832812f5ac78c0019b7586b175a5632d0e7a07ba8c232abb299c49ec01b7ee8"
++assert normalize(body(frozen.read_text(), "fn sub_narrow_into(")) == normalize(body(candidate, "fn sub_into(")), "selected narrow subtraction"
++print("PASS: selected mul/square/carry and narrow-sub arithmetic match the qualified sources.")

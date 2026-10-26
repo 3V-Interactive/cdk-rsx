@@ -2,6 +2,8 @@
 //! Preparation, immutable encoded inputs and all retained-output checks are
 //! delegated unchanged; the algorithm feature selects only its arithmetic leaf.
 use cdk_rsx_crypto_bench_api::{Case, Operation, Params};
+#[path = "mlkem_simd/kat.rs"]
+mod kat;
 
 fn build(p: &Params, base: &str) -> Result<Box<dyn Operation>, String> {
     if !cdk_rsx_crypto_mlkem::SIMD128_FEATURE_ENABLED {
@@ -11,6 +13,14 @@ fn build(p: &Params, base: &str) -> Result<Box<dyn Operation>, String> {
         .into_iter()
         .find(|c| c.id == base)
         .ok_or_else(|| format!("missing complete ML-KEM fixture {base}"))?;
+    // Independent official full-output commitments are checked on the actual
+    // selected target backend before admitting the ordinary fixture. They are
+    // outside Operation::run and never warm a retained key context for it.
+    if base.starts_with("mlkem512.") {
+        kat::check512()?;
+    } else {
+        kat::check768()?;
+    }
     (case.prepare)(p)
 }
 

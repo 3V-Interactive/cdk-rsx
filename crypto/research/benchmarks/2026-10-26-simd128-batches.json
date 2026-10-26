@@ -69,8 +69,8 @@
  "coverage_limits": [
   "Ed malformed encodings, strict mixed-order/torsion and Wycheproof coverage is native, not IC-executed by these fixture routes. SIMD paths pad partial groups, with no production scalar fallback.",
   "Schnorr accepted aggregate uses the existing full-field transcript-weighted policy, not N independent single equations. Failed aggregate rechecks all rows.",
-  "ECDSA N100/500 valid and changed-digest invalid/mixed are IC-qualified; additional actual malformed SEC1/later-row recovery and odd-tail qualification is pending.",
-  "X25519 candidate is on a newer artifact and awaits errors/tails/constant-time review; PQC is pending. Neither is promoted here."
+  "ECDSA N100/500 regular patterns, odd tails and malformed/later-row recovery are IC-qualified; see ecdsa_qualification_closure.",
+  "Later X25519/SABER qualification is in 2026-10-26-pqc-x25519-qualification.json on separate artifacts; ML-KEM Q15 target KAT is qualified there with separate first/median3 output-lifetime scopes."
  ],
  "runs": [
   {
@@ -9471,5 +9471,55 @@
   "malformed_point_diagnostics": 20,
   "malformed_point_scope": "N100 public/nonce noncanonical or offcurve X and canonical S=0; scalar W7/SIMD W8 with no/P+R hints; every row rechecked with 99 good verdicts preserved",
   "profile": "unexplained ledger 0; observer delta 0; dynamic stack details truncated, no complete dynamic stack bound claimed"
+ },
+ "ecdsa_qualification_closure": {
+  "path": "crypto/bench/results/ecdsa-simd-firstwave100-matrix-20261026/qualification-summary.json",
+  "sha256": "eded41024a302af886b95ace1b25c74120d92baec679f74a46baf155bdd84596",
+  "counts": {
+   "regular_primary_calls": 153,
+   "controls": 31,
+   "all_wrong_hint_diagnostics": 31,
+   "scripted_fallback_recovery_calls": 20,
+   "total_fresh_updates": 235
+  },
+  "coverage": "All output/error slots and actual current-call tables/tiles asserted, strict malformed input and high-S ordering, recovery, counts1/2/3/5/8/32/99/101/128,500 late errors137/270.",
+  "repeatability": "All triplicate samples for regular N100/N500 patterns identical. Tail/fallback diagnostics are single samples and not performance promotion evidence.",
+  "fallback": "Malformed admission never becomes a claimed cheap100 verification batch; complete all-row fallback is timed. SEC1-65 late137 at500 costs2,176,615,205 whole with599 completed tables, unlike normal500590,950,109.",
+  "corpus_sha256s": [
+   "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177",
+   "58a576a3f306bfec415961981d52bd07c46b35eed74ed24ce8b5fe88f65c8ac4"
+  ],
+  "sessions": [
+   {
+    "directory": "ecdsa-simd-firstwave100-valid-20261026",
+    "receipt_sha256": "30420647237a203adf6bfde75a81a8710310c0350ceb5301170fcc057e594f0b",
+    "owned_binary_removed": true,
+    "exit_code": 0
+   },
+   {
+    "directory": "ecdsa-simd-firstwave100-matrix-20261026",
+    "receipt_sha256": "437646501d048aa4d1984e48d7d9a8fd825eb11adfd63001bba4f953b2e4fa8d",
+    "owned_binary_removed": true,
+    "exit_code": 0
+   },
+   {
+    "directory": "ecdsa-simd-firstwave500-matrix-20261026",
+    "receipt_sha256": "4d11519034a790b5eb0d56b44b51e1aa08de59c3398e85150b08aaec921708dc",
+    "owned_binary_removed": true,
+    "exit_code": 0
+   },
+   {
+    "directory": "ecdsa-simd-firstwave-tails-20261026",
+    "receipt_sha256": "8a8be14f5cf9e81cd34159e0d17051b296b6feb52ced9e5108127d4b649ccb8c",
+    "owned_binary_removed": true,
+    "exit_code": 0
+   },
+   {
+    "directory": "ecdsa-simd-firstwave-fallback-20261026",
+    "receipt_sha256": "6bd03e1e890930b0566e45f974c795fd1921297e9bf494d6b3ba948ec272dcc3",
+    "owned_binary_removed": true,
+    "exit_code": 0
+   }
+  ]
  }
 }
