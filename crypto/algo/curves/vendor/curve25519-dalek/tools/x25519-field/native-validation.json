@@ -1,0 +1,19 @@
+{
+  "base": "128860ace8349c6cbd1ab489f4d2c317e96308cb",
+  "target_mib": 64,
+  "command": "cargo test --manifest-path crypto/Cargo.toml -p cdk-rsx-crypto-curves -p cdk-rsx-crypto-hpke --features cdk-rsx-crypto-curves/x25519-simd128,cdk-rsx-crypto-curves/dalek-serial32,cdk-rsx-crypto-hpke/x25519-simd128 --locked --offline -j4",
+  "overflow_and_debug_checks": true,
+  "test_logs": {
+    "mul75": {
+      "sha256": "e9b948a004bbbdf48da39e5d649d9073533faa46ec6018178edf2e5a06c9a062",
+      "passed": 34,
+      "failed": 0
+    },
+    "square32": {
+      "sha256": "e867969508440dea266841966621540694c8d8182788a44ff3c09f58e76bf85d",
+      "passed": 34,
+      "failed": 0
+    }
+  },
+  "actual_wasm_cost": "not measured in this lane"
+}

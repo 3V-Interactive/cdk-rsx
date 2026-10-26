@@ -16,30 +16,30 @@ ECDSA/Schnorr verification and ChaCha20-Poly1305 opening currently have FULL
 ingress evidence. The other standard rows have no qualified full-ingress cost.
 
 Case links open [all measurements](BENCHMARKS.md) or the dated report, which pin
-parameters, sample counts, artifacts and raw evidence. The final BLAKE3 receipt
+parameters, sample counts, artifacts and raw evidence. Rows not remeasured in the latest round retain their separately pinned artifact costs. The final BLAKE3 receipt
 named below supplements the current table. All input/output widths are in bytes. Fixed-width
 primitives do not process the runner's nominal 256-byte message parameter; their actual widths are stated below.
 
 ## Signature verification
 
-The FULL ECDSA choice is dense SIMD4 G12 at 115,914,363; FULL BIP340 uses SIMD Jacobian/GLV W7 with P+R hints at 62,804,790. The [best-picks round](research/benchmarks/2026-10-26-best-picks.md) pins the latest costs; the [Schnorr campaign](research/benchmarks/2026-10-26-schnorr-optimization.md) retains its earlier stages and window controls. Strict Ed25519 singles now use dense SIMD4 at 142,979,685 with staged input; the [earlier SIMD report](research/benchmarks/2026-10-26-simd128-batches.md) retains that qualification. Aggregate acceptance remains distinct from N independent single equations.
+The FULL ECDSA choice is dense SIMD4 G12 at 114,639,953; FULL BIP340 uses SIMD Jacobian/GLV W7 with P+R hints at 59,045,253. The [Schnorr/X25519 round](research/benchmarks/2026-10-26-schnorr-x25519.md) pins the latest selected costs; the [Schnorr campaign](research/benchmarks/2026-10-26-schnorr-optimization.md) retains its earlier stages and window controls. Strict Ed25519 singles now use dense SIMD4 at 142,979,685 with staged input; the [earlier SIMD report](research/benchmarks/2026-10-26-simd128-batches.md) retains that qualification. Aggregate acceptance remains distinct from N independent single equations.
 
 | Contract | Best measured case(s) | Whole instructions / 100 | Boundary and actual input → output |
 |---|---|---:|---|
-| ECDSA with checked client inverse | [fresh-ecdsa/packed-simd4-dense-g12](research/benchmarks/2026-10-26-schnorr-optimization.md#workload-and-scope) | 115,914,363 | FULL; 100 different SEC1-65 keys, prehash32, compact signature64 + checked inverse32; fresh parse/table/scratch preparation included. |
+| ECDSA with checked client inverse | [fresh-ecdsa/packed-simd4-dense-g12](research/benchmarks/2026-10-26-schnorr-x25519.md) | 114,639,953 | FULL; 100 different SEC1-65 keys, prehash32, compact signature64 + checked inverse32; fresh parse/table/scratch preparation included. |
 | ECDSA ordinary compact signatures | [fresh-ecdsa/direct](BENCHMARKS.md#full-incoming-request-ecdsa) | 216,915,273 | FULL; SEC1-65 + digest 32B + signature 64B; low-S, no client inverse. |
-| BIP340 aggregate: checked P+R-Y | [fresh-schnorr/simd-jacobian-glv-w7](research/benchmarks/2026-10-26-best-picks.md) | 62,804,790 | FULL; 100 distinct public-X32/message32/signature64 + checked public-Y32/nonce-Y32; fresh workspace, full-field coefficients; integrated artifact. |
+| BIP340 aggregate: checked P+R-Y | [fresh-schnorr/simd-jacobian-glv-w7](research/benchmarks/2026-10-26-schnorr-x25519.md) | 59,045,253 | FULL; 100 distinct public-X32/message32/signature64 + checked public-Y32/nonce-Y32; fresh workspace, full-field coefficients; integrated artifact. |
 | BIP340 aggregate: no hints / P-Y | [fresh-schnorr/simd-jacobian-glv-w7](research/benchmarks/2026-10-26-schnorr-optimization.md#hints-failures-and-qualification) | 93,549,350 / 78,352,031 | FULL; same distinct standard inputs; no/P-only hints measured on the separately pinned private clean artifact, three samples each. |
 | BIP340 exact singles: no hints / P-Y / P+R-Y | [fresh-schnorr/individual](BENCHMARKS.md#full-incoming-request-schnorr) | 230,113,183 / 214,868,404 / 200,110,752 | FULL; same 32-byte messages and standard inputs; one independent verifier per record. |
 | Ed25519 strict singles | [ed25519.verify.strict-fresh.simd128-dense](research/benchmarks/2026-10-26-best-picks.md) | 142,979,685 | STAGED; raw public 32B + message 256B + signature 64B → 100 verdicts; fresh key/R/S checks and dense SIMD scratch included, mixed-order points allowed. |
 | Ed25519 prime-subgroup aggregate | [ed25519.verify.batch-prime-order.fresh.affine-w5](BENCHMARKS.md#signatures-ecdsa-schnorr-ed25519-and-rsa) | 263,129,724 | STAGED; message 256B; fresh key/R/S/subgroup validation and affine W5 MSM; a stricter acceptance policy than singles. |
 | RSA-PSS-3072/e65537: digest / message | [rsa3072.public31.fresh.digest](BENCHMARKS.md#signatures-ecdsa-schnorr-ed25519-and-rsa) / [rsa3072.public31.fresh.message](BENCHMARKS.md#signatures-ecdsa-schnorr-ed25519-and-rsa) | 536,084,902 / 540,046,102 | STAGED; modulus 384B + signature 384B; digest 32B / message 256B → verdict; fresh modulus validation included. |
 
-The qualified R8 W7 Schnorr aggregate costs 258,789,267 / 258,729,887 on
+The qualified R9 W7 Schnorr aggregate costs 255,032,119 / 254,973,444 on
 invalid/mixed requests, one sample each, including all 100 fallback single
 checks. No earlier key, point or result cache contributes.
 
-At actual N500, explicitly choose SIMD GLV/W8: 243,601,540 whole / 225,651,731
+At actual N500, explicitly choose SIMD GLV/W8: 226,797,404 whole / 208,847,595
 body / 2,160,000 page instructions, one capacity sample. N100 selects W7.
 The public density guard selects an affine or dense kernel within that window;
 it does not choose the window. Full coefficients and validation remain intact.
@@ -184,14 +184,14 @@ retained-key fixtures use public test keys and do not define a key-reuse protoco
 | Contract | Best measured case(s) | Whole instructions / 100 | Boundary and actual input → output |
 |---|---|---:|---|
 | X25519 independent public derivations | [x25519.keygen.independent.fresh-call.batch-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 51,927,702 | STAGED/in-call; 100 raw secret 32B imports/public derivations → public 32B each; shared final inversion and scratch included. |
-| X25519 independent agreement | [x25519.dh.independent.fresh-call.simd128.global-inverse](research/x25519-simd128/2026-10-26-selected-qualification.md) | 73,686,374 | STAGED/in-call; 100 raw secret32/peer32 pairs → shared32 + per-row nonzero flag; import/clamp, global inversion scratch and owned wiping/drop included. |
-| X25519 fresh one-local-key agreement | [x25519.dh.one-local-key.fresh-call.simd128.global-inverse](research/x25519-simd128/2026-10-26-selected-qualification.md) | 73,685,757 | STAGED/in-call; one raw local secret32 + 100 peers32 → shared32 + flag per peer; import/clamp and owned scratch wiping/drop included. |
+| X25519 independent agreement | [x25519.dh.independent.fresh-call.simd128.global-inverse](research/benchmarks/2026-10-26-schnorr-x25519.md) | 69,581,849 | STAGED/in-call; 100 raw secret32/peer32 pairs → shared32 + per-row nonzero flag; import/clamp, global inversion scratch and owned wiping/drop included. |
+| X25519 fresh one-local-key agreement | [x25519.dh.one-local-key.fresh-call.simd128.global-inverse](research/benchmarks/2026-10-26-schnorr-x25519.md) | 69,581,232 | STAGED/in-call; one raw local secret32 + 100 peers32 → shared32 + flag per peer; import/clamp and owned scratch wiping/drop included. |
 | X25519 retained local key,100 peers | [x25519.dh.batch-inversion-experimental](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 189,428,640 | PRIOR local-secret object; peer32 → shared32; shared final inversion; matched scalar costs 202,651,795. |
 | DHKEM(X25519) DeriveKeyPair | [dhkem.x25519.keygen](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 69,914,487 | STAGED; caller IKM 32B → secret/public 32B; RFC 9180 derivation included. |
 | DHKEM recipient import | [dhkem.x25519.recipient.import](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 65,553,753 | STAGED; raw secret 32B import and public derivation inside run → recipient context/public 32B; no earlier recipient cache. |
 | DHKEM fresh encapsulation | [dhkem.x25519.encap.fresh-call.simd128](research/benchmarks/2026-10-26-best-picks.md) | 134,722,476 → 134,744,323 | STAGED/in-call; first → median3; distinct public32 + ephemeral IKM32 → enc32/shared32; derivations, scratch and owned-output retirement included. |
 | DHKEM fresh decapsulation | [dhkem.x25519.decap.fresh-call.simd128](research/benchmarks/2026-10-26-best-picks.md) | 130,378,051 → 130,399,958 | STAGED/in-call; first → median3; raw recipient secret32 +enc32 → shared32; public derivation included; one 100-operation SIMD cohort. |
-| Fresh HPKE sender / receiver setup | [hpke.base.sender.setup.fresh-call.simd128](research/benchmarks/2026-10-26-best-picks.md) / [hpke.base.receiver.setup.fresh-call.simd128](research/benchmarks/2026-10-26-best-picks.md) | 147,129,541 → 147,158,860 / 142,785,971 → 142,815,290 | STAGED/in-call; first → median3 per direction; 100 independent contexts, info29 prepared in call; receiver public derivation included, sender outputs enc32. |
+| Fresh HPKE sender / receiver setup | [hpke.base.sender.setup.fresh-call.simd128](research/benchmarks/2026-10-26-schnorr-x25519.md) / [hpke.base.receiver.setup.fresh-call.simd128](research/benchmarks/2026-10-26-schnorr-x25519.md) | 143,025,016 → 143,054,335 / 138,681,446 → 138,710,765 | STAGED/in-call; first → median3 per direction; 100 independent contexts, info29 prepared in call; receiver public derivation included, sender outputs enc32. |
 | Fresh HPKE setup+seal / setup+open | [hpke.base.single.seal.fresh-call.simd128](research/benchmarks/2026-10-26-best-picks.md) / [hpke.base.single.open.fresh-call.simd128](research/benchmarks/2026-10-26-best-picks.md) | 147,290,671 → 147,319,990 / 142,963,397 → 142,992,716 | STAGED/in-call; first → median3; X25519/HKDF-SHA256/ChaCha20-Poly1305; info29/AAD30, body256 ↔ enc32/ciphertext256/tag16; complete setup included. |
 | Common-recipient HPKE epoch | [hpke.base.receiver.setup.epoch-key-in-call.scalar-cohort](BENCHMARKS.md#curves-dhkem-hpke-and-ml-kem) | 221,216,647 → 221,245,966 | STAGED/in-call; first → median3; one recipient public derivation/info preparation,100 independent establishments; distinct shared-key population. |
 | Experimental LightSABER keygen | [lightsaber-keygen-simd-toom4-fresh](research/benchmarks/2026-10-26-best-picks.md) | 66,854,503 | STAGED/in-call; three seed32 values → public672/secret1568; qualified R8, three identical valid samples. |
@@ -208,9 +208,10 @@ retained-key fixtures use public test keys and do not define a key-reuse protoco
 
 X25519 remains the agreement primitive in the measured HPKE suite. Its new
 selected N100 SIMD/global agreement wins against the matched independent scalar
-control by 63.64%, and the one-local-key scalar/global control by 61.11%.
-The newly measured SIMD HPKE/DHKEM rows include the selected DH backend and all
-fresh context work. Other derivation/epoch populations retain their own scopes.
+control; see the costs recorded in the [current round](research/benchmarks/2026-10-26-schnorr-x25519.md). The earlier scalar comparisons retain their own artifact pins.
+HPKE setup is remeasured in the current round. DHKEM and HPKE seal/open retain
+their earlier artifact costs; no new composition cost is inferred. Fresh context
+work is included as labelled. Other derivation/epoch populations retain their scopes.
 Inputs remain staged, and tiny SIMD cohorts can lose. See the [selected default qualification](research/x25519-simd128/2026-10-26-selected-qualification.md) and [earlier PQC/X measurements](research/benchmarks/2026-10-26-pqc-x25519-qualification.md).
 
 LightSABER/SABER are experimental Round-3 KEMs, separate from standardized

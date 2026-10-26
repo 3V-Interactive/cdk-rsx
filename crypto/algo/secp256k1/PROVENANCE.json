@@ -150,15 +150,15 @@
     },
     "vendor/k256/src/arithmetic/prepared/simd4/field.rs": {
       "imported_sha256": null,
-      "integrated_sha256": "a588d2f978d57ac6d2795bc9d4f4e7d479aa6f89d71fee4c244b7f6907adb8bc"
+      "integrated_sha256": "5321bc877862df353d0fbaeb4dc5cb6b15e08751ce774b1b40e67e241edd2b28"
     },
     "vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": {
       "imported_sha256": null,
-      "integrated_sha256": "87e5ba6bae54c64535c962a82fb0cd2b580a1f6e65fb69b2519c1a63f3d0e1e9"
+      "integrated_sha256": "aa9f23b08297fc4d872ccb3e5296bead831d868751a52ff010878578104a923c"
     },
     "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": {
       "imported_sha256": null,
-      "integrated_sha256": "832598c6230613f16bfa27de1fcd67277776b566e59232c3c3666782f990f23f"
+      "integrated_sha256": "6d54f24b9950d4b57f3e9b2880a1ec549938a720f5bb5d017002272608c2b550"
     },
     "vendor/k256/src/arithmetic/prepared/simd4/point.rs": {
       "imported_sha256": null,
@@ -231,9 +231,9 @@
     "vendor/k256/src/arithmetic/prepared/schnorr_hints.rs": "1ef75709e9f18df446d265043024ca29fc000529df6626cbf999171e29cc4ecd",
     "vendor/k256/src/arithmetic/prepared/simd4.rs": "f05034e31f3985972b0ea8f54ffc2562641f315a8321255c46b6bf52cae213e1",
     "vendor/k256/src/arithmetic/prepared/simd4/equations.rs": "b042809568320d844c264680f58ceaecf605f52230280ad407dbcef25e13ebfe",
-    "vendor/k256/src/arithmetic/prepared/simd4/field.rs": "a588d2f978d57ac6d2795bc9d4f4e7d479aa6f89d71fee4c244b7f6907adb8bc",
-    "vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": "87e5ba6bae54c64535c962a82fb0cd2b580a1f6e65fb69b2519c1a63f3d0e1e9",
-    "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "832598c6230613f16bfa27de1fcd67277776b566e59232c3c3666782f990f23f",
+    "vendor/k256/src/arithmetic/prepared/simd4/field.rs": "5321bc877862df353d0fbaeb4dc5cb6b15e08751ce774b1b40e67e241edd2b28",
+    "vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": "aa9f23b08297fc4d872ccb3e5296bead831d868751a52ff010878578104a923c",
+    "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "6d54f24b9950d4b57f3e9b2880a1ec549938a720f5bb5d017002272608c2b550",
     "vendor/k256/src/arithmetic/prepared/simd4/point.rs": "b9cb6922dc2d8b244b061e51b9adf451971f03ae99b746efca2ee4ef3fe5d588",
     "vendor/k256/src/arithmetic/prepared/window8.rs": "daec333c6128a75fbedd89217ca490a22b959c71cf582e8500bd8bdd2874e10b",
     "vendor/k256/src/arithmetic/prepared/window8_recode.rs": "831b9da883ae64a40d8c37d563a9cc5bb42644b93d5c914dbc0e1cf1db95c8ea",
@@ -311,7 +311,7 @@
   },
   "integration_patch": {
     "path": "VENDOR-INTEGRATION.patch",
-    "sha256": "19cb7a0e005e8910f31215a015babedbaeff9cef3541430ee2c870f001e28605",
+    "sha256": "ef11453d46e0b83a64eec82a956c704cde6e3e19dbbedf5679350e9b0cae2ae3",
     "format": "Unified diff with zero context; apply with git apply --unidiff-zero -p0 from crate root",
     "original_files_verified": 47,
     "integrated_files_verified": 69

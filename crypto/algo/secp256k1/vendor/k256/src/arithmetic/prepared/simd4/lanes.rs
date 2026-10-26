@@ -18,7 +18,37 @@ pub(super) struct Wide(
     #[cfg(all(target_family = "wasm", target_feature = "simd128"))] v128,
     #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))] [u64; 4],
 );
+// Private signed intermediates for the public paired-limb Karatsuba identity.
+// Inputs are differences of two nonnegative limbs below 2^30. Products and
+// sums are checked as signed i64 in the native oracle model.
+#[derive(Clone, Copy)]
+pub(super) struct SignedWord(
+    #[cfg(all(target_family = "wasm", target_feature = "simd128"))] v128,
+    #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))] [i32; 4],
+);
+#[derive(Clone, Copy)]
+pub(super) struct SignedWide(
+    #[cfg(all(target_family = "wasm", target_feature = "simd128"))] v128,
+    #[cfg(all(target_family = "wasm", target_feature = "simd128"))] v128,
+    #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))] [i64; 4],
+);
 impl Word {
+    #[inline(always)]
+    pub(super) fn signed_difference(self, b: Self) -> SignedWord {
+        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
+        {
+            SignedWord(i32x4_sub(self.0, b.0))
+        }
+        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
+        {
+            SignedWord(core::array::from_fn(|i| {
+                i32::try_from(self.0[i])
+                    .expect("Karatsuba input below 2^31")
+                    .checked_sub(i32::try_from(b.0[i]).expect("Karatsuba input below 2^31"))
+                    .expect("Karatsuba difference fits i32")
+            }))
+        }
+    }
     #[inline(always)]
     pub(super) fn from(a: [u32; 4]) -> Self {
         #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
@@ -79,7 +109,11 @@ impl Word {
         #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
         {
             Self(core::array::from_fn(|i| {
-                if self.0[i] == b.0[i] { u32::MAX } else { 0 }
+                if self.0[i] == b.0[i] {
+                    u32::MAX
+                } else {
+                    0
+                }
             }))
         }
     }
@@ -92,7 +126,11 @@ impl Word {
         #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
         {
             Self(core::array::from_fn(|i| {
-                if self.0[i] > b.0[i] { u32::MAX } else { 0 }
+                if self.0[i] > b.0[i] {
+                    u32::MAX
+                } else {
+                    0
+                }
             }))
         }
     }
@@ -212,7 +250,61 @@ impl Mul for Word {
         }
     }
 }
+impl Mul for SignedWord {
+    type Output = SignedWide;
+    #[inline(always)]
+    fn mul(self, b: Self) -> SignedWide {
+        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
+        {
+            SignedWide(
+                i64x2_extmul_low_i32x4(self.0, b.0),
+                i64x2_extmul_high_i32x4(self.0, b.0),
+            )
+        }
+        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
+        {
+            SignedWide(core::array::from_fn(|i| {
+                i64::from(self.0[i]) * i64::from(b.0[i])
+            }))
+        }
+    }
+}
+impl Add for SignedWide {
+    type Output = Self;
+    #[inline(always)]
+    fn add(self, b: Self) -> Self {
+        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
+        {
+            Self(i64x2_add(self.0, b.0), i64x2_add(self.1, b.1))
+        }
+        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
+        {
+            Self(core::array::from_fn(|i| {
+                self.0[i]
+                    .checked_add(b.0[i])
+                    .expect("Karatsuba signed sum fits i64")
+            }))
+        }
+    }
+}
 impl Wide {
+    // E+O-D is the sum of the nonnegative cross products. Wasm subtraction of
+    // signed two's-complement bits has the exact unsigned result, even for a
+    // negative D; the native model checks the full mathematical value in i128.
+    #[inline(always)]
+    pub(super) fn sub_signed(self, b: SignedWide) -> Self {
+        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
+        {
+            Self(i64x2_sub(self.0, b.0), i64x2_sub(self.1, b.1))
+        }
+        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
+        {
+            Self(core::array::from_fn(|i| {
+                u64::try_from(i128::from(self.0[i]) - i128::from(b.0[i]))
+                    .expect("Karatsuba cross coefficient is nonnegative and fits u64")
+            }))
+        }
+    }
     #[inline(always)]
     pub(super) fn narrow(self) -> Word {
         #[cfg(all(target_family = "wasm", target_feature = "simd128"))]

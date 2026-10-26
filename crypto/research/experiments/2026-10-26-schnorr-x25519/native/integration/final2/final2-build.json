@@ -1,0 +1,121 @@
+{
+  "status": "PASS",
+  "manifestPath": "/srv/shared/code/newstack/crypto/bench/artifacts/r9-selected-final2-20261026/crypto-bench.manifest.json",
+  "manifestSha256": "05ae47e88158dbdb60c81865e9f591e463b45a1006458175571b7e0fa087b3b4",
+  "wasmSha256": "f998b04946c7ba0a12804ae2f875fddc41f025197cb12b72880c0745553ef4cc",
+  "interfaceSha256": "73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f",
+  "archivedSourceFiles": 10394,
+  "canonicalBuild": {
+    "manifest_path": "/srv/shared/code/newstack/crypto/Cargo.toml",
+    "package": "cdk-rsx-crypto-bench",
+    "library": "cdk_rsx_crypto_bench",
+    "features": [
+      "dalek-serial32",
+      "ed25519-simd128",
+      "mlkem-simd128",
+      "mlkem-simd128-q15",
+      "wasm-schnorr-msm-simd",
+      "x25519-simd128"
+    ],
+    "feature_options": [
+      "--features",
+      "dalek-serial32,ed25519-simd128,mlkem-simd128-q15,mlkem-simd128,wasm-schnorr-msm-simd,x25519-simd128"
+    ],
+    "target": "wasm64-unknown-unknown",
+    "toolchain": "nightly-2026-10-15",
+    "rustflags": [
+      "-Zcrate-attr=feature(must_not_suspend)",
+      "-Dmust-not-suspend",
+      "-Cpanic=abort",
+      "-Ctarget-feature=+simd128",
+      "-Clink-arg=--stack-first",
+      "-Clink-arg=-zstack-size=1081344",
+      "-Clink-arg=--global-base=1085440",
+      "-Clink-arg=--initial-memory=16842752",
+      "-Clink-arg=--max-memory=6442450944",
+      "-Clink-arg=--export=__stack_pointer",
+      "-Clink-arg=--export=__heap_base",
+      "-Clink-arg=--export=__data_end",
+      "-Cdebuginfo=2",
+      "-Cstrip=none",
+      "--remap-path-prefix=/srv/shared/code/newstack/cdk-rsx=/icrustmem",
+      "--remap-path-prefix=/srv/shared/code/newstack/crypto/tmp/target=/build",
+      "--remap-path-prefix=/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home=/cargo",
+      "--remap-path-prefix=/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust=/rust-src"
+    ],
+    "compiler_path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": {
+      "lto": "thin",
+      "codegen_units": 1,
+      "opt_level": 3,
+      "panic": "abort"
+    },
+    "raw_wasm": "/srv/shared/code/newstack/crypto/tmp/target/wasm64-unknown-unknown/release/cdk_rsx_crypto_bench.wasm",
+    "raw_wasm_sha256": "1802d7e2c43d3b4e2c391274ed9f9db20d6caecc57868ed75503c22fe61c5935",
+    "wasm_tool_sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763",
+    "cargo_profile": {
+      "opt_level": "3",
+      "debuginfo": 2,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "wire_source": "root::wire_interface() from the application's native rlib",
+    "cargo_fingerprint": "content",
+    "runtime": "typed-root",
+    "source_unchanged_during_build": true,
+    "source_files": 10394,
+    "build_seconds": 34.10676676197909,
+    "debug_artifacts": true,
+    "generated_directories": [
+      "/srv/shared/code/newstack/crypto/bench/artifacts",
+      "/srv/shared/code/newstack/crypto/bench/artifacts/r9-selected-final2-20261026",
+      "/srv/shared/code/newstack/crypto/bench/results",
+      "/srv/shared/code/newstack/crypto/target",
+      "/srv/shared/code/newstack/crypto/tmp",
+      "/srv/shared/code/newstack/crypto/tmp/r9-20261026/final-build-temp2",
+      "/srv/shared/code/newstack/crypto/tmp/target"
+    ],
+    "debug": {
+      "debuginfo": 2,
+      "strip": "none",
+      "deployed_debug": false,
+      "objcopy": {
+        "path": "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-objcopy",
+        "bytes": 301792,
+        "sha256": "23540450698bdb2ad1fc478aaba353a7ab14d9083304de88185582d7cc21e731"
+      },
+      "objcopy_version": "llvm-objcopy, compatible with GNU objcopy\nLLVM (http://llvm.org/):\n  LLVM version 23.1.3-rust-1.101.0-nightly\n  Optimized build.\n",
+      "path_remappings": [
+        [
+          "/srv/shared/code/newstack/cdk-rsx",
+          "/icrustmem"
+        ],
+        [
+          "/srv/shared/code/newstack/crypto/tmp/target",
+          "/build"
+        ],
+        [
+          "/srv/shared/code/newstack/cdk-rsx/ver1/.cargo-home",
+          "/cargo"
+        ],
+        [
+          "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/lib/rustlib/src/rust",
+          "/rust-src"
+        ]
+      ],
+      "installed_sha256": "f998b04946c7ba0a12804ae2f875fddc41f025197cb12b72880c0745553ef4cc"
+    }
+  },
+  "factoryCommit": "128860ace8349c6cbd1ab489f4d2c317e96308cb",
+  "sourceVerification": "Every canonical output and archived source matched its original hash; no live source reinterpretation.",
+  "debugArtifacts": true,
+  "artifact": "/srv/shared/code/newstack/crypto/bench/artifacts/r9-selected-final2-20261026",
+  "dataEnd": 2033049,
+  "staticLimit": 2097152,
+  "runtimeRecords": 344,
+  "mismatches": [],
+  "sourceUnchanged": true,
+  "native": "315PASS/1ignored/39suites;onlyREADMEdocchangedafterNative;sourceguardfailurepreserved,final2retryfullyfrozen"
+}

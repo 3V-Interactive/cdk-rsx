@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "passed": 315,
+  "ignored": 1,
+  "suites": 39,
+  "log": "/srv/shared/code/newstack/crypto/tmp/r9-20261026/integrated-native.log",
+  "log_sha256": "17f5b612594ab76660641df68d359e9ce7c7569505e9e97e0d1320bae9e4bc6c",
+  "source_inputs_unchanged": 488,
+  "features": [
+    "dalek-serial32",
+    "ed25519-simd128",
+    "mlkem-simd128",
+    "mlkem-simd128-q15",
+    "wasm-schnorr-msm-simd",
+    "x25519-simd128"
+  ],
+  "jobs": 4,
+  "offline": true,
+  "locked": true,
+  "free_bytes_before_build": 1790705664
+}

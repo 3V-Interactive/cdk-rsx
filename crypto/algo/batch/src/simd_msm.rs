@@ -112,7 +112,7 @@ fn prepare_terms(terms: &[Term], scratch: &mut Workspace<'_>, config: Config) {
 fn flush(
     scratch: &mut Workspace<'_>,
     indices: &[usize; 4],
-    inputs: &[PublicSimdAffine; 4],
+    inputs: &[usize; 4],
     negative: u8,
     count: usize,
     affine_z1: bool,
@@ -125,9 +125,9 @@ fn flush(
     let after = if affine_z1 {
         stats.affine_z1_calls += 1;
         stats.affine_z1_lanes += count;
-        before.add_affine_z1(inputs, negative)
+        before.add_affine_z1_indexed(scratch.affine, inputs, count, negative)
     } else {
-        before.add_affine(inputs, negative)
+        before.add_affine_indexed(scratch.affine, inputs, count, negative)
     };
     after.scatter_indexed(scratch.buckets, indices, count);
     stats.vector_mixed_calls += 1;
@@ -142,6 +142,7 @@ fn flush_deferred<const AFFINITY: bool>(
     scratch: &mut Workspace<'_>,
     queue: &mut [u32; 16],
     queued: &mut usize,
+    affine: &mut [u64; 2],
     stats: &mut Stats,
 ) {
     let before = *queued;
@@ -149,19 +150,26 @@ fn flush_deferred<const AFFINITY: bool>(
         return;
     }
     let eligible = |index: usize| {
-        let point = &scratch.buckets[index];
-        point.is_identity() || point.is_affine_z1()
+        let known = affine[index / 64] & (1u64 << (index % 64)) != 0;
+        #[cfg(test)]
+        if known {
+            let point = &scratch.buckets[index];
+            assert!(point.is_identity() || point.is_affine_z1());
+        }
+        known
     };
     let preferred = AFFINITY && eligible((queue[0] as usize >> 1) & 127);
     let mut affine_z1 = preferred;
     let mut indices = [0; 4];
-    let mut inputs = [PublicSimdAffine::IDENTITY; 4];
+    let mut inputs = [0; 4];
     let mut negative = 0;
     let mut count = 0;
-    // Prefer a uniform group of the current queue-front target's class.
+    // Prefer a uniform group of the queue-front target's eligibility hints.
     // Fill any short group in a second pass, preserving SIMD lane occupancy.
-    // Classification is read from current buckets, not saved in descriptors:
-    // a later queued update observes the preceding update's new Z value.
+    // A hint is set only by first affine assignment and cleared by any update.
+    // It never bypasses the checked unit-Z leaf, and later queued updates cannot
+    // reuse a preceding update's hint. Rare later unit/identity values use the
+    // generic formula instead of paying to inspect every bucket's field limbs.
     for pass in 0..if AFFINITY { 2 } else { 1 } {
         let mut cursor = 0;
         while cursor < *queued && count < 4 {
@@ -176,7 +184,7 @@ fn flush_deferred<const AFFINITY: bool>(
             *queued -= 1;
             queue[cursor] = queue[*queued];
             indices[count] = index;
-            inputs[count] = scratch.affine[entry as usize >> 8];
+            inputs[count] = entry as usize >> 8;
             negative |= ((entry & 1) as u8) << count;
             count += 1;
             if pass != 0 {
@@ -187,6 +195,11 @@ fn flush_deferred<const AFFINITY: bool>(
     flush(
         scratch, &indices, &inputs, negative, count, affine_z1, stats,
     );
+    if AFFINITY {
+        for index in &indices[..count] {
+            affine[*index / 64] &= !(1u64 << (*index % 64));
+        }
+    }
     stats.collision_flushes += usize::from(count < 4 && before > count);
 }
 
@@ -274,9 +287,10 @@ fn weighted_msm_scheduled_vartime<
         stats.sharded_top_groups += usize::from(shard_top);
         let mut next_shard = 0;
         let mut occupied = [0u64; 2];
+        let mut affine = [0u64; 2];
         let mut highest = 0;
         let mut indices = [0; 4];
-        let mut inputs = [PublicSimdAffine::IDENTITY; 4];
+        let mut inputs = [0; 4];
         let mut negatives = 0u8;
         let mut pending = 0;
         let mut queue = [0u32; 16];
@@ -305,6 +319,9 @@ fn weighted_msm_scheduled_vartime<
             if occupied[index / 64] & bit == 0 {
                 scratch.buckets[index] = PublicSimdPoint::from_affine(&scratch.affine[i], negative);
                 occupied[index / 64] |= bit;
+                if AFFINITY {
+                    affine[index / 64] |= bit;
+                }
                 highest = highest.max(index + 1);
                 stats.first_assignments += 1;
                 continue;
@@ -313,7 +330,13 @@ fn weighted_msm_scheduled_vartime<
                 queue[queued] = ((i as u32) << 8) | ((index as u32) << 1) | u32::from(negative);
                 queued += 1;
                 if queued == queue.len() {
-                    flush_deferred::<AFFINITY>(scratch, &mut queue, &mut queued, &mut stats);
+                    flush_deferred::<AFFINITY>(
+                        scratch,
+                        &mut queue,
+                        &mut queued,
+                        &mut affine,
+                        &mut stats,
+                    );
                 }
                 continue;
             }
@@ -322,12 +345,12 @@ fn weighted_msm_scheduled_vartime<
                     scratch, &indices, &inputs, negatives, pending, false, &mut stats,
                 );
                 pending = 0;
-                inputs = [PublicSimdAffine::IDENTITY; 4];
+                inputs = [0; 4];
                 negatives = 0;
                 stats.collision_flushes += 1;
             }
             indices[pending] = index;
-            inputs[pending] = scratch.affine[i];
+            inputs[pending] = i;
             negatives |= u8::from(negative) << pending;
             pending += 1;
             if pending == 4 {
@@ -335,13 +358,19 @@ fn weighted_msm_scheduled_vartime<
                     scratch, &indices, &inputs, negatives, pending, false, &mut stats,
                 );
                 pending = 0;
-                inputs = [PublicSimdAffine::IDENTITY; 4];
+                inputs = [0; 4];
                 negatives = 0;
             }
         }
         if DEFER {
             while queued != 0 {
-                flush_deferred::<AFFINITY>(scratch, &mut queue, &mut queued, &mut stats);
+                flush_deferred::<AFFINITY>(
+                    scratch,
+                    &mut queue,
+                    &mut queued,
+                    &mut affine,
+                    &mut stats,
+                );
             }
         } else {
             flush(

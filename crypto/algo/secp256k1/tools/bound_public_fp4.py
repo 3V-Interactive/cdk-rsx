@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Conservative nonnegative bounds for the exact public Fp4 carry schedule."""
+"""Exact convolution identities and interval bounds for the public Fp4 schedule."""
 import argparse, ast, hashlib, json, re
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);a=p.parse_args()
+from public_fp4_karatsuba import expand
+p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);p.add_argument('--mode',choices=['mul','square'],default='mul');a=p.parse_args()
 source=Path(__file__).resolve().parents[1]/'vendor/k256/src/arithmetic/prepared/simd4/field.rs'
-text=source.read_text();body=text.split('fn mul_inner(&self, rhs: &Self) -> Self {',1)[1].split('Self([r0, r1, r2, r3, r4, r5, r6, r7, r8, r9])',1)[0]
+text,karatsuba=expand(source.read_text(),square=a.mode=='square');body=text.split('fn mul_inner<const SQUARE: bool>(&self, rhs: &Self) -> Self {',1)[1].split('Self([r0, r1, r2, r3, r4, r5, r6, r7, r8, r9])',1)[0]
 body=re.sub(r'//[^\n]*','',body)
 maximum=0;narrows=[];retained=[];env={}
 class Bound:
@@ -61,4 +62,7 @@ assert len(retained)==17 and len(narrows)==10
 outputs=[bound(env[f'r{i}']).upper for i in range(10)]
 assert all(x<=2*((1<<26)-1)for x in outputs[:9])and outputs[9]<=2*((1<<22)-1)
 receipt={'result':'PASS','scope':'Conservative exact-source nonnegative interval analysis; independent mask ranges, no correlation assumptions. Not SIMD execution or timing.','field_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'input_bit_envelope':'first9 limbs <=2^30-1; top <=2^26-1','retained_intermediates':retained,'retained_values_below_2pow32':True,'actual_output_narrows':len(narrows),'all_output_narrows_below_2pow32':all(x<1<<32 for x in narrows),'max_wide_upper':hex(maximum),'all_wide_products_and_adds_below_2pow64':maximum<1<<64,'output_upper_bounds':[hex(x)for x in outputs],'outputs_within_magnitude_one':True}
+receipt['scope']='Exact integer polynomial convolution identities and signed32/64 bounds, followed by conservative unsigned carry intervals; not SIMD execution or timing.'
+receipt['karatsuba']=karatsuba
+receipt['specialization']=a.mode
 a.out.write_text(json.dumps(receipt,indent=2)+'\n');print(json.dumps(receipt,indent=2))

@@ -169,6 +169,64 @@ fn config(bits: u8, glv: bool) -> Config {
         glv,
     }
 }
+
+#[test]
+fn borrowed_affine_inputs_match_group_oracle_for_signs_tails_and_z1_fallback() {
+    let g = ProjectivePoint::GENERATOR;
+    let oracle = [
+        ProjectivePoint::IDENTITY,
+        g,
+        g.double(),
+        -g,
+        -g.double(),
+        g * Scalar::from(3u64),
+        g * Scalar::from(4u64),
+    ];
+    let affine = oracle.map(|p| PublicSimdAffine::from_affine(&p.to_affine()));
+    let base = [g, g.double(), ProjectivePoint::IDENTITY, -g];
+    let initial = base.map(|p| {
+        PublicSimdPoint::from_affine(&PublicSimdAffine::from_affine(&p.to_affine()), false)
+    });
+    for projective in [false, true] {
+        let before = PublicSimdPoint4::from_points(&initial);
+        let before = if projective { before.double() } else { before };
+        for chosen in [[1usize, 4, 3, 0], [2, 6, 0, 4], [1, 1, 1, 1]] {
+            for count in 0..=4 {
+                let mut indices = chosen;
+                indices[count..].fill(usize::MAX);
+                for negative in 0u8..16 {
+                    for checked_z1 in [false, true] {
+                        let actual = if checked_z1 {
+                            before.add_affine_z1_indexed(&affine, &indices, count, negative)
+                        } else {
+                            before.add_affine_indexed(&affine, &indices, count, negative)
+                        }
+                        .to_points();
+                        for lane in 0..4 {
+                            let mut expected = base[lane];
+                            if projective {
+                                expected = expected.double();
+                            }
+                            if lane < count {
+                                let input = oracle[chosen[lane]];
+                                expected += if negative & (1 << lane) == 0 {
+                                    input
+                                } else {
+                                    -input
+                                };
+                            }
+                            assert_eq!(
+                                actual[lane].to_projective(),
+                                expected,
+                                "projective{projective}/count{count}/negative{negative}/z1{checked_z1}/lane{lane}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 fn with_simd<T>(terms: usize, config: Config, run: impl FnOnce(&mut BatchWorkspace<'_>) -> T) -> T {
     let mut term = vec![Term::ZERO; terms];
     let mut encodings = vec![[0; msm::ENCODING_BYTES]; config.encodings(terms)];

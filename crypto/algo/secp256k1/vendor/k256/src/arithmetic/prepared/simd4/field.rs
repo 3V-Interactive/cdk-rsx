@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //! Public four-lane radix-26 field arithmetic. The interleaved multiplication
-//! schedule is mechanically widened from pinned RustCrypto k256 0.13.4
-//! field_10x26.rs; no unrestricted convolution coefficient is folded early.
+//! carry schedule is mechanically widened from pinned RustCrypto k256 0.13.4
+//! field_10x26.rs. Adjacent-pair Karatsuba reconstructs the exact convolution;
+//! no unrestricted coefficient is folded early.
 use super::lanes::{Wide, Word};
 
 /// Four independent public secp256k1 field elements in ten limb vectors.
@@ -158,7 +159,7 @@ impl PublicField4 {
         Self(core::array::from_fn(|i| Word::select(a.0[i], b.0[i], mask)))
     }
     #[inline(always)]
-    fn mul_inner(&self, rhs: &Self) -> Self {
+    fn mul_inner<const SQUARE: bool>(&self, rhs: &Self) -> Self {
         // Keep masked coefficients and proven-u32 carry values wide until
         // they become actual output limbs. The scalar schedule narrowed then
         // immediately zero-extended these 17 intermediates. Each masked value
@@ -190,88 +191,202 @@ impl PublicField4 {
         let b8 = rhs.0[8];
         let b9 = rhs.0[9];
 
+        // Adjacent-pair Karatsuba keeps the exact same nonnegative C0..C18
+        // convolution for multiplication. SQUARE selects ordinary coefficients at
+        // compile time; their unused signed diagonals are removed by Wasm DCE.
+        // Signed differences need only 31 bits; each signed
+        // diagonal has at most five products and fits i64. Cross coefficients
+        // are E+O-D, with the same bounds as the original unsigned products.
+        let ad0 = a0.signed_difference(a1);
+        let ad1 = a2.signed_difference(a3);
+        let ad2 = a4.signed_difference(a5);
+        let ad3 = a6.signed_difference(a7);
+        let ad4 = a8.signed_difference(a9);
+        let bd0 = b0.signed_difference(b1);
+        let bd1 = b2.signed_difference(b3);
+        let bd2 = b4.signed_difference(b5);
+        let bd3 = b6.signed_difference(b7);
+        let bd4 = b8.signed_difference(b9);
         let mut c: Wide;
         let mut d: Wide;
+        let e4 = a0 * b8 + a2 * b6 + a4 * b4 + a6 * b2 + a8 * b0;
+        let o4 = a1 * b9 + a3 * b7 + a5 * b5 + a7 * b3 + a9 * b1;
+        let v4 = ad0 * bd4 + ad1 * bd3 + ad2 * bd2 + ad3 * bd1 + ad4 * bd0;
 
-        d = a0 * b9
-            + a1 * b8
-            + a2 * b7
-            + a3 * b6
-            + a4 * b5
-            + a5 * b4
-            + a6 * b3
-            + a7 * b2
-            + a8 * b1
-            + a9 * b0;
+        d = if SQUARE {
+            a0 * b9
+                + a1 * b8
+                + a2 * b7
+                + a3 * b6
+                + a4 * b5
+                + a5 * b4
+                + a6 * b3
+                + a7 * b2
+                + a8 * b1
+                + a9 * b0
+        } else {
+            (e4 + o4).sub_signed(v4)
+        };
         let t9 = d & m;
         d >>= 26;
+        let e0 = a0 * b0;
 
-        c = a0 * b0;
-        d +=
-            a1 * b9 + a2 * b8 + a3 * b7 + a4 * b6 + a5 * b5 + a6 * b4 + a7 * b3 + a8 * b2 + a9 * b1;
+        c = if SQUARE { a0 * b0 } else { e0 };
+        let e5 = a2 * b8 + a4 * b6 + a6 * b4 + a8 * b2;
+
+        d += if SQUARE {
+            a1 * b9 + a2 * b8 + a3 * b7 + a4 * b6 + a5 * b5 + a6 * b4 + a7 * b3 + a8 * b2 + a9 * b1
+        } else {
+            e5 + o4
+        };
         let u0 = d & m;
         d >>= 26;
         c += u0 * rr0;
         let t0 = c & m;
         c >>= 26;
         c += u0 * rr1;
+        let o0 = a1 * b1;
+        let v0 = ad0 * bd0;
 
-        c += a0 * b1 + a1 * b0;
-        d += a2 * b9 + a3 * b8 + a4 * b7 + a5 * b6 + a6 * b5 + a7 * b4 + a8 * b3 + a9 * b2;
+        c += if SQUARE {
+            a0 * b1 + a1 * b0
+        } else {
+            (e0 + o0).sub_signed(v0)
+        };
+        let o5 = a3 * b9 + a5 * b7 + a7 * b5 + a9 * b3;
+        let v5 = ad1 * bd4 + ad2 * bd3 + ad3 * bd2 + ad4 * bd1;
+
+        d += if SQUARE {
+            a2 * b9 + a3 * b8 + a4 * b7 + a5 * b6 + a6 * b5 + a7 * b4 + a8 * b3 + a9 * b2
+        } else {
+            (e5 + o5).sub_signed(v5)
+        };
         let u1 = d & m;
         d >>= 26;
         c += u1 * rr0;
         let t1 = c & m;
         c >>= 26;
         c += u1 * rr1;
+        let e1 = a0 * b2 + a2 * b0;
 
-        c += a0 * b2 + a1 * b1 + a2 * b0;
-        d += a3 * b9 + a4 * b8 + a5 * b7 + a6 * b6 + a7 * b5 + a8 * b4 + a9 * b3;
+        c += if SQUARE {
+            a0 * b2 + a1 * b1 + a2 * b0
+        } else {
+            e1 + o0
+        };
+        let e6 = a4 * b8 + a6 * b6 + a8 * b4;
+
+        d += if SQUARE {
+            a3 * b9 + a4 * b8 + a5 * b7 + a6 * b6 + a7 * b5 + a8 * b4 + a9 * b3
+        } else {
+            e6 + o5
+        };
         let u2 = d & m;
         d >>= 26;
         c += u2 * rr0;
         let t2 = c & m;
         c >>= 26;
         c += u2 * rr1;
+        let o1 = a1 * b3 + a3 * b1;
+        let v1 = ad0 * bd1 + ad1 * bd0;
 
-        c += a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0;
-        d += a4 * b9 + a5 * b8 + a6 * b7 + a7 * b6 + a8 * b5 + a9 * b4;
+        c += if SQUARE {
+            a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0
+        } else {
+            (e1 + o1).sub_signed(v1)
+        };
+        let o6 = a5 * b9 + a7 * b7 + a9 * b5;
+        let v6 = ad2 * bd4 + ad3 * bd3 + ad4 * bd2;
+
+        d += if SQUARE {
+            a4 * b9 + a5 * b8 + a6 * b7 + a7 * b6 + a8 * b5 + a9 * b4
+        } else {
+            (e6 + o6).sub_signed(v6)
+        };
         let u3 = d & m;
         d >>= 26;
         c += u3 * rr0;
         let t3 = (c & m).narrow();
         c >>= 26;
         c += u3 * rr1;
+        let e2 = a0 * b4 + a2 * b2 + a4 * b0;
 
-        c += a0 * b4 + a1 * b3 + a2 * b2 + a3 * b1 + a4 * b0;
-        d += a5 * b9 + a6 * b8 + a7 * b7 + a8 * b6 + a9 * b5;
+        c += if SQUARE {
+            a0 * b4 + a1 * b3 + a2 * b2 + a3 * b1 + a4 * b0
+        } else {
+            e2 + o1
+        };
+        let e7 = a6 * b8 + a8 * b6;
+
+        d += if SQUARE {
+            a5 * b9 + a6 * b8 + a7 * b7 + a8 * b6 + a9 * b5
+        } else {
+            e7 + o6
+        };
         let u4 = d & m;
         d >>= 26;
         c += u4 * rr0;
         let t4 = (c & m).narrow();
         c >>= 26;
         c += u4 * rr1;
+        let o2 = a1 * b5 + a3 * b3 + a5 * b1;
+        let v2 = ad0 * bd2 + ad1 * bd1 + ad2 * bd0;
 
-        c += a0 * b5 + a1 * b4 + a2 * b3 + a3 * b2 + a4 * b1 + a5 * b0;
-        d += a6 * b9 + a7 * b8 + a8 * b7 + a9 * b6;
+        c += if SQUARE {
+            a0 * b5 + a1 * b4 + a2 * b3 + a3 * b2 + a4 * b1 + a5 * b0
+        } else {
+            (e2 + o2).sub_signed(v2)
+        };
+        let o7 = a7 * b9 + a9 * b7;
+        let v7 = ad3 * bd4 + ad4 * bd3;
+
+        d += if SQUARE {
+            a6 * b9 + a7 * b8 + a8 * b7 + a9 * b6
+        } else {
+            (e7 + o7).sub_signed(v7)
+        };
         let u5 = d & m;
         d >>= 26;
         c += u5 * rr0;
         let t5 = (c & m).narrow();
         c >>= 26;
         c += u5 * rr1;
+        let e3 = a0 * b6 + a2 * b4 + a4 * b2 + a6 * b0;
 
-        c += a0 * b6 + a1 * b5 + a2 * b4 + a3 * b3 + a4 * b2 + a5 * b1 + a6 * b0;
-        d += a7 * b9 + a8 * b8 + a9 * b7;
+        c += if SQUARE {
+            a0 * b6 + a1 * b5 + a2 * b4 + a3 * b3 + a4 * b2 + a5 * b1 + a6 * b0
+        } else {
+            e3 + o2
+        };
+        let e8 = a8 * b8;
+
+        d += if SQUARE {
+            a7 * b9 + a8 * b8 + a9 * b7
+        } else {
+            e8 + o7
+        };
         let u6 = d & m;
         d >>= 26;
         c += u6 * rr0;
         let t6 = (c & m).narrow();
         c >>= 26;
         c += u6 * rr1;
+        let o3 = a1 * b7 + a3 * b5 + a5 * b3 + a7 * b1;
+        let v3 = ad0 * bd3 + ad1 * bd2 + ad2 * bd1 + ad3 * bd0;
 
-        c += a0 * b7 + a1 * b6 + a2 * b5 + a3 * b4 + a4 * b3 + a5 * b2 + a6 * b1 + a7 * b0;
-        d += a8 * b9 + a9 * b8;
+        c += if SQUARE {
+            a0 * b7 + a1 * b6 + a2 * b5 + a3 * b4 + a4 * b3 + a5 * b2 + a6 * b1 + a7 * b0
+        } else {
+            (e3 + o3).sub_signed(v3)
+        };
+        let o8 = a9 * b9;
+        let v8 = ad4 * bd4;
+
+        d += if SQUARE {
+            a8 * b9 + a9 * b8
+        } else {
+            (e8 + o8).sub_signed(v8)
+        };
         let u7 = d & m;
         d >>= 26;
         c += u7 * rr0;
@@ -280,9 +395,13 @@ impl PublicField4 {
         c >>= 26;
         c += u7 * rr1;
 
-        c +=
-            a0 * b8 + a1 * b7 + a2 * b6 + a3 * b5 + a4 * b4 + a5 * b3 + a6 * b2 + a7 * b1 + a8 * b0;
-        d = d32 + a9 * b9;
+        c += if SQUARE {
+            a0 * b8 + a1 * b7 + a2 * b6 + a3 * b5 + a4 * b4 + a5 * b3 + a6 * b2 + a7 * b1 + a8 * b0
+        } else {
+            e4 + o3
+        };
+
+        d = d32 + if SQUARE { a9 * b9 } else { o8 };
         let u8 = d & m;
         d >>= 26;
         c += u8 * rr0;
@@ -318,11 +437,11 @@ impl PublicField4 {
 
     /// Multiply four independent fields using widening SIMD products.
     pub fn mul(&self, b: &Self) -> Self {
-        self.mul_inner(b)
+        self.mul_inner::<false>(b)
     }
-    /// Square four independent fields; the inlined schedule exposes symmetry.
+    /// Square four independent fields with schoolbook symmetry and shared carries.
     pub fn square(&self) -> Self {
-        self.mul_inner(self)
+        self.mul_inner::<true>(self)
     }
 }
 
@@ -339,9 +458,16 @@ impl PublicField1 {
     // PublicField4::negate(1), without packing/unpacking three duplicate lanes.
     pub(super) fn negate_unit(&self) -> Self {
         const FOUR_P: [u32; 10] = [
-            0x3fffc2f * 4, 0x3ffffbf * 4, 0x3ffffff * 4, 0x3ffffff * 4,
-            0x3ffffff * 4, 0x3ffffff * 4, 0x3ffffff * 4, 0x3ffffff * 4,
-            0x3ffffff * 4, 0x3fffff * 4,
+            0x3fffc2f * 4,
+            0x3ffffbf * 4,
+            0x3ffffff * 4,
+            0x3ffffff * 4,
+            0x3ffffff * 4,
+            0x3ffffff * 4,
+            0x3ffffff * 4,
+            0x3ffffff * 4,
+            0x3ffffff * 4,
+            0x3fffff * 4,
         ];
         Self(core::array::from_fn(|i| FOUR_P[i] - self.0[i]))
     }

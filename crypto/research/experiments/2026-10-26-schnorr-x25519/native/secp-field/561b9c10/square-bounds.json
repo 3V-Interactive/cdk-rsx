@@ -1,0 +1,132 @@
+{
+  "result": "PASS",
+  "scope": "Exact integer polynomial convolution identities and signed32/64 bounds, followed by conservative unsigned carry intervals; not SIMD execution or timing.",
+  "field_sha256": "5321bc877862df353d0fbaeb4dc5cb6b15e08751ce774b1b40e67e241edd2b28",
+  "input_bit_envelope": "first9 limbs <=2^30-1; top <=2^26-1",
+  "retained_intermediates": [
+    {
+      "name": "t9",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "u0",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "t0",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "u1",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "t1",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "u2",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "t2",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "u3",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "u4",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "u5",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "u6",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "u7",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "d32",
+      "upper": "0x800000fe"
+    },
+    {
+      "name": "u8",
+      "upper": "0x3ffffff"
+    },
+    {
+      "name": "d32",
+      "upper": "0x400001e"
+    },
+    {
+      "name": "d32",
+      "upper": "0xf4400c"
+    },
+    {
+      "name": "d32",
+      "upper": "0x100001"
+    }
+  ],
+  "retained_values_below_2pow32": true,
+  "actual_output_narrows": 10,
+  "all_output_narrows_below_2pow32": true,
+  "max_wide_upper": "0x9000011fc0000609",
+  "all_wide_products_and_adds_below_2pow64": true,
+  "output_upper_bounds": [
+    "0x3ffffff",
+    "0x3ffffff",
+    "0x4100000",
+    "0x3ffffff",
+    "0x3ffffff",
+    "0x3ffffff",
+    "0x3ffffff",
+    "0x3ffffff",
+    "0x3ffffff",
+    "0x3fffff"
+  ],
+  "outputs_within_magnitude_one": true,
+  "karatsuba": {
+    "all19_convolution_coefficients_exact": true,
+    "selected_mode": "square-schoolbook",
+    "convolution_degrees_in_consumption_order": [
+      9,
+      0,
+      10,
+      1,
+      11,
+      2,
+      12,
+      3,
+      13,
+      4,
+      14,
+      5,
+      15,
+      6,
+      16,
+      7,
+      17,
+      8,
+      18
+    ],
+    "unsigned_limb_products": 100,
+    "signed_difference_products": 0,
+    "source_limb_products": 100,
+    "distinct_symmetric_square_products": 55,
+    "unused_karatsuba_limb_products": 75,
+    "signed_difference_count": 10,
+    "max_signed_magnitude_upper": "0x4ffffffd80000005",
+    "all_signed_sums_fit_i64": true,
+    "max_unsigned_diagonal_upper": "0x8ffffffb80000009",
+    "max_cross_uncorrelated_upper": "0x0",
+    "all_cross_subtractions_exact_nonnegative_u64": true,
+    "expanded_source_sha256": "2704909a1705c5ae0743d4ba1953de3deb769c7b9be1426bd729ef209204f5de"
+  },
+  "specialization": "square"
+}
