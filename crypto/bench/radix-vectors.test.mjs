@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
 import {makeCorpus, records} from './schnorr-wire-vectors.mjs';
-import {prepareCorpus, parameters, matrix, recordIdentity, rejectionCases, validateQuery, validateUpdate} from './radix-vectors.mjs';
-import {integerStats, summarizeCalls} from './radix.mjs';
+import {prepareCorpus, parameters, matrix, recordIdentity, rejectionCases, validateQuery, validateUpdate,
+  workspaceShape, PROVER_MODES} from './radix-vectors.mjs';
+import {integerStats, summarizeCalls, queryParameters, parseProfileKinds, PROFILE_KINDS} from './radix.mjs';
 
 test('query105 has100 distinct exact baseline records and five well-formed false equations', () => {
   const original = makeCorpus(100), prepared = prepareCorpus(original);
@@ -50,7 +51,7 @@ test('reply validation checks all accepted bytes and forbids filter control proo
     rejected_indices: [100, 101, 102, 103, 104], item_errors: new Uint8Array(105),
     proof: new Uint8Array(1026), proof_generated: true, proof_bytes: 1026,
     filter_workspace_bytes: '10000', workspace_terms: 201, workspace_checks: 217,
-    workspace_encodings: 217, workspace_buckets: 64, workspace_bytes: '100000',
+    workspace_encodings: 217, workspace_affines: 217, workspace_buckets: 64, workspace_bytes: '100000',
     filter_instructions: '100', proof_instructions: '200', body_instructions: '350'};
   validateQuery(reply, prepared.accepted, params);
   const fake = structuredClone(reply); fake.accepted[99].message[0] ^= 1;
@@ -58,16 +59,55 @@ test('reply validation checks all accepted bytes and forbids filter control proo
   assert.throws(() => validateQuery({...reply, individual_checks: 100}, prepared.accepted, params));
   assert.throws(() => validateQuery({...reply, aggregate_attempts: 1}, prepared.accepted, params));
   const filter = {...reply, filter_only: true, proof: new Uint8Array(), proof_generated: false,
-    proof_bytes: 0, workspace_terms: 0, workspace_checks: 0, workspace_encodings: 0,
+    proof_bytes: 0, workspace_terms: 0, workspace_checks: 0, workspace_encodings: 0, workspace_affines: 0,
     workspace_buckets: 0, workspace_bytes: '0', proof_instructions: '0'};
   validateQuery(filter, prepared.accepted, params, {filterOnly: true});
   assert.throws(() => validateQuery({...filter, workspace_bytes: '1'}, prepared.accepted, params, {filterOnly: true}));
-  const four = {...reply, prover_mode: 1, workspace_encodings: 804, workspace_buckets: 256};
+  const four = {...reply, prover_mode: 1, workspace_encodings: 804, workspace_affines: 804, workspace_buckets: 256};
   validateQuery(four, prepared.accepted, params, {proverMode: 1});
   assert.throws(() => validateQuery({...four, workspace_encodings: 217}, prepared.accepted, params, {proverMode: 1}));
+  const streamed = {...reply, prover_mode: PROVER_MODES.streamed, workspace_buckets: 256};
+  validateQuery(streamed, prepared.accepted, params, {proverMode: PROVER_MODES.streamed});
+  assert.deepEqual(streamed.proof, four.proof);
+  assert.throws(() => validateQuery({...streamed, workspace_affines: 804}, prepared.accepted, params, {proverMode: 2}));
+  assert.throws(() => validateQuery({...streamed, workspace_encodings: 804}, prepared.accepted, params, {proverMode: 2}));
   const update = {...reply, logical_operations: 100, verified: true, certificate_attempts: 1, individual_checks: 0};
   validateUpdate(update, params);
   assert.throws(() => validateUpdate({...update, verified: false}, params));
+});
+
+test('streamed scratch uses compact digit bytes and shared prepared affines for every cell', () => {
+  assert.equal(PROVER_MODES.streamed, 2);
+  for (const params of matrix()) for (const records of [1, 5, 100]) {
+    const terms = 2 * records + 1, checks = terms + params.columns;
+    const baseline = workspaceShape(params, 0, records), four = workspaceShape(params, 1, records);
+    const streamed = workspaceShape(params, 2, records);
+    assert.equal(baseline.encodings, checks); assert.equal(baseline.affines, checks);
+    assert.equal(four.encodings, Math.max(checks, 4 * terms)); assert.equal(four.affines, four.encodings);
+    assert.equal(streamed.encodings, Math.max(checks, Math.ceil(4 * terms * Math.ceil((params.digitBits + 2) / params.windowBits) / 33)));
+    assert.equal(streamed.encodings, checks);
+    assert.equal(streamed.affines, checks); assert.equal(streamed.buckets, 4 * baseline.buckets);
+  }
+});
+
+test('query window overrides primary and selected calls while update and matrix windows stay explicit', () => {
+  const update = parameters(16, 128, 7);
+  for (const stage of ['primary', 'selected-best']) {
+    const query = queryParameters(update, 6, stage);
+    assert.equal(query.windowBits, 6); assert.equal(update.windowBits, 7);
+    assert.equal(query.digitBits, update.digitBits); assert.equal(query.challengeBits, update.challengeBits);
+    assert.equal(query.proofBytes, update.proofBytes);
+  }
+  assert.deepEqual(queryParameters(update, 6, 'screen'), update);
+  assert.deepEqual(queryParameters(update, null, 'primary'), update);
+  assert.throws(() => queryParameters(update, 8, 'primary'));
+  assert.throws(() => queryParameters(update, 6, 'missing-stage'));
+});
+
+test('profile selection admits a unique subset and update-only profiling', () => {
+  assert.deepEqual(parseProfileKinds(PROFILE_KINDS.join(',')), [...PROFILE_KINDS]);
+  assert.deepEqual(parseProfileKinds('update'), ['update']);
+  for (const bad of ['', 'update,update', 'update,missing', 'filter,']) assert.throws(() => parseProfileKinds(bad));
 });
 
 test('rejection cases retain a genuinely false well-formed record and bind ordered statements', () => {

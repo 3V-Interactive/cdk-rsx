@@ -270,6 +270,48 @@ pub fn prove_four_columns(
     Ok(())
 }
 
+/// Stream four independent column lanes with one broadcast base per update.
+/// The certificate is identical to both other provers. In addition to normal
+/// workspace, supply four times the buckets and enough encoding slots for
+/// `ceil(4*(2*N+1)*ceil((digit_bits+2)/window_bits)/ENCODING_BYTES)`. Normal
+/// workspace already covers that packed encoding bound for W5, W6 and W7;
+/// affine scratch retains the normal 2*N+1+columns capacity requirement.
+pub fn prove_four_columns_streamed(
+    items: &[schnorr_hints::HintedItem<'_>],
+    params: Params,
+    proof: &mut [u8],
+    workspace: &mut RadixWorkspace<'_>,
+    window: Window,
+) -> Result<(), Error> {
+    if proof.len() != params.proof_bytes() {
+        return Err(Error::ProofLength);
+    }
+    prepare(items, params, workspace, window)?;
+    let count = 2 * items.len() + 1;
+    let groups = (usize::from(params.digit_bits()) + 2).div_ceil(usize::from(window.bits()));
+    let encoded_slots = (4 * count * groups).div_ceil(msm::ENCODING_BYTES);
+    if workspace.msm.encodings.len() < encoded_slots
+        || workspace.msm.buckets.len() < 4 * (1 << (window.bits() - 1))
+    {
+        return Err(Error::Workspace);
+    }
+    let mut columns = [PublicSimdPoint::IDENTITY; MAX_COLUMNS];
+    for first in (0..params.columns()).step_by(4) {
+        let points = simd_msm::weighted_msm_radix4_streamed_vartime(
+            &workspace.terms[..count],
+            &mut workspace.msm,
+            window,
+            usize::from(params.digit_bits()),
+            first,
+            4,
+        )
+        .map_err(Error::Msm)?;
+        columns[first..first + 4].copy_from_slice(&points);
+    }
+    encode_columns(&columns, params, proof);
+    Ok(())
+}
+
 fn decode_columns(params: Params, proof: &[u8], columns: &mut [Term]) -> Result<(), Error> {
     if proof.len() != params.proof_bytes() {
         return Err(Error::ProofLength);

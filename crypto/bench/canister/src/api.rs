@@ -175,7 +175,7 @@ pub struct RadixQueryReport {
     pub error: String,
     /// Runs the identical independent filter while omitting proof generation.
     pub filter_only: bool,
-    /// 0: repeated column MSM; 1: four independent columns per SIMD group.
+    /// 0: repeated columns; 1: four columns; 2: streamed four-column MSM.
     pub prover_mode: u8,
     pub digit_bits: u8,
     pub challenge_bits: u16,
@@ -197,6 +197,7 @@ pub struct RadixQueryReport {
     pub workspace_terms: u16,
     pub workspace_checks: u16,
     pub workspace_encodings: u16,
+    pub workspace_affines: u16,
     pub workspace_buckets: u16,
     /// Explicit proof scratch; excludes descriptors, input/output, and frames.
     pub workspace_bytes: u64,
@@ -225,6 +226,7 @@ pub struct RadixVerifyReport {
     pub workspace_terms: u16,
     pub workspace_checks: u16,
     pub workspace_encodings: u16,
+    pub workspace_affines: u16,
     pub workspace_buckets: u16,
     /// Explicit original/check terms and SIMD backing, allocated in this call.
     pub workspace_bytes: u64,

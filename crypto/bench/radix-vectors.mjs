@@ -8,7 +8,8 @@ export const REJECTED_INDICES = Object.freeze([100, 101, 102, 103, 104]);
 export const DIGIT_BITS = Object.freeze([8, 16, 32]);
 export const CHALLENGE_BITS = Object.freeze([128, 160]);
 export const WINDOWS = Object.freeze([5, 6, 7]);
-export const PROVER_MODES = Object.freeze({columns: 0, 'four-columns': 1});
+export const PROVER_MODES = Object.freeze({columns: 0, 'four-columns': 1, streamed: 2});
+const SCALAR_ENCODING_BYTES = 33;
 
 export function parameters(digitBits, challengeBits, windowBits) {
   assert.ok(DIGIT_BITS.includes(digitBits) && CHALLENGE_BITS.includes(challengeBits) && WINDOWS.includes(windowBits));
@@ -52,6 +53,19 @@ function assertRecordBytes(actual, expected) {
   }
 }
 
+export function workspaceShape(params, proverMode, records = ACCEPTED_RECORDS) {
+  assert.ok([0, 1, 2].includes(proverMode));
+  assert.ok(Number.isInteger(records) && records >= 1 && records <= ACCEPTED_RECORDS);
+  const terms = 2 * records + 1, checks = terms + params.columns;
+  const streamedWindows = Math.ceil((params.digitBits + 2) / params.windowBits);
+  const streamedEncodings = Math.ceil(4 * terms * streamedWindows / SCALAR_ENCODING_BYTES);
+  return {terms, checks,
+    encodings: proverMode === 1 ? Math.max(checks, 4 * terms) :
+      proverMode === 2 ? Math.max(checks, streamedEncodings) : checks,
+    affines: proverMode === 1 ? Math.max(checks, 4 * terms) : checks,
+    buckets: (1 << (params.windowBits - 1)) * (proverMode ? 4 : 1)};
+}
+
 function validateShape(reply, params, proverMode = 0) {
   assert.equal(reply.digit_bits, params.digitBits);
   assert.equal(reply.challenge_bits, params.challengeBits);
@@ -59,10 +73,8 @@ function validateShape(reply, params, proverMode = 0) {
   assert.equal(reply.columns, params.columns);
   assert.equal(reply.coefficient_bits, params.coefficientBits);
   assert.equal(reply.prior_call_preparation, false);
-  assert.equal(reply.workspace_terms, 201);
-  assert.equal(reply.workspace_checks, 201 + params.columns);
-  assert.equal(reply.workspace_encodings, proverMode ? Math.max(804, 201 + params.columns) : 201 + params.columns);
-  assert.equal(reply.workspace_buckets, (1 << (params.windowBits - 1)) * (proverMode ? 4 : 1));
+  const expected = workspaceShape(params, proverMode);
+  for (const [field, count] of Object.entries(expected)) assert.equal(reply[`workspace_${field}`], count);
   assert.ok(BigInt(reply.workspace_bytes) > 0n);
 }
 
@@ -87,7 +99,7 @@ export function validateQuery(reply, expected, params, {filterOnly = false, prov
   assert.equal(reply.proof_bytes, filterOnly ? 0 : params.proofBytes);
   assert.equal(reply.proof.length, filterOnly ? 0 : params.proofBytes);
   if (filterOnly) {
-    for (const key of ['workspace_terms', 'workspace_checks', 'workspace_encodings', 'workspace_buckets',
+    for (const key of ['workspace_terms', 'workspace_checks', 'workspace_encodings', 'workspace_affines', 'workspace_buckets',
       'workspace_bytes', 'proof_instructions']) assert.equal(BigInt(reply[key]), 0n);
   } else {
     validateShape(reply, params, proverMode);
