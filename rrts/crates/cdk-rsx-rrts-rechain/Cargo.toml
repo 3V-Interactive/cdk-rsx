@@ -14,7 +14,7 @@ cdk-rsx-reactor = { workspace = true }
 cdk-rsx.workspace = true
 cdk-rsx-wire = { workspace = true }
 serde.workspace = true
-sha2.workspace = true
+blake3.workspace = true
 ic-certification = "=3.2.0"
 serde_cbor = "0.11"
 [dev-dependencies]

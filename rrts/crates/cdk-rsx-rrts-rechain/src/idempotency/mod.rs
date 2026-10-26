@@ -1,4 +1,4 @@
-//! Scoped Hylix replay index; exact fingerprint and 24-hour rules preserved.
+//! Scoped Hylix replay index; BLAKE3 field framing and 24-hour rules.
 use cdk_rsx_common::hylix::ReadOptionExt as _;
 pub mod memory;
 use crate::{Commit, CommitToken, Prepare};

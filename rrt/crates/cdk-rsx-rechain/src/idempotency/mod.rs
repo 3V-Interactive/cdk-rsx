@@ -1,4 +1,4 @@
-//! Scoped Nyxus replay index; exact fingerprint and 24-hour rules preserved.
+//! Scoped Nyxus replay index; BLAKE3 field framing and 24-hour rules.
 pub mod memory;
 use crate::{Commit, CommitToken, Prepare};
 use cdk_rsx::Principal;

@@ -58,7 +58,7 @@ pub fn format() -> Format {
         version: Nat::from(2u8),
         payload_encoding: "ic-wire".into(),
         payload_profile: "native-0.4".into(),
-        block_hash: "sha256-parent-payload-v2".into(),
+        block_hash: crate::block::HASH_FORMAT.into(),
     }
 }
 #[derive(Clone, Debug, cdk_rsx::WireType, serde::Deserialize, serde::Serialize)]
