@@ -1,0 +1,14 @@
+{
+  "scope": "Native publisher rejects the real failed HRRT artifact before writing output",
+  "command": [
+    "/srv/shared/code/newstack/crypto/tmp/target/x86_64-unknown-linux-gnu/debug/hrrt-wasm",
+    "/srv/shared/code/newstack/playground/hash-transition-20261026/baseline/rrt/tmp/hrrt/hash-transition-20261026-before-prereq/reactor_cell.raw.wasm",
+    "/srv/shared/code/newstack/playground/hash-transition-20261026/baseline/rrt/tmp/hrrt/hash-transition-20261026-before-prereq/reactor_cell.wire.json",
+    "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/hrrt-layout/rejected-old-layout.wasm"
+  ],
+  "returncode": 1,
+  "stderr": "Error: heap stack must end at the SDK hot-control boundary\n",
+  "tool_sha256": "6b3c201847931e8d0b508e01ddfa3f1638b1f564b961860122701516acbbde7f",
+  "rejected_raw_sha256": "ce9c1245213debb065e93b1514331a258e00673e4bf30f0adc8a8debb6ca0cab",
+  "output_exists": false
+}

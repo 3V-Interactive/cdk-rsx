@@ -1,0 +1,58 @@
+{
+  "baseline_git_base": "4e732ecdf6f9b62cc5ae868d75f411824bc85d0c",
+  "prerequisites": "Identical SDK macro bounded-reply facade, explicit shared Cargo target host-wrapper permission, and SDK hot-control linker-layout/build-time validation; original failed563df117 is excluded from performance controls.",
+  "identical_prerequisite_sources": [
+    {
+      "path": "hrrt/.cargo/config.toml",
+      "bytes": 548,
+      "sha256": "1849e32e9d3846e296fe5d0e7b77dd457610ae210527674a70230890e690ec3b",
+      "baseline_main_equal": true
+    },
+    {
+      "path": "hrrt/tools/wasm/Cargo.toml",
+      "bytes": 358,
+      "sha256": "40fe541cb247d08788ba4e96ac66748cb1a0cc1f4336fa2f5bc3ca5e3215a3ec",
+      "baseline_main_equal": true
+    },
+    {
+      "path": "hrrt/tools/wasm/Cargo.lock",
+      "bytes": 12188,
+      "sha256": "4b7e12ccd23aee5651453d54dce58936ecae29aa038c5b3b0edc8d4bfcb2ebcd",
+      "baseline_main_equal": true
+    },
+    {
+      "path": "hrrt/tools/wasm/src/main.rs",
+      "bytes": 12245,
+      "sha256": "b8c763d9b0b4d38b8da046c4f4c905064725d6f558f2176ec0c038c008430a35",
+      "baseline_main_equal": true
+    },
+    {
+      "path": "hrrt/tools/build.py",
+      "bytes": 7625,
+      "sha256": "f063b724516f8fa1492996eeb0c0ea29fd49202f0ac1e7cfa1380a372ca499df",
+      "baseline_main_equal": true
+    },
+    {
+      "path": "hrrt/crates/hrrt-cdk/src/wasm.rs",
+      "bytes": 1093,
+      "sha256": "35fc32d0fe10d62056d0b41e1c826157e420d2e71fb5c5e09d44936b4d4b5a87",
+      "baseline_main_equal": true
+    },
+    {
+      "path": "hrrt/crates/hrrt-cdk/src/memory.rs",
+      "bytes": 2064,
+      "sha256": "55535582b286ec684336a8e78ea7a95121e0011e12b40f5d82e5312a7386bf65",
+      "baseline_main_equal": true
+    }
+  ],
+  "manifest": "/srv/shared/code/newstack/playground/hash-transition-20261026/baseline/rrt/tmp/hrrt/hash-transition-20261026-before-layout/manifest.json",
+  "manifest_sha256": "ebe9572831342cab18171646b06717e82e66a8005f95e4528b55d9fd775927d9",
+  "wasm_sha256": "60bb5c9d5d3aac5e56a7112fd78afe24128a595a37f451e6b389e1abe92e9afb",
+  "guarded_records": 238,
+  "sourceUnchangedDuringBuild": true,
+  "server": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "bytes": 320847376,
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6"
+  }
+}
