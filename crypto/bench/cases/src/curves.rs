@@ -130,6 +130,24 @@ pub fn cases() -> Vec<Case> {
             prepare: |p| prepare_ed(p, EdMode::BatchPrimeFreshFallback),
         },
     ];
+    #[cfg(feature = "ed25519-simd128")]
+    cases.extend([
+        Case {
+            id: "ed25519.verify.strict-fresh.scalar-cohort",
+            description: "fresh strict singles, common borrowed-record descriptors, all raw key/R/S checks and temporary tables inside call",
+            prepare: |p| prepare_ed(p, EdMode::StrictFreshScalar),
+        },
+        Case {
+            id: "ed25519.verify.strict-fresh.simd128x4",
+            description: "four independent strict equations using actual SIMD128 radix25.5 widening field arithmetic; fresh parsing and tables, all verdicts",
+            prepare: |p| prepare_ed(p, EdMode::StrictFreshSimd),
+        },
+        Case {
+            id: "ed25519.verify.strict-fresh.simd128-dense",
+            description: "independent strict equations; SIMD128 doubles and dense distinct-record addition queues, all temporary heap tables inside call",
+            prepare: |p| prepare_ed(p, EdMode::StrictFreshSimdDense),
+        },
+    ]);
     #[cfg(feature = "experimental-batch-inversion")]
     {
         cases.push(Case {
@@ -266,8 +284,27 @@ enum EdMode {
     BatchPrimeFresh,
     BatchPrimeFreshAffine(usize),
     BatchPrimeFreshFallback,
+    #[cfg(feature = "ed25519-simd128")]
+    StrictFreshScalar,
+    #[cfg(feature = "ed25519-simd128")]
+    StrictFreshSimd,
+    #[cfg(feature = "ed25519-simd128")]
+    StrictFreshSimdDense,
 }
 impl EdMode {
+    fn strict_fresh(self) -> bool {
+        #[cfg(feature = "ed25519-simd128")]
+        {
+            matches!(
+                self,
+                Self::StrictFreshScalar | Self::StrictFreshSimd | Self::StrictFreshSimdDense
+            )
+        }
+        #[cfg(not(feature = "ed25519-simd128"))]
+        {
+            false
+        }
+    }
     fn fresh_batch(self) -> bool {
         matches!(
             self,
@@ -275,7 +312,9 @@ impl EdMode {
         )
     }
     fn grouped(self) -> bool {
-        self.fresh_batch() || matches!(self, Self::ManyStrict | Self::BatchPrime)
+        self.strict_fresh()
+            || self.fresh_batch()
+            || matches!(self, Self::ManyStrict | Self::BatchPrime)
     }
 }
 struct EdKey {
@@ -306,6 +345,8 @@ struct EdOperation {
     output: [u8; 64],
     valid: bool,
     answers: Vec<bool>,
+    #[cfg(feature = "ed25519-simd128")]
+    strict_results: Vec<Result<bool, ed::Error>>,
     public_output: Option<Box<ed::PreparedPublicKey>>,
     secret_output: Option<Box<ed::PreparedSigningKey>>,
 }
@@ -396,6 +437,12 @@ fn ed_operation(p: &Params, mode: EdMode) -> Result<EdOperation, String> {
         output: [0; 64],
         valid: false,
         answers: vec![false; p.batch],
+        #[cfg(feature = "ed25519-simd128")]
+        strict_results: if mode.strict_fresh() {
+            vec![Err(ed::Error::Bounds); p.batch]
+        } else {
+            Vec::new()
+        },
         public_output,
         secret_output,
     })
@@ -473,6 +520,39 @@ impl Operation for EdOperation {
                 black_box(&self.answers);
                 self.valid = all;
             }
+            #[cfg(feature = "ed25519-simd128")]
+            EdMode::StrictFreshScalar | EdMode::StrictFreshSimd | EdMode::StrictFreshSimdDense => {
+                // Both controls allocate the same descriptor array in the body.
+                // Each descriptor still points to its original raw input bytes.
+                let items: Vec<_> = self
+                    .records
+                    .iter()
+                    .map(|record| ed::VerificationItem {
+                        key: &self.keys[record.key].public,
+                        message: &record.message,
+                        signature: &record.signature,
+                    })
+                    .collect();
+                if matches!(self.mode, EdMode::StrictFreshSimdDense) {
+                    ed::verify_strict_simd128_dense(
+                        black_box(&items),
+                        black_box(&mut self.strict_results),
+                    )
+                    .unwrap();
+                } else if matches!(self.mode, EdMode::StrictFreshSimd) {
+                    ed::verify_strict_simd128(
+                        black_box(&items),
+                        black_box(&mut self.strict_results),
+                    )
+                    .unwrap();
+                } else {
+                    for (item, result) in black_box(&items).iter().zip(&mut self.strict_results) {
+                        *result = ed::verify(item.key, item.message, item.signature);
+                    }
+                }
+                self.valid = self.strict_results.iter().all(|result| *result == Ok(true));
+                black_box(&self.strict_results);
+            }
             EdMode::BatchPrime => {
                 // This reference array and upstream scratch allocation are
                 // deliberately inside the measured operation and documented.
@@ -536,6 +616,20 @@ impl Operation for EdOperation {
         checksum(&self.output) ^ self.valid as u64
     }
     fn check(&mut self) -> Result<(), String> {
+        #[cfg(feature = "ed25519-simd128")]
+        if self.mode.strict_fresh() {
+            if !self
+                .strict_results
+                .iter()
+                .zip(&self.records)
+                .all(|(result, record)| *result == Ok(record.valid))
+            {
+                return Err(
+                    "fresh strict SIMD/scalar result differs from individual fixture policy".into(),
+                );
+            }
+            return Ok(());
+        }
         if matches!(self.mode, EdMode::ManyStrict) {
             if !self
                 .answers

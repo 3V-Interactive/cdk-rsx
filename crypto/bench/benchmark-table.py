@@ -26,6 +26,7 @@ CATEGORIES = (
     "Hashes, HMAC and KDFs",
     "Curves, DHKEM, HPKE and ML-KEM",
     "Experimental formats and batch algorithms",
+    "Post-quantum: LightSABER and SABER",
 )
 
 
@@ -48,6 +49,8 @@ def sha256(path):
 
 
 def category(case):
+    if case.startswith(("lightsaber-", "saber-")):
+        return CATEGORIES[5]
     if case.startswith(("batch.", "fourq.", "secp256k1.experimental.", "hss-positive-only/")):
         return CATEGORIES[4]
     if case.startswith(("secp256k1.", "ed25519.", "rsa3072.", "fresh-ecdsa/", "fresh-schnorr/", "hss-matched/")):
@@ -63,6 +66,11 @@ def category(case):
 
 def boundary(case, description):
     """Conservative reading of the recorded case contract, not context=warm."""
+    # These descriptions name a prepared object or explicitly deny a cache;
+    # their adapters nevertheless construct it from raw inputs inside run.
+    if case in {"ghash-blocks-prepared64-fresh", "polyval-blocks-prepared64-fresh",
+                "dhkem.x25519.recipient.import", "secp256k1.ecdsa.fresh-hint-direct-decode-once"}:
+        return "STAGED / raw"
     if case.startswith(("hkdf-sha256-user-key-", "user-key.")):
         return "STAGED / in-call"
     if case.startswith(("fresh-ecdsa/", "fresh-schnorr/", "fresh-symmetric/")):
@@ -302,7 +310,9 @@ def request_rows(raw, evidence, case, base, entries, validate):
 def fresh_schnorr_rows(raw, evidence):
     required(raw, ("logicalOperations", "messageBytes", "population", "backend", "backendId", "hintMode", "samples"), "Schnorr row")
     backends = {"individual": 0, "pippenger-w5": 1, "jacobian-w6": 2, "jacobian-w7": 3,
-                "jacobian-glv-w7": 4, "jacobian-glv-w8": 5}
+                "jacobian-glv-w7": 4, "jacobian-glv-w8": 5,
+                "simd-jacobian-glv-w7": 6, "simd-jacobian-glv-w8": 7,
+                "simd-jacobian-w6": 8}
     count, backend = uint(raw["logicalOperations"], "Schnorr count"), uint(raw["backendId"], "Schnorr backend")
     if not 1 <= count <= 500 or backends.get(raw["backend"]) != backend or raw["messageBytes"] != 32:
         raise ValueError("unsupported full-request Schnorr count/backend/message width")
@@ -350,8 +360,8 @@ def fresh_schnorr_rows(raw, evidence):
         aggregate_work = not control and backend != 0
         terms = 2 * count + 1 if aggregate_work else 0
         if (uint(reply["workspace_terms"], "workspace terms") != terms
-                or uint(reply["workspace_encodings"], "workspace encodings") != terms * (2 if backend >= 4 else 1)
-                or uint(reply["workspace_buckets"], "workspace buckets") != ({1: 31, 2: 32, 3: 64, 4: 64, 5: 128}[backend] if aggregate_work else 0)
+                or uint(reply["workspace_encodings"], "workspace encodings") != terms * (2 if backend in (4, 5, 6, 7) else 1)
+                or uint(reply["workspace_buckets"], "workspace buckets") != ({1: 31, 2: 32, 3: 64, 4: 64, 5: 128, 6: 64, 7: 128, 8: 32}[backend] if aggregate_work else 0)
                 or bool(uint(reply["workspace_bytes"], "workspace bytes")) != aggregate_work):
             raise ValueError("Schnorr workspace validation mismatch")
         work = {k: v for k, v in reply.items() if k not in ("ok", "error", "verified", "item_errors", "body_instructions")}

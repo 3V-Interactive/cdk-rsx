@@ -1,4 +1,5 @@
 #![no_std]
+#![cfg_attr(all(target_arch = "wasm64", feature = "simd128"), feature(simd_wasm64))]
 #![deny(clippy::pedantic, missing_docs, unsafe_code)]
 // Most of the 'allow' category...
 #![deny(absolute_paths_not_starting_with_crate, dead_code)]

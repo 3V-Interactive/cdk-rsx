@@ -172,6 +172,123 @@ pub fn verify(key: &[u8; 32], message: &[u8], signature: &[u8; 64]) -> Result<bo
     PublicKey::from_bytes(key)?.verify(message, signature)
 }
 
+/// One immutable incoming strict-verification record. No prepared key cache.
+#[cfg(feature = "wasm-simd128-verify")]
+#[derive(Clone, Copy)]
+pub struct VerificationItem<'a> {
+    pub key: &'a [u8; 32],
+    pub message: &'a [u8],
+    pub signature: &'a [u8; 64],
+}
+
+/// Four-lane public-input SIMD128 strict verification. Each record retains the
+/// exact individual canonical/non-small-order/uncofactored equation policy,
+/// including mixed-order acceptance. Parsing and A-table construction happen
+/// on every call. An invalid record never bypasses any neighboring record.
+/// This allocation-free function uses scalar-vector emulation on native hosts;
+/// only a compiled Wasm SIMD128 artifact qualifies its actual IC cost.
+#[cfg(feature = "wasm-simd128-verify")]
+pub fn verify_strict_simd128(
+    items: &[VerificationItem<'_>],
+    verdicts: &mut [Result<bool, Error>],
+) -> Result<(), Error> {
+    use curve25519_dalek::traits::Identity;
+    if items.len() != verdicts.len() {
+        return Err(Error::Bounds);
+    }
+    for (group, answers) in items.chunks(4).zip(verdicts.chunks_mut(4)) {
+        let parsed: [Result<(PublicKey, CheckedSignature), Error>; 4] =
+            core::array::from_fn(|lane| {
+                if let Some(item) = group.get(lane) {
+                    Ok((
+                        PublicKey::from_bytes(item.key)?,
+                        CheckedSignature::new(item.signature)?,
+                    ))
+                } else {
+                    Err(Error::Bounds)
+                }
+            });
+        let mut a = [Scalar::ZERO; 4];
+        let mut b = [Scalar::ZERO; 4];
+        let mut points = [EdwardsPoint::identity(); 4];
+        for (lane, item) in group.iter().enumerate() {
+            if let Ok((key, sig)) = &parsed[lane] {
+                a[lane] = challenge(&sig.r_bytes, key.as_bytes(), item.message);
+                b[lane] = sig.s;
+                points[lane] = -key.0.to_edwards();
+            }
+        }
+        let computed = if parsed.iter().any(Result::is_ok) {
+            EdwardsPoint::vartime_double_scalar_mul_basepoint_simd128(&a, &points, &b)
+        } else {
+            [EdwardsPoint::identity(); 4]
+        };
+        for (lane, answer) in answers.iter_mut().enumerate() {
+            *answer = match &parsed[lane] {
+                Ok((_, sig)) => Ok(computed[lane] == sig.r_point),
+                Err(error) => Err(*error),
+            };
+        }
+    }
+    Ok(())
+}
+
+/// Dense public scheduling control for 0..=500 independent strict equations.
+/// Every record retains its own verdict and exact strict policy. All temporary
+/// point tables and queues are constructed and dropped within this call. The
+/// scheduler packs nonzero A and B jobs across the entire input set; phases
+/// preserve each record's doubling/A/B ordering without combining equations.
+#[cfg(feature = "wasm-simd128-verify")]
+pub fn verify_strict_simd128_dense(
+    items: &[VerificationItem<'_>],
+    verdicts: &mut [Result<bool, Error>],
+) -> Result<(), Error> {
+    use curve25519_dalek::{edwards::Simd128Equation, traits::Identity};
+    if items.len() != verdicts.len() || items.len() > 500 {
+        return Err(Error::Bounds);
+    }
+    let mut equations = alloc::vec::Vec::with_capacity(items.len());
+    let mut expected = alloc::vec::Vec::with_capacity(items.len());
+    for (item, verdict) in items.iter().zip(verdicts.iter_mut()) {
+        let parsed = (|| {
+            Ok((
+                PublicKey::from_bytes(item.key)?,
+                CheckedSignature::new(item.signature)?,
+            ))
+        })();
+        match parsed {
+            Ok((key, sig)) => {
+                equations.push(Simd128Equation {
+                    a: challenge(&sig.r_bytes, key.as_bytes(), item.message),
+                    point: -key.0.to_edwards(),
+                    b: sig.s,
+                });
+                expected.push(sig.r_point);
+                *verdict = Ok(false);
+            }
+            Err(error) => {
+                equations.push(Simd128Equation {
+                    a: Scalar::ZERO,
+                    point: EdwardsPoint::identity(),
+                    b: Scalar::ZERO,
+                });
+                expected.push(EdwardsPoint::identity());
+                *verdict = Err(error);
+            }
+        }
+    }
+    if verdicts.iter().any(Result::is_ok) {
+        let computed = EdwardsPoint::vartime_double_scalar_mul_basepoint_simd128_dense(&equations)
+            .ok_or(Error::Bounds)?;
+        for ((actual, expected), verdict) in computed.iter().zip(&expected).zip(verdicts) {
+            if verdict.is_ok() {
+                *verdict = Ok(actual == expected);
+            }
+        }
+    }
+    Ok(())
+}
+
 /// A batch prepared under the explicit prime-order policy. Keys and signatures
 /// are checked once with exact subgroup tests and retained as decoded points;
 /// each verify hashes every supplied message again and allocates MSM scratch.
@@ -350,6 +467,210 @@ pub fn verify_prime_order_batch_with_fallback(
 mod tests {
     use super::*;
     use hex_literal::hex;
+
+    #[cfg(feature = "wasm-simd128-verify")]
+    #[test]
+    fn simd128_equations_match_independent_serial_equations_in_all_torsion_classes() {
+        use curve25519_dalek::constants;
+        use curve25519_dalek::traits::Identity;
+        let zero = [Scalar::ZERO; 4];
+        let points = [constants::ED25519_BASEPOINT_POINT; 4];
+        assert_eq!(
+            EdwardsPoint::vartime_double_scalar_mul_basepoint_simd128(&zero, &points, &zero),
+            [EdwardsPoint::identity(); 4]
+        );
+        let equations = alloc::vec![curve25519_dalek::edwards::Simd128Equation{a:Scalar::ZERO,point:points[0],b:Scalar::ZERO};4];
+        assert_eq!(
+            EdwardsPoint::vartime_double_scalar_mul_basepoint_simd128_dense(&equations).unwrap(),
+            alloc::vec![EdwardsPoint::identity();4]
+        );
+        for group in 0..32u64 {
+            let a = core::array::from_fn(|lane| {
+                Scalar::from_bytes_mod_order_wide(
+                    &Sha512::digest([group.to_le_bytes(), (lane as u64).to_le_bytes()].concat())
+                        .into(),
+                )
+            });
+            let b = core::array::from_fn(|lane| {
+                if lane == 0 {
+                    Scalar::ZERO
+                } else if lane == 1 {
+                    -Scalar::ONE
+                } else {
+                    Scalar::from_bytes_mod_order_wide(
+                        &Sha512::digest(
+                            [group.to_le_bytes(), (lane as u64 + 4).to_le_bytes()].concat(),
+                        )
+                        .into(),
+                    )
+                }
+            });
+            let points = core::array::from_fn(|lane| {
+                EdwardsPoint::mul_base(&Scalar::from(1 + group * 4 + lane as u64))
+                    + constants::EIGHT_TORSION[(group as usize + lane) % 8]
+            });
+            let expected = core::array::from_fn(|lane| {
+                EdwardsPoint::vartime_double_scalar_mul_basepoint(&a[lane], &points[lane], &b[lane])
+            });
+            let actual = EdwardsPoint::vartime_double_scalar_mul_basepoint_simd128(&a, &points, &b);
+            assert_eq!(actual, expected, "group {group}");
+            let equations: alloc::vec::Vec<_> = (0..4)
+                .map(|lane| curve25519_dalek::edwards::Simd128Equation {
+                    a: a[lane],
+                    point: points[lane],
+                    b: b[lane],
+                })
+                .collect();
+            assert_eq!(
+                EdwardsPoint::vartime_double_scalar_mul_basepoint_simd128_dense(&equations)
+                    .unwrap()
+                    .as_slice(),
+                &expected,
+                "dense group {group}"
+            );
+        }
+    }
+
+    #[cfg(feature = "wasm-simd128-verify")]
+    #[test]
+    fn simd128_fresh_cohorts_preserve_every_verdict_and_parse_error() {
+        use alloc::vec::Vec;
+        for count in [0usize, 1, 3, 4, 5, 8, 32, 100, 128, 500] {
+            let keys: Vec<_> = (0..count)
+                .map(|i| {
+                    SigningKey::from_seed(
+                        &Sha512::digest((i as u64).to_le_bytes())[..32]
+                            .try_into()
+                            .unwrap(),
+                    )
+                })
+                .collect();
+            let public: Vec<_> = keys.iter().map(SigningKey::public_key).collect();
+            let messages: Vec<Vec<u8>> = (0..count)
+                .map(|i| (0..256).map(|b| (b as u8).wrapping_add(i as u8)).collect())
+                .collect();
+            let signatures: Vec<_> = keys
+                .iter()
+                .zip(&messages)
+                .map(|(key, msg)| key.sign(msg))
+                .collect();
+            for pattern in 0..3 {
+                let mut messages = messages.clone();
+                for (i, msg) in messages.iter_mut().enumerate() {
+                    if pattern == 1 || (pattern == 2 && i % 2 == 1) {
+                        msg[0] ^= 0x80;
+                    }
+                }
+                let items: Vec<_> = (0..count)
+                    .map(|i| VerificationItem {
+                        key: &public[i],
+                        message: &messages[i],
+                        signature: &signatures[i],
+                    })
+                    .collect();
+                let expected: Vec<_> = items
+                    .iter()
+                    .map(|item| verify(item.key, item.message, item.signature))
+                    .collect();
+                let mut actual = alloc::vec![Err(Error::Bounds);count];
+                verify_strict_simd128(&items, &mut actual).unwrap();
+                assert_eq!(actual, expected, "count {count}, pattern {pattern}");
+                actual.fill(Err(Error::Bounds));
+                verify_strict_simd128_dense(&items, &mut actual).unwrap();
+                assert_eq!(actual, expected, "dense count {count}, pattern {pattern}");
+            }
+            if count == 100 {
+                let mut public = public;
+                let mut signatures = signatures;
+                let saved = signatures.clone();
+                for index in 0..100 {
+                    signatures[index][32..].fill(0xff);
+                    let items: Vec<_> = (0..100)
+                        .map(|i| VerificationItem {
+                            key: &public[i],
+                            message: &messages[i],
+                            signature: &signatures[i],
+                        })
+                        .collect();
+                    let mut actual = alloc::vec![Err(Error::Bounds);100];
+                    verify_strict_simd128(&items, &mut actual).unwrap();
+                    for i in 0..100 {
+                        assert_eq!(
+                            actual[i],
+                            if i == index {
+                                Err(Error::InvalidSignature)
+                            } else {
+                                Ok(true)
+                            },
+                            "malformed record {index}, verdict {i}"
+                        );
+                    }
+                    if index % 4 == 0 || index == 99 {
+                        actual.fill(Err(Error::Bounds));
+                        verify_strict_simd128_dense(&items, &mut actual).unwrap();
+                        for i in 0..100 {
+                            assert_eq!(
+                                actual[i],
+                                if i == index {
+                                    Err(Error::InvalidSignature)
+                                } else {
+                                    Ok(true)
+                                },
+                                "dense malformed record {index}, verdict {i}"
+                            );
+                        }
+                    }
+                    signatures[index] = saved[index];
+                }
+                public[0] = [0; 32];
+                public[99] = [0xff; 32];
+                signatures[55][32..].fill(0xff);
+                let items: Vec<_> = (0..100)
+                    .map(|i| VerificationItem {
+                        key: &public[i],
+                        message: &messages[i],
+                        signature: &signatures[i],
+                    })
+                    .collect();
+                let expected: Vec<_> = items
+                    .iter()
+                    .map(|item| verify(item.key, item.message, item.signature))
+                    .collect();
+                let mut actual = alloc::vec![Err(Error::Bounds);100];
+                verify_strict_simd128(&items, &mut actual).unwrap();
+                assert_eq!(actual, expected);
+                actual.fill(Err(Error::Bounds));
+                verify_strict_simd128_dense(&items, &mut actual).unwrap();
+                assert_eq!(actual, expected);
+            }
+        }
+        let mut unchanged = [Ok(true)];
+        assert_eq!(
+            verify_strict_simd128(&[], &mut unchanged),
+            Err(Error::Bounds)
+        );
+        assert_eq!(unchanged, [Ok(true)]);
+        assert_eq!(
+            verify_strict_simd128_dense(&[], &mut unchanged),
+            Err(Error::Bounds)
+        );
+        assert_eq!(unchanged, [Ok(true)]);
+        let key = SigningKey::from_seed(&[23; 32]);
+        let public = key.public_key();
+        let signature = key.sign(b"bound");
+        let item = VerificationItem {
+            key: &public,
+            message: b"bound",
+            signature: &signature,
+        };
+        let items = alloc::vec![item;501];
+        let mut untouched = alloc::vec![Ok(true);501];
+        assert_eq!(
+            verify_strict_simd128_dense(&items, &mut untouched),
+            Err(Error::Bounds)
+        );
+        assert!(untouched.iter().all(|v| *v == Ok(true)));
+    }
 
     #[test]
     fn exact_halving_membership_matches_order_multiplication() {

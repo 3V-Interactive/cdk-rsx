@@ -7,6 +7,7 @@
 //! licenses. Exact sources and local changes: `provenance/blake-candidates.json`.
 
 mod lanes;
+pub mod user_derive4;
 use blake3::hazmat::HasherExt;
 use lanes::{Four, Word};
 use zeroize::Zeroize;
@@ -514,6 +515,25 @@ impl Blake3DeriveKey {
         let output = bytes(&cv);
         cv.zeroize();
         output
+    }
+
+    /// Four standard derive-key operations for borrowed secret32 || user_id32
+    /// materials under this context. Construct with `new(application_domain)`
+    /// using the application's public purpose-specific domain. Retaining this
+    /// object reuses only that public domain hash, never user secret state.
+    /// All input pairs are independent, and all four complete outputs are
+    /// written. Uses the same direct typed-load kernel as the fixed example.
+    #[inline(never)]
+    pub fn derive_parts4(
+        &self,
+        secrets: [&[u8; 32]; 4],
+        user_ids: [&[u8; 32]; 4],
+        outputs: &mut [[u8; 32]; 4],
+    ) {
+        let words = core::array::from_fn(|i| {
+            u32::from_le_bytes(self.context_key[i * 4..i * 4 + 4].try_into().unwrap())
+        });
+        user_derive4::derive_parts4_with_words(words, secrets, user_ids, outputs);
     }
 
     pub fn derive4(&self, inputs: [&[u8]; 4], outputs: &mut [[u8; 32]; 4]) {

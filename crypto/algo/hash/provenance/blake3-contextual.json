@@ -1,0 +1,67 @@
+{
+  "status": "Native verified reusable application-context API; actual installed-Wasm qualification remains pending for this shared-kernel refactor.",
+  "private_source_base": "e79e050d836ce7149ec790a2727a419b4ab36a85",
+  "root_snapshot": "Imported the root current BLAKE source/shared-master fixture and derive-only generic controls before making the feature commit; bootstrap imports are already present in root and must not be replayed.",
+  "upstream": {
+    "version": "BLAKE3 1.8.7",
+    "url": "https://github.com/BLAKE3-team/BLAKE3/tree/1.8.7",
+    "license": "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception",
+    "retained_notices": [
+      "vendor/blake3/LICENSE_CC0",
+      "vendor/blake3/LICENSE_A2",
+      "vendor/blake3/LICENSE_A2LLVM"
+    ],
+    "prior_source_receipts": [
+      "provenance/blake-candidates.json",
+      "provenance/blake3-user-simd.json"
+    ]
+  },
+  "api": "Blake3DeriveKey::new(public_application_domain).derive_parts4(secret32_refs, user_id32_refs, output32_arrays)",
+  "protocol": "Each lane independently returns standard BLAKE3 derive_key(application_domain, secret32 || user_id32). Domain hashing is the existing checked new(context) path; no arbitrary context-word importer is exposed.",
+  "changes": [
+    "Add typed derive_parts4 method to existing public context. Decode eight little-endian context words into hot local state, with no four-copied context carrier.",
+    "Move the existing typed-loader/state/seven-round body to one inline(always) helper. Fixed example passes its checked constant words; dynamic method passes checked new(context) words. Source ARX and flags stay identical.",
+    "Existing generic derive4(dataSlices) body is byte-for-byte identical to imported root source; generic controls are retained.",
+    "No secret-state/result retained in public context. Existing secret vector-buffer erasure remains unchanged. No secret-value branches or lookups.",
+    "Add distinct-secret/shared-master domain-in-call-direct-parts-simd4 fixture modes using identical four-Vec layout/raw inputs. Construct/drop public context once inside run and handle actual scalar tails with that same context."
+  ],
+  "validation": {
+    "hash_tests": 19,
+    "focused_fixture_and_generic_control_tests": 9,
+    "jobs": 4,
+    "native_cache_MiB": 28,
+    "root_lock_edges": true,
+    "contexts_bytes": [
+      0,
+      16,
+      63,
+      64,
+      129
+    ],
+    "additional_context": "com.example.application user-key purpose v1",
+    "checks": [
+      "Four full outputs against upstream portable stream, upstream derive_key and unchanged generic derive4",
+      "Changed secrets/IDs on next call under each arbitrary application context",
+      "Existing fixed example bit-by-bit and lane-independence tests",
+      "All100 complete outputs and unique ID populations for distinct secret and shared master",
+      "Changed next-call100 rows, tail counts1/3/4/7 and capacity500",
+      "New contextual fixtures match existing generic domain-in-call cohort checksums and all upstream full-output checks"
+    ],
+    "wasm": "No Wasm/PocketIC execution in this private lane; both refactored fixed and contextual paths need root canonical qualification."
+  },
+  "new_grouped_cases": [
+    "user-key.blake3-derive.distinct-secret.domain-in-call-direct-parts-simd4",
+    "user-key.blake3-derive.shared-master.domain-in-call-direct-parts-simd4"
+  ],
+  "generic_pair_ids": [
+    "user-key.blake3-derive.distinct-secret.domain-in-call-simd4",
+    "user-key.blake3-derive.shared-master.domain-in-call-simd4"
+  ],
+  "integration": "Cherry-pick only the final feature commit, not bootstrap source imports. Add two IDs to root grouped policy; existing leaf registration already includes its cases. No manifest/lockfile/SDK or central registry change included.",
+  "source_sha256": {
+    "src/blake_candidates.rs": "5d744aa2eaa3d2a118f7808167041690424103f51d0476b09a0cbb57939e0e5b",
+    "src/blake_candidates/user_derive4.rs": "a4ed1f6ed6d15857c2727f76baf18e1a6f8d36f5cdc34f8a54e02ead9cc83336",
+    "src/blake_candidates/user_derive4/tests.rs": "0e64946240ef749bd4b0b87c0b2dcf0727a35f9e14e836990c3608f83035aee9"
+  },
+  "generic_derive4_body_sha256": "4078847d5b17af1477727534cf6efcc9840008bfe16e206b09b6fdffb013cedd"
+}

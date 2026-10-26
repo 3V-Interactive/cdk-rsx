@@ -68,6 +68,14 @@ the core error. Full fallback rechecks every record and every supplied hint.
 its work and the additional 32 or 64 bytes per record belong to the protocol cost.
 The hint API is public-input only and has no signing or secret-arithmetic path.
 
+The optional `wasm-msm-simd` feature exposes the separate public
+[`simd_msm`](src/simd_msm.rs) experiment. It batches four independent bucket
+updates and bucket-sum streams using the existing Wasm SIMD128 field primitive;
+standard transcript coefficients and raw/hint validation remain identical.
+Caller-owned affine/GLV scratch is rebuilt each call and adds to admission,
+preparation and page costs. [Design and scope](SIMD128-EXPERIMENT.md) separate
+the native oracle evidence from actual IC qualification.
+
 `verify_bip340_batch` derives weights from a complete ordered, length-framed
 transcript using tagged SHA256 and ChaCha20 rejection sampling, with a1=1 and
 remaining weights in 1..n-1. The explicit `verify_bip340_batch_randomized` variant

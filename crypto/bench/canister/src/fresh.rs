@@ -14,6 +14,7 @@ const POLICY: LowSPolicy = LowSPolicy::RequireLowS;
 // Backend0: direct GLV.1: fresh native table per record.2: diagnostic reuse
 // within this call only.3/4/5: checked-hint arithmetic/placement candidates.
 //6..11: fresh batch/packed Q preparation.12..15: fresh packed Q5 with G8/10/12/14.
+//16..19 vary fresh Q width;20/21 use public SIMD128 fixed/dense G12 equations.
 pub(crate) fn verify(items: &[FreshEcdsaItem], backend: u8, control: bool) -> FreshEcdsaReport {
     let mut report = FreshEcdsaReport {
         ok: false,
@@ -33,8 +34,8 @@ pub(crate) fn verify(items: &[FreshEcdsaItem], backend: u8, control: bool) -> Fr
         fallback_used: false,
         body_instructions: 0,
     };
-    if items.is_empty() || items.len() > 500 || backend > 19 {
-        report.error = "fresh verification requires 1..500 records and backend 0..19".into();
+    if items.is_empty() || items.len() > 500 || backend > 21 {
+        report.error = "fresh verification requires 1..500 records and backend 0..21".into();
         return report;
     }
     if backend == 15 && !cfg!(feature = "generator-window14") {
@@ -72,7 +73,9 @@ pub(crate) fn verify(items: &[FreshEcdsaItem], backend: u8, control: bool) -> Fr
                 2
             };
             report.fallback_used = true;
-            if backend >= 16 {
+            if backend >= 20 {
+                batch::simd4::fallback(items, backend, &mut verified, &mut errors, &mut built);
+            } else if backend >= 16 {
                 batch::qwindow::fallback(items, backend, &mut verified, &mut errors, &mut built);
             } else {
                 let fallback = match backend {

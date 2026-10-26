@@ -1,0 +1,14 @@
+[package]
+name = "simd-ecdsa-readonly-probe"
+version = "0.0.0"
+edition = "2024"
+[workspace]
+[dependencies]
+k256 = { path = "/srv/shared/code/newstack/playground/crypto-lanes-20261025-r4/ecdsa_simd/crypto/algo/secp256k1/vendor/k256", default-features = false, features = ["arithmetic","sha256"] }
+secp = { package = "cdk-rsx-crypto-secp256k1", path = "/srv/shared/code/newstack/playground/crypto-lanes-20261025-r4/ecdsa_simd/crypto/algo/secp256k1" }
+[profile.dev]
+opt-level = 2
+debug = 0
+incremental = false
+debug-assertions = true
+overflow-checks = true

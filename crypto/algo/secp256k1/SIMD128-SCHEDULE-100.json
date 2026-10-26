@@ -1,0 +1,19 @@
+{
+  "scope": "Static recoding/scheduling counts for exactly 100 saved public equations, not native/IC instruction timing. Mixed dispatch counts include identity/exceptional fast paths; actual formulas may be skipped.",
+  "corpus_sha256": "1c45787181aafb28e97643aef43160037bc791e8f124416e754ad11661d1f177",
+  "glv_source_sha256": "cfad0cf1d77e5398235bb7bdcc406949f8b45df8aa70a243641a592e4941ea0d",
+  "records": 100,
+  "width_g": 12,
+  "width_q": 5,
+  "nonzero_g_digits": 2042,
+  "nonzero_q_digits": 4364,
+  "active_mixed_lane_jobs": 6406,
+  "point4_double_dispatches_each_schedule": 3225,
+  "fixed_mixed_dispatches": 5053,
+  "fixed_lane_slots": 20212,
+  "fixed_mixed_occupancy": 0.3169404314268751,
+  "dense_mixed_dispatches": 1784,
+  "dense_lane_slots": 7136,
+  "dense_mixed_occupancy": 0.8977017937219731,
+  "dense_mixed_dispatch_reduction": 0.6469424104492381
+}

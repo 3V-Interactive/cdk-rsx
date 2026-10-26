@@ -1,0 +1,93 @@
+{
+  "baseline": "9e0481d2930381d9888da50e76264aa315b3ad21",
+  "feature": "cdk-rsx-crypto-mlkem/simd128",
+  "default_enabled": false,
+  "sources": [
+    {
+      "role": "kyber",
+      "source": "https://raw.githubusercontent.com/pq-crystals/kyber/3edd5af5991927164edd4aacebfcbee00b8064e7/ref/reduce.c",
+      "sha256": "5cdb0497f5eaaab41709a35719596435c661a21620e9b42e8cb9deb44bfc510a",
+      "commit": "3edd5af5991927164edd4aacebfcbee00b8064e7"
+    },
+    {
+      "role": "kyber_simd",
+      "source": "https://raw.githubusercontent.com/pq-crystals/kyber/3edd5af5991927164edd4aacebfcbee00b8064e7/avx2/fq.inc",
+      "sha256": "54d487750c18f447b19a1df0da79924f231e20b0a3c10bb2348c520d724450b0",
+      "commit": "3edd5af5991927164edd4aacebfcbee00b8064e7"
+    },
+    {
+      "role": "neon",
+      "source": "https://raw.githubusercontent.com/neon-ntt/neon-ntt/93c21650ceccb8b948332708cda1f2bca110c7e1/kyber768/ntt/__asm_NTT.S",
+      "sha256": "63ad11255ab5e4ae2892ab32b4e4ebf1745f4325c3b77590e171b1bae54a61c8"
+    },
+    {
+      "role": "wasm",
+      "source": "https://raw.githubusercontent.com/xero/leviathan-crypto/320637c821dd36faee5e685f5cb3be74d3093b32/src/asm/mlkem/ntt_simd.ts",
+      "sha256": "bdab02f3701ac4ab66ff47879253cac6c4789f0f87cbf615b22ee156f5f270b1"
+    }
+  ],
+  "specification": "https://csrc.nist.gov/pubs/fips/203/final",
+  "research_papers": [
+    "https://doi.org/10.32604/csse.2023.035064",
+    "https://eprint.iacr.org/2021/986"
+  ],
+  "license": {
+    "wasm_mapping_research": "MIT; notice retained as vendor/fips203/LICENSE-SIMD128-MIT",
+    "source": "https://raw.githubusercontent.com/xero/leviathan-crypto/320637c821dd36faee5e685f5cb3be74d3093b32/LICENSE",
+    "sha256": "e78faa2c7fb5e14c21ea3814d0c437710523fecb22f25462c19547e868e548cf",
+    "kyber_reference": "CC0 or Apache-2.0",
+    "neon_research": "CC0 or MIT; no assembly copied"
+  },
+  "local_changes": [
+    "New Rust packed8 canonical-coefficient mapping of FIPS203 algorithms9--12 and the reference Montgomery quotient. Public twiddles pre-multiplyR=65536; coefficients/encodings retain canonical representation.",
+    "Wasm lane operations explicitly use existing SIMD128 i16 low products, signed widening extmul, signed32 shift/subtract, signed saturation narrowing and fixed shuffles. Native uses an exact lane model. No i64 vector multiply or new instructions.",
+    "All7 NTT/inverse stages are vectorized. Final inverse scale is512=3303*R mod3329, preserving canonical output; no Montgomery residue is serialized.",
+    "The field quotient remains the reference(p-t*q)/65536 with signedlow16t. Saturating narrowing is exact because its input is in(-q,q); canonical correction maps into[0,q).",
+    "Only bounded16-byte loads/stores and compile-time feature entry require unsafe; Z is transparentu16. Existing hash, validation, re-encryption and constant-time rejection selection remain unchanged.",
+    "Added independent integer-oracle random/basis polynomial tests and exhaustive3329^2 operand-pair checks; dedicated leaf delegates unchanged complete100-record fixture and all full-output checks.",
+    "Separate q15 feature replaces widening Montgomery reduction with Q15(p)-Q15(t*q), followed by exact halving. Since p-t*q is a multiple of65536, the identical rounding offset cancels exactly; both products and the doubled quotient remain within nonsaturating/no-overflow ranges. Exhaustive all3329^2 domain and full FIPS/KEM/cohort checks run independently for this feature. No relaxed SIMD or arithmetic-schema change."
+  ],
+  "registry_proposal": {
+    "leaf": "crypto/bench/cases/src/mlkem_simd.rs",
+    "integration": [
+      "mod mlkem_simd;",
+      "out.extend(mlkem_simd::cases());"
+    ],
+    "feature_argument": "--features cdk-rsx-crypto-mlkem/simd128",
+    "root_registry_changed": false
+  },
+  "gas_advisor": {
+    "source": "/srv/shared/ic/rs/embedders/src/wasm_utils/instrumentation.rs",
+    "sha256": "da5f8f0637fe34d611755b5d89d6497458846aa15f8f9f148fa28318592c02da",
+    "weights": {
+      "i16x8_mul": 1,
+      "i32x4_extmul_low_i16x8": 2,
+      "i32x4_extmul_high_i16x8": 2,
+      "i16x8_q15mulr_sat_s": 1,
+      "i16x8_narrow_i32x4_s": 1,
+      "i32x4_mul": 2,
+      "i16x8_shift": 2,
+      "immediate_shuffle": 3,
+      "v128_load_store": 2
+    }
+  },
+  "qualification": "Native lane-model evidence only; actual Wasm execution, compiled constant-time and total IC instructions/pages/preparation remain pending root qualification.",
+  "optional_feature": "cdk-rsx-crypto-mlkem/simd128-q15",
+  "q15_proof": {
+    "R": 65536,
+    "q": 3329,
+    "QINV": -3327,
+    "R2": 1353,
+    "p_max": 11075584,
+    "tq_abs_max": 109084672,
+    "identity": "p-t*q=k*65536 implies floor((p+16384)/32768)-floor((t*q+16384)/32768)=2*k",
+    "doubled_quotient_abs_bound_exclusive": 6658,
+    "positive_inverse_subtraction": true,
+    "odd_factor_assumption": false,
+    "source_estimate_gas_excluding_loads_constants_control": {
+      "widening": 20,
+      "q15": 10
+    },
+    "same_static_tables": true
+  }
+}

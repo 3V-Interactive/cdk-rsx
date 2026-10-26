@@ -8,7 +8,8 @@ export const BACKENDS = Object.freeze({direct: 0, native: 1, 'native-call-reuse'
   'batch-native': 6, 'batch-jacobian': 7, 'batch-window8': 8,
   'packed-native': 9, 'packed-jacobian': 10, 'packed-window8': 11,
   'packed-gwindow8': 12, 'packed-gwindow10': 13, 'packed-gwindow12': 14,
-  'packed-q3-g8': 16, 'packed-q4-g8': 17, 'packed-q5-g8': 18, 'packed-q6-g8': 19});
+  'packed-q3-g8': 16, 'packed-q4-g8': 17, 'packed-q5-g8': 18, 'packed-q6-g8': 19,
+  'packed-simd4-fixed-g12': 20, 'packed-simd4-dense-g12': 21});
 
 /** Recheck archived/reused client inputs independently before starting IC. */
 export function validateCorpus(corpus, count, selected) {
@@ -61,7 +62,8 @@ export function validateFresh(reply, population, count, pattern, backend, {contr
     assert.equal(reply.item_errors[index], !control && pattern === 'wrong-hint' ? 1 : 0, `record${index} error`);
   }
   const qwindow = backend >= 16 && backend <= 19;
-  const built = backend === 0 || control || qwindow && pattern === 'wrong-hint' ? 0
+  const simd4 = backend === 20 || backend === 21;
+  const built = backend === 0 || control || (qwindow || simd4) && pattern === 'wrong-hint' ? 0
     : backend === 2 && population !== 'many-keys-distinct' ? 1 : count;
   assert.equal(reply.native_tables_built, built);
   assert.equal(reply.within_call_key_reuses, backend === 2 && !control && population !== 'many-keys-distinct' ? count - 1 : 0);
@@ -72,6 +74,7 @@ export function validateFresh(reply, population, count, pattern, backend, {contr
   if (batch) {assert.ok(reply.batch_workspace_capacity >= Math.min(count, 100) && reply.batch_workspace_capacity <= 100); assert.ok(BigInt(reply.batch_workspace_bytes) > 0n);
     if (backend >= 12 && backend <= 15) assert.equal(reply.batch_workspace_capacity, 100, 'wide-G call-local scratch capacity');
     if (qwindow) assert.equal(reply.batch_workspace_capacity, 100, 'Q-window call-local scratch capacity');
+    if (simd4) assert.equal(reply.batch_workspace_capacity, 100, 'SIMD call-local scratch capacity');
     assert.equal(reply.batch_completed_tiles, pattern === 'wrong-hint' ? 0 : Math.ceil(count / reply.batch_workspace_capacity));}
   else {assert.equal(reply.batch_workspace_capacity, 0); assert.equal(BigInt(reply.batch_workspace_bytes), 0n); assert.equal(reply.batch_completed_tiles, 0);}
 }

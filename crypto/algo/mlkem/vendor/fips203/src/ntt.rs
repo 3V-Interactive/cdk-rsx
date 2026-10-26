@@ -1,6 +1,18 @@
 use crate::types::Z;
 use crate::{Q, ZETA};
 
+// This optional leaf uses only the IC's existing Wasm SIMD128 instruction set.
+// Its only unsafe operations are fixed-width bounded loads/stores and entry
+// into a compile-time selected target-feature function.
+#[cfg(feature = "simd128")]
+#[allow(unsafe_code)]
+mod simd128;
+
+#[cfg(feature = "simd128")]
+pub(crate) use simd128::{multiply_ntts_acc, ntt, ntt_inv};
+
+
+
 
 /// Algorithm 9 `NTT(f)` on page 26.
 /// Computes the Number Theoretic Transform (NTT) representation `f_hat` of the given polynomial `f ∈ R_q`.
@@ -11,6 +23,7 @@ use crate::{Q, ZETA};
 /// Computed in place: `f_hat` holds `f` on entry and `f_hat` on return. Returning nothing by value
 /// leaves no copy of a secret input or output behind (FIPS 203 §3.3).
 #[allow(clippy::module_name_repetitions)]
+#[cfg(not(feature = "simd128"))]
 pub(crate) fn ntt(f_hat: &mut [Z; 256]) {
     //
     // 1: f_hat ← f    ▷ in place, see above
@@ -63,6 +76,7 @@ pub(crate) fn ntt(f_hat: &mut [Z; 256]) {
 ///
 /// Computed in place: `f` holds `f_hat` on entry and `f` on return, for the same reason as `ntt`.
 #[allow(clippy::module_name_repetitions)]
+#[cfg(not(feature = "simd128"))]
 pub(crate) fn ntt_inv(f: &mut [Z; 256]) {
     //
     // 1: f ← f_hat    ▷ in place, see above
@@ -123,6 +137,7 @@ pub(crate) fn ntt_inv(f: &mut [Z; 256]) {
 ///
 /// Accumulating in place means no product is held in a temporary or returned by value, so no
 /// copy of one is left behind (FIPS 203 §3.3).
+#[cfg(not(feature = "simd128"))]
 pub(crate) fn multiply_ntts_acc(h_hat: &mut [Z; 256], f_hat: &[Z; 256], g_hat: &[Z; 256]) {
     //
     // 1: for (i ← 0; i < 128; i ++)
@@ -149,6 +164,7 @@ pub(crate) fn multiply_ntts_acc(h_hat: &mut [Z; 256], f_hat: &[Z; 256], g_hat: &
 /// Input: `γ ∈ Z_q`    ▷ Defines the modulus `X^2 - γ`
 /// Output: `(c0, c1)` where `c0, c1 ∈ Z_q`    ▷ Coefficients of the resulting product polynomial
 #[must_use]
+#[cfg(not(feature = "simd128"))]
 pub(crate) fn base_case_multiply(a0: Z, a1: Z, b0: Z, b1: Z, gamma: Z) -> (Z, Z) {
     // 1: c0 ← a0 · b0 + a1 · b1 · γ    ▷ steps 1-2 done modulo q
     let c0 = a0.base_mul(a1, b0, b1, gamma);
@@ -178,6 +194,7 @@ const fn gen_zeta_table() -> [Z; 256] {
     result
 }
 
+#[cfg(not(feature = "simd128"))]
 pub(crate) static ZETA_TABLE: [Z; 256] = gen_zeta_table();
 
 

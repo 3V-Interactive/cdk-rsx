@@ -1,6 +1,8 @@
 # Crypto building blocks
 
 Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
+The [SIMD128 batch report](research/benchmarks/2026-10-26-simd128-batches.md)
+compares matched curve-verification controls, including preparation and page fees.
 For deterministic user secrets, use [BLAKE3 derive-key](algo/hash/USER-KDF.md).
 This derives keys from existing secret material; X25519 remains the separate
 public-key agreement step.

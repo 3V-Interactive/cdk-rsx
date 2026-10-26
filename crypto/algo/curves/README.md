@@ -67,6 +67,68 @@ No IC performance improvement is implied by native tests or these layout sizes.
 
 ## Source and backend variants
 
+The opt-in `wasm-simd128-verify` feature adds strict `verify_strict_simd128`.
+Four records use independent lanes of actual Wasm SIMD128 field arithmetic:
+u32x4 radix25.5 limbs, exact unsigned widening products into two u64x2
+accumulators, and the established serial32 carry schedule. Each input still
+undergoes canonical A/R/S decoding, curve and small-order checks; every verdict
+uses its own uncofactored equation and retains strict singles' mixed-order
+policy. There is no aggregate equation or probabilistic acceptance.
+
+Keys and messages arrive as borrowed `VerificationItem` records. Each call
+constructs its temporary A tables and returns every `Result<bool, Error>`;
+malformed records do not bypass their neighbors. Native hosts execute the same
+formulas with checked scalar-vector arithmetic for correctness. The actual
+SIMD implementation uses existing IC SIMD128 instructions and requires no
+runtime or instruction-set extension. Signing and secret arithmetic dispatch
+remain unchanged.
+
+This four-record design differs from Dalek's x86 four-coordinate AVX2/AVX512
+formulas. Native x86 target flags do not enable Wasm SIMD. Exact widening
+products are intentional: the pinned IC cost table charges each widening half
+1 instruction unit, whereas i64x2.mul costs 4. Fixed groups can still waste lanes
+on different sparse NAF digits; basepoint gathering, carries, shuffles, loads,
+stores and page fees can erase an arithmetic saving. The benchmark feature
+`ed25519-simd128` adds matched fresh scalar and SIMD cohort cases, with common
+borrowed-descriptor allocation inside timing and all results checked afterward.
+The [matched Wasm64 qualification](ED25519-SIMD128.md) measured 21.17% fewer
+whole-call instructions for fixed groups and 24.64% fewer for dense scheduling
+at 100 distinct signers and 256-byte messages, including page charges. Dense
+scheduling also passed invalid/mixed and partial-group checks; tiny batches can
+cost more than scalar verification. These are staged-fixture measurements.
+
+The shared field source is in `backend/serial/wasm_simd128`; variable-time
+point/table scheduling stays in `edwards/simd128`. The four-lane A table is
+10,880 bytes plus NAF and arithmetic temporaries. Existing scalar basepoint
+constants are gathered at use; no extra generator table is installed.
+`SIMD128-SOURCE.json` records the primary Dalek/HWCD sources, bounds, adaptation
+limits and binary-matched IC cost-table provenance.
+
+`verify_strict_simd128_dense` is the separate 0..500-record scheduling control.
+At each bit it completes every doubling, packs nonzero A jobs into groups of
+four distinct record IDs, completes them, then does the same for B. All adds
+finish before the next bit begins. Completed coordinates survive between phases
+to preserve the original mixed-model multiplication count. This increases
+temporary storage and gather/scatter work while reducing inactive arithmetic
+lanes. Its explicit `strict-fresh.simd128-dense` case includes heap table
+construction and freeing inside timing. The workspace factory is separately
+marked `inline(never)` and creates Vec backings directly on the heap.
+
+At N=100 the dense control's array backing is 381,600 bytes, counting the common
+descriptor array, parsed equations and expected R, completed-point state,
+16-entry A tables, NAFs, job IDs and final points. Caller verdicts, Vec/Box
+metadata, allocator overhead, fixture inputs and stack frames are additional;
+this is not a measured live/peak allocation or page charge. The fixed-four
+control instead uses a bounded stack table per four records.
+
+The frozen [Wycheproof source receipt](tests/wycheproof/SOURCE.json) pins 210
+independent test cases. The native suite executes all 198 fixed-size records
+through both SIMD controls;
+the 12 wrong-length signatures reject at the typed-input boundary. Valid and
+invalid verdicts follow the source expectations. Acceptable cases must match
+the existing strict verifier exactly. No parser or acceptance policy is changed
+to accommodate a vector.
+
 The copied prepared forks pin curve25519-dalek 4.1.3 and ed25519-dalek 2.2.0, with
 BSD-3-Clause licenses. `vendor/*/upstream-source.json`, `exact.patch` and
 `PORT-SOURCE.json` retain published/copy provenance. `NEWSTACK.json` and

@@ -7,6 +7,8 @@
 pub mod ecdsa_explicit;
 pub mod msm;
 pub mod schnorr_hints;
+#[cfg(feature = "wasm-msm-simd")]
+pub mod simd_msm;
 
 use chacha20::{
     ChaCha20,

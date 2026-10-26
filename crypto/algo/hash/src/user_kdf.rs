@@ -1,15 +1,19 @@
-//! Fixed user-key protocols built from standard BLAKE3 modes.
+//! Fixed example user-key protocol built from standard BLAKE3 derive-key.
 //!
 //! Derive-key: `derive_key("rsx.user-key.v1", secret32 || user_id32)` -> 32 bytes.
 //! Both fields have exactly 32 bytes; the order and domain are protocol bytes.
 //! This is a new protocol, not RFC 5869 HKDF or an RFC 9180 HPKE key schedule.
-//! The keyed PRF below is a separate alternative for a uniformly random
-//! 32-byte master key, not a raw X25519 shared secret or password.
+//! Applications choose a globally unique application and purpose context;
+//! this fixed context names only this benchmark/example protocol.
 
-use crate::blake_candidates::{self, Blake3DeriveKey};
+use crate::blake_candidates::Blake3DeriveKey;
 use zeroize::Zeroize;
 
-/// Frozen public application domain, also used as the keyed PRF prefix.
+/// Direct four-user SIMD path for this fixed example domain and field widths.
+/// Each input pair remains an independent standard derive-key operation.
+pub use crate::blake_candidates::user_derive4::derive4;
+
+/// Frozen public benchmark/example domain; not a universal application namespace.
 pub const USER_KEY_DOMAIN: &str = "rsx.user-key.v1";
 
 /// Public output of `hash_derive_key_context(USER_KEY_DOMAIN)`. This is not
@@ -19,6 +23,7 @@ const USER_CONTEXT_KEY: [u8; 32] = [
     0xf8, 0x5e, 0x5c, 0x6c, 0x20, 0x4c, 0x94, 0x67, 0x25, 0x5b, 0xcd, 0x2b, 0x34, 0x68, 0xef, 0x50,
 ];
 
+/// Intentional generic algorithm reference for benchmark and control use.
 /// Retains only the public domain context. No user secret or result is cached.
 pub struct Blake3UserKey(Blake3DeriveKey);
 
@@ -43,8 +48,8 @@ impl Blake3UserKey {
         output
     }
 
-    /// Four independent users, with four exact 64-byte stack inputs and
-    /// caller-owned output slots. Wasm uses the existing four-lane SIMD kernel.
+    /// Generic four-user control, with four exact 64-byte stack inputs and
+    /// caller-owned output slots. The direct fast path is the free [`derive4`].
     pub fn derive4(
         &self,
         secrets: [&[u8; 32]; 4],
@@ -73,53 +78,6 @@ pub fn blake3_user_key_fresh(secret: &[u8; 32], user_id: &[u8; 32]) -> [u8; 32] 
     output
 }
 
-const PRF_MESSAGE_LEN: usize = USER_KEY_DOMAIN.len() + 32;
-const _: () = assert!(PRF_MESSAGE_LEN == 47);
-
-/// A distinct keyed-BLAKE3 PRF protocol: `keyed_hash(uniform_master32,
-/// "rsx.user-key.v1" || user_id32)` -> 32 bytes. The key must already be
-/// uniformly random; this function is not an extractor for raw DH material.
-pub fn blake3_uniform_master_user_prf(master: &[u8; 32], user_id: &[u8; 32]) -> [u8; 32] {
-    let mut block = [0; 64];
-    block[..USER_KEY_DOMAIN.len()].copy_from_slice(USER_KEY_DOMAIN.as_bytes());
-    block[USER_KEY_DOMAIN.len()..PRF_MESSAGE_LEN].copy_from_slice(user_id);
-    let mut cv =
-        core::array::from_fn(|i| u32::from_le_bytes(master[i * 4..i * 4 + 4].try_into().unwrap()));
-    // Standard KEYED_HASH | CHUNK_START | CHUNK_END | ROOT, one short block.
-    blake3::platform::Platform::detect().compress_in_place(
-        &mut cv,
-        &block,
-        PRF_MESSAGE_LEN as u8,
-        0,
-        16 | 1 | 2 | 8,
-    );
-    let mut output = [0; 32];
-    for (word, dest) in cv.iter().zip(output.chunks_exact_mut(4)) {
-        dest.copy_from_slice(&word.to_le_bytes());
-    }
-    cv.zeroize();
-    output
-}
-
-/// Four standard keyed-BLAKE3 PRFs under one uniformly random master. No
-/// key-equivalent context survives this operation; every output is retained.
-pub fn blake3_uniform_master_user_prf4(
-    master: &[u8; 32],
-    user_ids: [&[u8; 32]; 4],
-    outputs: &mut [[u8; 32]; 4],
-) {
-    let mut messages = [[0; PRF_MESSAGE_LEN]; 4];
-    for i in 0..4 {
-        messages[i][..USER_KEY_DOMAIN.len()].copy_from_slice(USER_KEY_DOMAIN.as_bytes());
-        messages[i][USER_KEY_DOMAIN.len()..].copy_from_slice(user_ids[i]);
-    }
-    blake_candidates::blake3_keyed_hash4(
-        [master; 4],
-        messages.each_ref().map(|block| block.as_slice()),
-        outputs,
-    );
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -131,12 +89,6 @@ mod tests {
         let mut state = blake3::Hasher::new_derive_key_portable(USER_KEY_DOMAIN);
         // Independent streaming call shape exercises the exact 32/32 split.
         state.update(&material[..32]).update(&material[32..]);
-        *state.finalize().as_bytes()
-    }
-
-    fn prf_reference(master: &[u8; 32], id: &[u8; 32]) -> [u8; 32] {
-        let mut state = blake3::Hasher::new_keyed_portable(master);
-        state.update(USER_KEY_DOMAIN.as_bytes()).update(id);
         *state.finalize().as_bytes()
     }
 
@@ -153,7 +105,7 @@ mod tests {
     }
 
     #[test]
-    fn every_secret_and_user_id_bit_matches_standard_modes() {
+    fn every_secret_and_user_id_bit_matches_standard_derive_key() {
         let fixed = Blake3UserKey::fixed_public_domain();
         let in_call = Blake3UserKey::prepare_public_domain();
         for bit in 0..=256 {
@@ -184,15 +136,6 @@ mod tests {
             for lane in 0..4 {
                 assert_eq!(outputs[lane], reference(&secrets[lane], &ids[lane]));
             }
-            let master = secrets[0];
-            blake3_uniform_master_user_prf4(&master, ids.each_ref(), &mut outputs);
-            for lane in 0..4 {
-                assert_eq!(outputs[lane], prf_reference(&master, &ids[lane]));
-                assert_eq!(
-                    blake3_uniform_master_user_prf(&master, &ids[lane]),
-                    outputs[lane]
-                );
-            }
         }
     }
 
@@ -205,9 +148,5 @@ mod tests {
         id[31] ^= 1;
         assert_ne!(original, key.derive(&secret, &id));
         assert_ne!(original, key.derive(&[0x29; 32], &secret));
-        assert_ne!(
-            original,
-            blake3_uniform_master_user_prf(&secret, &[0x29; 32])
-        );
     }
 }

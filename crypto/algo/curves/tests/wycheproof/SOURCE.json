@@ -1,0 +1,14 @@
+{
+  "source": "https://github.com/C2SP/wycheproof",
+  "revision": "d17cc89fa5c8f4f4d378b5385ebf75da5d0926c9",
+  "source_path": "testvectors_v1/ed25519_test.json",
+  "source_sha256": "ea80ffebac085e21cb9d3e903e7fa2b448d96702da5b31f061d0b83b430b74b3",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE",
+  "derived_file": "cases.rs",
+  "derived_sha256": "91cd18b7ceec2ac8bde5e788d455136b4d3fde43d80cedf06a7ae83f51d99df4",
+  "test_count": 210,
+  "fixed_size_primitive_records": 198,
+  "public_interface_length_rejections": 12,
+  "policy": "valid cases must pass; invalid cases must reject. Acceptable cases are compared exactly with the existing strict verifier without changing its policy. Wrong-length signatures reject before the fixed-array primitive; they are not reported as SIMD arithmetic checks."
+}

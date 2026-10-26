@@ -15,6 +15,7 @@ temporary buffers when a streaming or in-place construction suffices.
 | `hpke` | DHKEM and HPKE compositions |
 | `rsa` | RSA-PSS-3072 fixed-exponent verification |
 | `mlkem` | ML-KEM-512/768 |
+| [`saber`](saber/README.md) | LightSABER/SABER KEMs, scalar and SIMD128 polynomial backends |
 | `fourq` | Research-only FourQ ECDH |
 
 The [TODO](../TODO.md) records unimplemented variants. Empty scaffolds are not

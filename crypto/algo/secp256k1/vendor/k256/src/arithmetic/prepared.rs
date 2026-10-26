@@ -306,3 +306,6 @@ impl ProjectivePoint {
         acc
     }
 }
+
+mod simd4;
+pub use simd4::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};

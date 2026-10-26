@@ -1,0 +1,411 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+//! Public four-lane radix-26 field arithmetic. The interleaved multiplication
+//! schedule is mechanically widened from pinned RustCrypto k256 0.13.4
+//! field_10x26.rs; no unrestricted convolution coefficient is folded early.
+use super::lanes::{Wide, Word};
+
+/// Four independent public secp256k1 field elements in ten limb vectors.
+///
+/// This is variable-time verification scratch, never secret-key arithmetic.
+/// Addition sums magnitudes, negate(m) requires actual magnitude <=m, and
+/// multiplication/squaring require each input magnitude <=8. Their output
+/// magnitude is one. Normalization follows the same bounds as k256 10x26.
+#[derive(Clone, Copy)]
+pub struct PublicField4(pub(super) [Word; 10]);
+
+impl PublicField4 {
+    /// Whether this artifact uses existing Wasm SIMD128 intrinsics.
+    pub const fn uses_wasm_simd128() -> bool {
+        cfg!(all(target_family = "wasm", target_feature = "simd128"))
+    }
+    /// Four zero lanes.
+    pub fn zero() -> Self {
+        Self([Word::splat(0); 10])
+    }
+    /// Four multiplicative identity lanes.
+    pub fn one() -> Self {
+        let mut v = Self::zero();
+        v.0[0] = Word::splat(1);
+        v
+    }
+    /// Decode four canonical field encodings. Reject every value >=p.
+    pub fn from_canonical_bytes(values: &[[u8; 32]; 4]) -> Option<Self> {
+        const P: [u8; 32] = [
+            255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
+            255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 254, 255, 255, 252, 47,
+        ];
+        if values.iter().any(|v| v >= &P) {
+            return None;
+        }
+        Some(Self::from_bytes_unchecked(values))
+    }
+    pub(super) fn from_bytes_unchecked(values: &[[u8; 32]; 4]) -> Self {
+        let limbs = values.map(|v| PublicField1::from_bytes(&v));
+        Self(core::array::from_fn(|i| {
+            Word::from(core::array::from_fn(|lane| limbs[lane].0[i]))
+        }))
+    }
+    /// Pack four opaque public field lanes, preserving their magnitudes.
+    pub fn from_lanes(values: &[PublicField1; 4]) -> Self {
+        Self(core::array::from_fn(|i| {
+            Word::from(core::array::from_fn(|lane| values[lane].0[i]))
+        }))
+    }
+    /// Unpack every lane without canonical encoding or reduction.
+    pub fn to_lanes(&self) -> [PublicField1; 4] {
+        let limbs = self.0.map(Word::array);
+        core::array::from_fn(|lane| PublicField1(core::array::from_fn(|i| limbs[i][lane])))
+    }
+    /// Canonical big-endian encodings of every lane.
+    pub fn to_canonical_bytes(&self) -> [[u8; 32]; 4] {
+        let v = self.normalize();
+        let limbs = v.0.map(Word::array);
+        core::array::from_fn(|lane| {
+            PublicField1(core::array::from_fn(|i| limbs[i][lane])).to_bytes()
+        })
+    }
+    /// Limb-wise addition; caller maintains the documented magnitude bound.
+    #[inline(always)]
+    pub fn add(&self, b: &Self) -> Self {
+        Self(core::array::from_fn(|i| self.0[i] + b.0[i]))
+    }
+    /// Add a multiple of p and subtract self; magnitude must bound self.
+    #[inline(always)]
+    pub fn negate(&self, magnitude: u32) -> Self {
+        debug_assert!(magnitude <= 31);
+        let constants = [
+            0x3fffc2f, 0x3ffffbf, 0x3ffffff, 0x3ffffff, 0x3ffffff, 0x3ffffff, 0x3ffffff, 0x3ffffff,
+            0x3ffffff, 0x3fffff,
+        ];
+        Self(core::array::from_fn(|i| {
+            Word::splat(constants[i] * 2 * (magnitude + 1)) - self.0[i]
+        }))
+    }
+    /// Multiply every limb by a small integer, scaling the magnitude.
+    #[inline(always)]
+    pub fn mul_small(&self, n: u32) -> Self {
+        Self(self.0.map(|v| v.mul_small(n)))
+    }
+    #[inline(always)]
+    fn correction(&self, x: Word) -> Self {
+        let mut t = self.0;
+        t[0] = t[0] + x.mul_small(977);
+        t[1] = t[1] + x.shl(6);
+        for i in 0..9 {
+            t[i + 1] = t[i + 1] + (t[i] >> 26);
+            t[i] = t[i] & Word::splat(0x3ffffff);
+        }
+        Self(t)
+    }
+    /// Reduce the magnitude to one, permitting a representative >=p.
+    #[inline(always)]
+    pub fn normalize_weak(&self) -> Self {
+        let mut t = *self;
+        let x = t.0[9] >> 22;
+        t.0[9] = t.0[9] & Word::splat(0x3fffff);
+        t.correction(x)
+    }
+    /// Canonically reduce all four lanes modulo p.
+    #[inline(always)]
+    pub fn normalize(&self) -> Self {
+        let t = self.normalize_weak();
+        let mut middle = t.0[2];
+        for i in 3..9 {
+            middle = middle & t.0[i];
+        }
+        let carry = (t.0[1] + Word::splat(64) + ((t.0[0] + Word::splat(977)) >> 26))
+            .gt(Word::splat(0x3ffffff));
+        let overflow = (t.0[9] >> 22).gt(Word::splat(0))
+            | (t.0[9].eq(Word::splat(0x3fffff)) & middle.eq(Word::splat(0x3ffffff)) & carry);
+        let mut corrected = t.correction(Word::splat(1));
+        corrected.0[9] = corrected.0[9] & Word::splat(0x3fffff);
+        Self::select_word(&t, &corrected, overflow)
+    }
+    #[inline(always)]
+    pub(super) fn zero_word(&self) -> Word {
+        let t = self.normalize_weak();
+        let mut z0 = Word::splat(0);
+        for v in t.0 {
+            z0 = z0 | v;
+        }
+        let mut z1 = (t.0[0] ^ Word::splat(0x3d0)) & (t.0[1] ^ Word::splat(0x40));
+        for i in 2..9 {
+            z1 = z1 & t.0[i];
+        }
+        z1 = z1 & (t.0[9] ^ Word::splat(0x3c00000));
+        z0.eq(Word::splat(0)) | z1.eq(Word::splat(0x3ffffff))
+    }
+    /// Bit i is set exactly when lane i represents zero modulo p.
+    #[inline(always)]
+    pub fn zero_mask(&self) -> u8 {
+        self.zero_word().bits()
+    }
+    /// Choose b for each set mask bit and a otherwise.
+    #[inline(always)]
+    pub fn select(a: &Self, b: &Self, mask: u8) -> Self {
+        Self::select_word(a, b, Word::mask(mask))
+    }
+    #[inline(always)]
+    pub(super) fn select_word(a: &Self, b: &Self, mask: Word) -> Self {
+        Self(core::array::from_fn(|i| Word::select(a.0[i], b.0[i], mask)))
+    }
+    #[inline(always)]
+    fn mul_inner(&self, rhs: &Self) -> Self {
+        let m = 0x3FFFFFFu64;
+        let rr0 = 0x3D10u64;
+        let rr1 = 0x400u64;
+
+        let a0 = self.0[0];
+        let a1 = self.0[1];
+        let a2 = self.0[2];
+        let a3 = self.0[3];
+        let a4 = self.0[4];
+        let a5 = self.0[5];
+        let a6 = self.0[6];
+        let a7 = self.0[7];
+        let a8 = self.0[8];
+        let a9 = self.0[9];
+
+        let b0 = rhs.0[0];
+        let b1 = rhs.0[1];
+        let b2 = rhs.0[2];
+        let b3 = rhs.0[3];
+        let b4 = rhs.0[4];
+        let b5 = rhs.0[5];
+        let b6 = rhs.0[6];
+        let b7 = rhs.0[7];
+        let b8 = rhs.0[8];
+        let b9 = rhs.0[9];
+
+        let mut c: Wide;
+        let mut d: Wide;
+
+        d = a0 * b9
+            + a1 * b8
+            + a2 * b7
+            + a3 * b6
+            + a4 * b5
+            + a5 * b4
+            + a6 * b3
+            + a7 * b2
+            + a8 * b1
+            + a9 * b0;
+        let t9 = (d & m).narrow();
+        d >>= 26;
+
+        c = a0 * b0;
+        d +=
+            a1 * b9 + a2 * b8 + a3 * b7 + a4 * b6 + a5 * b5 + a6 * b4 + a7 * b3 + a8 * b2 + a9 * b1;
+        let u0 = (d & m).narrow();
+        d >>= 26;
+        c += (u0 * Word::splat(rr0 as u32));
+        let t0 = (c & m).narrow();
+        c >>= 26;
+        c += (u0 * Word::splat(rr1 as u32));
+
+        c += a0 * b1 + a1 * b0;
+        d += a2 * b9 + a3 * b8 + a4 * b7 + a5 * b6 + a6 * b5 + a7 * b4 + a8 * b3 + a9 * b2;
+        let u1 = (d & m).narrow();
+        d >>= 26;
+        c += (u1 * Word::splat(rr0 as u32));
+        let t1 = (c & m).narrow();
+        c >>= 26;
+        c += (u1 * Word::splat(rr1 as u32));
+
+        c += a0 * b2 + a1 * b1 + a2 * b0;
+        d += a3 * b9 + a4 * b8 + a5 * b7 + a6 * b6 + a7 * b5 + a8 * b4 + a9 * b3;
+        let u2 = (d & m).narrow();
+        d >>= 26;
+        c += (u2 * Word::splat(rr0 as u32));
+        let t2 = (c & m).narrow();
+        c >>= 26;
+        c += (u2 * Word::splat(rr1 as u32));
+
+        c += a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0;
+        d += a4 * b9 + a5 * b8 + a6 * b7 + a7 * b6 + a8 * b5 + a9 * b4;
+        let u3 = (d & m).narrow();
+        d >>= 26;
+        c += (u3 * Word::splat(rr0 as u32));
+        let t3 = (c & m).narrow();
+        c >>= 26;
+        c += (u3 * Word::splat(rr1 as u32));
+
+        c += a0 * b4 + a1 * b3 + a2 * b2 + a3 * b1 + a4 * b0;
+        d += a5 * b9 + a6 * b8 + a7 * b7 + a8 * b6 + a9 * b5;
+        let u4 = (d & m).narrow();
+        d >>= 26;
+        c += (u4 * Word::splat(rr0 as u32));
+        let t4 = (c & m).narrow();
+        c >>= 26;
+        c += (u4 * Word::splat(rr1 as u32));
+
+        c += a0 * b5 + a1 * b4 + a2 * b3 + a3 * b2 + a4 * b1 + a5 * b0;
+        d += a6 * b9 + a7 * b8 + a8 * b7 + a9 * b6;
+        let u5 = (d & m).narrow();
+        d >>= 26;
+        c += (u5 * Word::splat(rr0 as u32));
+        let t5 = (c & m).narrow();
+        c >>= 26;
+        c += (u5 * Word::splat(rr1 as u32));
+
+        c += a0 * b6 + a1 * b5 + a2 * b4 + a3 * b3 + a4 * b2 + a5 * b1 + a6 * b0;
+        d += a7 * b9 + a8 * b8 + a9 * b7;
+        let u6 = (d & m).narrow();
+        d >>= 26;
+        c += (u6 * Word::splat(rr0 as u32));
+        let t6 = (c & m).narrow();
+        c >>= 26;
+        c += (u6 * Word::splat(rr1 as u32));
+
+        c += a0 * b7 + a1 * b6 + a2 * b5 + a3 * b4 + a4 * b3 + a5 * b2 + a6 * b1 + a7 * b0;
+        d += a8 * b9 + a9 * b8;
+        let u7 = (d & m).narrow();
+        d >>= 26;
+        c += (u7 * Word::splat(rr0 as u32));
+        let d32 = d.narrow();
+        let t7 = (c & m).narrow();
+        c >>= 26;
+        c += (u7 * Word::splat(rr1 as u32));
+
+        c +=
+            a0 * b8 + a1 * b7 + a2 * b6 + a3 * b5 + a4 * b4 + a5 * b3 + a6 * b2 + a7 * b1 + a8 * b0;
+        d = d32.widen() + a9 * b9;
+        let u8 = (d & m).narrow();
+        d >>= 26;
+        c += (u8 * Word::splat(rr0 as u32));
+        let d32 = d.narrow();
+
+        let r3 = t3;
+        let r4 = t4;
+        let r5 = t5;
+        let r6 = t6;
+        let r7 = t7;
+
+        let r8 = (c & m).narrow();
+        c >>= 26;
+        c += (u8 * Word::splat(rr1 as u32));
+        c += (d32 * Word::splat(rr0 as u32)) + t9.widen();
+        let r9 = (c & (m >> 4)).narrow();
+        c >>= 22;
+        c += d * (rr1 << 4);
+
+        d = c * (rr0 >> 4) + t0.widen();
+        let r0 = (d & m).narrow();
+        d >>= 26;
+        let d32 = d.narrow();
+        d = d32.widen() + c * (rr1 >> 4) + t1.widen();
+        let r1 = (d & m).narrow();
+        d >>= 26;
+        let d32 = d.narrow();
+        d = d32.widen() + t2.widen();
+        let r2 = d.narrow();
+
+        Self([r0, r1, r2, r3, r4, r5, r6, r7, r8, r9])
+    }
+
+    /// Multiply four independent fields using widening SIMD products.
+    pub fn mul(&self, b: &Self) -> Self {
+        self.mul_inner(b)
+    }
+    /// Square four independent fields; the inlined schedule exposes symmetry.
+    pub fn square(&self) -> Self {
+        self.mul_inner(self)
+    }
+}
+
+/// One lane's normalized radix-26 public table coordinate.
+#[derive(Clone, Copy)]
+pub struct PublicField1(pub(super) [u32; 10]);
+impl PublicField1 {
+    /// Zero lane.
+    pub const ZERO: Self = Self([0; 10]);
+    /// Multiplicative identity lane.
+    pub const ONE: Self = Self([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    /// Decode one canonical lane; rejects values >=p.
+    pub fn from_canonical_bytes(bytes: &[u8; 32]) -> Option<Self> {
+        PublicField4::from_canonical_bytes(&[*bytes; 4]).map(|v| v.to_lanes()[0])
+    }
+    /// Canonical big-endian encoding of one lane.
+    pub fn to_canonical_bytes(&self) -> [u8; 32] {
+        PublicField4::from_lanes(&[*self; 4]).normalize().to_lanes()[0].to_bytes()
+    }
+    pub(super) fn from_bytes(bytes: &[u8; 32]) -> Self {
+        let w0 = (bytes[31] as u32)
+            | ((bytes[30] as u32) << 8)
+            | ((bytes[29] as u32) << 16)
+            | (((bytes[28] & 0x3) as u32) << 24);
+        let w1 = (((bytes[28] >> 2) as u32) & 0x3f)
+            | ((bytes[27] as u32) << 6)
+            | ((bytes[26] as u32) << 14)
+            | (((bytes[25] & 0xf) as u32) << 22);
+        let w2 = (((bytes[25] >> 4) as u32) & 0xf)
+            | ((bytes[24] as u32) << 4)
+            | ((bytes[23] as u32) << 12)
+            | (((bytes[22] & 0x3f) as u32) << 20);
+        let w3 = (((bytes[22] >> 6) as u32) & 0x3)
+            | ((bytes[21] as u32) << 2)
+            | ((bytes[20] as u32) << 10)
+            | ((bytes[19] as u32) << 18);
+        let w4 = (bytes[18] as u32)
+            | ((bytes[17] as u32) << 8)
+            | ((bytes[16] as u32) << 16)
+            | (((bytes[15] & 0x3) as u32) << 24);
+        let w5 = (((bytes[15] >> 2) as u32) & 0x3f)
+            | ((bytes[14] as u32) << 6)
+            | ((bytes[13] as u32) << 14)
+            | (((bytes[12] & 0xf) as u32) << 22);
+        let w6 = (((bytes[12] >> 4) as u32) & 0xf)
+            | ((bytes[11] as u32) << 4)
+            | ((bytes[10] as u32) << 12)
+            | (((bytes[9] & 0x3f) as u32) << 20);
+        let w7 = (((bytes[9] >> 6) as u32) & 0x3)
+            | ((bytes[8] as u32) << 2)
+            | ((bytes[7] as u32) << 10)
+            | ((bytes[6] as u32) << 18);
+        let w8 = (bytes[5] as u32)
+            | ((bytes[4] as u32) << 8)
+            | ((bytes[3] as u32) << 16)
+            | (((bytes[2] & 0x3) as u32) << 24);
+        let w9 = (((bytes[2] >> 2) as u32) & 0x3f)
+            | ((bytes[1] as u32) << 6)
+            | ((bytes[0] as u32) << 14);
+
+        Self([w0, w1, w2, w3, w4, w5, w6, w7, w8, w9])
+    }
+    pub(super) fn to_bytes(self) -> [u8; 32] {
+        let mut r = [0u8; 32];
+        r[0] = (self.0[9] >> 14) as u8;
+        r[1] = (self.0[9] >> 6) as u8;
+        r[2] = ((self.0[9] as u8 & 0x3Fu8) << 2) | ((self.0[8] >> 24) as u8 & 0x3);
+        r[3] = (self.0[8] >> 16) as u8;
+        r[4] = (self.0[8] >> 8) as u8;
+        r[5] = self.0[8] as u8;
+        r[6] = (self.0[7] >> 18) as u8;
+        r[7] = (self.0[7] >> 10) as u8;
+        r[8] = (self.0[7] >> 2) as u8;
+        r[9] = ((self.0[7] as u8 & 0x3u8) << 6) | ((self.0[6] >> 20) as u8 & 0x3fu8);
+        r[10] = (self.0[6] >> 12) as u8;
+        r[11] = (self.0[6] >> 4) as u8;
+        r[12] = ((self.0[6] as u8 & 0xfu8) << 4) | ((self.0[5] >> 22) as u8 & 0xfu8);
+        r[13] = (self.0[5] >> 14) as u8;
+        r[14] = (self.0[5] >> 6) as u8;
+        r[15] = ((self.0[5] as u8 & 0x3fu8) << 2) | ((self.0[4] >> 24) as u8 & 0x3u8);
+        r[16] = (self.0[4] >> 16) as u8;
+        r[17] = (self.0[4] >> 8) as u8;
+        r[18] = self.0[4] as u8;
+        r[19] = (self.0[3] >> 18) as u8;
+        r[20] = (self.0[3] >> 10) as u8;
+        r[21] = (self.0[3] >> 2) as u8;
+        r[22] = ((self.0[3] as u8 & 0x3u8) << 6) | ((self.0[2] >> 20) as u8 & 0x3fu8);
+        r[23] = (self.0[2] >> 12) as u8;
+        r[24] = (self.0[2] >> 4) as u8;
+        r[25] = ((self.0[2] as u8 & 0xfu8) << 4) | ((self.0[1] >> 22) as u8 & 0xfu8);
+        r[26] = (self.0[1] >> 14) as u8;
+        r[27] = (self.0[1] >> 6) as u8;
+        r[28] = ((self.0[1] as u8 & 0x3fu8) << 2) | ((self.0[0] >> 24) as u8 & 0x3u8);
+        r[29] = (self.0[0] >> 16) as u8;
+        r[30] = (self.0[0] >> 8) as u8;
+        r[31] = self.0[0] as u8;
+        r
+    }
+}

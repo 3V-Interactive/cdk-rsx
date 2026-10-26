@@ -12,6 +12,10 @@ use zeroize::Zeroizing;
 
 pub const SHARED_SECRET_BYTES: usize = 32;
 
+/// Compile-time selection of the optional SIMD128 arithmetic leaf. Native tests
+/// use its exact lane model; actual Wasm SIMD execution requires Wasm qualification.
+pub const SIMD128_FEATURE_ENABLED: bool = cfg!(feature = "simd128");
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Error {
     Length,

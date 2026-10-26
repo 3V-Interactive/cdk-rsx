@@ -78,7 +78,11 @@
     },
     "vendor/k256/src/arithmetic.rs": {
       "imported_sha256": "70d1085789a30e0fae740f7fda42f6edbecd6cef96eb946774ccde533938147a",
-      "integrated_sha256": "dd614d0168dcbd7a14f0be92d7a583e2968293d52c728dad5cc195d4e8105005"
+      "integrated_sha256": "482ed9e580fb855599fa334616c3ae2045512a6106cf780cd454134da2411c4e"
+    },
+    "vendor/k256/src/arithmetic/field.rs": {
+      "imported_sha256": "9a79b3e7d5012224022da576d616476134610981b5fde1575d79f4ac5f3a48b7",
+      "integrated_sha256": "6ccb31e12543cb22f28c44034899bd5604704e6517ac139c27edc80d88803761"
     },
     "vendor/k256/src/arithmetic/mul.rs": {
       "imported_sha256": "09fdd69f62fc8fc8b9b5823fe16c9daf448966f121b539d44a2e6ad1b1728570",
@@ -86,7 +90,7 @@
     },
     "vendor/k256/src/arithmetic/prepared.rs": {
       "imported_sha256": "3ad58c4a0dfd36c0d5ade0b1c41dbeaa17601d0ddc1f9d6bac16073a3acc4a3c",
-      "integrated_sha256": "11f8f6677300231431fbfc81cbb56912f7c07c11487342fe0697f83ff6e63257"
+      "integrated_sha256": "2ae119abc8d0e5d40c1ab80078bb40fee7c4ba005c3f58dc3caa7ca53b980a0f"
     },
     "vendor/k256/src/arithmetic/prepared/fresh.rs": {
       "imported_sha256": null,
@@ -110,7 +114,7 @@
     },
     "vendor/k256/src/arithmetic/prepared/generator_wide.rs": {
       "imported_sha256": null,
-      "integrated_sha256": "1e5b8ab636657c652bba375f50579dcac0dbca34e410e75f939f1fdd25bfee7f"
+      "integrated_sha256": "eb5faed3316f5ce8428198a4cba05a6c3e9ea50fb85dc83b8f5f8eb5815cdf38"
     },
     "vendor/k256/src/arithmetic/prepared/generator_wide_recode.rs": {
       "imported_sha256": null,
@@ -136,6 +140,30 @@
       "imported_sha256": null,
       "integrated_sha256": "1ef75709e9f18df446d265043024ca29fc000529df6626cbf999171e29cc4ecd"
     },
+    "vendor/k256/src/arithmetic/prepared/simd4.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "f05034e31f3985972b0ea8f54ffc2562641f315a8321255c46b6bf52cae213e1"
+    },
+    "vendor/k256/src/arithmetic/prepared/simd4/equations.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "b042809568320d844c264680f58ceaecf605f52230280ad407dbcef25e13ebfe"
+    },
+    "vendor/k256/src/arithmetic/prepared/simd4/field.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "e737de297854231782d6159f984325963379dfd8f6bc00bed34c92f73c1f872a"
+    },
+    "vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "9bd2c93188e625a25ffdcfe1e8a93c70c6cd88882ca114c0f4761152595e5b5b"
+    },
+    "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "9611284664f073a8dd653ad1368df2c3ef0a9f3916fd204628148084fe621a73"
+    },
+    "vendor/k256/src/arithmetic/prepared/simd4/point.rs": {
+      "imported_sha256": null,
+      "integrated_sha256": "31105d5ecea8a43302ab473d50dd5a0a9ce4d1183cfd32f4305e6761973fcdea"
+    },
     "vendor/k256/src/arithmetic/prepared/window8.rs": {
       "imported_sha256": null,
       "integrated_sha256": "daec333c6128a75fbedd89217ca490a22b959c71cf582e8500bd8bdd2874e10b"
@@ -154,7 +182,7 @@
     },
     "vendor/k256/src/lib.rs": {
       "imported_sha256": "39703b0cfe286f69e06561e4f2e12cc60dd916b87279ee66e25235f9f69ccbd9",
-      "integrated_sha256": "5ec4f78d4c3a205e4b905c75fe164f0444519f1df846c0c1dba62aaa5781a430"
+      "integrated_sha256": "db724775b40dc53bf57a1f10baa5a3446dbe9ff3c912dc9aeb924b238a9e755d"
     }
   },
   "vendored_files": {
@@ -177,10 +205,10 @@
     "vendor/k256/benches/field.rs": "7696d2dde28d1d076942d7a983ba7f7ef1bab7f09c1e778748ad78326483b9ec",
     "vendor/k256/benches/scalar.rs": "25090471b62204a796067b4479203031e99c3233835f036bdb8cc493a22bd890",
     "vendor/k256/exact.patch": "f7a7d254a0315cb8c27bbc2c959d5b179433efd35b5cc0f81072d40c0ced3625",
-    "vendor/k256/src/arithmetic.rs": "dd614d0168dcbd7a14f0be92d7a583e2968293d52c728dad5cc195d4e8105005",
+    "vendor/k256/src/arithmetic.rs": "482ed9e580fb855599fa334616c3ae2045512a6106cf780cd454134da2411c4e",
     "vendor/k256/src/arithmetic/affine.rs": "9c7ee4306cbf87e1d4cf205a7be54c58d72aa5ab358688cb40db6c85e728dd51",
     "vendor/k256/src/arithmetic/dev.rs": "233ae6d7691db70116762f13cff4e2d838d740cae4da86c4ee97a4dd2b4116ab",
-    "vendor/k256/src/arithmetic/field.rs": "9a79b3e7d5012224022da576d616476134610981b5fde1575d79f4ac5f3a48b7",
+    "vendor/k256/src/arithmetic/field.rs": "6ccb31e12543cb22f28c44034899bd5604704e6517ac139c27edc80d88803761",
     "vendor/k256/src/arithmetic/field/field_10x26.rs": "ff7125f6b64634dd84750c0a1ec1b57203ce684450136dffe49986d130153c76",
     "vendor/k256/src/arithmetic/field/field_5x52.rs": "4b66af61536fc0fba7847c39aac0c238729afcf14b3bd94593550ce6d8df63d9",
     "vendor/k256/src/arithmetic/field/field_impl.rs": "02daf1b4b534d07745c642d2c3ae6e391f679007dee8af241f57129957e1cb40",
@@ -188,19 +216,25 @@
     "vendor/k256/src/arithmetic/fixed_base_table.rs": "9cd99ff0fda9857e5f5d1ac96d6bd593d9b0302e012cde2111680666c723c97c",
     "vendor/k256/src/arithmetic/hash2curve.rs": "1da166a4c7b228cc0e64d2404a38bd5e82a33f4053473a4fd2b4e4a38404d95e",
     "vendor/k256/src/arithmetic/mul.rs": "cfad0cf1d77e5398235bb7bdcc406949f8b45df8aa70a243641a592e4941ea0d",
-    "vendor/k256/src/arithmetic/prepared.rs": "11f8f6677300231431fbfc81cbb56912f7c07c11487342fe0697f83ff6e63257",
+    "vendor/k256/src/arithmetic/prepared.rs": "2ae119abc8d0e5d40c1ab80078bb40fee7c4ba005c3f58dc3caa7ca53b980a0f",
     "vendor/k256/src/arithmetic/prepared/fresh.rs": "fc99d29e730494d90f5017ddab3ebc91356af3dccb61fd929d07968646f61899",
     "vendor/k256/src/arithmetic/prepared/fresh_packed.rs": "c03efa18b0f50a2e9f744d5f116114dbcb9d5a90895d1025156b3fe5c67cfdab",
     "vendor/k256/src/arithmetic/prepared/fresh_qwindow.rs": "97efa83021062a48aaa279bd12b14fe1ac5411f91b8d0e9105bf98345c33c2ab",
     "vendor/k256/src/arithmetic/prepared/fresh_qwindow_recode.rs": "eebfe92d1ba4afe4d6d25b59251cc918cf15709168d4dfa6c99a009f5242d966",
     "vendor/k256/src/arithmetic/prepared/fresh_tables.rs": "64870c26687242afe4c0262c12a8719ed5c721df2581bd1b0ec748afc37f2850",
-    "vendor/k256/src/arithmetic/prepared/generator_wide.rs": "1e5b8ab636657c652bba375f50579dcac0dbca34e410e75f939f1fdd25bfee7f",
+    "vendor/k256/src/arithmetic/prepared/generator_wide.rs": "eb5faed3316f5ce8428198a4cba05a6c3e9ea50fb85dc83b8f5f8eb5815cdf38",
     "vendor/k256/src/arithmetic/prepared/generator_wide_recode.rs": "4059cd668ada4bfb1455809c9b86faef1b0c62effd9fd93607da858303b22470",
     "vendor/k256/src/arithmetic/prepared/generator_wide_table.rs": "27c86b5dbd822f210e43388a37c6470ac57fe418a4e34da2cb2fe5dbb172445a",
     "vendor/k256/src/arithmetic/prepared/generator_wide_table14.rs": "96cfa8506efba467847ddd80e5c85e3d3cf52c11321f5cc489666637e5161d97",
     "vendor/k256/src/arithmetic/prepared/msm.rs": "9fdfe3e5638a4b67ad8df65581799af97b203135a8f052850b84b3736dc6f073",
     "vendor/k256/src/arithmetic/prepared/pipeline.rs": "8b8139537aefa8c0b6e884593b3a679940ae51b3657458234f075484e5572ba5",
     "vendor/k256/src/arithmetic/prepared/schnorr_hints.rs": "1ef75709e9f18df446d265043024ca29fc000529df6626cbf999171e29cc4ecd",
+    "vendor/k256/src/arithmetic/prepared/simd4.rs": "f05034e31f3985972b0ea8f54ffc2562641f315a8321255c46b6bf52cae213e1",
+    "vendor/k256/src/arithmetic/prepared/simd4/equations.rs": "b042809568320d844c264680f58ceaecf605f52230280ad407dbcef25e13ebfe",
+    "vendor/k256/src/arithmetic/prepared/simd4/field.rs": "e737de297854231782d6159f984325963379dfd8f6bc00bed34c92f73c1f872a",
+    "vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": "9bd2c93188e625a25ffdcfe1e8a93c70c6cd88882ca114c0f4761152595e5b5b",
+    "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "9611284664f073a8dd653ad1368df2c3ef0a9f3916fd204628148084fe621a73",
+    "vendor/k256/src/arithmetic/prepared/simd4/point.rs": "31105d5ecea8a43302ab473d50dd5a0a9ce4d1183cfd32f4305e6761973fcdea",
     "vendor/k256/src/arithmetic/prepared/window8.rs": "daec333c6128a75fbedd89217ca490a22b959c71cf582e8500bd8bdd2874e10b",
     "vendor/k256/src/arithmetic/prepared/window8_recode.rs": "831b9da883ae64a40d8c37d563a9cc5bb42644b93d5c914dbc0e1cf1db95c8ea",
     "vendor/k256/src/arithmetic/prepared/window8_table.rs": "de6355f54bf2a3639e738e3116ee3ebd35566b4c4001b52980efcf0ab76edb13",
@@ -211,7 +245,7 @@
     "vendor/k256/src/arithmetic/scalar/wide64.rs": "baac98db7cfb7eb2c871598797332ff9e9417c3fc2bf024b2b1d2018416e7803",
     "vendor/k256/src/ecdh.rs": "a33e597d94dd35b577f1773c0267eb1cc74246654a7aa3ef9ca8080f76ffe032",
     "vendor/k256/src/ecdsa.rs": "62e7037addef7d2eb97896e6ba41143e5b1608f28ac3eb6aec64c102e0be64dc",
-    "vendor/k256/src/lib.rs": "5ec4f78d4c3a205e4b905c75fe164f0444519f1df846c0c1dba62aaa5781a430",
+    "vendor/k256/src/lib.rs": "db724775b40dc53bf57a1f10baa5a3446dbe9ff3c912dc9aeb924b238a9e755d",
     "vendor/k256/src/schnorr.rs": "d9ef527fbfea2d8024fa337c677accaf244b3fc11d10f6fda95700d46cd6a0f0",
     "vendor/k256/src/schnorr/signing.rs": "157668c561c68d8fd89aca1903046291887a897f9598270a5f2a974fab6a3e2f",
     "vendor/k256/src/schnorr/verifying.rs": "5c5df52c2f1373012ff600d7987682bfc263c1bd83dc2ef10bd94aec84147da4",
@@ -277,10 +311,10 @@
   },
   "integration_patch": {
     "path": "VENDOR-INTEGRATION.patch",
-    "sha256": "462f9c3b2af1429849e553fdeac7fac15b8b2d80f188b4d1aef642d7e4aa2759",
+    "sha256": "af3b6a9d763cd5cba219561a774288a602f92d796dd9e1ec43b46b0c5055f2f0",
     "format": "Unified diff with zero context; apply with git apply --unidiff-zero -p0 from crate root",
     "original_files_verified": 47,
-    "integrated_files_verified": 63
+    "integrated_files_verified": 69
   },
   "merged_experiments": {
     "integration_base_factory_commit": "b21ab0d2",

@@ -64,3 +64,5 @@ mod tests {
         assert!(!key.to_bytes().iter().all(|b| *b == 0))
     }
 }
+
+pub use prepared::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};

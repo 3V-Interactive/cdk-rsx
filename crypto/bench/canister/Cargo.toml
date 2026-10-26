@@ -21,6 +21,11 @@ cdk-rsx-crypto-symmetric = { path = "../../algo/symmetric" }
 zeroize = { version = "=1.9.1", default-features = false }
 
 [features]
+mlkem-simd128 = ["cdk-rsx-crypto-bench-cases/mlkem-simd128"]
+mlkem-simd128-q15 = ["mlkem-simd128", "cdk-rsx-crypto-bench-cases/mlkem-simd128-q15"]
+x25519-simd128 = ["cdk-rsx-crypto-bench-cases/x25519-simd128"]
+ed25519-simd128 = ["cdk-rsx-crypto-bench-cases/ed25519-simd128"]
+wasm-schnorr-msm-simd = ["cdk-rsx-crypto-batch/wasm-msm-simd"]
 generator-window14 = ["cdk-rsx-crypto-secp256k1/generator-window14", "cdk-rsx-crypto-bench-cases/generator-window14"]
 dalek-serial32 = ["cdk-rsx-crypto-bench-cases/dalek-serial32"]
 dalek-serial64 = ["cdk-rsx-crypto-bench-cases/dalek-serial64"]

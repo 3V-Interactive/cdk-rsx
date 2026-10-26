@@ -83,6 +83,15 @@ mod selected {
         })
     }
 
+    #[inline(always)]
+    pub(crate) fn load32_into(blocks: [&[u8; 32]; 4], output: &mut [Four; 8]) {
+        for (w, word) in output.iter_mut().enumerate() {
+            *word = Four(core::array::from_fn(|lane| {
+                u32::from_le_bytes(blocks[lane][w * 4..w * 4 + 4].try_into().unwrap())
+            }));
+        }
+    }
+
     pub(crate) fn store(words: [Four; 8], outputs: &mut [[u8; 32]; 4]) {
         for (w, vector) in words.iter().enumerate() {
             for (i, word) in vector.0.iter().enumerate() {
@@ -195,6 +204,20 @@ mod selected {
         out
     }
 
+    #[inline(always)]
+    pub(crate) fn load32_into(blocks: [&[u8; 32]; 4], output: &mut [Four; 8]) {
+        for group in 0..2 {
+            // SAFETY: each typed input contains two complete16-byte halves.
+            // v128_load permits unaligned pointers and stays within that input.
+            let rows = core::array::from_fn(|lane| unsafe {
+                v128_load(blocks[lane].as_ptr().add(16 * group).cast())
+            });
+            for (i, vector) in transpose(rows).into_iter().enumerate() {
+                output[group * 4 + i] = Four(vector);
+            }
+        }
+    }
+
     pub(crate) fn store(words: [Four; 8], outputs: &mut [[u8; 32]; 4]) {
         for group in 0..2 {
             let packed = transpose(core::array::from_fn(|i| words[group * 4 + i].0));
@@ -207,4 +230,4 @@ mod selected {
     }
 }
 
-pub(super) use selected::{Four, load, load32, pack, store};
+pub(super) use selected::{Four, load, load32, load32_into, pack, store};

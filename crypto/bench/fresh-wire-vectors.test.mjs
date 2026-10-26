@@ -125,3 +125,31 @@ test('Q wrong-hint fallback counts zero built tables and validates every one of1
     validateFresh(control, 'many-keys-distinct', 100, 'wrong-hint', backend, {control: true});
   }
 });
+
+test('SIMD20/21 preserve the actual packets and require every independent fresh verdict', () => {
+  assert.deepEqual(['packed-simd4-fixed-g12','packed-simd4-dense-g12'].map(n => BACKENDS[n]), [20,21]);
+  const corpus=populations(100), population=corpus.populations.find(r=>r.id==='many-keys-distinct');
+  for(const encoding of ['compressed','uncompressed']) {
+    const supplied=freshRecords(population,100,true,'valid',encoding);
+    const controlPacket=encodeWireArgs(iface(),'fresh_verify_ecdsa',[supplied,14,false]);
+    for(const backend of [20,21]) {
+      const packet=encodeWireArgs(iface(),'fresh_verify_ecdsa',[supplied,backend,false]);
+      assert.deepEqual(packet.slice(0,-2),controlPacket.slice(0,-2));
+      assert.equal(packet.length,encoding==='compressed'?16403:19603);
+      const report={ok:true,error:'',control:false,backend,logical_operations:100,
+        verified:Array(100).fill(true),item_errors:Array(100).fill(0),native_tables_built:100,within_call_key_reuses:0,
+        batch_workspace_capacity:100,batch_workspace_bytes:263056n,batch_completed_tiles:1,
+        batch_error_index:null,batch_error_code:0,fallback_used:false};
+      validateFresh(report,'many-keys-distinct',100,'valid',backend);
+      assert.throws(()=>validateFresh({...report,verified:[true]},'many-keys-distinct',100,'valid',backend));
+      assert.throws(()=>validateFresh({...report,native_tables_built:0},'many-keys-distinct',100,'valid',backend));
+      assert.throws(()=>validateFresh({...report,batch_workspace_capacity:1},'many-keys-distinct',100,'valid',backend));
+      const wrong={...report,verified:Array(100).fill(false),item_errors:Array(100).fill(1),native_tables_built:0,
+        batch_completed_tiles:0,batch_error_index:{some:0},batch_error_code:1,fallback_used:true};
+      validateFresh(wrong,'many-keys-distinct',100,'wrong-hint',backend);
+      assert.throws(()=>validateFresh({...wrong,native_tables_built:100},'many-keys-distinct',100,'wrong-hint',backend));
+      validateFresh({...report,logical_operations:500,verified:Array(500).fill(true),item_errors:Array(500).fill(0),
+        native_tables_built:500,batch_completed_tiles:5},'many-keys-distinct',500,'valid',backend);
+    }
+  }
+});

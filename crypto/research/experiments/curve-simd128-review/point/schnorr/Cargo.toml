@@ -1,0 +1,14 @@
+[package]
+name = "simd-schnorr-readonly-probe"
+version = "0.0.0"
+edition = "2024"
+[workspace]
+[dependencies]
+k256 = { path = "/srv/shared/code/newstack/playground/crypto-lanes-20261025-r4/schnorr_simd/crypto/algo/secp256k1/vendor/k256", default-features = false, features = ["arithmetic","sha256"] }
+batch = { package = "cdk-rsx-crypto-batch", path = "/srv/shared/code/newstack/playground/crypto-lanes-20261025-r4/schnorr_simd/crypto/algo/batch", features = ["wasm-msm-simd"] }
+[profile.dev]
+opt-level = 2
+debug = 0
+incremental = false
+debug-assertions = true
+overflow-checks = true

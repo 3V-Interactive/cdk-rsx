@@ -1,0 +1,82 @@
+Public SIMD point/wrapper integration review, 26 October 2026
+
+Frozen source reviewed:
+- ECDSA core 8d74ccacb5f15d05e2ae116c7c404b6a1518699e
+- ECDSA Wire wrapper 84c5b727b761b6452c6098dfff5c680c569359f0
+- Schnorr SIMD MSM a49b4142dd5e984336c1c3a426149bf383e48e1b
+- Associated Schnorr Wire wrapper 6af8d2d942410b34191c74c37802a2c62b34bd38
+The Fp4 primitive remains the previously reviewed ffe6a334 implementation.
+
+Findings: no introduced correctness defect found in this source scope.
+
+Exceptional points and loose field bounds
+Both point layers implement the same Jacobian relations as the retained scalar
+public code, with per-lane equal/opposite/infinity handling. Finite point inputs
+come from validated curve points; their odd multiples are nonidentity in the
+prime-order group. A finite result cannot acquire Z=0 except at an explicitly
+handled opposite-point case. Infinity flags are removed from the ECDSA final-X
+mask and preserved correctly by SIMD gathers, selects and scatters.
+
+Boundary invariants X<=6,Y<=3,Z<=2 are preserved. Doubling squares X+B at
+magnitude <=7, normalizes D at magnitude10 before multiplication, squares E at
+magnitude3, and normalizes its Y sum before the next multiplication. Mixed add
+uses H<=8 and R<=5; R*(V-X) has operand magnitudes <=5 and <=8. Full add uses
+H,R<=3 and V-X<=8. Outputs return to X<=6,Y<=3,Z<=2. Infinity/inactive lanes
+still satisfy these bounds while masked computations execute. Schnorr negation
+normalizes Y and restores canonical infinity lanes. ECDSA's release-only raw
+limb getter reads magnitude-one coordinates: PublicKey parsing, affine factory
+normalization, beta multiplication, and immutable static G entries all preserve
+that precondition. Native builds use canonical conversion instead of the getter.
+
+Scheduling and bucket destinations
+ECDSA fixed and dense schedules preserve per-record double/G0/G1/Q0/Q1 order.
+Each dense term visits a record once, so pending destinations are distinct;
+flushes finish before moving to the next term. Tail slots use identities and
+an active mask. Optional rejected equations reset their accumulators/digits and
+cannot expose stale rows. Empty and partial groups retain output suffixes.
+
+Schnorr first assignments cannot target a pending occupied bucket. A repeated
+pending destination flushes the whole distinct group before reuse; after each
+flush, inactive affine slots are identities. Occupancy resets every window and
+first assignments overwrite stale bucket data. Cancelled buckets remain safe
+identities. The weighted reduction is exact: lane r=1..4 holds S_r and R_r;
+4*S_r-(4-r)*R_r produces the original digit weights. The correction masks select
+3R,2R,R,0 by lane. Final padding blocks contribute identity terms only.
+
+Final ECDSA coordinate and validation/fallback
+The second X candidate is formed only for canonical r<p-n. Checked byte addition
+then yields r+n<p without overflow, and ineligible lanes are excluded from the
+match mask. Infinity can never pass either candidate. Fresh wrappers retain SEC1,
+nonzero canonical r/s/w, s*w=1, digest and selected low-S checks before verdict
+writes; false/high-S rows do not skip later rows. Tables/digits reset on every
+call. On a Wire batch error, ECDSA fallback visits every requested row, including
+already completed tiles, missing hints, malformed middle rows and later rows.
+Schnorr preserves complete transcript/record preparation; aggregate failure or
+error invokes the existing full singles loop with an unconditional per-row
+check count. No new coefficient policy or successful-result cache is introduced.
+
+Independent native probes
+Private harnesses use the frozen path libraries with debug/overflow checks and
+compare SIMD code against complete group arithmetic using the distinct native
+field backend. ECDSA passed 1,666 typed equations over both schedules, tails
+0/1/2/3/4/5/7/15/17/31/33/99/100/101/127/128/129, mixed optional/infinity/negative
+cases, eligible rare r+n and ineligible modular-wrap candidates. It also passed
+600 complete fresh-record verdict comparisons and atomic wrong-hint failures at
+indices0,37,99. Output suffixes were checked.
+
+Schnorr passed 768 interleaved point-operation turns (3,072 lane comparisons),
+including identity/equal/opposite/select/negation states; 129 independently
+constructed bucket-weight identities; and 144 collision-heavy exact MSM cases
+across signed windows2..8, with/without GLV, zero/identity terms and tails through
+201. The probe observed 4,895 collision flushes. Logs, private probe sources,
+lockfiles and candidate source hashes are retained beside this note.
+
+Limits
+These native probes execute the scalar-array SIMD model, not actual Wasm
+instructions. The release-wasm limb getter branch is source-reviewed but is not
+executed by the native probe. Wire fallback code was source-reviewed; these
+private probes did not independently execute the canister Wire wrapper. Root
+owns actual artifact/PocketIC execution, stack/page costs and complete endpoint
+qualification. Native controls and source bounds are not a security proof or a
+performance claim. No candidate/dependency/SDK/runtime source or shared target
+was changed; the private native target stayed below150MiB.

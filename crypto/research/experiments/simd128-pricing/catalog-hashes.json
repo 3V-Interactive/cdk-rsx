@@ -1,0 +1,106 @@
+{
+  "date": "2026-10-25",
+  "question": "Do measurement.md standalone catalog identity593a25a7… and SIMD notes compact-output file SHA256bc0db6fd… identify different binaries or inconsistent catalogs?",
+  "answer": "No. Both identify different byte domains of exactly the same complete catalog and the same pinned binary. No rule-filtered subset was used in these sessions.",
+  "command": [
+    "/home/devbox/.local/bin/pocket-ic",
+    "explain",
+    "--compact"
+  ],
+  "server_binary_sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+  "server_version": "16.1.0",
+  "domains": [
+    {
+      "name": "exact whole compact stdout / saved-file hash",
+      "path": "/srv/shared/code/newstack/playground/crypto-lanes-20261025-r4/ic_simd_costs/2026-10-25-compiled-catalog.json",
+      "bytes": 694423,
+      "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229",
+      "includes_catalog_sha256_field": true,
+      "includes_server_binary_sha256_field": true,
+      "trailing_LF": true
+    },
+    {
+      "name": "complete catalog object with embedded identity, compact UTF-8 JSON, no LF",
+      "bytes": 694422,
+      "sha256": "87deb7bdab62fcd5e797b0fd35b1f7b383517c12dc52e5eed7523ca70106bcce",
+      "includes_catalog_sha256_field": true,
+      "includes_server_binary_sha256_field": true,
+      "trailing_LF": false,
+      "qualification": "Diagnostic only; neither saved-file SHA nor embedded catalog identity."
+    },
+    {
+      "name": "catalog content identity input, complete object except its own hash field",
+      "path": "/srv/shared/code/newstack/playground/crypto-lanes-20261025-r4/ic_simd_costs/2026-10-25-catalog-content-hash-input.json",
+      "bytes": 694338,
+      "sha256": "593a25a7fca34ea95347c764ae7d87034c3ae7267796490c3daef528cfe9d8f8",
+      "includes_catalog_sha256_field": false,
+      "includes_server_binary_sha256_field": true,
+      "trailing_LF": false,
+      "matches_embedded_catalog_sha256": true
+    }
+  ],
+  "reproduction_python": [
+    "raw = Path(path).read_bytes()",
+    "catalog = json.loads(raw)",
+    "expected = catalog.pop('catalog_sha256')",
+    "payload = json.dumps(catalog, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')",
+    "assert hashlib.sha256(payload).hexdigest() == expected",
+    "assert hashlib.sha256(raw).hexdigest() == 'bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229'"
+  ],
+  "serialization_qualification": "This recipe reproduces this current serde_json representation byte for byte: sorted keys, compact separators, literal UTF-8 characters, no trailing LF. It is not a claim to implement a universal canonical-JSON/JCS standard. ensure_ascii=True changes this catalog and fails its embedded hash. Deleting server_binary_sha256 is wrong: binary identity is covered.",
+  "source_explanation": [
+    {
+      "path": "/srv/shared/ic/rs/pocket_ic_server/src/computation_catalog.rs",
+      "sha256": "c5f59437e8b5afe151ef87f4768f84ea48e0bb4f3234835e68d97c727a988f31",
+      "lines": [
+        91,
+        92,
+        178,
+        179,
+        180,
+        181,
+        182
+      ],
+      "description": "catalog() includes executable hash and hashes serde_json::to_vec(&result) before inserting catalog_sha256."
+    },
+    {
+      "path": "/srv/shared/ic/rs/pocket_ic_server/src/main.rs",
+      "sha256": "9cd45cf9143173b4b36f06237180828d8e10a93888dd0aa8d447f1532d6b5083",
+      "lines": [
+        150,
+        166,
+        168,
+        174,
+        175,
+        177,
+        178,
+        184,
+        185
+      ],
+      "description": "write_computation_catalog emits compact or pretty JSON, then appends one LF. With --rule it retains original as full_catalog_sha256 and recomputes the filtered catalog_sha256; no --rule was used for these recorded complete catalogs."
+    }
+  ],
+  "matching_complete_session_files": [
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/blake3-direct-r3-100-20261025/session/computation-catalog.json",
+      "bytes": 694423,
+      "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/user-kdf32-profile-20261025/session/computation-catalog.json",
+      "bytes": 694423,
+      "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+    },
+    {
+      "path": "/srv/shared/code/newstack/crypto/bench/results/x25519-baseline-profile100-20261025/session/computation-catalog.json",
+      "bytes": 694423,
+      "sha256": "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229"
+    }
+  ],
+  "documentation_label_guidance": {
+    "593a25a7fca34ea95347c764ae7d87034c3ae7267796490c3daef528cfe9d8f8": "embedded complete-catalog content identity (catalog_sha256)",
+    "bc0db6fdf63d0a2e237f57f7505f845d83e23f203eaaffbcb498be3142b34229": "SHA-256 of exact complete --compact stdout/file including embedded hash and LF",
+    "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6": "PocketIC executable SHA-256. Version16.1.0 alone is not a binary pin."
+  },
+  "scope": "Private evidence files only. No root documentation/source changes, build, server, runtime or SDK change. Table forwarded to crypto_hpke_curves."
+}

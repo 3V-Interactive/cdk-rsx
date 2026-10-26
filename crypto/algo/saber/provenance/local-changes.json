@@ -1,0 +1,71 @@
+{
+  "implementation": "Main Round3 LightSABER/SABER only; no uSaber/Saber-90s/FireSABER adapters",
+  "source_commit": "f7f39e4db2f3e22a21e1dd635e0601caae2b4510",
+  "rust_adaptations": [
+    {
+      "file": "src/protocol.rs",
+      "official_files": [
+        "kem.c",
+        "SABER_indcpa.c",
+        "poly.c",
+        "cbd.c",
+        "pack_unpack.c"
+      ],
+      "changes": [
+        "Keep SHA3-256, SHA3-512 and SHAKE128 and exact input lengths/byte order",
+        "Stream row-major matrix polynomials rather than retaining the whole public matrix",
+        "Use generic fixed-bit packing with exact reference coefficient order",
+        "Use fixed popcount sampling for mu10/mu8 with public loop counts",
+        "Use full subtle constant-time ciphertext equality and branchless pre-key/z selection",
+        "Erase owned secret vectors, shared secrets, comparison/output scratch and hash outputs"
+      ]
+    },
+    {
+      "file": "src/polynomial.rs",
+      "official_files": [
+        "poly_mul.c"
+      ],
+      "changes": [
+        "Separate direct scalar schoolbook, SIMD schoolbook, recursive Karatsuba and Toom4 candidates",
+        "Replace implicit C integer promotions with explicit wrapping u16/u32 operations",
+        "Preserve reference signed half-difference and widened multiplication-before-shift interpolation",
+        "Reduce negacyclic products modulo8192; no generic prime-field shortcut",
+        "Wipe owned evaluation/product/middle buffers"
+      ]
+    },
+    {
+      "file": "src/polynomial/simd.rs",
+      "source": "Locally authored wasm SIMD128 within-polynomial schoolbook kernel",
+      "changes": [
+        "Eight adjacent u16 coefficients per vector",
+        "Existing i16x8 low multiplication plus wrapping vector add",
+        "Unaligned v128 loads/stores with valid 2*n-coefficient output windows",
+        "No native SSE/AVX/NEON path is claimed as Wasm execution"
+      ]
+    }
+  ],
+  "test_oracle": {
+    "source_files": "tests/oracle byte-exact official files; original whitespace/copyright preserved",
+    "driver": "Owned native-only driver injects exactly4×32 RNG bytes and returns every key/ciphertext/secret plus two ordinary invalid-ciphertext secrets",
+    "build": "Native cc -O2 only; rank selection changes an owned build-directory copy; no C/asm linked into Wasm",
+    "kat": "Original official response records0..3; NIST AES256-CTR-DRBG reproduced only in native test support"
+  },
+  "research_limits": {
+    "sse": "Searched specifically; no SABER-specific SSE primary implementation was identified. No SSE code or performance extrapolation is used.",
+    "avx_neon": "Published speed figures are architecture-specific and are not IC measurements.",
+    "ntt": "NTT/CRT papers reviewed; this candidate compares power-of-two schoolbook/Karatsuba/Toom math without adding an NTT protocol or changing SHAKE."
+  },
+  "simd_cost_guidance": {
+    "source": "/srv/shared/ic/rs/embedders/src/wasm_utils/instrumentation.rs",
+    "sha256": "da5f8f0637fe34d611755b5d89d6497458846aa15f8f9f148fa28318592c02da",
+    "selected_existing_opcodes": {
+      "i16x8.mul": 1,
+      "i16x8.add": 1,
+      "i16x8.sub": 1,
+      "i16x8.splat": 1,
+      "v128.load_wasm64": 2,
+      "v128.store_wasm64": 2
+    },
+    "qualification": "Opcode guidance only. Locals/loops/packing/page fees and actual compiled behavior require root matched whole-call qualification."
+  }
+}

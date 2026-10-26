@@ -11,9 +11,9 @@ checked implementation is not a claim that every listed variant is optimized.
 - [x] Research specifications, source pins, licenses and IC measurement rules.
 - [x] Record copied-source identities and licenses in each algorithm family.
 - [x] Build reusable crates, shared known-answer tests and bounded Wire benchmark.
-- [ ] Separate fixture setup, cold/fresh contexts, reused contexts, kernel timing,
+- [x] Separate fixture setup, cold/fresh contexts, reused contexts, kernel timing,
       complete endpoint instructions and heap/stable page charges.
-- [ ] Preserve before/after results; profile representative calls with PocketIC.
+- [x] Preserve before/after results; profile representative calls with PocketIC.
 
 ## Core algorithms
 
@@ -74,12 +74,51 @@ checked implementation is not a claim that every listed variant is optimized.
 - [x] Initial 100-operation IC screen and first optimization screen of all 383 cases.
 - [x] Qualify fresh Wire Schnorr coordinate hints and live AEAD inputs.
 - [x] Measure exact user-key32 derivation and qualify the standard BLAKE3 protocol.
-- [ ] Optimize BLAKE3 fixed secret32 + user-ID32 derivation and reduce its page fees.
+- [x] Optimize BLAKE3 fixed secret32 + user-ID32 derivation and reduce its page fees.
       HKDF remains a compatibility primitive; further HKDF work is stopped.
 - [ ] Complete the remaining size, error-pattern and capacity sweeps.
 
 Prior-call prepared keys and exact-batch reuse remain explicitly labeled
 controls. No verification-result cache contributes to the primary result.
+
+## SIMD128 qualification
+
+These are algorithm implementations using existing IC Wasm SIMD128, not changes
+to the runtime. Native scalar-lane emulation establishes correctness separately
+from installed-Wasm instruction measurements. Compare matched controls in the
+same artifact; page fees remain included.
+
+- [x] Standard ECDSA with checked inverse hints: fixed and dense four-record
+      public equations; actual fresh 100-signer comparison.
+- [x] BIP340: SIMD public Jacobian MSM, with unchanged transcript and complete
+      individual fallback; actual fresh 100-signer comparison.
+- [x] Ed25519: fixed/dense SIMD strict independent verification, matching the
+      scalar acceptance policy; actual 100-signer comparison.
+- [x] X25519: constant-time four-ladder implementation and native RFC/differential
+      checks, shared fixed-schedule field arithmetic.
+- [ ] X25519: canonical Wasm execution, constant-time source/compiled review and
+      actual 100-agreement comparison.
+- [ ] ML-KEM-512/768: qualify widening and Q15 SIMD NTT arithmetic on IC against
+      scalar controls, preserving FIPS 203 implicit rejection.
+- [ ] LightSABER/SABER: integrate and qualify complete scalar/SIMD schoolbook,
+      Karatsuba and Toom-Cook KEMs; retain official-vector/reference evidence.
+- [ ] Modified ECDSA HSS/NMVR: measure SIMD positive-equation research prototype;
+      this does not resolve the separate construction/soundness questions.
+
+## Further LightSABER and X25519 optimization
+
+Keep before/after evidence for complete 100-operation calls, including imports,
+workspace allocation and erasure. Preserve all encodings, randomness consumption,
+validation and implicit-rejection behavior.
+
+- [ ] LightSABER round 1: register-resident polynomial convolution, then measure
+      complete keygen/encapsulation/decapsulation against the frozen baseline.
+- [ ] LightSABER round 2: fixed-width packing and CBD sampling; combine measured
+      winners and rerun the complete operations.
+- [ ] LightSABER round 3: lazy SHAKE squeezing and borrowed/workspace layouts;
+      profile the combined result and retain improvements that survive full calls.
+- [ ] X25519: remove measured ladder copies and test fused field/state updates,
+      preserving constant-time control flow and explicit secret-buffer erasure.
 
 ## Qualification matrix
 

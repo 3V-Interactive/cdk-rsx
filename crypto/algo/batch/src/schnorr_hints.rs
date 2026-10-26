@@ -63,7 +63,7 @@ pub fn derive_even_y(x: &[u8]) -> Option<[u8; 32]> {
     y.try_into().ok()
 }
 
-fn points(
+pub(super) fn points(
     item: HintedItem<'_>,
     i: usize,
     validation: HintValidation,
@@ -244,4 +244,4 @@ pub fn verify_batch_with_fallback(
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

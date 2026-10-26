@@ -52,7 +52,7 @@ test('wrong equations, noncanonical scalars and invalid hints are explicit real 
       if (pattern.startsWith('odd-')) assert.equal((row[pattern.includes('public') ? 'public_y' : 'nonce_y'].some[31] & 1), 1);
     }
   }
-  assert.equal(Object.keys(BACKENDS).length, 6);
+  assert.equal(Object.keys(BACKENDS).length, 9);
 });
 
 test('reply validation distinguishes accepted aggregate from full fallback and checks every row', () => {
@@ -62,6 +62,12 @@ test('reply validation distinguishes accepted aggregate from full fallback and c
     fallback_used: false, supplied_public_hints: 100, supplied_nonce_hints: 100, prior_call_preparation: false,
     workspace_terms: 201, workspace_encodings: 402, workspace_buckets: 128, workspace_bytes: '100000'};
   validateReply(reply, 100, 'valid', 5, 'public-and-nonce-y');
+  for (const [backend, buckets, encodings] of [[6, 64, 402], [7, 128, 402], [8, 32, 201]]) {
+    const simd = {...structuredClone(reply), backend, workspace_buckets: buckets, workspace_encodings: encodings};
+    validateReply(simd, 100, 'valid', backend, 'public-and-nonce-y');
+    simd.workspace_encodings += 1;
+    assert.throws(() => validateReply(simd, 100, 'valid', backend, 'public-and-nonce-y'));
+  }
   const fake = structuredClone(reply); fake.verified[99] = false;
   assert.throws(() => validateReply(fake, 100, 'valid', 5, 'public-and-nonce-y'));
   const wrong = structuredClone(reply); wrong.verified.fill(false); wrong.item_errors.fill(1);

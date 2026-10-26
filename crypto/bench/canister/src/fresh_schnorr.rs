@@ -10,6 +10,10 @@ use cdk_rsx_crypto_batch::{
 };
 use std::{hint::black_box, mem::size_of};
 
+#[cfg(feature = "wasm-schnorr-msm-simd")]
+#[path = "fresh_schnorr_simd.rs"]
+mod simd;
+
 fn algorithm(backend: u8) -> Algorithm {
     let window = |bits| Window::new(bits).expect("fixed supported window");
     match backend {
@@ -186,8 +190,13 @@ pub(crate) fn verify(items: &[FreshSchnorrItem], backend: u8, control: bool) -> 
         body_instructions: 0,
     };
     let start = instructions();
-    if items.is_empty() || items.len() > 500 || backend > 5 {
-        report.error = "fresh Schnorr requires1..500 records and backend0..5".into();
+    let last_backend = if cfg!(feature = "wasm-schnorr-msm-simd") {
+        8
+    } else {
+        5
+    };
+    if items.is_empty() || items.len() > 500 || backend > last_backend {
+        report.error = "fresh Schnorr requires1..500 records and a supported backend".into();
         report.body_instructions = instructions() - start;
         return report;
     }
@@ -206,6 +215,13 @@ pub(crate) fn verify(items: &[FreshSchnorrItem], backend: u8, control: bool) -> 
     } else if backend == 0 {
         singles(black_box(items), &mut report);
     } else {
+        #[cfg(feature = "wasm-schnorr-msm-simd")]
+        if backend >= 6 {
+            simd::aggregate(black_box(items), backend, &mut report);
+        } else {
+            aggregate(black_box(items), backend, &mut report);
+        }
+        #[cfg(not(feature = "wasm-schnorr-msm-simd"))]
         aggregate(black_box(items), backend, &mut report);
     }
     report.body_instructions = instructions() - start;

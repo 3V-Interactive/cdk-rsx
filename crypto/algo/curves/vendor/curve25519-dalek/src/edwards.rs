@@ -127,6 +127,20 @@ use crate::constants;
 
 use crate::field::FieldElement;
 mod halving;
+#[cfg(feature = "wasm-simd128-verify")]
+mod simd128;
+
+/// One independent public equation for the experimental SIMD128 scheduler.
+#[cfg(feature = "wasm-simd128-verify")]
+#[derive(Clone, Copy)]
+pub struct Simd128Equation {
+    /// Public coefficient of `point`; no secret scalar may be supplied.
+    pub a: Scalar,
+    /// Valid curve point for this record alone.
+    pub point: EdwardsPoint,
+    /// Public coefficient of the standard basepoint.
+    pub b: Scalar,
+}
 use crate::scalar::{clamp_integer, Scalar};
 
 use crate::montgomery::MontgomeryPoint;
@@ -506,6 +520,36 @@ impl Eq for EdwardsPoint {}
 // ------------------------------------------------------------------------
 
 impl EdwardsPoint {
+    /// Four independent public double-scalar multiplications using Wasm SIMD128
+    /// field arithmetic. Native targets execute the same formulas with checked
+    /// scalar-vector lanes for differential tests. This never combines equations
+    /// or changes subgroup/encoding policy. No secret scalar may be passed.
+    #[cfg(feature = "wasm-simd128-verify")]
+    pub fn vartime_double_scalar_mul_basepoint_simd128(
+        a: &[Scalar; 4], points: &[EdwardsPoint; 4], b: &[Scalar; 4],
+    ) -> [EdwardsPoint; 4] {
+        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+        unsafe { simd128::mul(a, points, b) }
+        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+        { simd128::mul(a, points, b) }
+    }
+
+    /// Independent double-scalar equations with dense public addition queues.
+    ///
+    /// Admits at most 500 records and returns `None` before allocation otherwise.
+    /// Each record doubles once per bit, completes its A/B additions, then reaches
+    /// the next bit. Queue groups contain distinct accumulator identities. All
+    /// temporary tables, queue buffers and results are allocated within this call.
+    #[cfg(feature = "wasm-simd128-verify")]
+    pub fn vartime_double_scalar_mul_basepoint_simd128_dense(
+        equations: &[Simd128Equation],
+    ) -> Option<alloc::vec::Vec<EdwardsPoint>> {
+        #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+        unsafe { simd128::dense::mul(equations) }
+        #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+        { simd128::dense::mul(equations) }
+    }
+
     /// Convert to a ProjectiveNielsPoint
     pub(crate) fn as_projective_niels(&self) -> ProjectiveNielsPoint {
         ProjectiveNielsPoint {

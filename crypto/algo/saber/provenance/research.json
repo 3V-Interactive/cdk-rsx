@@ -1,0 +1,87 @@
+{
+  "status": "Primary research completed before implementation; unqualified LightSABER/SABER Round3, not FIPS ML-KEM",
+  "spec": {
+    "url": "https://www.esat.kuleuven.be/cosic/pqcrypto/saber/files/saberspecround3.pdf",
+    "version": "NIST Round 3 main submission; excludes uSaber and Saber-90s"
+  },
+  "reference": {
+    "url": "https://github.com/KULeuven-COSIC/SABER",
+    "commit": "f7f39e4db2f3e22a21e1dd635e0601caae2b4510",
+    "license": "Public domain / Unlicense (LICENSE-UPSTREAM)",
+    "files": {
+      "SABER_params.h": "94b72c7b975adc52df4b6a7c541b2bea66fa993aef8b1bc7ee243b7940331310",
+      "SABER_indcpa.c": "721c6c79d4c850a8cc82da4f8f0227a26004af50c29a11d1a95b4d3653c9a2f9",
+      "SABER_indcpa.h": "4b3986f7af567b82a979484e59464c99e0d72369d7bf17d170fbe84253a6058d",
+      "api.h": "af0681b3d211321c0576749cf08f446b86a3deff13ed1ee360eff0a420f4a524",
+      "cbd.c": "f3c1cdcd624dded933aa6b9b9a86f24103e62f83adac93220e6fe840ed78908f",
+      "cbd.h": "9f7863d70b0d3bd41774bc011bf29dbcf8d9c53ecfc95477013493ca51627c6f",
+      "fips202.c": "95b7ee4d61e2b8983f1e7937c259c75f63cd921d64773b9cefab7a12a3af7ec6",
+      "fips202.h": "b2e9358692521a76c5532b7afc8773e481a883e090e8feecd61253fcac57a15e",
+      "kem.c": "b433fce7416624fe79c25275c24d82ebc9a317c73831b5130438d1f3521e238b",
+      "pack_unpack.c": "4a24abb8ed62308610a103b0f2816c8960ea3e095e941685fdddf7c4fdf8b696",
+      "pack_unpack.h": "864dc420065eea86ebe1d9de09962ece8ac413e57d343f63ac3459032daa664a",
+      "poly.c": "b941246f4c334847c16bef2e18e14e08defc6742a762681bd5c25e57bf99f20b",
+      "poly.h": "a20014a17a434dbfbbc88a31baca813fce1f698e6e4678f24bf1f0d219fe57b6",
+      "poly_mul.c": "e8d8d485628827dd812d3e2cb0d112b063eb085984a03760bec0bfdf03ade2ab",
+      "poly_mul.h": "f4480625a1a888dd8b5182661085c379543785b5acaafbad2645b67449f130c9",
+      "verify.c": "97550cdf8d4c8295904dca2ca7e1981ba4b3a1297ace2bf2fcb22caec2eb7eb1",
+      "verify.h": "74afa0c2bd1db714a46acd5dc7bddd859b2efbc99359b16c1b4cb0188abe7fae",
+      "rng.c": "69d8a5ffc4deb4d26378e7afd56157635fdd7135ee7d07b14e0086dfd4026769",
+      "rng.h": "b06ab6558a66b84e1e66d2e6273ed183ddd1f47589606b7095aa635cbd86b4ca"
+    }
+  },
+  "kat": {
+    "LightSaber": {
+      "file": "KAT/LightSaber/PQCkemKAT_1568.rsp",
+      "sha256": "d15eabf67e7a00aa1429369d2dd3c54a091c3bc33c733a7c50963b4d3b68f347",
+      "selected": "counts 0..3; exact original fields; official NIST AES256-CTR-DRBG seed stream"
+    },
+    "Saber": {
+      "file": "KAT/Saber/PQCkemKAT_2304.rsp",
+      "sha256": "4066d962d8e71dad0b389d321771dd509cd273ec266e032029995516fb351053",
+      "selected": "counts 0..3; exact original fields; official NIST AES256-CTR-DRBG seed stream"
+    }
+  },
+  "research": [
+    {
+      "url": "https://eprint.iacr.org/2019/1309",
+      "version": "2019-11-13 ICCD 2019",
+      "topic": "SaberX4 AVX2 batching; architecture-specific performance not transferable to wasm"
+    },
+    {
+      "url": "https://eprint.iacr.org/2020/268",
+      "version": "2020-03-04 TCHES 2020",
+      "topic": "Toom-Cook time/memory tradeoffs and lazy interpolation"
+    },
+    {
+      "url": "https://kannwischer.eu/papers/2020_ntt-polymul.pdf",
+      "version": "TCHES 2021(2)",
+      "topic": "NTT-unfriendly rings; 16-bit CRT AVX2 versus 32-bit Cortex-M4 approaches"
+    },
+    {
+      "url": "https://par.nsf.gov/servlets/purl/10281381",
+      "version": "PQCrypto 2021 DOI10.1007/978-3-030-81293-5_13",
+      "topic": "NEON Karatsuba/Toom-Cook and NTT; not an SSE or wasm benchmark"
+    },
+    {
+      "url": "https://eprint.iacr.org/2021/986",
+      "version": "2021-11-16 revision; TCHES2022(1)",
+      "topic": "Neon NTT; Montgomery/Barrett instructions differ from wasm"
+    },
+    {
+      "url": "https://github.com/cothan/SABER",
+      "commit": "4743134da0e4a695491b6c2de60e17f21d2d241f",
+      "license": "Public domain / Unlicense",
+      "usage": "Read-only research; no NEON/assembly code linked into wasm"
+    }
+  ],
+  "plan": [
+    "Typed fixed byte carriers and caller-supplied randomness",
+    "Exact reference SHA3-256/SHA3-512/SHAKE128 protocol hashes",
+    "Independent C oracle with matched RNG request boundaries and official DRBG KATs before benchmark claims",
+    "Scalar schoolbook, SIMD128 schoolbook, Karatsuba and Toom4+Karatsuba candidates",
+    "Modulo65536 wrapping is exact for ring reduction; Toom interpolation reproduces reference u32 guard-bit operations before retaining13 bits",
+    "Full constant-time ciphertext comparison and implicit-rejection pre-key selection",
+    "Exact100 case outputs checked after timing; root owns registration/lock/wasm/PIC qualification"
+  ]
+}

@@ -75,3 +75,6 @@ impl NativeVerificationTable {
         core::mem::size_of::<table::AlignedTable>()
     }
 }
+
+// Module-private read-only view; every entry is the existing frozen public G12 prefix.
+pub(super) fn public_generator_point(index:usize)->&'static AffinePoint { &table::GENERATOR.0[index] }

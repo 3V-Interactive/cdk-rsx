@@ -681,3 +681,8 @@ fn public_inversion_backends_match_on_order_and_bit_boundaries() {
         assert_eq!(invert_public_scalar(&[0xff; 32], mode), Err(Error::Scalar));
     }
 }
+
+#[path = "tests/simd4_field_tests.rs"]
+mod simd4_field_tests;
+#[path = "tests/simd_msm_points_tests.rs"]
+mod simd_msm_points_tests;

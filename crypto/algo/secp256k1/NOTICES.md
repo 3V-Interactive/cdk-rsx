@@ -96,3 +96,13 @@ under BSD-2-Clause OR MIT OR CC0-1.0. The RFC6979 boundary fixtures and saved
 independent Python oracle corpus are copied from Showtime's Apache-2.0 research
 with source and rendered-file hashes retained. The CSV rendering of the saved
 oracle corpus changes no input or expected verdict.
+
+The SIMD128 public-verification experiment adapts the pinned RustCrypto 10x26
+field schedule under Apache-2.0 OR MIT. New files are under
+`vendor/k256/src/arithmetic/prepared/simd4/`; their exact provenance, unchanged
+secret-backend hashes and independent native review receipts are recorded in
+`SIMD128-PROVENANCE.json`. Four independent field lanes use existing Wasm128
+integer instructions. The independent public Jacobian and scheduling code
+retains Apache-2.0 OR MIT; wrapper/API tests and analysis scripts are local
+Apache-2.0 code. No AVX source, foreign implementation or new generator table
+is imported. This is an experimental public verifier, not an audit claim.

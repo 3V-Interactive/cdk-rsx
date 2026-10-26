@@ -1,0 +1,42 @@
+{
+  "lightsaber": {
+    "official_count": 0,
+    "entropy_request_bytes": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "entropy_source": "Official NIST AES256-CTR-DRBG algorithm with pinned RustCrypto aes0.8.4, independently verified by all pk/sk/ct/ss fields from unchanged official C protocol against original KAT response",
+    "c_oracle_full_fields_match_official_rsp": true,
+    "binary_output_sha256": {
+      "lightsaber-kat0-ct.bin": "2a563cf0c160c4baf4bd389cdbf5bc97cdec6bc947d104fdb08571175c3674f9",
+      "lightsaber-kat0-pk.bin": "996688ab7c15505aa877bca0f704b1cc43f395a48c09c7d4a5a6a68485a4eaa2",
+      "lightsaber-kat0-reject-first.bin": "0166b012806a03136962401d6bcba6b069618b87a1ea9486eeb6e41698a9ce70",
+      "lightsaber-kat0-sk.bin": "6ff4b6ccd9b76d985bffbddd994e400c4a215c9abc77a542d73b41202ace93a1",
+      "lightsaber-kat0-ss.bin": "475a70bda16cf444a93ca7fd3c9d9ab740c7fc7589e2de56daa6819c27a7cbff"
+    }
+  },
+  "saber": {
+    "official_count": 0,
+    "entropy_request_bytes": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "entropy_source": "Official NIST AES256-CTR-DRBG algorithm with pinned RustCrypto aes0.8.4, independently verified by all pk/sk/ct/ss fields from unchanged official C protocol against original KAT response",
+    "c_oracle_full_fields_match_official_rsp": true,
+    "binary_output_sha256": {
+      "saber-kat0-ct.bin": "c6bc6eb78b5b6adcadd7c484a142dac626c1c59fc53d3715b4a9174f10d46310",
+      "saber-kat0-pk.bin": "36c12760ea8e750fa3f7c2d67546755bf6fc5fe827ee2eb9e149035dba0b69d0",
+      "saber-kat0-reject-first.bin": "66c636f296d098ba733995824823fc7e1ae9ee217de6c817ce50e6dbdd4c8acf",
+      "saber-kat0-sk.bin": "f19206e46989c05603d3bc7a61e2fb68e386f1864129e7ef0618f037ecd5af54",
+      "saber-kat0-ss.bin": "6e2ead2fac146ff5b75429049781e9db042167f5b9b33776c6f4a0a29e529cb3"
+    }
+  },
+  "entropy_sha256": "ff1625f0288def617b27d1e840a4ac1873076b7f750bd56b27891f6695249a89",
+  "wasm_static_bytes": 128,
+  "wasm_setup": "Only kat0-entropy.bin is linked. Full selected-backend key/ciphertext/shared/rejection outputs are compared to the independently C/KAT-validated scalar backend before timing.",
+  "native_full_vectors": "Original selected official .rsp records retain all fields and are checked by native tests; derived binary-output hashes below record the independently C-verified conversion."
+}

@@ -49,6 +49,10 @@
 // affine and projective cakes and eat both of them too.
 #![allow(non_snake_case)]
 
+/// Opt-in four-independent-ladder SIMD128; no default routing changes.
+#[cfg(feature = "experimental-montgomery-simd128")]
+pub mod simd128;
+
 use core::{
     hash::{Hash, Hasher},
     ops::{Mul, MulAssign},
