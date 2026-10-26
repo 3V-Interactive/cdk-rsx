@@ -1,0 +1,30 @@
+{
+  "round": 1,
+  "base": "9cada875c87475e637f0c6cf80ea30f84688515c",
+  "candidate": "register 8-coefficient Horner convolutions with one Karatsuba split for each fixed16 leaf",
+  "scope": [
+    "src/polynomial.rs::conv16",
+    "src/polynomial/simd.rs"
+  ],
+  "changes": [
+    "Replace overlapping read/modify/write leaf windows with four final vector stores",
+    "Three eight-coefficient convolutions keep lo/hi accumulators in SIMD locals",
+    "Remove preliminary leaf fill because all32 output coefficients, including final zero, are written",
+    "No KEM protocol, hash, RNG, encoding, verification or implicit-rejection changes",
+    "Caller-owned scratch/secret erasure remains unchanged"
+  ],
+  "arithmetic": "Horner shifts carry coefficients between vector registers, not arithmetic bits between lanes. All arithmetic is modulo2^16. Karatsuba uses only wrapping add/sub/mul, preserving all16 bits before unchanged Toom interpolation.",
+  "native_model": "The same Horner/Karatsuba formulas execute in scalar8-lane vectors on native hosts. They validate full16-bit leaves; actual SIMD instructions remain central-Wasm qualification.",
+  "test_plan": [
+    "1024 fixed-leaf random/edge cases, all32 output coefficients prefilled nonzero",
+    "Existing full official KAT counts0..3 on all4 backends",
+    "Independent official C100 distinct records per parameter with valid and two malformed outputs"
+  ],
+  "pricing": "Existing i16x8.mul/add/sub each1, byte-shuffle3, scalar/vector load/store2. Removes repeated output traffic and loop/address overhead; exact cost requires root compiled-Wasm measurement.",
+  "source_research": [
+    "https://eprint.iacr.org/2020/268",
+    "https://eprint.iacr.org/2018/682",
+    "https://par.nsf.gov/servlets/purl/10281381"
+  ],
+  "status": "Awaiting actual IC qualification; baseline complete/body/page costs retained by root."
+}
