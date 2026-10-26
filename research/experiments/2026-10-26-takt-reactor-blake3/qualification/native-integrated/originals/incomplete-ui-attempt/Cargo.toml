@@ -1,0 +1,106 @@
+[package]
+name = "cdk-rsx-takt-generator-tests"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies.blake3]
+workspace = true
+
+[dependencies.cdk-rsx-collections]
+workspace = true
+
+[dependencies.cdk-rsx-common]
+workspace = true
+
+[dependencies.cdk-rsx-engine-nyxus]
+workspace = true
+
+[dependencies.cdk-rsx-memory-abi]
+workspace = true
+
+[dependencies.cdk-rsx-reactor]
+workspace = true
+
+[dependencies.cdk-rsx-store]
+workspace = true
+
+[dependencies.cdk-rsx-takt]
+workspace = true
+
+[dependencies.cdk-rsx-takt-generator]
+path = "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator/"
+default-features = false
+
+[dependencies.jsonschema]
+version = "0.59"
+default-features = false
+
+[dependencies.serde]
+workspace = true
+
+[dependencies.serde_json]
+features = ["preserve_order"]
+workspace = true
+
+[[bin]]
+name = "cdk-rsx-takt-generator-tests"
+path = "main.rs"
+
+[[bin]]
+name = "trybuild000"
+path = "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator/tests/ui/valid.rs"
+
+[[bin]]
+name = "trybuild001"
+path = "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator/tests/ui/carrier_extra.rs"
+
+[[bin]]
+name = "trybuild002"
+path = "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator/tests/ui/incompatible_edge.rs"
+
+[[bin]]
+name = "trybuild003"
+path = "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator/tests/ui/handler_scope_escape.rs"
+
+[[bin]]
+name = "trybuild004"
+path = "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt-generator/tests/ui/participant_safety.rs"
+
+[workspace.dependencies.blake3]
+version = "=1.8.7"
+path = "/srv/shared/code/newstack/rrt/../crypto/algo/hash/vendor/blake3/"
+default-features = false
+features = ["pure", "zeroize", "wasm32_simd"]
+
+[workspace.dependencies.cdk-rsx-collections]
+path = "/srv/shared/code/newstack/rrt/../cdk-rsx/ver1/crates/cdk-rsx-collections/"
+
+[workspace.dependencies.cdk-rsx-common]
+path = "/srv/shared/code/newstack/rrt/crates/cdk-rsx-common/"
+
+[workspace.dependencies.cdk-rsx-engine-nyxus]
+path = "/srv/shared/code/newstack/rrt/../cdk-rsx/ver1/crates/cdk-rsx-engine-nyxus/"
+
+[workspace.dependencies.cdk-rsx-memory-abi]
+path = "/srv/shared/code/newstack/rrt/../cdk-rsx/ver1/crates/cdk-rsx-memory-abi/"
+
+[workspace.dependencies.cdk-rsx-reactor]
+path = "/srv/shared/code/newstack/rrt/crates/cdk-rsx-reactor/"
+
+[workspace.dependencies.cdk-rsx-store]
+path = "/srv/shared/code/newstack/rrt/../cdk-rsx/ver1/crates/cdk-rsx-store/"
+
+[workspace.dependencies.cdk-rsx-takt]
+path = "/srv/shared/code/newstack/rrt/crates/cdk-rsx-takt/"
+
+[workspace.dependencies.serde]
+version = "1"
+features = ["derive", "rc"]
+
+[workspace.dependencies.serde_json]
+version = "1"
+default-features = true
+
+[patch.crates-io.ic-certification]
+path = "/srv/shared/code/newstack/rrt/../rrt/vendor/ic-certification"

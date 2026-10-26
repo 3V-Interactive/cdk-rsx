@@ -1,0 +1,39 @@
+{
+  "command": [
+    "python3",
+    "rrt/tmp/hash-transition-20261026/native-integrated/run-test-binaries.py",
+    "rrt/tmp/hash-transition-20261026/native-integrated/rrt-generator-executables.json"
+  ],
+  "cwd": "/srv/shared/code/newstack",
+  "started_at": "2026-10-26T19:53:11.981543+00:00",
+  "source_head_start": "4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0",
+  "target": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target",
+  "profile": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "cache_stop_threshold_bytes": 600000000,
+  "native_only": true,
+  "launcher_sha256": "baff2e5e5d313ad110744395dfa603cfa369e6b8a3901c429abf8022fc252dd1",
+  "physical_target_samples": [
+    {
+      "at": "2026-10-26T19:53:11.997838+00:00",
+      "bytes": 521076736
+    }
+  ],
+  "exit_code": 101,
+  "finished_at": "2026-10-26T19:53:12.070288+00:00",
+  "source_head_end": "4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0",
+  "log_sha256": "d5c2c33684cb921ec65a87f7c3288a3bc5b86a8348a23f772cc5780aae621333",
+  "test_result_lines": [
+    "test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s"
+  ],
+  "test_executables": [
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/c51ec7e01d0a5f7f/out/coordination-c51ec7e01d0a5f7f",
+      "bytes": 17222536,
+      "sha256": "27404dd6fe0ac8129d4cfd4263882df7c6b0be53f6b3adc69daba74c732d9b4d"
+    }
+  ]
+}

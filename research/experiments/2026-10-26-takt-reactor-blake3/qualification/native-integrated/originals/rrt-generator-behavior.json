@@ -1,0 +1,122 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "rrt/Cargo.toml",
+    "-p",
+    "cdk-rsx-takt-generator",
+    "--test",
+    "coordination",
+    "--test",
+    "fuzz",
+    "--test",
+    "generated",
+    "--test",
+    "handler",
+    "--test",
+    "heap",
+    "--test",
+    "inspection",
+    "--test",
+    "recipes",
+    "--test",
+    "remote",
+    "--test",
+    "state_names",
+    "--test",
+    "validation",
+    "--locked",
+    "--offline",
+    "-j4"
+  ],
+  "cwd": "/srv/shared/code/newstack",
+  "started_at": "2026-10-26T19:50:22.421776+00:00",
+  "source_head_start": "4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0",
+  "target": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target",
+  "profile": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "cache_stop_threshold_bytes": 600000000,
+  "native_only": true,
+  "launcher_sha256": "baff2e5e5d313ad110744395dfa603cfa369e6b8a3901c429abf8022fc252dd1",
+  "physical_target_samples": [
+    {
+      "at": "2026-10-26T19:50:22.437107+00:00",
+      "bytes": 495587328
+    },
+    {
+      "at": "2026-10-26T19:50:22.952622+00:00",
+      "bytes": 497876992
+    },
+    {
+      "at": "2026-10-26T19:50:23.466797+00:00",
+      "bytes": 501317632
+    },
+    {
+      "at": "2026-10-26T19:50:23.981414+00:00",
+      "bytes": 504020992
+    },
+    {
+      "at": "2026-10-26T19:50:24.495845+00:00",
+      "bytes": 504020992
+    },
+    {
+      "at": "2026-10-26T19:50:25.009584+00:00",
+      "bytes": 504020992
+    },
+    {
+      "at": "2026-10-26T19:50:25.524759+00:00",
+      "bytes": 504020992
+    },
+    {
+      "at": "2026-10-26T19:50:26.039174+00:00",
+      "bytes": 505765888
+    },
+    {
+      "at": "2026-10-26T19:50:26.554097+00:00",
+      "bytes": 511590400
+    },
+    {
+      "at": "2026-10-26T19:50:27.067976+00:00",
+      "bytes": 511590400
+    },
+    {
+      "at": "2026-10-26T19:50:27.582190+00:00",
+      "bytes": 511590400
+    },
+    {
+      "at": "2026-10-26T19:50:28.096281+00:00",
+      "bytes": 511590400
+    },
+    {
+      "at": "2026-10-26T19:50:28.610315+00:00",
+      "bytes": 511590400
+    },
+    {
+      "at": "2026-10-26T19:50:29.123532+00:00",
+      "bytes": 511590400
+    },
+    {
+      "at": "2026-10-26T19:50:29.637481+00:00",
+      "bytes": 515264512
+    },
+    {
+      "at": "2026-10-26T19:50:30.160428+00:00",
+      "bytes": 521031680
+    },
+    {
+      "at": "2026-10-26T19:50:30.677624+00:00",
+      "bytes": 640258048
+    }
+  ],
+  "resource_stop": "Private target approached 700MB ceiling; stop and coordinate before more Cargo work.",
+  "exit_code": -2,
+  "finished_at": "2026-10-26T19:50:30.683893+00:00",
+  "source_head_end": "4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0",
+  "log_sha256": "bdcce09e3f2062eb141bc16ee8a284132ea3187018ac2213d0e506a0e95910a0",
+  "test_result_lines": [],
+  "test_executables": []
+}

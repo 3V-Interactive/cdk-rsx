@@ -1,0 +1,10 @@
+{
+  "read_only_borrow_for": "Takt fixture regeneration agent",
+  "compiled_under": "rrts-generator-validation",
+  "cli": {
+    "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rrts-takt-generator/a7921d442b531fbf/out/takt_gen",
+    "sha256": "fb5271322ec7ddea2f1e6525ef593465fddee44c24f8e1103050639ca12d5fd3",
+    "bytes": 16469448
+  },
+  "source_head": "4e1ae745d8bf46c4dd753fcbb1beebd2b5882cd0"
+}

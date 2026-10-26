@@ -1,0 +1,128 @@
+   Compiling syn v2.0.119
+   Compiling thiserror v2.0.21
+   Compiling thiserror-impl v2.0.21
+   Compiling hrrt-common v0.1.0 (/srv/shared/code/newstack/hrrt/crates/hrrt-common)
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /srv/shared/code/newstack/rrt/vendor/ic-certification/src/hash_tree/mod.rs:445:21
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<Storage> {
+    |                     ^^^^^                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |                     |
+    |                     the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+445 |     fn lookup_label(&self, label: &[u8]) -> LookupLabelResult<'_, Storage> {
+    |                                                               +++
+
+warning: `ic-certification` (lib) generated 1 warning (run `cargo fix --lib -p ic-certification` to apply 1 suggestion)
+   Compiling cobs v0.3.0
+   Compiling postcard v1.1.3
+   Compiling cdk-rsx-ic-wire v0.5.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-ic-wire)
+   Compiling thiserror-impl v1.0.69
+   Compiling strum_macros v0.28.0
+   Compiling cdk-rsx-macros v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-macros)
+   Compiling strum_macros v0.26.4
+   Compiling thiserror v1.0.69
+   Compiling ic_principal v0.1.5
+   Compiling cdk-rsx-wire v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-wire)
+   Compiling cdk-rsx-timers v0.1.0 (/srv/shared/code/newstack/cdk-rsx/ver1/crates/cdk-rsx-timers)
+   Compiling strum v0.26.3
+   Compiling ic-error-types v0.2.0
+   Compiling strum v0.28.0
+   Compiling jsonschema v0.59.0
+   Compiling hrrt-cdk v0.1.0 (/srv/shared/code/newstack/hrrt/crates/hrrt-cdk)
+   Compiling hrrt-reactor v0.1.0 (/srv/shared/code/newstack/hrrt/crates/hrrt-reactor)
+warning: unused import: `serde::Deserialize`
+ --> crates/hrrt-reactor/src/settings.rs:3:5
+  |
+3 | use serde::Deserialize;
+  |     ^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling hrrt-rechain v0.1.0 (/srv/shared/code/newstack/hrrt/crates/hrrt-rechain)
+warning: unused import: `serde::Deserialize`
+  --> crates/hrrt-rechain/src/wire.rs:10:5
+   |
+10 | use serde::Deserialize;
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hrrt-reactor` (lib) generated 1 warning (run `cargo fix --lib -p hrrt-reactor` to apply 1 suggestion)
+warning: `hrrt-rechain` (lib) generated 1 warning (run `cargo fix --lib -p hrrt-rechain` to apply 1 suggestion)
+warning: `hrrt-rechain` (lib test) generated 1 warning (1 duplicate)
+   Compiling hrrt-takt-generator v0.1.0 (/srv/shared/code/newstack/hrrt/crates/hrrt-takt-generator)
+    Finished `test` profile [unoptimized] target(s) in 8.56s
+     Running unittests src/lib.rs (rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/hrrt-rechain/17b031f705f6a412/out/hrrt_rechain-17b031f705f6a412)
+
+running 19 tests
+test block::tests::independent_blake3_chain_uses_the_previous_digest ... ok
+test cleanup::tests::due_cleanup_precedes_interactive_work_and_does_not_hide_invariant_failure ... ok
+test cleanup::tests::changed_is_deferred_and_nonempty_updates_preserve_existing_backoff ... ok
+test cleanup::tests::earlier_later_empty_and_retry_deadlines_remain_exact ... ok
+test cleanup::tests::rejection_backs_off_then_success_drains_through_control_driver ... ok
+test cleanup::tests::source_backoff_caps_and_empty_owner_resets_it ... ok
+test cleanup::tests::unchanged_expiry_does_not_dirty_control_or_block_inline_work ... ok
+test block::tests::independent_blake3_parent_payload_vectors ... ok
+test idempotency::hash_tests::independent_blake3_replay_vectors_preserve_field_framing ... ok
+test tests::expiry_boundary_and_future_creation_are_exact ... ok
+test tests::replay_fingerprint_ignores_receipt_time_but_preserves_identity ... ok
+test tests::archive_policy_is_explicitly_unsupported ... ok
+test tests::all_reducers_prepare_before_any_commit_and_listener ... ok
+test tests::rejecting_second_reducer_leaves_everything_unchanged ... ok
+test tests::storage_full_rejects_before_business_commit ... ok
+test tests::publisher_hot_path_defers_then_publishes_all_tips ... ok
+test tests::replay_returns_original_even_after_admission_expiry ... ok
+test tests::unrecorded_chain_still_commits_and_advances_ids ... ok
+test tests::wire_ranges_bound_overflow_and_reply_count ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/hrrt-takt-generator/7b5e3e4dc69fcb2a/out/hrrt_takt_generator-7b5e3e4dc69fcb2a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/hrrt-takt-generator/1c1686dd5db8e12b/out/hrrt_takt_gen-1c1686dd5db8e12b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/heap.rs (rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/hrrt-takt-generator/85d17eba852a6354/out/heap-85d17eba852a6354)
+
+running 1 test
+test all_seven_json_graphs_generate_heap_definitions_and_exact_source_maps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/validation.rs (rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/hrrt-takt-generator/0094b53770098ddf/out/validation-0094b53770098ddf)
+
+running 6 tests
+test exact_workflow_filename_contract ... ok
+test strict_json_and_duplicate_decoded_keys ... ok
+test target_bindings_reject_unused_ports ... ok
+test definition_fingerprint_tracks_semantic_graph_and_target_binding_changes ... ok
+test all_registered_source_workflows_remain_valid_format_one ... ok
+test source_validation_corpus ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests hrrt_rechain
+
+running 1 test
+test crates/hrrt-rechain/src/reducer.rs - reducer::CommitToken (line 8) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests hrrt_takt_generator
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

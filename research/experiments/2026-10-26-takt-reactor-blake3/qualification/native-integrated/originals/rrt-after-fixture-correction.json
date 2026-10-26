@@ -1,0 +1,152 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "rrt/Cargo.toml",
+    "-p",
+    "cdk-rsx-rechain",
+    "-p",
+    "cdk-rsx-takt-generator",
+    "--locked",
+    "--offline",
+    "-j4",
+    "--",
+    "--skip",
+    "rustc_checks_real_owned_carriers_and_generated_connections"
+  ],
+  "cwd": "/srv/shared/code/newstack",
+  "started_at": "2026-10-26T20:04:53.830495+00:00",
+  "source_head_start": "bb26d3700e60618298925dd9b05b0ba75a9fe63d",
+  "target": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target",
+  "profile": {
+    "CARGO_PROFILE_DEV_DEBUG": "0",
+    "CARGO_PROFILE_TEST_DEBUG": "0",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "cache_stop_threshold_bytes": 1000000000,
+  "minimum_disk_free_bytes": 629145600,
+  "native_only": true,
+  "launcher_sha256": "3a6a626bafc51e261b0e49757278e23ad4711f766f734ee003efd19cd161ac22",
+  "physical_target_samples": [
+    {
+      "at": "2026-10-26T20:04:53.849481+00:00",
+      "bytes": 756228096,
+      "disk_free_bytes": 1309863936
+    },
+    {
+      "at": "2026-10-26T20:04:54.366241+00:00",
+      "bytes": 756830208,
+      "disk_free_bytes": 1309548544
+    },
+    {
+      "at": "2026-10-26T20:04:54.883100+00:00",
+      "bytes": 756686848,
+      "disk_free_bytes": 1309392896
+    },
+    {
+      "at": "2026-10-26T20:04:55.399899+00:00",
+      "bytes": 756195328,
+      "disk_free_bytes": 1309876224
+    },
+    {
+      "at": "2026-10-26T20:04:55.916343+00:00",
+      "bytes": 756195328,
+      "disk_free_bytes": 1309863936
+    }
+  ],
+  "exit_code": 0,
+  "finished_at": "2026-10-26T20:04:55.916407+00:00",
+  "source_head_end": "bb26d3700e60618298925dd9b05b0ba75a9fe63d",
+  "log_sha256": "b2b353d6c048ed350491db4f0ad1a10f4a9819d976e539ceb4fb0afa0a3b1539",
+  "test_result_lines": [
+    "test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s",
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+    "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+    "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "test_executables": [
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-rechain/9830304b6d16c3a0/out/cdk_rsx_rechain-9830304b6d16c3a0",
+      "bytes": 4858744,
+      "sha256": "ad13ad8ba9583725432d642b8272bd9ac2f024f885f0c554c36db7ef5329a4d2"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/1f674a430fd15f3c/out/cdk_rsx_takt_generator-1f674a430fd15f3c",
+      "bytes": 1606400,
+      "sha256": "02669dc205003608eeca2b2da302006b89b7fff0c68d28d47970fd8c3d128b1a"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/2a044aa759c54c9d/out/takt_gen-2a044aa759c54c9d",
+      "bytes": 1077744,
+      "sha256": "331e1a4fe81888fc88e1c112b9327f5e4a541a13373226de7cfb529d3ccd517f"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/bd113c3a627d761f/out/compiler-bd113c3a627d761f",
+      "bytes": 5716160,
+      "sha256": "c15f95cb8efedcf0e189a88da07d28e4e9c6a3edbb505eeb2c73182cfd692203"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/c51ec7e01d0a5f7f/out/coordination-c51ec7e01d0a5f7f",
+      "bytes": 17222536,
+      "sha256": "2833cb5051cf02712602823e31b9a6be07c4ad579c66c741fb63fc69b15f902e"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/3f95039fe0a504f5/out/fuzz-3f95039fe0a504f5",
+      "bytes": 17573976,
+      "sha256": "928bc67965f5168ae74f3bb83f77e3123423340a02d7abc20d3317ff47592e0d"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/e8db1460c62ce000/out/generated-e8db1460c62ce000",
+      "bytes": 17194896,
+      "sha256": "abf08061ec3f64711fdc3225b401bd51e8e1f74ba67cc60e5f60ca17b1baaab0"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/3308ec31171aa54f/out/handler-3308ec31171aa54f",
+      "bytes": 17182904,
+      "sha256": "e23ba77e7e100dc48e1da2e2006d0609a3b00eeddc5d4cfbe66ee3f851460169"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/48613a20dc456ad3/out/heap-48613a20dc456ad3",
+      "bytes": 17012328,
+      "sha256": "ffdd2e03b1b45ec1f7dc355ea99a375db3cc4d7324d7021c222a3b8ddab7c80f"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/d39fd895b65e7632/out/inspection-d39fd895b65e7632",
+      "bytes": 17313776,
+      "sha256": "c503074753796207ee62e10968fbc92fba91d67507995335bac5b688034736b6"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/2affbf71085df48d/out/recipes-2affbf71085df48d",
+      "bytes": 17248328,
+      "sha256": "1bdac2133614780442b36286b0b0b5af7a7a5f6b8f6cdb79248f6113d55c4224"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/0958223de81f800d/out/remote-0958223de81f800d",
+      "bytes": 17273384,
+      "sha256": "8b3fbbef2dfc841cf38b7d9738ec953bd1c55c04bc957b7bbab66db5ea69a1f9"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/583cc32e3f1d78e2/out/state_names-583cc32e3f1d78e2",
+      "bytes": 17009600,
+      "sha256": "2092c261d7e34021f6334b012fca82bab090e718ac0369149d046357cd4704ed"
+    },
+    {
+      "path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/native-integrated-target/x86_64-unknown-linux-gnu/debug/build/cdk-rsx-takt-generator/e11120fa37bbb973/out/validation-e11120fa37bbb973",
+      "bytes": 17329704,
+      "sha256": "72699e24c52ab82555cc5442cfd2a5c4f1747c6592f7434462b5966a15704d30"
+    }
+  ]
+}
