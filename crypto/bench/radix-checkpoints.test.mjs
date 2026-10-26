@@ -3,7 +3,8 @@ import test from 'node:test';
 import {secp256k1, schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
 import {makeRadixCorpus, prepareCorpus} from './radix-vectors.mjs';
 import {createProofOracle} from './radix-proof-oracle.mjs';
-import {BASE_BYTES, CHECKPOINT_BYTES, checkpointProof, decodePointSlots, encodePointSlots, checkpointRejections} from './radix-checkpoints.mjs';
+import {BASE_BYTES, CHECKPOINT_BYTES, checkpointProof, decodePointSlots, encodePointSlots, checkpointRejections, checkpointUpdateArgs} from './radix-checkpoints.mjs';
+import {parameters, workspaceShape} from './radix-vectors.mjs';
 const P = secp256k1.Point, power = 1n << 16n;
 
 function relationsHold(proof) {
@@ -34,6 +35,18 @@ test('H1 through H14 match closed-form Noble multiplication for a cancellation s
   const proof = checkpointProof(encodePointSlots(columns)), saved = decodePointSlots(proof.slice(BASE_BYTES), 14);
   for (let i = 0; i < 14; i++) assert.equal(saved[i].equals(P.BASE.multiplyUnsafe(1n << BigInt(16 * (14 - i)))), true);
   assert.equal(relationsHold(proof), true);
+});
+
+test('update windows2 through8 change execution arguments and scratch shape while preserving proof bytes', () => {
+  const proof = checkpointProof(encodePointSlots(Array(16).fill(P.ZERO))), records = [];
+  for (let window = 2; window <= 8; window++) {
+    const args = checkpointUpdateArgs(records, proof, window), params = parameters(16, 128, window);
+    assert.equal(args[0], records); assert.equal(args[1], proof);
+    assert.deepEqual(args.slice(2), [16, 128, window]); assert.equal(args[1].length, CHECKPOINT_BYTES);
+    const shape = workspaceShape(params, 0); assert.equal(shape.terms, 201); assert.equal(shape.buckets, 1 << (window - 1));
+  }
+  assert.deepEqual(checkpointUpdateArgs(records, proof).slice(2), [16, 128, 7]);
+  for (const window of [1, 9]) assert.throws(() => checkpointUpdateArgs(records, proof, window));
 });
 
 test('all three full100 signer contracts retain the original independent columns and exact checkpoint recurrence', () => {
