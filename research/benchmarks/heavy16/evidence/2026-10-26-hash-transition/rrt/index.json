@@ -1,0 +1,29 @@
+{
+  "scope": "Exact compact selected receipts. Raw trace shards and full artifacts remain local, outside Git; this is not a standalone replay package.",
+  "files": [
+    {
+      "original_path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/before/rrt-heavy16/heavy16-audit.json",
+      "copy": "before-audit.json",
+      "bytes": 5190,
+      "sha256": "f27bcae7580ba5f0d587ca6b8e9b4b200260dc1ba17aeefaa5e2511f1e4032b7"
+    },
+    {
+      "original_path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/after/rrt-heavy16/heavy16-audit.json",
+      "copy": "after-audit.json",
+      "bytes": 5142,
+      "sha256": "c6a1a590e372e2873c54e1d3f885c1ad0b29aea77879542c8ebee82637b5eade"
+    },
+    {
+      "original_path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/rrt-matched-comparison.json",
+      "copy": "matched-comparison.json",
+      "bytes": 12198,
+      "sha256": "158841a042cd9177348904fecd984031a98bd284b72a8a797ae1646fef82337a"
+    },
+    {
+      "original_path": "/srv/shared/code/newstack/rrt/tmp/hash-transition-20261026/after/production-source-parity.json",
+      "copy": "sha-production-source-parity.json",
+      "bytes": 6094,
+      "sha256": "d46ce12167e2cbc5f64bb7b10b943dc116f6ea4d3525b3cc69e12a4dded18c04"
+    }
+  ]
+}
