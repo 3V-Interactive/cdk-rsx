@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "originCommits": [
+    "b6aaed2da666e40f98f558cfe9498aa04b08eb19",
+    "6d91ae5a505f9b45016874e318c75f8b855c788d",
+    "d7151128d1c1c3998d63212a605754f3abb5f093",
+    "70b03ea96d11b154f284826ebb6ebdd1b517f2e4"
+  ],
+  "base": "4e732ecdf6f9b62cc5ae868d75f411824bc85d0c",
+  "sources": {
+    "src/sha256_simd4.rs": "ff05a3f3c43554731f6306cc11636430949221bbabfd6126afb2fdf56b4cd7e4",
+    "src/sha256_simd4/lanes.rs": "03f9ae95f318bea28a4df9822c1508bc85250bc97919543030f9edde8daf83ab",
+    "src/sha256_simd4/tests.rs": "0cd30a673db3423e643b9a5b00f44bb26ee5299baf20775198e6b74fe1e0f089",
+    "src/sha256_simd4/python-vectors.txt": "ac5618f80554e539736c10390fa74781a5a2cebe44afe1142c40077bc8e0a2fc",
+    "src/sha256_sms4.rs": "f9d760b90969d4d68c4ff4f42f1f4df1d2e0af11c8db0b3846940ca8dc77a3b3",
+    "src/sha256_sms4/lanes.rs": "7afb086395a2bc26e7f98f28f1346ce7ea47fa05e5e1bfda49d578d91ac6101d",
+    "src/sha256_sms4/sms4.rs": "f6625bbbf7794c387a3c31de4911f5d71001f27483e3774954fdc0fc0357160a",
+    "src/sha256_sms4/tests.rs": "c651908458278e94d2f62819145b070716499b95631ee242720a99729b4e1e5a"
+  },
+  "scalarRoundOrigin": "src/sha256.rs; MOTOKO-NOTICE and MOTOKO-LICENSE retained (Apache-2.0 WITH LLVM-exception)",
+  "simdLayoutReferences": [
+    "https://eprint.iacr.org/2012/371",
+    "https://eprint.iacr.org/2012/067"
+  ],
+  "copiedIntelSource": false,
+  "localChanges": [
+    "Independent four-message SHA-256/Sha256x4 with checked raw compression and explicit owned-buffer erasure.",
+    "Four consecutive block schedules followed by standard ordered chaining, one-shot and streaming explicit APIs.",
+    "Borrow original internal context for ragged finalization to eliminate an unwiped owned move copy.",
+    "SMS4 module renamed; standalone directword public candidate removed; direct padding remains private to SMS4."
+  ],
+  "defaultSha256Changed": false,
+  "qualificationScope": "Native43 pass plus fixed2b11 compiled gate; matched installed-Wasm qualification receipts are published separately. Native SIMD is a scalar-lane model. No blanket register/SSA/compiler-spill erasure guarantee."
+}
