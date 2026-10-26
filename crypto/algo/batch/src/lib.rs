@@ -8,6 +8,8 @@ pub mod ecdsa_explicit;
 pub mod msm;
 #[cfg(any(feature = "wasm-msm-simd", test))]
 pub(crate) mod public_scalar;
+#[cfg(feature = "wasm-msm-simd")]
+pub mod radix_certificate;
 pub mod schnorr_hints;
 #[cfg(feature = "wasm-msm-simd")]
 pub mod simd_msm;

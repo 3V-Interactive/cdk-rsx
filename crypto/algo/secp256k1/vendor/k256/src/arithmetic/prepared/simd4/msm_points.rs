@@ -13,8 +13,8 @@ use elliptic_curve::group::prime::PrimeCurveAffine;
 
 #[path = "schnorr_independent.rs"]
 mod schnorr_independent;
-pub use schnorr_independent::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
 pub use schnorr_independent::PublicSchnorrChunkWorkspace;
+pub use schnorr_independent::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
 
 /// Opaque single-lane affine scratch, created from an already validated point.
 #[derive(Clone, Copy)]
@@ -120,6 +120,75 @@ impl PublicSimdPoint {
     /// It is useful when grouping the second update of newly assigned buckets.
     pub fn is_affine_z1(&self) -> bool {
         !self.infinity && self.z.0 == F1::ONE.0
+    }
+
+    /// Public-input point addition through the existing SIMD Jacobian kernel.
+    /// Identity padding leaves only lane zero logically active. A dependent
+    /// single-point chain does not become four independent computations.
+    pub fn add(&self, other: &Self) -> Self {
+        let a =
+            PublicSimdPoint4::from_points(&[*self, Self::IDENTITY, Self::IDENTITY, Self::IDENTITY]);
+        let b = PublicSimdPoint4::from_points(&[
+            *other,
+            Self::IDENTITY,
+            Self::IDENTITY,
+            Self::IDENTITY,
+        ]);
+        let mut result = Self::IDENTITY;
+        a.add(&b).scatter_lane::<0>(&mut result);
+        result
+    }
+
+    /// Public-input doubling, preserving the existing Jacobian field bounds.
+    pub fn double(&self) -> Self {
+        let point =
+            PublicSimdPoint4::from_points(&[*self, Self::IDENTITY, Self::IDENTITY, Self::IDENTITY]);
+        let mut result = Self::IDENTITY;
+        point.double().scatter_lane::<0>(&mut result);
+        result
+    }
+
+    /// Negate a public point without changing its scalar or normalizing it.
+    pub fn negate(&self) -> Self {
+        let point =
+            PublicSimdPoint4::from_points(&[*self, Self::IDENTITY, Self::IDENTITY, Self::IDENTITY]);
+        let mut result = Self::IDENTITY;
+        point.negate().scatter_lane::<0>(&mut result);
+        result
+    }
+
+    /// Normalize a caller-bounded public point array with one field inversion.
+    /// Identity slots contribute a unit prefix factor and remain identities.
+    /// Scratch is stack-local and contains no secret data.
+    pub fn batch_to_affine<const N: usize>(points: &[Self; N]) -> [AffinePoint; N] {
+        let field = |value: &F1| {
+            let bytes = value.to_canonical_bytes();
+            Option::<FieldElement>::from(FieldElement::from_bytes((&bytes).into())).unwrap()
+        };
+        let mut prefixes = [FieldElement::ONE; N];
+        let mut product = FieldElement::ONE;
+        for (i, point) in points.iter().enumerate() {
+            prefixes[i] = product;
+            if !point.infinity {
+                product = product * field(&point.z);
+            }
+        }
+        let mut inverse = product.invert().unwrap();
+        let mut output = [AffinePoint::IDENTITY; N];
+        for i in (0..N).rev() {
+            let point = &points[i];
+            if point.infinity {
+                continue;
+            }
+            let zinv = inverse * prefixes[i];
+            inverse = inverse * field(&point.z);
+            let zz = zinv.square();
+            output[i] = AffinePoint::new(
+                (field(&point.x) * zz).normalize(),
+                (field(&point.y) * zz * zinv).normalize(),
+            );
+        }
+        output
     }
 
     /// Convert a public result for differential tests or a group-type consumer.

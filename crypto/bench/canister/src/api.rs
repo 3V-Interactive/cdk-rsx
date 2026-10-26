@@ -167,3 +167,66 @@ pub struct FreshSchnorrReport {
     pub workspace_bytes: u64,
     pub body_instructions: u64,
 }
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct RadixQueryReport {
+    pub ok: bool,
+    pub error: String,
+    /// Runs the identical independent filter while omitting proof generation.
+    pub filter_only: bool,
+    /// 0: repeated column MSM; 1: four independent columns per SIMD group.
+    pub prover_mode: u8,
+    pub digit_bits: u8,
+    pub challenge_bits: u16,
+    pub window_bits: u8,
+    pub columns: u16,
+    pub coefficient_bits: u16,
+    pub logical_operations: u16,
+    pub individual_checks: u16,
+    pub aggregate_attempts: u16,
+    pub accepted: Vec<FreshSchnorrItem>,
+    pub rejected_indices: Vec<u16>,
+    /// One entry per incoming record: 0 equation verdict, 1 hint, 2 input.
+    pub item_errors: Vec<u8>,
+    pub proof: cdk_rsx::wire::bytes::ByteBuf,
+    pub proof_generated: bool,
+    pub proof_bytes: u32,
+    pub prior_call_preparation: bool,
+    pub filter_workspace_bytes: u64,
+    pub workspace_terms: u16,
+    pub workspace_checks: u16,
+    pub workspace_encodings: u16,
+    pub workspace_buckets: u16,
+    /// Explicit proof scratch; excludes descriptors, input/output, and frames.
+    pub workspace_bytes: u64,
+    pub filter_instructions: u64,
+    pub proof_instructions: u64,
+    pub body_instructions: u64,
+}
+
+#[derive(cdk_rsx::serde::Serialize, cdk_rsx::serde::Deserialize, cdk_rsx::WireType, Debug)]
+#[serde(crate = "cdk_rsx::serde")]
+pub struct RadixVerifyReport {
+    /// Admission/protocol errors are distinct from a well-formed false verdict.
+    pub ok: bool,
+    pub error: String,
+    pub verified: bool,
+    pub digit_bits: u8,
+    pub challenge_bits: u16,
+    pub window_bits: u8,
+    pub columns: u16,
+    pub coefficient_bits: u16,
+    pub logical_operations: u16,
+    pub proof_bytes: u32,
+    pub certificate_attempts: u16,
+    pub individual_checks: u16,
+    pub prior_call_preparation: bool,
+    pub workspace_terms: u16,
+    pub workspace_checks: u16,
+    pub workspace_encodings: u16,
+    pub workspace_buckets: u16,
+    /// Explicit original/check terms and SIMD backing, allocated in this call.
+    pub workspace_bytes: u64,
+    pub body_instructions: u64,
+}

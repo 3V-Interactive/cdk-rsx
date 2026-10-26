@@ -80,6 +80,10 @@ impl Algorithm {
 pub enum Error {
     Capacity,
     Window,
+    /// A bounded public scalar width must be at most 256 bits.
+    ScalarBits,
+    /// A scalar exceeds the caller's declared positive-integer bound.
+    ScalarRange,
 }
 
 /// All temporary storage is supplied by the caller. Contents are public data.

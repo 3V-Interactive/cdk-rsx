@@ -5,6 +5,7 @@ mod fresh;
 mod fresh_schnorr;
 pub mod interop;
 pub mod live_symmetric;
+mod radix;
 pub mod root;
 
 const REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
@@ -61,6 +62,20 @@ const SCHNORR_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
     // Fixed-array/Option visitor charges make4MiB insufficient at500 rows.
     allocation: 131072 + 8 * (500 * 1076 + 84),
     nodes: 4 * (500 * 200 + 4),
+    depth: 16,
+};
+// Full fresh P/R-hinted rows plus the largest b8 certificate. Bounds cover
+// 105 incoming query rows or 100 update rows, with no cross-call preparation.
+const RADIX_REQUEST: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 4194304,
+    nodes: 4 * (105 * 200 + 8),
+    depth: 16,
+};
+const RADIX_RESPONSE: cdk_rsx::wire::Limits = cdk_rsx::wire::Limits {
+    bytes: 32768,
+    allocation: 4194304,
+    nodes: 4 * (105 * 202 + 64),
     depth: 16,
 };
 
@@ -162,6 +177,36 @@ fn fresh_verify_schnorr(
     control: bool,
 ) -> api::FreshSchnorrReport {
     fresh_schnorr::verify(&items, backend, control)
+}
+
+#[cdk_rsx::query(request_limits=RADIX_REQUEST,response_limits=RADIX_RESPONSE)]
+fn fresh_schnorr_radix_query(
+    items: Vec<api::FreshSchnorrItem>,
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+    filter_only: bool,
+    prover_mode: u8,
+) -> api::RadixQueryReport {
+    radix::query(
+        &items,
+        digit_bits,
+        challenge_bits,
+        window_bits,
+        filter_only,
+        prover_mode,
+    )
+}
+
+#[cdk_rsx::update(request_limits=RADIX_REQUEST,response_limits=RADIX_RESPONSE)]
+fn fresh_schnorr_radix_verify(
+    items: Vec<api::FreshSchnorrItem>,
+    proof: cdk_rsx::wire::bytes::ByteBuf,
+    digit_bits: u8,
+    challenge_bits: u16,
+    window_bits: u8,
+) -> api::RadixVerifyReport {
+    radix::verify(&items, &proof, digit_bits, challenge_bits, window_bits)
 }
 
 /// Public synthetic laboratory seeds only. Never expose this benchmark as an
