@@ -1,5 +1,9 @@
 # Weighted signature batch verification
 
+For the proposed query-filtered workflow and compact untrusted MSM certificates,
+see [query-produced batch hints](query-batch-hints.md). Those are research
+experiments; they do not change the implemented acceptance or measured costs.
+
 The [batch crate](../algo/batch/README.md) integrates the reviewed BIP340 and
 classical explicit-R ECDSA* prototype equations with caller-owned, bounded MSM.
 The coefficient/API security policy remains under review. Native vector tests
