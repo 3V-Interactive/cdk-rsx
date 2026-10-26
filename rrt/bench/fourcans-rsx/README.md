@@ -5,7 +5,10 @@ The production application is `rrt/bench/fourcans`, package
 exact-work assertions, typed block/certificate checks and trace collection.
 The current public endpoints, Reactor messages and Rechain blocks use bounded
 IC Wire. A native verifier checks sampled block payloads against the actual
-application contract; JavaScript checks parent hashes and certificates.
+application contract; JavaScript checks BLAKE3 parent hashes independently with
+pinned `@noble/hashes` 1.8.0 and verifies protocol SHA-256 certificate trees with
+the IC agent. Rechain advertises `blake3-parent-payload-v2`; source and artifact
+integrity receipts keep SHA-256.
 
 Build and run from the repository root with a qualified PocketIC executable:
 

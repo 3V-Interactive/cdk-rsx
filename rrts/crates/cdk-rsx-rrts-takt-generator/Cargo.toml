@@ -6,7 +6,7 @@ edition.workspace = true
 
 [dependencies]
 cdk-rsx-engine-hylix.workspace = true
-sha2.workspace = true
+blake3.workspace = true
 serde.workspace = true
 serde_json = { workspace = true, features = ["preserve_order"] }
 jsonschema = { version = "0.59", default-features = false }

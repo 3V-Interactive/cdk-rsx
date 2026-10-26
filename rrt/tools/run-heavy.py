@@ -33,7 +33,7 @@ def host_dependencies(source):
     for relative in ("rrt/bench/fourcans-rsx", "rrt/bench/chat-rsx", "tests/pocketic"):
         package = source / relative
         wanted = json.loads((package / "package.json").read_text())["dependencies"]
-        for name in ("@dfinity/pic", "@icp-sdk/core"):
+        for name in wanted:
             metadata = package / "node_modules" / name / "package.json"
             assert metadata.is_file(), f"install or link pinned node_modules in {package}; do not use Bun auto-install"
             metadata = metadata.resolve()

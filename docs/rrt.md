@@ -50,6 +50,30 @@ Saved retry bytes and operation identities remain unchanged across transport
 retries. A timeout does not cancel a physical call or authorize a replacement
 effect. See [Wire](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/wire.md) and [status](https://github.com/Neutrinomic/cdk-rsx/blob/33f54b62b46a6693ff6e193a752e052eaa124884/docs/status.md) for protocol and support limits.
 
+## Hash contracts
+
+Rechain blocks and transaction replay fingerprints use the optimized
+[`blake3` 1.8.7 vendor](../crypto/algo/hash/vendor/blake3/) with `pure`, `zeroize`
+and `wasm32_simd` enabled. Blocks advertise `blake3-parent-payload-v2` and hash
+`b"rc" || parent-present-byte || optional-parent[32] || canonical-Wire-payload`.
+Transaction identities use the `rechain:idempotency:blake3:v1` domain and keep
+their framed caller, metadata and selected identity bytes.
+
+The Takt generator uses the same BLAKE3 implementation for definition signatures,
+preserving its `cdk-rsx-takt-definition-v1\0` domain, canonical JSON, original
+state order and Rust bindings. RRT/RRts Fourcans semantic graph policies also use
+BLAKE3 with their existing `cdk-rsx-semantic-source\0` frame. Generated code comes
+from JSON through the generator; these fingerprints own no workflow schema.
+Reactor hashes no application values and retains its exact saved transport bytes.
+
+This fresh development contract resets application hash identities. Install fresh
+canisters for the transition; no compatibility reader or memory migration is
+provided. Retries within an installation still reuse their original bytes,
+identities and deadlines. IC certified-tree hashing remains protocol-mandated
+SHA-256. Management module hashes and source/artifact integrity receipts retain
+their SHA-256 contracts. The host independently verifies block BLAKE3 using pinned
+`@noble/hashes` 1.8.0 and reconstructs IC certificate trees with the IC agent.
+
 ## Composed certification
 
 RRT Rechain owns the canister's certified root. An application that also certifies

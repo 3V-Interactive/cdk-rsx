@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
+import {blake3} from '@noble/hashes/blake3';
 import {execFileSync} from 'node:child_process';
 import {isAbsolute} from 'node:path';
 import {Cbor, Certificate, lookup_path, lookupResultToBuffer, reconstruct} from '@icp-sdk/core/agent';
 
 export const formatV2 = {
-  version: 2n, payload_encoding: 'ic-wire', payload_profile: 'native-0.4', block_hash: 'sha256-parent-payload-v2',
+  version: 2n, payload_encoding: 'ic-wire', payload_profile: 'native-0.4', block_hash: 'blake3-parent-payload-v2',
 };
 
 export function queryOk(result) {
@@ -15,10 +15,11 @@ export function queryOk(result) {
   return result.ok;
 }
 
-// The independent client hash uses the stored canonical payload directly.
+// This independent BLAKE3 oracle uses the stored canonical payload directly.
+// IC certificate-tree reconstruction below retains its mandated SHA-256.
 export function hashBlock(block) {
   assert.ok(block.phash === null || Object.hasOwn(block.phash, 'some'));
-  const digest = createHash('sha256').update('rc', 'utf8')
+  const digest = blake3.create().update(Uint8Array.of(0x72, 0x63))
     .update(Uint8Array.of(block.phash === null ? 0 : 1));
   if (block.phash !== null) {
     assert.equal(block.phash.some.length, 32);

@@ -24,5 +24,5 @@ serde.workspace = true
 cdk-rsx-collections = { workspace = true }
 cdk-rsx-memory-abi = { workspace = true }
 [build-dependencies]
-sha2.workspace = true
+blake3.workspace = true
 cdk-rsx-takt-generator = { workspace = true }
