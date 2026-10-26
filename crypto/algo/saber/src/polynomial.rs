@@ -17,7 +17,6 @@ pub const BACKENDS: [Backend; 4] = [
     Backend::SimdKaratsuba,
     Backend::SimdToomCook4,
 ];
-#[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
 mod simd;
 
 fn schoolbook(a: &[u16], b: &[u16], out: &mut [u16], vector: bool) {
@@ -35,7 +34,9 @@ fn schoolbook(a: &[u16], b: &[u16], out: &mut [u16], vector: bool) {
     }
 }
 fn conv16(a: &[u16], b: &[u16], out: &mut [u16]) {
-    schoolbook(a, b, out, true);
+    // Fixed-size leaf: register convolution overwrites all 32 coefficients,
+    // including the final zero, without a preliminary output fill.
+    unsafe { simd::convolution16(a, b, out) };
 }
 macro_rules! karatsuba {
     ($name:ident,$child:ident,$n:literal,$half:literal) => {
