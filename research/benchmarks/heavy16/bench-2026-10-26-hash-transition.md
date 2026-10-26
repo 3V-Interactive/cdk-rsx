@@ -6,6 +6,37 @@ built control. Work, simulated latency, physical calls and grown memory are
 unchanged. The [hash contract](../../../docs/rrt.md#hash-contracts) describes the
 fresh installation format; no compatibility reader or migration was added.
 
+All three ports completed their matched workload qualification:
+
+| Implementation | Before instructions | After instructions | Change | Complete simulated time |
+|---|---:|---:|---:|---:|
+| Nyxus RRT | 91,486,388,703 | 91,095,186,419 | −0.4276% | 29.4 → 29.4 s |
+| Hylix RRts | 370,896,649,021 | 372,445,287,439 | +0.4175% | 40.2 → 38.4 s |
+| Heap-only HRRT | 155,603,779,633 | 155,651,224,510 | +0.0305% | 31.8 → 31.8 s |
+
+These are within-implementation comparisons. HRRT uses immediate admission
+and lacks the durable queue/Store fields, so this is not a storage-engine-only
+cross-comparison. Hylix trades a small instruction increase for lower simulated
+completion time: workflow p95 falls from 28.8 to 27.0 s, and root p95 from 30.0
+to 28.8 s. Heap workflow p95 stays 13.8 s; its root/queue latency metrics are
+unsupported. All arms complete the exact work listed below without failures.
+
+[Hylix before](evidence/2026-10-26-hash-transition/rrts/before-audit.json),
+[after](evidence/2026-10-26-hash-transition/rrts/after-audit.json) and
+[comparison](evidence/2026-10-26-hash-transition/rrts/matched-comparison.json), plus
+[heap before](evidence/2026-10-26-hash-transition/hrrt/before-audit.json),
+[after](evidence/2026-10-26-hash-transition/hrrt/after-audit.json) and
+[comparison](evidence/2026-10-26-hash-transition/hrrt/matched-comparison.json),
+retain their separate source and artifact identities.
+
+The heap pair applies identical prerequisites: bounded reply support and a
+linker-reserved SDK executor control gap. Its previous raw layout overlapped
+statics and trapped during init; that failed artifact is excluded. Corrected
+layout guards and real four-canister callback smokes pass before the full runs.
+Heap audits require absent queue/Store fields explicitly. A corrected host
+verifier rechecks both immutable captures and records its identity separately
+from the original capture auditor; no canister run or receipt was rewritten.
+
 | Complete workload metric | Previous recorded main | Fresh control | Selected hash implementation |
 |---|---:|---:|---:|
 | Replicated instructions | 91,447,650,290 | 91,486,388,703 | **91,095,186,419** |

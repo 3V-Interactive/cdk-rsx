@@ -19,6 +19,7 @@ checks after regenerating 26 fixture fingerprints through the real owner CLIs.
 It preserves the nine earlier fixture failures and their correction. Two UI
 compiler harnesses remain explicitly outside that completed scope.
 
-These receipts establish source, dependency and native checks. They contain no
-measured IC performance result; runtime and Heavy16 evidence are separate
-qualification steps.
+All six before/after Heavy16 arms passed actual runtime audits. The
+[paired report](../../../benchmarks/heavy16/bench-2026-10-26-hash-transition.md)
+owns instructions, simulated latency, capacity and per-family limitations;
+its copied receipts remain distinct from the native/source checks above.

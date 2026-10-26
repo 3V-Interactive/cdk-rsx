@@ -1,0 +1,160 @@
+{
+  "format": "hash-transition-matched-heavy16-v1",
+  "implementation": "rrts",
+  "before": {
+    "status": "PASS",
+    "artifact_sha256": "6877df13f85cee362b8a5511b469e90d01c90bba82182fd862fb4acb2bbc7ecb",
+    "source_commit": "4e732ecdf6f9b62cc5ae868d75f411824bc85d0c",
+    "block_hash_contract": "sha256-parent-payload-v2",
+    "complete": {
+      "replicated": {
+        "executions": 24220,
+        "instructions": 370896649021,
+        "pageAccessInstructions": 52249120000,
+        "access64": 348128,
+        "dirty64": 304986,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 19454,
+        "instructions": 16749259458,
+        "pageAccessInstructions": 13593680000,
+        "access64": 169921,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "complete_millis": 40200,
+    "workflow_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 21600,
+      "p95": 28800,
+      "maximum": 31200
+    },
+    "root_latency_millis": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 22800,
+      "p95": 30000,
+      "maximum": 32400
+    },
+    "queue_delay_millis": {
+      "scope": "durable request receipt to workflow start",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 600,
+      "p95": 1800,
+      "maximum": 3000
+    },
+    "physical_calls": 2061,
+    "simulated_throughput": {
+      "primary_steps_per_second": 15000,
+      "primary_endpoints_per_second": 4545.454545454545,
+      "primary_dispatches_per_second": 696.969696969697,
+      "complete_steps_per_second": 14776.119402985074,
+      "complete_workflows_per_second": 477.6119402985075
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 272891904
+    },
+    "exact_work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "taskAttempts": 202800,
+      "processedEndpointMessages": 180000,
+      "dispatches": 27600,
+      "wireItems": 360000,
+      "reofferedFrames": 0,
+      "verifiedCanonicalBlocks": 1024,
+      "traps": 0
+    }
+  },
+  "after": {
+    "status": "PASS",
+    "artifact_sha256": "c3457f4cd4017f3892b41be0eeabe1d361d3e3394adbbdc10fedcd4eb7adfc4a",
+    "source_commit": "bf345099caf64576234b6f937d709111d7a2a44b",
+    "block_hash_contract": "blake3-parent-payload-v2",
+    "complete": {
+      "replicated": {
+        "executions": 24256,
+        "instructions": 372445287439,
+        "pageAccessInstructions": 53295120000,
+        "access64": 354955,
+        "dirty64": 311234,
+        "errors": 0
+      },
+      "discarded": {
+        "executions": 19391,
+        "instructions": 17752212774,
+        "pageAccessInstructions": 14601280000,
+        "access64": 182516,
+        "dirty64": 0,
+        "errors": 0
+      }
+    },
+    "complete_millis": 38400,
+    "workflow_latency_millis": {
+      "scope": "admission-to-completion",
+      "retainedExecutions": 19200,
+      "totalExecutions": 19200,
+      "p50": 19200,
+      "p95": 27000,
+      "maximum": 30600
+    },
+    "root_latency_millis": {
+      "scope": "request receipt to completion; excludes IC ingress queue",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 20400,
+      "p95": 28800,
+      "maximum": 32400
+    },
+    "queue_delay_millis": {
+      "scope": "durable request receipt to workflow start",
+      "samples": 18000,
+      "total": 18000,
+      "p50": 600,
+      "p95": 1800,
+      "maximum": 3000
+    },
+    "physical_calls": 2103,
+    "simulated_throughput": {
+      "primary_steps_per_second": 15967.74193548387,
+      "primary_endpoints_per_second": 4838.709677419354,
+      "primary_dispatches_per_second": 741.9354838709677,
+      "complete_steps_per_second": 15468.75,
+      "complete_workflows_per_second": 500
+    },
+    "memory_after_drain": {
+      "wasm_memory_size": 269484032,
+      "stable_memory_size": 272236544
+    },
+    "exact_work": {
+      "ingressSubmitted": 18000,
+      "ingressRejected": 0,
+      "rootWorkflows": 18000,
+      "childWorkflows": 1200,
+      "totalWorkflows": 19200,
+      "workflowSteps": 594000,
+      "taskAttempts": 202800,
+      "processedEndpointMessages": 180000,
+      "dispatches": 27600,
+      "wireItems": 360000,
+      "reofferedFrames": 0,
+      "verifiedCanonicalBlocks": 1024,
+      "traps": 0
+    }
+  },
+  "complete_instruction_delta": 1548638418,
+  "complete_instruction_percent": 0.41753906973485133,
+  "wall_time_policy": "Host jobs overlapped; wall latency and throughput are diagnostic only. Simulated IC time, instruction counters, and completed exact work are compared.",
+  "source_closure": "Candidate source bf345099 differs from0fd5 only in crypto/bench; RRT/RRts compiled inputs unchanged."
+}
