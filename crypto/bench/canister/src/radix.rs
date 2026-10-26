@@ -197,7 +197,12 @@ fn query_impl(
         body_instructions: 0,
     };
     if prover_mode > if fast { 2 } else { 1 } {
-        report.error = "radix prover mode must be 0 or 1".into();
+        report.error = if fast {
+            "radix prover mode must be in 0..2"
+        } else {
+            "radix prover mode must be 0 or 1"
+        }
+        .into();
     } else if items.is_empty() || items.len() > MAX_QUERY_RECORDS {
         report.error = "radix query requires 1..105 fresh records".into();
     } else if items
@@ -237,13 +242,12 @@ fn query_impl(
                         |workspace| {
                             if prover_mode > 0 {
                                 let (prefix, suffix) = proof.split_at_mut(params.proof_bytes());
-                                radix_certificate::prove(
-                                    black_box(&descriptors),
-                                    params,
-                                    prefix,
-                                    workspace,
-                                    window,
-                                )?;
+                                let prove = if fast {
+                                    radix_certificate::prove_grouped
+                                } else {
+                                    radix_certificate::prove
+                                };
+                                prove(black_box(&descriptors), params, prefix, workspace, window)?;
                                 if extended {
                                     radix_certificate::checkpoints::extend(params, prefix, suffix)?;
                                 }
@@ -341,6 +345,8 @@ fn verify_impl(
                             && proof.len() == radix_certificate::checkpoints::proof_bytes(params)
                         {
                             radix_certificate::checkpoints::verify
+                        } else if fast {
+                            radix_certificate::verify_grouped
                         } else {
                             radix_certificate::verify
                         };
@@ -561,5 +567,19 @@ mod tests {
         let decoded: RadixQueryReport =
             cdk_rsx::wire::decode(&bytes, crate::RADIX_RESPONSE).unwrap();
         assert_eq!(decoded.accepted.len(), 105);
+    }
+    #[test]
+    fn fresh_checkpoint_query_and_update_keep_all_records_and_full_checks() {
+        let mut incoming = rows(105);
+        for row in &mut incoming[100..] {
+            row.message[0] ^= 1;
+        }
+        let report = fast_query(&incoming, 16, 128, 6, false, 2);
+        assert!(report.ok, "{}", report.error);
+        assert_eq!(report.individual_checks, 105);
+        assert_eq!(report.accepted.len(), 100);
+        assert_eq!(report.proof_bytes, 1924);
+        let result = fast_verify(&report.accepted, &report.proof, 16, 128, 7);
+        assert!(result.ok && result.verified, "{}", result.error);
     }
 }
