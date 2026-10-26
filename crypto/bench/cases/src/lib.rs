@@ -13,6 +13,7 @@ mod mlkem_simd;
 mod rsa;
 mod saber;
 mod secp256k1;
+mod sha256_simd4;
 mod symmetric;
 mod user_kdf_blake3;
 mod user_kdf_blake3_simd;
@@ -21,6 +22,7 @@ pub fn cases() -> Vec<cdk_rsx_crypto_bench_api::Case> {
     let mut out = Vec::new();
     out.extend(hash::cases());
     out.extend(blake::cases());
+    out.extend(sha256_simd4::cases());
     out.extend(user_kdf_blake3::cases());
     out.extend(user_kdf_blake3_simd::cases());
     out.extend(symmetric::cases());
