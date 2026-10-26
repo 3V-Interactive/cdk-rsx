@@ -290,6 +290,7 @@ name = "cdk-rsx-crypto-saber"
 version = "0.1.0"
 dependencies = [
  "aes",
+ "keccak",
  "rand_core 0.6.4",
  "sha3",
  "subtle",
