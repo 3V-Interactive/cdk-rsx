@@ -16,6 +16,8 @@ use msm::{Term, Window};
 use simd_msm::PublicSimdPoint;
 
 pub mod checkpoints;
+mod grouping;
+pub use grouping::{prove_grouped, verify_grouped};
 
 const MAX_COLUMNS: usize = 32;
 // This domain fixes curve, protocol version, base/scalar order, scalar digit
