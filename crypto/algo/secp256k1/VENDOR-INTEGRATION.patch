@@ -23424,7 +23424,7 @@
 +}
 --- /dev/null
 +++ vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs
-@@ -0,0 +1,768 @@
+@@ -0,0 +1,942 @@
 +// SPDX-License-Identifier: Apache-2.0 OR MIT
 +//! Four independent public Jacobian operations on the existing SIMD128 field.
 +//! Formulas and lazy bounds match the scalar public_jacobian module. Finite
@@ -23761,6 +23761,78 @@
 +        }
 +    }
 +
++    /// Compute both 2P and 3P with 7M+7S per finite lane, reusing the doubling
++    /// intermediates. At Z2=2YZ, the original point is (D,8C,Z2), where
++    /// D=4XY² and C=Y⁴. Adding that point to 2P therefore uses common-Z
++    /// arithmetic (5M+2S) instead of a separate general addition (12M+4S).
++    ///
++    /// Inputs and outputs retain X<=6,Y<=3,Z<=2. Every multiply/square input
++    /// has magnitude <=8; 8C is reduced to one before the Y difference. For a
++    /// finite point, H=0 would imply 2P=±P and thus order one or three, which
++    /// cannot occur in this validated prime-order group. Identity lanes are
++    /// selected back to the canonical identity after the shared arithmetic.
++    #[inline(always)]
++    pub fn double_and_triple(&self) -> (Self, Self) {
++        if self.infinity == 15 {
++            return (*self, *self);
++        }
++        let a = self.x.square();
++        let b = self.y.square();
++        let c = b.square();
++        let d = self
++            .x
++            .add(&b)
++            .square()
++            .add(&a.negate(1))
++            .add(&c.negate(1))
++            .mul_small(2)
++            .normalize_weak();
++        let e = a.mul_small(3);
++        let x2 = e.square().add(&d.mul_small(2).negate(2)); // <=4
++        let y2 = e
++            .mul(&d.add(&x2.negate(4)))
++            .add(&c.mul_small(8).negate(8))
++            .normalize_weak(); // <=1
++        let z2 = self.y.mul(&self.z).mul_small(2); // <=2
++
++        let original_y = c.mul_small(8).normalize_weak(); // <=1
++        let h = x2.add(&d.negate(1)); // <=6
++        let r = y2.add(&original_y.negate(1)); // <=3
++        debug_assert_eq!(h.zero_mask() & !self.infinity & 15, 0);
++        let hh = h.square();
++        let hhh = h.mul(&hh);
++        let v = d.mul(&hh);
++        let x3 = r
++            .square()
++            .add(&hhh.negate(1))
++            .add(&v.mul_small(2).negate(2)); // <=6
++        let y3 = r
++            .mul(&v.add(&x3.negate(6)))
++            .add(&original_y.mul(&hhh).negate(1)); // <=3
++        let z3 = z2.mul(&h); // <=1
++        let doubled = Self {
++            x: x2,
++            y: y2,
++            z: z2,
++            infinity: 0,
++        };
++        let tripled = Self {
++            x: x3,
++            y: y3,
++            z: z3,
++            infinity: 0,
++        };
++        if self.infinity == 0 {
++            (doubled, tripled)
++        } else {
++            let identity = Self::identity();
++            (
++                Self::select(&doubled, &identity, self.infinity),
++                Self::select(&tripled, &identity, self.infinity),
++            )
++        }
++    }
++
 +    #[inline(always)]
 +    fn scatter_refs(&self, [a, b, c, d]: [&mut PublicSimdPoint; 4]) {
 +        for limb in 0..10 {
@@ -24093,8 +24165,12 @@
 +        }
 +    }
 +
-+    /// Four established add-1998-cmo-2 operations with all public exceptional
-+    /// cases handled per lane, retaining X<=6,Y<=3,Z<=2 after any sequence.
++    /// Four 11M+5S public Jacobian additions. Squaring Z1+Z2 replaces one
++    /// multiplication in the output Z, compared with add-1998-cmo-2. The
++    /// doubled H/r representation scales the ordinary result by (4,8,2).
++    /// Equal/opposite and identity cases remain explicit in every lane.
++    /// Output bounds remain X<=6,Y<=3,Z<=2; weak Y reduction consumes its
++    /// temporary magnitude four before the result can enter another formula.
 +    #[inline(always)]
 +    pub fn add(&self, other: &Self) -> Self {
 +        if self.infinity == 15 {
@@ -24113,15 +24189,22 @@
 +        let r = s2.add(&s1.negate(1));
 +        let finite = !(self.infinity | other.infinity) & 15;
 +        let exceptional = h.zero_mask() & finite;
-+        let hh = h.square();
-+        let hhh = h.mul(&hh);
-+        let v = u1.mul(&hh);
-+        let x = r
++        let i = h.mul_small(2).square(); // H<=3, so 2H<=6.
++        let j = h.mul(&i);
++        let r = r.mul_small(2); // <=6
++        let v = u1.mul(&i);
++        let x = r.square().add(&j.negate(1)).add(&v.mul_small(2).negate(2));
++        let y = r
++            .mul(&v.add(&x.negate(6)))
++            .add(&s1.mul(&j).mul_small(2).negate(2))
++            .normalize_weak(); // Temporary magnitude <=4, reduced to one.
++        let z = self
++            .z
++            .add(&other.z)
 +            .square()
-+            .add(&hhh.negate(1))
-+            .add(&v.mul_small(2).negate(2));
-+        let y = r.mul(&v.add(&x.negate(6))).add(&s1.mul(&hhh).negate(1));
-+        let z = self.z.mul(&other.z).mul(&h);
++            .add(&z1z1.negate(1))
++            .add(&z2z2.negate(1))
++            .mul(&h); // Product inputs <=5 and <=3.
 +        let mut result = Self {
 +            x,
 +            y,
@@ -24191,6 +24274,97 @@
 +        correction = Self::select(&correction, &tripled, 1);
 +        correction = Self::select(&correction, &Self::identity(), 8);
 +        sums.double().double().add(&correction.negate()).sum_lanes()
++    }
++}
++
++#[cfg(test)]
++mod lazy_bound_tests {
++    use super::*;
++
++    fn maximal_representatives(point: &PublicSimdPoint4) -> PublicSimdPoint4 {
++        // Add field-zero multiples of p without changing the curve point.
++        // negate(m) has magnitude m+1, so these reach exactly the public
++        // input bounds X<=6,Y<=3,Z<=2 from normalized affine coordinates.
++        let zero = F4::zero();
++        PublicSimdPoint4 {
++            x: point.x.add(&zero.negate(4)),
++            y: point.y.add(&zero.negate(1)),
++            z: point.z.add(&zero.negate(0)),
++            infinity: point.infinity,
++        }
++    }
++
++    fn equal(a: &PublicSimdPoint4, b: &PublicSimdPoint4) {
++        for (a, b) in a.to_points().iter().zip(b.to_points()) {
++            assert_eq!(a.to_affine(), b.to_affine());
++            assert_eq!(a.is_identity(), b.is_identity());
++        }
++    }
++
++    #[test]
++    fn fused_double_triple_accepts_maximal_lazy_bounds_in_every_identity_lane_mask() {
++        let g = ProjectivePoint::GENERATOR;
++        let ordinary = [g, -g, g.double(), g.endomorphism()];
++        let affine = ordinary.map(|point| PublicSimdAffine::from_affine(&point.to_affine()));
++        let base = PublicSimdPoint4::identity().add_affine(&affine, 0);
++        let maximum = maximal_representatives(&base);
++        for mask in 0..16 {
++            let point = PublicSimdPoint4::select(&maximum, &PublicSimdPoint4::identity(), mask);
++            let original = PublicSimdPoint4::select(&base, &PublicSimdPoint4::identity(), mask);
++            let (doubled, tripled) = point.double_and_triple();
++            let twice = original.double();
++            equal(&doubled, &twice);
++            equal(&tripled, &twice.add(&original));
++        }
++    }
++
++    #[test]
++    fn jacobian_add_accepts_both_maximal_lazy_bounds_and_all_exception_masks() {
++        let g = ProjectivePoint::GENERATOR;
++        let a = [g, -g, g.double(), g.endomorphism()];
++        let left = PublicSimdPoint4::identity().add_affine(
++            &a.map(|point| PublicSimdAffine::from_affine(&point.to_affine())),
++            0,
++        );
++        let left = maximal_representatives(&left);
++        for b in [
++            a,
++            a.map(|point| -point),
++            a.map(|point| point.endomorphism()),
++            a.map(|point| point.double()),
++        ] {
++            let right = PublicSimdPoint4::identity().add_affine(
++                &b.map(|point| PublicSimdAffine::from_affine(&point.to_affine())),
++                0,
++            );
++            let right = maximal_representatives(&right);
++            for left_mask in 0..16 {
++                let input_left =
++                    PublicSimdPoint4::select(&left, &PublicSimdPoint4::identity(), left_mask);
++                for right_mask in 0..16 {
++                    let input_right =
++                        PublicSimdPoint4::select(&right, &PublicSimdPoint4::identity(), right_mask);
++                    let actual = input_left.add(&input_right).to_points();
++                    for lane in 0..4 {
++                        let x = if left_mask & (1 << lane) == 0 {
++                            a[lane]
++                        } else {
++                            ProjectivePoint::IDENTITY
++                        };
++                        let y = if right_mask & (1 << lane) == 0 {
++                            b[lane]
++                        } else {
++                            ProjectivePoint::IDENTITY
++                        };
++                        assert_eq!(
++                            actual[lane].to_projective(),
++                            x + y,
++                            "left{left_mask}/right{right_mask}/lane{lane}"
++                        );
++                    }
++                }
++            }
++        }
 +    }
 +}
 --- /dev/null

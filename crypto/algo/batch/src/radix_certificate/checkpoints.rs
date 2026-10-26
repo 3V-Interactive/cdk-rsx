@@ -147,7 +147,8 @@ pub fn verify(
     if !reconstruct(params, &workspace.checks[count..], &saved) {
         return Ok(false);
     }
-    relation_is_identity(
+    super::grouping::relation_grouped(
+        items,
         params,
         &workspace.terms[..count],
         &transcript,
