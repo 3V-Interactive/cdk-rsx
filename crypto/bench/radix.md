@@ -28,6 +28,17 @@ contains only 100. A new corpus uses the existing independent Noble generator at
 105. Both inputs and every expected verdict are checked before starting the
 server. `--corpus-only` performs this step without an artifact or server.
 
+The host independently reconstructs every radix proof with OpenSSL SHA256 and
+ChaCha20 plus Noble point arithmetic. It recomputes the ordered transcript,
+full-width nonzero batch weights, standard BIP340 challenges and all 201 original
+terms, then evaluates every small-digit column and its canonical XY/identity
+encoding. The oracle imports no Rust/Wasm implementation. Its cache belongs only
+to the host and stores one expected proof per digit width for the fixed accepted
+statement. Every successful query proof, including profile replies, must match
+these bytes. Oracle computation/checking stays outside the PocketIC trace and
+host invocation latency; `proof-oracle.json` records its hashes, work and the
+actual measured module identity.
+
 The default run records an unmeasured noop update, three identical-population
 filter-only queries, three current-control updates, and three primary trials.
 The control is the unchanged `fresh_verify_schnorr` backend 6 SIMD GLV W7 with the
@@ -79,5 +90,5 @@ They do not establish an unconditional 128/160-bit noninteractive security claim
 or replace a cryptographic review. Host tests run without a server:
 
 ```sh
-node --test crypto/bench/radix-vectors.test.mjs crypto/bench/radix-query-profile.test.mjs
+node --test crypto/bench/radix-vectors.test.mjs crypto/bench/radix-query-profile.test.mjs crypto/bench/radix-proof-oracle.test.mjs
 ```
