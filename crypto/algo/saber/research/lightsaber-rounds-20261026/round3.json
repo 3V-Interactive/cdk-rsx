@@ -1,0 +1,21 @@
+{
+  "round": 3,
+  "parent_candidate": "f9543ae32d0b1fa30ab5fa822dd7958d08e6f546",
+  "candidate": "SIMD Toom evaluation, exact widened interpolation and negacyclic accumulation",
+  "changes": [
+    "Process eight consecutive Toom evaluation coefficients per vector",
+    "Keep original signed32 half-difference before low16 truncation",
+    "For inverse3/9/15 steps extend unsigned16 to32, preserve wrapping32 multiplication and required logical shift, then pack low16 with a byte shuffle",
+    "No saturating narrow and no discarded guard bits before division",
+    "Process final known-zero coefficient127 as an extra zero lane; vectorize final modulo8192 accumulation only for Toom backend",
+    "Preserve all Zeroizing scratch guards"
+  ],
+  "tests": [
+    "Full raw512-coefficient16-bit Toom outputs match unchanged official C static function on100 arbitrary/edge input pairs before reduction",
+    "Existing1024 full16-bit register-leaf and128 full16-bit64-coefficient convolution checks",
+    "Full official KATs, RNG failures, implicit rejection, scalar polynomial controls",
+    "Independent official C100 fresh seed records per parameter, all four backends"
+  ],
+  "qualification": "Native passed; actual SIMD qualification pending after earlier central checkpoints",
+  "precision": "All operations exactly match original u16 stores/u32 products, including negative signed half-differences. Wide vectors are truncated only after the reference shift."
+}

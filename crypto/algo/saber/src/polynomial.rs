@@ -61,24 +61,7 @@ karatsuba!(conv256, conv128, 256, 128);
 
 fn evaluate(a: &Polynomial) -> Zeroizing<[[u16; 64]; 7]> {
     let mut out = Zeroizing::new([[0u16; 64]; 7]);
-    for i in 0..64 {
-        let [a0, a1, a2, a3] = [a[i], a[i + 64], a[i + 128], a[i + 192]];
-        let even = a0.wrapping_add(a2);
-        let odd = a1.wrapping_add(a3);
-        out[2][i] = even.wrapping_add(odd);
-        out[3][i] = even.wrapping_sub(odd);
-        let even = a0.wrapping_shl(2).wrapping_add(a2).wrapping_shl(1);
-        let odd = a1.wrapping_shl(2).wrapping_add(a3);
-        out[4][i] = even.wrapping_add(odd);
-        out[5][i] = even.wrapping_sub(odd);
-        out[1][i] = a3
-            .wrapping_shl(3)
-            .wrapping_add(a2.wrapping_shl(2))
-            .wrapping_add(a1.wrapping_shl(1))
-            .wrapping_add(a0);
-        out[6][i] = a0;
-        out[0][i] = a3;
-    }
+    unsafe { simd::evaluate(a, &mut out) };
     out
 }
 fn toom4(a: &Polynomial, b: &Polynomial, out: &mut [u16; 512]) {
@@ -89,41 +72,9 @@ fn toom4(a: &Polynomial, b: &Polynomial, out: &mut [u16; 512]) {
         conv64(&av[i], &bv[i], &mut w[i]);
     }
     out.fill(0);
-    // Exact transcription of official poly_mul.c's interpolation. u16 stores
-    // wrap; products before shifts retain the reference's u32 guard bits.
-    // No saturating narrow, signed secret branch or inexact integer division.
-    for i in 0..127 {
-        let [r0, mut r1, mut r2, mut r3, mut r4, mut r5, r6] = core::array::from_fn(|j| w[j][i]);
-        r1 = r1.wrapping_add(r4);
-        r5 = r5.wrapping_sub(r4);
-        r3 = ((r3 as i32 - r2 as i32) >> 1) as u16;
-        r4 = r4.wrapping_sub(r0).wrapping_sub(r6.wrapping_shl(6));
-        r4 = r4.wrapping_shl(1).wrapping_add(r5);
-        r2 = r2.wrapping_add(r3);
-        r1 = r1.wrapping_sub(r2.wrapping_shl(6)).wrapping_sub(r2);
-        r2 = r2.wrapping_sub(r6).wrapping_sub(r0);
-        r1 = r1.wrapping_add(45u16.wrapping_mul(r2));
-        r4 = ((r4 as u32)
-            .wrapping_sub((r2 as u32) << 3)
-            .wrapping_mul(43691)
-            >> 3) as u16;
-        r5 = r5.wrapping_add(r1);
-        r1 = ((r1 as u32)
-            .wrapping_add((r3 as u32) << 4)
-            .wrapping_mul(36409)
-            >> 1) as u16;
-        r3 = 0u16.wrapping_sub(r3.wrapping_add(r1));
-        r5 = (30u32
-            .wrapping_mul(r1 as u32)
-            .wrapping_sub(r5 as u32)
-            .wrapping_mul(61167)
-            >> 2) as u16;
-        r2 = r2.wrapping_sub(r4);
-        r1 = r1.wrapping_sub(r5);
-        for (part, value) in [r6, r5, r4, r3, r2, r1, r0].into_iter().enumerate() {
-            out[i + part * 64] = out[i + part * 64].wrapping_add(value);
-        }
-    }
+    // SIMD interpolation keeps widened u32 arithmetic through every reference
+    // division. Exact byte shuffles truncate after shifts; no saturating narrow.
+    unsafe { simd::interpolate(&w, out) };
 }
 /// Adds one full negacyclic product; fixed loops and addresses depend only on
 /// public polynomial dimensions/backend. Inputs may contain any u16 residues.
@@ -135,8 +86,12 @@ pub fn multiply_accumulate(a: &Polynomial, b: &Polynomial, out: &mut Polynomial,
         Backend::SimdKaratsuba => conv256(a, b, &mut product[..]),
         Backend::SimdToomCook4 => toom4(a, b, &mut product),
     }
-    for i in 0..256 {
-        out[i] = out[i].wrapping_add(product[i].wrapping_sub(product[i + 256])) & 8191;
+    if backend == Backend::SimdToomCook4 {
+        unsafe { simd::reduce(&product, out) };
+    } else {
+        for i in 0..256 {
+            out[i] = out[i].wrapping_add(product[i].wrapping_sub(product[i + 256])) & 8191;
+        }
     }
 }
 pub fn multiply(a: &Polynomial, b: &Polynomial, backend: Backend) -> Polynomial {
