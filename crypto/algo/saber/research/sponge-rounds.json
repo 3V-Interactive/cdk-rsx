@@ -1,0 +1,47 @@
+{
+  "date": "2026-10-26",
+  "owner": "lightsaber_sponge",
+  "factory_source": "9cada875c87475e637f0c6cf80ea30f84688515c",
+  "sdk_source": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "scope": "Private protocol packing, sampling and sponge experiments; polynomial implementation, SDK, benchmark registry and shared targets untouched",
+  "worktree_setup": {
+    "first_command": "git worktree add --detach playground/crypto-lightsaber-rounds-20261026/sponge 9cada875c87475e637f0c6cf80ea30f84688515c",
+    "first_result": "Failed with ENOSPC at research/archive/benchmarks/results/2026-10-16-234007/merged/inputs; git removed its incomplete checkout",
+    "recovery": "Created with --no-checkout and non-cone sparse paths for root instructions, tools/env.sh, crypto algorithms and benchmark crate manifests/sources. Checkout was 22MiB. SDK is a read-only source symlink to the clean pinned checkout.",
+    "native_target": ".native-target, one owner, jobs=4; baseline size12MiB; no Wasm or PocketIC cache"
+  },
+  "primary_sources": [
+    {
+      "url": "https://www.esat.kuleuven.be/cosic/pqcrypto/saber/files/saberspecround3.pdf",
+      "contract": "Round3 main SABER: exact SHAKE128 matrix and secret stream, SHA3-256/512, fixed bit order and implicit rejection. No uSaber or Saber-90s substitution."
+    },
+    {
+      "url": "https://github.com/KULeuven-COSIC/SABER/tree/f7f39e4db2f3e22a21e1dd635e0601caae2b4510",
+      "local_reference": "Byte-exact tests/oracle/cbd.c and pack_unpack.c under the existing Unlicense. Fixed-width equations checked against these formats; local word grouping is newly authored."
+    },
+    {
+      "url": "https://eprint.iacr.org/2019/1309",
+      "finding": "SaberX4 batches complete KEM operations across AVX2 lanes. Its measured throughput is platform-specific and does not establish a Wasm SIMD128 win."
+    },
+    {
+      "url": "https://keccak.team/keccak_specs_summary.html",
+      "finding": "SHAKE128 uses rate168, suffix0x1f, Keccak-f1600/24; SHA3-256 uses rate136/suffix0x06, SHA3-512 uses rate72/suffix0x06. A local sponge must preserve these exact contracts."
+    }
+  ],
+  "source_findings": [
+    "sha3 0.10.9 uses keccak 0.1.6 with intra-round loop unrolling; scalar u64 rotates already lower directly to Wasm i64.rotl.",
+    "Existing IC instrumentation prices scalar rotate/popcnt at1; SIMD128 lacks packed integer rotate and needs shifts+or. v128 bitwise savings must be weighed against that rotation cost; no blanket SIMD speedup is assumed.",
+    "Generic per-coefficient packing and unpacking track variable reservoir state, widths and loop branches. Public fixed-width groups permit two overlapping bounded u64 stores/loads for eight13-bit coefficients and two stores for eight10-bit coefficients.",
+    "Current CBD uses two scalar population counts per coefficient. Retain those inexpensive Wasm opcodes while removing per-coefficient dynamic bit offsets and redundant byte loads: mu10 groups four coefficients from a five-byte word; mu8 reads one byte per coefficient."
+  ],
+  "baseline_validation": {
+    "command": "source tools/env.sh; cargo test --manifest-path crypto/Cargo.toml -p cdk-rsx-crypto-saber --locked --offline -j4",
+    "result": "4 unit tests and1 independent-C test passed. Official KAT counts0..3 on all4 backends, both ranks; C oracle100 distinct raw-entropy records/rank includes complete keys, ciphertext, valid secret and two malformed-ciphertext rejection secrets.",
+    "performance": "Root owns actual installed-Wasm qualification; no native timing is an IC instruction claim."
+  },
+  "round1": {
+    "change": "Replace generic bit-reservoir pack/unpack with bounded fixed-width word groups, and specialize mu10/mu8 CBD loading while preserving scalar population counts.",
+    "semantics": "Exact format and RNG request boundaries preserved; continuous SHAKE stream still advances320/256bytes per polynomial; no ambient randomness or secret-dependent branches/addresses. Owned secret buffers retain explicit erasure.",
+    "validation": "6 unit tests and1 independent-C test passed. Adds independent bit-at-a-time fixed-width serialization checks and exhaustive1024-input mu10 CBD check. Root actual-Wasm qualification remains pending."
+  }
+}
