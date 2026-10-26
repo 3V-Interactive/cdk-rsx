@@ -177,6 +177,25 @@ validation and implicit-rejection behavior.
 - [x] Select measured full-call wins with every independent check preserved.
 - [x] Qualify matched calls/errors/interop, document tradeoffs and commit.
 
+## Radix Schnorr certificate experiment
+
+- [x] Implement b=8/16/32, t=128/160 certificates with canonical proof points,
+      exact bounded coefficients and separate reconstruction/relation checks.
+- [x] Validate native vectors, independent proof bytes, adversarial statements,
+      identity encodings and maximal-scalar carry boundaries.
+- [x] Complete the installed-Wasm 42-cell W2 through W8 sweep and matched
+      query105-to-update100 qualification; retain whole/body/page and workspace
+      receipts in the [radix report](research/benchmarks/2026-10-26-schnorr-radix.md).
+- [x] Select four-column SIMD production as `prove`, retain
+      `prove_reference_columns` as a scientific control and use scalar Horner
+      reconstruction. Remove the slower streamed runtime candidate.
+- [x] Verify an independently produced offchain packet on a fresh canister with
+      zero prior queries and the same complete update cost; use no prior-call
+      key, proof or verdict cache.
+- [ ] Complete independent cryptographic audit of the Fiat–Shamir composition,
+      grinding/commitment assumptions and outer batch policy before production
+      use. IC performance qualification does not close this security review.
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.
