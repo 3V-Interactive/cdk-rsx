@@ -105,6 +105,11 @@ fn definition_fingerprint_tracks_semantic_graph_and_target_binding_changes() {
             .to_owned()
     };
     let expected = signature(&original, &bindings);
+    // Independent @noble/hashes 1.8.0 BLAKE3 vector for the frozen 888-byte frame.
+    assert_eq!(
+        expected,
+        "const SIGNATURE:Option<[u8;32]>=Some([126, 24, 39, 53, 105, 248, 163, 58, 126, 206, 222, 7, 62, 229, 233, 249, 155, 128, 144, 160, 162, 254, 109, 24, 2, 198, 117, 200, 221, 229, 67, 69]);"
+    );
     let formatted = generate(&serde_json::to_string_pretty(&original).unwrap(), &bindings).unwrap();
     assert!(formatted.code.contains(&expected));
     let mut reordered = original.clone();

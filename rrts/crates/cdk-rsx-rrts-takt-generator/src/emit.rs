@@ -1282,7 +1282,6 @@ fn associated(method: &str) -> String {
 }
 
 fn definition_signature(doc: &Value, bindings: &RustBindings) -> [u8; 32] {
-    use sha2::{Digest, Sha256};
     fn canonical(value: &Value) -> Value {
         match value {
             Value::Object(object) => {
@@ -1296,14 +1295,14 @@ fn definition_signature(doc: &Value, bindings: &RustBindings) -> [u8; 32] {
             value => value.clone(),
         }
     }
-    let mut hash = Sha256::new();
+    let mut hash = blake3::Hasher::new();
     hash.update(b"cdk-rsx-takt-definition-v1\0");
-    hash.update(serde_json::to_vec(&canonical(doc)).unwrap());
-    hash.update([0]);
+    hash.update(&serde_json::to_vec(&canonical(doc)).unwrap());
+    hash.update(&[0]);
     // Object canonicalization alone would erase the ordering that assigns node IDs.
     let order: Vec<_> = doc["States"].as_object().unwrap().keys().collect();
-    hash.update(serde_json::to_vec(&order).unwrap());
-    hash.update([0]);
-    hash.update(serde_json::to_vec(bindings).unwrap());
-    hash.finalize().into()
+    hash.update(&serde_json::to_vec(&order).unwrap());
+    hash.update(&[0]);
+    hash.update(&serde_json::to_vec(bindings).unwrap());
+    *hash.finalize().as_bytes()
 }
