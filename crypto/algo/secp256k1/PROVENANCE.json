@@ -150,7 +150,7 @@
     },
     "vendor/k256/src/arithmetic/prepared/simd4/field.rs": {
       "imported_sha256": null,
-      "integrated_sha256": "5321bc877862df353d0fbaeb4dc5cb6b15e08751ce774b1b40e67e241edd2b28"
+      "integrated_sha256": "0fd190766276401a5336221d54631897614a5ed868c92f0fe5efd04da1ad64f6"
     },
     "vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": {
       "imported_sha256": null,
@@ -158,7 +158,7 @@
     },
     "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": {
       "imported_sha256": null,
-      "integrated_sha256": "6d54f24b9950d4b57f3e9b2880a1ec549938a720f5bb5d017002272608c2b550"
+      "integrated_sha256": "4fd0a645cad6011dc55e2e7fb86d6ed3daa0a16e1135bf6a4927545b045be312"
     },
     "vendor/k256/src/arithmetic/prepared/simd4/point.rs": {
       "imported_sha256": null,
@@ -231,9 +231,9 @@
     "vendor/k256/src/arithmetic/prepared/schnorr_hints.rs": "1ef75709e9f18df446d265043024ca29fc000529df6626cbf999171e29cc4ecd",
     "vendor/k256/src/arithmetic/prepared/simd4.rs": "f05034e31f3985972b0ea8f54ffc2562641f315a8321255c46b6bf52cae213e1",
     "vendor/k256/src/arithmetic/prepared/simd4/equations.rs": "b042809568320d844c264680f58ceaecf605f52230280ad407dbcef25e13ebfe",
-    "vendor/k256/src/arithmetic/prepared/simd4/field.rs": "5321bc877862df353d0fbaeb4dc5cb6b15e08751ce774b1b40e67e241edd2b28",
+    "vendor/k256/src/arithmetic/prepared/simd4/field.rs": "0fd190766276401a5336221d54631897614a5ed868c92f0fe5efd04da1ad64f6",
     "vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": "aa9f23b08297fc4d872ccb3e5296bead831d868751a52ff010878578104a923c",
-    "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "6d54f24b9950d4b57f3e9b2880a1ec549938a720f5bb5d017002272608c2b550",
+    "vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "4fd0a645cad6011dc55e2e7fb86d6ed3daa0a16e1135bf6a4927545b045be312",
     "vendor/k256/src/arithmetic/prepared/simd4/point.rs": "b9cb6922dc2d8b244b061e51b9adf451971f03ae99b746efca2ee4ef3fe5d588",
     "vendor/k256/src/arithmetic/prepared/window8.rs": "daec333c6128a75fbedd89217ca490a22b959c71cf582e8500bd8bdd2874e10b",
     "vendor/k256/src/arithmetic/prepared/window8_recode.rs": "831b9da883ae64a40d8c37d563a9cc5bb42644b93d5c914dbc0e1cf1db95c8ea",
@@ -311,7 +311,7 @@
   },
   "integration_patch": {
     "path": "VENDOR-INTEGRATION.patch",
-    "sha256": "ef11453d46e0b83a64eec82a956c704cde6e3e19dbbedf5679350e9b0cae2ae3",
+    "sha256": "9390de9b42ad5134db16a727e3a6a38e5a86b7ae31503db4ade56a918a34daa3",
     "format": "Unified diff with zero context; apply with git apply --unidiff-zero -p0 from crate root",
     "original_files_verified": 47,
     "integrated_files_verified": 69

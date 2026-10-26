@@ -1,0 +1,1032 @@
+--- a/src/montgomery/simd128.rs
++++ b/src/montgomery/simd128.rs
+@@ -130,9 +130,73 @@
+     }
+ }
+ 
+-#[inline]
+-fn mask(bits: [u8; 4]) -> V {
+-    pack(bits.map(|b| 0u32.wrapping_sub(b as u32)))
++// Eight fixed-address words contain all adjacent-bit swap transitions for four
++// clamped scalars. This is secret storage, so construction and updates happen
++// inside its guard; every complete vector is erased on exit, like SecretFields.
++struct ScalarTransitions([V; 8]);
++
++impl ScalarTransitions {
++    fn prepare(&mut self, scalar: &[[u8; 32]; 4]) {
++        for word in 0..8 {
++            self.0[word] = pack(core::array::from_fn(|lane| {
++                u32::from_le_bytes([
++                    scalar[lane][4 * word],
++                    scalar[lane][4 * word + 1],
++                    scalar[lane][4 * word + 2],
++                    scalar[lane][4 * word + 3],
++                ])
++            }));
++        }
++        // Ascending order reads the next original word before changing it.
++        for word in 0..7 {
++            self.0[word] = adjacent_bits(self.0[word], self.0[word + 1]);
++        }
++        self.0[7] = adjacent_bits(self.0[7], pack([0; 4]));
++    }
++}
++
++impl Drop for ScalarTransitions {
++    fn drop(&mut self) {
++        for word in &mut self.0 {
++            // SAFETY: word is an exclusively borrowed, aligned live vector.
++            unsafe { core::ptr::write_volatile(word, pack([0; 4])) };
++        }
++        compiler_fence(Ordering::SeqCst);
++    }
++}
++
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn adjacent_bits(current: V, next: V) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        v128_xor(current, v128_or(u32x4_shr(current, 1), u32x4_shl(next, 31)))
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        core::array::from_fn(|i| current[i] ^ ((current[i] >> 1) | (next[i] << 31)))
++    }
++}
++
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn bit_mask(word: V, bit: u32) -> V {
++    // The public bit position is in 0..32. Move that bit to the sign position,
++    // then extend it to a complete lane: exactly zero or u32::MAX.
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        i32x4_shr(u32x4_shl(word, 31 - bit), 31)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        core::array::from_fn(|i| (((word[i] << (31 - bit)) as i32) >> 31) as u32)
++    }
+ }
+ 
+ #[inline]
+@@ -168,6 +232,8 @@
+         bytes[31] &= 127;
+         bytes[31] |= 64;
+     }
++    let mut transitions = ScalarTransitions([pack([0; 4]); 8]);
++    transitions.prepare(scalar);
+     let u = public.map(|p| FieldElement::from_bytes(&p));
+     let mut q = SecretFields([
+         Fe::from_fields(u.each_ref()),
+@@ -200,13 +266,12 @@
+     a24_into(d, e);
+     add_into(a, aa, d);
+     mul_into(z2, e, a);
+-    let mut previous = [1u8; 4];
+-    for bit in (3..254).rev() {
+-        let current = core::array::from_fn(|lane| (scalar[lane][bit / 8] >> (bit & 7)) & 1);
+-        let m = mask(core::array::from_fn(|lane| current[lane] ^ previous[lane]));
++    for bit in (3usize..254).rev() {
++        // Transition bit i equals k[i] XOR k[i+1], exactly the former
++        // current XOR previous. The word address and shift are public.
++        let m = bit_mask(transitions.0[bit / 32], (bit & 31) as u32);
+         swap(x2, x3, m);
+         swap(z2, z3, m);
+-        previous = current;
+         add_into(a, x2, z2);
+         square_into(aa, a);
+         sub_into(b, x2, z2);
+@@ -228,10 +293,10 @@
+         add_into(a, aa, d);
+         mul_into(z2, e, a);
+     }
+-    let m = mask(previous);
++    // k[2]=0, so transition bit2 is k[2] XOR k[3] = k[3].
++    let m = bit_mask(transitions.0[0], 2);
+     swap(x2, x3, m);
+     swap(z2, z3, m);
+-    previous.zeroize();
+     // Clamping fixes bits2..0 to zero. The swap above is exactly the swap
+     // current=0 would perform at bit2. With previous=0 thereafter, no later
+     // swap changes x2/z2, whose doubling half never reads x3/z3 or C/D/DA/CB.
+--- a/src/montgomery/simd128/field.rs
++++ b/src/montgomery/simd128/field.rs
+@@ -1,6 +1,7 @@
+ // Selected X25519 output-parameter kernels; shared Ed field is unchanged.
+ // Dalek4.1.3 serial32 / shared SIMD field, BSD-3-Clause, with an exact
+-// even/odd Karatsuba product. Carry/output bounds and subtraction are unchanged.
++// even/odd Karatsuba product and fixed forward carry chains. Input/output
++// bounds and represented field values are unchanged.
+ use crate::backend::serial::wasm_simd128::{field::Fe, lanes::*};
+ #[cfg(target_arch = "wasm32")]
+ use core::arch::wasm32::*;
+@@ -22,17 +23,18 @@
+     target_feature(enable = "simd128")
+ )]
+ fn reduce_into(out: &mut Fe, mut z: [Wide; 10]) {
+-    // The exact serial32 carry schedule and bounds, applied independently to
+-    // all four u64 lanes. Input products fit u64; the final narrow is exact.
++    // A fixed forward chain needs one fewer carry than the interleaved
++    // latency-oriented schedule. Every carry preserves the represented integer;
++    // folding bit255 changes it by a multiple ofp. Products fitu64, outputs
++    // remain <=radix-1+65536, and final narrowing is exact (see tools proof).
+     carry(&mut z, 0);
++    carry(&mut z, 1);
++    carry(&mut z, 2);
++    carry(&mut z, 3);
+     carry(&mut z, 4);
+-    carry(&mut z, 1);
+     carry(&mut z, 5);
+-    carry(&mut z, 2);
+     carry(&mut z, 6);
+-    carry(&mut z, 3);
+     carry(&mut z, 7);
+-    carry(&mut z, 4);
+     carry(&mut z, 8);
+     let c = wshr(z[9], 25);
+     let c19 = wadd(wadd(wshl(c, 4), wshl(c, 1)), c);
+@@ -96,7 +98,7 @@
+     // odd outputs C-A-B. Every subtraction is nonnegative termwise.
+     // Inputs <=2*(radix-1+65536) keep (even+odd)*19 <2^32 and
+     // all convolution sums <2^62. The reconstructed z values are identical
+-    // to the original 100-product formula, so reduction returns the same limbs.
++    // to the original 100-product formula; reduction keeps the field value and R bound.
+     let x = &a.0;
+     let y = &b.0;
+     let s0 = add(x[0], x[1]);
+@@ -243,7 +245,7 @@
+     // Even limbs need at most2x, odd limbs at most4x: for inputs <=2R the
+     // largest pre-doubled limb is268959736 (<2^29). The separate *19 values
+     // also fitu32, so every widened product remains exact. Raw z coefficients
+-    // and the fixed reduction/output envelope are unchanged.
++    // and the output envelope are unchanged.
+     let x = &a.0;
+     let x0_2 = add(x[0], x[0]);
+     let x1_2 = add(x[1], x[1]);
+@@ -367,8 +369,78 @@
+     target_feature(enable = "simd128")
+ )]
+ pub(super) fn a24_into(out: &mut Fe, a: &Fe) {
+-    let c = pack([121665; 4]);
+-    reduce_into(out, core::array::from_fn(|i| product(a.0[i], c)));
++    // Split each limb at15bits so both products by121665 fitu32. Recover
++    // the exact radix25/26 quotient and remainder before passing the carry.
++    // Every partial addition fitsu32 for inputs<=2R; final fold returns<=R.
++    // Fixed schedule, no widened/full64-bit constant multiplication needed.
++    let hi0 = scale(shr(a.0[0], 15), 121665);
++    let lo0 = scale(and(a.0[0], pack([32767; 4])), 121665);
++    let p0 = add(lo0, shl(and(hi0, pack([2047; 4])), 15));
++    let c0 = add(shr(hi0, 11), shr(p0, 26));
++    let z0 = and(p0, pack([67108863; 4]));
++    let hi1 = scale(shr(a.0[1], 15), 121665);
++    let lo1 = scale(and(a.0[1], pack([32767; 4])), 121665);
++    let p1 = add(add(lo1, shl(and(hi1, pack([1023; 4])), 15)), c0);
++    let c1 = add(shr(hi1, 10), shr(p1, 25));
++    let z1 = and(p1, pack([33554431; 4]));
++    let hi2 = scale(shr(a.0[2], 15), 121665);
++    let lo2 = scale(and(a.0[2], pack([32767; 4])), 121665);
++    let p2 = add(add(lo2, shl(and(hi2, pack([2047; 4])), 15)), c1);
++    let c2 = add(shr(hi2, 11), shr(p2, 26));
++    out.0[2] = and(p2, pack([67108863; 4]));
++    let hi3 = scale(shr(a.0[3], 15), 121665);
++    let lo3 = scale(and(a.0[3], pack([32767; 4])), 121665);
++    let p3 = add(add(lo3, shl(and(hi3, pack([1023; 4])), 15)), c2);
++    let c3 = add(shr(hi3, 10), shr(p3, 25));
++    out.0[3] = and(p3, pack([33554431; 4]));
++    let hi4 = scale(shr(a.0[4], 15), 121665);
++    let lo4 = scale(and(a.0[4], pack([32767; 4])), 121665);
++    let p4 = add(add(lo4, shl(and(hi4, pack([2047; 4])), 15)), c3);
++    let c4 = add(shr(hi4, 11), shr(p4, 26));
++    out.0[4] = and(p4, pack([67108863; 4]));
++    let hi5 = scale(shr(a.0[5], 15), 121665);
++    let lo5 = scale(and(a.0[5], pack([32767; 4])), 121665);
++    let p5 = add(add(lo5, shl(and(hi5, pack([1023; 4])), 15)), c4);
++    let c5 = add(shr(hi5, 10), shr(p5, 25));
++    out.0[5] = and(p5, pack([33554431; 4]));
++    let hi6 = scale(shr(a.0[6], 15), 121665);
++    let lo6 = scale(and(a.0[6], pack([32767; 4])), 121665);
++    let p6 = add(add(lo6, shl(and(hi6, pack([2047; 4])), 15)), c5);
++    let c6 = add(shr(hi6, 11), shr(p6, 26));
++    out.0[6] = and(p6, pack([67108863; 4]));
++    let hi7 = scale(shr(a.0[7], 15), 121665);
++    let lo7 = scale(and(a.0[7], pack([32767; 4])), 121665);
++    let p7 = add(add(lo7, shl(and(hi7, pack([1023; 4])), 15)), c6);
++    let c7 = add(shr(hi7, 10), shr(p7, 25));
++    out.0[7] = and(p7, pack([33554431; 4]));
++    let hi8 = scale(shr(a.0[8], 15), 121665);
++    let lo8 = scale(and(a.0[8], pack([32767; 4])), 121665);
++    let p8 = add(add(lo8, shl(and(hi8, pack([2047; 4])), 15)), c7);
++    let c8 = add(shr(hi8, 11), shr(p8, 26));
++    out.0[8] = and(p8, pack([67108863; 4]));
++    let hi9 = scale(shr(a.0[9], 15), 121665);
++    let lo9 = scale(and(a.0[9], pack([32767; 4])), 121665);
++    let p9 = add(add(lo9, shl(and(hi9, pack([1023; 4])), 15)), c8);
++    let c9 = add(shr(hi9, 10), shr(p9, 25));
++    out.0[9] = and(p9, pack([33554431; 4]));
++    let folded = add(z0, scale(c9, 19));
++    out.0[0] = and(folded, pack([67108863; 4]));
++    out.0[1] = add(z1, shr(folded, 26));
++}
++#[inline]
++#[cfg_attr(
++    any(target_arch = "wasm32", target_arch = "wasm64"),
++    target_feature(enable = "simd128")
++)]
++fn shl(a: V, bits: u32) -> V {
++    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
++    {
++        u32x4_shl(a, bits)
++    }
++    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
++    {
++        core::array::from_fn(|i| a[i] << bits)
++    }
+ }
+ #[inline]
+ #[cfg_attr(
+@@ -416,7 +488,7 @@
+     target_feature(enable = "simd128")
+ )]
+ pub(super) fn sub_into(out: &mut Fe, a: &Fe, b: &Fe) {
+-    // Same16p bias and exact carry order as shared Fe::sub/reduce. Each limb
++    // Same16p bias, with the fixed forward carry chain above. Each limb
+     // input is <3.5*2^26 (odd <3.5*2^25), so adding16p stays <2^31.
+     // Bias exceeds b. Carry propagation adds <32; final c*19 <608. Every
+     // intermediate fitsu32; widened lanes are unnecessary for subtraction.
+@@ -426,14 +498,13 @@
+         sub(add(a.0[i], pack([16 * p; 4])), b.0[i])
+     });
+     carry_narrow(&mut z, 0);
++    carry_narrow(&mut z, 1);
++    carry_narrow(&mut z, 2);
++    carry_narrow(&mut z, 3);
+     carry_narrow(&mut z, 4);
+-    carry_narrow(&mut z, 1);
+     carry_narrow(&mut z, 5);
+-    carry_narrow(&mut z, 2);
+     carry_narrow(&mut z, 6);
+-    carry_narrow(&mut z, 3);
+     carry_narrow(&mut z, 7);
+-    carry_narrow(&mut z, 4);
+     carry_narrow(&mut z, 8);
+     let c = shr(z[9], 25);
+     z[0] = add(z[0], scale(c, 19));
+--- a/tools/check-x25519-kernel-source.py
++++ b/tools/check-x25519-kernel-source.py
+@@ -1,38 +1,15 @@
+-"""Check current X-only formulas and unchanged carry/subtraction contracts."""
++"""Check selected X-only coefficients, carry conservation and closed bounds."""
+ from pathlib import Path
+ import hashlib
+-import re
+ import subprocess
+ import sys
+ 
+ root = Path(__file__).resolve().parents[1]
+-source = root / "src/backend/serial/wasm_simd128/field.rs"
+-assert hashlib.sha256(source.read_bytes()).hexdigest() == "267e27b3aac6e61baacf81b2cda47634050d95deb8df636597e50476ec31cb6a"
+-reference = source.read_text()
+-candidate = (root / "src/montgomery/simd128/field.rs").read_text()
+-
+-def body(text, name):
+-    start = text.index(name)
+-    start = text.index("{", start)
+-    level, end = 1, start + 1
+-    while level:
+-        level += (text[end] == "{") - (text[end] == "}")
+-        end += 1
+-    return text[start + 1:end - 1]
+-
+-def normalize(text):
+-    return re.sub(r"\s+", "", text)
+-
++shared = root / "src/backend/serial/wasm_simd128/field.rs"
++assert hashlib.sha256(shared.read_bytes()).hexdigest() == "267e27b3aac6e61baacf81b2cda47634050d95deb8df636597e50476ec31cb6a"
+ checks = root / "tools/x25519-field"
+ for flags in (("--check",), ("--square", "--check")):
+     subprocess.run([sys.executable, str(checks / "generate.py"), *flags], check=True)
+ subprocess.run([sys.executable, str(checks / "probe.py")], check=True,
+                stdout=subprocess.DEVNULL)
+-original = body(reference, "pub(crate) fn reduce(")
+-original = original.replace("Fe(core::array::from_fn(|i| narrow(z[i])))", "for i in 0..10 { out.0[i] = narrow(z[i]); }")
+-assert normalize(original) == normalize(body(candidate, "fn reduce_into(")), "reduce"
+-assert normalize(body(reference, "fn carry(")) == normalize(body(candidate, "fn carry(")), "carry"
+-frozen = root.parents[3] / "research/experiments/x25519-output-kernels/2c3f3718-field.rs.txt"
+-assert hashlib.sha256(frozen.read_bytes()).hexdigest() == "f832812f5ac78c0019b7586b175a5632d0e7a07ba8c232abb299c49ec01b7ee8"
+-assert normalize(body(frozen.read_text(), "fn sub_narrow_into(")) == normalize(body(candidate, "fn sub_into(")), "selected narrow subtraction"
+-print("PASS: selected mul/square polynomial identities and bounds; unchanged carry/subtraction.")
++print("PASS: selected X-only coefficients, carry conservation and closed bounds; shared Ed field unchanged.")
+--- /dev/null
++++ b/tools/x25519-field/R10.md
+@@ -0,0 +1,48 @@
++# R10 field candidates
++
++Base `6d612fcebdbd4587e648cdf290efd9c49673a838`; only X-only field kernels,
++field tests and these proof tools change. Shared Ed field/lanes, ladder, API,
++SDK and runtime stay outside this change. No measured speedup is claimed.
++
++Candidate 1 replaces the interleaved carry sequence with the fixed chain
++0,1,2,3,4,5,6,7,8,fold,0 in wide reduction and narrow subtraction. This removes
++one carry in each routine. Raw multiplication/square coefficients are unchanged.
++Each ordinary carry preserves the integer; the top fold changes it by q*p.
++The proof checks source schedules and unchanged non-carry operations, and
++propagates nonnegative bounded intervals through every carry/fold/narrowing.
++
++The input envelope remains at most2R for products and <3.5 radix for subtraction,
++where R_i=radix_i−1+65536. Wide output maxima are
++[67108863,33555194,67108863,33554431,67108863,33554431,67108863,33554431,67108863,33554431].
++Subtraction's limb1 upper bound is33554432; other limbs are normalized.
++This preserves the ladder/serialization/zero-test envelope, including all
++noncanonical and twist inputs. All loops/indices are public and fixed.
++
++Tests now compare canonical field values using a separate base2^51 integer
++oracle, while separately checking output limb bounds. They retain the direct
++100-term u128 convolution and frozen RFC7748/C408/HPKE complete-output checks.
++`r10-carry-proof.json` freezes actual field-source SHA, coefficient/bigint/range
++checks and helper hashes; `r10-carry-native.json` records the passing native
++suite. Historical R9 receipts remain immutable. Canonical Wasm opcodes, stack,
++constant-time control flow and actual whole-call costs require root review.
++
++Candidate 2 specializes a24 by splitting each input limb at15bits. Both
++32-bit products by121665 fit: the low product maximum is3,986,597,055.
++It reconstructs the exact radix25/26 quotient/remainder with masks/shifts and
++passes a bounded carry to the next limb. The largest partial addition is
++4,053,916,956 <2^32. The final fold and carry leave all limbs normalized except
++limb1, whose upper bound is33554432, within the original R envelope.
++
++`generate.py --a24 --check` fixes the arithmetic expression shape to the
++quotient/remainder identity. `a24-proof.py` checks that shape, actual source
++interval bounds, Euclidean value conservation and8,195 independent Python
++bigint cases; `r10-a24-proof.json` pins its source. The ordinary direct-u128
++field test checks this actual kernel too. Both candidates pass37 native
++curves/HPKE tests with debug/overflow assertions; no shared target is used.
++
++The a24 arithmetic-only source model is186 metering units versus206 for the
++forward-chain wide routine, using u32x4.mul=2, full i64x2.mul=4, shifts=2,
++shuffle=3. This excludes loads/stores, locals/constants, entry/inlining and
++any optimizer rewrite; it is neither emitted-code evidence nor a speed claim.
++The new source needs no full64-bit constant products or widened array, but
++only root's compiled artifact can establish that result and its cost.
+--- /dev/null
++++ b/tools/x25519-field/a24-proof.py
+@@ -0,0 +1,62 @@
++#!/usr/bin/env python3
++"""Check actual bounded-u32 a24 source with intervals and Python bigint oracle."""
++import ast,hashlib,json,random,re
++from pathlib import Path
++import importlib.util
++ROOT=Path(__file__).resolve().parents[2]
++p=Path(__file__).with_name('probe.py');sp=importlib.util.spec_from_file_location('p',p);m=importlib.util.module_from_spec(sp);sp.loader.exec_module(m)
++text=m.FIELD.read_text();body=re.sub(r'//[^\n]*','',m.body(text,'a24_into'))
++gp=Path(__file__).with_name('generate.py');gs=importlib.util.spec_from_file_location('g',gp);g=importlib.util.module_from_spec(gs);gs.loader.exec_module(g)
++normalize=lambda s:re.sub(r',(?=[)\]])','',m.pure(s))
++assert normalize(body)==normalize(g.a24_body()), 'source must match the quotient/remainder formula'
++class I:
++ def __init__(self,lo,hi):
++  assert 0<=lo<=hi<2**32,(lo,hi)
++  self.lo,self.hi=lo,hi
++MAX={}
++def keep(v,label):
++ if isinstance(v,I): MAX[label]=max(MAX.get(label,0),v.hi)
++ return v
++def add(a,b):
++ if isinstance(a,I): return keep(I(a.lo+b.lo,a.hi+b.hi),'add32')
++ assert 0<=a+b<2**32
++ return a+b
++def scale(a,n):
++ if isinstance(a,I): return keep(I(a.lo*n,a.hi*n),'mul32')
++ assert 0<=a*n<2**32
++ return a*n
++def shr(a,n): return I(a.lo>>n,a.hi>>n) if isinstance(a,I) else a>>n
++def shl(a,n):
++ if isinstance(a,I): return keep(I(a.lo<<n,a.hi<<n),'shl32')
++ assert 0<=a<<n<2**32
++ return a<<n
++def band(a,n): return I(0,min(a.hi,n)) if isinstance(a,I) else a&n
++source=body.replace('a.0','x').replace('out.0','out')
++source=re.sub(r'pack\(\[\s*(\d+)\s*;\s*4\s*\]\)',r'\1',source)
++source=source.replace('and(', 'band(')
++lines=['def op(x):','    out=[None]*10']
++for statement in source.split(';'):
++ statement=statement.strip()
++ if not statement: continue
++ if statement.startswith('let '): statement=statement[4:]
++ lhs,expr=statement.split('=',1)
++ tree=ast.parse(expr.strip(),mode='eval')
++ allowed=(ast.Expression,ast.Call,ast.Name,ast.Load,ast.Constant,ast.Subscript,ast.List)
++ assert all(isinstance(n,allowed) for n in ast.walk(tree))
++ lines.append('    '+lhs.strip()+'='+' '.join(expr.split()))
++lines.append('    return out')
++env={'__builtins__':{},'add':add,'scale':scale,'shr':shr,'shl':shl,'band':band}
++exec('\n'.join(lines),env);op=env['op']
++bounds=op([I(0,b) for b in m.INPUT]);assert all(v.hi<=b for v,b in zip(bounds,m.R))
++# Quotient/remainder conservation identities for every step, independent of x:
++# x*c+prev = hi*2^15+lo+prev = floor(hi/2^(b-15))*2^b + partial
++#          = carry_out*2^b + remainder; top fold differs by carry*p.
++assert all((1<<15)*(1<<(b-15))==1<<b for b in m.BITS)
++rng=random.Random(0xa2415)
++cases=[[0]*10,m.INPUT,m.R]+[[rng.randrange(b+1) for b in m.INPUT] for _ in range(8192)]
++for x in cases:
++ out=op(x);assert all(v<=b for v,b in zip(out,m.R))
++ assert m.integer(out)%m.P == m.integer(x)*121665%m.P
++report={'source_sha256':hashlib.sha256(m.FIELD.read_bytes()).hexdigest(),'source_body_sha256':hashlib.sha256(m.pure(body).encode()).hexdigest(),'input_upper_bounds':m.INPUT,'output_upper_bounds':[v.hi for v in bounds],'maxima':MAX,'checked_bigint_cases':len(cases),'per_limb_quotient_remainder_identity':True,'top_fold_modulus_identity':True,'constant_time_scope':'source fixed schedule; actual emitted code pending root'}
++Path(__file__).with_name('r10-a24-proof.json').write_text(json.dumps(report,indent=2)+'\n')
++print(json.dumps(report,indent=2))
+--- a/tools/x25519-field/generate.py
++++ b/tools/x25519-field/generate.py
+@@ -72,6 +72,24 @@
+     lines.append('    reduce_into(out, [z0,z1,z2,z3,z4,z5,z6,z7,z8,z9])')
+     return '\n'.join(lines) + '\n'
+ 
++def a24_body():
++    lines=[]
++    for i in range(10):
++        bits=26 if i%2==0 else 25
++        lines.append(f'    let hi{i} = scale(shr(a.0[{i}], 15), 121665);')
++        lines.append(f'    let lo{i} = scale(and(a.0[{i}], pack([32767; 4])), 121665);')
++        part=f'add(lo{i}, shl(and(hi{i}, pack([{(1 << (bits-15))-1}; 4])), 15))'
++        if i: part=f'add({part}, c{i-1})'
++        lines.append(f'    let p{i} = {part};')
++        lines.append(f'    let c{i} = add(shr(hi{i}, {bits-15}), shr(p{i}, {bits}));')
++        if i<2: lines.append(f'    let z{i} = and(p{i}, pack([{(1 << bits)-1}; 4]));')
++        else: lines.append(f'    out.0[{i}] = and(p{i}, pack([{(1 << bits)-1}; 4]));')
++    lines.extend(['    let folded = add(z0, scale(c9, 19));',
++                  '    out.0[0] = and(folded, pack([67108863; 4]));',
++                  '    out.0[1] = add(z1, shr(folded, 26));'])
++    return '\n'.join(lines)+'\n'
++
++
+ def replace(source, name, text):
+     start = source.index('{', source.index('fn '+name+'(')) + 1
+     end, depth = start, 1
+@@ -81,11 +99,12 @@
+     return source[:start] + '\n' + text + source[end-1:]
+ 
+ if __name__ == '__main__':
+-    parser = argparse.ArgumentParser(); parser.add_argument('--square', action='store_true'); parser.add_argument('--check', action='store_true')
++    parser = argparse.ArgumentParser(); parser.add_argument('--square', action='store_true'); parser.add_argument('--check', action='store_true'); parser.add_argument('--a24', action='store_true')
+     args = parser.parse_args()
+     source = FIELD.read_text()
+-    name = 'square_into' if args.square else 'mul_into'
+-    expected = square_body() if args.square else body()
++    assert not (args.square and args.a24)
++    name = 'a24_into' if args.a24 else ('square_into' if args.square else 'mul_into')
++    expected = a24_body() if args.a24 else (square_body() if args.square else body())
+     if args.check:
+         import re
+         begin=source.index('{',source.index('fn '+name+'('))+1
+--- a/tools/x25519-field/probe.py
++++ b/tools/x25519-field/probe.py
+@@ -21,7 +21,9 @@
+ P = (1 << 255) - 19
+ OFFSETS = [sum(BITS[:i]) for i in range(10)]
+ MAX = {}
+-UNCHANGED_BODY_SHA256 = {'carry': '69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f', 'reduce_into': '3267c00a367fc170857874615b1623014a0e4cc15b7b19d5932334fe6265c6dc', 'add_into': 'f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6', 'a24_into': '2a1f44e893b10f47a1363fc9ed3a9edc491572bda53785b04d681e3287c7a024', 'sub_into': 'd30ca16168cf2c5ccfef81e67fdf86c68a0008cd6a474b00f2d3b7a66fd1647a'}
++UNCHANGED_BODY_SHA256 = {'carry': '69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f', 'add_into': 'f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6'}
++REDUCER_REST_SHA256 = {'reduce_into': 'e0b0e2a0664d9ab719fa62ab285cc6aac4eba48ae305068d27eddef637d4ee53', 'sub_into': 'a79797c7bdfd47697403e61fa892c70147b47ff86e34514d475c573de7635f82'}
++SCHEDULE = list(range(9))+[0]
+ 
+ 
+ def body(text, name):
+@@ -137,7 +139,7 @@
+ 
+ def reduce(z):
+     z = list(z)
+-    for i in [0,4,1,5,2,6,3,7,4,8]:
++    for i in SCHEDULE[:-1]:
+         z[i+1] += z[i] >> BITS[i]
+         z[i] &= (1 << BITS[i])-1
+     z[0] += 19*(z[9] >> 25); z[9] &= (1 << 25)-1
+@@ -146,13 +148,14 @@
+     return z
+ 
+ 
+-def reduce_bounds(z):
++def reduce_bounds(z, width=64):
+     z=list(z)
+-    for i in [0,4,1,5,2,6,3,7,4,8]:
++    for i in SCHEDULE[:-1]:
+         z[i+1] += z[i] >> BITS[i]
+-        assert z[i+1] < 1 << 64
++        assert z[i+1] < 1 << width
+         z[i] = min(z[i],(1 << BITS[i])-1)
+     z[0] += 19*(z[9] >> 25)
++    assert z[0] < 1 << width
+     z[9] = min(z[9],(1 << 25)-1)
+     z[1] += z[0] >> 26; z[0]=min(z[0],(1 << 26)-1)
+     assert all(v <= r for v,r in zip(z,R)), (z,R)
+@@ -165,10 +168,19 @@
+ def main():
+     ap = argparse.ArgumentParser(); ap.add_argument('--out',type=Path); args=ap.parse_args()
+     text = FIELD.read_text()
++    for name,expected_hash in REDUCER_REST_SHA256.items():
++        normalized=pure(body(text,name))
++        schedule=[int(i) for i in re.findall(r'carry(?:_narrow)?\(&mutz,(\d+)\);',normalized)]
++        assert schedule == SCHEDULE, (name,schedule)
++        rest=re.sub(r'carry(?:_narrow)?\(&mutz,\d+\);','',normalized)
++        assert hashlib.sha256(rest.encode()).hexdigest() == expected_hash, name
++    # Every ordinary carry preserves the integer; top-fold differs by q*p.
++    assert all((1 << OFFSETS[i])*(1 << BITS[i]) == (1 << OFFSETS[i+1]) for i in range(9))
++    assert (1 << 255)-19 == P
+     for name, expected_hash in UNCHANGED_BODY_SHA256.items():
+         assert hashlib.sha256(pure(body(text,name)).encode()).hexdigest() == expected_hash, name
+     report = {'source_sha256':hashlib.sha256(FIELD.read_bytes()).hexdigest(),
+-              'input_inclusive_bounds':INPUT,'output_inclusive_bounds':R,'operations':{}, 'unchanged_body_sha256':UNCHANGED_BODY_SHA256}
++              'input_inclusive_bounds':INPUT,'output_inclusive_bounds':R,'operations':{}, 'unchanged_body_sha256':UNCHANGED_BODY_SHA256, 'reducer_noncarry_sha256':REDUCER_REST_SHA256, 'carry_schedule':SCHEDULE}
+     rng = random.Random(0x9325519)
+     all_maxima = {}
+     for name,square in [('mul_into',False),('square_into',True)]:
+@@ -196,6 +208,11 @@
+             'maximum_carry_output_probe':output, 'carry_output_inclusive_bounds':reduce_bounds(maxima), 'maximum_intermediates':dict(MAX)}
+         for key,value in MAX.items(): all_maxima[key] = max(all_maxima.get(key,0),value)
+     report['maximum_intermediates']=all_maxima
++    sub_hi=[16*((1 << b)-(19 if i==0 else 1))+((1 << b)*7//2-1) for i,b in enumerate(BITS)]
++    sub_lo=[16*((1 << b)-(19 if i==0 else 1))-((1 << b)*7//2-1) for i,b in enumerate(BITS)]
++    assert all(v >= 0 for v in sub_lo) and max(sub_hi) < 1 << 31
++    report['subtraction_full_3_5_radix']={'minimum_inputs_after_bias':sub_lo,'maximum_inputs_after_bias':sub_hi,
++        'output_upper_bounds':reduce_bounds(sub_hi,32)}
+     assert report['operations']['mul_into']['distinct_source_products']==75
+     if args.out:
+         args.out.write_text(json.dumps(report,indent=2)+'\n')
+--- /dev/null
++++ b/tools/x25519-field/r10-a24-native.json
+@@ -0,0 +1,18 @@
++{
++  "base": "6d612fcebdbd4587e648cdf290efd9c49673a838",
++  "first_candidate": "d64a9540584f867b0a37a34044f2f5a499d6b2ef",
++  "passed": 37,
++  "failed": 0,
++  "native_log_sha256": "f634acf9ea5a2c9f96c592945ecd43f633afd01bc2912218ad50f5cad367213e",
++  "target_mib": 64,
++  "features": [
++    "x25519-simd128",
++    "dalek-serial32"
++  ],
++  "packages": [
++    "cdk-rsx-crypto-curves",
++    "cdk-rsx-crypto-hpke"
++  ],
++  "overflow_and_debug_assertions": true,
++  "actual_wasm": "pending root"
++}
+--- /dev/null
++++ b/tools/x25519-field/r10-a24-proof.json
+@@ -0,0 +1,37 @@
++{
++  "source_sha256": "af82a1f5e88626823506c555adde0a7745a2ae9e8e49b940b98b3303649d1b57",
++  "source_body_sha256": "8dc1e5b8afa6785fc7d34c96ec64444b25a58148b85fd2581e7a839f5aa8081a",
++  "input_upper_bounds": [
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934
++  ],
++  "output_upper_bounds": [
++    67108863,
++    33554432,
++    67108863,
++    33554431,
++    67108863,
++    33554431,
++    67108863,
++    33554431,
++    67108863,
++    33554431
++  ],
++  "maxima": {
++    "mul32": 3986597055,
++    "shl32": 67076096,
++    "add32": 4053916956
++  },
++  "checked_bigint_cases": 8195,
++  "per_limb_quotient_remainder_identity": true,
++  "top_fold_modulus_identity": true,
++  "constant_time_scope": "source fixed schedule; actual emitted code pending root"
++}
+--- /dev/null
++++ b/tools/x25519-field/r10-carry-native.json
+@@ -0,0 +1,17 @@
++{
++  "base": "6d612fcebdbd4587e648cdf290efd9c49673a838",
++  "passed": 37,
++  "failed": 0,
++  "native_log_sha256": "f1d2dfd0c674f3d6b713f9ac0ef524dec22baf70191dda1c7f10b53417e78bbf",
++  "target_mib": 64,
++  "features": [
++    "x25519-simd128",
++    "dalek-serial32"
++  ],
++  "packages": [
++    "cdk-rsx-crypto-curves",
++    "cdk-rsx-crypto-hpke"
++  ],
++  "overflow_and_debug_assertions": true,
++  "actual_wasm": "pending root"
++}
+--- /dev/null
++++ b/tools/x25519-field/r10-carry-proof.json
+@@ -0,0 +1,194 @@
++{
++  "source_sha256": "051a7cdf97c563e07d1fe737272ca5612fe30cc692f68492655781259cc7b864",
++  "input_inclusive_bounds": [
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934
++  ],
++  "output_inclusive_bounds": [
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967
++  ],
++  "operations": {
++    "mul_into": {
++      "distinct_source_products": 75,
++      "raw_coefficient_identity": true,
++      "all_intermediates_nonnegative": true,
++      "raw_coefficient_maxima": [
++        2248848820973077548,
++        1391175063816897128,
++        1761192515464594260,
++        1065965308638921176,
++        1273536209956110972,
++        740755553460945224,
++        785879904447627684,
++        415545798282969272,
++        298223598939144396,
++        90336043104993320
++      ],
++      "checked_cases": 4099,
++      "maximum_carry_output_probe": [
++        9535760,
++        9505536,
++        9516032,
++        9491712,
++        9497600,
++        9477888,
++        9479168,
++        9464064,
++        9460736,
++        9450240
++      ],
++      "carry_output_inclusive_bounds": [
++        67108863,
++        33555194,
++        67108863,
++        33554431,
++        67108863,
++        33554431,
++        67108863,
++        33554431,
++        67108863,
++        33554431
++      ],
++      "maximum_intermediates": {
++        "add32": 3830185908,
++        "scale32": 2552627162,
++        "product64": 772122320517988656,
++        "add64": 3129127298941322448,
++        "sub64": 1739308135589872540,
++        "scale64": 859029657621627640
++      }
++    },
++    "square_into": {
++      "distinct_source_products": 55,
++      "raw_coefficient_identity": true,
++      "all_intermediates_nonnegative": true,
++      "raw_coefficient_maxima": [
++        2248848820973077548,
++        1391175063816897128,
++        1761192515464594260,
++        1065965308638921176,
++        1273536209956110972,
++        740755553460945224,
++        785879904447627684,
++        415545798282969272,
++        298223598939144396,
++        90336043104993320
++      ],
++      "checked_cases": 4099,
++      "maximum_carry_output_probe": [
++        9535760,
++        9505536,
++        9516032,
++        9491712,
++        9497600,
++        9477888,
++        9479168,
++        9464064,
++        9460736,
++        9450240
++      ],
++      "carry_output_inclusive_bounds": [
++        67108863,
++        33555194,
++        67108863,
++        33554431,
++        67108863,
++        33554431,
++        67108863,
++        33554431,
++        67108863,
++        33554431
++      ],
++      "maximum_intermediates": {
++        "add32": 268959736,
++        "scale32": 2552627162,
++        "product64": 685884781913702552,
++        "add64": 2248848820973077548
++      }
++    }
++  },
++  "unchanged_body_sha256": {
++    "carry": "69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f",
++    "add_into": "f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6",
++    "a24_into": "2a1f44e893b10f47a1363fc9ed3a9edc491572bda53785b04d681e3287c7a024"
++  },
++  "reducer_noncarry_sha256": {
++    "reduce_into": "e0b0e2a0664d9ab719fa62ab285cc6aac4eba48ae305068d27eddef637d4ee53",
++    "sub_into": "a79797c7bdfd47697403e61fa892c70147b47ff86e34514d475c573de7635f82"
++  },
++  "carry_schedule": [
++    0,
++    1,
++    2,
++    3,
++    4,
++    5,
++    6,
++    7,
++    8,
++    0
++  ],
++  "maximum_intermediates": {
++    "add32": 3830185908,
++    "scale32": 2552627162,
++    "product64": 772122320517988656,
++    "add64": 3129127298941322448,
++    "sub64": 1739308135589872540,
++    "scale64": 859029657621627640
++  },
++  "subtraction_full_3_5_radix": {
++    "minimum_inputs_after_bias": [
++      838860497,
++      419430385,
++      838860785,
++      419430385,
++      838860785,
++      419430385,
++      838860785,
++      419430385,
++      838860785,
++      419430385
++    ],
++    "maximum_inputs_after_bias": [
++      1308622543,
++      654311407,
++      1308622831,
++      654311407,
++      1308622831,
++      654311407,
++      1308622831,
++      654311407,
++      1308622831,
++      654311407
++    ],
++    "output_upper_bounds": [
++      67108863,
++      33554432,
++      67108863,
++      33554431,
++      67108863,
++      33554431,
++      67108863,
++      33554431,
++      67108863,
++      33554431
++    ]
++  }
++}
+--- /dev/null
++++ b/tools/x25519-field/r10-final-proof.json
+@@ -0,0 +1,193 @@
++{
++  "source_sha256": "af82a1f5e88626823506c555adde0a7745a2ae9e8e49b940b98b3303649d1b57",
++  "input_inclusive_bounds": [
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934,
++    134348798,
++    67239934
++  ],
++  "output_inclusive_bounds": [
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967,
++    67174399,
++    33619967
++  ],
++  "operations": {
++    "mul_into": {
++      "distinct_source_products": 75,
++      "raw_coefficient_identity": true,
++      "all_intermediates_nonnegative": true,
++      "raw_coefficient_maxima": [
++        2248848820973077548,
++        1391175063816897128,
++        1761192515464594260,
++        1065965308638921176,
++        1273536209956110972,
++        740755553460945224,
++        785879904447627684,
++        415545798282969272,
++        298223598939144396,
++        90336043104993320
++      ],
++      "checked_cases": 4099,
++      "maximum_carry_output_probe": [
++        9535760,
++        9505536,
++        9516032,
++        9491712,
++        9497600,
++        9477888,
++        9479168,
++        9464064,
++        9460736,
++        9450240
++      ],
++      "carry_output_inclusive_bounds": [
++        67108863,
++        33555194,
++        67108863,
++        33554431,
++        67108863,
++        33554431,
++        67108863,
++        33554431,
++        67108863,
++        33554431
++      ],
++      "maximum_intermediates": {
++        "add32": 3830185908,
++        "scale32": 2552627162,
++        "product64": 772122320517988656,
++        "add64": 3129127298941322448,
++        "sub64": 1739308135589872540,
++        "scale64": 859029657621627640
++      }
++    },
++    "square_into": {
++      "distinct_source_products": 55,
++      "raw_coefficient_identity": true,
++      "all_intermediates_nonnegative": true,
++      "raw_coefficient_maxima": [
++        2248848820973077548,
++        1391175063816897128,
++        1761192515464594260,
++        1065965308638921176,
++        1273536209956110972,
++        740755553460945224,
++        785879904447627684,
++        415545798282969272,
++        298223598939144396,
++        90336043104993320
++      ],
++      "checked_cases": 4099,
++      "maximum_carry_output_probe": [
++        9535760,
++        9505536,
++        9516032,
++        9491712,
++        9497600,
++        9477888,
++        9479168,
++        9464064,
++        9460736,
++        9450240
++      ],
++      "carry_output_inclusive_bounds": [
++        67108863,
++        33555194,
++        67108863,
++        33554431,
++        67108863,
++        33554431,
++        67108863,
++        33554431,
++        67108863,
++        33554431
++      ],
++      "maximum_intermediates": {
++        "add32": 268959736,
++        "scale32": 2552627162,
++        "product64": 685884781913702552,
++        "add64": 2248848820973077548
++      }
++    }
++  },
++  "unchanged_body_sha256": {
++    "carry": "69a9c4caefd718bd3199ed8e817808760949278379093c6b5591de0d783ff01f",
++    "add_into": "f045d21e7e318d33dd1a00eef0b429185a3c36395937865393fd42650d5171d6"
++  },
++  "reducer_noncarry_sha256": {
++    "reduce_into": "e0b0e2a0664d9ab719fa62ab285cc6aac4eba48ae305068d27eddef637d4ee53",
++    "sub_into": "a79797c7bdfd47697403e61fa892c70147b47ff86e34514d475c573de7635f82"
++  },
++  "carry_schedule": [
++    0,
++    1,
++    2,
++    3,
++    4,
++    5,
++    6,
++    7,
++    8,
++    0
++  ],
++  "maximum_intermediates": {
++    "add32": 3830185908,
++    "scale32": 2552627162,
++    "product64": 772122320517988656,
++    "add64": 3129127298941322448,
++    "sub64": 1739308135589872540,
++    "scale64": 859029657621627640
++  },
++  "subtraction_full_3_5_radix": {
++    "minimum_inputs_after_bias": [
++      838860497,
++      419430385,
++      838860785,
++      419430385,
++      838860785,
++      419430385,
++      838860785,
++      419430385,
++      838860785,
++      419430385
++    ],
++    "maximum_inputs_after_bias": [
++      1308622543,
++      654311407,
++      1308622831,
++      654311407,
++      1308622831,
++      654311407,
++      1308622831,
++      654311407,
++      1308622831,
++      654311407
++    ],
++    "output_upper_bounds": [
++      67108863,
++      33554432,
++      67108863,
++      33554431,
++      67108863,
++      33554431,
++      67108863,
++      33554431,
++      67108863,
++      33554431
++    ]
++  }
++}

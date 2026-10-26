@@ -1,0 +1,44 @@
+{
+  "status": "PASS native, attribute-only; IC cost pending",
+  "base_chain": "611e24974396402206509a71c649514250202db0",
+  "commit": "c5e8c835df163096b6dccab46e88aeb7eec2a293",
+  "exact_change": "Five inline(always) attributes only; no math, queue, links, layout, validation or protocol changes",
+  "methods": [
+    "add_affine_masked_indexed",
+    "add_affine_refs",
+    "gather_masked",
+    "select",
+    "scatter_masked"
+  ],
+  "not_changed": "affine_refs_masked already inlined in actual artifact",
+  "artifact_evidence": {
+    "sha256": "5dbc25852452c51f84f111c9ddd6261098853326ba6d6557c3ae476587747c47",
+    "kernel_frame_bytes": 7120,
+    "baseline_frame_bytes": 2704,
+    "static_496_byte_copy_sites": 18,
+    "hot_copy": "Generic chain step calls outlined masked wrapper\u2192outlined refs core, then copies496 bytes into persistent accumulator; refill/finish select also return-copy496 bytes",
+    "disassembly": {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-emitted-kernel.txt",
+      "sha256": "e36944d0517b8d484f864dba042ac22b5ba86ffecc829f51265ee100f62ad9ef"
+    },
+    "copy_contexts": {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-emitted-copy-sites.json",
+      "sha256": "d8dc5eadca7bef556bd946d1869bb4627224153209f12dd9060abffd0a7b30b2"
+    }
+  },
+  "logs": [
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-inline-batch.log",
+      "sha256": "2cff43e98316040afbcba161d27835807467c7c12012afe108984f756c033c0d",
+      "tests_passed": 32
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-inline-secp.log",
+      "sha256": "112a5dc2c10a32d0752a463529099441db1429f4835386282c5ed4f46f5b5f03",
+      "tests_passed": 55
+    }
+  ],
+  "native_target_kib": 36660,
+  "warning": "Inline attributes may expose or remove aggregate traffic, but only emitted correction and full IC measurement establish any benefit. No gain claimed.",
+  "no_more_changes": true
+}

@@ -85,17 +85,21 @@ preparation never serves signing or secret multiplication. Caller-owned affine
 coordinates, GLV images, encodings and buckets are rebuilt within each call;
 there is no retained key, point or result cache.
 
-The scheduler selects once from public encoded-term density, including GLV
-expansion and the generator term. At `encoded_terms <= 8 * buckets`, its bounded
-descriptor queue uses a conservative first-assignment bitmap to group known
-affine buckets for checked affine-pair addition. Every updated target loses its
-hint; later accidental unit-Z values take the generic path. The point helper
-rechecks the representation and falls
-back to ordinary mixed addition when needed. Denser calls use the generic
-descriptor queue without that classification. Both routes preserve every term,
-raw/hint check and full fallback policy. See the [carry](../secp256k1/SIMD128-CARRY.md),
-[gather/scatter](../secp256k1/SIMD128-MARSHAL.md),
-[finite-mask](../secp256k1/SIMD128-FINITE.md) and
+Each window builds bounded bucket-local chains of signed affine indices. Four
+SIMD accumulators stay live across updates; a bucket is gathered when its lane
+starts and scattered when its chain finishes. Finished lanes become identity
+before refill. This removes repeated gather/scatter while retaining every term.
+The chains use 4,004 bytes of links and 256 bytes of heads on the stack; their
+capacity and sentinel separation are checked at compile time. Chain indices
+come from bounded input positions.
+
+The public encoded-term density selects whether to group the first updates
+through the checked unit-Z leaf. Denser calls use generic mixed addition.
+Both routes preserve coordinate checks, exceptional cases and full fallback.
+Selected point helpers inline to avoid costly aggregate return copies. Actual
+page costs and nested stack usage remain separate from a function's frame size.
+See the [current optimization report](../../research/benchmarks/2026-10-26-schnorr-x25519-r10.md),
+[carry](../secp256k1/SIMD128-CARRY.md) and
 [affine-pair](../secp256k1/SIMD128-AFFINE-PAIR.md) notes.
 The [R4 experiment](SIMD128-EXPERIMENT.md) retains dated evidence;
 [current qualification](../../best.md) records measured selections.

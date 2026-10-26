@@ -1,0 +1,18 @@
+{
+  "scope": "X-only fixed forward carries, bounded split15 a24 and guarded packed scalar transitions. Shared Ed field and all public APIs/acceptance rules are unchanged.",
+  "baseNewstack": "6d612fcebdbd4587e648cdf290efd9c49673a838",
+  "candidateCommits": [
+    "a71a755d9414512ae77d21c4dd7028df9a1fe1c9",
+    "d64a9540584f867b0a37a34044f2f5a499d6b2ef",
+    "cf33c24e7a09132df2b7f8c74de866229f337d0b"
+  ],
+  "compiledSourceHashes": {
+    "src/montgomery/simd128.rs": "f64669b47d1b082ecb788ba0262aa3fb93d415c7e81979f2c78c4e8f428effa2",
+    "src/montgomery/simd128/field.rs": "af82a1f5e88626823506c555adde0a7745a2ae9e8e49b940b98b3303649d1b57"
+  },
+  "layer": {
+    "path": "simd128-x25519-r10.patch",
+    "sha256": "33fa4089da7de6540b8fcef936210adddd1c218b238240828c784656eb4fa2bc"
+  },
+  "qualification": "Source-composition evidence only; actual target selection and exact artifact scopes belong to crypto/research/benchmarks/2026-10-26-schnorr-x25519-r10.md."
+}

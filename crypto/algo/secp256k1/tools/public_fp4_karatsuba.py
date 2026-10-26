@@ -20,8 +20,11 @@ IC direct-lowering arithmetic model, excluding locals/copies/compiler effects:
 instructions. The old 81 paired-wide coefficient adds cost 162. The new 48
 diagonal adds, 9 cross adds, 9 subtractions and 8 even adds cost 148, plus 10
 i32x4 differences. Thus the algebraic operator model saves 54 priced units.
-Square uses compile-time ordinary coefficients and shares the carry schedule;
-its 100 monomials admit the established 55 symmetric products. Multiplication
+Square uses 55 explicit symmetric products and shares the carry schedule. Its
+cross-term factor two is applied to nine cached u32 operands, all below 2^31
+under the unchanged magnitude-eight input envelope. The proof uses rhs=self,
+verified at the fixed square wrapper, to check these exact coefficients.
+Multiplication
 and square select their mode only through fixed const-generic wrappers. These
 are model counts, not emitted-operator or whole-call speed claims.
 
@@ -87,6 +90,8 @@ def expand(source, square=False):
     unsigned_upper = 0
     cross_upper = 0
     differences = 0
+    doubled_upper = 0
+    doubled_count = 0
 
     def checked(v):
         nonlocal signed_upper, unsigned_upper
@@ -110,7 +115,7 @@ def expand(source, square=False):
         return upper
 
     def evaluate(n):
-        nonlocal cross_upper, differences
+        nonlocal cross_upper, differences, doubled_upper, doubled_count
         if isinstance(n, ast.Name):
             return values.get(n.id)
         if isinstance(n, ast.BinOp):
@@ -131,6 +136,15 @@ def expand(source, square=False):
             a = evaluate(n.func.value)
             if a is None or len(n.args) != 1:
                 return None
+            if n.func.attr == 'mul_small':
+                assert isinstance(n.args[0], ast.Constant) and n.args[0].value == 2
+                assert a.kind == 'u32'
+                value = checked(Value(2*a.low, 2*a.high, 'u32',
+                                      {term: 2*c for term, c in a.polynomial.items()}))
+                assert value.high < 1 << 31
+                doubled_upper = max(doubled_upper, value.high)
+                doubled_count += 1
+                return value
             b = evaluate(n.args[0])
             if b is None:
                 return None
@@ -156,14 +170,19 @@ def expand(source, square=False):
             v = evaluate(n)
             if v is not None:
                 p = v.polynomial
-                assert all(len(term) == 2 and term[0][0] == 'a' and term[1][0] == 'b' for term in p)
+                assert all(len(term) == 2 and term[0][0] == 'a' and
+                           term[1][0] == ('a' if square else 'b') for term in p)
                 degrees = {int(x[1:])+int(y[1:]) for x, y in p}
                 assert len(degrees) == 1
                 degree = degrees.pop()
-                expected = {(f'a{i}', f'b{degree-i}'): 1 for i in range(10) if 0 <= degree-i < 10}
+                ordinary = {(f'a{i}', f'b{degree-i}'): 1 for i in range(10) if 0 <= degree-i < 10}
+                expected = {}
+                for left, right in ordinary:
+                    term = tuple(sorted((left, 'a'+right[1:]))) if square else (left, right)
+                    expected[term] = expected.get(term, 0)+1
                 assert p == expected, (degree, p, expected)
                 seen.append(degree)
-                return ast.parse(' + '.join(f'{x} * {y}' for x, y in expected), mode='eval').body
+                return ast.parse(' + '.join(f'{x} * {y}' for x, y in ordinary), mode='eval').body
             return super().visit(n)
 
     output = []
@@ -174,8 +193,9 @@ def expand(source, square=False):
         lane = re.fullmatch(r'let ([ab]\d) = (?:self|rhs)\.0\[\d\]', raw)
         if lane:
             name = lane[1]
-            values[name] = Value(0, limits[name], 'u32', {(name,): 1})
-        definition = re.fullmatch(r'let ((?:ad|bd|e|o|v)\d) = (.*)', raw)
+            variable = 'a'+name[1:] if square else name
+            values[name] = Value(0, limits[name], 'u32', {(variable,): 1})
+        definition = re.fullmatch(r'let ((?:ad|bd|e|o|v)\d|a\dx2) = (.*)', raw)
         if definition:
             name, expr = definition.groups()
             value = evaluate(ast.parse(expr, mode='eval').body)
@@ -190,19 +210,23 @@ def expand(source, square=False):
     expected = [9, 0] + [n for i in range(8) for n in [10+i, 1+i]] + [18]
     assert seen == expected, seen
     assert differences == 10
-    unsigned_products = len(re.findall(r'\ba\d \* b\d\b', body))
+    assert doubled_count == 9 and doubled_upper == (1 << 31)-2
+    unsigned_products = len(re.findall(r'\ba\d(?:x2)? \* b\d\b', body))
     signed_products = len(re.findall(r'\bad\d \* bd\d\b', body))
-    assert unsigned_products == (150 if square else 50) and signed_products == 25
+    assert unsigned_products == (105 if square else 50) and signed_products == 25
     normalized = before+prefix+'\n'+'\n'.join(output)+'\n'+suffix+after
     receipt = {
         'all19_convolution_coefficients_exact': True,
-        'selected_mode': 'square-schoolbook' if square else 'multiply-karatsuba',
+        'selected_mode': 'square-symmetric-prescaled' if square else 'multiply-karatsuba',
         'convolution_degrees_in_consumption_order': seen,
-        'unsigned_limb_products': 100 if square else 50,
+        'unsigned_limb_products': 55 if square else 50,
         'signed_difference_products': 0 if square else 25,
-        'source_limb_products': 100 if square else 75,
+        'source_limb_products': 55 if square else 75,
         'distinct_symmetric_square_products': 55 if square else None,
         'unused_karatsuba_limb_products': 75 if square else 0,
+        'active_prescaled_u32_operands': 9 if square else 0,
+        'max_prescaled_u32_operand': hex(doubled_upper),
+        'square_rhs_is_self': square,
         'signed_difference_count': differences,
         'max_signed_magnitude_upper': hex(signed_upper),
         'all_signed_sums_fit_i64': signed_upper < 1 << 63,

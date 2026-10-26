@@ -130,9 +130,73 @@ fn swap(a: &mut Fe, b: &mut Fe, mask: V) {
     }
 }
 
+// Eight fixed-address words contain all adjacent-bit swap transitions for four
+// clamped scalars. This is secret storage, so construction and updates happen
+// inside its guard; every complete vector is erased on exit, like SecretFields.
+struct ScalarTransitions([V; 8]);
+
+impl ScalarTransitions {
+    fn prepare(&mut self, scalar: &[[u8; 32]; 4]) {
+        for word in 0..8 {
+            self.0[word] = pack(core::array::from_fn(|lane| {
+                u32::from_le_bytes([
+                    scalar[lane][4 * word],
+                    scalar[lane][4 * word + 1],
+                    scalar[lane][4 * word + 2],
+                    scalar[lane][4 * word + 3],
+                ])
+            }));
+        }
+        // Ascending order reads the next original word before changing it.
+        for word in 0..7 {
+            self.0[word] = adjacent_bits(self.0[word], self.0[word + 1]);
+        }
+        self.0[7] = adjacent_bits(self.0[7], pack([0; 4]));
+    }
+}
+
+impl Drop for ScalarTransitions {
+    fn drop(&mut self) {
+        for word in &mut self.0 {
+            // SAFETY: word is an exclusively borrowed, aligned live vector.
+            unsafe { core::ptr::write_volatile(word, pack([0; 4])) };
+        }
+        compiler_fence(Ordering::SeqCst);
+    }
+}
+
 #[inline]
-fn mask(bits: [u8; 4]) -> V {
-    pack(bits.map(|b| 0u32.wrapping_sub(b as u32)))
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
+fn adjacent_bits(current: V, next: V) -> V {
+    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+    {
+        v128_xor(current, v128_or(u32x4_shr(current, 1), u32x4_shl(next, 31)))
+    }
+    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+    {
+        core::array::from_fn(|i| current[i] ^ ((current[i] >> 1) | (next[i] << 31)))
+    }
+}
+
+#[inline]
+#[cfg_attr(
+    any(target_arch = "wasm32", target_arch = "wasm64"),
+    target_feature(enable = "simd128")
+)]
+fn bit_mask(word: V, bit: u32) -> V {
+    // The public bit position is in 0..32. Move that bit to the sign position,
+    // then extend it to a complete lane: exactly zero or u32::MAX.
+    #[cfg(any(target_arch = "wasm32", target_arch = "wasm64"))]
+    {
+        i32x4_shr(u32x4_shl(word, 31 - bit), 31)
+    }
+    #[cfg(not(any(target_arch = "wasm32", target_arch = "wasm64")))]
+    {
+        core::array::from_fn(|i| (((word[i] << (31 - bit)) as i32) >> 31) as u32)
+    }
 }
 
 #[inline]
@@ -168,6 +232,8 @@ fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
         bytes[31] &= 127;
         bytes[31] |= 64;
     }
+    let mut transitions = ScalarTransitions([pack([0; 4]); 8]);
+    transitions.prepare(scalar);
     let u = public.map(|p| FieldElement::from_bytes(&p));
     let mut q = SecretFields([
         Fe::from_fields(u.each_ref()),
@@ -200,13 +266,12 @@ fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
     a24_into(d, e);
     add_into(a, aa, d);
     mul_into(z2, e, a);
-    let mut previous = [1u8; 4];
-    for bit in (3..254).rev() {
-        let current = core::array::from_fn(|lane| (scalar[lane][bit / 8] >> (bit & 7)) & 1);
-        let m = mask(core::array::from_fn(|lane| current[lane] ^ previous[lane]));
+    for bit in (3usize..254).rev() {
+        // Transition bit i equals k[i] XOR k[i+1], exactly the former
+        // current XOR previous. The word address and shift are public.
+        let m = bit_mask(transitions.0[bit / 32], (bit & 31) as u32);
         swap(x2, x3, m);
         swap(z2, z3, m);
-        previous = current;
         add_into(a, x2, z2);
         square_into(aa, a);
         sub_into(b, x2, z2);
@@ -228,10 +293,10 @@ fn ladder(scalar: &mut [[u8; 32]; 4], public: [[u8; 32]; 4]) -> (Fe, Fe) {
         add_into(a, aa, d);
         mul_into(z2, e, a);
     }
-    let m = mask(previous);
+    // k[2]=0, so transition bit2 is k[2] XOR k[3] = k[3].
+    let m = bit_mask(transitions.0[0], 2);
     swap(x2, x3, m);
     swap(z2, z3, m);
-    previous.zeroize();
     // Clamping fixes bits2..0 to zero. The swap above is exactly the swap
     // current=0 would perform at bit2. With previous=0 thereafter, no later
     // swap changes x2/z2, whose doubling half never reads x3/z3 or C/D/DA/CB.

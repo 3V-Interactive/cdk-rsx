@@ -212,6 +212,63 @@
           "afterSha256": "5faa40234b86938a546593a9ee4207baad67072fe20702841f95104b01561c36"
         }
       }
+    },
+    {
+      "path": "simd128-x25519-r10.patch",
+      "sha256": "33fa4089da7de6540b8fcef936210adddd1c218b238240828c784656eb4fa2bc",
+      "scope": "X-only fixed forward carries, bounded split15 a24 and guarded packed scalar transitions. Shared Ed field and all public APIs/acceptance rules are unchanged.",
+      "sourceReceipt": "X25519-R10-SOURCE.json",
+      "sourceReceiptSha256": "ab09803124b9fac784bffac66a3d5be58062b5d1ca66c4fd53cbbf785fdda6c1",
+      "changedFiles": {
+        "src/montgomery/simd128.rs": {
+          "beforeSha256": "f85ea6a352446fe6e3a95febd202660bfe92e5e1562e5c6b94fd3d1088439582",
+          "afterSha256": "f64669b47d1b082ecb788ba0262aa3fb93d415c7e81979f2c78c4e8f428effa2"
+        },
+        "src/montgomery/simd128/field.rs": {
+          "beforeSha256": "aa860e3f8cb608a98179d46204783de316cd3e47d80149cfa4e47ef7d6fedb2b",
+          "afterSha256": "af82a1f5e88626823506c555adde0a7745a2ae9e8e49b940b98b3303649d1b57"
+        },
+        "tools/check-x25519-kernel-source.py": {
+          "beforeSha256": "768775ff1ac321e3821b7a936a625baedd1920910cca22636b9d81835dd17839",
+          "afterSha256": "c4b8cf61907b3dacb977dabcd3784db2e259e9f4654bb77388b2e2f4a4a043bc"
+        },
+        "tools/x25519-field/R10.md": {
+          "beforeSha256": null,
+          "afterSha256": "028926effa33f99d5281ebb8fda01446b166395445a340781b2a22f7bb088f90"
+        },
+        "tools/x25519-field/a24-proof.py": {
+          "beforeSha256": null,
+          "afterSha256": "41484a826dec201664f7ade53bb80be28e0aa862b0a6cd0ab887600a9f5e3818"
+        },
+        "tools/x25519-field/generate.py": {
+          "beforeSha256": "a9c6ca29eb30b2ab942b728e7d24f993190f3c6d5c3eb7ccd9f2dbab58a36f6c",
+          "afterSha256": "1e720c1581ccb563b7c118cb5064eaa8cf8869f410d031490ac05bdd67cc2874"
+        },
+        "tools/x25519-field/probe.py": {
+          "beforeSha256": "6741614e0b0e995490645dc3e79e898e97444253d846475406fbf340581183dd",
+          "afterSha256": "144a30cc1e5bdaafa7bc7a298bf660849def5c59fc12deeb60fede78651bc698"
+        },
+        "tools/x25519-field/r10-a24-native.json": {
+          "beforeSha256": null,
+          "afterSha256": "e70ae23da87d683cfba710473426fe852334d974564f6c5b82a38c3a08240a19"
+        },
+        "tools/x25519-field/r10-a24-proof.json": {
+          "beforeSha256": null,
+          "afterSha256": "3ab11b318d32acd62d1b23efdbce4972d4086bcd1194d2ef03e87462f2d2314f"
+        },
+        "tools/x25519-field/r10-carry-native.json": {
+          "beforeSha256": null,
+          "afterSha256": "3cfa9db95b2cda589479ad9ee294735aeedeef23d97ed58a04ead1d91bfbb531"
+        },
+        "tools/x25519-field/r10-carry-proof.json": {
+          "beforeSha256": null,
+          "afterSha256": "22497ff7a08f4d50a213e3bdc4744ae1d84ddc143b7078b1e113164b79532854"
+        },
+        "tools/x25519-field/r10-final-proof.json": {
+          "beforeSha256": null,
+          "afterSha256": "c5ca02d0233e9d016d7a0ddf2dd96ae7b5667f8b408b469b130790e2fbe343d1"
+        }
+      }
     }
   ],
   "compiledFilesVerified": 60,
@@ -270,8 +327,8 @@
     "src/lib.rs": "25581c147312ddcd6418608d02a3a0bb563a811cc49af5b385791d84399f14d4",
     "src/macros.rs": "2d848f7d36d69108f1ff0d641537c726bcefb40721f42ca2180176af14d081f3",
     "src/montgomery.rs": "bd530245bf70f1a436522cad618b4cd964483ea8f0e13633d13a9b0a5d36f2b0",
-    "src/montgomery/simd128.rs": "f85ea6a352446fe6e3a95febd202660bfe92e5e1562e5c6b94fd3d1088439582",
-    "src/montgomery/simd128/field.rs": "aa860e3f8cb608a98179d46204783de316cd3e47d80149cfa4e47ef7d6fedb2b",
+    "src/montgomery/simd128.rs": "f64669b47d1b082ecb788ba0262aa3fb93d415c7e81979f2c78c4e8f428effa2",
+    "src/montgomery/simd128/field.rs": "af82a1f5e88626823506c555adde0a7745a2ae9e8e49b940b98b3303649d1b57",
     "src/ristretto.rs": "ea4f8f8c3785a8ccf17013610582a8c73d59c60693cf5a6298030a10c142c352",
     "src/scalar.rs": "d60cd7ef2ef08072f9e073a43b3485a631dc732daf22054cceff00f96afaa4af",
     "src/traits.rs": "67dc6e016c53c69225200a8cd2e76f152783d23149a11b7306f5de7cff37d92c",
@@ -286,13 +343,21 @@
     "SIMD128-SHARED-SOURCE.json": "a432510a3f927b41c71431b82a1a9e9c7606455a285484566d8d9a6f1462a686",
     "X25519-SIMD128-ERASURE-SOURCE.json": "f8b8161df44cadf5394cb736b319a1c3642af61411aaa6a4f793aacf1f697cd8",
     "X25519-U32-KERNEL-SOURCE.json": "2d551ee28e3b69ec1b3cd45a084db8a52b80d4c7f615eb54323e634328fad23c",
-    "tools/check-x25519-kernel-source.py": "768775ff1ac321e3821b7a936a625baedd1920910cca22636b9d81835dd17839",
+    "tools/check-x25519-kernel-source.py": "c4b8cf61907b3dacb977dabcd3784db2e259e9f4654bb77388b2e2f4a4a043bc",
     "tools/x25519-field/README.md": "37cb1d35f960c233f8266de97a78bc676d94d5b087875d70251de3b14861e3f0",
-    "tools/x25519-field/generate.py": "a9c6ca29eb30b2ab942b728e7d24f993190f3c6d5c3eb7ccd9f2dbab58a36f6c",
+    "tools/x25519-field/generate.py": "1e720c1581ccb563b7c118cb5064eaa8cf8869f410d031490ac05bdd67cc2874",
     "tools/x25519-field/mul75-proof.json": "095515a5528c81c17d9c91791699aaeda4c64ddbad462aa09fe8714c057c72aa",
     "tools/x25519-field/native-validation.json": "fc8640ac78a8bfab67738bfca612b4bc3fc7524c2a6e8368ee411b2dd141b9cd",
-    "tools/x25519-field/probe.py": "6741614e0b0e995490645dc3e79e898e97444253d846475406fbf340581183dd",
+    "tools/x25519-field/probe.py": "144a30cc1e5bdaafa7bc7a298bf660849def5c59fc12deeb60fede78651bc698",
     "tools/x25519-field/square32-proof.json": "5faa40234b86938a546593a9ee4207baad67072fe20702841f95104b01561c36",
-    "X25519-PAIRED-LIMB-SOURCE.json": "dddf7b917fef5107fa3da88b1dc87aa00091475383a2b695d2cecfa4ebe01beb"
+    "X25519-PAIRED-LIMB-SOURCE.json": "dddf7b917fef5107fa3da88b1dc87aa00091475383a2b695d2cecfa4ebe01beb",
+    "tools/x25519-field/R10.md": "028926effa33f99d5281ebb8fda01446b166395445a340781b2a22f7bb088f90",
+    "tools/x25519-field/a24-proof.py": "41484a826dec201664f7ade53bb80be28e0aa862b0a6cd0ab887600a9f5e3818",
+    "tools/x25519-field/r10-a24-native.json": "e70ae23da87d683cfba710473426fe852334d974564f6c5b82a38c3a08240a19",
+    "tools/x25519-field/r10-a24-proof.json": "3ab11b318d32acd62d1b23efdbce4972d4086bcd1194d2ef03e87462f2d2314f",
+    "tools/x25519-field/r10-carry-native.json": "3cfa9db95b2cda589479ad9ee294735aeedeef23d97ed58a04ead1d91bfbb531",
+    "tools/x25519-field/r10-carry-proof.json": "22497ff7a08f4d50a213e3bdc4744ae1d84ddc143b7078b1e113164b79532854",
+    "tools/x25519-field/r10-final-proof.json": "c5ca02d0233e9d016d7a0ddf2dd96ae7b5667f8b408b469b130790e2fbe343d1",
+    "X25519-R10-SOURCE.json": "ab09803124b9fac784bffac66a3d5be58062b5d1ca66c4fd53cbbf785fdda6c1"
   }
 }

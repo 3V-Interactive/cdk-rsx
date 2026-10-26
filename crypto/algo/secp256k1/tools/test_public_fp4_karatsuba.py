@@ -22,7 +22,7 @@ class ExactConvolutionProof(unittest.TestCase):
     def test_schoolbook_square_has_exact_coefficients_and_fixed_wrapper(self):
         _, receipt = expand(self.source, square=True)
         self.assertTrue(receipt['all19_convolution_coefficients_exact'])
-        self.assertEqual(receipt['source_limb_products'], 100)
+        self.assertEqual(receipt['source_limb_products'], 55)
         self.assertEqual(receipt['distinct_symmetric_square_products'], 55)
         self.assertEqual(receipt['signed_difference_products'], 0)
         damaged = self.source.replace('self.mul_inner::<true>(self)', 'self.mul_inner::<false>(self)', 1)
@@ -31,8 +31,15 @@ class ExactConvolutionProof(unittest.TestCase):
 
     def test_damaged_schoolbook_coefficient_is_rejected(self):
         import re
-        damaged = re.sub(r'(if SQUARE\s*\{\s*)a0 \* b9', r'\1a0 * b8', self.source, count=1)
+        damaged = re.sub(r'(if SQUARE\s*\{\s*)a0x2 \* b9', r'\1a0x2 * b8', self.source, count=1)
         self.assertNotEqual(damaged, self.source)
+        with self.assertRaises(AssertionError):
+            expand(damaged, square=True)
+
+    def test_incorrect_operand_scale_is_rejected(self):
+        original = 'let a0x2 = a0.mul_small(2);'
+        self.assertIn(original, self.source)
+        damaged = self.source.replace(original, 'let a0x2 = a0.mul_small(3);', 1)
         with self.assertRaises(AssertionError):
             expand(damaged, square=True)
 

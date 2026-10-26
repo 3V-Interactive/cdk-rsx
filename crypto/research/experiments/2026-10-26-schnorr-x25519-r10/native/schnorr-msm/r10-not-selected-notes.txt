@@ -1,0 +1,1 @@
+R8 7M+4S formula remains rejected and was not retried. Deferring all window correction until the final Horner sum was considered only as a source operation model: an extra width doubles/window outweighs saved correction at W7/W8 under current M/S prices, so no implementation or benchmark variant was made. Only the linked-bucket kernel is submitted in R10.

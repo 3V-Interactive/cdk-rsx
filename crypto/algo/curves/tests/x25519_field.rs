@@ -55,6 +55,55 @@ fn product(x: [u32; 10], y: [u32; 10]) -> [u32; 10] {
     }
     reduce(z)
 }
+// Independent canonical base2^51 integer oracle. The kernel keeps the
+// alternating representation; compare field values when carry order differs.
+fn canonical(x: [u32; 10]) -> [u64; 5] {
+    let mask = (1u128 << 51) - 1;
+    let mut words: [u128; 5] =
+        core::array::from_fn(|i| x[2 * i] as u128 + ((x[2 * i + 1] as u128) << 26));
+    for _ in 0..3 {
+        for i in 0..4 {
+            words[i + 1] += words[i] >> 51;
+            words[i] &= mask;
+        }
+        let top = words[4] >> 51;
+        words[4] &= mask;
+        words[0] += 19 * top;
+    }
+    assert!(words.iter().all(|w| *w <= mask));
+    if words[1..].iter().all(|w| *w == mask) && words[0] >= mask - 18 {
+        words[0] -= mask - 18;
+        words[1..].fill(0);
+    }
+    words.map(|w| u64::try_from(w).unwrap())
+}
+fn assert_field_eq(actual: [u32; 10], expected: [u32; 10]) {
+    for i in 0..10 {
+        assert!(actual[i] <= (1u32 << BITS[i]) - 1 + 65536);
+    }
+    assert_eq!(canonical(actual), canonical(expected));
+}
+#[test]
+fn independent_canonical_oracle_checks_prime_boundaries() {
+    let prime = core::array::from_fn(|i| (1u32 << BITS[i]) - if i == 0 { 19 } else { 1 });
+    assert_eq!(canonical(prime), [0; 5]);
+    assert_eq!(canonical(prime.map(|x| 2 * x)), [0; 5]);
+    let mut next = prime;
+    next[0] += 1;
+    assert_eq!(canonical(next), [1, 0, 0, 0, 0]);
+    let mut prior = prime;
+    prior[0] -= 1;
+    assert_eq!(
+        canonical(prior),
+        [
+            (1u64 << 51) - 20,
+            (1u64 << 51) - 1,
+            (1u64 << 51) - 1,
+            (1u64 << 51) - 1,
+            (1u64 << 51) - 1
+        ]
+    );
+}
 fn lane(x: &Fe, j: usize) -> [u32; 10] {
     core::array::from_fn(|i| x.0[i][j])
 }
@@ -94,17 +143,17 @@ fn every_kernel_matches_direct_coefficients_at_reachable_bounds() {
         }));
         kernel::mul_into(&mut out, &x, &y);
         for j in 0..4 {
-            assert_eq!(lane(&out, j), product(lane(&x, j), lane(&y, j)));
+            assert_field_eq(lane(&out, j), product(lane(&x, j), lane(&y, j)));
         }
         kernel::square_into(&mut out, &x);
         for j in 0..4 {
-            assert_eq!(lane(&out, j), product(lane(&x, j), lane(&x, j)));
+            assert_field_eq(lane(&out, j), product(lane(&x, j), lane(&x, j)));
         }
         kernel::a24_into(&mut out, &x);
         for j in 0..4 {
-            assert_eq!(
+            assert_field_eq(
                 lane(&out, j),
-                product(lane(&x, j), [121665, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+                product(lane(&x, j), [121665, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
             );
         }
         kernel::add_into(&mut out, &x, &y);
@@ -146,7 +195,7 @@ fn subtraction_keeps_full_advertised_unsigned_envelope() {
                 x.0[i][j] as u128 + 16 * ((1u128 << BITS[i]) - if i == 0 { 19 } else { 1 })
                     - y.0[i][j] as u128
             });
-            assert_eq!(lane(&out, j), reduce(z));
+            assert_field_eq(lane(&out, j), reduce(z));
         }
     }
 }

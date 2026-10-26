@@ -283,6 +283,27 @@ fn forced_top_bit_ignores_all_four_raw_high_bit_combinations() {
 }
 
 #[test]
+fn scalar_word_boundaries_preserve_independent_lane_transitions() {
+    let mut rng = Rng(0x5452_414e_5349_5449);
+    let private: Vec<_> = (0..500)
+        .map(|i| {
+            let bit = 3 + i % 251;
+            let mut key = if i % 4 < 2 { [0u8; 32] } else { [255; 32] };
+            key[bit / 8] ^= 1 << (bit & 7);
+            key
+        })
+        .collect();
+    let peers: Vec<_> = (0..500)
+        .map(|i| if i % 31 == 0 { [0; 32] } else { rng.bytes() })
+        .collect();
+    // Every unfixed scalar bit appears, including both sides of each packed
+    // word boundary. Neighboring lanes have distinct sparse/dense patterns.
+    for n in [1, 5, 100, 500] {
+        check(&private[..n], &peers[..n]);
+    }
+}
+
+#[test]
 fn bounds_failure_is_atomic() {
     let mut out = [[0xa5; 32]; 1];
     let mut valid = [true];
