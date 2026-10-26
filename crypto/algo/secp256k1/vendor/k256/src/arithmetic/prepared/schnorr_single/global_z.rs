@@ -6,10 +6,10 @@
 //! Formulas below are the existing local public Jacobian formulas. Private
 //! coordinate types keep isomorphic points out of the ordinary AffinePoint API.
 use super::super::super::projective::ENDOMORPHISM_BETA;
-use super::{decompose_scalar, public_generator_point, recode, signed_wnaf_into};
+use super::{public_generator_point, public_verification_split_scalar, recode, signed_wnaf_128_into};
 use super::{AffinePoint, Scalar};
 use crate::arithmetic::FieldElement as F;
-use elliptic_curve::{group::prime::PrimeCurveAffine, scalar::IsHigh};
+use elliptic_curve::group::prime::PrimeCurveAffine;
 
 #[derive(Clone, Copy)]
 struct Coordinates {
@@ -227,7 +227,7 @@ pub(super) fn verify<const W: usize>(
     nonce: &AffinePoint,
 ) -> bool {
     const {
-        assert!(matches!(W, 8 | 12));
+        assert!(matches!(W, 8 | 10 | 12));
     }
     if bool::from(public.is_identity()) || bool::from(nonce.is_identity()) {
         return false;
@@ -236,23 +236,23 @@ pub(super) fn verify<const W: usize>(
         return false;
     };
     let mut g = [[0i16; 129]; 2];
-    let (a, b) = decompose_scalar(s);
-    for (row, component) in [a, b].into_iter().enumerate() {
-        let negative = bool::from(component.is_high());
-        let small = if negative { -component } else { component };
-        let bytes = small.to_bytes();
-        debug_assert!(bytes[..16].iter().all(|&byte| byte == 0));
+    for (row, (bytes, negative)) in public_verification_split_scalar(s).into_iter().enumerate() {
         recode::recode::<W>(
-            u64::from_be_bytes(bytes[24..].try_into().unwrap()),
-            u64::from_be_bytes(bytes[16..24].try_into().unwrap()),
+            u64::from_be_bytes(bytes[8..].try_into().unwrap()),
+            u64::from_be_bytes(bytes[..8].try_into().unwrap()),
             negative,
             &mut g[row],
         );
     }
     let mut q = [[0i8; 129]; 2];
-    let (a, b) = decompose_scalar(&-*challenge);
-    signed_wnaf_into(a, &mut q[0]);
-    signed_wnaf_into(b, &mut q[1]);
+    for (row, (bytes, negative)) in public_verification_split_scalar(&-*challenge).into_iter().enumerate() {
+        signed_wnaf_128_into(
+            u64::from_be_bytes(bytes[8..].try_into().unwrap()),
+            u64::from_be_bytes(bytes[..8].try_into().unwrap()),
+            negative,
+            &mut q[row],
+        );
+    }
     let mut acc = Point::IDENTITY;
     for bit in (0..129).rev() {
         acc = acc.double();

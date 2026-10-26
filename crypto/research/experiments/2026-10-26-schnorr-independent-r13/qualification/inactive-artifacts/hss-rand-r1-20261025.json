@@ -1,0 +1,193 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/hss-rand-r1-20261025.tar.zst",
+  "archiveSha256": "8df0397b55b132f3d146207b44f496cd97fd04c2a1d9e898f98cd459ee30b6d0",
+  "archiveBytes": 74176816,
+  "rawBytes": 98790987,
+  "verifiedMembers": [
+    {
+      "path": "hss-rand-r1-20261025",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792959733
+    },
+    {
+      "path": "hss-rand-r1-20261025/.cdk-rsx-build-locks",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792959680
+    },
+    {
+      "path": "hss-rand-r1-20261025/.cdk-rsx-build-locks/b68cfb54e88322252b16f589a4b3cbfc88a6fa712d1efd52b924ea7205899e1b.lock",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959680,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959733,
+      "bytes": 1744,
+      "sha256": "246d941ac6ca8f58ddd2e1b6f6bff856f62eb53aab79cd03aa9f7917627b445b"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.build.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959733,
+      "bytes": 4041,
+      "sha256": "756e13996ba028f39cfc45293f75462a8ef805cf1c1eee88a43e4ef0aca5e5c0"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.debug-sources.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959732,
+      "bytes": 34735550,
+      "sha256": "0be6b86465225fc82fae12098b1983104d0ee2ca8caa22332d5d2a2934432ba3"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.inspect.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959710,
+      "bytes": 154,
+      "sha256": "a55503854c7fc4078b4a898cdaefdf34cd092fedcfdff30f0a440017ca855845"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.manifest.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959733,
+      "bytes": 2555689,
+      "sha256": "f29148f108de8cda5a9b1f1445e7362fc4dca27eec1ed9662abfb7fd24428d3f"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.memory.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959710,
+      "bytes": 1268,
+      "sha256": "be203eacb29f0498f0b087dd8df851c870c4dbd092817403d41912676e960078"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.metadata.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959687,
+      "bytes": 70364,
+      "sha256": "3caff93d22426c757d73adec18d62bb6f455846de9d944da5436eb2f27c142dd"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.origin.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959710,
+      "bytes": 189499,
+      "sha256": "544e8fd02bf87ac392b66254ebf69a4cc95f79d6f6488ee11b61005c5e956c58"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792959710,
+      "bytes": 19083490,
+      "sha256": "32a438b053036603a1f39339dd6f342c5d427d30647aed76e776cd0493ef18a3"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.source-archive.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959724,
+      "bytes": 34611505,
+      "sha256": "45fd423d6cc9cd30493f09fe535570c83bf76dc7ee43dad5a46984bb7575b9a1"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.source-before.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959687,
+      "bytes": 2455581,
+      "sha256": "64e02a8ec50247c8e2b68eb6f3161a6d76b88e707ff6a75e4cedbc00489b54c6"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.stripped.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792959710,
+      "bytes": 357159,
+      "sha256": "e09d9a630e697fa4344c38963041452f17bbf15cf9a7ead387e6df9f39bc3e4c"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.toolchain.txt",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959710,
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.wasm",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959710,
+      "bytes": 366205,
+      "sha256": "de1e0caaf7cef12d8c56e4b8cf09cfc771274f1a0d79314dc29baf8e7618e1c2"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.wasm-tool",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792947142,
+      "bytes": 4310440,
+      "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.wire.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959698,
+      "bytes": 7357,
+      "sha256": "38c1074ea9fd2f66d2df07e3003781032362b8d3c26c070e9a104bfd959ec53c"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.wire.runtime.mjs",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959710,
+      "bytes": 17736,
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.wire.runtime.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959710,
+      "bytes": 16813,
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "path": "hss-rand-r1-20261025/hss2026-positive.wire.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792959710,
+      "bytes": 6178,
+      "sha256": "49bab5db469ca29e2540e3c717ee2e446b052c32157fd8cf5817d826cbfdd919"
+    }
+  ],
+  "freeBeforeBytes": 1543954432,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/hss-rand-r1-20261025.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r13-unit-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "hss-rand-r1-20261025"
+  ],
+  "freeAfterBytes": 1568624640,
+  "completedAt": "2026-10-26T18:42:33.554228+00:00"
+}

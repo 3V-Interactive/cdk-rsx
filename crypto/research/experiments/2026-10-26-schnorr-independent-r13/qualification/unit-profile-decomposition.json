@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "beforeWasm": "aac902901d78d8a83ce97d86c5a68c3f659284b5336e0c071a86f269f78cca91",
+  "selectedWasm": "dceef71180ef7b6dc5b1035bc52ddb817f191c72857c8524b34377476c193f3b",
+  "normalWholeDelta": -2641382,
+  "physicalSelfTotalDelta": -2641382,
+  "changes": [
+    {
+      "name": "<k256::arithmetic::field::field_10x26::FieldElement10x26>::normalize",
+      "before": 51800,
+      "after": 103600,
+      "delta": 51800
+    },
+    {
+      "name": "<k256::arithmetic::prepared::simd4::msm_points::schnorr_independent::chunk16::PublicSchnorrChunkWorkspace>::verify_fresh_g12",
+      "before": 22705717,
+      "after": 20239743,
+      "delta": -2465974
+    },
+    {
+      "name": "subtle::black_box::<u8>",
+      "before": 271776,
+      "after": 44568,
+      "delta": -227208
+    }
+  ],
+  "unchangedPhysicalFunctions": 74,
+  "scope": "Physicalfunctionself prepaidcharges, not exactsourceline/opcounts. Normalize leafentries cannot count normalizationworkinlinedinto kernel. Unitrawimport/no-perjobnormalization established separatelybysource/emittedgate; allotherphysicaltotals/API/pageledgers reconcile."
+}

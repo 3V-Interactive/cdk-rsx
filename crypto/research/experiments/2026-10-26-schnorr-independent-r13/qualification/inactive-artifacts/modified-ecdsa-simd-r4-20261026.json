@@ -1,0 +1,193 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/modified-ecdsa-simd-r4-20261026.tar.zst",
+  "archiveSha256": "eb83911e07ac22a3c05e54477356db1c931008e1c9a9ae761c98280d9670e5a5",
+  "archiveBytes": 165141193,
+  "rawBytes": 193775569,
+  "verifiedMembers": [
+    {
+      "path": "modified-ecdsa-simd-r4-20261026",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792974010
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/.cdk-rsx-build-locks",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792973937
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/.cdk-rsx-build-locks/b68cfb54e88322252b16f589a4b3cbfc88a6fa712d1efd52b924ea7205899e1b.lock",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973937,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792974010,
+      "bytes": 1744,
+      "sha256": "77acae476f692dd62088a4e2bc358a709eb9d6203f1917fd89cdef0109b072e6"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.build.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792974009,
+      "bytes": 4011,
+      "sha256": "7dbccf13c12308648f305690a4f3f0fe39d501723661af6ccb05049b430179d8"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.debug-sources.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792974009,
+      "bytes": 80142275,
+      "sha256": "82fe064d669cb5430d5b6b6a722ceaa086f64449167feb4b3e19f4329b8ad1fa"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.inspect.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973958,
+      "bytes": 154,
+      "sha256": "935c03fcb11f02e8d1807375e211b3bef653192df57b4da5bff440c3fb85ab51"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.manifest.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792974010,
+      "bytes": 4146608,
+      "sha256": "0414635025edeb68f8cbc46de97b5a62a0bcf8ebd420c71170e2c1d33a1425a2"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.memory.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973958,
+      "bytes": 1268,
+      "sha256": "16dbdd1183fce43af742e7115bc4de9f12c7a29160b35051632a621aa2464d7d"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.metadata.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973947,
+      "bytes": 120130,
+      "sha256": "eb572d84ec79fdf819e80b92e123e0875e6635dca695a87423b2f2a285c7426b"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.origin.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973958,
+      "bytes": 202337,
+      "sha256": "fabf4d25d4ca033c0e0b4eaabc0183c23092b40a341a496ed18d6e521b0457f2"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792973958,
+      "bytes": 20018632,
+      "sha256": "e7bafb4106ded57684dff2f6f8788d90d1bf6f2f20ca6cf540847f559a685a8a"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.source-archive.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973988,
+      "bytes": 79939582,
+      "sha256": "8e44ad1bfd6a006af5bf847911ec4d616b1662111d7311ecc5d63fefacb0406a"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.source-before.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973947,
+      "bytes": 3989037,
+      "sha256": "d70dd320bfe26d7e9fb73c0e527fd874f8de010aad7e59d93c2fbdbbfe60929d"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.stripped.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792973958,
+      "bytes": 419483,
+      "sha256": "d8cfc8864911408fa98cb1b1ecf919b3ae0a58d57ae25ab95b0a1fe0224494b7"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.toolchain.txt",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973958,
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.wasm",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973958,
+      "bytes": 429487,
+      "sha256": "272a43dc0c0e343ea1d945a9ce74b37a604ca7ffe00e31d683dbebcc599564af"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.wasm-tool",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792947142,
+      "bytes": 4310440,
+      "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.wire.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973952,
+      "bytes": 8315,
+      "sha256": "a87a33b1ea77226e80d9000eccc195e1b2c43c299d0ac26d008ab8cbe2097c0a"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.wire.runtime.mjs",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973958,
+      "bytes": 17736,
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.wire.runtime.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973958,
+      "bytes": 16813,
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "path": "modified-ecdsa-simd-r4-20261026/hss2026-positive.wire.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973958,
+      "bytes": 7303,
+      "sha256": "493ca900a2eb95739672de214b68dd9142b4d08d1604869bafadb487b7a850b3"
+    }
+  ],
+  "freeBeforeBytes": 1568612352,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/modified-ecdsa-simd-r4-20261026.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r13-unit-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "modified-ecdsa-simd-r4-20261026"
+  ],
+  "freeAfterBytes": 1597296640,
+  "completedAt": "2026-10-26T18:42:36.277041+00:00"
+}

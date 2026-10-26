@@ -36,3 +36,12 @@ canonical example entry point is `bash tests/tools/run-examples.sh`; see the
 Factory orchestration and benchmark runners import these helpers and the product
 Wire client directly. Orchestration runners use the factory source root and keep
 their results and temporary state under `rrt/tmp`.
+
+Benchmark launchers use [binary.mjs](binary.mjs) to reuse a verified read-only
+executable from `playground/private-frozen-binaries/sha256/<hash>/pocket-ic`
+through a hardlink. A missing cache or different filesystem uses a checked copy.
+Session receipts record the storage choice and installer hash; executable bytes,
+IC settings and instruction measurements are unchanged. Never chmod a linked
+session executable. After its server closes, unlinking that session name leaves
+the frozen cache intact. Run `node --test tests/pocketic/binary.test.mjs` for the
+placement and pin checks.

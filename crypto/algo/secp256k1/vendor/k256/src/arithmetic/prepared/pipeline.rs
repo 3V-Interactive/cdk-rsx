@@ -10,11 +10,15 @@ pub(super) fn signed_wnaf_into(component: Scalar, digits: &mut [i8; 129]) {
     let magnitude = if negative { -component } else { component };
     let bytes = magnitude.to_bytes();
     debug_assert!(bytes[..16].iter().all(|&b| b == 0));
+    let lo = u64::from_be_bytes(bytes[24..32].try_into().unwrap());
+    let hi = u64::from_be_bytes(bytes[16..24].try_into().unwrap());
+    signed_wnaf_128_into(lo, hi, negative, digits);
+}
+
+pub(super) fn signed_wnaf_128_into(lo: u64, hi: u64, negative: bool, digits: &mut [i8; 129]) {
     // The caller provides a freshly zeroed final row. Only nonzero digits need
     // stores; a reused uncleared row is deliberately not an accepted input.
     debug_assert!(digits.iter().all(|&digit| digit == 0));
-    let lo = u64::from_be_bytes(bytes[24..32].try_into().unwrap());
-    let hi = u64::from_be_bytes(bytes[16..24].try_into().unwrap());
     let mut position = 0;
     let mut carry = 0;
     while position < 128 || carry != 0 {

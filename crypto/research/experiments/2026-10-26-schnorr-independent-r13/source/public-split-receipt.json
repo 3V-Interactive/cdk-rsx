@@ -1,0 +1,53 @@
+{
+  "parent_commit": "093ce61a061f33cbe2192cd64190652b5612c22e",
+  "api": "k256::public_verification_split_scalar(&Scalar) -> [([u8; 16], bool); 2]",
+  "runtime_origin": {
+    "path": "crypto/algo/batch/src/public_scalar.rs",
+    "commit": "f9892f331ff093f9cf934ec9d9491ce2c915e045",
+    "sha256": "7780002aecc96744f5c6e43f87c7d81eca15e5c17459659b1e857ee97f3c5892",
+    "license": "Apache-2.0; local source port, no new external dependency"
+  },
+  "source_sha256": {
+    "crypto/algo/secp256k1/src/schnorr/equation_tests.rs": "9cc390719cab06a1cfff0b8e5ad362c0965d36fe14d9dd1afd386b21679f7c85",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs": "f8a4c1b4fc7706a8de15f400187284c8bb2dec1d12456c2ba4f39f0a8e7c6780",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "8844ac1f57bc39f5d425cfe5f7b0ee16d40cc03acebad710deb6aaed17938245",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/pipeline.rs": "26f97a3404011654ba25891f7df057d90bacb52a0d5953df67a3ec8b0718eb49",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/public_scalar.rs": "9fe7e928d64acfbf0d6a399c16f5d8b1d5cb97ac1e2f1e0ad76ebe39afab3398",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single.rs": "96ccaaf397bf91fc083055ff4fb6fb711e8864ccb447bb9f6447b7b52e46f081",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single/global_z.rs": "9cd5fc0f685be2a9c2a0331c812bc304248b10b8d27ccbc65d4a3fa938ff8c2d",
+    "crypto/algo/secp256k1/vendor/k256/src/lib.rs": "24c6c25c9ffcff90f834e3a4c9efe01ad86249ba4ccbccb54ac86a27e2f5f8b6"
+  },
+  "native": {
+    "command": "cargo test --manifest-path crypto/Cargo.toml -p cdk-rsx-crypto-secp256k1 -p cdk-rsx-crypto-batch --features cdk-rsx-crypto-batch/wasm-msm-simd --locked --offline -j4",
+    "log": "crypto/tmp/r13-scalar/public-split-native.log",
+    "sha256": "e41535d0d81d7afc21d6bdf4894746a3005638d40080d656c9affd0671681bfc",
+    "summaries": [
+      "test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.87s",
+      "test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+    ],
+    "new_exact_reference_inputs": 5123,
+    "independent_integer_rows": 329,
+    "target_megabytes": 34,
+    "debug_assertions": true,
+    "overflow_checks": true
+  },
+  "proof": {
+    "script": "crypto/tmp/r13-scalar/public-split-proof.py",
+    "script_sha256": "c5530263286d152a46c88f9174548d99365abb027c848342f07e520e1f028f3e",
+    "receipt": "crypto/tmp/r13-scalar/public-split-proof.json",
+    "receipt_sha256": "67023612c6cf8a60b56074f7fc16526133f830533ae41bc9d732e65797b90506"
+  },
+  "sdk": {
+    "commit": "33f54b62b46a6693ff6e193a752e052eaa124884",
+    "status": ""
+  },
+  "remaining_gates": [
+    "Canonical emitted Wasm and stack/duplicate-runtime inspection",
+    "Actual matched N1 and independent N100 whole/body/page measurements",
+    "Actual G10 static table address and width selection remain root-owned"
+  ],
+  "scope": "Public scalar preparation only; unchanged coordinate math, input validation, hints, signed equation, errors, fallback and secret arithmetic. No prior-call state or result cache.",
+  "frozen_commit": "3fa8619ce4e00faa0ae4dfbfb6d170cd34cc9791"
+}

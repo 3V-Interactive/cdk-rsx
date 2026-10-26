@@ -2,11 +2,11 @@
 //! Four exact independent public Schnorr equations. The established SIMD field
 //! and point formulas are unchanged; no randomized aggregate is constructed.
 use super::super::super::{
-    AffinePoint, PackedNativeVerificationBatchWorkspace, Scalar, decompose_scalar, generator_wide,
-    pipeline::signed_wnaf_into,
+    AffinePoint, PackedNativeVerificationBatchWorkspace, Scalar, generator_wide,
+    pipeline::signed_wnaf_128_into,
 };
 use super::{F4, PublicSimdAffine, PublicSimdPoint4};
-use elliptic_curve::{group::prime::PrimeCurveAffine, scalar::IsHigh};
+use elliptic_curve::group::prime::PrimeCurveAffine;
 
 #[path = "../generator_wide_recode.rs"]
 mod recode;
@@ -54,22 +54,29 @@ impl Digits {
 
     fn new(equation: &PublicSchnorrSimdEquation) -> Self {
         let mut out = Self::ZERO;
-        let (a, b) = decompose_scalar(&equation.s);
-        for (term, component) in [a, b].into_iter().enumerate() {
-            let negative = bool::from(component.is_high());
-            let small = if negative { -component } else { component };
-            let bytes = small.to_bytes();
-            debug_assert!(bytes[..16].iter().all(|&byte| byte == 0));
+        for (term, (bytes, negative)) in crate::public_verification_split_scalar(&equation.s)
+            .into_iter()
+            .enumerate()
+        {
             recode::recode::<12>(
-                u64::from_be_bytes(bytes[24..].try_into().unwrap()),
-                u64::from_be_bytes(bytes[16..24].try_into().unwrap()),
+                u64::from_be_bytes(bytes[8..].try_into().unwrap()),
+                u64::from_be_bytes(bytes[..8].try_into().unwrap()),
                 negative,
                 &mut out.g[term],
             );
         }
-        let (a, b) = decompose_scalar(&-equation.challenge);
-        signed_wnaf_into(a, &mut out.q[0]);
-        signed_wnaf_into(b, &mut out.q[1]);
+        for (term, (bytes, negative)) in
+            crate::public_verification_split_scalar(&-equation.challenge)
+                .into_iter()
+                .enumerate()
+        {
+            signed_wnaf_128_into(
+                u64::from_be_bytes(bytes[8..].try_into().unwrap()),
+                u64::from_be_bytes(bytes[..8].try_into().unwrap()),
+                negative,
+                &mut out.q[term],
+            );
+        }
         out
     }
 

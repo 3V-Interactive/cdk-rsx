@@ -1,0 +1,52 @@
+{
+  "base": "f9892f331ff093f9cf934ec9d9491ce2c915e045",
+  "candidate": "compile-time G10 support; default caller remains G8",
+  "source_sha256": {
+    "crypto/algo/secp256k1/src/schnorr/equation_tests.rs": "332c05c19cfd0ec3355b7f07fb451b245b31d0ffb7fc241e43a65cac394e0816",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single.rs": "29ebb878908845d10a7e5483ac8a2f22e878bca1d6ed15d387409772595f4f0d",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single/global_z.rs": "7626d43d0317032bd5ecdbcced6f3fda5e540983fa4511068fa8f87d8bf63da3"
+  },
+  "native_log_sha256": "95d4d1d0bb6b9ed6d8963d6c174fabfeea2680ec2e5193f27f5524b805d7313c",
+  "native_summary": [
+    "test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.82s",
+    "test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ],
+  "target_megabytes": 34,
+  "table_layout_evidence": {
+    "path": "/srv/shared/code/newstack/playground/crypto-r12-20261026/review-compiled-dense.json",
+    "sha256": "94ff16c2ddffca9aced80f679fe42880c5da7e7f88a3e86845d2bee52783f3a4",
+    "prefixes": {
+      "8": {
+        "bytes": 10752,
+        "start": 1846336,
+        "end_exclusive": 1857088,
+        "regions": [
+          28,
+          28
+        ]
+      },
+      "10": {
+        "bytes": 43008,
+        "start": 1846336,
+        "end_exclusive": 1889344,
+        "regions": [
+          28,
+          28
+        ]
+      },
+      "12": {
+        "bytes": 172032,
+        "start": 1846336,
+        "end_exclusive": 2018368,
+        "regions": [
+          28,
+          30
+        ]
+      }
+    },
+    "caveat": "Selected R12 artifact layout; root must recheck canonical candidate address. No actual R13 IC claim."
+  },
+  "caller_patch_sha256": "5a7ca83c8a66bb1fd5f62e0a2e3bbe1de5c5dca1e6be901611e53da34d664254"
+}

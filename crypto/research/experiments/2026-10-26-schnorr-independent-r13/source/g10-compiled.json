@@ -1,0 +1,337 @@
+{
+  "prepared_sha256": "1d128e981ddf8083da94705bdfbfba01f13d5692c5e0f90ae1bdcddc5ffa7abe",
+  "artifact": "/srv/shared/code/newstack/crypto/bench/artifacts/r13-g10-candidate-20261026",
+  "scalar": {
+    "function_index": 1791,
+    "symbol": "_RNvNtCs2eYTtYbYBvW_20cdk_rsx_crypto_batch13schnorr_hints16verify_single_at",
+    "body_sha256": "b2178037a948494cfc1b88feefd1dc39b12489a4cac3aa8dee21cb99b1d56900",
+    "body_bytes": 9029,
+    "raw_prepared_body_equal": true,
+    "frame_bytes": 4656,
+    "frame_pointer_local": "5",
+    "static_opcode_counts": {
+      "call": 63,
+      "if": 0,
+      "br_if": 59,
+      "br_table": 0,
+      "memory.copy": 13,
+      "memory.fill": 4,
+      "v128.store": 73,
+      "i32.store8": 6,
+      "i32x4.shr_s": 0
+    },
+    "trailing_literal_zero_frame_store_count": 0,
+    "trailing_literal_zero_frame_ranges": [],
+    "all_linear_literal_zero_frame_ranges": [],
+    "tail_copy_sites": [
+      {
+        "address": "22a717",
+        "length": 124,
+        "source_frame_offset": null,
+        "context": [
+          [
+            "22a6f7",
+            "call",
+            "2094"
+          ],
+          [
+            "22a6fd",
+            "i32.const",
+            "255"
+          ],
+          [
+            "22a700",
+            "i32.and",
+            ""
+          ],
+          [
+            "22a701",
+            "br_if",
+            "0                       # 0: down to label60"
+          ],
+          [
+            "22a703",
+            "local.get",
+            "5"
+          ],
+          [
+            "22a705",
+            "i64.const",
+            "4288"
+          ],
+          [
+            "22a708",
+            "i64.add",
+            ""
+          ],
+          [
+            "22a709",
+            "i64.const",
+            "1801544"
+          ],
+          [
+            "22a714",
+            "i64.const",
+            "124"
+          ],
+          [
+            "22a717",
+            "memory.copy",
+            "0, 0"
+          ]
+        ]
+      },
+      {
+        "address": "22a74c",
+        "length": 120,
+        "source_frame_offset": 4288,
+        "context": [
+          [
+            "22a73a",
+            "local.set",
+            "38"
+          ],
+          [
+            "22a73c",
+            "end",
+            ""
+          ],
+          [
+            "22a73d",
+            "local.get",
+            "5"
+          ],
+          [
+            "22a73f",
+            "i64.const",
+            "3928"
+          ],
+          [
+            "22a742",
+            "i64.add",
+            ""
+          ],
+          [
+            "22a743",
+            "local.get",
+            "5"
+          ],
+          [
+            "22a745",
+            "i64.const",
+            "4288"
+          ],
+          [
+            "22a748",
+            "i64.add",
+            ""
+          ],
+          [
+            "22a749",
+            "i64.const",
+            "120"
+          ],
+          [
+            "22a74c",
+            "memory.copy",
+            "0, 0"
+          ]
+        ]
+      },
+      {
+        "address": "22a7ff",
+        "length": 120,
+        "source_frame_offset": 4288,
+        "context": [
+          [
+            "22a7e7",
+            "v128.load",
+            "0:p2align=2"
+          ],
+          [
+            "22a7eb",
+            "v128.store",
+            "4288:p2align=3"
+          ],
+          [
+            "22a7f0",
+            "local.get",
+            "5"
+          ],
+          [
+            "22a7f2",
+            "i64.const",
+            "3928"
+          ],
+          [
+            "22a7f5",
+            "i64.add",
+            ""
+          ],
+          [
+            "22a7f6",
+            "local.get",
+            "5"
+          ],
+          [
+            "22a7f8",
+            "i64.const",
+            "4288"
+          ],
+          [
+            "22a7fb",
+            "i64.add",
+            ""
+          ],
+          [
+            "22a7fc",
+            "i64.const",
+            "120"
+          ],
+          [
+            "22a7ff",
+            "memory.copy",
+            "0, 0"
+          ]
+        ]
+      },
+      {
+        "address": "22a818",
+        "length": 120,
+        "source_frame_offset": 3928,
+        "context": [
+          [
+            "22a806",
+            "local.set",
+            "38"
+          ],
+          [
+            "22a808",
+            "end",
+            ""
+          ],
+          [
+            "22a809",
+            "local.get",
+            "5"
+          ],
+          [
+            "22a80b",
+            "i64.const",
+            "3800"
+          ],
+          [
+            "22a80e",
+            "i64.add",
+            ""
+          ],
+          [
+            "22a80f",
+            "local.get",
+            "5"
+          ],
+          [
+            "22a811",
+            "i64.const",
+            "3928"
+          ],
+          [
+            "22a814",
+            "i64.add",
+            ""
+          ],
+          [
+            "22a815",
+            "i64.const",
+            "120"
+          ],
+          [
+            "22a818",
+            "memory.copy",
+            "0, 0"
+          ]
+        ]
+      }
+    ],
+    "tail": [
+      [
+        "22aa28",
+        "local.get",
+        "0"
+      ],
+      [
+        "22aa2a",
+        "i64.const",
+        "-1"
+      ],
+      [
+        "22aa2c",
+        "i64.store",
+        "0"
+      ],
+      [
+        "22aa2f",
+        "local.get",
+        "0"
+      ],
+      [
+        "22aa31",
+        "i32.const",
+        "0"
+      ],
+      [
+        "22aa33",
+        "i32.store8",
+        "8"
+      ],
+      [
+        "22aa36",
+        "end",
+        ""
+      ],
+      [
+        "22aa37",
+        "local.get",
+        "5"
+      ],
+      [
+        "22aa39",
+        "i64.const",
+        "4656"
+      ],
+      [
+        "22aa3c",
+        "i64.add",
+        ""
+      ],
+      [
+        "22aa3d",
+        "global.set",
+        "0"
+      ],
+      [
+        "22aa43",
+        "end",
+        ""
+      ]
+    ],
+    "candidate_G_addresses": [
+      1846336
+    ],
+    "selected_recoding_constants": {
+      "1023": 0,
+      "512": 0,
+      "10": 2,
+      "511": 0,
+      "129": 4,
+      "128": 35
+    }
+  },
+  "G10_inlined_into_verify_single_at": true,
+  "G10_prefix_bytes": 43008,
+  "G10_regions": [
+    28,
+    28
+  ],
+  "scope": "Static G10 prefix/frame/opcode and origin facts only; cost and broader parity gates separate."
+}

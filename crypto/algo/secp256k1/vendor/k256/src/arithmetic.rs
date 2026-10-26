@@ -20,6 +20,7 @@ pub use prepared::{NativeVerificationBatchWorkspace, NativeVerificationConstants
 pub use prepared::{FreshQWindowBatchWorkspace, FreshQWindowTable, QWindowOperationCounts};
 pub use prepared::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
 pub use prepared::public_schnorr_lift_even_with_y;
+pub use prepared::public_verification_split_scalar;
 
 use self::{affine::AffinePoint, projective::ProjectivePoint, scalar::Scalar};
 use crate::Secp256k1;

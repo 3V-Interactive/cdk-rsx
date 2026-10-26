@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "oracle": "@noble/curves schnorr.verify",
+  "version": "1.9.7",
+  "rows": 100,
+  "distinct_public_keys": 100,
+  "valid": 66,
+  "invalid": 34,
+  "quad_raw_parity": true,
+  "dataset_sha256": "467839af9ad27b5a7c7c329974ade042cbc9582e241d1cad31791306fa946a8e",
+  "log": "crypto/tmp/r13-transposed-native.log",
+  "log_sha256": "48b85da524683780ba5509027f9c15dda8c68cd3791dd851b4539c6a42b963fe"
+}

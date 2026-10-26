@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Exact integer/source checks for the public GLV port; no timing claim."""
+from fractions import Fraction
+from pathlib import Path
+import hashlib
+import json
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[3]
+SOURCE = ROOT / 'crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/public_scalar.rs'
+ORIGIN = ROOT / 'crypto/algo/batch/src/public_scalar.rs'
+text = SOURCE.read_text()
+origin = ORIGIN.read_text()
+
+def function(source, name):
+    match = re.search(r'fn '+name+r'[<(]', source)
+    assert match, name
+    start = match.start()
+    opening = source.index('{', start)
+    end, depth = opening + 1, 1
+    while depth:
+        depth += (source[end] == '{') - (source[end] == '}')
+        end += 1
+    return source[start:end]
+
+for name in ['scalar_words', 'product', 'subtract', 'rounded_quotient', 'signed_magnitude']:
+    assert function(text, name) == function(origin, name), name
+assert function(text, 'public_verification_split_scalar').replace(
+    'public_verification_split_scalar', 'split', 1
+) == function(origin, 'split')
+
+def constant(source, name):
+    start = source.index('const '+name+':')
+    end = source.index(';', source.index('=', start))
+    body = source[source.index('[', source.index('=', start)):end]
+    words = [int(word,0) for word in re.findall(r'0x[0-9a-f]+|\b[0-9]+\b', body)]
+    assert words
+    return sum(word << (32*i) for i,word in enumerate(words))
+
+constants = {name:constant(text,name) for name in ['G1','G2','A1','A2','MINUS_B1']}
+assert constants == {name:constant(origin,name) for name in constants}
+G1,G2,A1,A2,B1 = (constants[name] for name in ['G1','G2','A1','A2','MINUS_B1'])
+N = int('fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141',16)
+LAMBDA = int('5363ad4cc05c30e0a5261c028812645a122e22ea20816678df02967c1b23bd72',16)
+assert A1*A1 + A2*B1 == N
+assert (A1-LAMBDA*B1)%N == 0
+assert (A2+LAMBDA*A1)%N == 0
+assert G1 == (2**384*A1 + N//2)//N
+assert G2 == (2**384*B1 + N//2)//N
+# Exact rational envelope from the pinned mul.rs GLV proof. For k<2^256,
+# the rounded-quotient error is <1/2 + 2^256*abs(g/2^384-b/n).
+e1 = Fraction(1,2) + 2**256*abs(Fraction(G1,2**384)-Fraction(A1,N))
+e2 = Fraction(1,2) + 2**256*abs(Fraction(G2,2**384)-Fraction(B1,N))
+bounds = [A1*e1+A2*e2, B1*e1+A1*e2]
+assert all(bound < 2**128 for bound in bounds)
+assert all(((N-1)*g+2**383)//2**384 < 2**128 for g in [G1,G2])
+assert (2**32-1)**2 + 2*(2**32-1) == 2**64-1
+# Wrapping lattice subtraction therefore encodes the exact signed result;
+# extracting its sign at bit255 and low128 magnitude cannot truncate a value.
+fixture=ROOT/'crypto/algo/batch/tests/vectors/public-scalar.csv'
+rows=fixture.read_text().splitlines()[1:]
+rounding_mutations=0
+for row in rows:
+    fields=row.split(','); k=int(fields[0],16)
+    c1=(k*G1+2**383)//2**384; c2=(k*G2+2**383)//2**384
+    r=[k-c1*A1-c2*A2,c1*B1-c2*A1]
+    assert all(abs(value)<2**128 for value in r)
+    assert (r[0]+LAMBDA*r[1])%N == k
+    for i,value in enumerate(r):
+        assert (value<0)==bool(int(fields[3+2*i]))
+        assert abs(value)==int(fields[4+2*i],16)
+    d1=k*G1//2**384; d2=k*G2//2**384
+    rounding_mutations += [k-d1*A1-d2*A2,d1*B1-d2*A1] != r
+assert len(rows)==329 and rounding_mutations>0
+pipeline=ROOT/'crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/pipeline.rs'
+before=subprocess.check_output(['git','show','093ce61a:'+str(pipeline.relative_to(ROOT))],cwd=ROOT,text=True)
+new_loop=function(pipeline.read_text(),'signed_wnaf_128_into').split('    let mut position = 0;',1)[1]
+old_loop=function(before,'signed_wnaf_into').split('    let mut position = 0;',1)[1]
+assert new_loop==old_loop
+point=ROOT/'crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single/global_z.rs'
+before_point=subprocess.check_output(['git','show','093ce61a:'+str(point.relative_to(ROOT))],cwd=ROOT,text=True)
+def coordinate_math(source):
+    return source[source.index('#[derive(Clone, Copy)]'):source.index('pub(super) fn verify')]
+assert coordinate_math(point.read_text())==coordinate_math(before_point)
+receipt={'source_runtime_functions_byte_identical_to_existing_public_split':True,
+         'constant_identity_and_lattice_relations':True,
+         'exact_component_upper_bounds_ceil':[int(-(-b.numerator//b.denominator)) for b in bounds],
+         'component_bound_bits':128,'column_max_hex':hex(2**64-1),
+         'independent_integer_rows':len(rows),'rounding_removed_mutation_rows_detected':rounding_mutations,
+         'width5_digit_loop_byte_identical':True,'all_coordinate_math_byte_identical':True,
+         'source_sha256':hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
+         'origin_sha256':hashlib.sha256(ORIGIN.read_bytes()).hexdigest(),
+         'fixture_sha256':hashlib.sha256(fixture.read_bytes()).hexdigest()}
+print(json.dumps(receipt,indent=2))

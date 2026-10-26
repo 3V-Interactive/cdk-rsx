@@ -1,0 +1,1545 @@
+{
+  "status": "PASS_COMPLETE_FLAT_LEDGER_DECOMPOSITION",
+  "artifact_sha256": "aac902901d78d8a83ce97d86c5a68c3f659284b5336e0c071a86f269f78cca91",
+  "inputs": {
+    "baseline": {
+      "path": "crypto/bench/results/r12-final-profile-independent100-20261026",
+      "results_sha256": "85451a4143380fe60861a37eaf0240b9362dfa758f9d165fc2cf9da566b08e3a",
+      "source_verify_sha256": "db34440a649b1511ded98bbc8520faa048e9ab0ad68d593fad86e23f63b90dc0",
+      "ledger": {
+        "static_instructions": "106474593",
+        "dynamic_instructions": "3987578",
+        "api_instructions": "33703",
+        "stable_api_instructions": "0",
+        "heap_page_instructions": "1280000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "111775874",
+        "reported_instructions": "111775874",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "groups": {
+        "glv_and_recoding": 5488306,
+        "layout_conversion": 29407456,
+        "other": 75566409
+      },
+      "functions": [
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::mul",
+          "index": 2130,
+          "entry_calls": 22713,
+          "static": 32661294,
+          "dynamic": 0,
+          "total": 32661294,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::square",
+          "index": 2134,
+          "entry_calls": 22025,
+          "static": 25240650,
+          "dynamic": 0,
+          "total": 25240650,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::schnorr_independent::chunk16::PublicSchnorrChunkWorkspace>::verify_fresh_g12",
+          "index": 2170,
+          "entry_calls": 7,
+          "static": 19733329,
+          "dynamic": 3557168,
+          "total": 23290497,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::mul",
+          "index": 2075,
+          "entry_calls": 13605,
+          "static": 9741180,
+          "dynamic": 0,
+          "total": 9741180,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::normalize",
+          "index": 2077,
+          "entry_calls": 12956,
+          "static": 3355604,
+          "dynamic": 0,
+          "total": 3355604,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "__multi3",
+          "index": 2372,
+          "entry_calls": 24406,
+          "static": 1537578,
+          "dynamic": 0,
+          "total": 1537578,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::pipeline::signed_wnaf_into",
+          "index": 2121,
+          "entry_calls": 200,
+          "static": 1325628,
+          "dynamic": 0,
+          "total": 1325628,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::projective::ProjectivePoint>::add",
+          "index": 2085,
+          "entry_calls": 700,
+          "static": 1293600,
+          "dynamic": 0,
+          "total": 1293600,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::square",
+          "index": 2087,
+          "entry_calls": 2385,
+          "static": 1285515,
+          "dynamic": 0,
+          "total": 1285515,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<u8>",
+          "index": 99,
+          "entry_calls": 10400,
+          "static": 1279200,
+          "dynamic": 0,
+          "total": 1279200,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::schnorr_independent::Digits>::new",
+          "index": 2161,
+          "entry_calls": 100,
+          "static": 1036124,
+          "dynamic": 154800,
+          "total": 1190924,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "core[23ba65e0649d823f]::array::try_from_fn::<core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>, 10: usize, <core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>>::wrap_mut_1<usize, <k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::select_word::{closure#0}>::{closure#0}>",
+          "index": 2064,
+          "entry_calls": 7082,
+          "static": 1118956,
+          "dynamic": 0,
+          "total": 1118956,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "sha2[f8b65bd47af0a0a3]::sha256::compress256",
+          "index": 2226,
+          "entry_calls": 100,
+          "static": 983900,
+          "dynamic": 0,
+          "total": 983900,
+          "group": "other"
+        },
+        {
+          "name": "core[23ba65e0649d823f]::array::try_from_fn::<core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>, 10: usize, <core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>>::wrap_mut_1<usize, <k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::negate::{closure#0}>::{closure#0}>",
+          "index": 2067,
+          "entry_calls": 4934,
+          "static": 897988,
+          "dynamic": 0,
+          "total": 897988,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<alloc[2519689bb586058]::vec::Vec<u8>>",
+          "index": 108,
+          "entry_calls": 100,
+          "static": 720600,
+          "dynamic": 0,
+          "total": 720600,
+          "group": "other"
+        },
+        {
+          "name": "core[23ba65e0649d823f]::array::try_from_fn::<core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>, 10: usize, <core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>>::wrap_mut_1<usize, <k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::from_lane_refs::{closure#0}>::{closure#0}>",
+          "index": 2065,
+          "entry_calls": 3580,
+          "static": 647980,
+          "dynamic": 0,
+          "total": 647980,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "<[u8; 32: usize] as serde_core[604b6eca39be2759]::de::Deserialize>::deserialize::<ic_wire[cc69fc6ddf27d3cd]::native::decode::Bounded<&mut postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>>",
+          "index": 98,
+          "entry_calls": 400,
+          "static": 522400,
+          "dynamic": 0,
+          "total": 522400,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::wide::WideScalar>::reduce_impl",
+          "index": 2101,
+          "entry_calls": 600,
+          "static": 407400,
+          "dynamic": 0,
+          "total": 407400,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar>::mul",
+          "index": 2100,
+          "entry_calls": 600,
+          "static": 348600,
+          "dynamic": 0,
+          "total": 348600,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::odd_multiples",
+          "index": 2138,
+          "entry_calls": 100,
+          "static": 156700,
+          "dynamic": 168000,
+          "total": 324700,
+          "group": "other"
+        },
+        {
+          "name": "subtle[cc0e5142ba0169e8]::black_box::<u8>",
+          "index": 2243,
+          "entry_calls": 25848,
+          "static": 310176,
+          "dynamic": 0,
+          "total": 310176,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::wide::WideScalar>::mul_shift_vartime",
+          "index": 2115,
+          "entry_calls": 400,
+          "static": 259600,
+          "dynamic": 0,
+          "total": 259600,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+          "index": 1938,
+          "entry_calls": 412,
+          "static": 188269,
+          "dynamic": 0,
+          "total": 188269,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+          "index": 1932,
+          "entry_calls": 412,
+          "static": 156177,
+          "dynamic": 0,
+          "total": 156177,
+          "group": "other"
+        },
+        {
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::schnorr_hints::public_schnorr_lift_even_with_y",
+          "index": 2172,
+          "entry_calls": 200,
+          "static": 148400,
+          "dynamic": 0,
+          "total": 148400,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::from_bytes_unchecked",
+          "index": 2084,
+          "entry_calls": 400,
+          "static": 123200,
+          "dynamic": 0,
+          "total": 123200,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::realloc",
+          "index": 1955,
+          "entry_calls": 305,
+          "static": 86573,
+          "dynamic": 25440,
+          "total": 112013,
+          "group": "other"
+        },
+        {
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::mul::decompose_scalar",
+          "index": 2120,
+          "entry_calls": 200,
+          "static": 103400,
+          "dynamic": 0,
+          "total": 103400,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::projective::ProjectivePoint>::double",
+          "index": 2086,
+          "entry_calls": 100,
+          "static": 91700,
+          "dynamic": 0,
+          "total": 91700,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx[4c4c2e39bac50248]::wasm::argument_with_limits::<(alloc[2519689bb586058]::vec::Vec<cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::api::FreshSchnorrItem>, u8, bool)>::{closure#1}",
+          "index": 136,
+          "entry_calls": 1,
+          "static": 84035,
+          "dynamic": 0,
+          "total": 84035,
+          "group": "other"
+        },
+        {
+          "name": "core[23ba65e0649d823f]::array::try_from_fn::<core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<&k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint>, 4: usize, <core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<&k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint>>::wrap_mut_1<usize, <k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::gather_masked::{closure#0}>::{closure#0}>",
+          "index": 2068,
+          "entry_calls": 716,
+          "static": 67236,
+          "dynamic": 0,
+          "total": 67236,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::invert",
+          "index": 2076,
+          "entry_calls": 7,
+          "static": 64113,
+          "dynamic": 0,
+          "total": 64113,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::independent::equation",
+          "index": 1805,
+          "entry_calls": 100,
+          "static": 41200,
+          "dynamic": 16800,
+          "total": 58000,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_platform[a2afae959cc98898]::transient::slots",
+          "index": 1935,
+          "entry_calls": 820,
+          "static": 57748,
+          "dynamic": 0,
+          "total": 57748,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::independent::chunk16::verify_independent_chunk16",
+          "index": 1806,
+          "entry_calls": 1,
+          "static": 20373,
+          "dynamic": 23328,
+          "total": 43701,
+          "group": "other"
+        },
+        {
+          "name": "<elliptic_curve[a6fe8543273f4c03]::public_key::PublicKey<k256[c5c50c8ac9178ed6]::Secp256k1>>::from_affine",
+          "index": 2079,
+          "entry_calls": 100,
+          "static": 33300,
+          "dynamic": 8400,
+          "total": 41700,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_platform[a2afae959cc98898]::transient::clear_free",
+          "index": 1936,
+          "entry_calls": 477,
+          "static": 41056,
+          "dynamic": 0,
+          "total": 41056,
+          "group": "other"
+        },
+        {
+          "name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+          "index": 1760,
+          "entry_calls": 222,
+          "static": 29801,
+          "dynamic": 256,
+          "total": 30057,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::schnorr_independent::chunk16::PublicSchnorrChunkWorkspace as core[23ba65e0649d823f]::default::Default>::default",
+          "index": 2175,
+          "entry_calls": 1,
+          "static": 3883,
+          "dynamic": 25312,
+          "total": 29195,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as ff[8340485b3dd4c48]::PrimeField>::from_repr",
+          "index": 2182,
+          "entry_calls": 100,
+          "static": 27300,
+          "dynamic": 0,
+          "total": 27300,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::points",
+          "index": 1792,
+          "entry_calls": 100,
+          "static": 25800,
+          "dynamic": 0,
+          "total": 25800,
+          "group": "other"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVec<u8>>::grow_one",
+          "index": 2293,
+          "entry_calls": 400,
+          "static": 22800,
+          "dynamic": 0,
+          "total": 22800,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::matches_nonces",
+          "index": 2162,
+          "entry_calls": 25,
+          "static": 21525,
+          "dynamic": 0,
+          "total": 21525,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::projective::ProjectivePoint as subtle[cc0e5142ba0169e8]::ConditionallySelectable>::conditional_select",
+          "index": 2080,
+          "entry_calls": 200,
+          "static": 20200,
+          "dynamic": 0,
+          "total": 20200,
+          "group": "other"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "index": 2290,
+          "entry_calls": 400,
+          "static": 18600,
+          "dynamic": 0,
+          "total": 18600,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::fresh_schnorr::independent_chunk16_singles",
+          "index": 158,
+          "entry_calls": 1,
+          "static": 17735,
+          "dynamic": 0,
+          "total": 17735,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::GrowingOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+          "index": 1759,
+          "entry_calls": 93,
+          "static": 16275,
+          "dynamic": 98,
+          "total": 16373,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::challenge_fresh",
+          "index": 1774,
+          "entry_calls": 100,
+          "static": 16100,
+          "dynamic": 0,
+          "total": 16100,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as elliptic_curve[a6fe8543273f4c03]::ops::Reduce<crypto_bigint[802e5fc45535b931]::uint::Uint<4: usize>>>::reduce",
+          "index": 2203,
+          "entry_calls": 100,
+          "static": 14400,
+          "dynamic": 0,
+          "total": 14400,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::rebin_page",
+          "index": 1937,
+          "entry_calls": 686,
+          "static": 13182,
+          "dynamic": 0,
+          "total": 13182,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<alloc[2519689bb586058]::vec::Vec<bool>>",
+          "index": 101,
+          "entry_calls": 2,
+          "static": 11244,
+          "dynamic": 0,
+          "total": 11244,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::independent::chunk16::IndependentChunkWorkspace as core[23ba65e0649d823f]::default::Default>::default",
+          "index": 1808,
+          "entry_calls": 1,
+          "static": 1802,
+          "dynamic": 7424,
+          "total": 9226,
+          "group": "other"
+        },
+        {
+          "name": "canister_update fresh_verify_schnorr",
+          "index": 220,
+          "entry_calls": 1,
+          "static": 6594,
+          "dynamic": 256,
+          "total": 6850,
+          "group": "other"
+        },
+        {
+          "name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_push",
+          "index": 1761,
+          "entry_calls": 208,
+          "static": 6032,
+          "dynamic": 0,
+          "total": 6032,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::alloc",
+          "index": 1953,
+          "entry_calls": 107,
+          "static": 5457,
+          "dynamic": 0,
+          "total": 5457,
+          "group": "other"
+        },
+        {
+          "name": "<subtle[cc0e5142ba0169e8]::Choice as core[23ba65e0649d823f]::convert::From<crypto_bigint[802e5fc45535b931]::ct_choice::CtChoice>>::from",
+          "index": 2245,
+          "entry_calls": 500,
+          "static": 5000,
+          "dynamic": 0,
+          "total": 5000,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>::try_take_varint_u64",
+          "index": 109,
+          "entry_calls": 101,
+          "static": 4141,
+          "dynamic": 0,
+          "total": 4141,
+          "group": "other"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_realloc",
+          "index": 1713,
+          "entry_calls": 305,
+          "static": 3355,
+          "dynamic": 0,
+          "total": 3355,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::fresh_schnorr::singles",
+          "index": 160,
+          "entry_calls": 1,
+          "static": 3035,
+          "dynamic": 0,
+          "total": 3035,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_platform[a2afae959cc98898]::wasm::ensure_pool",
+          "index": 1941,
+          "entry_calls": 107,
+          "static": 1712,
+          "dynamic": 0,
+          "total": 1712,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::dealloc",
+          "index": 1954,
+          "entry_calls": 107,
+          "static": 1498,
+          "dynamic": 0,
+          "total": 1498,
+          "group": "other"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_dealloc",
+          "index": 1712,
+          "entry_calls": 107,
+          "static": 1070,
+          "dynamic": 0,
+          "total": 1070,
+          "group": "other"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_alloc",
+          "index": 1711,
+          "entry_calls": 104,
+          "static": 936,
+          "dynamic": 0,
+          "total": 936,
+          "group": "other"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "index": 97,
+          "entry_calls": 6,
+          "static": 514,
+          "dynamic": 0,
+          "total": 514,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::release",
+          "index": 1933,
+          "entry_calls": 2,
+          "static": 472,
+          "dynamic": 0,
+          "total": 472,
+          "group": "other"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_alloc_zeroed",
+          "index": 1714,
+          "entry_calls": 2,
+          "static": 242,
+          "dynamic": 200,
+          "total": 442,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::claim",
+          "index": 1939,
+          "entry_calls": 2,
+          "static": 428,
+          "dynamic": 0,
+          "total": 428,
+          "group": "other"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVec<cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::api::FreshSchnorrItem>>::grow_one",
+          "index": 137,
+          "entry_calls": 6,
+          "static": 354,
+          "dynamic": 0,
+          "total": 354,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::mark",
+          "index": 1945,
+          "entry_calls": 2,
+          "static": 352,
+          "dynamic": 0,
+          "total": 352,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>::insert",
+          "index": 1896,
+          "entry_calls": 1,
+          "static": 199,
+          "dynamic": 96,
+          "total": 295,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::cancel_all_tasks_attached_to_method",
+          "index": 1911,
+          "entry_calls": 1,
+          "static": 264,
+          "dynamic": 0,
+          "total": 264,
+          "group": "other"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_no_alloc_shim_is_unstable_v2",
+          "index": 230,
+          "entry_calls": 107,
+          "static": 214,
+          "dynamic": 0,
+          "total": 214,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::containing",
+          "index": 1943,
+          "entry_calls": 2,
+          "static": 210,
+          "dynamic": 0,
+          "total": 210,
+          "group": "other"
+        },
+        {
+          "name": "<u64 as serde_core[604b6eca39be2759]::ser::Serialize>::serialize::<ic_wire[cc69fc6ddf27d3cd]::native::encode::Checked<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>>>",
+          "index": 59,
+          "entry_calls": 2,
+          "static": 205,
+          "dynamic": 0,
+          "total": 205,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::poll_all",
+          "index": 1913,
+          "entry_calls": 1,
+          "static": 197,
+          "dynamic": 0,
+          "total": 197,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Checked<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::Serializer>::serialize_seq",
+          "index": 102,
+          "entry_calls": 2,
+          "static": 154,
+          "dynamic": 0,
+          "total": 154,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<alloc[2519689bb586058]::string::String>",
+          "index": 58,
+          "entry_calls": 1,
+          "static": 125,
+          "dynamic": 0,
+          "total": 125,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<core[23ba65e0649d823f]::option::Option<u16>>",
+          "index": 100,
+          "entry_calls": 1,
+          "static": 82,
+          "dynamic": 0,
+          "total": 82,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::MethodHandle>::for_method",
+          "index": 1898,
+          "entry_calls": 1,
+          "static": 74,
+          "dynamic": 0,
+          "total": 74,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::MethodHandle as core[23ba65e0649d823f]::ops::drop::Drop>::drop",
+          "index": 1917,
+          "entry_calls": 1,
+          "static": 69,
+          "dynamic": 0,
+          "total": 69,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx[4c4c2e39bac50248]::wasm::argument_bytes",
+          "index": 1715,
+          "entry_calls": 1,
+          "static": 58,
+          "dynamic": 0,
+          "total": 58,
+          "group": "other"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "index": 1754,
+          "entry_calls": 1,
+          "static": 51,
+          "dynamic": 0,
+          "total": 51,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::lifecycle::Reclaimable<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>>::borrow",
+          "index": 153,
+          "entry_calls": 1,
+          "static": 31,
+          "dynamic": 0,
+          "total": 31,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::setup_panic_hook",
+          "index": 1908,
+          "entry_calls": 1,
+          "static": 25,
+          "dynamic": 0,
+          "total": 25,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::QueryExecutionGuard as core[23ba65e0649d823f]::ops::drop::Drop>::drop",
+          "index": 1915,
+          "entry_calls": 1,
+          "static": 14,
+          "dynamic": 0,
+          "total": 14,
+          "group": "other"
+        }
+      ],
+      "observer_delta": "0"
+    },
+    "candidate": {
+      "path": "crypto/bench/results/r13-combined-profile-independent100-20261026",
+      "results_sha256": "53332c2452c54d368a50f17dd3e0884986114c36b9faaee67fb2171207fafc35",
+      "source_verify_sha256": "cc47e88beb5329a57d3bd7cd06a72eaeca5fd2af1813886cfba516a88040d235",
+      "ledger": {
+        "static_instructions": "100550611",
+        "dynamic_instructions": "1477298",
+        "api_instructions": "33703",
+        "stable_api_instructions": "0",
+        "heap_page_instructions": "1280000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "103341612",
+        "reported_instructions": "103341612",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "groups": {
+        "glv_and_recoding": 3677780,
+        "layout_conversion": 22783720,
+        "other": 75566409
+      },
+      "functions": [
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::mul",
+          "index": 2129,
+          "entry_calls": 22713,
+          "static": 32661294,
+          "dynamic": 0,
+          "total": 32661294,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::square",
+          "index": 2133,
+          "entry_calls": 22025,
+          "static": 25240650,
+          "dynamic": 0,
+          "total": 25240650,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::schnorr_independent::chunk16::PublicSchnorrChunkWorkspace>::verify_fresh_g12",
+          "index": 2170,
+          "entry_calls": 7,
+          "static": 21708317,
+          "dynamic": 997400,
+          "total": 22705717,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::mul",
+          "index": 2073,
+          "entry_calls": 13605,
+          "static": 9741180,
+          "dynamic": 0,
+          "total": 9741180,
+          "group": "other"
+        },
+        {
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::pipeline::signed_wnaf_128_into",
+          "index": 2122,
+          "entry_calls": 200,
+          "static": 1314128,
+          "dynamic": 0,
+          "total": 1314128,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::projective::ProjectivePoint>::add",
+          "index": 2083,
+          "entry_calls": 700,
+          "static": 1293600,
+          "dynamic": 0,
+          "total": 1293600,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::square",
+          "index": 2085,
+          "entry_calls": 2385,
+          "static": 1285515,
+          "dynamic": 0,
+          "total": 1285515,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<u8>",
+          "index": 99,
+          "entry_calls": 10400,
+          "static": 1279200,
+          "dynamic": 0,
+          "total": 1279200,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::schnorr_independent::Digits>::new",
+          "index": 2160,
+          "entry_calls": 100,
+          "static": 1070530,
+          "dynamic": 206400,
+          "total": 1276930,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "sha2[f8b65bd47af0a0a3]::sha256::compress256",
+          "index": 2228,
+          "entry_calls": 100,
+          "static": 983900,
+          "dynamic": 0,
+          "total": 983900,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<alloc[2519689bb586058]::vec::Vec<u8>>",
+          "index": 108,
+          "entry_calls": 100,
+          "static": 720600,
+          "dynamic": 0,
+          "total": 720600,
+          "group": "other"
+        },
+        {
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::public_scalar::rounded_quotient",
+          "index": 2172,
+          "entry_calls": 400,
+          "static": 544000,
+          "dynamic": 0,
+          "total": 544000,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<[u8; 32: usize] as serde_core[604b6eca39be2759]::de::Deserialize>::deserialize::<ic_wire[cc69fc6ddf27d3cd]::native::decode::Bounded<&mut postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>>",
+          "index": 98,
+          "entry_calls": 400,
+          "static": 522400,
+          "dynamic": 0,
+          "total": 522400,
+          "group": "other"
+        },
+        {
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::odd_multiples",
+          "index": 2137,
+          "entry_calls": 100,
+          "static": 156700,
+          "dynamic": 168000,
+          "total": 324700,
+          "group": "other"
+        },
+        {
+          "name": "subtle[cc0e5142ba0169e8]::black_box::<u8>",
+          "index": 2245,
+          "entry_calls": 22648,
+          "static": 271776,
+          "dynamic": 0,
+          "total": 271776,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::public_scalar::public_verification_split_scalar",
+          "index": 2169,
+          "entry_calls": 200,
+          "static": 269568,
+          "dynamic": 0,
+          "total": 269568,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+          "index": 1939,
+          "entry_calls": 412,
+          "static": 188269,
+          "dynamic": 0,
+          "total": 188269,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+          "index": 1933,
+          "entry_calls": 412,
+          "static": 156177,
+          "dynamic": 0,
+          "total": 156177,
+          "group": "other"
+        },
+        {
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::schnorr_hints::public_schnorr_lift_even_with_y",
+          "index": 2173,
+          "entry_calls": 200,
+          "static": 148400,
+          "dynamic": 0,
+          "total": 148400,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::from_bytes_unchecked",
+          "index": 2082,
+          "entry_calls": 400,
+          "static": 123200,
+          "dynamic": 0,
+          "total": 123200,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::realloc",
+          "index": 1956,
+          "entry_calls": 305,
+          "static": 86573,
+          "dynamic": 25440,
+          "total": 112013,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::projective::ProjectivePoint>::double",
+          "index": 2084,
+          "entry_calls": 100,
+          "static": 91700,
+          "dynamic": 0,
+          "total": 91700,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx[4c4c2e39bac50248]::wasm::argument_with_limits::<(alloc[2519689bb586058]::vec::Vec<cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::api::FreshSchnorrItem>, u8, bool)>::{closure#1}",
+          "index": 136,
+          "entry_calls": 1,
+          "static": 84035,
+          "dynamic": 0,
+          "total": 84035,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::invert",
+          "index": 2074,
+          "entry_calls": 7,
+          "static": 64113,
+          "dynamic": 0,
+          "total": 64113,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::independent::equation",
+          "index": 1806,
+          "entry_calls": 100,
+          "static": 41200,
+          "dynamic": 16800,
+          "total": 58000,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_platform[a2afae959cc98898]::transient::slots",
+          "index": 1936,
+          "entry_calls": 820,
+          "static": 57748,
+          "dynamic": 0,
+          "total": 57748,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::normalize",
+          "index": 2075,
+          "entry_calls": 200,
+          "static": 51800,
+          "dynamic": 0,
+          "total": 51800,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::independent::chunk16::verify_independent_chunk16",
+          "index": 1807,
+          "entry_calls": 1,
+          "static": 20373,
+          "dynamic": 23328,
+          "total": 43701,
+          "group": "other"
+        },
+        {
+          "name": "<elliptic_curve[a6fe8543273f4c03]::public_key::PublicKey<k256[c5c50c8ac9178ed6]::Secp256k1>>::from_affine",
+          "index": 2077,
+          "entry_calls": 100,
+          "static": 33300,
+          "dynamic": 8400,
+          "total": 41700,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_platform[a2afae959cc98898]::transient::clear_free",
+          "index": 1937,
+          "entry_calls": 477,
+          "static": 41056,
+          "dynamic": 0,
+          "total": 41056,
+          "group": "other"
+        },
+        {
+          "name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+          "index": 1760,
+          "entry_calls": 222,
+          "static": 29801,
+          "dynamic": 256,
+          "total": 30057,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as ff[8340485b3dd4c48]::PrimeField>::from_repr",
+          "index": 2184,
+          "entry_calls": 100,
+          "static": 27300,
+          "dynamic": 0,
+          "total": 27300,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::schnorr_independent::chunk16::PublicSchnorrChunkWorkspace as core[23ba65e0649d823f]::default::Default>::default",
+          "index": 2177,
+          "entry_calls": 1,
+          "static": 3003,
+          "dynamic": 23200,
+          "total": 26203,
+          "group": "layout_conversion"
+        },
+        {
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::points",
+          "index": 1793,
+          "entry_calls": 100,
+          "static": 25800,
+          "dynamic": 0,
+          "total": 25800,
+          "group": "other"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVec<u8>>::grow_one",
+          "index": 2295,
+          "entry_calls": 400,
+          "static": 22800,
+          "dynamic": 0,
+          "total": 22800,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::matches_nonces",
+          "index": 2161,
+          "entry_calls": 25,
+          "static": 21525,
+          "dynamic": 0,
+          "total": 21525,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::projective::ProjectivePoint as subtle[cc0e5142ba0169e8]::ConditionallySelectable>::conditional_select",
+          "index": 2078,
+          "entry_calls": 200,
+          "static": 20200,
+          "dynamic": 0,
+          "total": 20200,
+          "group": "other"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "index": 2292,
+          "entry_calls": 400,
+          "static": 18600,
+          "dynamic": 0,
+          "total": 18600,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::fresh_schnorr::independent_chunk16_singles",
+          "index": 158,
+          "entry_calls": 1,
+          "static": 17735,
+          "dynamic": 0,
+          "total": 17735,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::GrowingOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+          "index": 1759,
+          "entry_calls": 93,
+          "static": 16275,
+          "dynamic": 98,
+          "total": 16373,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::challenge_fresh",
+          "index": 1775,
+          "entry_calls": 100,
+          "static": 16100,
+          "dynamic": 0,
+          "total": 16100,
+          "group": "other"
+        },
+        {
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as elliptic_curve[a6fe8543273f4c03]::ops::Reduce<crypto_bigint[802e5fc45535b931]::uint::Uint<4: usize>>>::reduce",
+          "index": 2205,
+          "entry_calls": 100,
+          "static": 14400,
+          "dynamic": 0,
+          "total": 14400,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::rebin_page",
+          "index": 1938,
+          "entry_calls": 686,
+          "static": 13182,
+          "dynamic": 0,
+          "total": 13182,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<alloc[2519689bb586058]::vec::Vec<bool>>",
+          "index": 101,
+          "entry_calls": 2,
+          "static": 11244,
+          "dynamic": 0,
+          "total": 11244,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::independent::chunk16::IndependentChunkWorkspace as core[23ba65e0649d823f]::default::Default>::default",
+          "index": 1809,
+          "entry_calls": 1,
+          "static": 1802,
+          "dynamic": 7424,
+          "total": 9226,
+          "group": "other"
+        },
+        {
+          "name": "canister_update fresh_verify_schnorr",
+          "index": 220,
+          "entry_calls": 1,
+          "static": 6594,
+          "dynamic": 256,
+          "total": 6850,
+          "group": "other"
+        },
+        {
+          "name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_push",
+          "index": 1761,
+          "entry_calls": 208,
+          "static": 6032,
+          "dynamic": 0,
+          "total": 6032,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::alloc",
+          "index": 1954,
+          "entry_calls": 107,
+          "static": 5457,
+          "dynamic": 0,
+          "total": 5457,
+          "group": "other"
+        },
+        {
+          "name": "<postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>::try_take_varint_u64",
+          "index": 109,
+          "entry_calls": 101,
+          "static": 4141,
+          "dynamic": 0,
+          "total": 4141,
+          "group": "other"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_realloc",
+          "index": 1713,
+          "entry_calls": 305,
+          "static": 3355,
+          "dynamic": 0,
+          "total": 3355,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::fresh_schnorr::singles",
+          "index": 160,
+          "entry_calls": 1,
+          "static": 3035,
+          "dynamic": 0,
+          "total": 3035,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_platform[a2afae959cc98898]::wasm::ensure_pool",
+          "index": 1942,
+          "entry_calls": 107,
+          "static": 1712,
+          "dynamic": 0,
+          "total": 1712,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::dealloc",
+          "index": 1955,
+          "entry_calls": 107,
+          "static": 1498,
+          "dynamic": 0,
+          "total": 1498,
+          "group": "other"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_dealloc",
+          "index": 1712,
+          "entry_calls": 107,
+          "static": 1070,
+          "dynamic": 0,
+          "total": 1070,
+          "group": "other"
+        },
+        {
+          "name": "<subtle[cc0e5142ba0169e8]::Choice as core[23ba65e0649d823f]::convert::From<crypto_bigint[802e5fc45535b931]::ct_choice::CtChoice>>::from",
+          "index": 2247,
+          "entry_calls": 100,
+          "static": 1000,
+          "dynamic": 0,
+          "total": 1000,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_alloc",
+          "index": 1711,
+          "entry_calls": 104,
+          "static": 936,
+          "dynamic": 0,
+          "total": 936,
+          "group": "other"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "index": 97,
+          "entry_calls": 6,
+          "static": 514,
+          "dynamic": 0,
+          "total": 514,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::release",
+          "index": 1934,
+          "entry_calls": 2,
+          "static": 472,
+          "dynamic": 0,
+          "total": 472,
+          "group": "other"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_alloc_zeroed",
+          "index": 1714,
+          "entry_calls": 2,
+          "static": 242,
+          "dynamic": 200,
+          "total": 442,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::claim",
+          "index": 1940,
+          "entry_calls": 2,
+          "static": 428,
+          "dynamic": 0,
+          "total": 428,
+          "group": "other"
+        },
+        {
+          "name": "__multi3",
+          "index": 2374,
+          "entry_calls": 6,
+          "static": 378,
+          "dynamic": 0,
+          "total": 378,
+          "group": "glv_and_recoding"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVec<cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::api::FreshSchnorrItem>>::grow_one",
+          "index": 137,
+          "entry_calls": 6,
+          "static": 354,
+          "dynamic": 0,
+          "total": 354,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::mark",
+          "index": 1946,
+          "entry_calls": 2,
+          "static": 352,
+          "dynamic": 0,
+          "total": 352,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>::insert",
+          "index": 1897,
+          "entry_calls": 1,
+          "static": 199,
+          "dynamic": 96,
+          "total": 295,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::cancel_all_tasks_attached_to_method",
+          "index": 1912,
+          "entry_calls": 1,
+          "static": 264,
+          "dynamic": 0,
+          "total": 264,
+          "group": "other"
+        },
+        {
+          "name": "__rustc[f82961561223361d]::__rust_no_alloc_shim_is_unstable_v2",
+          "index": 230,
+          "entry_calls": 107,
+          "static": 214,
+          "dynamic": 0,
+          "total": 214,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::containing",
+          "index": 1944,
+          "entry_calls": 2,
+          "static": 210,
+          "dynamic": 0,
+          "total": 210,
+          "group": "other"
+        },
+        {
+          "name": "<u64 as serde_core[604b6eca39be2759]::ser::Serialize>::serialize::<ic_wire[cc69fc6ddf27d3cd]::native::encode::Checked<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>>>",
+          "index": 59,
+          "entry_calls": 2,
+          "static": 205,
+          "dynamic": 0,
+          "total": 205,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::poll_all",
+          "index": 1914,
+          "entry_calls": 1,
+          "static": 197,
+          "dynamic": 0,
+          "total": 197,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Checked<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::Serializer>::serialize_seq",
+          "index": 102,
+          "entry_calls": 2,
+          "static": 154,
+          "dynamic": 0,
+          "total": 154,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<alloc[2519689bb586058]::string::String>",
+          "index": 58,
+          "entry_calls": 1,
+          "static": 125,
+          "dynamic": 0,
+          "total": 125,
+          "group": "other"
+        },
+        {
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<core[23ba65e0649d823f]::option::Option<u16>>",
+          "index": 100,
+          "entry_calls": 1,
+          "static": 82,
+          "dynamic": 0,
+          "total": 82,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::MethodHandle>::for_method",
+          "index": 1899,
+          "entry_calls": 1,
+          "static": 74,
+          "dynamic": 0,
+          "total": 74,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::MethodHandle as core[23ba65e0649d823f]::ops::drop::Drop>::drop",
+          "index": 1918,
+          "entry_calls": 1,
+          "static": 69,
+          "dynamic": 0,
+          "total": 69,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx[4c4c2e39bac50248]::wasm::argument_bytes",
+          "index": 1715,
+          "entry_calls": 1,
+          "static": 58,
+          "dynamic": 0,
+          "total": 58,
+          "group": "other"
+        },
+        {
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "index": 1754,
+          "entry_calls": 1,
+          "static": 51,
+          "dynamic": 0,
+          "total": 51,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::lifecycle::Reclaimable<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>>::borrow",
+          "index": 153,
+          "entry_calls": 1,
+          "static": 31,
+          "dynamic": 0,
+          "total": 31,
+          "group": "other"
+        },
+        {
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::setup_panic_hook",
+          "index": 1909,
+          "entry_calls": 1,
+          "static": 25,
+          "dynamic": 0,
+          "total": 25,
+          "group": "other"
+        },
+        {
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::QueryExecutionGuard as core[23ba65e0649d823f]::ops::drop::Drop>::drop",
+          "index": 1916,
+          "entry_calls": 1,
+          "static": 14,
+          "dynamic": 0,
+          "total": 14,
+          "group": "other"
+        }
+      ],
+      "observer_delta": "0"
+    }
+  },
+  "savings": {
+    "glv_and_recoding": 1810526,
+    "layout_conversion": 6623736,
+    "other": 0
+  },
+  "whole_saving": 8434262,
+  "scope": "Physical function self totals include static and dynamic instruction charges exactly once. Groups are disjoint and include outlined-to-inline movements. Flat profiles do not provide inclusive dynamic call attribution. This supports retaining this emitted transposed layout without claiming portable costs for an isolated source transform. No new measurement or build."
+}

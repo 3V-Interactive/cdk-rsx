@@ -1,0 +1,209 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-all-curves-simd-20261026.tar.zst",
+  "archiveSha256": "93acdd9b0b24960558d6db7badcdc784bcc8dce73f1737df91a838a4f9ba118c",
+  "archiveBytes": 97147218,
+  "rawBytes": 153569991,
+  "verifiedMembers": [
+    {
+      "path": "r4-all-curves-simd-20261026",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792973494
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/.cdk-rsx-build-locks",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792973434
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/.cdk-rsx-build-locks/adcc5fb309d0eee4096727235420dd1dcd5dd053ae9ca8bcb7b065f2fbcfda0e.lock",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973434,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973494,
+      "bytes": 1672,
+      "sha256": "4ae5aca2c783cff9b855e030e852bb31036263b8757a6d64358a7feb4a201c0f"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.build.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973494,
+      "bytes": 3874,
+      "sha256": "1ddf7a6e25950c60ff8b047790088b478200c2dc92417b401f464a9a21d9a3f3"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.c-toolchains.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973494,
+      "bytes": 187,
+      "sha256": "a8bb9e8127cca3d9c0e5cb91d32ce2cbbd1a3a7ee66779018394a06aa52cc157"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.c-toolchains.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973494,
+      "bytes": 9401,
+      "sha256": "db9e1f681dd898d156d5235033eed29f9dc3cc62fb850b7027fcd9e98d1f0fe0"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.debug-sources.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973494,
+      "bytes": 43934760,
+      "sha256": "76a257f16b1786cc206e7be80e332e113339849fc5a8bf82ebddff10462ba295"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.inspect.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973468,
+      "bytes": 156,
+      "sha256": "75611970a9641ceeb3babb3437fddbd2ad260e96c7b83702627c87cd19682439"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.manifest.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973494,
+      "bytes": 2837178,
+      "sha256": "476d07f3e1cbb59cf581ca9daf3ba1cc58ec200c7fdcd1c7362379ac79ad8e40"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.memory.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973468,
+      "bytes": 1269,
+      "sha256": "df448eb2e481c875c7062f61ea7e356cf86f5f26f5438da2757890e3b67d4d57"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.metadata.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973441,
+      "bytes": 86943,
+      "sha256": "127436d67228989a155c191a5a9a477b86aa69b0d4694a4929b815f719bb14e1"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.origin.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973468,
+      "bytes": 859342,
+      "sha256": "f65b43b5738c047dc89acf4172b210ee3bfae1ffb8a491bda4475d760edf3fd0"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792973467,
+      "bytes": 48080450,
+      "sha256": "2c7f4e0da68488355ac485b0cc6c1c949b70f0f79d06602e2ded56fdc9a03bd4"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.source-archive.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973483,
+      "bytes": 43787037,
+      "sha256": "43826f1be96f6584af2f67b1699e72bbd3930635a941bcfa106a6b5e3debea99"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.source-before.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973441,
+      "bytes": 2725347,
+      "sha256": "7884fdba781a395556673d2d179f35ef257d6abee2cd5a8ad6713ea9b70a38ca"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.stripped.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792973468,
+      "bytes": 3402967,
+      "sha256": "37dff342e9780e8f945a812b74f8f0db80e51a9c77aefd7ec6d20745a05deb75"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.toolchain.txt",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973468,
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.wasm",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973468,
+      "bytes": 3435067,
+      "sha256": "f386de949a32e74f8a1c417f5aec3e6e910a0ce2664b1be556af1daa7a32d017"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.wasm-tool",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792947142,
+      "bytes": 4310440,
+      "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.wire.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973451,
+      "bytes": 30408,
+      "sha256": "73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.wire.runtime.mjs",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973468,
+      "bytes": 17736,
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.wire.runtime.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973468,
+      "bytes": 16813,
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "path": "r4-all-curves-simd-20261026/crypto-bench.wire.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792973468,
+      "bytes": 28730,
+      "sha256": "0c3eea07e42ed08f84280b8aecef94e64db6753e31e14bdb4e498308a768e394"
+    }
+  ],
+  "freeBeforeBytes": 783892480,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-all-curves-simd-20261026.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r13-unit-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "r4-all-curves-simd-20261026"
+  ],
+  "freeAfterBytes": 840372224,
+  "completedAt": "2026-10-26T18:42:05.991322+00:00"
+}

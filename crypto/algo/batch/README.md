@@ -62,7 +62,7 @@ no hints use the ordinary `Item` API.
 `schnorr_hints::verify_single` checks an exact individual equation without
 batch coefficients. P-only retains the public joint multiplication, final parity
 and x check. P+R builds a fresh odd-multiple table with one shared denominator and uses
-public Jacobian arithmetic with the smaller G8 generator prefix. This avoids
+public Jacobian arithmetic with a G10 generator prefix contained in one charged region. This avoids
 the table-normalization inversion as well as the final affine inversion. Both
 coordinates are compared against the checked nonce point; no signer table or
 result is retained from an earlier call. The challenge has an exact fixed32
@@ -89,12 +89,17 @@ call; construct and drop it inside a complete-call benchmark. `storage_bytes()`
 reports the current target's owned scratch, excluding compiler frames and
 borrowed input/output. Native debug and Wasm64 sizes differ.
 
-The [R12 study](../../research/benchmarks/2026-10-26-schnorr-independent-r12.md)
+The [R13 study](../../research/benchmarks/2026-10-26-schnorr-independent-r13.md)
 compares scalar, four-record and dense schedules. For complete P+R-hinted cohorts,
 its canister uses separate frames: scalar below four records, quads for 4–15,
 dense chunks from 16. Other hint cohorts stay scalar. This keeps large bulk
 scratch out of the single-call path. The exact
 kernel helpers accept only public inputs; signing arithmetic is unchanged.
+The dense path retains transposed SIMD accumulators and normalizes each typed
+public key once before importing bounded private G/Q table limbs. These unit
+residues need not be canonical bytes; generic affine and final nonce conversion
+remain fully normalizing. Public radix32 GLV preparation is shared with the
+scalar helper. Quad/scalar tails retain exact independent checks.
 
 The optional `wasm-msm-simd` feature exposes public
 [`simd_msm`](src/simd_msm.rs) verification. Its radix-26 field retains carry
@@ -125,7 +130,7 @@ through the checked unit-Z leaf. Denser calls use generic mixed addition.
 Both routes preserve coordinate checks, exceptional cases and full fallback.
 Selected point helpers inline to avoid costly aggregate return copies. Actual
 page costs and nested stack usage remain separate from a function's frame size.
-See the [current optimization report](../../research/benchmarks/2026-10-26-crypto-r11.md),
+See the [current optimization report](../../research/benchmarks/2026-10-26-schnorr-independent-r13.md),
 [carry](../secp256k1/SIMD128-CARRY.md) and
 [affine-pair](../secp256k1/SIMD128-AFFINE-PAIR.md) notes.
 The [R4 experiment](SIMD128-EXPERIMENT.md) retains dated evidence;

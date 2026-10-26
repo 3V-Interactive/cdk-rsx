@@ -1,0 +1,8 @@
+
+running 2 tests
+test aligned_swizzles_match_independent_whole_word_selection ... ok
+transposed_layout_plans 47297
+test every_ordered_distinct_record_plan_preserves_all_bits_flags_and_untouched_slots ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+

@@ -61,6 +61,8 @@ pub use arithmetic::{FreshQWindowBatchWorkspace, FreshQWindowTable, QWindowOpera
 pub use arithmetic::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
 #[cfg(feature = "arithmetic")]
 pub use arithmetic::public_schnorr_lift_even_with_y;
+#[cfg(feature = "arithmetic")]
+pub use arithmetic::public_verification_split_scalar;
 
 #[cfg(feature = "expose-field")]
 pub use arithmetic::FieldElement;

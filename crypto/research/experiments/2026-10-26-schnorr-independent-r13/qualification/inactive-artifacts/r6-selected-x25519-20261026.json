@@ -1,0 +1,209 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r6-selected-x25519-20261026.tar.zst",
+  "archiveSha256": "17237bec0de7873874ce6bdcc8c79cdbad0102efbb8430dec8f88200a750f55e",
+  "archiveBytes": 97736619,
+  "rawBytes": 155132841,
+  "verifiedMembers": [
+    {
+      "path": "r6-selected-x25519-20261026",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792978819
+    },
+    {
+      "path": "r6-selected-x25519-20261026/.cdk-rsx-build-locks",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792978758
+    },
+    {
+      "path": "r6-selected-x25519-20261026/.cdk-rsx-build-locks/adcc5fb309d0eee4096727235420dd1dcd5dd053ae9ca8bcb7b065f2fbcfda0e.lock",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978758,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978819,
+      "bytes": 1672,
+      "sha256": "4f8291a963b2edd0ea4eb2515587731ad6252e58421263f573c48f1bbfcc5085"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.build.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978818,
+      "bytes": 3938,
+      "sha256": "10e9648ea0ec91b9789b1d931b3c8fe6451bb4cbacafaf9b29a906c0a8764a2a"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.c-toolchains.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978819,
+      "bytes": 187,
+      "sha256": "c5c35d52c8c8e2b3280c476b08400d3ffa83d0f39d48f5f220d097fc7f09b07d"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.c-toolchains.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978819,
+      "bytes": 9419,
+      "sha256": "ef14b50b3666c8db74b580f7726aa0096895a6864c236e684eb79c8e6de55800"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.debug-sources.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978818,
+      "bytes": 44151120,
+      "sha256": "3ca40e31f8a0621a58b73902a034659db3fdf932389ce4549c78f2191f1c8374"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.inspect.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978793,
+      "bytes": 156,
+      "sha256": "9bc71544df34c19c2da6d5f01ac2884ce99e9103f0b4e7fefd842fc4d0aa817c"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.manifest.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978819,
+      "bytes": 2851098,
+      "sha256": "f0eda93a0b74a7a996b64af9331e1412a6cd16c3864c77cf802f491014d631eb"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.memory.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978793,
+      "bytes": 1269,
+      "sha256": "2f481321e6282236a8e36d8336ff79a5c3ab9abf141570d1f06940a6ea54f6d7"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.metadata.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978765,
+      "bytes": 87276,
+      "sha256": "97086fbcb0ab1be2510dd544e847551b6619d6bc585ece8b26bee6260ea2cf0d"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.origin.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978793,
+      "bytes": 891426,
+      "sha256": "1afe95beeb8575e03f41e173a19920ac9c3b7758fac24098ea3815b8c3ddfe0e"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792978792,
+      "bytes": 48948350,
+      "sha256": "4689e4055bd04e411b360ba5abd8a193c054fff50706cc609f6d63472bdc9ce3"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.source-archive.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978808,
+      "bytes": 44003086,
+      "sha256": "a70379da4f209b5e16e15384ec41913a3459a091bd3c4a866f1c09e18cd8d514"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.source-before.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978765,
+      "bytes": 2738483,
+      "sha256": "baa8abc9d6a7b6693995509f3d02fbd3feb501d22366761a1c6557147ca04154"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.stripped.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792978793,
+      "bytes": 3504460,
+      "sha256": "79aa6eb4174e59ef0aaa037cec0baf71d3f073f92dc43c5dbfec1e79d65279c8"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.toolchain.txt",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978793,
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.wasm",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978793,
+      "bytes": 3536560,
+      "sha256": "b07c3c4cb6636be658514db38889f53018e15638f6f232876534a5761667671a"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.wasm-tool",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792975815,
+      "bytes": 4310440,
+      "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.wire.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978776,
+      "bytes": 30408,
+      "sha256": "73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.wire.runtime.mjs",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978793,
+      "bytes": 17736,
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.wire.runtime.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978793,
+      "bytes": 16813,
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "path": "r6-selected-x25519-20261026/crypto-bench.wire.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792978793,
+      "bytes": 28730,
+      "sha256": "0c3eea07e42ed08f84280b8aecef94e64db6753e31e14bdb4e498308a768e394"
+    }
+  ],
+  "freeBeforeBytes": 1007702016,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r6-selected-x25519-20261026.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r13-unit-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "r6-selected-x25519-20261026"
+  ],
+  "freeAfterBytes": 1065119744,
+  "completedAt": "2026-10-26T18:42:14.046285+00:00"
+}

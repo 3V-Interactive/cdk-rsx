@@ -21,6 +21,8 @@ mod fresh;
 mod msm;
 mod schnorr_hints;
 mod schnorr_single;
+mod public_scalar;
+pub use public_scalar::public_verification_split_scalar;
 pub use schnorr_hints::public_schnorr_lift_even_with_y;
 pub use msm::{PublicMsmPoint, public_msm_endomorphism, public_msm_split_scalar};
 
