@@ -18,6 +18,7 @@ rust-version = "1.99"
 license = "Apache-2.0"
 
 [workspace.dependencies]
+blake3 = { version = "=1.8.7", path = "../crypto/algo/hash/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
 cdk-rsx-sys = { path = "../cdk-rsx/ver1/crates/cdk-rsx-sys" }
 cdk-rsx-platform = { path = "../cdk-rsx/ver1/crates/cdk-rsx-platform" }
 cdk-rsx-engine-hylix = { path = "../cdk-rsx/ver1/crates/cdk-rsx-engine-hylix" }
@@ -35,7 +36,6 @@ cdk-rsx-takt = { package = "cdk-rsx-rrts-takt", path = "crates/cdk-rsx-rrts-takt
 cdk-rsx-takt-generator = { package = "cdk-rsx-rrts-takt-generator", path = "crates/cdk-rsx-rrts-takt-generator" }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
-sha2 = "0.10"
 
 [profile.release]
 lto = "thin"
@@ -48,3 +48,6 @@ incremental = false
 [profile.test]
 debug = 0
 incremental = false
+
+[patch.crates-io]
+ic-certification = { path = "../rrt/vendor/ic-certification" }

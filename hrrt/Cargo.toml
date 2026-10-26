@@ -8,9 +8,9 @@ edition = "2024"
 license = "Apache-2.0"
 
 [workspace.dependencies]
+blake3 = { version = "=1.8.7", path = "../crypto/algo/hash/vendor/blake3", default-features = false, features = ["pure", "zeroize", "wasm32_simd"] }
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
-sha2 = "0.10"
 cdk-rsx = { package = "hrrt-cdk", path = "crates/hrrt-cdk" }
 cdk-rsx-timers = { path = "../cdk-rsx/ver1/crates/cdk-rsx-timers" }
 
@@ -25,3 +25,6 @@ incremental = false
 [profile.test]
 debug = 0
 incremental = false
+
+[patch.crates-io]
+ic-certification = { path = "../rrt/vendor/ic-certification" }
