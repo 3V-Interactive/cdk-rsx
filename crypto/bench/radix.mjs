@@ -13,19 +13,22 @@ import {loadArtifact, sha} from './artifacts.mjs';
 import {execution, profile, symbolize} from './profile.mjs';
 import {queryExecution, queryProfile} from './radix-query-profile.mjs';
 import {createProofOracle} from './radix-proof-oracle.mjs';
-import {makeCorpus, validateReply} from './schnorr-wire-vectors.mjs';
-import {parameters, matrix, prepareCorpus, validateQuery, validateUpdate, rejectionCases,
-  PROVER_MODES, QUERY_RECORDS, ACCEPTED_RECORDS, WINDOWS} from './radix-vectors.mjs';
+import {validateReply} from './schnorr-wire-vectors.mjs';
+import {parameters, matrix, makeRadixCorpus, prepareCorpus, validateQuery, validateUpdate, rejectionCases, repeatedPublicYCase,
+  PROVER_MODES, QUERY_RECORDS, ACCEPTED_RECORDS, WINDOWS, POPULATIONS} from './radix-vectors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const QUERY = 'fresh_schnorr_radix_query', UPDATE = 'fresh_schnorr_radix_verify';
 const BASELINE = 'fresh_verify_schnorr';
+export const VARIANTS = Object.freeze({current: Object.freeze({query: 'fresh_schnorr_radix_query', update: 'fresh_schnorr_radix_verify'}),
+  fast: Object.freeze({query: 'fresh_schnorr_radix_fast_query', update: 'fresh_schnorr_radix_fast_verify'})});
 const replacer = (_, value) => typeof value === 'bigint' ? value.toString() :
   value instanceof Uint8Array ? {base64: Buffer.from(value).toString('base64')} : value;
 const save = (path, value) => writeFile(path, JSON.stringify(value, replacer, 2) + '\n', {flag: 'wx'});
 
 export const HELP = `node crypto/bench/radix.mjs --artifact DIR --out NEW_DIR --pocket-ic EXACT_BINARY
-  --corpus PATH          Optional existing schnorr-wire corpus; its first 100 records stay exact
+  --population distinct|ten-shared|ten-groups|same-key  Exact signer multiplicity contract; default distinct
+  --variant current|fast  Explicit endpoint pair; fast requires the candidate artifact
+  --corpus PATH          Reuse the exact archived selected radix corpus; standard schnorr-wire supplies distinct only
   --seed TEXT            Default schnorr-wire-2026-10-25, used for a new 105-record corpus
   --samples 3            Primary, baseline, filter-only and selected-best sample count
   --primary 16,128,7     Initial digit width, challenge width and update MSM window
@@ -99,6 +102,8 @@ export async function main(argv = process.argv.slice(2)) {
   const {values: opt} = parseArgs({args: argv, strict: true, options: {
     artifact: {type: 'string'}, out: {type: 'string'}, 'pocket-ic': {type: 'string'},
     corpus: {type: 'string'}, seed: {type: 'string', default: 'schnorr-wire-2026-10-25'},
+    population: {type: 'string', default: 'distinct'},
+    variant: {type: 'string', default: 'current'},
     samples: {type: 'string', default: '3'}, primary: {type: 'string', default: '16,128,7'},
     provers: {type: 'string', default: Object.keys(PROVER_MODES).join(',')}, screen: {type: 'string', default: '1'},
     profiles: {type: 'string', default: '1'}, symbolize: {type: 'string', default: 'auto'},
@@ -107,6 +112,9 @@ export async function main(argv = process.argv.slice(2)) {
   }});
   if (opt.help) {console.log(HELP); return;}
   assert.ok(opt.out && (opt['corpus-only'] || opt.artifact && opt['pocket-ic']), HELP);
+  assert.ok(POPULATIONS.includes(opt.population), 'Select an explicit supported population');
+  assert.ok(Object.hasOwn(VARIANTS, opt.variant), 'Select current or fast endpoints');
+  const {query: QUERY, update: UPDATE} = VARIANTS[opt.variant];
   const samples = Number(opt.samples);
   assert.ok(Number.isInteger(samples) && samples >= 1 && samples <= 16);
   assert.ok(['0', '1'].includes(opt.screen) && ['0', '1'].includes(opt.profiles));
@@ -123,8 +131,8 @@ export async function main(argv = process.argv.slice(2)) {
   try {
     const generationStart = performance.now();
     const sourceBytes = opt.corpus ? await readFile(resolve(opt.corpus)) : null;
-    const source = sourceBytes ? JSON.parse(sourceBytes) : makeCorpus(QUERY_RECORDS, opt.seed);
-    const population = prepareCorpus(source, opt.seed);
+    const source = sourceBytes ? JSON.parse(sourceBytes) : makeRadixCorpus(opt.population, opt.seed);
+    const population = prepareCorpus(source, opt.seed, opt.population);
     const clientGenerationAndVerificationMillis = performance.now() - generationStart;
     const oracleStart = performance.now();
     proofOracle = createProofOracle(population.accepted);
@@ -132,7 +140,8 @@ export async function main(argv = process.argv.slice(2)) {
     const independentProofOracleMillis = performance.now() - oracleStart;
     const corpusBytes = Buffer.from(JSON.stringify(population.corpus, null, 2) + '\n');
     await writeFile(join(output, 'generated-corpus.json'), corpusBytes, {flag: 'wx'});
-    await save(join(output, 'query-population.json'), {records: population.incoming, expectedRejectedIndices: [100, 101, 102, 103, 104]});
+    await save(join(output, 'query-population.json'), {population: population.contract,
+      records: population.incoming, expectedRejectedIndices: [100, 101, 102, 103, 104]});
     const sourceNames = ['radix.mjs', 'radix-vectors.mjs', 'radix-query-profile.mjs', 'radix-proof-oracle.mjs', 'schnorr-wire-vectors.mjs',
       'artifacts.mjs', 'profile.mjs', '../../bench/minima-graph/measurement.mjs', '../../bench/minima/measurement.mjs',
       '../../bench/minima/pic-http.mjs', '../../cdk-rsx/ver1/tools/wire-client.mjs',
@@ -148,18 +157,21 @@ export async function main(argv = process.argv.slice(2)) {
     assert.equal(noble.version, '1.9.7');
     await save(join(output, 'host-receipt.json'), {argv, options: opt, node: process.version, openssl: process.versions.openssl, sources,
       corpusSha256: sha(corpusBytes), originalCorpusSha256: sourceBytes ? sha(sourceBytes) : null,
+      population: population.contract,
+      variant: opt.variant, endpoints: VARIANTS[opt.variant],
       clientGenerationAndVerificationMillis, independentProofOracleMillis,
       independentProofOracle: proofOracle.receipt(), queryRecords: 105, acceptedRecords: 100,
       clientWork: 'Noble BIP340 independently verifies all 105 valid source records and all 105 actual query verdicts. New and extension records use the existing deterministic Noble signer. Actual query records 100..104 change only message[0]. Existing corpus first 100 records retain their exact bytes.',
       queryCacheControl: 'Each physical query uses a distinct fixed-length 29-byte self-authenticating synthetic caller. IC query cache keys include caller. Arguments remain identical; exactly one actual completed query row is required.',
       latencyScope: 'Host elapsed time includes local PocketIC execution, transport and host response decoding. It is diagnostic and makes no real-time IC latency promise.'});
-    await save(join(output, 'plan.json'), {primaryUpdateParams: primary, primaryQueryParams,
+    await save(join(output, 'plan.json'), {population: population.contract, variant: opt.variant,
+      endpoints: VARIANTS[opt.variant], primaryUpdateParams: primary, primaryQueryParams,
       queryWindowOverride: queryWindow, profileKinds, provers, samples, screen: opt.screen === '1' ? matrix() : [],
       matrixSamples: 1, selectedBestSamples: samples, baselineBackend: 6, baselineRecords: 100,
       offchainDirect: {samples: 1, freshSecondCanister: true, queryCalls: 0, proofSource: 'Independent host oracle'},
       selection: 'Lowest complete update instructions; choose the cheapest observed query producer with the same digit/challenge width and the selected query window. Query and update parameters and totals remain separate.',
       phaseScope: 'Body/filter/proof counters are raw overlapping subsets. All encoding, decoding, reply, temporary retirement and actual page fees remain in complete-call traces.'});
-    if (opt['corpus-only']) {console.log(`PASS105-to100 corpus: ${output}`); return;}
+    if (opt['corpus-only']) {console.log(`PASS ${population.id}: query105/update100, accepted keys${population.contract.accepted.uniquePublicKeys}; ${output}`); return;}
     const artifact = await loadArtifact(opt.artifact); await save(join(output, 'artifact.json'), artifact.receipt);
     assert.ok(artifact.iface.methods.some(method => method.name === QUERY && method.mode === 'query'));
     assert.ok(artifact.iface.methods.some(method => method.name === UPDATE && method.mode === 'update'));
@@ -208,11 +220,12 @@ export async function main(argv = process.argv.slice(2)) {
     const primer = await call('unmeasured-primer-noop', 'noop', [], {measured: false});
     assert.equal(primer.value.reply, null);
     await save(join(output, 'primer.json'), {...primer.value, excludedFromSampleStatistics: true, noCryptoPreparation: true});
-    const queryArgs = (params, proverMode, filterOnly = false) => [population.incoming, params.digitBits,
+    const queryArgs = (params, proverMode, filterOnly = false, incoming = population.incoming) => [incoming, params.digitBits,
       params.challengeBits, params.windowBits, filterOnly, proverMode];
     const updateArgs = (accepted, proof, params) => [accepted, proof, params.digitBits, params.challengeBits, params.windowBits];
     const baselineArgs = [population.accepted, 6, false];
-    const addRow = async row => {rows.push(row); await appendFile(join(output, 'rows.jsonl'), JSON.stringify(row, replacer) + '\n');};
+    const addRow = async row => {const result = {populationId: population.id, ...row}; rows.push(result);
+      await appendFile(join(output, 'rows.jsonl'), JSON.stringify(result, replacer) + '\n');};
 
     const filterCalls = [], baselineCalls = [];
     for (let sample = 0; sample < samples; sample++) {
@@ -245,7 +258,7 @@ export async function main(argv = process.argv.slice(2)) {
         updateSharedByProducers: queries.length > 1,
         note: 'All query producers return the same exact update arguments. Query and update windows are execution choices; one separately measured update validates those bytes.'};
       await addRow(row);
-      console.log(`${stage} b${cell.digitBits}/t${cell.challengeBits}/queryW${queryParams.windowBits}/updateW${cell.windowBits}: ` +
+      console.log(`${population.id} ${stage} b${cell.digitBits}/t${cell.challengeBits}/queryW${queryParams.windowBits}/updateW${cell.windowBits}: ` +
         queries.map(query => `${query.prover} query${query.instructions}`).join(' ') + ` update${row.update.instructions} proof${first.reply.proof_bytes}B`);
       return row;
     }
@@ -305,6 +318,7 @@ export async function main(argv = process.argv.slice(2)) {
     await addRow({stage: 'offchain-direct', updateParams: best.updateParams, update: direct.value, noPriorQuery: true,
       proofSource: directUpdate.proofSource, packetEquivalence});
     await save(join(output, 'offchain-direct-update.json'), {status: 'PASS', canonicalWasmSha256: artifact.receipt.wasmSha256,
+      population: population.contract, variant: opt.variant, endpoints: VARIANTS[opt.variant],
       transportSha256: sha(transport), canisterId: directId.toText(), primaryCanisterId: id.toText(),
       updateParams: best.updateParams, proofSource: directUpdate.proofSource,
       proofSha256: directUpdate.proofSha256, proofBytes: directUpdate.proofBytes,
@@ -317,6 +331,22 @@ export async function main(argv = process.argv.slice(2)) {
       const rejected = await call(`reject-${scenario.id}`, UPDATE, updateArgs(scenario.records, scenario.proof, best.updateParams));
       validateUpdate(rejected.value.reply, best.updateParams, {valid: false});
       diagnostics.push({scenario: scenario.id, ...rejected.value});
+    }
+    const repeatedHint = repeatedPublicYCase(population.accepted, population.incoming);
+    if (repeatedHint) {
+      // A later occurrence must validate its own supplied Y even when the key
+      // has already appeared. The wrong Y is canonical/even, from another key.
+      const rejected = await call('reject-repeated-key-public-y', UPDATE,
+        updateArgs(repeatedHint.accepted, bestQuery.reply.proof, best.updateParams));
+      validateUpdate(rejected.value.reply, best.updateParams, {valid: false});
+      diagnostics.push({scenario: 'repeated-key-public-y', affectedRecord: repeatedHint.index,
+        firstMatchingRecord: repeatedHint.firstIndex, ...rejected.value});
+      const filtered = await call('filter-repeated-key-public-y', QUERY,
+        queryArgs(best.queryParams, 0, true, repeatedHint.incoming));
+      validateQuery(filtered.value.reply, repeatedHint.expectedAccepted, best.queryParams, {filterOnly: true,
+        rejectedIndices: repeatedHint.rejectedIndices, itemErrors: repeatedHint.itemErrors});
+      diagnostics.push({scenario: 'repeated-key-public-y-filter', affectedRecord: repeatedHint.index,
+        firstMatchingRecord: repeatedHint.firstIndex, ...filtered.value});
     }
 
     if (opt.profiles === '1') {
@@ -342,7 +372,7 @@ export async function main(argv = process.argv.slice(2)) {
       }
     }
     await inspectCanister(session, id, {label: 'finished'});
-    const oracleReceipt = {...proofOracle.receipt(), canonicalWasmSha256: artifact.receipt.wasmSha256,
+    const oracleReceipt = {...proofOracle.receipt(), population: population.contract, canonicalWasmSha256: artifact.receipt.wasmSha256,
       serverBinarySha256: session.receipt.binarySha256,
       hostOracleModuleSha256: sources['radix-proof-oracle.mjs'].sha256,
       hostRunnerModuleSha256: sources['radix.mjs'].sha256};
@@ -350,7 +380,8 @@ export async function main(argv = process.argv.slice(2)) {
     const baselineSummary = summarizeCalls(baselineCalls), bestSummary = summarizeCalls(bestRows.map(row => row.update));
     const querySummaries = entries => Object.fromEntries(provers.filter(name => entries.some(row => row.queries.some(query => query.prover === name)))
       .map(name => [name, summarizeCalls(entries.flatMap(row => row.queries.filter(query => query.prover === name)))]));
-    const summary = {status: 'PASS', corpusSha256: sha(corpusBytes), primaryUpdateParams: primary, primaryQueryParams,
+    const summary = {status: 'PASS', population: population.contract, variant: opt.variant, endpoints: VARIANTS[opt.variant],
+      corpusSha256: sha(corpusBytes), primaryUpdateParams: primary, primaryQueryParams,
       selectedUpdateParams: best.updateParams, selectedQueryParams: best.queryParams,
       selectedProver: bestProver, physicalQueryRecords: 105, acceptedRecords: 100,
       filterOnly: summarizeCalls(filterCalls), baseline: baselineSummary,
@@ -366,12 +397,16 @@ export async function main(argv = process.argv.slice(2)) {
         proofBytes: row.queries[0].reply.proof_bytes})),
       completeUpdateMedianRatio: Number(BigInt(bestSummary.whole.median)) / Number(BigInt(baselineSummary.whole.median)),
       proofBytes: bestQuery.reply.proof_bytes, independentProofOracle: oracleReceipt,
-      rejectionChecks: diagnostics.map(row => ({scenario: row.scenario, ok: row.reply.ok, verified: row.reply.verified, error: row.reply.error})),
+      rejectionChecks: diagnostics.filter(row => row.method === UPDATE).map(row => ({scenario: row.scenario,
+        affectedRecord: row.affectedRecord ?? null, ok: row.reply.ok, verified: row.reply.verified, error: row.reply.error})),
+      queryDiagnostics: diagnostics.filter(row => row.method === QUERY).map(row => ({scenario: row.scenario,
+        affectedRecord: row.affectedRecord, individualChecks: row.reply.individual_checks,
+        acceptedRecords: row.reply.accepted.length, rejectedIndices: row.reply.rejected_indices, itemErrors: row.reply.item_errors})),
       scope: 'Query and replicated update instructions are distinct complete calls. Whole/body/page and filter/proof counters overlap; no costs are subtracted. Host timing is a local PocketIC diagnostic. The radix certificate is an experimental Fiat-Shamir batch check, not independently audited proof security.'};
     await save(join(output, 'summary.json'), summary);
     await save(join(output, 'profiles.json'), profiles);
     await save(join(output, 'results.json'), {status: 'PASS', summary, rows, diagnostics, profiles});
-    console.log(`PASS query105/update100: baseline${baselineSummary.whole.median}, selected update${bestSummary.whole.median}; ${output}`);
+    console.log(`PASS ${population.id} query105/update100: baseline${baselineSummary.whole.median}, selected update${bestSummary.whole.median}; ${output}`);
   } catch (error) {
     await save(join(output, 'failure.json'), {error: String(error.stack ?? error), rows, diagnostics, profiles,
       independentProofOracle: proofOracle?.receipt() ?? null});

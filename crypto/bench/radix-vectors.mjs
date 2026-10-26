@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {schnorr} from '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js';
-import {makeCorpus, records, validateCorpus} from './schnorr-wire-vectors.mjs';
+import {makeSchnorrRecord, records, validateCorpus, validateSchnorrRecords} from './schnorr-wire-vectors.mjs';
 
 export const QUERY_RECORDS = 105;
 export const ACCEPTED_RECORDS = 100;
@@ -9,6 +9,32 @@ export const DIGIT_BITS = Object.freeze([8, 16, 32]);
 export const CHALLENGE_BITS = Object.freeze([128, 160]);
 export const WINDOWS = Object.freeze([2, 3, 4, 5, 6, 7, 8]);
 export const PROVER_MODES = Object.freeze({columns: 0, 'four-columns': 1});
+export const POPULATIONS = Object.freeze(['distinct', 'ten-shared', 'ten-groups', 'same-key']);
+const CORPUS_SCHEMA = 'schnorr-radix-corpus-v1';
+const DEFAULT_SEED = 'schnorr-wire-2026-10-25';
+
+export function populationContract(id) {
+  assert.ok(POPULATIONS.includes(id), `Unknown radix population: ${id}`);
+  const multiplicities = id === 'distinct' ? Array(100).fill(1) :
+    id === 'ten-shared' ? [10, ...Array(90).fill(1)] : id === 'ten-groups' ? Array(10).fill(10) : [100];
+  const counts = values => ({records: values.reduce((a, b) => a + b, 0), uniquePublicKeys: values.length,
+    uniqueMessages: values.reduce((a, b) => a + b, 0), uniqueSignatures: values.reduce((a, b) => a + b, 0),
+    uniqueNonces: values.reduce((a, b) => a + b, 0), uniqueTuples: values.reduce((a, b) => a + b, 0),
+    keyMultiplicities: values});
+  return {id, accepted: counts(multiplicities),
+    query: counts([...multiplicities, 1, 1, 1, 1, 1].sort((a, b) => b - a)),
+    expectedRejectedIndices: [...REJECTED_INDICES], messageBytes: 32,
+    extras: 'Five separate signer keys; only their message[0] changes in the actual query'};
+}
+
+export function makeRadixCorpus(id = 'distinct', seed = DEFAULT_SEED) {
+  const contract = populationContract(id);
+  const keyIndex = index => index >= ACCEPTED_RECORDS || id === 'distinct' ? index :
+    id === 'ten-shared' ? index < 10 ? 0 : index : id === 'ten-groups' ? Math.floor(index / 10) : 0;
+  return {schema: CORPUS_SCHEMA, signer: '@noble/curves1.9.7 Schnorr BIP340', messageBytes: 32, seed,
+    populations: [{id, contract, records: Array.from({length: QUERY_RECORDS}, (_, index) =>
+      makeSchnorrRecord(seed, keyIndex(index), index))}]};
+}
 
 export function parameters(digitBits, challengeBits, windowBits) {
   assert.ok(DIGIT_BITS.includes(digitBits) && CHALLENGE_BITS.includes(challengeBits) && WINDOWS.includes(windowBits));
@@ -22,15 +48,31 @@ export function matrix() {
   return DIGIT_BITS.flatMap(b => CHALLENGE_BITS.flatMap(t => WINDOWS.map(w => parameters(b, t, w))));
 }
 
-/** Preserve a supplied R13 corpus's exact first100 bytes, extending to105. */
-export function prepareCorpus(source = makeCorpus(QUERY_RECORDS), seed = 'schnorr-wire-2026-10-25') {
-  validateCorpus(source, ACCEPTED_RECORDS, ['many-keys-distinct']);
-  const population = source.populations.find(p => p.id === 'many-keys-distinct');
-  const extras = population.records.length >= QUERY_RECORDS ? population.records.slice(100, 105) :
-    makeCorpus(QUERY_RECORDS, source.seed ?? seed).populations[0].records.slice(100, 105);
-  const corpus = {...source, populations: [{id: 'many-keys-distinct',
-    records: structuredClone([...population.records.slice(0, 100), ...extras])}]};
-  validateCorpus(corpus, QUERY_RECORDS, ['many-keys-distinct']);
+/** Each named population owns its exact signer multiplicity contract. Standard
+ * schnorr-wire input is an explicit distinct-control source, retaining its bytes. */
+export function prepareCorpus(source = null, seed = DEFAULT_SEED, id = 'distinct') {
+  const contract = populationContract(id);
+  if (source?.schema === 'schnorr-wire-v1') {
+    assert.equal(id, 'distinct', 'A standard many-keys corpus supplies only the distinct contract');
+    validateCorpus(source, ACCEPTED_RECORDS, ['many-keys-distinct']);
+    const original = source.populations.find(p => p.id === 'many-keys-distinct').records;
+    const extras = original.length >= QUERY_RECORDS ? original.slice(100, 105) :
+      Array.from({length: 5}, (_, j) => makeSchnorrRecord(source.seed ?? seed, 100 + j, 100 + j));
+    source = {schema: CORPUS_SCHEMA, signer: source.signer, messageBytes: 32, seed: source.seed ?? seed,
+      populations: [{id, contract, records: [...original.slice(0, 100), ...extras]}]};
+  }
+  source ??= makeRadixCorpus(id, seed);
+  assert.equal(source.schema, CORPUS_SCHEMA); assert.equal(source.messageBytes, 32);
+  assert.ok(Array.isArray(source.populations));
+  assert.equal(new Set(source.populations.map(p => p.id)).size, source.populations.length);
+  assert.ok(source.populations.every(p => POPULATIONS.includes(p.id)));
+  const population = source.populations.find(p => p.id === id);
+  assert.ok(population, `Corpus has no selected population: ${id}`);
+  assert.equal(population.records.length, QUERY_RECORDS);
+  assert.deepEqual(population.contract, contract, 'The saved population contract must be explicit and exact');
+  assert.deepEqual(validateSchnorrRecords(population.records.slice(0, ACCEPTED_RECORDS)), contract.accepted);
+  assert.deepEqual(validateSchnorrRecords(population.records), contract.query);
+  const corpus = {...source, populations: [structuredClone(population)]};
   const valid = records(corpus.populations[0], QUERY_RECORDS, 'public-and-nonce-y');
   const incoming = structuredClone(valid);
   for (const index of REJECTED_INDICES) incoming[index].message[0] ^= 1;
@@ -39,7 +81,8 @@ export function prepareCorpus(source = makeCorpus(QUERY_RECORDS), seed = 'schnor
       `Independent oracle for actual query record${index}`);
     assert.ok(row.public_y.some.length === 32 && row.nonce_y.some.length === 32 && row.signature.length === 64);
   }
-  return {corpus, incoming, accepted: valid.slice(0, ACCEPTED_RECORDS)};
+  assert.equal(new Set(incoming.map(row => Buffer.from(row.message).toString('hex'))).size, QUERY_RECORDS);
+  return {id, contract, corpus, incoming, accepted: valid.slice(0, ACCEPTED_RECORDS)};
 }
 
 export const recordIdentity = row => Object.fromEntries(['public_x', 'message', 'signature', 'public_y', 'nonce_y']
@@ -74,7 +117,8 @@ function validateShape(reply, params, proverMode = 0) {
   assert.ok(BigInt(reply.workspace_bytes) > 0n);
 }
 
-export function validateQuery(reply, expected, params, {filterOnly = false, proverMode = 0} = {}) {
+export function validateQuery(reply, expected, params, {filterOnly = false, proverMode = 0,
+  rejectedIndices = REJECTED_INDICES, itemErrors = Array(QUERY_RECORDS).fill(0)} = {}) {
   assert.equal(reply.ok, true, reply.error);
   assert.equal(reply.filter_only, filterOnly);
   assert.equal(reply.prover_mode, proverMode);
@@ -87,8 +131,8 @@ export function validateQuery(reply, expected, params, {filterOnly = false, prov
   assert.equal(reply.individual_checks, QUERY_RECORDS);
   assert.equal(reply.aggregate_attempts, 0);
   assert.equal(reply.prior_call_preparation, false);
-  assert.deepEqual(reply.rejected_indices, [...REJECTED_INDICES]);
-  assert.deepEqual(Array.from(reply.item_errors), Array(QUERY_RECORDS).fill(0), 'Five false equations are well-formed inputs');
+  assert.deepEqual(reply.rejected_indices, [...rejectedIndices]);
+  assert.deepEqual(Array.from(reply.item_errors), itemErrors, 'Check every incoming verdict/error');
   assertRecordBytes(reply.accepted, expected);
   assert.ok(BigInt(reply.filter_workspace_bytes) > 0n);
   assert.equal(reply.proof_generated, !filterOnly);
@@ -102,6 +146,26 @@ export function validateQuery(reply, expected, params, {filterOnly = false, prov
   }
   assert.ok(BigInt(reply.body_instructions) >= BigInt(reply.filter_instructions) + BigInt(reply.proof_instructions),
     'Phase counters are subsets of the body, never deducted from the whole call');
+}
+
+export function repeatedPublicYCase(accepted, incoming) {
+  const firstByKey = new Map();
+  let index = null, firstIndex = null;
+  for (const [i, row] of accepted.entries()) {
+    const key = Buffer.from(row.public_x).toString('hex');
+    if (firstByKey.has(key)) {index = i; firstIndex = firstByKey.get(key);}
+    else firstByKey.set(key, i);
+  }
+  if (index === null) return null;
+  const wrongY = Uint8Array.from(incoming[100].public_y.some);
+  assert.notDeepEqual(wrongY, accepted[index].public_y.some);
+  const badAccepted = structuredClone(accepted), badIncoming = structuredClone(incoming);
+  badAccepted[index].public_y.some = wrongY;
+  badIncoming[index].public_y.some = Uint8Array.from(wrongY);
+  const itemErrors = Array(QUERY_RECORDS).fill(0); itemErrors[index] = 1;
+  return {index, firstIndex, accepted: badAccepted, incoming: badIncoming,
+    expectedAccepted: accepted.filter((_, i) => i !== index), itemErrors,
+    rejectedIndices: [index, ...REJECTED_INDICES].sort((a, b) => a - b)};
 }
 
 export function validateUpdate(reply, params, {valid = true, count = ACCEPTED_RECORDS} = {}) {

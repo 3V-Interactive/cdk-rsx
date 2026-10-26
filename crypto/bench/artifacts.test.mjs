@@ -6,7 +6,7 @@ import test from 'node:test';
 import {gzipSync} from 'node:zlib';
 import {loadArtifact, sha} from './artifacts.mjs';
 
-async function fixture(directory) {
+async function fixture(directory, extraEndpoints = []) {
   const stem = 'fixture', source = Buffer.from('archived source, not live checkout');
   const sources = [{path: '/recorded/crypto/src/lib.rs', bytes: source.length, sha256: sha(source)}];
   const archive = {format: 'cdk-rsx-exact-source-v1', recorded_build_root: '/recorded/crypto', commit: 'fixture',
@@ -18,6 +18,10 @@ async function fixture(directory) {
       requestAllocation: name.startsWith('fresh_open_symmetric') ? name.endsWith('_packed') ? 27181056 : 39428096 : 65536, requestNodes: name.startsWith('fresh_open_symmetric') ? name.endsWith('_packed') ? 4056 : 10036 : 1024, requestDepth: name.startsWith('fresh_open_symmetric') ? 16 : 12,
       responseBytes: name.startsWith('fresh_open_symmetric') ? 2 * 1024 * 1024 : ['fresh_verify_ecdsa', 'fresh_verify_schnorr'].includes(name) ? 65536 : name.startsWith('live_') ? 4096 : 262144,
       responseAllocation: name.startsWith('fresh_open_symmetric') ? 39428096 : 4194304, responseNodes: name.startsWith('fresh_open_symmetric') ? 10036 : 131072, responseDepth: 16}))};
+  for (const name of extraEndpoints) iface.methods.push({name, mode: name.endsWith('_query') ? 'query' : 'update',
+    request: {k: 'unit'}, response: {k: 'unit'}, requestBytes: 32768, responseBytes: 32768,
+    requestAllocation: 4194304, responseAllocation: 4194304, requestNodes: 4 * (105 * 200 + 8),
+    responseNodes: 4 * (105 * 202 + 64), requestDepth: 16, responseDepth: 16});
   const canonicalBuild = {target: 'wasm64-unknown-unknown', runtime: 'typed-root', features: [], debug_artifacts: false};
   const texts = {'wasm': Buffer.from('test-only module bytes'), 'raw.wasm': Buffer.from('raw'),
     'wire.json': Buffer.from(JSON.stringify(iface)), 'wire.ts': Buffer.from('bindings'),
@@ -47,6 +51,25 @@ test('generic crypto artifact proof verifies archived sources without requiring 
     assert.equal(artifact.iface.methods.length, 14);
     await writeFile(join(directory, 'fixture.raw.wasm'), 'tampered');
     await assert.rejects(() => loadArtifact(path));
+  } finally {await rm(directory, {recursive: true, force: true});}
+});
+
+test('current and candidate radix endpoints retain explicit paired bounds and modes', async () => {
+  const current = ['fresh_schnorr_radix_query', 'fresh_schnorr_radix_verify'];
+  const fast = ['fresh_schnorr_radix_fast_query', 'fresh_schnorr_radix_fast_verify'];
+  for (const extra of [current, [...current, ...fast]]) {
+    const directory = await mkdtemp(join(tmpdir(), 'crypto-artifact-radix-test-'));
+    try {
+      const {path} = await fixture(directory, extra), artifact = await loadArtifact(path);
+      assert.equal(artifact.iface.methods.length, 14 + extra.length);
+      for (const name of extra) assert.equal(artifact.iface.methods.find(method => method.name === name).mode,
+        name.endsWith('_query') ? 'query' : 'update');
+    } finally {await rm(directory, {recursive: true, force: true});}
+  }
+  const directory = await mkdtemp(join(tmpdir(), 'crypto-artifact-radix-half-test-'));
+  try {
+    const {path} = await fixture(directory, [...current, fast[0]]);
+    await assert.rejects(() => loadArtifact(path), /Fast radix experiment endpoints must appear together/);
   } finally {await rm(directory, {recursive: true, force: true});}
 });
 test('omitted canonical artifacts and a different memory profile cannot qualify', async () => {
