@@ -87,6 +87,14 @@ export function queryParameters(updateParams, queryWindow, stage) {
     stage === 'screen' ? updateParams.windowBits : queryWindow ?? updateParams.windowBits);
 }
 
+export function requireSameUpdatePacket(actual, expected, reference) {
+  assert.deepEqual(Buffer.from(actual), Buffer.from(expected), 'Offchain and query-backed update payloads must be byte-identical');
+  assert.equal(actual.length, reference.requestBytes);
+  assert.equal(sha(actual), reference.requestSha256);
+  return {byteIdentical: true, requestBytes: actual.length, requestSha256: sha(actual),
+    referenceLabel: reference.label};
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const {values: opt} = parseArgs({args: argv, strict: true, options: {
     artifact: {type: 'string'}, out: {type: 'string'}, 'pocket-ic': {type: 'string'},
@@ -110,7 +118,7 @@ export async function main(argv = process.argv.slice(2)) {
   const provers = opt.provers.split(',');
   assert.ok(provers.length && new Set(provers).size === provers.length && provers.every(name => Object.hasOwn(PROVER_MODES, name)));
   const output = resolve(opt.out); await mkdir(dirname(output), {recursive: true}); await mkdir(output);
-  const rows = [], profiles = [], diagnostics = [];
+  const rows = [], profiles = [], diagnostics = [], callHistory = [];
   let session, proofOracle;
   try {
     const generationStart = performance.now();
@@ -148,6 +156,7 @@ export async function main(argv = process.argv.slice(2)) {
     await save(join(output, 'plan.json'), {primaryUpdateParams: primary, primaryQueryParams,
       queryWindowOverride: queryWindow, profileKinds, provers, samples, screen: opt.screen === '1' ? matrix() : [],
       matrixSamples: 1, selectedBestSamples: samples, baselineBackend: 6, baselineRecords: 100,
+      offchainDirect: {samples: 1, freshSecondCanister: true, queryCalls: 0, proofSource: 'Independent host oracle'},
       selection: 'Lowest complete update instructions; choose the cheapest observed query producer with the same digit/challenge width and the selected query window. Query and update parameters and totals remain separate.',
       phaseScope: 'Body/filter/proof counters are raw overlapping subsets. All encoding, decoding, reply, temporary retirement and actual page fees remain in complete-call traces.'});
     if (opt['corpus-only']) {console.log(`PASS105-to100 corpus: ${output}`); return;}
@@ -164,15 +173,15 @@ export async function main(argv = process.argv.slice(2)) {
     await mkdir(join(output, 'wire'));
     await writeFile(join(output, 'rows.jsonl'), '', {flag: 'wx'});
 
-    async function call(label, method, args, {profiling = false, measured = true} = {}) {
+    async function call(label, method, args, {profiling = false, measured = true, canisterId = id} = {}) {
       const query = method === QUERY, request = encodeWireArgs(artifact.iface, method, args);
       const sender = query ? Principal.selfAuthenticating(createHash('sha256').update(`radix-query-caller/${label}`).digest()) : Principal.anonymous();
       assert.equal(sender.toUint8Array().length, query ? 29 : 1);
       await writeFile(join(output, 'wire', `${label}.request.wire`), request, {flag: 'wx'});
       let response;
-      const capture = await traceCall(session, {canisterId: id, label, expectedCalls: 1, profile: profiling,
+      const capture = await traceCall(session, {canisterId, label, expectedCalls: 1, profile: profiling,
         invoke: async () => {
-          const requestArgs = {canisterId: id, method, sender, arg: request};
+          const requestArgs = {canisterId, method, sender, arg: request};
           response = query ? await session.pic.queryCall(requestArgs) : await session.pic.updateCall(requestArgs);
           return decodeWireResponse(artifact.iface, method, response);
         }});
@@ -184,7 +193,7 @@ export async function main(argv = process.argv.slice(2)) {
       const turn = query ? queryExecution(capture, method, artifact.receipt.wasmSha256) : execution(capture, method);
       assert.equal(turn.module_hash, artifact.receipt.wasmSha256);
       await writeFile(join(output, 'wire', `${label}.response.wire`), response, {flag: 'wx'});
-      const value = {label, method, measured, mode: query ? 'query' : 'update', sender: sender.toText(),
+      const value = {label, canisterId: canisterId.toText(), method, measured, mode: query ? 'query' : 'update', sender: sender.toText(),
         reply: capture.value, requestBytes: request.length, requestSha256: sha(request),
         requestPath: join('wire', `${label}.request.wire`), responseBytes: response.length,
         responseSha256: sha(response), responsePath: join('wire', `${label}.response.wire`),
@@ -193,6 +202,7 @@ export async function main(argv = process.argv.slice(2)) {
         independentProofOracle: oracleCheck,
         executionAccounting: turn.executionAccounting, attempt: turn.attempt,
         disposition: turn.disposition, tracePath: capture.tracePath};
+      callHistory.push({label, canisterId: value.canisterId, method, mode: value.mode});
       return {raw: capture, value};
     }
     const primer = await call('unmeasured-primer-noop', 'noop', [], {measured: false});
@@ -261,6 +271,48 @@ export async function main(argv = process.argv.slice(2)) {
     const bestRows = [];
     for (let sample = 0; sample < samples; sample++) bestRows.push(await paired('selected-best', selected.updateParams, sample, [bestProver]));
     const best = bestRows.at(-1), bestQuery = best.queries[0];
+
+    // This installation has never received a query. Its only preliminary guest
+    // call is noop; the full packet is constructed from the host population and
+    // the independent oracle, without reading records/proof from a query reply.
+    const directId = await session.pic.createCanister({cycles: 10_000_000_000_000_000n});
+    assert.notEqual(directId.toText(), id.toText());
+    await session.pic.installCode({canisterId: directId, wasm: transport, arg: artifact.init});
+    const directInstalled = await inspectCanister(session, directId, {label: 'offchain-installed'});
+    assert.equal(Buffer.from(directInstalled.status.module_hash[0]).toString('hex'), sha(transport));
+    const directPrimer = await call('offchain-unmeasured-primer-noop', 'noop', [], {measured: false, canisterId: directId});
+    assert.equal(directPrimer.value.reply, null);
+    const directArgs = updateArgs(population.accepted, proofOracle.expectedProof(best.updateParams.digitBits), best.updateParams);
+    const directPacket = encodeWireArgs(artifact.iface, UPDATE, directArgs);
+    const latestQueryBackedPacket = await readFile(join(output, best.update.requestPath));
+    const packetEquivalence = requireSameUpdatePacket(directPacket, latestQueryBackedPacket, best.update);
+    const direct = await call('offchain-direct-update', UPDATE, directArgs, {canisterId: directId});
+    validateUpdate(direct.value.reply, best.updateParams);
+    assert.equal(direct.value.reply.logical_operations, 100);
+    assert.equal(direct.value.requestSha256, packetEquivalence.requestSha256);
+    assert.ok(direct.raw.trace.executions.every(row => !row.api_type.toLowerCase().includes('query')));
+    const directHistory = callHistory.filter(row => row.canisterId === directId.toText());
+    assert.deepEqual(directHistory.map(row => row.method), ['noop', UPDATE]);
+    assert.ok(directHistory.every(row => row.mode === 'update'));
+    const directFinished = await inspectCanister(session, directId, {label: 'offchain-finished'});
+    const directUpdate = {...summarizeCalls([direct.value]), canisterId: directId.toText(),
+      proofSource: 'Independent host oracle; full records come from the host population',
+      proofSha256: sha(directArgs[1]), proofBytes: directArgs[1].length,
+      queryCalls: 0, queryExecutions: 0, noPriorQuery: true, packetEquivalence,
+      referenceUpdateLabel: best.update.label, referenceUpdateInstructions: best.update.instructions,
+      wholeInstructionDelta: BigInt(direct.value.instructions) - BigInt(best.update.instructions),
+      wholeInstructionRatio: Number(BigInt(direct.value.instructions)) / Number(BigInt(best.update.instructions))};
+    await addRow({stage: 'offchain-direct', updateParams: best.updateParams, update: direct.value, noPriorQuery: true,
+      proofSource: directUpdate.proofSource, packetEquivalence});
+    await save(join(output, 'offchain-direct-update.json'), {status: 'PASS', canonicalWasmSha256: artifact.receipt.wasmSha256,
+      transportSha256: sha(transport), canisterId: directId.toText(), primaryCanisterId: id.toText(),
+      updateParams: best.updateParams, proofSource: directUpdate.proofSource,
+      proofSha256: directUpdate.proofSha256, proofBytes: directUpdate.proofBytes,
+      queryCalls: 0, queryExecutions: 0, noPriorQuery: true, callHistory: directHistory,
+      primer: {...directPrimer.value, excludedFromSampleStatistics: true, noCryptoPreparation: true},
+      packetEquivalence, update: direct.value, summary: directUpdate,
+      installedInspection: directInstalled, finishedInspection: directFinished,
+      scope: 'Fresh second installation, one unmeasured noop then one complete update. Proof production occurs entirely on the host outside every IC timing window. The owned session tears down both canisters.'});
     for (const scenario of rejectionCases(bestQuery.reply.accepted, bestQuery.reply.proof, population.incoming)) {
       const rejected = await call(`reject-${scenario.id}`, UPDATE, updateArgs(scenario.records, scenario.proof, best.updateParams));
       validateUpdate(rejected.value.reply, best.updateParams, {valid: false});
@@ -303,7 +355,7 @@ export async function main(argv = process.argv.slice(2)) {
       selectedProver: bestProver, physicalQueryRecords: 105, acceptedRecords: 100,
       filterOnly: summarizeCalls(filterCalls), baseline: baselineSummary,
       primary: {queries: querySummaries(primaryRows), update: summarizeCalls(primaryRows.map(row => row.update))},
-      selectedBest: {queries: querySummaries(bestRows), update: bestSummary},
+      selectedBest: {queries: querySummaries(bestRows), update: bestSummary}, directUpdate,
       screen: screenRows.map(row => ({queryParams: row.queryParams, updateParams: row.updateParams,
         queries: row.queries.map(query => ({prover: query.prover,
         instructions: query.instructions, bodyInstructions: query.reply.body_instructions,

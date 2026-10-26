@@ -1,9 +1,11 @@
 # Query-produced Schnorr batch hints
 
-Research, 26 October 2026. No implementation or new IC measurements. Four
-read-only reviewers examined the current algorithms, mathematics, papers and IC
-trust boundary. The radix certificate below is a derived experiment, not a
-published or audited signature protocol.
+Design and implementation experiment, 26 October 2026. The
+[allocator-free protocol](../algo/batch/src/radix_certificate.rs) and
+[query/update benchmark](../bench/radix.md) implement the radix certificate.
+Four reviewers examined the algorithms, mathematics, papers and IC trust
+boundary. This remains a derived experimental protocol, not a published or
+audited signature protocol.
 
 ## Workload and baseline
 
@@ -77,15 +79,19 @@ For t=128, engineering parameters are:
 | 32 | 8 | 513 | 163 | 209 | 224 doublings + 7 additions |
 | 64 | 4 | 257 | 194 | 205 | 192 doublings + 3 additions |
 
-Raw bytes mean 64 bytes per finite point slot plus an identity bitmap; protocol
+The implementation supports b=8/16/32; b=4/64 remain theoretical comparison
+rows. Raw bytes mean 64 bytes per finite point slot plus an identity bitmap; protocol
 framing is additional. Use canonical zero-filled identity slots. Finite points
 need canonical x/y and curve checks, with either Y parity allowed. Supplying full
 coordinates avoids introducing square-root decompression for the proof points.
 The r terms are at most 128 bits, although the shared MSM loop may use the c
 bound. The current baseline is **402 streams of 129 bits**, so the proposed
 streams are fewer but individually longer. No instruction reduction follows
-from this table alone. Signed digit recoding also needs its final carry bit:
-for example the 148-bit coefficient bound uses a 149-bit recoding schedule.
+from this table alone. The new bounded signed recoder reserves two leading zero
+bits: one zero can still lose a final carry when window rounding ends on that
+bit. For example, the 148-bit coefficient bound uses a 150-bit schedule, which
+still occupies 22 W7 windows. Maximal-scalar tests cover every width/window
+alignment; the unchanged original GLV path keeps its qualified schedule.
 
 This generalizes the bit-column protocol in
 [Pinkas's primary article](https://decentralizedthoughts.github.io/2025-02-14-verifiable-MSM/)
@@ -130,7 +136,7 @@ replicated saving.
 
 ### SIMD128 implementation priority
 
-The user prefers a design that heavily uses existing Wasm SIMD128. The main
+The design favors existing Wasm SIMD128. The main
 certificate check is an MSM, so retain the current four-lane radix-26 field
 arithmetic, Jacobian mixed-add kernels, bucket-local chains and transposed
 accumulators. Change only the proven scalar-width schedule and its parameters;
@@ -149,10 +155,10 @@ amortizing inversions, and include normalization/encoding in query costs.
 
 Four-wide proof-point curve checks and bounded-integer digit accumulation are
 secondary opportunities. The Horner reconstruction has a genuine dependency
-chain: retain it as a measured serial component unless another decomposition
-reduces total work. Do not multiply the amount of arithmetic merely to fill
-SIMD lanes. The objective is lower complete-call IC instructions, not the
-largest number of vector instructions.
+chain. The implementation uses the existing scalar public Jacobian mixed-add
+kernel for this serial tail; both bulk computations retain SIMD. Do not multiply
+the amount of arithmetic merely to fill SIMD lanes. The objective is lower
+complete-call IC instructions, not the largest number of vector instructions.
 
 ## Small arithmetic witness and its zero-byte control
 
