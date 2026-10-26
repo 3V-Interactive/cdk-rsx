@@ -118,6 +118,15 @@ impl Point4 {
             infinity: self.infinity,
         }
     }
+    #[inline(always)]
+    fn affine_coordinates(x: F4, y: F4) -> Self {
+        Self {
+            x,
+            y,
+            z: F4::one(),
+            infinity: 0,
+        }
+    }
     /// Existing madd-2004-hmv,8M+3S; every selected point came from a validated
     /// native table. Inactive lanes preserve their original accumulator.
     pub(super) fn add_affine(&self, points: &[RawAffine; 4], negative: u8, active: u8) -> Self {
@@ -127,14 +136,14 @@ impl Point4 {
         let qx = F4::from_lanes(&points.map(|p| p.x));
         let qy = F4::from_lanes(&points.map(|p| p.y));
         let qy = F4::select(&qy, &qy.negate(1), negative);
-        let affine = Self {
-            x: qx,
-            y: qy,
-            z: F4::one(),
-            infinity: 0,
-        };
-        if self.infinity & active == active {
-            return Self::select(self, &affine, active);
+        let inserted = self.infinity & active;
+        if inserted == active {
+            let affine = Self::affine_coordinates(qx, qy);
+            return if active == 15 {
+                affine
+            } else {
+                Self::select(self, &affine, active)
+            };
         }
         let zz = self.z.square();
         let u = qx.mul(&zz);
@@ -164,8 +173,14 @@ impl Point4 {
             }
             result.infinity |= exceptional & !equal;
         }
-        result = Self::select(&result, &affine, self.infinity & active);
-        Self::select(self, &result, active)
+        if inserted != 0 {
+            result = Self::select(&result, &Self::affine_coordinates(qx, qy), inserted);
+        }
+        if active == 15 {
+            result
+        } else {
+            Self::select(self, &result, active)
+        }
     }
     /// Exact ECDSA X/Z² relation; r+n is considered only for r<p-n.
     pub(super) fn x_matches(&self, r: &[Scalar; 4]) -> [bool; 4] {

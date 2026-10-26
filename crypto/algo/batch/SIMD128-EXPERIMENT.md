@@ -1,3 +1,12 @@
+# R4 SIMD128 Schnorr experiment — 2026-10-26
+
+This file preserves the R4 source design, native proof stages and installed
+experiment receipts. The current implementation also includes paired-wide
+carries, indexed gather/scatter, finite-mask paths, public-only radix-32 GLV
+preparation and density-gated checked affine-pair scheduling. See the
+[current API and architecture](README.md) and [measured choices](../../best.md).
+The evidence and counts below describe their named historical artifacts.
+
 This feature-gated experiment changes the public BIP340 MSM backend to four
 independent Jacobian lanes using the existing IC Wasm SIMD128 instruction set.
 It changes no IC, PocketIC, SDK, runtime, enabled-instruction support, secret

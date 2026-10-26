@@ -6,6 +6,8 @@
 
 pub mod ecdsa_explicit;
 pub mod msm;
+#[cfg(any(feature = "wasm-msm-simd", test))]
+pub(crate) mod public_scalar;
 pub mod schnorr_hints;
 #[cfg(feature = "wasm-msm-simd")]
 pub mod simd_msm;
@@ -135,10 +137,20 @@ fn lift_x(bytes: &[u8; 32]) -> Option<AffinePoint> {
         .map(|p| *p.as_affine())
 }
 
-fn challenge(public: &[u8; 32], r: &[u8; 32], message: &[u8]) -> Scalar {
-    let digest = Sha256::new()
+fn challenge_prefix() -> Sha256 {
+    Sha256::new()
         .chain_update(CHALLENGE_TAG)
         .chain_update(CHALLENGE_TAG)
+}
+
+fn challenge_with_prefix(
+    prefix: &Sha256,
+    public: &[u8; 32],
+    r: &[u8; 32],
+    message: &[u8],
+) -> Scalar {
+    let digest = prefix
+        .clone()
         .chain_update(r)
         .chain_update(public)
         .chain_update(message)
@@ -152,12 +164,14 @@ fn store_prepared_item(
     p: AffinePoint,
     r_point: AffinePoint,
     terms: &mut [Term],
+    challenge: &Sha256,
 ) -> Result<(), Error> {
     let s_bytes: [u8; 32] = item.signature[32..]
         .try_into()
         .map_err(|_| Error::Signature(i))?;
     let s = Option::<Scalar>::from(Scalar::from_repr(s_bytes.into())).ok_or(Error::Signature(i))?;
-    let e = challenge(
+    let e = challenge_with_prefix(
+        challenge,
         item.public_key.try_into().unwrap(),
         item.signature[..32].try_into().unwrap(),
         item.message,
@@ -185,6 +199,9 @@ fn prepare(
         return Err(Error::Workspace);
     }
     let transcript = hash_validated_transcript(items);
+    // Reuse only the fixed BIP340 tagged prefix. All per-record bytes and the
+    // complete coefficient transcript are still hashed during this call.
+    let challenge = challenge_prefix();
     for (i, item) in items.iter().enumerate() {
         let public: &[u8; 32] = item
             .public_key
@@ -195,7 +212,7 @@ fn prepare(
             .try_into()
             .map_err(|_| Error::Signature(i))?;
         let r_point = lift_x(r).ok_or(Error::Signature(i))?;
-        store_prepared_item(*item, i, p, r_point, workspace.terms)?;
+        store_prepared_item(*item, i, p, r_point, workspace.terms, &challenge)?;
     }
     Ok(transcript)
 }

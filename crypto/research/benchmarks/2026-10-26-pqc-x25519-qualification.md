@@ -48,7 +48,7 @@ The full PQC audit passes **14 datasets / 192 rows / 19,200 measured operations*
 
 ## Qualified LightSABER optimization checkpoint
 
-The completed follow-up captures three optimization rounds as five internal checkpoints. **Checkpoint5** is selected, source `31bde1eab2b85d6e6625282bee25618a1587ad7f`, artifact `lightsaber-round5-20261026`, Wasm `5940bcd7bedfe07c3c57442be8ab5d3bb500b1b12a3beffa0176c7091546668c`. The changes combine polynomial arithmetic, packing/layout and lazy SHAKE; the result is not attributed solely to SIMD. Every row uses 100 distinct operations in one fresh-message call and three identical samples.
+The completed follow-up captures three optimization rounds as five internal checkpoints. **Checkpoint5** is selected, source `31bde1eab2b85d6e6625282bee25618a1587ad7f`, artifact `lightsaber-round5-20261026`, Wasm `5940bcd7bedfe07c3c57442be8ab5d3bb500b1b12a3beffa0176c7091546668c`. The changes combine polynomial arithmetic, fixed-width packing/CBD sampling and lazy SHAKE; the result is not attributed solely to SIMD. Every row uses 100 distinct operations in one fresh-message call and three identical samples.
 
 | Internal checkpoint | Whole / 100: keygen / encapsulate / decapsulate |
 |---|---:|

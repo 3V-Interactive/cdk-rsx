@@ -138,3 +138,245 @@ fn simd_interleaved_bucket_reduction_matches_exact_digit_weights() {
         );
     }
 }
+
+#[test]
+fn indexed_simd_gather_scatter_all_masks_partial_counts_and_untouched_slots() {
+    let expected: std::vec::Vec<_> = (0..13)
+        .map(|i| {
+            if i % 5 == 0 {
+                ProjectivePoint::IDENTITY
+            } else {
+                point(10000 + i)
+            }
+        })
+        .collect();
+    let original: std::vec::Vec<_> = expected
+        .iter()
+        .map(|p| P1::from_affine(&A1::from_affine(&p.to_affine()), false))
+        .collect();
+    let indices = [11, 2, 8, 5];
+    for mask in 0..16 {
+        let mut ids = indices;
+        for lane in 0..4 {
+            if mask & (1 << lane) == 0 {
+                ids[lane] = usize::MAX;
+            }
+        }
+        let v = P4::gather_masked(&original, &ids, mask);
+        check(
+            &v,
+            &core::array::from_fn(|lane| {
+                if mask & (1 << lane) != 0 {
+                    expected[indices[lane]]
+                } else {
+                    ProjectivePoint::IDENTITY
+                }
+            }),
+        );
+        let result = v.double().negate();
+        let mut actual = original.clone();
+        result.scatter_masked(&mut actual, &ids, mask);
+        for i in 0..actual.len() {
+            let transformed = (0..4).any(|lane| mask & (1 << lane) != 0 && indices[lane] == i);
+            assert_eq!(
+                actual[i].to_projective(),
+                if transformed {
+                    -expected[i].double()
+                } else {
+                    expected[i]
+                }
+            );
+        }
+    }
+    for count in 0..=4 {
+        let mut ids = indices;
+        for lane in count..4 {
+            ids[lane] = usize::MAX;
+        }
+        let v = P4::gather_indexed(&original, &ids, count);
+        let mut actual = original.clone();
+        v.double().scatter_indexed(&mut actual, &ids, count);
+        for i in 0..actual.len() {
+            assert_eq!(
+                actual[i].to_projective(),
+                if indices[..count].contains(&i) {
+                    expected[i].double()
+                } else {
+                    expected[i]
+                }
+            );
+        }
+    }
+    let repeated = P4::gather_masked(&original, &[2; 4], 15);
+    check(&repeated, &[expected[2]; 4]);
+}
+
+#[test]
+fn indexed_simd_scatter_rejects_duplicate_and_bad_indices_before_any_write() {
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    let original = packed(&[point(20000), point(20001), point(20002), point(20003)]).to_points();
+    let value = packed(&[point(30000), point(30001), point(30002), point(30003)]);
+    for (indices, mask) in [
+        ([0, 0, 2, 3], 15),
+        ([0, 1, 2, 1], 10),
+        ([0, 1, 2, 99], 15),
+        ([0, 1, 99, 3], 5),
+    ] {
+        let mut actual = original;
+        assert!(
+            catch_unwind(AssertUnwindSafe(|| value.scatter_masked(
+                &mut actual,
+                &indices,
+                mask
+            )))
+            .is_err()
+        );
+        for i in 0..4 {
+            assert_eq!(actual[i].to_projective(), original[i].to_projective());
+        }
+    }
+}
+
+#[test]
+fn finite_point_fast_paths_preserve_horizontal_chords_with_zero_r_nonzero_h() {
+    // The secp endomorphism changes X and preserves Y. Thus P and beta(P)
+    // have r=0,h!=0: they are neither equal nor opposite and must add normally.
+    let a = core::array::from_fn(|i| point(40000 + i as u64));
+    let b = a.map(|p| p.endomorphism());
+    let expected = core::array::from_fn(|i| a[i] + b[i]);
+    let va = packed(&a);
+    let vb = packed(&b);
+    check(&va.add(&vb), &expected);
+    check(&va.add_affine(&affine(&b), 0), &expected);
+    assert!(expected.iter().all(|p| !bool::from(p.is_identity())));
+    for mask in 0..16 {
+        let finite = P4::select(&P4::identity(), &va, mask);
+        let other = P4::select(&vb, &P4::identity(), mask);
+        check(
+            &finite.add(&other),
+            &core::array::from_fn(|i| if mask & (1 << i) != 0 { a[i] } else { b[i] }),
+        );
+    }
+}
+
+#[test]
+fn affine_z1_mixed_addition_matches_oracle_for_signed_exceptional_lanes() {
+    let g = ProjectivePoint::GENERATOR;
+    let special = [
+        ProjectivePoint::IDENTITY,
+        g,
+        -g,
+        g.double(),
+        -g.double(),
+        point(50000),
+        point(50000).endomorphism(),
+    ];
+    for first in 0..special.len() {
+        let a: [ProjectivePoint; 4] =
+            core::array::from_fn(|i| special[(first + i) % special.len()]);
+        for initial_signs in 0..16 {
+            let inputs = affine(&a);
+            let storage = core::array::from_fn(|i| {
+                let result = P1::from_affine(&inputs[i], initial_signs & (1 << i) != 0);
+                assert_eq!(result.is_affine_z1(), !bool::from(a[i].is_identity()));
+                result
+            });
+            let a: [ProjectivePoint; 4] = core::array::from_fn(|i| {
+                if initial_signs & (1 << i) == 0 {
+                    a[i]
+                } else {
+                    -a[i]
+                }
+            });
+            let va = P4::from_points(&storage);
+            for second in 0..special.len() {
+                let b = core::array::from_fn(|i| special[(second + i) % special.len()]);
+                for signs in [0, 5, 10, 15] {
+                    let expected = core::array::from_fn(|i| {
+                        a[i] + if signs & (1 << i) == 0 { b[i] } else { -b[i] }
+                    });
+                    let result = va.add_affine_z1(&affine(&b), signs);
+                    check(&result, &expected);
+                    check(&result.double(), &expected.map(|p| p.double()));
+                    check(
+                        &result.add(&va),
+                        &core::array::from_fn(|i| expected[i] + a[i]),
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn affine_z1_checked_fallback_masks_and_fresh_bucket_chains() {
+    let a = core::array::from_fn(|i| point(60000 + i as u64));
+    let b = a.map(|p| p.endomorphism());
+    let va = packed(&a);
+    let general = va.double();
+    assert!(general.to_points().iter().all(|p| !p.is_affine_z1()));
+
+    // Every infinity pattern and sign mask preserves independent lane work.
+    // The endomorphism gives horizontal chords with r=0 but h!=0 as well.
+    for amask in 0..16 {
+        for bmask in 0..16 {
+            let signs = (amask ^ bmask) & 15;
+            let aq = P4::select(&P4::identity(), &va, amask);
+            let bq = core::array::from_fn(|i| {
+                if bmask & (1 << i) == 0 {
+                    ProjectivePoint::IDENTITY
+                } else {
+                    b[i]
+                }
+            });
+            let expected = core::array::from_fn(|i| {
+                (if amask & (1 << i) == 0 {
+                    ProjectivePoint::IDENTITY
+                } else {
+                    a[i]
+                }) + if signs & (1 << i) == 0 { bq[i] } else { -bq[i] }
+            });
+            check(&aq.add_affine_z1(&affine(&bq), signs), &expected);
+            // One or more non-unit finite Z coordinates force a safe fallback.
+            let aq = P4::select(&aq, &general, 5);
+            let expected = core::array::from_fn(|i| {
+                (if 5 & (1 << i) != 0 {
+                    a[i].double()
+                } else if amask & (1 << i) == 0 {
+                    ProjectivePoint::IDENTITY
+                } else {
+                    a[i]
+                }) + if signs & (1 << i) == 0 { bq[i] } else { -bq[i] }
+            });
+            check(&aq.add_affine_z1(&affine(&bq), signs), &expected);
+        }
+    }
+
+    // One hundred unrelated buckets, all built in this call, each take the
+    // specialized second update before entering arbitrary Jacobian chains.
+    let mut buckets = [P1::IDENTITY; 100];
+    let mut expected = [ProjectivePoint::IDENTITY; 100];
+    for (i, bucket) in buckets.iter_mut().enumerate() {
+        let p = point(70000 + i as u64);
+        *bucket = P1::from_affine(&A1::from_affine(&p.to_affine()), i % 3 == 0);
+        expected[i] = if i % 3 == 0 { -p } else { p };
+    }
+    for turn in 0..8 {
+        for group in 0..25 {
+            let ids = core::array::from_fn(|lane| group * 4 + lane);
+            let q = core::array::from_fn(|lane| point(80000 + (turn * 100 + ids[lane]) as u64));
+            let signs = ((turn + group) & 15) as u8;
+            let packed = P4::gather_indexed(&buckets, &ids, 4);
+            let result = packed.add_affine_z1(&affine(&q), signs);
+            result.scatter_indexed(&mut buckets, &ids, 4);
+            for lane in 0..4 {
+                expected[ids[lane]] += if signs & (1 << lane) == 0 {
+                    q[lane]
+                } else {
+                    -q[lane]
+                };
+                assert_eq!(buckets[ids[lane]].to_projective(), expected[ids[lane]]);
+            }
+        }
+    }
+}

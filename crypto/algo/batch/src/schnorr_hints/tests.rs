@@ -376,3 +376,99 @@ fn malformed_hints_canonical_fields_odd_roots_zero_s_and_rng_errors_fail_closed(
         );
     });
 }
+
+#[test]
+fn failed_checked_lifts_preserve_original_x_errors_and_all100_fallback() {
+    let rows = cohort(100, 32);
+    let row = &rows[37];
+    let field_p = crate::FIELD_P.to_be_bytes();
+    let zero = [0; 32];
+    let odd_public = crate::FIELD_P
+        .wrapping_sub(&U256::from_be_slice(&row.py))
+        .to_be_bytes();
+    for validation in [HintValidation::DirectField, HintValidation::Sec1] {
+        for bad_y in [&[][..], &zero, &odd_public, &field_p] {
+            assert_eq!(
+                points(
+                    HintedItem {
+                        item: Item {
+                            public_key: &field_p,
+                            ..row.item()
+                        },
+                        public_y: bad_y,
+                        ..row.hinted(true)
+                    },
+                    37,
+                    validation,
+                    true,
+                ),
+                Err(Error::Input(crate::Error::PublicKey(37)))
+            );
+        }
+        let mut signature = row.signature.clone();
+        signature[..32].copy_from_slice(&field_p);
+        for nonce_y in [None, Some(&[][..]), Some(&zero[..]), Some(&field_p[..])] {
+            let malformed = HintedItem {
+                item: Item {
+                    signature: &signature,
+                    ..row.item()
+                },
+                nonce_y,
+                ..row.hinted(true)
+            };
+            for lift_nonce in [false, true] {
+                assert_eq!(
+                    points(malformed, 37, validation, lift_nonce),
+                    Err(Error::Input(crate::Error::Signature(37)))
+                );
+            }
+            assert_eq!(
+                points(
+                    HintedItem {
+                        public_y: &zero,
+                        ..malformed
+                    },
+                    37,
+                    validation,
+                    true,
+                ),
+                Err(Error::PublicY(37)),
+                "public hint is checked before the original nonce x"
+            );
+        }
+    }
+    for nonce in [false, true] {
+        for malformed_public in [false, true] {
+            let mut signature = row.signature.clone();
+            signature[..32].copy_from_slice(&field_p);
+            let mut items: Vec<_> = rows.iter().map(|r| r.hinted(nonce)).collect();
+            items[37].item = if malformed_public {
+                Item {
+                    public_key: &field_p,
+                    ..row.item()
+                }
+            } else {
+                Item {
+                    signature: &signature,
+                    ..row.item()
+                }
+            };
+            with_workspace(rows.len(), |workspace| {
+                let mut verdicts = [false; 100];
+                let report = verify_batch_with_fallback(
+                    &items,
+                    workspace,
+                    jacobian_glv_pippenger(8),
+                    &mut verdicts,
+                )
+                .unwrap();
+                assert!(!report.aggregate_accepted);
+                assert_eq!(report.individual_checks, 100);
+                assert_eq!(report.invalid, 1);
+                for (i, valid) in verdicts.into_iter().enumerate() {
+                    assert_eq!(valid, i != 37);
+                }
+            });
+        }
+    }
+}

@@ -1,7 +1,7 @@
 //! Public-input four-lane SIMD128 Pippenger experiment. It uses the exact
 //! standard BIP340 transcript and full-field weights. Four distinct occupied
-//! bucket updates share point/field operations; public collisions flush the
-//! pending group. Bucket sums use four interleaved exact digit-weight streams.
+//! bucket updates share point/field operations; a bounded descriptor queue
+//! defers public collisions. Bucket sums retain four exact digit-weight streams.
 //! Native execution is a checked four-lane model, not a Wasm performance result.
 
 use crate::{AffinePoint, Coefficients, Error, Item, Scalar, msm, schnorr_hints};
@@ -61,6 +61,9 @@ pub struct Stats {
     pub mixed_lanes: usize,
     pub collision_flushes: usize,
     pub bucket_blocks: usize,
+    pub sharded_top_groups: usize,
+    pub affine_z1_calls: usize,
+    pub affine_z1_lanes: usize,
 }
 
 fn prepare_terms(terms: &[Term], scratch: &mut Workspace<'_>, config: Config) {
@@ -84,13 +87,14 @@ fn prepare_terms(terms: &[Term], scratch: &mut Workspace<'_>, config: Config) {
             if config.glv {
                 scratch.affine[2 * i] = points[lane];
                 scratch.affine[2 * i + 1] = images[lane];
-                for (j, (magnitude, negative)) in k256::public_msm_split_scalar(&term.scalar)
+                for (j, (magnitude, negative)) in crate::public_scalar::split(&term.scalar)
                     .into_iter()
                     .enumerate()
                 {
                     let bytes = &mut scratch.encodings[2 * i + j];
                     bytes[0] = 0;
-                    bytes[1..].copy_from_slice(&magnitude.to_bytes());
+                    bytes[1..17].fill(0);
+                    bytes[17..].copy_from_slice(&magnitude);
                     msm::recenter(bytes, usize::from(config.window.bits()), 129);
                     bytes[0] = u8::from(negative);
                 }
@@ -111,26 +115,96 @@ fn flush(
     inputs: &[PublicSimdAffine; 4],
     negative: u8,
     count: usize,
+    affine_z1: bool,
     stats: &mut Stats,
 ) {
     if count == 0 {
         return;
     }
-    let before = core::array::from_fn(|lane| {
-        if lane < count {
-            scratch.buckets[indices[lane]]
-        } else {
-            PublicSimdPoint::IDENTITY
-        }
-    });
-    let after = PublicSimdPoint4::from_points(&before)
-        .add_affine(inputs, negative)
-        .to_points();
-    for lane in 0..count {
-        scratch.buckets[indices[lane]] = after[lane];
-    }
+    let before = PublicSimdPoint4::gather_indexed(scratch.buckets, indices, count);
+    let after = if affine_z1 {
+        stats.affine_z1_calls += 1;
+        stats.affine_z1_lanes += count;
+        before.add_affine_z1(inputs, negative)
+    } else {
+        before.add_affine(inputs, negative)
+    };
+    after.scatter_indexed(scratch.buckets, indices, count);
     stats.vector_mixed_calls += 1;
     stats.mixed_lanes += count;
+}
+
+/// Select at most four distinct bucket targets from sixteen public updates.
+/// A descriptor packs the affine-slot index above bit7, the bucket index in
+/// bits1..7 and its sign in bit0. MAX_TERMS*2 fits the remaining u32 bits.
+/// Only descriptors are buffered; checked affine coordinates stay in scratch.
+fn flush_deferred<const AFFINITY: bool>(
+    scratch: &mut Workspace<'_>,
+    queue: &mut [u32; 16],
+    queued: &mut usize,
+    stats: &mut Stats,
+) {
+    let before = *queued;
+    if before == 0 {
+        return;
+    }
+    let eligible = |index: usize| {
+        let point = &scratch.buckets[index];
+        point.is_identity() || point.is_affine_z1()
+    };
+    let preferred = AFFINITY && eligible((queue[0] as usize >> 1) & 127);
+    let mut affine_z1 = preferred;
+    let mut indices = [0; 4];
+    let mut inputs = [PublicSimdAffine::IDENTITY; 4];
+    let mut negative = 0;
+    let mut count = 0;
+    // Prefer a uniform group of the current queue-front target's class.
+    // Fill any short group in a second pass, preserving SIMD lane occupancy.
+    // Classification is read from current buckets, not saved in descriptors:
+    // a later queued update observes the preceding update's new Z value.
+    for pass in 0..if AFFINITY { 2 } else { 1 } {
+        let mut cursor = 0;
+        while cursor < *queued && count < 4 {
+            let entry = queue[cursor];
+            let index = (entry as usize >> 1) & 127;
+            if indices[..count].contains(&index)
+                || AFFINITY && pass == 0 && eligible(index) != preferred
+            {
+                cursor += 1;
+                continue;
+            }
+            *queued -= 1;
+            queue[cursor] = queue[*queued];
+            indices[count] = index;
+            inputs[count] = scratch.affine[entry as usize >> 8];
+            negative |= ((entry & 1) as u8) << count;
+            count += 1;
+            if pass != 0 {
+                affine_z1 = false;
+            }
+        }
+    }
+    flush(
+        scratch, &indices, &inputs, negative, count, affine_z1, stats,
+    );
+    stats.collision_flushes += usize::from(count < 4 && before > count);
+}
+
+/// Preserve the four digit-residue streams through the window recurrence.
+/// Lane r contains 4*S_r-(4-r)*R_r, r=1..4. Their sum is the exact window
+/// contribution, and a common Horner doubling commutes with the final sum.
+/// Keeping the streams independent avoids a horizontal point reduction in
+/// every window; no scalar, point, digit or transcript term is omitted.
+fn weighted_bucket_streams(
+    sums: &PublicSimdPoint4,
+    running: &PublicSimdPoint4,
+) -> PublicSimdPoint4 {
+    let doubled = running.double();
+    let tripled = doubled.add(running);
+    let mut correction = PublicSimdPoint4::select(running, &doubled, 2);
+    correction = PublicSimdPoint4::select(&correction, &tripled, 1);
+    correction = PublicSimdPoint4::select(&correction, &PublicSimdPoint4::identity(), 8);
+    sums.double().double().add(&correction.negate())
 }
 
 /// Compute an exact public MSM. No coefficients, hashes, decoding, sampling or
@@ -148,6 +222,26 @@ pub fn weighted_msm_with_stats_vartime(
     scratch: &mut Workspace<'_>,
     config: Config,
 ) -> Result<(PublicSimdPoint, Stats), msm::Error> {
+    // Compare public encoded-term density, including the GLV expansion and
+    // generator term. Above eight inputs per bucket, first affine updates are
+    // a small fraction of work. Select once so the dense kernel has no
+    // coordinate classification or policy branch inside its loops.
+    if config.encodings(terms.len()) <= 8 * config.buckets() {
+        weighted_msm_scheduled_vartime::<true, true, true>(terms, scratch, config)
+    } else {
+        weighted_msm_scheduled_vartime::<true, true, false>(terms, scratch, config)
+    }
+}
+
+fn weighted_msm_scheduled_vartime<
+    const DEFER: bool,
+    const SHARD_TOP: bool,
+    const AFFINITY: bool,
+>(
+    terms: &[Term],
+    scratch: &mut Workspace<'_>,
+    config: Config,
+) -> Result<(PublicSimdPoint, Stats), msm::Error> {
     if !scratch.supports(terms.len(), config) {
         return Err(msm::Error::Capacity);
     }
@@ -160,17 +254,33 @@ pub fn weighted_msm_with_stats_vartime(
         prepared_affines: used,
         ..Stats::default()
     };
-    for group in (0..bits.div_ceil(width)).rev() {
+    let groups = bits.div_ceil(width);
+    for group in (0..groups).rev() {
         stats.groups += 1;
         for _ in 0..width {
             result = result.double();
         }
+        // The short top digit often occupies only one or two buckets. Give
+        // each original bucket four shards when all possible shards fit in
+        // the existing backing. Shard r of digit d occupies index4*(d-1)+r;
+        // consecutive nonzero inputs cycle through r=0..3. Using the original
+        // input index instead would correlate shards with GLV component slots.
+        // The interleaved scan then computes sum_d d*B_(d,r) in each lane,
+        // requiring no 4*S-(4-r)*R correction for this window. The final sum
+        // remains exact, with no extra allocation or input-point operation.
+        let remaining = bits - group * width;
+        let shard_top =
+            SHARD_TOP && group + 1 == groups && 4 * (1usize << remaining) <= config.buckets();
+        stats.sharded_top_groups += usize::from(shard_top);
+        let mut next_shard = 0;
         let mut occupied = [0u64; 2];
         let mut highest = 0;
         let mut indices = [0; 4];
         let mut inputs = [PublicSimdAffine::IDENTITY; 4];
         let mut negatives = 0u8;
         let mut pending = 0;
+        let mut queue = [0u32; 16];
+        let mut queued = 0;
         for i in 0..used {
             let bytes = &scratch.encodings[i];
             let encoded = msm::digit(bytes, group * width, width);
@@ -183,18 +293,34 @@ pub fn weighted_msm_with_stats_vartime(
             if magnitude == 0 {
                 continue;
             }
-            let index = magnitude - 1;
+            let index = if shard_top {
+                let index = 4 * (magnitude - 1) + next_shard;
+                next_shard = (next_shard + 1) & 3;
+                index
+            } else {
+                magnitude - 1
+            };
             let negative = digit_negative ^ (config.glv && bytes[0] != 0);
             let bit = 1u64 << (index % 64);
             if occupied[index / 64] & bit == 0 {
                 scratch.buckets[index] = PublicSimdPoint::from_affine(&scratch.affine[i], negative);
                 occupied[index / 64] |= bit;
-                highest = highest.max(magnitude);
+                highest = highest.max(index + 1);
                 stats.first_assignments += 1;
                 continue;
             }
+            if DEFER {
+                queue[queued] = ((i as u32) << 8) | ((index as u32) << 1) | u32::from(negative);
+                queued += 1;
+                if queued == queue.len() {
+                    flush_deferred::<AFFINITY>(scratch, &mut queue, &mut queued, &mut stats);
+                }
+                continue;
+            }
             if indices[..pending].contains(&index) {
-                flush(scratch, &indices, &inputs, negatives, pending, &mut stats);
+                flush(
+                    scratch, &indices, &inputs, negatives, pending, false, &mut stats,
+                );
                 pending = 0;
                 inputs = [PublicSimdAffine::IDENTITY; 4];
                 negatives = 0;
@@ -205,37 +331,43 @@ pub fn weighted_msm_with_stats_vartime(
             negatives |= u8::from(negative) << pending;
             pending += 1;
             if pending == 4 {
-                flush(scratch, &indices, &inputs, negatives, pending, &mut stats);
+                flush(
+                    scratch, &indices, &inputs, negatives, pending, false, &mut stats,
+                );
                 pending = 0;
                 inputs = [PublicSimdAffine::IDENTITY; 4];
                 negatives = 0;
             }
         }
-        flush(scratch, &indices, &inputs, negatives, pending, &mut stats);
+        if DEFER {
+            while queued != 0 {
+                flush_deferred::<AFFINITY>(scratch, &mut queue, &mut queued, &mut stats);
+            }
+        } else {
+            flush(
+                scratch, &indices, &inputs, negatives, pending, false, &mut stats,
+            );
+        }
         let mut running = PublicSimdPoint4::identity();
         let mut sums = PublicSimdPoint4::identity();
         for block in (0..highest.div_ceil(4)).rev() {
-            let points = core::array::from_fn(|lane| {
-                let index = block * 4 + lane;
-                if index < config.buckets() && occupied[index / 64] & (1 << (index % 64)) != 0 {
-                    scratch.buckets[index]
-                } else {
-                    PublicSimdPoint::IDENTITY
-                }
-            });
-            running = running.add(&PublicSimdPoint4::from_points(&points));
+            let first = block * 4;
+            let indices = [first, first + 1, first + 2, first + 3];
+            // Four consecutive buckets fit one occupancy word. Keep holes in
+            // their original residue lanes; inactive indices are not read.
+            let mask = ((occupied[block / 16] >> (4 * (block % 16))) & 15) as u8;
+            let points = PublicSimdPoint4::gather_masked(scratch.buckets, &indices, mask);
+            running = running.add(&points);
             sums = sums.add(&running);
             stats.bucket_blocks += 1;
         }
-        let point = PublicSimdPoint4::weighted_bucket_sum(&sums, &running);
-        result = result.add(&PublicSimdPoint4::from_points(&[
-            point,
-            PublicSimdPoint::IDENTITY,
-            PublicSimdPoint::IDENTITY,
-            PublicSimdPoint::IDENTITY,
-        ]));
+        result = result.add(&if shard_top {
+            sums
+        } else {
+            weighted_bucket_streams(&sums, &running)
+        });
     }
-    Ok((result.to_points()[0], stats))
+    Ok((result.sum_lanes(), stats))
 }
 
 fn aggregate(
@@ -282,11 +414,12 @@ pub fn verify_bip340_batch(
         return Err(Error::Workspace);
     }
     let transcript = crate::hash_transcript_items(items.len(), items.iter().copied());
+    let challenge = crate::challenge_prefix();
     for (i, item) in items.iter().enumerate() {
         let p = crate::lift_x(item.public_key.try_into().unwrap()).ok_or(Error::PublicKey(i))?;
         let r =
             crate::lift_x(item.signature[..32].try_into().unwrap()).ok_or(Error::Signature(i))?;
-        crate::store_prepared_item(*item, i, p, r, workspace.terms)?;
+        crate::store_prepared_item(*item, i, p, r, workspace.terms, &challenge)?;
     }
     aggregate(workspace, items.len(), &transcript, config)
 }
@@ -303,10 +436,11 @@ pub fn verify_hinted_batch(
         return Err(schnorr_hints::Error::Input(Error::Workspace));
     }
     let transcript = crate::hash_transcript_items(items.len(), items.iter().map(|i| i.item));
+    let challenge = crate::challenge_prefix();
     for (i, item) in items.iter().enumerate() {
         let (p, r) =
             schnorr_hints::points(*item, i, schnorr_hints::HintValidation::DirectField, true)?;
-        crate::store_prepared_item(item.item, i, p, r.unwrap(), workspace.terms)
+        crate::store_prepared_item(item.item, i, p, r.unwrap(), workspace.terms, &challenge)
             .map_err(schnorr_hints::Error::Input)?;
     }
     aggregate(workspace, items.len(), &transcript, config).map_err(schnorr_hints::Error::Input)

@@ -41,6 +41,20 @@ impl Word {
             Self([a; 4])
         }
     }
+    #[inline(always)]
+    pub(super) fn lane<const N: usize>(self) -> u32 {
+        const {
+            assert!(N < 4);
+        }
+        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
+        {
+            u32x4_extract_lane::<N>(self.0)
+        }
+        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
+        {
+            self.0[N]
+        }
+    }
     pub(super) fn array(self) -> [u32; 4] {
         #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
         {
@@ -135,20 +149,6 @@ impl Word {
         #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
         {
             Self(self.0.map(|a| a << n))
-        }
-    }
-    #[inline(always)]
-    pub(super) fn widen(self) -> Wide {
-        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
-        {
-            Wide(
-                u64x2_extend_low_u32x4(self.0),
-                u64x2_extend_high_u32x4(self.0),
-            )
-        }
-        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
-        {
-            Wide(self.0.map(u64::from))
         }
     }
 }

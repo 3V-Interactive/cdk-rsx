@@ -3,7 +3,8 @@
 This `no_std`, allocation-free crate provides BIP340 weighted aggregate
 verification and a separate experimental explicit-R ECDSA* control. The
 coefficient/API security policy remains under review. Native vector correctness
-is not production qualification or evidence of faster IC execution.
+is separate from installed IC qualification. See the [current measured choices](../../best.md)
+for qualified workloads and their exact artifact and input boundaries.
 
 ```rust
 use cdk_rsx_crypto_batch::{Item, Workspace, verify_bip340_batch};
@@ -68,13 +69,32 @@ the core error. Full fallback rechecks every record and every supplied hint.
 its work and the additional 32 or 64 bytes per record belong to the protocol cost.
 The hint API is public-input only and has no signing or secret-arithmetic path.
 
-The optional `wasm-msm-simd` feature exposes the separate public
-[`simd_msm`](src/simd_msm.rs) experiment. It batches four independent bucket
-updates and bucket-sum streams using the existing Wasm SIMD128 field primitive;
-standard transcript coefficients and raw/hint validation remain identical.
-Caller-owned affine/GLV scratch is rebuilt each call and adds to admission,
-preparation and page costs. [Design and scope](SIMD128-EXPERIMENT.md) separate
-the native oracle evidence from actual IC qualification.
+The optional `wasm-msm-simd` feature exposes public
+[`simd_msm`](src/simd_msm.rs) verification. Its radix-26 field retains carry
+intermediates in paired u64x2 vectors. Point-indexed gather/scatter packs four
+independent bucket updates directly from caller storage; finite-lane masks skip
+irrelevant normalization and selection work while preserving exceptional cases.
+Four bucket-sum streams retain the exact digit weights through the final sum.
+
+SIMD GLV preparation uses public-only radix-32 integer arithmetic to compute the
+same signed 128-bit split from full-width rounded products. Standard challenges,
+full-field coefficients and weighted scalar products remain unchanged. This
+preparation never serves signing or secret multiplication. Caller-owned affine
+coordinates, GLV images, encodings and buckets are rebuilt within each call;
+there is no retained key, point or result cache.
+
+The scheduler selects once from public encoded-term density, including GLV
+expansion and the generator term. At `encoded_terms <= 8 * buckets`, its bounded
+descriptor queue groups current identity or literal-Z=1 buckets for checked
+affine-pair addition. The point helper rechecks the representation and falls
+back to ordinary mixed addition when needed. Denser calls use the generic
+descriptor queue without that classification. Both routes preserve every term,
+raw/hint check and full fallback policy. See the [carry](../secp256k1/SIMD128-CARRY.md),
+[gather/scatter](../secp256k1/SIMD128-MARSHAL.md),
+[finite-mask](../secp256k1/SIMD128-FINITE.md) and
+[affine-pair](../secp256k1/SIMD128-AFFINE-PAIR.md) notes.
+The [R4 experiment](SIMD128-EXPERIMENT.md) retains dated evidence;
+[current qualification](../../best.md) records measured selections.
 
 `verify_bip340_batch` derives weights from a complete ordered, length-framed
 transcript using tagged SHA256 and ChaCha20 rejection sampling, with a1=1 and
@@ -106,23 +126,18 @@ or persisted, and callers must keep the exact input bytes fixed through the call
 MSM retains validated affine inputs for mixed bucket additions and tracks public
 bucket occupancy to skip each first addition and empty bucket accumulations.
 It supports unsigned and signed Pippenger windows 2..8 and a binary Straus control.
-Signed windows retain the final carry and use half as many buckets. The GLV
-candidate reuses k256's established split into signed 128-bit components and
+Signed windows retain the final carry and use half as many buckets. Scalar GLV
+reuses k256's established split into signed 128-bit components and
 derives public endomorphism images during the call. It uses two encoding slots
 per term and no saved key tables. Callers use `algorithm.encodings(count)` and
-`algorithm.buckets()` for that backend's scratch counts. At N=100/unsigned window 5,
-native backing is 38,433 bytes; signed window 6 needs 38,577 bytes. Verdict storage
-adds 100 bytes. GLV window 7 needs 49,818 bytes at N=100. At N=500/unsigned window 8,
-combined backing is 206,389 bytes; GLV window 8 needs 221,134 bytes including verdicts.
+`algorithm.buckets()` for that backend's scratch counts. SIMD uses the matching
+`Config` methods and its separate `BatchWorkspace`.
 The separate signed Jacobian candidates use opaque public accumulators and
 explicit identity/equal/opposite branches. Their final batch equation checks
-identity directly, without affine conversion. Jacobian GLV window 7 needs 50,330
-bytes at N=100; window 8 needs 222,158 bytes at N=500 including verdicts. These
-are native debug-field layouts; actual Wasm pages are measured separately.
-Fixed stack frames are extra and remain unmeasured. Benchmark adapters allocate each backing Vec directly in
-setup. Fresh cryptographic parsing remains in the body; a common per-run
-borrowed-descriptor Vec is explicitly included in both aggregate and root
-individual controls. The library itself performs no allocation.
+identity directly, without affine conversion. Backing sizes depend on the target
+and chosen algorithm. Benchmark receipts state whether storage is staged or
+constructed within the call; stack layout and actual Wasm page charges are
+separate from native backing counts. The library itself performs no allocation.
 
 [Tests](src/tests.rs) cover all 19 official BIP vectors, arbitrary MSM controls
 at every window 2..8, full-width signed carries, long Jacobian chains,

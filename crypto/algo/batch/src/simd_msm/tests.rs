@@ -6,6 +6,163 @@ use k256::sha2::{Digest, Sha256};
 use k256::{ProjectivePoint, Scalar};
 use std::{vec, vec::Vec};
 
+fn qualified_n100() -> Vec<Row> {
+    include_str!("fixtures/qualified-n100.txt")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .map(|line| {
+            let fields: Vec<_> = line.split_ascii_whitespace().collect();
+            let decode = crate::tests::hex;
+            Row {
+                public: decode(fields[0]),
+                message: decode(fields[1]),
+                signature: decode(fields[2]),
+                py: decode(fields[3]).try_into().unwrap(),
+                ry: decode(fields[4]).try_into().unwrap(),
+                expected: true,
+            }
+        })
+        .collect()
+}
+
+#[test]
+fn qualified_saved_n100_full_incoming_schedule_and_scalar_oracle() {
+    let mut rows = qualified_n100();
+    assert_eq!(rows.len(), 100);
+    for pattern in 0..3 {
+        for (i, row) in rows.iter_mut().enumerate() {
+            if row.expected && (pattern == 2 || pattern == 1 && i % 2 == 0) {
+                row.message[0] ^= 1;
+                row.expected = false;
+            }
+        }
+        let raw: Vec<_> = rows.iter().map(Row::item).collect();
+        let hinted: Vec<_> = rows.iter().map(|r| r.hinted(true)).collect();
+        let expected_terms = with_workspace(100, |workspace| {
+            assert_eq!(
+                crate::verify_bip340_batch(&raw, workspace, jacobian_glv_pippenger(8)),
+                Ok(pattern == 0)
+            );
+            workspace.terms.to_vec()
+        });
+        let expected = expected_terms
+            .iter()
+            .fold(ProjectivePoint::IDENTITY, |sum, term| {
+                sum + term.point * term.scalar
+            });
+        for config in [config(7, true), config(8, true), config(6, false)] {
+            with_simd(201, config, |workspace| {
+                assert_eq!(
+                    verify_hinted_batch(&hinted, workspace, config),
+                    Ok(pattern == 0)
+                );
+                for (a, b) in workspace.terms.iter().zip(&expected_terms) {
+                    assert_eq!(a.point, b.point);
+                    assert_eq!(a.scalar, b.scalar);
+                }
+                let started = std::time::Instant::now();
+                let (point, stats) =
+                    weighted_msm_with_stats_vartime(&expected_terms, &mut workspace.msm, config)
+                        .unwrap();
+                let elapsed = started.elapsed();
+                assert_eq!(point.to_projective(), expected);
+                let (immediate, immediate_stats) =
+                    weighted_msm_scheduled_vartime::<false, false, false>(
+                        &expected_terms,
+                        &mut workspace.msm,
+                        config,
+                    )
+                    .unwrap();
+                assert_eq!(immediate.to_projective(), expected);
+                assert_eq!(
+                    stats.first_assignments + stats.mixed_lanes,
+                    immediate_stats.first_assignments + immediate_stats.mixed_lanes
+                );
+                assert!(stats.vector_mixed_calls <= immediate_stats.vector_mixed_calls);
+                std::println!(
+                    "qualified_n100 pattern={pattern} width={} glv={} native_us={} schedule={stats:?} immediate={immediate_stats:?}",
+                    config.window.bits(),
+                    config.glv,
+                    elapsed.as_micros()
+                );
+            });
+        }
+    }
+}
+
+#[test]
+fn deferred_queue_preserves_repeated_equal_opposite_points_and_partial_tails() {
+    for count in [0, 1, 3, 4, 5, 15, 16, 17, 31, 33, 65, 201] {
+        for form in 0..3 {
+            let terms: Vec<_> = (0..count)
+                .map(|i| Term {
+                    point: match i % 5 {
+                        0 => AffinePoint::IDENTITY,
+                        1 => AffinePoint::GENERATOR,
+                        2 => (-ProjectivePoint::GENERATOR).to_affine(),
+                        _ => (ProjectivePoint::GENERATOR * Scalar::from((i % 7 + 2) as u64))
+                            .to_affine(),
+                    },
+                    scalar: match form {
+                        0 => Scalar::ONE,
+                        1 => -Scalar::ONE,
+                        _ => Scalar::from(1u64 << 48),
+                    },
+                })
+                .collect();
+            let expected = terms.iter().fold(ProjectivePoint::IDENTITY, |sum, term| {
+                sum + term.point * term.scalar
+            });
+            for width in [2, 3, 7, 8] {
+                for glv in [false, true] {
+                    let config = config(width, glv);
+                    with_simd(count, config, |workspace| {
+                        for (deferred, sharded) in
+                            [(false, false), (true, false), (false, true), (true, true)]
+                        {
+                            let actual = match (deferred, sharded) {
+                                (true, true) => weighted_msm_scheduled_vartime::<true, true, true>(
+                                    &terms,
+                                    &mut workspace.msm,
+                                    config,
+                                ),
+                                (true, false) => {
+                                    weighted_msm_scheduled_vartime::<true, false, true>(
+                                        &terms,
+                                        &mut workspace.msm,
+                                        config,
+                                    )
+                                }
+                                (false, true) => {
+                                    weighted_msm_scheduled_vartime::<false, true, false>(
+                                        &terms,
+                                        &mut workspace.msm,
+                                        config,
+                                    )
+                                }
+                                (false, false) => {
+                                    weighted_msm_scheduled_vartime::<false, false, false>(
+                                        &terms,
+                                        &mut workspace.msm,
+                                        config,
+                                    )
+                                }
+                            }
+                            .unwrap()
+                            .0;
+                            assert_eq!(
+                                actual.to_projective(),
+                                expected,
+                                "count{count}/form{form}/w{width}/glv{glv}/defer{deferred}/shard{sharded}"
+                            );
+                        }
+                    });
+                }
+            }
+        }
+    }
+}
+
 fn config(bits: u8, glv: bool) -> Config {
     Config {
         window: Window::new(bits).unwrap(),
@@ -57,7 +214,7 @@ fn simd_msm_matches_naive_full_width_terms_windows_and_capacity_edges() {
             sum + term.point * term.scalar
         });
         for bits in 2..=8 {
-            if count > 67 && bits != 7 {
+            if count > 67 && bits != 7 && bits != 8 {
                 continue;
             }
             for glv in [false, true] {
@@ -150,7 +307,7 @@ fn simd_bip340_official_vectors_and_exact_full_field_weights_match_qualified_ker
 
 #[test]
 fn simd_fresh_distinct_cohorts_and_bad_hints_preserve_every_verdict_through500() {
-    for count in [1, 8, 32, 100, 128, 500] {
+    for count in [1, 8, 32, 100, 128, 256, 500] {
         for len in [32, 256] {
             let mut rows = cohort(count, len);
             for pattern in 0..3 {
@@ -164,22 +321,41 @@ fn simd_fresh_distinct_cohorts_and_bad_hints_preserve_every_verdict_through500()
                 }
                 let expected = rows.iter().all(|r| r.expected);
                 let raw: Vec<_> = rows.iter().map(Row::item).collect();
-                with_simd(2 * count + 1, config(7, true), |workspace| {
-                    assert_eq!(
-                        verify_bip340_batch(&raw, workspace, config(7, true)),
-                        Ok(expected)
-                    );
-                    for nonce in [false, true] {
-                        let hinted: Vec<_> = rows.iter().map(|r| r.hinted(nonce)).collect();
-                        assert_eq!(
-                            verify_hinted_batch(&hinted, workspace, config(7, true)),
-                            Ok(expected)
-                        );
-                        for (hint, row) in hinted.iter().zip(&rows) {
-                            assert_eq!(schnorr_hints::verify_single(*hint), Ok(row.expected));
+                for config in [config(7, true), config(8, true)] {
+                    with_simd(2 * count + 1, config, |workspace| {
+                        assert_eq!(verify_bip340_batch(&raw, workspace, config), Ok(expected));
+                        if len == 32 && pattern == 0 && count >= 100 {
+                            let (_, stats) = weighted_msm_with_stats_vartime(
+                                workspace.terms,
+                                &mut workspace.msm,
+                                config,
+                            )
+                            .unwrap();
+                            // W7 crosses the public density bound at N128;
+                            // W8 crosses at N256, including both GLV terms
+                            // for the extra generator coefficient.
+                            let enabled = count == 100 || count == 128 && config.window.bits() == 8;
+                            assert_eq!(stats.affine_z1_calls != 0, enabled);
+                            std::println!(
+                                "density_policy n={count} width={} encodings={} buckets={} affinity={enabled} affine_calls={}",
+                                config.window.bits(),
+                                config.encodings(2 * count + 1),
+                                config.buckets(),
+                                stats.affine_z1_calls,
+                            );
                         }
-                    }
-                });
+                        for nonce in [false, true] {
+                            let hinted: Vec<_> = rows.iter().map(|r| r.hinted(nonce)).collect();
+                            assert_eq!(
+                                verify_hinted_batch(&hinted, workspace, config),
+                                Ok(expected)
+                            );
+                            for (hint, row) in hinted.iter().zip(&rows) {
+                                assert_eq!(schnorr_hints::verify_single(*hint), Ok(row.expected));
+                            }
+                        }
+                    });
+                }
             }
         }
     }
@@ -220,13 +396,15 @@ fn simd_many_distinct_hundred_person_cohorts_and_message_boundaries_match() {
             })
             .collect();
         let hinted: Vec<_> = rows.iter().map(|r| r.hinted(true)).collect();
-        with_simd(201, config(7, true), |workspace| {
-            assert_eq!(
-                verify_hinted_batch(&hinted, workspace, config(7, true)),
-                Ok(true),
-                "cohort{seed}"
-            )
-        });
+        for config in [config(7, true), config(8, true)] {
+            with_simd(201, config, |workspace| {
+                assert_eq!(
+                    verify_hinted_batch(&hinted, workspace, config),
+                    Ok(true),
+                    "cohort{seed}"
+                )
+            });
+        }
     }
     for len in [0, 1, 31, 33, 63, 64, 65, 255, 257, 512, 2048, 8192] {
         let rows = cohort(8, len);
