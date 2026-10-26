@@ -10,6 +10,13 @@ use k256::elliptic_curve::{
 use k256::sha2::Digest;
 use k256::{AffinePoint, ProjectivePoint, PublicKey, Scalar};
 
+#[cfg(feature = "wasm-msm-simd")]
+mod independent;
+#[cfg(feature = "wasm-msm-simd")]
+pub use independent::{IndependentSimdWorkspace, verify_independent};
+#[cfg(feature = "wasm-msm-simd")]
+pub use independent::{IndependentChunkWorkspace, verify_independent_chunk16};
+
 #[derive(Clone, Copy)]
 pub struct HintedItem<'a> {
     pub item: Item<'a>,

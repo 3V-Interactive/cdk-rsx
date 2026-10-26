@@ -93,3 +93,20 @@ test('N1 mixed contains no changed odd record and accepts the aggregate without 
     assert.throws(() => validateReply(reply, 1, 'mixed', 5, hintMode));
   }
 });
+
+
+test('independent scratch preserves exact checks and is forbidden on N1 or controls', () => {
+  const reply = {ok: true, error: '', control: false, backend: 0, logical_operations: 4,
+    verified: [true, true, true, true], item_errors: [0, 0, 0, 0], individual_checks: 4,
+    aggregate_attempts: 0, aggregate_accepted: null, aggregate_error_code: 0, aggregate_error_index: null,
+    fallback_used: false, supplied_public_hints: 4, supplied_nonce_hints: 4, prior_call_preparation: false,
+    workspace_terms: 0, workspace_encodings: 0, workspace_buckets: 0, workspace_bytes: '12000'};
+  validateReply(reply, 4, 'valid', 0, 'public-and-nonce-y');
+  validateReply({...reply, workspace_bytes: '0'}, 4, 'valid', 0, 'public-and-nonce-y');
+  assert.throws(() => validateReply({...reply, aggregate_attempts: 1}, 4, 'valid', 0, 'public-and-nonce-y'));
+  const single = {...reply, logical_operations: 1, verified: [true], item_errors: [0], individual_checks: 1,
+    supplied_public_hints: 1, supplied_nonce_hints: 1};
+  assert.throws(() => validateReply(single, 1, 'valid', 0, 'public-and-nonce-y'));
+  const control = {...reply, control: true, verified: [false, false, false, false], individual_checks: 0};
+  assert.throws(() => validateReply(control, 4, 'valid', 0, 'public-and-nonce-y', {control: true}));
+});

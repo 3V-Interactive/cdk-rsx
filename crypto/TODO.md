@@ -163,6 +163,13 @@ validation and implicit-rejection behavior.
 - [x] Optimize individual verification, aggregate preparation and X field paths.
 - [x] Qualify actual before/after instructions and update preferred choices.
 
+## Independent Schnorr round (R12)
+
+- [x] Profile current exact singles at N1 and N100.
+- [x] Screen fresh Q preparation/recoding and independent SIMD equations.
+- [x] Select actual whole-call wins with unchanged per-record validation.
+- [x] Qualify separate-call means, full errors/interop and dependent controls.
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.

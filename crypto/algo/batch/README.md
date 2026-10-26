@@ -1,8 +1,8 @@
 # Public-input weighted batch prototype
 
-This `no_std`, allocation-free crate provides BIP340 weighted aggregate
-verification and a separate experimental explicit-R ECDSA* control. The
-coefficient/API security policy remains under review. Native vector correctness
+This `no_std`, allocation-free crate provides exact independent BIP340
+verification, weighted aggregate verification and an experimental explicit-R
+ECDSA* control. The aggregate coefficient/API security policy remains under review. Native vector correctness
 is separate from installed IC qualification. See the [current measured choices](../../best.md)
 for qualified workloads and their exact artifact and input boundaries.
 
@@ -61,10 +61,11 @@ no hints use the ordinary `Item` API.
 
 `schnorr_hints::verify_single` checks an exact individual equation without
 batch coefficients. P-only retains the public joint multiplication, final parity
-and x check. P+R builds a fresh odd-multiple key table within the call and uses
-public Jacobian arithmetic with the smaller G8 generator prefix. It compares
-both projective coordinates against the checked nonce point, without a final
-affine inversion or a prior-call key cache. The challenge has an exact fixed32
+and x check. P+R builds a fresh odd-multiple table with one shared denominator and uses
+public Jacobian arithmetic with the smaller G8 generator prefix. This avoids
+the table-normalization inversion as well as the final affine inversion. Both
+coordinates are compared against the checked nonce point; no signer table or
+result is retained from an earlier call. The challenge has an exact fixed32
 SHA-256 midstate path; arbitrary message lengths retain standard tagged hashing.
 The hinted batch uses the existing caller-owned workspace and MSM selection.
 `Error::PublicY(i)` and `NonceY(i)` reject malformed hints; `Input(error)` retains
@@ -72,6 +73,28 @@ the core error. Full fallback rechecks every record and every supplied hint.
 `derive_even_y` performs ordinary decompression for client/fixture construction;
 its work and the additional 32 or 64 bytes per record belong to the protocol cost.
 The hint API is public-input only and has no signing or secret-arithmetic path.
+
+With `wasm-msm-simd`, exact independent bulk APIs are available:
+
+- `verify_independent` borrows `IndependentSimdWorkspace` for four-record groups.
+- `verify_independent_chunk16` borrows `IndependentChunkWorkspace` for denser
+  16-record scheduling, useful for larger cohorts.
+
+Each returns a `Result<bool, Error>` for every input, with all supplied hint checks and
+one exact equation per record. A field-normalization inverse can be shared
+within a group; no weighted aggregate replaces the individual verdicts.
+Malformed rows keep their errors while later rows continue. Partial groups
+and scalar tails remain exact. Scratch is caller-owned and rebuilt within the
+call; construct and drop it inside a complete-call benchmark. `storage_bytes()`
+reports the current target's owned scratch, excluding compiler frames and
+borrowed input/output. Native debug and Wasm64 sizes differ.
+
+The [R12 study](../../research/benchmarks/2026-10-26-schnorr-independent-r12.md)
+compares scalar, four-record and dense schedules. For complete P+R-hinted cohorts,
+its canister uses separate frames: scalar below four records, quads for 4–15,
+dense chunks from 16. Other hint cohorts stay scalar. This keeps large bulk
+scratch out of the single-call path. The exact
+kernel helpers accept only public inputs; signing arithmetic is unchanged.
 
 The optional `wasm-msm-simd` feature exposes public
 [`simd_msm`](src/simd_msm.rs) verification. Its radix-26 field retains carry

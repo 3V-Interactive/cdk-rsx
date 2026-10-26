@@ -288,6 +288,27 @@ class ReportTests(unittest.TestCase):
             with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
                 report.collect([("fresh-schnorr", self.source(f"schnorr-bad{index}", [raw], kind="fresh-schnorr"))])
 
+    def test_independent_schnorr_scratch_is_not_aggregate_work(self):
+        def independent(count, workspace):
+            raw = schnorr(count)
+            raw.update(backend="individual", backendId=0)
+            for sample in [*raw["samples"], raw["control"], *raw["diagnostics"]]:
+                reply = sample["reply"]
+                reply.update(backend=0, aggregate_attempts=0, aggregate_accepted=None,
+                             aggregate_error_code=0, aggregate_error_index=None, fallback_used=False,
+                             individual_checks=0 if reply["control"] else count,
+                             workspace_terms=0, workspace_encodings=0, workspace_buckets=0,
+                             workspace_bytes=0 if reply["control"] else workspace)
+            return raw
+        for size in (0, 12000):
+            report.collect([("fresh-schnorr", self.source(f"independent-{size}", [independent(100, size)], kind="fresh-schnorr"))])
+        with self.assertRaisesRegex(ValueError, "workspace validation"):
+            report.collect([("fresh-schnorr", self.source("independent-one", [independent(1, 12000)], kind="fresh-schnorr"))])
+        raw = independent(100, 12000)
+        raw["samples"][0]["reply"]["aggregate_attempts"] = 1
+        with self.assertRaisesRegex(ValueError, "fallback validation"):
+            report.collect([("fresh-schnorr", self.source("independent-fake-aggregate", [raw], kind="fresh-schnorr"))])
+
     def test_single_record_mixed_schnorr_accepts_without_fallback(self):
         source = self.source("schnorr-one", [schnorr(1)], kind="fresh-schnorr")
         _, rows = report.collect([("fresh-schnorr", source)])

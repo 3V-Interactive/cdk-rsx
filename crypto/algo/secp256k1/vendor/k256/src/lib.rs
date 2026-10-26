@@ -170,3 +170,7 @@ pub type ScalarBits = elliptic_curve::scalar::ScalarBits<Secp256k1>;
 
 #[cfg(feature = "arithmetic")]
 pub use arithmetic::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
+#[cfg(feature = "arithmetic")]
+pub use arithmetic::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
+#[cfg(feature = "arithmetic")]
+pub use arithmetic::PublicSchnorrChunkWorkspace;

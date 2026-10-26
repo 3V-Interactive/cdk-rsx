@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "format": "gzip; original JSON bytes preserved; mtime0",
+  "files": [
+    {
+      "path": "primary100.json.gz",
+      "raw_sha256": "7ea88074ad0d67ec08049d27323a629f208d46a8b4514637eb2d15b1bafe2e42",
+      "archive_sha256": "9941f195080a1eb7bbba5b5c8e8dcc544b5101300de4284c161c801a90558c89",
+      "raw_bytes": 159374,
+      "archive_bytes": 41033,
+      "source": "crypto/bench/results/r12-final-single-distinct100-20261026/generated-corpus.json"
+    },
+    {
+      "path": "capacity500.json.gz",
+      "raw_sha256": "ad504d7dec8a9609313d874de2fb206080d89caa5f12eb2932fd028106b7e70b",
+      "archive_sha256": "26e440514f9ea4f272ad24bd047b83934554fa290e126d169ddf96236fe537b9",
+      "raw_bytes": 795374,
+      "archive_bytes": 200411,
+      "source": "crypto/bench/results/r12-final-independent500-20261026/generated-corpus.json"
+    },
+    {
+      "path": "interop500.json.gz",
+      "raw_sha256": "c9d9b990e9e70cadf68fa1b81d60b87348a04d6a1788fac85a1d4c8585c7559e",
+      "archive_sha256": "30214ff5522a1a59bced1800d1fa956853f63f142eb65bc497527a01101cedc7",
+      "raw_bytes": 1507537,
+      "archive_bytes": 669206,
+      "source": "crypto/bench/results/r12-final-interop-20261026/generated-corpus.json"
+    }
+  ]
+}

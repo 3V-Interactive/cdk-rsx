@@ -1,0 +1,93 @@
+{
+  "status": "PASS_CORRECTNESS_REVIEW_FROZEN",
+  "selected_wasm": "4c5fe56cefa64a2a58582f2b20b065508e99b038648cf870a194338334b80295",
+  "scope": "Read-only current-code/docs review, selected archived Rust comparison and existing result/corpus receipt checks. No tests/build/server repeated; final runtime campaign audit remains measurement owner evidence.",
+  "live_source_comparison": {
+    "path": "/srv/shared/code/newstack/playground/crypto-r12-20261026/review-final-source-equality.json",
+    "sha256": "ac7b2fa2c9232108c708ece9764c816112497f3c1c81c4a7fa1c462f4b7435d8",
+    "paths": 111,
+    "equal_to_selected_archive": true
+  },
+  "reviewed_files": [
+    {
+      "path": "crypto/research/benchmarks/2026-10-26-schnorr-independent-r12.md",
+      "sha256": "2cfde569ff833468cceefdaeff270f9467ca0c07293a070ec6cda1f7246eb038"
+    },
+    {
+      "path": "crypto/research/benchmarks/2026-10-26-schnorr-independent-r12.json",
+      "sha256": "0cadbf61caea43a16dc64113c01527147c309559ca2a1d00aed2b6ec28f76d0c"
+    },
+    {
+      "path": "crypto/best.md",
+      "sha256": "8f0131af05f7b12df6f4483b260500230a623dbe63166962045c3a45ff19de8a"
+    },
+    {
+      "path": "crypto/algo/batch/README.md",
+      "sha256": "e944d3d1359c356e46f7fc681b6d4b47f2a8cf759dade81fd0e797049b83b1dd"
+    },
+    {
+      "path": "crypto/bench/README.md",
+      "sha256": "f2523ac09520717f8980e8fb1e976810d8f589e1f526fe43538bced30f11b081"
+    },
+    {
+      "path": "crypto/bench/canister/src/fresh_schnorr.rs",
+      "sha256": "bc734197e96bd0f99eb4b227ae9ca5c5c4b99311659e33839ad8873b8ebb7bcb"
+    },
+    {
+      "path": "crypto/bench/canister/src/api.rs",
+      "sha256": "0819ec483197237aa4381ba746c35b1234f0f11f77c1e9f7f282eff52e440e16"
+    },
+    {
+      "path": "crypto/algo/batch/src/schnorr_hints/independent.rs",
+      "sha256": "98ed0e3c91db126564edee1ad6275bb4a37dd382f61771f9d2b861fc89fc97b3"
+    },
+    {
+      "path": "crypto/algo/batch/src/schnorr_hints/independent/chunk16.rs",
+      "sha256": "8c7ec0a538976c29f3e6fea0806f26c857584e45390f713f9d9e06a6a5d1d016"
+    },
+    {
+      "path": "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/schnorr_single.rs",
+      "sha256": "d4270c105140842ffaabb016e712e1e5d90aebfb84cca44bff0d7ce9012e1afe"
+    }
+  ],
+  "checks": [
+    "One exact independent equation per admitted record; complete input/P/R/scalar checks and full XY target; zero s legal; aggregate policy remains separate.",
+    "Complete P+R cohorts use scalar N<4, quad4..15, denseN>=16; other hint cohorts stay single; code bytes match selected canonical artifact.",
+    "Fresh Q tables/workspace and drops remain timed; scalar explicit bulk workspace0, quad10592, dense44184; descriptor/output/frame/allocator exclusions stated.",
+    "Every original index/result/error retained; malformed rows continue later checks; partial4/8/12 and scalar1..3 exact.",
+    "All14 JSON result receipt hashes independently verified; whole reductions recomputed; full/body/page overlapping views correctly labeled.",
+    "100 separate distinct updates use the same corpus7ea88074\u2026 as R11; before/selected means/body/pages match raw results.",
+    "N500 baseline/selected generated corpus exactly matches SHAad504d7dec8a9609313d874de2fb206080d89caa5f12eb2932fd028106b7e70b;500 distinct public keys/signatures/messages of32B; first100 exact N100 prefix.",
+    "N4/5/7/8 selected vsquad increase0.0372..0.0718%; versusreleasedscalar reduction11.3235..16.4332%, matching report.",
+    "Normal page sets reconcile: scalarN100960000,quad1120000,dense1280000; scalarN1pages480000 not substituted for N100.",
+    "Report/best preserve FULL vsSTAGED boundaries, independent vsaggregate policies, actual sample counts and no native timing claim."
+  ],
+  "minor_findings_sent_to_root": [
+    {
+      "location": "report independent backend always reportsN checks",
+      "recommendation": "Qualify admitted non-control requests; control/admission errors intentionally report0 checks.",
+      "blocking": false,
+      "status": "Corrected by root and reread before final freeze"
+    },
+    {
+      "location": "report smallG8 prefix remainsbest actualN1",
+      "recommendation": "State selectedN1 usesG8 or explicitly refer to earlier G8/G12 measured scope; no newglobalZ G12 trial inferred.",
+      "blocking": false,
+      "status": "Corrected by root and reread before final freeze"
+    },
+    {
+      "location": "batchREADME route cohort condition",
+      "status": "Corrected by root and reread before final freeze",
+      "blocking": false
+    }
+  ],
+  "remaining_external_gate": "Root/AES finishing campaign audit; final documentary qualification append only. Runtime source remains selected4c5f; this review does not claim campaign completion.",
+  "root_final_checks_reported": {
+    "scope": "Root-reported separate checks, not rerun by reviewer",
+    "compiled_inputs_equal_to_selected": 460,
+    "provenance_replay": "PASS47original/73integrated/33changes",
+    "python_tests_passed": 32,
+    "node_tests_passed": 16,
+    "doc_index_whitespace": "PASS"
+  }
+}

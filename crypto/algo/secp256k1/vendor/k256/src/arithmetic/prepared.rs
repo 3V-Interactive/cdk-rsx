@@ -310,3 +310,5 @@ impl ProjectivePoint {
 
 mod simd4;
 pub use simd4::{PublicField1, PublicField4, PublicSimd4Equation, PublicSimd4Schedule, PublicSimd4Workspace, PublicSimdAffine, PublicSimdPoint, PublicSimdPoint4};
+pub use simd4::{PublicSchnorrSimdEquation, PublicSchnorrSimdWorkspace};
+pub use simd4::PublicSchnorrChunkWorkspace;

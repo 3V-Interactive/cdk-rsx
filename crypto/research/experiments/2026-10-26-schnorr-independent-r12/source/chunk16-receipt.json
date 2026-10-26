@@ -1,0 +1,73 @@
+{
+  "source_commit": "64833754355632f10976b897485e13565122b7c7",
+  "base": "a72a349122e8b07d839d37a547de0074ead86254",
+  "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "status": "PASS_NATIVE_PENDING_ACTUAL_WASM_IC",
+  "candidate": "Second experiment: bounded dense16 independent Schnorr equations",
+  "files": {
+    "crypto/algo/batch/src/schnorr_hints.rs": "1f9914f4b20c1b57e93297929c75f37093ace50c7e19f80705f3ef04360a429a",
+    "crypto/algo/batch/src/schnorr_hints/independent.rs": "98ed0e3c91db126564edee1ad6275bb4a37dd382f61771f9d2b861fc89fc97b3",
+    "crypto/algo/batch/src/schnorr_hints/independent/chunk16.rs": "8c7ec0a538976c29f3e6fea0806f26c857584e45390f713f9d9e06a6a5d1d016",
+    "crypto/algo/batch/src/schnorr_hints/independent/chunk16/tests.rs": "1af0edf0483cecbbea4ac3029857b7e340cdb1942e906a9b177406c96ae77262",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic.rs": "733dfde0fa1c8748c6b9be5ef0c6c84d09d6a8aee095051a28f8a530a89ddacd",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared.rs": "baafc87f25319c92f3632095ad9780cb050f0399aa2c5160abce2abdd56e4193",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4.rs": "058c3d00a05585044be9ca13bbe132346402b1aefdf35956fb5ed0c42b797ec7",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/msm_points.rs": "cb8a05e64da70ebb7781494e685e8749ee12c39043e1bc4fa7594cf9bffb5fc7",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs": "b9869a71cf7ef3f82e4cac50902fae48e07df1b63a3c7c5ab5efd5bf2f954848",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_independent.rs": "6177621225c6d826f1dd8853b9f4267a0240480eb68d0736d20a2f44d695899a",
+    "crypto/algo/secp256k1/vendor/k256/src/lib.rs": "e8305264d5f41fa7e2caae8e98ce4973e81374dace2b3bc70d71af1b9ffb6906"
+  },
+  "api": "schnorr_hints::{IndependentChunkWorkspace, verify_independent_chunk16(&[HintedItem], &mut IndependentChunkWorkspace, &mut [Result<bool,Error>])->Result<(),Error>}; existing wasm-msm-simd feature; original quad API unchanged",
+  "tests": [
+    {
+      "suite": "batch wasm-msm-simd",
+      "passed": 41,
+      "failed": 0,
+      "log": "crypto/tmp/r12-chunk16-native.log",
+      "sha256": "89176adb50450529c4fffe2c2d894f3a672a5181a363241015115d87e73c1f57"
+    },
+    {
+      "suite": "secp256k1",
+      "passed": 58,
+      "failed": 0,
+      "log": "crypto/tmp/r12-chunk16-secp.log",
+      "sha256": "01a855ec758c28c4780633275caf7f7c5920eb46e875e423dcd590f9c494096b"
+    }
+  ],
+  "oracles": {
+    "complete_group_equations": 512,
+    "additional_partial_prefix_equations": 136,
+    "official_bip340_vectors": 19,
+    "noble_independent_rows": 100,
+    "noble_valid": 66,
+    "noble_invalid": 34,
+    "quad_identical_raw_input_output": true,
+    "noble_receipt": "crypto/tmp/r12-chunk16-noble.json",
+    "noble_receipt_sha256": "96e827e019147f68a1f5bcb5c6817b78606b85d8517f934b821864a553833d58"
+  },
+  "coverage": "Exact Result parity with scalar and frozenquad at1..20,31/32/33,63/64/65,99/100/101,127/128/129,499/500, P-only/P+R, message lengths0..2048 and SHA boundaries,100/500 all-invalid256B,100mixed32B, malformed shapes, odd/noncanonical P/R coordinates, s=0/s=n, compacted valid rows around errors. Capacity errors atomic; suffixes untouched; repeated varying prefix/group sizes reset scratch. Complete group oracle includes repeated keys, zero/fullwidth/signed/identity/opposite-Y equations and all partial masks.",
+  "scheduling_proof": "Each bit doubles every admitted row before any addition. Nonzero jobs are traversed in G0,G1,Q0,Q1 order; each job names its own record. Pendingu16 mask admits only distinct IDs to a four-lane vector. Before a repeated ID queues, all previous pending jobs commit, so its earlier term is present in the newly gathered state. Full vectors and collision flushes clear mask/count/signs. End-of-bit flush commits all jobs before next doubling. Inactive lanes gather identity and supply identity affine inputs; only active distinct destinations scatter. Thus every row retains exactly its scalar term/bit order while independent row updates commute.",
+  "math_and_validation": "Full standard challenge, scalar ranges includingzero, exact signedGLV, and every hint/coordinate check unchanged through shared admission. Every row returns its own exact fullXYR result; no random coefficients, shortened scalar, aggregate relation or probabilistic acceptance. Existing field/point formulas and bounds unchanged. Shared finite-nonce comparison uses Xdifference<=8,Ydifference<=5 and rejects identity P/R.",
+  "preparation": "Fresh PackedNativeVerificationBatchWorkspace<16> begins and appends exactly the admitted chunk prefix, then one field inverse normalizes it. Rows/digits overwritten per chunk. N100 valid fullhint uses6x16+4, N500 uses31x16+4; no wholeN500 factory or prior-call key/result state. Remaining4/8/12 use bounded partialchunk, final1..3 use already admitted scalar fresh::<8> helper; selected root scalar cleanup keeps that stable name.",
+  "storage": {
+    "native_workspace_bytes": 50784,
+    "target_workspace_bytes": "Use actual const storage_bytes() from canonical Wasm; native size is not a target estimate.",
+    "layout": "Fixed16 factory+digits+124byte row storage+typed equations. No heap allocated inside reusable algorithms; descriptor/results buffers and transient frames excluded under current report contract.",
+    "native_target_mib": 41
+  },
+  "preserved_quad": {
+    "original_worktree": "/srv/shared/code/newstack/playground/crypto-r12-20261026/independent-simd",
+    "original_commit": "a72a349122e8b07d839d37a547de0074ead86254",
+    "quad_kernel_body_parity": true,
+    "quad_caller_body_parity": true,
+    "note": "Assertions checked that removing only new child module/reexport declarations reproduces both original files byte-for-byte; original worktree/evidence not modified."
+  },
+  "endpoint_guide": {
+    "path": "crypto/tmp/r12-chunk16-endpoint-guide.patch",
+    "sha256": "4c86806cd7a906a386d00d57864359b110ee5a221a150a95a8ed34e39e63a0d5",
+    "source_parent_sha256": "425352c68e87b12bcf06a945be064b63fe664e1b19ebf5a7fa32baa31d8e66c4",
+    "status": "Untested guide only; root owns integration/native endpoint tests/canonical actual qualification.",
+    "route": "N>=16/uniform P+R presence uses new separate inlineNever frame; existingN4..15 quad andN1scalar routes remain. Samebackend0/schema, attempts0 andchecksN; report exact newownedstorage via workspace_bytes, terms/encodings/buckets0. Keep all allocation/prep/drop inside body; N1 frame/page gate mandatory."
+  },
+  "performance": "Sparse-add utilization and fewer within-call normalization inversions may pay for indexed gather/scatter, queue collision scans, larger frames/copies and page fees. No native timing or extrapolation is an IC win. ExistingWasmSIMD128 only; root compares complete immutable actual calls against retainedquad before selection."
+}

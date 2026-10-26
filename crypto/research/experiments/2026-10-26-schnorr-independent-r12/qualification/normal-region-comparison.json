@@ -1,0 +1,122 @@
+[
+  {
+    "name": "baseline",
+    "wasm": "b451c7c3eaf1b8520cead143bbce9a68f99b37da771ecae5dddcd6108acb7eb3",
+    "tracePath": "/srv/shared/code/newstack/crypto/bench/results/r12-profile-independent100-20261026/traces/r0000-valid-s0/trace.json.gz",
+    "whole": "165961312",
+    "body": "161744487",
+    "pages": "960000",
+    "accessed": [
+      [
+        "16",
+        "17"
+      ],
+      [
+        "27",
+        "29"
+      ],
+      [
+        "32",
+        "33"
+      ],
+      [
+        "34",
+        "37"
+      ]
+    ],
+    "dirty": [
+      [
+        "16",
+        "17"
+      ],
+      [
+        "32",
+        "33"
+      ],
+      [
+        "34",
+        "37"
+      ]
+    ]
+  },
+  {
+    "name": "quad",
+    "wasm": "02dcf876dc9892d277ee023c7abb193d5143c925dfe48465ea1efa545df20b19",
+    "tracePath": "/srv/shared/code/newstack/crypto/bench/results/r12-combined-screen-independent1-100-20261026/traces/r0001-valid-s0/trace.json.gz",
+    "whole": "135631247",
+    "body": "131414352",
+    "pages": "1120000",
+    "accessed": [
+      [
+        "16",
+        "17"
+      ],
+      [
+        "27",
+        "31"
+      ],
+      [
+        "32",
+        "33"
+      ],
+      [
+        "34",
+        "37"
+      ]
+    ],
+    "dirty": [
+      [
+        "16",
+        "17"
+      ],
+      [
+        "32",
+        "33"
+      ],
+      [
+        "34",
+        "37"
+      ]
+    ]
+  },
+  {
+    "name": "dense",
+    "wasm": "4c5fe56cefa64a2a58582f2b20b065508e99b038648cf870a194338334b80295",
+    "tracePath": "/srv/shared/code/newstack/crypto/bench/results/r12-dense-screen-independent-boundaries-20261026/traces/r0001-valid-s0/trace.json.gz",
+    "whole": "111775874",
+    "body": "107558909",
+    "pages": "1280000",
+    "accessed": [
+      [
+        "15",
+        "17"
+      ],
+      [
+        "27",
+        "31"
+      ],
+      [
+        "32",
+        "33"
+      ],
+      [
+        "34",
+        "37"
+      ]
+    ],
+    "dirty": [
+      [
+        "15",
+        "17"
+      ],
+      [
+        "32",
+        "33"
+      ],
+      [
+        "34",
+        "37"
+      ]
+    ]
+  }
+]

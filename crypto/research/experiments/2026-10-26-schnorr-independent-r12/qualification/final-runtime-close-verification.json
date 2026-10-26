@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "timestamp": "2026-10-26T16:54:52.581247+00:00",
+  "preparedWasmSha256": "4c5fe56cefa64a2a58582f2b20b065508e99b038648cf870a194338334b80295",
+  "runtimeRustCargoRecords": 354,
+  "allCompiledInputRecords": 460,
+  "mismatches": [],
+  "sdkCommit": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "sdkTrackedClean": true,
+  "sourceInventory": "/srv/shared/code/newstack/crypto/tmp/r12-20261026/dense-source-verification.json",
+  "sourceInventorySha256": "17ef38ce9115825499ed7e015835f5c3c26c20591fcfa7b848f344fd5c3d8fd9",
+  "samplerSha256": "e053ad0cf3603e49974a7182dd603af0ca556c97210d698c13be010a11b611e0",
+  "globalTargetLeaseReturned": true,
+  "freeBytes": 809877504,
+  "scope": "Compiled Rust/Cargo/C/assembly still match selected4c5f; Root updated only host/docs/evidence after publication."
+}

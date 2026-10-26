@@ -365,3 +365,14 @@ node crypto/bench/schnorr-single-calls.mjs \
   --artifact /absolute/new-artifact --out /absolute/new-results \
   --pocket-ic /absolute/pocket-ic --corpus crypto/tmp/schnorr-corpus.json
 ```
+
+Independent Schnorr backend `0` uses the same incoming schema for scalar and
+SIMD routes. P/R-hinted cohorts select scalar below four rows, a four-record
+workspace for 4–15 and dense 16-record chunks from 16. Every row retains its
+exact verdict; `aggregate_attempts` stays zero and `individual_checks` equals
+the input count. `workspace_bytes` includes explicitly borrowed independent
+scratch (plus aggregate backing when used by aggregate failure handling),
+excluding input/descriptor/output buffers, compiler frames and allocator state.
+Controls, N1 and P-only paths report zero independent scratch. The
+[R12 report](../research/benchmarks/2026-10-26-schnorr-independent-r12.md) separates
+read-only generator-table admissions from writable stack pages.
