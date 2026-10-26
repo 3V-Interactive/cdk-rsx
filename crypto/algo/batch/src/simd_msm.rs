@@ -418,6 +418,23 @@ fn weighted_msm_bucket_chains<const AFFINITY: bool>(
     let used = config.encodings(terms.len());
     let width = usize::from(config.window.bits());
     let groups = bits.div_ceil(width);
+    // The declared bound can widen after equal bases are folded even when
+    // almost all actual top digits remain tiny. Size the four-way sharding
+    // from the exact recoded magnitudes, including signs and final carry,
+    // rather than from the unused capacity of the top window.
+    let top_maximum = scratch.encodings[..used]
+        .iter()
+        .map(|bytes| {
+            let digit = msm::digit(bytes, (groups - 1) * width, width);
+            if digit & (1 << (width - 1)) != 0 {
+                (1 << width) - digit
+            } else {
+                digit
+            }
+        })
+        .max()
+        .unwrap_or(0);
+    let top_fits_shards = 4 * top_maximum <= config.buckets();
     // 4004 public stack bytes, initialized once. Each window's fresh heads can
     // reach only links written for that window; no prior-call data is reused.
     let mut links = [NO_LINK; 2 * msm::MAX_TERMS];
@@ -431,8 +448,7 @@ fn weighted_msm_bucket_chains<const AFFINITY: bool>(
         for _ in 0..width {
             result = result.double();
         }
-        let remaining = bits - group * width;
-        let shard_top = group + 1 == groups && 4 * (1usize << remaining) <= config.buckets();
+        let shard_top = group + 1 == groups && top_fits_shards;
         stats.sharded_top_groups += usize::from(shard_top);
         let mut next_shard = 0;
         let mut occupied = [0u64; 2];
@@ -1038,6 +1054,81 @@ mod bounded_tests {
                         assert!(columns[1..].iter().all(PublicSimdPoint::is_identity));
                         assert_eq!(stats.groups, (scalar_bits + 2).div_ceil(usize::from(width)));
                     }
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn top_shards_follow_actual_digits_after_wider_bounds_and_at_capacity_edges() {
+        for scalar_bits in [150, 151, 152] {
+            let terms: Vec<_> = original_terms(217)
+                .into_iter()
+                .enumerate()
+                .map(|(i, term)| Term {
+                    point: if i == 0 {
+                        AffinePoint::GENERATOR
+                    } else {
+                        term.point
+                    },
+                    scalar: if i == 0 {
+                        maximal(scalar_bits)
+                    } else {
+                        maximal(147)
+                    },
+                })
+                .collect();
+            let expected = terms.iter().fold(ProjectivePoint::IDENTITY, |sum, term| {
+                sum + term.point * term.scalar
+            });
+            for width in 2..=8 {
+                let window = Window::new(width).unwrap();
+                with_scratch(terms.len(), window, false, |scratch| {
+                    let (actual, stats) = weighted_msm_bounded_with_stats_vartime(
+                        &terms,
+                        scratch,
+                        window,
+                        scalar_bits,
+                    )
+                    .unwrap();
+                    assert_eq!(
+                        actual.to_projective(),
+                        expected,
+                        "bits{scalar_bits}/w{width}"
+                    );
+                    if width == 7 {
+                        // Top magnitudes are respectively 8,16,32. Four
+                        // shards fit exactly at 16, and must not fit at 32.
+                        assert_eq!(stats.sharded_top_groups, usize::from(scalar_bits <= 151));
+                        let groups = (scalar_bits + 2).div_ceil(7);
+                        let remaining = scalar_bits + 2 - (groups - 1) * 7;
+                        assert!(4 * (1usize << remaining) > 64);
+                    }
+                    let (one, _) = weighted_msm_bounded_with_stats_vartime(
+                        &terms[..1],
+                        scratch,
+                        window,
+                        scalar_bits,
+                    )
+                    .unwrap();
+                    assert_eq!(
+                        one.to_projective(),
+                        ProjectivePoint::GENERATOR * maximal(scalar_bits)
+                    );
+                    let (zero, stats) = weighted_msm_bounded_with_stats_vartime(
+                        &[Term::ZERO; 5],
+                        scratch,
+                        window,
+                        scalar_bits,
+                    )
+                    .unwrap();
+                    assert!(zero.is_identity());
+                    assert_eq!(stats.sharded_top_groups, 1);
+                    let (empty, stats) =
+                        weighted_msm_bounded_with_stats_vartime(&[], scratch, window, scalar_bits)
+                            .unwrap();
+                    assert!(empty.is_identity());
+                    assert_eq!(stats.sharded_top_groups, 1);
                 });
             }
         }
