@@ -186,6 +186,17 @@ fn all_parameters_match_original_weighted_equation_and_both_provers_across_windo
                 assert_eq!(proof, other, "b{b}t{t}: four independent SIMD lanes");
                 for w in [5, 6, 7] {
                     assert_eq!(
+                        prove_four_columns_streamed(
+                            &hinted,
+                            params,
+                            &mut other,
+                            workspace,
+                            window(w)
+                        ),
+                        Ok(())
+                    );
+                    assert_eq!(proof, other, "b{b}t{t} W{w}: streamed SIMD columns");
+                    assert_eq!(
                         verify(&hinted, params, &proof, workspace, window(w)),
                         Ok(true)
                     );
@@ -197,6 +208,31 @@ fn all_parameters_match_original_weighted_equation_and_both_provers_across_windo
                 assert_eq!(proof, other, "MSM window is not a transcript parameter");
             });
         }
+    }
+}
+
+#[test]
+fn streamed_prover_uses_normal_encoding_and_affine_capacity_at_w6() {
+    let rows = cohort(8, 32);
+    let items: Vec<_> = rows.iter().map(|row| row.hinted(true)).collect();
+    for b in [8, 16, 32] {
+        let params = Params::new(b, 160).unwrap();
+        let mut repeated = vec![0; params.proof_bytes()];
+        let mut streamed = repeated.clone();
+        // The normal 128-bucket test backing covers four W6 banks while its
+        // encodings and affine slices are strictly smaller than mode1's 4*N.
+        with_radix(rows.len(), params, false, |workspace| {
+            assert!(workspace.msm.encodings.len() < 4 * (2 * rows.len() + 1));
+            assert!(workspace.msm.affine.len() < 4 * (2 * rows.len() + 1));
+            prove(&items, params, &mut repeated, workspace, window(6)).unwrap();
+            prove_four_columns_streamed(&items, params, &mut streamed, workspace, window(6))
+                .unwrap();
+            assert_eq!(repeated, streamed);
+            assert_eq!(
+                verify(&items, params, &streamed, workspace, window(6)),
+                Ok(true)
+            );
+        });
     }
 }
 
@@ -591,6 +627,10 @@ fn bounds_and_caller_scratch_fail_before_effectful_work() {
                 prove_four_columns(&[item], params, &mut proof, workspace, window(8)),
                 Err(Error::Workspace)
             );
+            assert_eq!(
+                prove_four_columns_streamed(&[item], params, &mut proof, workspace, window(8)),
+                Err(Error::Workspace)
+            );
             let mut short = RadixWorkspace {
                 terms: &mut workspace.terms[..2],
                 checks: workspace.checks,
@@ -633,6 +673,8 @@ fn qualified_distinct_n100_roundtrip_includes_all_201_original_terms() {
         let mut second = first.clone();
         prove(&items, params, &mut first, workspace, window(6)).unwrap();
         prove_four_columns(&items, params, &mut second, workspace, window(6)).unwrap();
+        assert_eq!(first, second);
+        prove_four_columns_streamed(&items, params, &mut second, workspace, window(6)).unwrap();
         assert_eq!(first, second);
         for w in [5, 6, 7] {
             assert_eq!(

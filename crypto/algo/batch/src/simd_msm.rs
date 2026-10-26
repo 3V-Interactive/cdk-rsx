@@ -631,6 +631,176 @@ pub fn weighted_msm_radix4_with_stats_vartime(
     Ok((result.to_points(), stats))
 }
 
+/// Stream four independent radix columns, assigning one column per SIMD lane
+/// and broadcasting each original base into its occupied bucket updates.
+/// Unlike the bucket-chain alternative, this schedule gathers and scatters
+/// once per original base with non-first updates. Both schedules preserve the
+/// same four exact column outputs. This experiment supports b=8,16,32 only.
+///
+/// Affine scratch needs one slot per term. Compact recoded digits use one byte
+/// per lane and window in the existing caller-owned encoding backing: at least
+/// `ceil(4*terms.len()*ceil((digit_bits+2)/window.bits())/ENCODING_BYTES)`
+/// encoding slots. Buckets need four times the ordinary signed-window capacity.
+/// No scalar, affine or bucket backing from a prior call is reused.
+pub fn weighted_msm_radix4_streamed_vartime(
+    terms: &[Term],
+    scratch: &mut Workspace<'_>,
+    window: Window,
+    digit_bits: usize,
+    first_column: usize,
+    column_count: usize,
+) -> Result<[PublicSimdPoint; 4], msm::Error> {
+    weighted_msm_radix4_streamed_with_stats_vartime(
+        terms,
+        scratch,
+        window,
+        digit_bits,
+        first_column,
+        column_count,
+    )
+    .map(|(points, _)| points)
+}
+
+pub fn weighted_msm_radix4_streamed_with_stats_vartime(
+    terms: &[Term],
+    scratch: &mut Workspace<'_>,
+    window: Window,
+    digit_bits: usize,
+    first_column: usize,
+    column_count: usize,
+) -> Result<([PublicSimdPoint; 4], Stats), msm::Error> {
+    if !matches!(digit_bits, 8 | 16 | 32) {
+        return Err(msm::Error::ScalarBits);
+    }
+    let columns = 256 / digit_bits;
+    if column_count > 4 || first_column > columns || column_count > columns - first_column {
+        return Err(msm::Error::ScalarBits);
+    }
+    let width = usize::from(window.bits());
+    let groups = (digit_bits + 2).div_ceil(width);
+    let buckets = 1usize << (width - 1);
+    if terms.len() > msm::MAX_TERMS {
+        return Err(msm::Error::Capacity);
+    }
+    let stride = 4 * terms.len();
+    if scratch.encodings.len() < (stride * groups).div_ceil(msm::ENCODING_BYTES)
+        || scratch.affine.len() < terms.len()
+        || scratch.buckets.len() < 4 * buckets
+    {
+        return Err(msm::Error::Capacity);
+    }
+    if column_count == 0 {
+        return Ok(([PublicSimdPoint::IDENTITY; 4], Stats::default()));
+    }
+    let mask = (1u64 << width) - 1;
+    for (i, term) in terms.iter().enumerate() {
+        scratch.affine[i] = PublicSimdAffine::from_affine(&term.point);
+        let bytes = term.scalar.to_bytes();
+        for lane in 0..column_count {
+            // Supported radix digits are byte-aligned and at most 32 bits.
+            // Exact canonical scalar decomposition, with no field reduction.
+            let first_byte = (first_column + lane) * (digit_bits / 8);
+            let mut raw = 0u64;
+            for byte in 0..digit_bits / 8 {
+                raw |= u64::from(bytes[31 - first_byte - byte]) << (8 * byte);
+            }
+            let mut carry = 0;
+            for group in 0..groups {
+                let digit = (raw & mask) + carry;
+                carry = u64::from(digit >= 1 << (width - 1));
+                let offset = group * stride + 4 * i + lane;
+                scratch.encodings[offset / msm::ENCODING_BYTES][offset % msm::ENCODING_BYTES] =
+                    (digit & mask) as u8;
+                raw >>= width;
+            }
+            // Two leading zero bits cover the final centered-digit carry at
+            // every supported window alignment, including W2 and W8.
+            debug_assert_eq!(raw | carry, 0);
+        }
+    }
+    let mut result = PublicSimdPoint4::identity();
+    let mut stats = Stats {
+        prepared_affines: terms.len(),
+        ..Stats::default()
+    };
+    let affinity = terms.len() <= 8 * buckets;
+    for group in (0..groups).rev() {
+        stats.groups += 1;
+        for _ in 0..width {
+            result = result.double();
+        }
+        let mut occupied = [0u64; 8];
+        let mut affine_z1 = [0u64; 8];
+        let mut highest = 0;
+        for i in 0..terms.len() {
+            let mut indices = [0; 4];
+            let mut active = 0u8;
+            let mut negative = 0u8;
+            let mut unit_z1 = affinity;
+            for lane in 0..column_count {
+                let offset = group * stride + 4 * i + lane;
+                let digit = usize::from(
+                    scratch.encodings[offset / msm::ENCODING_BYTES][offset % msm::ENCODING_BYTES],
+                );
+                let sign = digit & (1 << (width - 1)) != 0;
+                let magnitude = if sign { (1 << width) - digit } else { digit };
+                if magnitude == 0 {
+                    continue;
+                }
+                let index = 4 * (magnitude - 1) + lane;
+                let bit = 1u64 << (index % 64);
+                if occupied[index / 64] & bit == 0 {
+                    scratch.buckets[index] = PublicSimdPoint::from_affine(&scratch.affine[i], sign);
+                    occupied[index / 64] |= bit;
+                    if affinity {
+                        affine_z1[index / 64] |= bit;
+                    }
+                    highest = highest.max(index + 1);
+                    stats.first_assignments += 1;
+                } else {
+                    // Distinct banks make all active destinations disjoint,
+                    // even when every column has the same signed digit.
+                    indices[lane] = index;
+                    active |= 1 << lane;
+                    negative |= u8::from(sign) << lane;
+                    if affinity {
+                        unit_z1 &= affine_z1[index / 64] & bit != 0;
+                        // A later update never reuses an earlier update's
+                        // hint, even if its output happens to be affine again.
+                        affine_z1[index / 64] &= !bit;
+                    }
+                }
+            }
+            if active != 0 {
+                let before = PublicSimdPoint4::gather_masked(scratch.buckets, &indices, active);
+                let after = if unit_z1 {
+                    stats.affine_z1_calls += 1;
+                    stats.affine_z1_lanes += active.count_ones() as usize;
+                    before.add_affine_z1_broadcast(&scratch.affine[i], active, negative)
+                } else {
+                    before.add_affine_broadcast(&scratch.affine[i], active, negative)
+                };
+                after.scatter_masked(scratch.buckets, &indices, active);
+                stats.vector_mixed_calls += 1;
+                stats.mixed_lanes += active.count_ones() as usize;
+            }
+        }
+        let mut running = PublicSimdPoint4::identity();
+        let mut sums = PublicSimdPoint4::identity();
+        for block in (0..highest.div_ceil(4)).rev() {
+            let first = 4 * block;
+            let indices = [first, first + 1, first + 2, first + 3];
+            let mask = ((occupied[block / 16] >> (4 * (block % 16))) & 15) as u8;
+            let points = PublicSimdPoint4::gather_masked(scratch.buckets, &indices, mask);
+            running = running.add(&points);
+            sums = sums.add(&running);
+            stats.bucket_blocks += 1;
+        }
+        result = result.add(&sums);
+    }
+    Ok((result.to_points(), stats))
+}
+
 fn radix_digit(bytes: &[u8; 32], offset: usize, bits: usize) -> EncodedScalar {
     let mut digit = [0; msm::ENCODING_BYTES];
     let available = bits.min(256 - offset);
@@ -918,6 +1088,24 @@ mod bounded_tests {
         Scalar::from_repr(bytes.into()).unwrap()
     }
 
+    fn with_streamed_scratch<T>(
+        count: usize,
+        window: Window,
+        digit_bits: usize,
+        run: impl FnOnce(&mut Workspace<'_>) -> T,
+    ) -> T {
+        let groups = (digit_bits + 2).div_ceil(usize::from(window.bits()));
+        let slots = (4 * count * groups).div_ceil(msm::ENCODING_BYTES);
+        let mut encodings = vec![[0xff; msm::ENCODING_BYTES]; slots];
+        let mut affine = vec![PublicSimdAffine::IDENTITY; count];
+        let mut buckets = vec![PublicSimdPoint::IDENTITY; 4 * (1usize << (window.bits() - 1))];
+        run(&mut Workspace {
+            encodings: &mut encodings,
+            affine: &mut affine,
+            buckets: &mut buckets,
+        })
+    }
+
     fn original_terms(count: usize) -> Vec<Term> {
         (0..count)
             .map(|i| {
@@ -1176,6 +1364,226 @@ mod bounded_tests {
                 Err(msm::Error::Capacity)
             ));
         });
+    }
+
+    #[test]
+    fn streamed_radix4_matches_bucket_chains_with_exact_compact_scratch_and_stale_tails() {
+        let all_terms = original_terms(201);
+        for digit_bits in [8, 16, 32] {
+            let columns = 256 / digit_bits;
+            for width in 2..=8 {
+                let window = Window::new(width).unwrap();
+                let count = if (5..=7).contains(&width) { 201 } else { 17 };
+                let terms = &all_terms[..count];
+                with_scratch(count, window, true, |control| {
+                    with_streamed_scratch(count, window, digit_bits, |streamed| {
+                        for (first, lanes) in [(0, 4), (columns - 4, 3), (columns - 1, 1)] {
+                            let (expected, reference) = weighted_msm_radix4_with_stats_vartime(
+                                terms, control, window, digit_bits, first, lanes,
+                            )
+                            .unwrap();
+                            let (actual, stats) = weighted_msm_radix4_streamed_with_stats_vartime(
+                                terms, streamed, window, digit_bits, first, lanes,
+                            )
+                            .unwrap();
+                            for lane in 0..4 {
+                                assert_eq!(
+                                    actual[lane].to_projective(),
+                                    expected[lane].to_projective(),
+                                    "b{digit_bits}/w{width}/first{first}/lane{lane}"
+                                );
+                            }
+                            assert_eq!(stats.prepared_affines, count);
+                            assert_eq!(stats.groups, reference.groups);
+                            assert_eq!(
+                                stats.first_assignments + stats.mixed_lanes,
+                                reference.first_assignments + reference.mixed_lanes
+                            );
+                        }
+                        // Change the packed group stride while retaining all
+                        // previous buffer bytes and bucket contents.
+                        let fewer = &terms[..count - 1];
+                        let expected =
+                            weighted_msm_radix4_vartime(fewer, control, window, digit_bits, 1, 2)
+                                .unwrap();
+                        let actual = weighted_msm_radix4_streamed_vartime(
+                            fewer, streamed, window, digit_bits, 1, 2,
+                        )
+                        .unwrap();
+                        for lane in 0..4 {
+                            assert_eq!(
+                                actual[lane].to_projective(),
+                                expected[lane].to_projective()
+                            );
+                        }
+                        assert!(
+                            weighted_msm_radix4_streamed_vartime(
+                                &[],
+                                streamed,
+                                window,
+                                digit_bits,
+                                0,
+                                4,
+                            )
+                            .unwrap()
+                            .iter()
+                            .all(PublicSimdPoint::is_identity)
+                        );
+                        assert!(
+                            weighted_msm_radix4_streamed_vartime(
+                                terms, streamed, window, digit_bits, columns, 0,
+                            )
+                            .unwrap()
+                            .iter()
+                            .all(PublicSimdPoint::is_identity)
+                        );
+                    });
+                });
+                let scalar = maximal(digit_bits);
+                let term = Term {
+                    point: AffinePoint::GENERATOR,
+                    scalar,
+                };
+                with_streamed_scratch(1, window, digit_bits, |streamed| {
+                    let actual = weighted_msm_radix4_streamed_vartime(
+                        &[term],
+                        streamed,
+                        window,
+                        digit_bits,
+                        0,
+                        4,
+                    )
+                    .unwrap();
+                    assert_eq!(
+                        actual[0].to_projective(),
+                        ProjectivePoint::GENERATOR * scalar
+                    );
+                    assert!(actual[1..].iter().all(PublicSimdPoint::is_identity));
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn streamed_first_assignment_z1_cancellation_and_capacity_checks_are_exact() {
+        let points = [
+            ProjectivePoint::GENERATOR,
+            -ProjectivePoint::GENERATOR,
+            ProjectivePoint::GENERATOR.double(),
+            ProjectivePoint::IDENTITY,
+            -ProjectivePoint::GENERATOR.double(),
+        ];
+        let terms = points.map(|point| Term {
+            point: point.to_affine(),
+            scalar: maximal(128),
+        });
+        for digit_bits in [8, 16, 32] {
+            for width in 2..=8 {
+                let window = Window::new(width).unwrap();
+                with_streamed_scratch(terms.len(), window, digit_bits, |scratch| {
+                    let (actual, stats) = weighted_msm_radix4_streamed_with_stats_vartime(
+                        &terms, scratch, window, digit_bits, 0, 4,
+                    )
+                    .unwrap();
+                    assert!(actual.iter().all(PublicSimdPoint::is_identity));
+                    assert!(stats.affine_z1_calls > 0 && stats.affine_z1_lanes > 0);
+                    let zeros = [Term {
+                        point: AffinePoint::GENERATOR,
+                        scalar: Scalar::ZERO,
+                    }; 5];
+                    assert!(
+                        weighted_msm_radix4_streamed_vartime(
+                            &zeros, scratch, window, digit_bits, 0, 4,
+                        )
+                        .unwrap()
+                        .iter()
+                        .all(PublicSimdPoint::is_identity)
+                    );
+                    let slots = scratch.encodings.len();
+                    let affines = scratch.affine.len();
+                    let buckets = scratch.buckets.len();
+                    for reduced in 0..3 {
+                        let mut short = Workspace {
+                            encodings: &mut scratch.encodings[..slots - usize::from(reduced == 0)],
+                            affine: &mut scratch.affine[..affines - usize::from(reduced == 1)],
+                            buckets: &mut scratch.buckets[..buckets - usize::from(reduced == 2)],
+                        };
+                        assert!(matches!(
+                            weighted_msm_radix4_streamed_vartime(
+                                &terms, &mut short, window, digit_bits, 0, 4,
+                            ),
+                            Err(msm::Error::Capacity)
+                        ));
+                    }
+                    for (bits, first, lanes) in [
+                        (0, 0, 4),
+                        (7, 0, 4),
+                        (64, 0, 4),
+                        (usize::MAX, 0, 4),
+                        (digit_bits, 256 / digit_bits, 1),
+                        (digit_bits, 0, 5),
+                        (digit_bits, usize::MAX, 1),
+                        (digit_bits, 0, usize::MAX),
+                    ] {
+                        assert!(matches!(
+                            weighted_msm_radix4_streamed_vartime(
+                                &terms, scratch, window, bits, first, lanes,
+                            ),
+                            Err(msm::Error::ScalarBits)
+                        ));
+                    }
+                });
+            }
+        }
+    }
+
+    #[test]
+    fn broadcast_mixed_add_preserves_all_active_sign_masks_and_checked_z1_fallback() {
+        let g = ProjectivePoint::GENERATOR;
+        let inputs = [g, -g, ProjectivePoint::IDENTITY, g.double()];
+        let initial = inputs.map(|point| {
+            PublicSimdPoint::from_affine(&PublicSimdAffine::from_affine(&point.to_affine()), false)
+        });
+        for general in [false, true] {
+            let packed = PublicSimdPoint4::from_points(&initial);
+            let packed = if general { packed.double() } else { packed };
+            let bases = inputs.map(|point| if general { point.double() } else { point });
+            for addend in [ProjectivePoint::IDENTITY, g, -g, g.endomorphism()] {
+                let affine = PublicSimdAffine::from_affine(&addend.to_affine());
+                let unchanged = bases.map(|point| point.to_affine());
+                let positive = bases.map(|point| (point + addend).to_affine());
+                let negative = bases.map(|point| (point - addend).to_affine());
+                for active in 0u8..16 {
+                    for signs in 0u8..16 {
+                        let actual = packed
+                            .add_affine_broadcast(&affine, active, signs)
+                            .to_points();
+                        let checked = packed
+                            .add_affine_z1_broadcast(&affine, active, signs)
+                            .to_points();
+                        let actual = PublicSimdPoint::batch_to_affine(&actual);
+                        let checked = PublicSimdPoint::batch_to_affine(&checked);
+                        for lane in 0..4 {
+                            let expected = if active & (1 << lane) == 0 {
+                                unchanged[lane]
+                            } else if signs & (1 << lane) == 0 {
+                                positive[lane]
+                            } else {
+                                negative[lane]
+                            };
+                            assert_eq!(
+                                actual[lane], expected,
+                                "general{general}/active{active}/signs{signs}/lane{lane}"
+                            );
+                            assert_eq!(
+                                checked[lane], expected,
+                                "checked general{general}/active{active}/signs{signs}/lane{lane}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
     }
 
     #[test]

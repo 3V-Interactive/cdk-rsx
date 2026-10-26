@@ -28,10 +28,12 @@ export const HELP = `node crypto/bench/radix.mjs --artifact DIR --out NEW_DIR --
   --corpus PATH          Optional existing schnorr-wire corpus; its first 100 records stay exact
   --seed TEXT            Default schnorr-wire-2026-10-25, used for a new 105-record corpus
   --samples 3            Primary, baseline, filter-only and selected-best sample count
-  --primary 16,128,7     Initial digit width, challenge width and MSM window
-  --provers columns,four-columns  Matched proof producers with identical proof bytes
+  --primary 16,128,7     Initial digit width, challenge width and update MSM window
+  --query-window 6      Optional query window for primary/selected/profile calls; screen keeps its cell window
+  --provers columns,four-columns,streamed  Matched proof producers with identical proof bytes
   --screen 1            One sample for every b8/16/32,t128/160,W5/6/7 cell; 0 disables screen
   --profiles 1          Matched reference/profile diagnostics for filter/query/update/baseline; 0 disables
+  --profile-kinds update  Optional subset; default filter,query,update,baseline
   --symbolize auto|none|PATH
   --corpus-only          Archive/reverify the complete query population without a server
 The query independently verifies 105 fresh P/R-hinted BIP340 records, rejects
@@ -59,6 +61,8 @@ export function summarizeCalls(calls) {
       min: Math.min(...calls.map(row => row.hostMillis)), max: Math.max(...calls.map(row => row.hostMillis))},
     requestBytes: calls[0].requestBytes, responseBytes: calls[0].responseBytes,
     workspaceBytes: calls[0].reply.workspace_bytes,
+    ...(calls[0].reply.workspace_affines !== undefined ? {workspaceAffines: calls[0].reply.workspace_affines,
+      workspaceEncodings: calls[0].reply.workspace_encodings, workspaceBuckets: calls[0].reply.workspace_buckets} : {}),
     ...(calls[0].reply.filter_instructions !== undefined ? {
       filter: integerStats(calls.map(row => row.reply.filter_instructions)),
       proof: integerStats(calls.map(row => row.reply.proof_instructions)),
@@ -67,13 +71,30 @@ export function summarizeCalls(calls) {
     scope: 'Whole/body/page views overlap. No phase, control or page charge is subtracted.'};
 }
 
+export const PROFILE_KINDS = Object.freeze(['filter', 'query', 'update', 'baseline']);
+
+export function parseProfileKinds(value) {
+  const kinds = value.split(',');
+  assert.ok(kinds.length && new Set(kinds).size === kinds.length && kinds.every(kind => PROFILE_KINDS.includes(kind)),
+    'Profile kinds must be a nonempty unique subset of filter,query,update,baseline');
+  return kinds;
+}
+
+export function queryParameters(updateParams, queryWindow, stage) {
+  assert.ok(['primary', 'selected-best', 'screen'].includes(stage));
+  if (queryWindow != null) assert.ok([5, 6, 7].includes(queryWindow), 'Query window must be 5, 6 or 7');
+  return parameters(updateParams.digitBits, updateParams.challengeBits,
+    stage === 'screen' ? updateParams.windowBits : queryWindow ?? updateParams.windowBits);
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const {values: opt} = parseArgs({args: argv, strict: true, options: {
     artifact: {type: 'string'}, out: {type: 'string'}, 'pocket-ic': {type: 'string'},
     corpus: {type: 'string'}, seed: {type: 'string', default: 'schnorr-wire-2026-10-25'},
     samples: {type: 'string', default: '3'}, primary: {type: 'string', default: '16,128,7'},
-    provers: {type: 'string', default: 'columns,four-columns'}, screen: {type: 'string', default: '1'},
+    provers: {type: 'string', default: Object.keys(PROVER_MODES).join(',')}, screen: {type: 'string', default: '1'},
     profiles: {type: 'string', default: '1'}, symbolize: {type: 'string', default: 'auto'},
+    'query-window': {type: 'string'}, 'profile-kinds': {type: 'string', default: PROFILE_KINDS.join(',')},
     'corpus-only': {type: 'boolean'}, help: {type: 'boolean'},
   }});
   if (opt.help) {console.log(HELP); return;}
@@ -83,6 +104,9 @@ export async function main(argv = process.argv.slice(2)) {
   assert.ok(['0', '1'].includes(opt.screen) && ['0', '1'].includes(opt.profiles));
   const primaryFields = opt.primary.split(',').map(Number); assert.equal(primaryFields.length, 3);
   const primary = parameters(...primaryFields);
+  const queryWindow = opt['query-window'] === undefined ? null : Number(opt['query-window']);
+  const primaryQueryParams = queryParameters(primary, queryWindow, 'primary');
+  const profileKinds = parseProfileKinds(opt['profile-kinds']);
   const provers = opt.provers.split(',');
   assert.ok(provers.length && new Set(provers).size === provers.length && provers.every(name => Object.hasOwn(PROVER_MODES, name)));
   const output = resolve(opt.out); await mkdir(dirname(output), {recursive: true}); await mkdir(output);
@@ -121,9 +145,10 @@ export async function main(argv = process.argv.slice(2)) {
       clientWork: 'Noble BIP340 independently verifies all 105 valid source records and all 105 actual query verdicts. New and extension records use the existing deterministic Noble signer. Actual query records 100..104 change only message[0]. Existing corpus first 100 records retain their exact bytes.',
       queryCacheControl: 'Each physical query uses a distinct fixed-length 29-byte self-authenticating synthetic caller. IC query cache keys include caller. Arguments remain identical; exactly one actual completed query row is required.',
       latencyScope: 'Host elapsed time includes local PocketIC execution, transport and host response decoding. It is diagnostic and makes no real-time IC latency promise.'});
-    await save(join(output, 'plan.json'), {primary, provers, samples, screen: opt.screen === '1' ? matrix() : [],
+    await save(join(output, 'plan.json'), {primaryUpdateParams: primary, primaryQueryParams,
+      queryWindowOverride: queryWindow, profileKinds, provers, samples, screen: opt.screen === '1' ? matrix() : [],
       matrixSamples: 1, selectedBestSamples: samples, baselineBackend: 6, baselineRecords: 100,
-      selection: 'Lowest complete update instructions; choose the cheapest observed query producer for that cell. Query and update totals remain separate.',
+      selection: 'Lowest complete update instructions; choose the cheapest observed query producer with the same digit/challenge width and the selected query window. Query and update parameters and totals remain separate.',
       phaseScope: 'Body/filter/proof counters are raw overlapping subsets. All encoding, decoding, reply, temporary retirement and actual page fees remain in complete-call traces.'});
     if (opt['corpus-only']) {console.log(`PASS105-to100 corpus: ${output}`); return;}
     const artifact = await loadArtifact(opt.artifact); await save(join(output, 'artifact.json'), artifact.receipt);
@@ -181,10 +206,10 @@ export async function main(argv = process.argv.slice(2)) {
 
     const filterCalls = [], baselineCalls = [];
     for (let sample = 0; sample < samples; sample++) {
-      const filtered = await call(`filter-s${sample}`, QUERY, queryArgs(primary, 0, true));
-      validateQuery(filtered.value.reply, population.accepted, primary, {filterOnly: true});
+      const filtered = await call(`filter-s${sample}`, QUERY, queryArgs(primaryQueryParams, 0, true));
+      validateQuery(filtered.value.reply, population.accepted, primaryQueryParams, {filterOnly: true});
       filterCalls.push(filtered.value);
-      await addRow({stage: 'filter-only', sample, params: primary, query: filtered.value});
+      await addRow({stage: 'filter-only', sample, queryParams: primaryQueryParams, query: filtered.value});
       const baseline = await call(`baseline-s${sample}`, BASELINE, baselineArgs);
       validateReply(baseline.value.reply, 100, 'valid', 6, 'public-and-nonce-y');
       baselineCalls.push(baseline.value);
@@ -192,24 +217,25 @@ export async function main(argv = process.argv.slice(2)) {
     }
 
     async function paired(stage, cell, sample, modes = provers) {
-      const label = `${stage}-b${cell.digitBits}-t${cell.challengeBits}-w${cell.windowBits}-s${sample}`;
+      const queryParams = queryParameters(cell, queryWindow, stage);
+      const label = `${stage}-b${cell.digitBits}-t${cell.challengeBits}-qw${queryParams.windowBits}-uw${cell.windowBits}-s${sample}`;
       const queries = [];
       for (const name of modes) {
         const producer = PROVER_MODES[name];
-        const captured = await call(`${label}-${name}`, QUERY, queryArgs(cell, producer));
-        validateQuery(captured.value.reply, population.accepted, cell, {proverMode: producer});
+        const captured = await call(`${label}-${name}`, QUERY, queryArgs(queryParams, producer));
+        validateQuery(captured.value.reply, population.accepted, queryParams, {proverMode: producer});
         if (queries.length) assert.deepEqual(captured.value.reply.proof, queries[0].reply.proof,
-          'Both producers must return identical canonical proof bytes');
+          'All producers must return identical canonical proof bytes');
         queries.push({...captured.value, prover: name});
       }
       const first = queries[0], update = await call(`${label}-update`, UPDATE,
         updateArgs(first.reply.accepted, first.reply.proof, cell));
       validateUpdate(update.value.reply, cell);
-      const row = {stage, sample, params: cell, queries, update: update.value,
+      const row = {stage, sample, queryParams, updateParams: cell, queries, update: update.value,
         updateSharedByProducers: queries.length > 1,
-        note: 'Both query producers return the same exact update arguments. One separately measured update validates those bytes.'};
+        note: 'All query producers return the same exact update arguments. Query and update windows are execution choices; one separately measured update validates those bytes.'};
       await addRow(row);
-      console.log(`${stage} b${cell.digitBits}/t${cell.challengeBits}/W${cell.windowBits}: ` +
+      console.log(`${stage} b${cell.digitBits}/t${cell.challengeBits}/queryW${queryParams.windowBits}/updateW${cell.windowBits}: ` +
         queries.map(query => `${query.prover} query${query.instructions}`).join(' ') + ` update${row.update.instructions} proof${first.reply.proof_bytes}B`);
       return row;
     }
@@ -223,26 +249,32 @@ export async function main(argv = process.argv.slice(2)) {
       const a = BigInt(left.update.instructions), b = BigInt(right.update.instructions);
       return a < b ? -1 : a > b ? 1 : 0;
     })[0];
-    const bestProver = [...selected.queries].sort((left, right) => {
+    const selectedQueryParams = queryParameters(selected.updateParams, queryWindow, 'selected-best');
+    const queryCandidates = [...primaryRows, ...screenRows].filter(row =>
+      row.queryParams.digitBits === selectedQueryParams.digitBits &&
+      row.queryParams.challengeBits === selectedQueryParams.challengeBits &&
+      row.queryParams.windowBits === selectedQueryParams.windowBits).flatMap(row => row.queries);
+    assert.ok(queryCandidates.length, 'The selected query window must have an observed producer candidate');
+    const bestProver = [...queryCandidates].sort((left, right) => {
       const a = BigInt(left.instructions), b = BigInt(right.instructions); return a < b ? -1 : a > b ? 1 : 0;
     })[0].prover;
     const bestRows = [];
-    for (let sample = 0; sample < samples; sample++) bestRows.push(await paired('selected-best', selected.params, sample, [bestProver]));
+    for (let sample = 0; sample < samples; sample++) bestRows.push(await paired('selected-best', selected.updateParams, sample, [bestProver]));
     const best = bestRows.at(-1), bestQuery = best.queries[0];
     for (const scenario of rejectionCases(bestQuery.reply.accepted, bestQuery.reply.proof, population.incoming)) {
-      const rejected = await call(`reject-${scenario.id}`, UPDATE, updateArgs(scenario.records, scenario.proof, best.params));
-      validateUpdate(rejected.value.reply, best.params, {valid: false});
+      const rejected = await call(`reject-${scenario.id}`, UPDATE, updateArgs(scenario.records, scenario.proof, best.updateParams));
+      validateUpdate(rejected.value.reply, best.updateParams, {valid: false});
       diagnostics.push({scenario: scenario.id, ...rejected.value});
     }
 
     if (opt.profiles === '1') {
       const specs = [
-        {id: 'filter', method: QUERY, args: queryArgs(best.params, 0, true), check: reply => validateQuery(reply, population.accepted, best.params, {filterOnly: true})},
-        {id: 'query', method: QUERY, args: queryArgs(best.params, PROVER_MODES[bestProver]), check: reply => validateQuery(reply, population.accepted, best.params, {proverMode: PROVER_MODES[bestProver]})},
-        {id: 'update', method: UPDATE, args: updateArgs(bestQuery.reply.accepted, bestQuery.reply.proof, best.params), check: reply => validateUpdate(reply, best.params)},
+        {id: 'filter', method: QUERY, queryParams: best.queryParams, args: queryArgs(best.queryParams, 0, true), check: reply => validateQuery(reply, population.accepted, best.queryParams, {filterOnly: true})},
+        {id: 'query', method: QUERY, queryParams: best.queryParams, args: queryArgs(best.queryParams, PROVER_MODES[bestProver]), check: reply => validateQuery(reply, population.accepted, best.queryParams, {proverMode: PROVER_MODES[bestProver]})},
+        {id: 'update', method: UPDATE, updateParams: best.updateParams, args: updateArgs(bestQuery.reply.accepted, bestQuery.reply.proof, best.updateParams), check: reply => validateUpdate(reply, best.updateParams)},
         {id: 'baseline', method: BASELINE, args: baselineArgs, check: reply => validateReply(reply, 100, 'valid', 6, 'public-and-nonce-y')},
       ];
-      for (const spec of specs) {
+      for (const spec of specs.filter(spec => profileKinds.includes(spec.id))) {
         const reference = await call(`profile-${spec.id}-reference`, spec.method, spec.args, {measured: false});
         const captured = await call(`profile-${spec.id}-captured`, spec.method, spec.args, {profiling: true, measured: false});
         spec.check(reference.value.reply); spec.check(captured.value.reply);
@@ -250,7 +282,8 @@ export async function main(argv = process.argv.slice(2)) {
           assert.deepEqual(reference.value.reply.proof, captured.value.reply.proof);
           assert.deepEqual(reference.value.reply.rejected_indices, captured.value.reply.rejected_indices);
         } else assert.deepEqual(reference.value.reply.verified, captured.value.reply.verified);
-        profiles.push({kind: spec.id, reference: reference.value, captured: captured.value,
+        profiles.push({kind: spec.id, queryParams: spec.queryParams ?? null, updateParams: spec.updateParams ?? null,
+          reference: reference.value, captured: captured.value,
           profile: spec.method === QUERY ? queryProfile(captured.raw, QUERY, artifact.receipt.wasmSha256) : profile(captured.raw),
           source: await symbolize(artifact, captured.raw.tracePath, join(output, `source-${spec.id}.json`), opt.symbolize),
           observerInstructionDelta: BigInt(captured.value.instructions) - BigInt(reference.value.instructions)});
@@ -265,15 +298,18 @@ export async function main(argv = process.argv.slice(2)) {
     const baselineSummary = summarizeCalls(baselineCalls), bestSummary = summarizeCalls(bestRows.map(row => row.update));
     const querySummaries = entries => Object.fromEntries(provers.filter(name => entries.some(row => row.queries.some(query => query.prover === name)))
       .map(name => [name, summarizeCalls(entries.flatMap(row => row.queries.filter(query => query.prover === name)))]));
-    const summary = {status: 'PASS', corpusSha256: sha(corpusBytes), primaryParams: primary, selectedParams: best.params,
+    const summary = {status: 'PASS', corpusSha256: sha(corpusBytes), primaryUpdateParams: primary, primaryQueryParams,
+      selectedUpdateParams: best.updateParams, selectedQueryParams: best.queryParams,
       selectedProver: bestProver, physicalQueryRecords: 105, acceptedRecords: 100,
       filterOnly: summarizeCalls(filterCalls), baseline: baselineSummary,
       primary: {queries: querySummaries(primaryRows), update: summarizeCalls(primaryRows.map(row => row.update))},
       selectedBest: {queries: querySummaries(bestRows), update: bestSummary},
-      screen: screenRows.map(row => ({params: row.params, queries: row.queries.map(query => ({prover: query.prover,
+      screen: screenRows.map(row => ({queryParams: row.queryParams, updateParams: row.updateParams,
+        queries: row.queries.map(query => ({prover: query.prover,
         instructions: query.instructions, bodyInstructions: query.reply.body_instructions,
         filterInstructions: query.reply.filter_instructions, proofInstructions: query.reply.proof_instructions,
-        workspaceBytes: query.reply.workspace_bytes, hostMillisDiagnostic: query.hostMillis})),
+        workspaceBytes: query.reply.workspace_bytes, workspaceAffines: query.reply.workspace_affines,
+        workspaceEncodings: query.reply.workspace_encodings, hostMillisDiagnostic: query.hostMillis})),
         updateInstructions: row.update.instructions, updateBodyInstructions: row.update.reply.body_instructions,
         proofBytes: row.queries[0].reply.proof_bytes})),
       completeUpdateMedianRatio: Number(BigInt(bestSummary.whole.median)) / Number(BigInt(baselineSummary.whole.median)),

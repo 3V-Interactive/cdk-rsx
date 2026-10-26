@@ -4,8 +4,10 @@ The benchmark records actual execution charges with the locally selected
 PocketIC binary. Source reading explains those charges; it does not qualify an
 unrun algorithm or another server. This note was checked on 25 October 2026.
 No throughput or instruction result is inferred from compilation or native tests.
+The ordinary-query write path was additionally measured on 26 October 2026 in
+the [query/write control](benchmarks/2026-10-26-query-write-fees.md).
 
-The qualified executable `/home/devbox/.local/bin/pocket-ic` reports
+The qualified executable reports
 `pocket-ic-server 16.1.0`, SHA-256
 `6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6`.
 Its standalone catalog identity is
@@ -14,11 +16,14 @@ Its standalone catalog identity is
 starting a server; `pocket-ic explain --rule ic.memory.heap.access.v1` narrows it.
 The runner pins the executable hash and saves the catalog bytes and hash for
 each new owned session. Its actual subnet configuration remains distinct from
-compiled source defaults.
+compiled source defaults. The default executable path can be replaced by other
+work; select a verified copy matching this hash rather than assuming that path
+still identifies the qualified binary.
 
-The local IC checkout is `/srv/shared/ic`, HEAD
-`ee8086a9773725fd1058832a9400297cf0990112` with working-tree changes. The files
-below matched the hashes embedded in this binary's runtime-rule excerpts:
+The original source review used `/srv/shared/ic` at HEAD
+`ee8086a9773725fd1058832a9400297cf0990112` with working-tree changes. The file
+hashes below, rather than a later checkout HEAD, identify the reviewed runtime
+excerpts embedded in the qualified binary:
 
 | Source | SHA-256 |
 | --- | --- |
@@ -35,8 +40,9 @@ application default 5000 instructions per OS page:
 | Event in one physical execution | Instructions |
 | --- | ---: |
 | First native access to a 64 KiB region, by read or write | 80,000 |
-| First dirtying of that region | Additional 80,000 |
-| First write to an untouched region | 160,000 total |
+| First dirtying when modification tracking is enabled | Additional 80,000 |
+| Update: first write to an untouched region | 160,000 total |
+| Ordinary query: first write to an untouched region | 80,000 total |
 | Later accesses/writes of the same kind in that execution | No additional region fee |
 
 This is not 160,000 per allocation or per read/write pair. A 4 KiB allocation
@@ -45,8 +51,12 @@ serialization and host copies can open the region before the algorithm. Allocato
 placement changes can move first-fault attribution without removing its fee.
 Every new update/callback/query has a new tracking epoch. DTS pauses/resumes
 preserve the physical execution's epoch. A previous message's warmup does not
-make later-message pages free. Queries do not offer the same dirty-tracking
-evidence as replicated updates, so primary timing uses updates.
+make later-message pages free. Ordinary queries select modification tracking
+`Ignore`: their first read or write maps the region readable/writable and debits
+access only. Normal store and bulk-memory instructions still count. Composite
+queries use a different tracking path; do not generalize this rule to them.
+Query measurements require an actual completed query trace, not a cached reply,
+and keep query instructions separate from replicated update instructions.
 
 Stable reads have an additional distinction: an entirely untouched range of
 4 KiB stable bytemap granules can use `stable_read_first_access` and copy from

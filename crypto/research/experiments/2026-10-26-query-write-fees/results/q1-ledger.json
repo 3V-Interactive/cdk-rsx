@@ -1,0 +1,171 @@
+{
+  "method": "q1",
+  "mode": "nonreplicated-query",
+  "stores": 1,
+  "sender": "bzw25-z44xo-ct4e2-qtbze-p6zsf-udgin-4etby-l3ylv-5pts5-bsn6h-dae",
+  "instructions": "80510",
+  "pageInstructions": "80000",
+  "ledger": {
+    "static_instructions": "10",
+    "dynamic_instructions": "0",
+    "api_instructions": "500",
+    "stable_api_instructions": "0",
+    "heap_page_instructions": "80000",
+    "stable_page_instructions": "0",
+    "other_known_instructions": "0",
+    "raw_instructions": "80510",
+    "reported_instructions": "80510",
+    "adjustment": "0",
+    "adjustment_reason": "",
+    "unexplained_instructions": "0",
+    "reconciled": true
+  },
+  "pageCharges": [
+    {
+      "memory": "heap",
+      "region_index": "1",
+      "kind": "access",
+      "instructions": "80000",
+      "native_pc": "140185763410105",
+      "module_offset": "992",
+      "origin_id": 2,
+      "origin_evidence": "native_fault_pc"
+    }
+  ],
+  "memoryRules": [
+    {
+      "rule_id": "ic.memory.heap.access.v1",
+      "events": "1",
+      "instructions": "80000"
+    }
+  ],
+  "cycles": {
+    "before": "9999971540000",
+    "after": "9999971540000",
+    "debit": "0"
+  },
+  "accessedPages": [
+    [
+      "1",
+      "2"
+    ]
+  ],
+  "dirtyPages": [],
+  "dirtyPagesTracked": false,
+  "attempt": {
+    "attempt_id": "1",
+    "status": "completed",
+    "slice_count": "1",
+    "total_round_instructions": "80510",
+    "slices": [
+      {
+        "slice_index": "0",
+        "event": "finished",
+        "instructions": "80510",
+        "instruction_kind": "round_instructions"
+      }
+    ],
+    "slice_details_truncated": false,
+    "memory_details_available": true,
+    "instructions_available": true
+  },
+  "disposition": {
+    "logical_execution_id": "1",
+    "state": "not_applicable",
+    "reason": "Non-replicated query or inspection state is never committed to replicated canister state"
+  },
+  "moduleHash": "0fcf227fbc966a1c0ea255e42be135823e443f4ad687c11aa65fc20d1fd17758",
+  "tracePath": "/dev/shm/newstack-schnorr-radix-20261026/query-write-control/results/traces/q1/trace.json.gz",
+  "profile": {
+    "sequence": "0",
+    "instructions": "80510",
+    "ledger": {
+      "static_instructions": "10",
+      "dynamic_instructions": "0",
+      "api_instructions": "500",
+      "stable_api_instructions": "0",
+      "heap_page_instructions": "80000",
+      "stable_page_instructions": "0",
+      "other_known_instructions": "0",
+      "raw_instructions": "80510",
+      "reported_instructions": "80510",
+      "adjustment": "0",
+      "adjustment_reason": "",
+      "unexplained_instructions": "0",
+      "reconciled": true
+    },
+    "blocks": [
+      {
+        "block_id": "0",
+        "function_index": 1,
+        "body_offset": "1",
+        "end_body_offset": "17",
+        "operator_ordinal": "0",
+        "weight": "10",
+        "entry_weight": "1",
+        "hits": "1",
+        "instructions": "10"
+      }
+    ],
+    "dynamicCharges": [],
+    "rules": [
+      {
+        "rule_id": "ic.api.base.v1",
+        "events": "1",
+        "instructions": "500"
+      },
+      {
+        "rule_id": "ic.memory.heap.access.v1",
+        "events": "1",
+        "instructions": "80000"
+      },
+      {
+        "rule_id": "ic.wasm.function_entry.v1",
+        "events": "1",
+        "instructions": "1"
+      },
+      {
+        "rule_id": "ic.wasm.static.v1",
+        "events": "1",
+        "instructions": "9"
+      }
+    ],
+    "apiCalls": [
+      {
+        "api": "msg_reply",
+        "calls": "1",
+        "base_instructions": "500",
+        "byte_instructions": "0",
+        "direct_instructions": "0"
+      }
+    ],
+    "pageCharges": [
+      {
+        "memory": "heap",
+        "region_index": "1",
+        "kind": "access",
+        "instructions": "80000",
+        "native_pc": "140185763410105",
+        "module_offset": "992",
+        "origin_id": 2,
+        "origin_evidence": "native_fault_pc"
+      }
+    ],
+    "limitations": [
+      "Block totals allocate prepaid IC charges; they do not count executed operators.",
+      "Stacks contain bounded physical Wasm frames; Rust source and inline frames require matching external artifacts. Unmapped operation origins remain unavailable.",
+      "Physical attempts retain observed debits across DTS slices; aborted attempts may lack guest memory-page sets. Slice round accounting is separate from this guest ledger."
+    ],
+    "truncated": false,
+    "pageDetailsTruncated": false,
+    "stackDetailsTruncated": false,
+    "stackAttribution": "complete",
+    "capturedStacks": 2,
+    "capturedStackCharges": 3,
+    "stackScope": "Bounded physical Wasm stack attribution only; partial stack details do not omit the complete reconciled instruction/block/API/page ledger. Raw bounded stack evidence remains in the trace.",
+    "moduleHash": "0fcf227fbc966a1c0ea255e42be135823e443f4ad687c11aa65fc20d1fd17758",
+    "moduleOriginMapTruncated": false,
+    "moduleOriginMapUnavailable": false,
+    "sourceScope": "Non-replicated query complete charge ledger; bounded physical source stacks retain separate completeness."
+  }
+}
