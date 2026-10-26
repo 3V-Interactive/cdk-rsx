@@ -2,7 +2,7 @@
 
 `radix.mjs` measures the experimental protocol described in
 [query-batch-hints](../research/query-batch-hints.md). A real query independently
-checks 105 distinct incoming BIP340 records with checked P/R hints. Records 100–104
+checks 105 incoming BIP340 records with distinct messages/nonces and checked P/R hints. Records 100–104
 have a changed message and false signature equations while retaining canonical
 signature and point bytes. The query returns the exact 100 accepted full records,
 rejected input indices and a canonical radix certificate. An update receives all
@@ -18,15 +18,59 @@ node crypto/bench/radix.mjs \
   --artifact /absolute/fresh-artifact \
   --out /absolute/fresh-results \
   --pocket-ic /absolute/qualified-pocket-ic \
+  --population distinct --variant current \
   --samples 3 --primary 16,128,7 --query-window 6 --screen 1 --profiles 1
 ```
 
-`--help` lists all options. `--corpus PATH` reuses an archived
-`schnorr-wire-v1` corpus's first 100 exact
-records, including the R13 control corpus; five fresh records are appended if it
-contains only 100. A new corpus uses the existing independent Noble generator at
-105. Both inputs and every expected verdict are checked before starting the
-server. `--corpus-only` performs this step without an artifact or server.
+`--help` lists all options. `--population` selects an explicit signer contract:
+
+| Population | Accepted key multiplicities | Accepted unique keys | Incoming unique keys |
+| --- | --- | ---: | ---: |
+| `distinct` | 100 keys with one record each | 100 | 105 |
+| `ten-shared` | One key signs ten records, 90 other keys sign one each | 91 | 96 |
+| `ten-groups` | Ten keys sign ten records each | 10 | 15 |
+| `same-key` | One key signs all 100 records; diagnostic | 1 | 6 |
+
+Every accepted cohort has 100 distinct 32-byte messages, signatures and nonce
+points. The five extra records use separate signer keys and distinct messages
+and nonces. Only their messages change in the actual query, producing five
+well-formed false equations. The host verifies the real signer multiplicities,
+all point hints, every signature and every expected query verdict. A mixed-key
+population cannot be relabelled as `distinct`.
+
+`--corpus-only` writes the selected `schnorr-radix-corpus-v1` corpus and its exact
+contract without an artifact or server. `--corpus PATH --population NAME`
+reverifies and reuses those records for comparisons. A standard
+`schnorr-wire-v1` corpus is also an explicit input for `distinct`, preserving its
+first 100 records exactly and appending five extras when necessary. It does not
+supply either repeated-key contract. The default seed and distinct control retain
+the original byte-identical corpus and independent proof.
+
+For a fast old/new comparison, first create one corpus directory per population:
+
+```sh
+for population in distinct ten-shared ten-groups; do
+  node crypto/bench/radix.mjs --population "$population" --corpus-only \
+    --screen 0 --out "/absolute/new-corpora/$population"
+done
+```
+
+Reuse each `generated-corpus.json` on the old artifact with `--variant current`
+and on the candidate artifact with `--variant current` or `--variant fast`, always
+using a fresh output directory. The focused measurement flags are:
+
+```sh
+--population ten-shared --corpus /absolute/new-corpora/ten-shared/generated-corpus.json \
+--samples 1 --screen 0 --profiles 0 --provers four-columns \
+--primary 16,128,7 --query-window 6
+```
+
+`current` selects `fresh_schnorr_radix_query`/`fresh_schnorr_radix_verify`;
+`fast` selects the explicit `fresh_schnorr_radix_fast_query`/`fresh_schnorr_radix_fast_verify`
+candidate pair and requires an artifact exposing both methods. The ordinary
+backend 6 update remains a matched control. The variant, endpoint names, actual
+population contract, exact request hashes and logical counts appear in receipts
+and summaries. Every mode still sends all original records and coordinate hints.
 
 The host independently reconstructs every radix proof with OpenSSL SHA256 and
 ChaCha20 plus Noble point arithmetic. It recomputes the ordered transcript,
@@ -97,7 +141,11 @@ real-time IC latency promises. Query and update cycle snapshots remain separate.
 
 The runner also submits tampered/truncated proofs, reordered valid records,
 changed messages and a well-formed invalid record to the update. Every case must
-reject. Optional matched reference/profile calls retain complete block/API/page
+reject. Repeated-key populations also corrupt a later occurrence's public-Y hint
+with another key's canonical even Y. The update must reject it, and a filter-only
+query must still check all 105 records, returning exactly 99 accepted records and
+the precise extra rejected index/error. These diagnostics are separate from the
+100-record primary statistics. Optional matched reference/profile calls retain complete block/API/page
 ledgers and source attribution with separate stack completeness. All request and
 response `.wire` files, the corpus, exact artifact/server/host receipts and raw
 compressed traces remain in the fresh result directory. A failure preserves
@@ -108,5 +156,5 @@ They do not establish an unconditional 128/160-bit noninteractive security claim
 or replace a cryptographic review. Host tests run without a server:
 
 ```sh
-node --test crypto/bench/radix-vectors.test.mjs crypto/bench/radix-query-profile.test.mjs crypto/bench/radix-proof-oracle.test.mjs crypto/bench/radix-offchain.test.mjs
+node --test crypto/bench/radix-*.test.mjs crypto/bench/artifacts.test.mjs crypto/bench/schnorr-wire-vectors.test.mjs
 ```

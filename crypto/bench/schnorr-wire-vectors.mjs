@@ -20,23 +20,49 @@ export function evenY(xHex) {
   return hex32(schnorr.utils.lift_x(number(xHex)).toAffine().y);
 }
 
+export function makeSchnorrRecord(seed, keyIndex, messageIndex) {
+  assert.ok(Number.isInteger(keyIndex) && keyIndex >= 0 && Number.isInteger(messageIndex) && messageIndex >= 0);
+  const secret = bytes(hex32(number(hash(`${seed}/secret/${keyIndex}`).toString('hex')) % (ORDER - 1n) + 1n));
+  const message = hash(`${seed}/message/${messageIndex}`);
+  const aux = hash(`${seed}/aux/${keyIndex}/${messageIndex}`);
+  const publicKey = Buffer.from(schnorr.getPublicKey(secret)).toString('hex');
+  const signature = Buffer.from(schnorr.sign(message, secret, aux)).toString('hex');
+  assert.equal(schnorr.verify(bytes(signature), message, bytes(publicKey)), true);
+  return {publicX: publicKey, message: message.toString('hex'), signature,
+    publicY: evenY(publicKey), nonceY: evenY(signature.slice(0, 64))};
+}
+
 export function makeCorpus(count, seed = 'schnorr-wire-2026-10-25') {
   assert.ok(Number.isInteger(count) && count >= 1 && count <= 500);
-  const make = (keyIndex, messageIndex) => {
-    const secret = bytes(hex32(number(hash(`${seed}/secret/${keyIndex}`).toString('hex')) % (ORDER - 1n) + 1n));
-    const message = hash(`${seed}/message/${messageIndex}`);
-    const aux = hash(`${seed}/aux/${keyIndex}/${messageIndex}`);
-    const publicKey = Buffer.from(schnorr.getPublicKey(secret)).toString('hex');
-    const signature = Buffer.from(schnorr.sign(message, secret, aux)).toString('hex');
-    assert.equal(schnorr.verify(bytes(signature), message, bytes(publicKey)), true);
-    return {publicX: publicKey, message: message.toString('hex'), signature,
-      publicY: evenY(publicKey), nonceY: evenY(signature.slice(0, 64))};
-  };
-  const distinct = Array.from({length: count}, (_, i) => make(i, i));
-  const oneKey = Array.from({length: count}, (_, i) => make(0, i));
+  const distinct = Array.from({length: count}, (_, i) => makeSchnorrRecord(seed, i, i));
+  const oneKey = Array.from({length: count}, (_, i) => makeSchnorrRecord(seed, 0, i));
   return {schema: 'schnorr-wire-v1', signer: '@noble/curves1.9.7 Schnorr BIP340', messageBytes: 32,
     seed, populations: [{id: 'many-keys-distinct', records: distinct},
       {id: 'one-key-distinct', records: oneKey}, {id: 'same-tuple', records: Array(count).fill(distinct[0])}]};
+}
+
+export function validateSchnorrRecords(rows) {
+  assert.ok(Array.isArray(rows) && rows.length);
+  const keys = new Map(), messages = new Set(), sigs = new Set(), nonces = new Set(), tuples = new Set();
+  for (const row of rows) {
+    for (const key of ['publicX', 'message', 'publicY', 'nonceY']) assert.match(row[key], /^[0-9a-f]{64}$/);
+    assert.match(row.signature, /^[0-9a-f]{128}$/);
+    for (const [xHex, yHex] of [[row.publicX, row.publicY], [row.signature.slice(0, 64), row.nonceY]]) {
+      const x = number(xHex), y = number(yHex);
+      assert.ok(x < FIELD && y < FIELD && (y & 1n) === 0n);
+      assert.equal(y * y % FIELD, (x * x % FIELD * x + 7n) % FIELD);
+      assert.equal(evenY(xHex), yHex);
+    }
+    assert.ok(number(row.signature.slice(64)) < ORDER);
+    assert.equal(schnorr.verify(bytes(row.signature), bytes(row.message), bytes(row.publicX)), true,
+      'Independent noble BIP340 reverification of every selected record');
+    keys.set(row.publicX, (keys.get(row.publicX) ?? 0) + 1);
+    messages.add(row.message); sigs.add(row.signature); nonces.add(row.signature.slice(0, 64));
+    tuples.add(row.publicX + row.message + row.signature + row.publicY + row.nonceY);
+  }
+  return {records: rows.length, uniquePublicKeys: keys.size, uniqueMessages: messages.size,
+    uniqueSignatures: sigs.size, uniqueNonces: nonces.size, uniqueTuples: tuples.size,
+    keyMultiplicities: [...keys.values()].sort((a, b) => b - a)};
 }
 
 export function validateCorpus(corpus, count, selected = ['many-keys-distinct']) {
@@ -45,25 +71,10 @@ export function validateCorpus(corpus, count, selected = ['many-keys-distinct'])
   assert.equal(new Set(corpus.populations.map(p => p.id)).size, corpus.populations.length);
   for (const id of selected) {
     const pop = corpus.populations.find(p => p.id === id); assert.ok(pop && pop.records.length >= count);
-    const keys = new Set(), messages = new Set(), sigs = new Set(), tuples = new Set();
-    for (const row of pop.records.slice(0, count)) {
-      for (const key of ['publicX', 'message', 'publicY', 'nonceY']) assert.match(row[key], /^[0-9a-f]{64}$/);
-      assert.match(row.signature, /^[0-9a-f]{128}$/);
-      for (const [xHex, yHex] of [[row.publicX, row.publicY], [row.signature.slice(0, 64), row.nonceY]]) {
-        const x = number(xHex), y = number(yHex);
-        assert.ok(x < FIELD && y < FIELD && (y & 1n) === 0n);
-        assert.equal(y * y % FIELD, (x * x % FIELD * x + 7n) % FIELD);
-        assert.equal(evenY(xHex), yHex);
-      }
-      assert.ok(number(row.signature.slice(64)) < ORDER);
-      assert.equal(schnorr.verify(bytes(row.signature), bytes(row.message), bytes(row.publicX)), true,
-        'Independent noble BIP340 reverification of every selected record');
-      keys.add(row.publicX); messages.add(row.message); sigs.add(row.signature);
-      tuples.add(row.publicX + row.message + row.signature + row.publicY + row.nonceY);
-    }
-    if (id === 'many-keys-distinct') {assert.equal(keys.size, count); assert.equal(messages.size, count); assert.equal(sigs.size, count);}
-    else if (id === 'one-key-distinct') {assert.equal(keys.size, 1); assert.equal(messages.size, count); assert.equal(sigs.size, count);}
-    else {assert.equal(id, 'same-tuple'); assert.equal(keys.size, 1); assert.equal(tuples.size, 1);}
+    const stats = validateSchnorrRecords(pop.records.slice(0, count));
+    if (id === 'many-keys-distinct') {assert.equal(stats.uniquePublicKeys, count); assert.equal(stats.uniqueMessages, count); assert.equal(stats.uniqueSignatures, count);}
+    else if (id === 'one-key-distinct') {assert.equal(stats.uniquePublicKeys, 1); assert.equal(stats.uniqueMessages, count); assert.equal(stats.uniqueSignatures, count);}
+    else {assert.equal(id, 'same-tuple'); assert.equal(stats.uniquePublicKeys, 1); assert.equal(stats.uniqueTuples, 1);}
   }
 }
 
