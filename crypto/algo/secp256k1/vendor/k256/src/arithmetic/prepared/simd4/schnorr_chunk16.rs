@@ -10,6 +10,51 @@ use elliptic_curve::group::prime::PrimeCurveAffine;
 mod transposed;
 use transposed::{LanePlan, Rows};
 
+// Canonical X plus Y parity uniquely identifies a finite typed secp256k1
+// point, including arbitrary odd/lazily negated public points. Wasm reads the
+// already normalized radix26 X directly; the native model uses canonical bytes.
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct PublicKeyId {
+    #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
+    x: [u32; 10],
+    #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
+    x: [u8; 32],
+    odd: bool,
+}
+
+impl PublicKeyId {
+    const ZERO: Self = Self {
+        #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
+        x: [0; 10],
+        #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
+        x: [0; 32],
+        odd: false,
+    };
+
+    fn new(point: &AffinePoint) -> Self {
+        Self {
+            #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
+            x: point.x.public_verification_limbs26(),
+            #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
+            x: point.x.to_bytes().into(),
+            odd: bool::from(point.y.is_odd()),
+        }
+    }
+
+    // The fingerprint only chooses a probe slot; the complete ID decides
+    // equality, so even deliberate collisions cannot merge distinct keys.
+    fn slot(&self) -> usize {
+        #[cfg(all(target_arch = "wasm64", not(debug_assertions)))]
+        let (first, last) = (self.x[0], self.x[9]);
+        #[cfg(not(all(target_arch = "wasm64", not(debug_assertions))))]
+        let (first, last) = (
+            u32::from_le_bytes(self.x[..4].try_into().unwrap()),
+            u32::from_le_bytes(self.x[28..].try_into().unwrap()),
+        );
+        (first ^ last.rotate_left(11) ^ self.odd as u32) as usize & 31
+    }
+}
+
 // Only fresh factory or immutable G-table entries enter here. Public P is
 // normalized once below; every other Q coordinate comes from a field product
 // and existing factory normalization. Thus all coordinates have magnitude one,
@@ -34,8 +79,9 @@ fn unit_table_affine(point: &AffinePoint) -> PublicSimdAffine {
 }
 
 /// Caller-owned scratch for up to sixteen independent equations. Every chunk
-/// rebuilds all admitted Q tables, digits and accumulator rows. No table, key,
-/// point or successful result from a previous chunk/call is reused.
+/// rebuilds one Q table per distinct admitted public point, plus every row's
+/// digits and accumulator. No table, key, point or successful result from a
+/// previous chunk/call is reused.
 pub struct PublicSchnorrChunkWorkspace {
     tables: PackedNativeVerificationBatchWorkspace<16>,
     digits: [Digits; 16],
@@ -69,6 +115,25 @@ impl PublicSchnorrChunkWorkspace {
         equations: &[PublicSchnorrSimdEquation],
         output: &mut [bool],
     ) -> bool {
+        self.verify_fresh_tables::<true>(equations, output)
+    }
+
+    /// Scientific control rebuilding a separate Q table for every equation.
+    /// Validation, independent digits, scheduling and final comparisons match
+    /// `verify_fresh_g12`; no table or successful verdict is retained.
+    pub fn verify_fresh_g12_reference(
+        &mut self,
+        equations: &[PublicSchnorrSimdEquation],
+        output: &mut [bool],
+    ) -> bool {
+        self.verify_fresh_tables::<false>(equations, output)
+    }
+
+    fn verify_fresh_tables<const INTERN: bool>(
+        &mut self,
+        equations: &[PublicSchnorrSimdEquation],
+        output: &mut [bool],
+    ) -> bool {
         let len = equations.len();
         if len > 16 || output.len() < len {
             return false;
@@ -78,6 +143,10 @@ impl PublicSchnorrChunkWorkspace {
         }
         self.tables.begin();
         self.rows = Rows::identity();
+        let mut table_indices = [0u8; 16];
+        let mut keys = [PublicKeyId::ZERO; 16];
+        let mut slots = [0u8; 32];
+        let mut unique = 0;
         for (index, equation) in equations.iter().enumerate() {
             let public = if bool::from(equation.public.is_identity()) {
                 AffinePoint::GENERATOR
@@ -87,11 +156,34 @@ impl PublicSchnorrChunkWorkspace {
             // Preserve arbitrary typed affine inputs, including lazy negation;
             // only this once-per-record boundary feeds the private unit table.
             let public = AffinePoint::new(public.x.normalize(), public.y.normalize());
-            let key = crate::PublicKey::from_affine(public).unwrap();
-            assert!(
-                self.tables.push_public_key(&key),
-                "prechecked bounded chunk"
-            );
+            let append = if INTERN {
+                let key = PublicKeyId::new(&public);
+                let mut slot = key.slot();
+                loop {
+                    if slots[slot] == 0 {
+                        keys[unique] = key;
+                        slots[slot] = (unique + 1) as u8;
+                        table_indices[index] = unique as u8;
+                        unique += 1;
+                        break true;
+                    }
+                    let existing = usize::from(slots[slot] - 1);
+                    if keys[existing] == key {
+                        table_indices[index] = existing as u8;
+                        break false;
+                    }
+                    slot = (slot + 1) & 31;
+                }
+            } else {
+                true
+            };
+            if append {
+                let key = crate::PublicKey::from_affine(public).unwrap();
+                assert!(
+                    self.tables.push_public_key(&key),
+                    "prechecked bounded chunk"
+                );
+            }
             self.digits[index] = Digits::new(equation);
         }
         self.tables.finish();
@@ -123,7 +215,12 @@ impl PublicSchnorrChunkWorkspace {
                     let point = if term < 2 {
                         generator_wide::public_generator_point(2 * odd + term)
                     } else {
-                        &self.tables.table(index).unwrap().points[8 * (term - 2) + odd]
+                        let table = if INTERN {
+                            usize::from(table_indices[index])
+                        } else {
+                            index
+                        };
+                        &self.tables.table(table).unwrap().points[8 * (term - 2) + odd]
                     };
                     indices[count] = index;
                     points[count] = unit_table_affine(point);
@@ -181,3 +278,7 @@ impl PublicSchnorrChunkWorkspace {
         self.rows.scatter(&plan, &result);
     }
 }
+
+#[cfg(test)]
+#[path = "schnorr_chunk16/intern_tests.rs"]
+mod intern_tests;
