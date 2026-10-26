@@ -168,3 +168,17 @@ wall time, simulated IC throughput and finished-entry instructions remain
 separate measures. Three host artifact-boundary tests and classification of all
 three actual baseline manifests pass; actual full-run checks remain pending
 an exclusive benchmark window.
+
+
+The first actual RRT launch attempt stopped before creating an output directory
+or PocketIC server: the generalized direct-dependency guard compared the local
+`file:vendor/dcid` requirement literally with version `0.1.0`. The follow-up
+strictly checks file dependencies against their frozen package metadata/version,
+complete package file set and exact bytes, and pins source and installed inputs
+for the run. Nested `node_modules` installations are separate npm dependency
+boundaries; extra or altered files within package source still reject. Five
+fixtures cover the file requirement, changed version, changed code, unexpected
+package file and nested dependency boundary. Both real baseline and integrated
+candidate dependency sets pass the corrected guard. Registry dependencies still
+require their exact declared version. This is a host preflight correction and
+changes no canister/runtime behavior.

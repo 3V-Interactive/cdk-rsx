@@ -27,20 +27,47 @@ def records(value):
             yield from records(child)
 
 
+def dependency_inputs(package, name, wanted):
+    """Pin an exact registry version or the complete frozen local package."""
+    metadata = (package / "node_modules" / name / "package.json").resolve()
+    assert metadata.is_file(), f"install or link pinned {name} in {package}; do not use Bun auto-install"
+    installed = json.loads(metadata.read_text())
+    assert installed["name"] == name, f"installed package name differs: {name}"
+    entry = {"name": name, "version": installed["version"],
+             "path": str(metadata), "sha256": digest(metadata)}
+    if wanted.startswith("file:"):
+        expected = (package / wanted.removeprefix("file:")).resolve(strict=True)
+        expected_metadata = json.loads((expected / "package.json").read_text())
+        assert expected_metadata["name"] == name, f"local package name differs: {name}"
+        assert installed["version"] == expected_metadata["version"], f"local package version differs: {name}"
+        def package_files(root):
+            # npm installs nested dependencies separately from package source.
+            return {path.relative_to(root): path for path in root.rglob("*")
+                    if path.is_file() and path.relative_to(root).parts[0] != "node_modules"}
+        source_files = package_files(expected)
+        installed_files = package_files(metadata.parent)
+        assert source_files.keys() == installed_files.keys(), f"local package file set differs: {name}"
+        inputs = {}
+        for relative, source_file in sorted(source_files.items()):
+            actual_file = installed_files[relative]
+            assert source_file.read_bytes() == actual_file.read_bytes(), f"local package content differs: {name}/{relative}"
+            for path in (source_file, actual_file):
+                inputs[str(path)] = {"path": str(path), "sha256": digest(path)}
+        entry["local_source"] = str(expected)
+        entry["inputs"] = list(inputs.values())
+    else:
+        assert installed["version"] == wanted, f"{name}: installed {installed['version']}, expected {wanted}"
+    return entry
+
+
 def host_dependencies(source):
     """Reject Bun cache fallback before creating any canisters."""
     installed = []
     for relative in ("rrt/bench/fourcans-rsx", "rrt/bench/chat-rsx", "tests/pocketic"):
         package = source / relative
         wanted = json.loads((package / "package.json").read_text())["dependencies"]
-        for name in wanted:
-            metadata = package / "node_modules" / name / "package.json"
-            assert metadata.is_file(), f"install or link pinned node_modules in {package}; do not use Bun auto-install"
-            metadata = metadata.resolve()
-            version = json.loads(metadata.read_text())["version"]
-            assert version == wanted[name], f"{relative}: installed {name} {version}, expected {wanted[name]}"
-            installed.append({"package": relative, "name": name, "version": version,
-                              "path": str(metadata), "sha256": digest(metadata)})
+        for name, requirement in wanted.items():
+            installed.append({"package": relative, **dependency_inputs(package, name, requirement)})
     return installed
 
 
@@ -70,8 +97,9 @@ def main():
     for path, expected in pinned.items():
         assert digest(path) == expected, f"changed build input/output: {path}"
     pinned[str(manifest_path)] = digest(manifest_path)
-    for row in dependencies:
-        pinned[row["path"]] = row["sha256"]
+    for dependency in dependencies:
+        for row in records(dependency):
+            pinned[row["path"]] = row["sha256"]
     # The benchmark archives these exact source bytes. Keep both compile inputs
     # and its complete host harness fixed through final maintenance inspection.
     for directory in ("rrt/bench/fourcans-rsx/bench", "rrt/bench/fourcans-rsx/support",
