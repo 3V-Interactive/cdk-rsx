@@ -197,6 +197,7 @@ name = "hrrt-wasm"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "cdk-rsx-platform",
  "cdk-rsx-wasm",
  "serde_json",
  "wasm-encoder",
