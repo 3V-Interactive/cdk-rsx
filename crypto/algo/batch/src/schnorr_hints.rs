@@ -36,12 +36,12 @@ pub enum HintValidation {
 
 fn checked_lift(x: &[u8; 32], y: &[u8], validation: HintValidation) -> Option<AffinePoint> {
     let y: &[u8; 32] = y.try_into().ok()?;
-    if y[31] & 1 != 0 {
-        return None;
-    }
     match validation {
         HintValidation::DirectField => k256::public_schnorr_lift_even_with_y(x, y),
         HintValidation::Sec1 => {
+            if y[31] & 1 != 0 {
+                return None;
+            }
             let mut encoded = [0; 65];
             encoded[0] = 4;
             encoded[1..33].copy_from_slice(x);
@@ -71,19 +71,33 @@ pub(super) fn points(
 ) -> Result<(AffinePoint, Option<AffinePoint>), Error> {
     let public: &[u8; 32] = item.item.public_key.try_into().unwrap();
     let r: &[u8; 32] = item.item.signature[..32].try_into().unwrap();
-    if U256::from_be_slice(public) >= crate::FIELD_P {
-        return Err(Error::Input(crate::Error::PublicKey(i)));
-    }
-    let p = checked_lift(public, item.public_y, validation).ok_or(Error::PublicY(i))?;
-    if U256::from_be_slice(r) >= crate::FIELD_P {
-        return Err(Error::Input(crate::Error::Signature(i)));
-    }
+    // The checked lift already rejects noncanonical field coordinates. Only a
+    // failed lift needs the extra range comparison to retain the distinction
+    // between malformed original x bytes and an invalid coordinate hint.
+    let p = checked_lift(public, item.public_y, validation).ok_or_else(|| {
+        if U256::from_be_slice(public) >= crate::FIELD_P {
+            Error::Input(crate::Error::PublicKey(i))
+        } else {
+            Error::PublicY(i)
+        }
+    })?;
     let r_point = match item.nonce_y {
-        Some(y) => Some(checked_lift(r, y, validation).ok_or(Error::NonceY(i))?),
+        Some(y) => Some(checked_lift(r, y, validation).ok_or_else(|| {
+            if U256::from_be_slice(r) >= crate::FIELD_P {
+                Error::Input(crate::Error::Signature(i))
+            } else {
+                Error::NonceY(i)
+            }
+        })?),
         None if lift_nonce => {
             Some(crate::lift_x(r).ok_or(Error::Input(crate::Error::Signature(i)))?)
         }
-        None => None,
+        None => {
+            if U256::from_be_slice(r) >= crate::FIELD_P {
+                return Err(Error::Input(crate::Error::Signature(i)));
+            }
+            None
+        }
     };
     Ok((p, r_point))
 }
@@ -102,9 +116,10 @@ fn prepare(
     // Valid hints are uniquely fixed by their original canonical x; only the
     // complete standard input transcript determines the established weights.
     let transcript = crate::hash_transcript_items(items.len(), items.iter().map(|item| item.item));
+    let challenge = crate::challenge_prefix();
     for (i, item) in items.iter().enumerate() {
         let (p, r) = points(*item, i, validation, true)?;
-        crate::store_prepared_item(item.item, i, p, r.unwrap(), workspace.terms)
+        crate::store_prepared_item(item.item, i, p, r.unwrap(), workspace.terms, &challenge)
             .map_err(Error::Input)?;
     }
     Ok(transcript)
@@ -160,13 +175,14 @@ pub fn verify_single_with_validation(
     item: HintedItem<'_>,
     validation: HintValidation,
 ) -> Result<bool, Error> {
-    verify_single_at(item, 0, validation)
+    verify_single_at(item, 0, validation, &crate::challenge_prefix())
 }
 
 fn verify_single_at(
     item: HintedItem<'_>,
     i: usize,
     validation: HintValidation,
+    challenge: &k256::sha2::Sha256,
 ) -> Result<bool, Error> {
     crate::validate_items(1, [item.item]).map_err(Error::Input)?;
     let (p, r_point) = points(item, i, validation, false)?;
@@ -174,7 +190,8 @@ fn verify_single_at(
     let s_bytes: [u8; 32] = item.item.signature[32..].try_into().unwrap();
     let s = Option::<Scalar>::from(Scalar::from_repr(s_bytes.into()))
         .ok_or(Error::Input(crate::Error::Signature(i)))?;
-    let e = crate::challenge(
+    let e = crate::challenge_with_prefix(
+        challenge,
         item.item.public_key.try_into().unwrap(),
         r,
         item.item.message,
@@ -220,16 +237,18 @@ pub fn verify_batch_with_fallback(
             | Error::Input(crate::Error::PublicKey(_) | crate::Error::Signature(_)),
         ) => {
             let mut invalid = 0;
+            let challenge = crate::challenge_prefix();
             for (i, item) in items.iter().enumerate() {
-                verdicts[i] = match verify_single_at(*item, i, HintValidation::DirectField) {
-                    Ok(valid) => valid,
-                    Err(
-                        Error::PublicY(_)
-                        | Error::NonceY(_)
-                        | Error::Input(crate::Error::PublicKey(_) | crate::Error::Signature(_)),
-                    ) => false,
-                    Err(error) => return Err(error),
-                };
+                verdicts[i] =
+                    match verify_single_at(*item, i, HintValidation::DirectField, &challenge) {
+                        Ok(valid) => valid,
+                        Err(
+                            Error::PublicY(_)
+                            | Error::NonceY(_)
+                            | Error::Input(crate::Error::PublicKey(_) | crate::Error::Signature(_)),
+                        ) => false,
+                        Err(error) => return Err(error),
+                    };
                 invalid += usize::from(!verdicts[i]);
             }
             Ok(BatchReport {

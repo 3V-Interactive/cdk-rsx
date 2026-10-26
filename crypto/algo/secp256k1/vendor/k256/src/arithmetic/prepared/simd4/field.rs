@@ -51,6 +51,14 @@ impl PublicField4 {
             Word::from(core::array::from_fn(|lane| values[lane].0[i]))
         }))
     }
+    // Borrow coordinates directly from disjoint point slots. The four
+    // references are cheap descriptors; no [PublicSimdPoint;4] is copied.
+    #[inline(always)]
+    pub(super) fn from_lane_refs(values: [&PublicField1; 4]) -> Self {
+        Self(core::array::from_fn(|i| {
+            Word::from(values.map(|value| value.0[i]))
+        }))
+    }
     /// Unpack every lane without canonical encoding or reduction.
     pub fn to_lanes(&self) -> [PublicField1; 4] {
         let limbs = self.0.map(Word::array);
@@ -151,6 +159,11 @@ impl PublicField4 {
     }
     #[inline(always)]
     fn mul_inner(&self, rhs: &Self) -> Self {
+        // Keep masked coefficients and proven-u32 carry values wide until
+        // they become actual output limbs. The scalar schedule narrowed then
+        // immediately zero-extended these 17 intermediates. Each masked value
+        // is <=2^26-1; frozen interval bounds put all four carry values below
+        // 2^32. Retention changes neither value, ordering nor any u64 bound.
         let m = 0x3FFFFFFu64;
         let rr0 = 0x3D10u64;
         let rr1 = 0x400u64;
@@ -190,90 +203,90 @@ impl PublicField4 {
             + a7 * b2
             + a8 * b1
             + a9 * b0;
-        let t9 = (d & m).narrow();
+        let t9 = d & m;
         d >>= 26;
 
         c = a0 * b0;
         d +=
             a1 * b9 + a2 * b8 + a3 * b7 + a4 * b6 + a5 * b5 + a6 * b4 + a7 * b3 + a8 * b2 + a9 * b1;
-        let u0 = (d & m).narrow();
+        let u0 = d & m;
         d >>= 26;
-        c += (u0 * Word::splat(rr0 as u32));
-        let t0 = (c & m).narrow();
+        c += u0 * rr0;
+        let t0 = c & m;
         c >>= 26;
-        c += (u0 * Word::splat(rr1 as u32));
+        c += u0 * rr1;
 
         c += a0 * b1 + a1 * b0;
         d += a2 * b9 + a3 * b8 + a4 * b7 + a5 * b6 + a6 * b5 + a7 * b4 + a8 * b3 + a9 * b2;
-        let u1 = (d & m).narrow();
+        let u1 = d & m;
         d >>= 26;
-        c += (u1 * Word::splat(rr0 as u32));
-        let t1 = (c & m).narrow();
+        c += u1 * rr0;
+        let t1 = c & m;
         c >>= 26;
-        c += (u1 * Word::splat(rr1 as u32));
+        c += u1 * rr1;
 
         c += a0 * b2 + a1 * b1 + a2 * b0;
         d += a3 * b9 + a4 * b8 + a5 * b7 + a6 * b6 + a7 * b5 + a8 * b4 + a9 * b3;
-        let u2 = (d & m).narrow();
+        let u2 = d & m;
         d >>= 26;
-        c += (u2 * Word::splat(rr0 as u32));
-        let t2 = (c & m).narrow();
+        c += u2 * rr0;
+        let t2 = c & m;
         c >>= 26;
-        c += (u2 * Word::splat(rr1 as u32));
+        c += u2 * rr1;
 
         c += a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0;
         d += a4 * b9 + a5 * b8 + a6 * b7 + a7 * b6 + a8 * b5 + a9 * b4;
-        let u3 = (d & m).narrow();
+        let u3 = d & m;
         d >>= 26;
-        c += (u3 * Word::splat(rr0 as u32));
+        c += u3 * rr0;
         let t3 = (c & m).narrow();
         c >>= 26;
-        c += (u3 * Word::splat(rr1 as u32));
+        c += u3 * rr1;
 
         c += a0 * b4 + a1 * b3 + a2 * b2 + a3 * b1 + a4 * b0;
         d += a5 * b9 + a6 * b8 + a7 * b7 + a8 * b6 + a9 * b5;
-        let u4 = (d & m).narrow();
+        let u4 = d & m;
         d >>= 26;
-        c += (u4 * Word::splat(rr0 as u32));
+        c += u4 * rr0;
         let t4 = (c & m).narrow();
         c >>= 26;
-        c += (u4 * Word::splat(rr1 as u32));
+        c += u4 * rr1;
 
         c += a0 * b5 + a1 * b4 + a2 * b3 + a3 * b2 + a4 * b1 + a5 * b0;
         d += a6 * b9 + a7 * b8 + a8 * b7 + a9 * b6;
-        let u5 = (d & m).narrow();
+        let u5 = d & m;
         d >>= 26;
-        c += (u5 * Word::splat(rr0 as u32));
+        c += u5 * rr0;
         let t5 = (c & m).narrow();
         c >>= 26;
-        c += (u5 * Word::splat(rr1 as u32));
+        c += u5 * rr1;
 
         c += a0 * b6 + a1 * b5 + a2 * b4 + a3 * b3 + a4 * b2 + a5 * b1 + a6 * b0;
         d += a7 * b9 + a8 * b8 + a9 * b7;
-        let u6 = (d & m).narrow();
+        let u6 = d & m;
         d >>= 26;
-        c += (u6 * Word::splat(rr0 as u32));
+        c += u6 * rr0;
         let t6 = (c & m).narrow();
         c >>= 26;
-        c += (u6 * Word::splat(rr1 as u32));
+        c += u6 * rr1;
 
         c += a0 * b7 + a1 * b6 + a2 * b5 + a3 * b4 + a4 * b3 + a5 * b2 + a6 * b1 + a7 * b0;
         d += a8 * b9 + a9 * b8;
-        let u7 = (d & m).narrow();
+        let u7 = d & m;
         d >>= 26;
-        c += (u7 * Word::splat(rr0 as u32));
-        let d32 = d.narrow();
+        c += u7 * rr0;
+        let d32 = d;
         let t7 = (c & m).narrow();
         c >>= 26;
-        c += (u7 * Word::splat(rr1 as u32));
+        c += u7 * rr1;
 
         c +=
             a0 * b8 + a1 * b7 + a2 * b6 + a3 * b5 + a4 * b4 + a5 * b3 + a6 * b2 + a7 * b1 + a8 * b0;
-        d = d32.widen() + a9 * b9;
-        let u8 = (d & m).narrow();
+        d = d32 + a9 * b9;
+        let u8 = d & m;
         d >>= 26;
-        c += (u8 * Word::splat(rr0 as u32));
-        let d32 = d.narrow();
+        c += u8 * rr0;
+        let d32 = d;
 
         let r3 = t3;
         let r4 = t4;
@@ -283,21 +296,21 @@ impl PublicField4 {
 
         let r8 = (c & m).narrow();
         c >>= 26;
-        c += (u8 * Word::splat(rr1 as u32));
-        c += (d32 * Word::splat(rr0 as u32)) + t9.widen();
+        c += u8 * rr1;
+        c += d32 * rr0 + t9;
         let r9 = (c & (m >> 4)).narrow();
         c >>= 22;
         c += d * (rr1 << 4);
 
-        d = c * (rr0 >> 4) + t0.widen();
+        d = c * (rr0 >> 4) + t0;
         let r0 = (d & m).narrow();
         d >>= 26;
-        let d32 = d.narrow();
-        d = d32.widen() + c * (rr1 >> 4) + t1.widen();
+        let d32 = d;
+        d = d32 + c * (rr1 >> 4) + t1;
         let r1 = (d & m).narrow();
         d >>= 26;
-        let d32 = d.narrow();
-        d = d32.widen() + t2.widen();
+        let d32 = d;
+        d = d32 + t2;
         let r2 = d.narrow();
 
         Self([r0, r1, r2, r3, r4, r5, r6, r7, r8, r9])

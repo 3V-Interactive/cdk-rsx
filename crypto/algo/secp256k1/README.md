@@ -11,6 +11,20 @@ the caller owns output buffers, optional contexts and bounded batch workspace.
 No IC calls, entropy source, mutable global cache or persistent representation
 is part of the algorithm API.
 
+`verify_fresh_simd4_batch_prehash_with_hints` checks independent ECDSA equations
+in groups of four using the existing Wasm SIMD128 instruction set. It shares
+the public radix-26 field with the [batch crate's Schnorr MSM](../batch/README.md).
+The current field retains paired-wide carries. The Schnorr point layer combines
+indexed gather/scatter, finite-mask fast paths and density-gated checked Z=1
+addition, with public-only radix-32 GLV preparation. These are public
+verification paths; signing and secret arithmetic retain their established
+constant-time implementation. Raw validation, inverse/hint checks, full-width
+coefficients and full failure handling retain their respective API contracts.
+Fresh derived tables and workspace are rebuilt in the call, without a retained
+key or result cache. See [carry](SIMD128-CARRY.md), [marshalling](SIMD128-MARSHAL.md),
+[finite lanes](SIMD128-FINITE.md), [affine pairs](SIMD128-AFFINE-PAIR.md) and
+the [current measured choices](../../best.md) for architecture and qualification.
+
 ECDSA uses exactly 32 prehashed bytes, canonical 33/65-byte compressed/uncompressed
 SEC1 keys and compact 64-byte `r || s` signatures. Signature scalars must satisfy
 `1 <= r,s < n`. Infinity, hybrid encodings, raw coordinates, invalid curve points
@@ -99,7 +113,9 @@ ordinary verification remains a same-artifact control. The native ECDSA verifier
 also exposes an explicit inversion backend for combined native/safegcd trials;
 its default remains the existing Stein inverse.
 
-No API implements probabilistic BIP340/explicit-R batch acceptance or a new MSM.
+Probabilistic BIP340/explicit-R aggregate verification and SIMD Pippenger live
+in the separate [batch crate](../batch/README.md). The independent ECDSA SIMD
+entry point checks every equation and does not use aggregate acceptance.
 
 The separate [fresh Q-window experiment](Q-WINDOW-EXPERIMENT.md) compares Q
 widths three through six with G fixed at eight. Its typed caller workspaces

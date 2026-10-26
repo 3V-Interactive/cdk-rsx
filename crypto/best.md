@@ -22,21 +22,27 @@ primitives do not process the runner's nominal 256-byte message parameter; their
 
 ## Signature verification
 
-The FULL ECDSA choice is dense SIMD4 G12 at 121,429,442; FULL BIP340 is SIMD Jacobian/GLV W8 with P+R hints at 78,202,308. Strict Ed25519 singles select dense SIMD4 at 160,567,266, with staged input. The [dated SIMD report](research/benchmarks/2026-10-26-simd128-batches.md) pins the same-artifact controls, error costs and exact scope. Aggregate acceptance remains distinct from N independent single equations.
+The FULL ECDSA choice is dense SIMD4 G12 at 115,914,363; FULL BIP340 uses SIMD Jacobian/GLV W7 with P+R hints at 63,140,679. The [Schnorr optimization report](research/benchmarks/2026-10-26-schnorr-optimization.md) pins the integrated controls, window choices and fallback costs. Strict Ed25519 singles remain dense SIMD4 at 160,567,266 with staged input; the [earlier SIMD report](research/benchmarks/2026-10-26-simd128-batches.md) retains that qualification. Aggregate acceptance remains distinct from N independent single equations.
 
 | Contract | Best measured case(s) | Whole instructions / 100 | Boundary and actual input → output |
 |---|---|---:|---|
-| ECDSA with checked client inverse | [fresh-ecdsa/packed-simd4-dense-g12](research/benchmarks/2026-10-26-simd128-batches.md#qualification-and-limits) | 121,429,442 | FULL; 100 different SEC1-65 keys, digest 32B, compact signature 64B + hint 32B; dense SIMD4/G12, all parse/table/scratch preparation included. |
+| ECDSA with checked client inverse | [fresh-ecdsa/packed-simd4-dense-g12](research/benchmarks/2026-10-26-schnorr-optimization.md#workload-and-scope) | 115,914,363 | FULL; 100 different SEC1-65 keys, prehash32, compact signature64 + checked inverse32; fresh parse/table/scratch preparation included. |
 | ECDSA ordinary compact signatures | [fresh-ecdsa/direct](BENCHMARKS.md#full-incoming-request-ecdsa) | 216,915,273 | FULL; SEC1-65 + digest 32B + signature 64B; low-S, no client inverse. |
-| BIP340 aggregate: no hints / P-Y / P+R-Y | [fresh-schnorr/simd-jacobian-glv-w8](research/benchmarks/2026-10-26-simd128-batches.md#qualification-and-limits) | 108,561,679 / 93,388,560 / 78,202,308 | FULL; distinct public-X 32B, message 32B, signature 64B; checked optional coordinates add 32/64 bytes per record; fresh SIMD scratch/MSM included. |
+| BIP340 aggregate: checked P+R-Y | [fresh-schnorr/simd-jacobian-glv-w7](research/benchmarks/2026-10-26-schnorr-optimization.md#selection-and-capacity) | 63,140,679 | FULL; 100 distinct public-X32/message32/signature64 + checked public-Y32/nonce-Y32; fresh workspace, full-field coefficients; integrated artifact. |
+| BIP340 aggregate: no hints / P-Y | [fresh-schnorr/simd-jacobian-glv-w7](research/benchmarks/2026-10-26-schnorr-optimization.md#hints-failures-and-qualification) | 93,549,350 / 78,352,031 | FULL; same distinct standard inputs; no/P-only hints measured on the separately pinned private clean artifact, three samples each. |
 | BIP340 exact singles: no hints / P-Y / P+R-Y | [fresh-schnorr/individual](BENCHMARKS.md#full-incoming-request-schnorr) | 230,113,183 / 214,868,404 / 200,110,752 | FULL; same 32-byte messages and standard inputs; one independent verifier per record. |
 | Ed25519 strict singles | [ed25519.verify.strict-fresh.simd128-dense](research/benchmarks/2026-10-26-simd128-batches.md#qualification-and-limits) | 160,567,266 | STAGED; raw public 32B + message 256B + signature 64B → 100 verdicts; fresh key/R/S checks and dense SIMD scratch included, mixed-order points allowed. |
 | Ed25519 prime-subgroup aggregate | [ed25519.verify.batch-prime-order.fresh.affine-w5](BENCHMARKS.md#signatures-ecdsa-schnorr-ed25519-and-rsa) | 263,129,724 | STAGED; message 256B; fresh key/R/S/subgroup validation and affine W5 MSM; a stricter acceptance policy than singles. |
 | RSA-PSS-3072/e65537: digest / message | [rsa3072.public31.fresh.digest](BENCHMARKS.md#signatures-ecdsa-schnorr-ed25519-and-rsa) / [rsa3072.public31.fresh.message](BENCHMARKS.md#signatures-ecdsa-schnorr-ed25519-and-rsa) | 536,084,902 / 540,046,102 | STAGED; modulus 384B + signature 384B; digest 32B / message 256B → verdict; fresh modulus validation included. |
 
-The winning Schnorr aggregate costs 274,115,631 / 273,951,697 on invalid/mixed
-requests and performs all 100 fallback single checks. No earlier point or result
-cache contributes to its FULL measurements.
+The integrated W7 Schnorr aggregate costs 259,125,208 / 259,065,840 on
+invalid/mixed requests, one sample each, including all 100 fallback single
+checks. No earlier key, point or result cache contributes.
+
+At actual N500, explicitly choose SIMD GLV/W8: 245,311,665 whole / 227,361,856
+body / 2,160,000 page instructions, one capacity sample. N100 selects W7.
+The public density guard selects an affine or dense kernel within that window;
+it does not choose the window. Full coefficients and validation remain intact.
 
 ## Key generation, signing and public-key processing
 

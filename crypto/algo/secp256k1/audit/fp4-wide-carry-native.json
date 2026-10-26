@@ -1,0 +1,158 @@
+{
+  "base_commit": "31f6ae6280c391793cc798ee20e8ab95d41023e9",
+  "scope": "Public-only Fp4 wide carry retention candidate; no Wasm/PIC run or timing claim in this lane.",
+  "interval_bounds": {
+    "result": "PASS",
+    "scope": "Conservative exact-source nonnegative interval analysis; independent mask ranges, no correlation assumptions. Not SIMD execution or timing.",
+    "field_sha256": "e38cbb1030f82e7792e47ee370f14732dad0de9c69e5a7b5c2aa0ce6f45e60dc",
+    "input_bit_envelope": "first9 limbs <=2^30-1; top <=2^26-1",
+    "retained_intermediates": [
+      {
+        "name": "t9",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "u0",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "t0",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "u1",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "t1",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "u2",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "t2",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "u3",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "u4",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "u5",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "u6",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "u7",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "d32",
+        "upper": "0x800000fe"
+      },
+      {
+        "name": "u8",
+        "upper": "0x3ffffff"
+      },
+      {
+        "name": "d32",
+        "upper": "0x400001e"
+      },
+      {
+        "name": "d32",
+        "upper": "0xf4400c"
+      },
+      {
+        "name": "d32",
+        "upper": "0x100001"
+      }
+    ],
+    "retained_values_below_2pow32": true,
+    "actual_output_narrows": 10,
+    "all_output_narrows_below_2pow32": true,
+    "max_wide_upper": "0x9000011fc0000609",
+    "all_wide_products_and_adds_below_2pow64": true,
+    "output_upper_bounds": [
+      "0x3ffffff",
+      "0x3ffffff",
+      "0x4100000",
+      "0x3ffffff",
+      "0x3ffffff",
+      "0x3ffffff",
+      "0x3ffffff",
+      "0x3ffffff",
+      "0x3ffffff",
+      "0x3fffff"
+    ],
+    "outputs_within_magnitude_one": true
+  },
+  "native_integer_oracle": {
+    "result": "PASS",
+    "scope": "Exact source native scalar-array SIMD model with checked arithmetic; Python integer mod-p oracle. No actual Wasm execution or timing claim.",
+    "groups": 9673,
+    "multiplication_and_square_lane_checks": 34532,
+    "normalization_groups": 1040,
+    "input_sha256": "f2107136e78191a260ba4a9fa27ed9e4c91db1722e600aeb9b4c48aa820f9fee",
+    "output_sha256": "512abdf59a99f3daa58de509d29a820229deaf84b142b5c33e59db1c0bb2ed5f",
+    "field_sha256": "e38cbb1030f82e7792e47ee370f14732dad0de9c69e5a7b5c2aa0ce6f45e60dc",
+    "lanes_sha256": "82e827d66e32171c56d2bc85cd5f24e3fe75b2e18a07dcc8ef16c0b2c340f9ee",
+    "compiler_sha256": "e0f499c302dd85756cd712f6da9d122937559c320a3d73af073c4433589204c2",
+    "compiler_version": "rustc 1.101.0-nightly (7df81381d 2026-10-14)\nbinary: rustc\ncommit-hash: 7df81381d027710708209f36b98d11b1c88f8d2e\ncommit-date: 2026-10-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.101.0-nightly\nLLVM version: 23.1.3\n",
+    "command": [
+      "/srv/shared/code/newstack/cdk-rsx/ver1/.rustup/toolchains/nightly-2026-10-15-x86_64-unknown-linux-gnu/bin/rustc",
+      "--edition=2024",
+      "-Copt-level=2",
+      "-Cdebug-assertions=yes",
+      "-Coverflow-checks=yes",
+      "-Cdebuginfo=0",
+      "crypto/tmp/fp4-wide-oracle-r2/probe.rs",
+      "-o",
+      "crypto/tmp/fp4-wide-oracle-r2/probe"
+    ],
+    "multiply_bit_envelope": "first9 limbs <=2^30-1; top <=2^26-1; includes conservative full magnitude8 bit bounds",
+    "normalization_envelope": "strict magnitude31 coefficient envelope plus exact limbwise k*p through62*p"
+  },
+  "native_api_tests": {
+    "secp_tests": 48,
+    "batch_tests_with_wasm_msm_simd_feature": 26,
+    "result": "PASS",
+    "target_mib": 32,
+    "jobs": 4
+  },
+  "old_profile": {
+    "path": "crypto/bench/results/schnorr-simd-r4-n100-w8-matrix-20261026-msm-02/source-verify.json",
+    "wasm_sha256": "5d408bc0280fe4bba1ae9b3b0052b31a42b46c1855369cd45a089a301a91dfa4",
+    "mul_calls": 22633,
+    "mul_instructions": 36620194,
+    "square_instructions": 11591679,
+    "source_points_with_lines": 529,
+    "queried_points": 558,
+    "scope": "Old matched whole78,202,308 sample; profile boundary attribution is not a complete dynamic stack proof."
+  },
+  "old_emitted_field_ops": {
+    "narrow_shuffles_each_mul_and_square": 27,
+    "extend_low_each": 17,
+    "extend_high_each": 17,
+    "simd_i64_mul_each": 22,
+    "pricing_i8_shuffle": 3,
+    "pricing_i64x2_extend": 1,
+    "source_pricing_sha256": "da5f8f0637fe34d611755b5d89d6497458846aa15f8f9f148fa28318592c02da"
+  },
+  "unchanged_secret_sources": {
+    "vendor/k256/src/arithmetic/field/field_10x26.rs": "ff7125f6b64634dd84750c0a1ec1b57203ce684450136dffe49986d130153c76",
+    "vendor/k256/src/arithmetic/field/field_5x52.rs": "4b66af61536fc0fba7847c39aac0c238729afcf14b3bd94593550ce6d8df63d9",
+    "vendor/k256/src/arithmetic/scalar.rs": "6fd5bf6f2019fc30c5e239d2b52373bca17c839600637be225ef9f7a738ee685",
+    "vendor/k256/src/arithmetic/mul.rs": "cfad0cf1d77e5398235bb7bdcc406949f8b45df8aa70a243641a592e4941ea0d",
+    "vendor/k256/src/arithmetic/projective.rs": "bd029fa6203050858d554da98427b32e5197f4a27a66e54fb5e9f83848360e78",
+    "vendor/k256/src/arithmetic/fixed_base.rs": "8c5538d07901b214fefa0557cbfd3dd986ed60d6096250bb0b67e65e1f3f7757"
+  }
+}

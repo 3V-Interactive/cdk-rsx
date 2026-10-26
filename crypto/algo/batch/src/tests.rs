@@ -7,7 +7,8 @@ use std::{vec, vec::Vec};
 fn fixed_challenge_tag_matches_literal_hash_and_original_challenge() {
     let expected_tag: [u8; 32] = Sha256::digest(b"BIP0340/challenge").into();
     assert_eq!(CHALLENGE_TAG, expected_tag);
-    for len in [0, 1, 32, 63, 64, 65, 256, 2048] {
+    let prefix = challenge_prefix();
+    for len in [0, 1, 32, 55, 56, 57, 63, 64, 65, 119, 120, 121, 256, 2048] {
         let message = vec![37; len];
         let digest = tagged(b"BIP0340/challenge")
             .chain_update([11; 32])
@@ -15,7 +16,10 @@ fn fixed_challenge_tag_matches_literal_hash_and_original_challenge() {
             .chain_update(&message)
             .finalize();
         let expected = <Scalar as Reduce<U256>>::reduce_bytes(&digest);
-        assert_eq!(challenge(&[29; 32], &[11; 32], &message), expected);
+        assert_eq!(
+            challenge_with_prefix(&prefix, &[29; 32], &[11; 32], &message),
+            expected
+        );
     }
 }
 

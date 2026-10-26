@@ -5,8 +5,9 @@
 //! coordinate constructor is exposed. Secret multiplication is unchanged.
 
 use super::super::super::{
-    AffinePoint, FieldElement, ProjectivePoint, projective::ENDOMORPHISM_BETA,
+    projective::ENDOMORPHISM_BETA, AffinePoint, FieldElement, ProjectivePoint,
 };
+use super::lanes::Word;
 use super::{PublicField1 as F1, PublicField4 as F4};
 use elliptic_curve::group::prime::PrimeCurveAffine;
 
@@ -94,6 +95,13 @@ impl PublicSimdPoint {
         self.infinity
     }
 
+    /// Whether a finite bucket is stored with exactly Z=1. This representation
+    /// test needs no normalization; false permits the ordinary mixed formula.
+    /// It is useful when grouping the second update of newly assigned buckets.
+    pub fn is_affine_z1(&self) -> bool {
+        !self.infinity && self.z.0 == F1::ONE.0
+    }
+
     /// Convert a public result for differential tests or a group-type consumer.
     /// Finite conversion performs an inversion; batch acceptance uses the
     /// identity flag directly and does not invoke this method.
@@ -150,6 +158,125 @@ impl PublicSimdPoint4 {
         }
     }
 
+    /// Gather a prefix of up to four indexed public buckets without copying
+    /// full point values. Inactive lanes become identity and their indices are
+    /// ignored. Active indices must be in bounds; duplicates are valid reads.
+    pub fn gather_indexed(points: &[PublicSimdPoint], indices: &[usize; 4], count: usize) -> Self {
+        assert!(count <= 4, "at most four SIMD lanes");
+        Self::gather_masked(points, indices, ((1u16 << count) - 1) as u8)
+    }
+
+    /// Gather indexed buckets in the original residue lanes. Only the low four
+    /// mask bits matter; inactive indices are never dereferenced.
+    pub fn gather_masked(points: &[PublicSimdPoint], indices: &[usize; 4], mask: u8) -> Self {
+        let mask = mask & 15;
+        if mask == 0 {
+            return Self::identity();
+        }
+        let lanes: [&PublicSimdPoint; 4] = core::array::from_fn(|lane| {
+            if mask & (1 << lane) != 0 {
+                &points[indices[lane]]
+            } else {
+                &PublicSimdPoint::IDENTITY
+            }
+        });
+        Self {
+            x: F4::from_lane_refs(lanes.map(|p| &p.x)),
+            y: F4::from_lane_refs(lanes.map(|p| &p.y)),
+            z: F4::from_lane_refs(lanes.map(|p| &p.z)),
+            infinity: (0..4).fold(0, |m, lane| m | (u8::from(lanes[lane].infinity) << lane)),
+        }
+    }
+
+    /// Scatter a prefix of up to four lanes directly into distinct bucket
+    /// slots, preserving all untouched slots. All active indices are checked
+    /// before any write. Duplicate active destinations are rejected.
+    pub fn scatter_indexed(
+        &self,
+        points: &mut [PublicSimdPoint],
+        indices: &[usize; 4],
+        count: usize,
+    ) {
+        assert!(count <= 4, "at most four SIMD lanes");
+        self.scatter_masked(points, indices, ((1u16 << count) - 1) as u8);
+    }
+
+    /// Scatter only the low four active mask lanes, retaining residue order.
+    /// Bounds and distinctness checks precede every write; inactive indices may
+    /// be arbitrary. No full point array or field encoding is materialized.
+    pub fn scatter_masked(&self, points: &mut [PublicSimdPoint], indices: &[usize; 4], mask: u8) {
+        let mask = mask & 15;
+        if mask == 0 {
+            return;
+        }
+        if mask == 15 {
+            let [a, b, c, d] = points
+                .get_disjoint_mut(*indices)
+                .expect("distinct in-bounds SIMD buckets");
+            self.scatter_refs([a, b, c, d]);
+            return;
+        }
+        // Partial groups retain constant SIMD extraction lanes. Validate the
+        // whole active set before mutating a destination.
+        for lane in 0..4 {
+            if mask & (1 << lane) != 0 {
+                assert!(indices[lane] < points.len(), "in-bounds SIMD bucket");
+                for earlier in 0..lane {
+                    if mask & (1 << earlier) != 0 {
+                        assert_ne!(indices[lane], indices[earlier], "distinct SIMD buckets");
+                    }
+                }
+            }
+        }
+        if mask & 1 != 0 {
+            self.scatter_lane::<0>(&mut points[indices[0]]);
+        }
+        if mask & 2 != 0 {
+            self.scatter_lane::<1>(&mut points[indices[1]]);
+        }
+        if mask & 4 != 0 {
+            self.scatter_lane::<2>(&mut points[indices[2]]);
+        }
+        if mask & 8 != 0 {
+            self.scatter_lane::<3>(&mut points[indices[3]]);
+        }
+    }
+
+    #[inline(always)]
+    fn scatter_refs(&self, [a, b, c, d]: [&mut PublicSimdPoint; 4]) {
+        for limb in 0..10 {
+            let x = self.x.0[limb].array();
+            let y = self.y.0[limb].array();
+            let z = self.z.0[limb].array();
+            a.x.0[limb] = x[0];
+            b.x.0[limb] = x[1];
+            c.x.0[limb] = x[2];
+            d.x.0[limb] = x[3];
+            a.y.0[limb] = y[0];
+            b.y.0[limb] = y[1];
+            c.y.0[limb] = y[2];
+            d.y.0[limb] = y[3];
+            a.z.0[limb] = z[0];
+            b.z.0[limb] = z[1];
+            c.z.0[limb] = z[2];
+            d.z.0[limb] = z[3];
+        }
+        a.infinity = self.infinity & 1 != 0;
+        b.infinity = self.infinity & 2 != 0;
+        c.infinity = self.infinity & 4 != 0;
+        d.infinity = self.infinity & 8 != 0;
+    }
+
+    #[inline(always)]
+    fn scatter_lane<const LANE: usize>(&self, point: &mut PublicSimdPoint) {
+        for limb in 0..10 {
+            point.x.0[limb] = self.x.0[limb].lane::<LANE>();
+            point.y.0[limb] = self.y.0[limb].lane::<LANE>();
+            point.z.0[limb] = self.z.0[limb].lane::<LANE>();
+        }
+        point.infinity = self.infinity & (1 << LANE) != 0;
+    }
+
     /// Unpack every lane while retaining the lazy coordinate magnitudes.
     pub fn to_points(&self) -> [PublicSimdPoint; 4] {
         let x = self.x.to_lanes();
@@ -179,7 +306,11 @@ impl PublicSimdPoint4 {
             y: self.y.negate(3).normalize_weak(),
             ..*self
         };
-        Self::select(&result, &Self::identity(), self.infinity)
+        if self.infinity == 0 {
+            result
+        } else {
+            Self::select(&result, &Self::identity(), self.infinity)
+        }
     }
 
     /// Four copies of the established public dbl-2009-l formula.
@@ -212,39 +343,48 @@ impl PublicSimdPoint4 {
             z,
             infinity: 0,
         };
-        Self::select(&result, &Self::identity(), self.infinity)
+        if self.infinity == 0 {
+            result
+        } else {
+            Self::select(&result, &Self::identity(), self.infinity)
+        }
+    }
+
+    #[inline(always)]
+    fn affine_coordinates(qx: F4, qy: F4, infinity: u8) -> Self {
+        let point = Self {
+            x: qx,
+            y: qy,
+            z: F4::one(),
+            infinity: 0,
+        };
+        if infinity == 0 {
+            point
+        } else {
+            Self::select(&point, &Self::identity(), infinity)
+        }
     }
 
     /// Four established madd-2004-hmv operations. Each exceptional lane is
     /// explicitly selected as identity, doubled point or unchanged operand.
     pub fn add_affine(&self, points: &[PublicSimdAffine; 4], negative: u8) -> Self {
+        let qinf = (0..4).fold(0, |mask, i| mask | (u8::from(points[i].infinity) << i));
+        if qinf == 15 {
+            return *self;
+        }
         let qx = F4::from_lanes(&points.map(|p| p.x));
         let y = F4::from_lanes(&points.map(|p| p.y));
         let qy = F4::select(&y, &y.negate(1), negative);
-        let qinf = (0..4).fold(0, |mask, i| mask | (u8::from(points[i].infinity) << i));
-        let q = Self::select(
-            &Self {
-                x: qx,
-                y: qy,
-                z: F4::one(),
-                infinity: 0,
-            },
-            &Self::identity(),
-            qinf,
-        );
         if self.infinity == 15 {
-            return q;
-        }
-        if qinf == 15 {
-            return *self;
+            return Self::affine_coordinates(qx, qy, qinf);
         }
         let zz = self.z.square();
         let u = qx.mul(&zz);
         let s = qy.mul(&zz).mul(&self.z);
         let h = u.add(&self.x.negate(6));
         let r = s.add(&self.y.negate(3));
-        let hz = h.zero_mask();
-        let rz = r.zero_mask();
+        let finite = !(self.infinity | qinf) & 15;
+        let exceptional = h.zero_mask() & finite;
         let hh = h.square();
         let hhh = h.mul(&hh);
         let v = self.x.mul(&hh);
@@ -260,14 +400,104 @@ impl PublicSimdPoint4 {
             z,
             infinity: 0,
         };
-        let finite = !(self.infinity | qinf) & 15;
-        let equal = hz & rz & finite;
-        if equal != 0 {
-            result = Self::select(&result, &self.double(), equal);
+        if exceptional != 0 {
+            // r==0 distinguishes doubling/opposite only when finite h==0.
+            let rz = r.zero_mask();
+            let equal = exceptional & rz;
+            if equal != 0 {
+                result = Self::select(&result, &self.double(), equal);
+            }
+            let opposite = exceptional & !rz;
+            if opposite != 0 {
+                result = Self::select(&result, &Self::identity(), opposite);
+            }
         }
-        result = Self::select(&result, &Self::identity(), hz & !rz & finite);
-        result = Self::select(&result, &q, self.infinity);
-        Self::select(&result, self, qinf)
+        if self.infinity != 0 {
+            result = Self::select(
+                &result,
+                &Self::affine_coordinates(qx, qy, qinf),
+                self.infinity,
+            );
+        }
+        if qinf == 0 {
+            result
+        } else {
+            Self::select(&result, self, qinf)
+        }
+    }
+
+    /// Public mixed addition specialized to finite accumulator lanes stored at
+    /// exactly Z=1. Those lanes use the established affine-pair 4M+2S formula;
+    /// any finite Z!=1 lane falls back to ordinary mixed addition for the whole
+    /// group. Identity, equal and opposite lanes retain the same handling.
+    ///
+    /// No unchecked coordinate import is needed: callers can group buckets by
+    /// PublicSimdPoint::is_affine_z1(), while this method checks the condition
+    /// again. The returned coordinates retain X<=6,Y<=3,Z<=2.
+    pub fn add_affine_z1(&self, points: &[PublicSimdAffine; 4], negative: u8) -> Self {
+        let qinf = (0..4).fold(0, |mask, i| mask | (u8::from(points[i].infinity) << i));
+        if qinf == 15 {
+            return *self;
+        }
+        let finite = !(self.infinity | qinf) & 15;
+        let mut z_mismatch = self.z.0[0] ^ Word::splat(1);
+        for limb in &self.z.0[1..] {
+            z_mismatch = z_mismatch | *limb;
+        }
+        let z_one = z_mismatch.eq(Word::splat(0)).bits();
+        if finite & !z_one != 0 {
+            return self.add_affine(points, negative);
+        }
+
+        let qx = F4::from_lanes(&points.map(|p| p.x));
+        let y = F4::from_lanes(&points.map(|p| p.y));
+        let qy = F4::select(&y, &y.negate(1), negative);
+        if self.infinity == 15 {
+            return Self::affine_coordinates(qx, qy, qinf);
+        }
+        // With Z=1, U=qx and S=qy. H enters at magnitude <=8; R at
+        // <=6 even when the incoming affine Y is negated. Weak reduction of H
+        // is needed because it is also the output Z (magnitude <=1).
+        let h = qx.add(&self.x.negate(6)).normalize_weak();
+        let r = qy.add(&self.y.negate(3));
+        let exceptional = h.zero_mask() & finite;
+        let hh = h.square();
+        let hhh = h.mul(&hh);
+        let v = self.x.mul(&hh);
+        let x = r
+            .square()
+            .add(&hhh.negate(1))
+            .add(&v.mul_small(2).negate(2));
+        let y = r.mul(&v.add(&x.negate(6))).add(&self.y.mul(&hhh).negate(1));
+        let mut result = Self {
+            x,
+            y,
+            z: h,
+            infinity: 0,
+        };
+        if exceptional != 0 {
+            let rz = r.zero_mask();
+            let equal = exceptional & rz;
+            if equal != 0 {
+                result = Self::select(&result, &self.double(), equal);
+            }
+            let opposite = exceptional & !rz;
+            if opposite != 0 {
+                result = Self::select(&result, &Self::identity(), opposite);
+            }
+        }
+        if self.infinity != 0 {
+            result = Self::select(
+                &result,
+                &Self::affine_coordinates(qx, qy, qinf),
+                self.infinity,
+            );
+        }
+        if qinf == 0 {
+            result
+        } else {
+            Self::select(&result, self, qinf)
+        }
     }
 
     /// Four established add-1998-cmo-2 operations with all public exceptional
@@ -287,8 +517,8 @@ impl PublicSimdPoint4 {
         let s2 = other.y.mul(&self.z).mul(&z1z1);
         let h = u2.add(&u1.negate(1));
         let r = s2.add(&s1.negate(1));
-        let hz = h.zero_mask();
-        let rz = r.zero_mask();
+        let finite = !(self.infinity | other.infinity) & 15;
+        let exceptional = h.zero_mask() & finite;
         let hh = h.square();
         let hhh = h.mul(&hh);
         let v = u1.mul(&hh);
@@ -304,14 +534,25 @@ impl PublicSimdPoint4 {
             z,
             infinity: 0,
         };
-        let finite = !(self.infinity | other.infinity) & 15;
-        let equal = hz & rz & finite;
-        if equal != 0 {
-            result = Self::select(&result, &self.double(), equal);
+        if exceptional != 0 {
+            let rz = r.zero_mask();
+            let equal = exceptional & rz;
+            if equal != 0 {
+                result = Self::select(&result, &self.double(), equal);
+            }
+            let opposite = exceptional & !rz;
+            if opposite != 0 {
+                result = Self::select(&result, &Self::identity(), opposite);
+            }
         }
-        result = Self::select(&result, &Self::identity(), hz & !rz & finite);
-        result = Self::select(&result, other, self.infinity);
-        Self::select(&result, self, other.infinity)
+        if self.infinity != 0 {
+            result = Self::select(&result, other, self.infinity);
+        }
+        if other.infinity == 0 {
+            result
+        } else {
+            Self::select(&result, self, other.infinity)
+        }
     }
 
     /// Sum all four lanes. Two public point4 additions perform the reduction;

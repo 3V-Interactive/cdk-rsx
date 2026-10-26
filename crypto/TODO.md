@@ -120,6 +120,16 @@ validation and implicit-rejection behavior.
 - [x] X25519: remove measured ladder copies and test fused field/state updates,
       preserving constant-time control flow and explicit secret-buffer erasure.
 
+## Further Schnorr optimization
+
+- [x] Reduce SIMD carry conversions and point copies without changing field bounds.
+- [x] Prepare the exact public GLV split directly and share fixed challenge prefixes.
+- [x] Improve bucket scheduling, retaining all terms and full-width coefficients.
+- [x] Qualify density-based affine-pair selection on fresh incoming batches;
+      keep full individual fallback and record the actual error-path costs.
+- [x] Check the combined artifact against ECDSA, Ed25519, X25519 and LightSABER
+      controls. Keep rejected alternatives and intermediate results as evidence.
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.
