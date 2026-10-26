@@ -12,6 +12,7 @@ import {encodeWireArgs, decodeWireResponse} from '../../cdk-rsx/ver1/tools/wire-
 import {loadArtifact, sha} from './artifacts.mjs';
 import {execution, profile, symbolize} from './profile.mjs';
 import {queryExecution, queryProfile} from './radix-query-profile.mjs';
+import {createProofOracle} from './radix-proof-oracle.mjs';
 import {makeCorpus, validateReply} from './schnorr-wire-vectors.mjs';
 import {parameters, matrix, prepareCorpus, validateQuery, validateUpdate, rejectionCases,
   PROVER_MODES, QUERY_RECORDS, ACCEPTED_RECORDS} from './radix-vectors.mjs';
@@ -86,29 +87,37 @@ export async function main(argv = process.argv.slice(2)) {
   assert.ok(provers.length && new Set(provers).size === provers.length && provers.every(name => Object.hasOwn(PROVER_MODES, name)));
   const output = resolve(opt.out); await mkdir(dirname(output), {recursive: true}); await mkdir(output);
   const rows = [], profiles = [], diagnostics = [];
-  let session;
+  let session, proofOracle;
   try {
     const generationStart = performance.now();
     const sourceBytes = opt.corpus ? await readFile(resolve(opt.corpus)) : null;
     const source = sourceBytes ? JSON.parse(sourceBytes) : makeCorpus(QUERY_RECORDS, opt.seed);
     const population = prepareCorpus(source, opt.seed);
-    const corpusBytes = Buffer.from(JSON.stringify(population.corpus, null, 2) + '\n');
     const clientGenerationAndVerificationMillis = performance.now() - generationStart;
+    const oracleStart = performance.now();
+    proofOracle = createProofOracle(population.accepted);
+    for (const bits of opt.screen === '1' ? [8, 16, 32] : [primary.digitBits]) proofOracle.expectedProof(bits);
+    const independentProofOracleMillis = performance.now() - oracleStart;
+    const corpusBytes = Buffer.from(JSON.stringify(population.corpus, null, 2) + '\n');
     await writeFile(join(output, 'generated-corpus.json'), corpusBytes, {flag: 'wx'});
     await save(join(output, 'query-population.json'), {records: population.incoming, expectedRejectedIndices: [100, 101, 102, 103, 104]});
-    const sourceNames = ['radix.mjs', 'radix-vectors.mjs', 'radix-query-profile.mjs', 'schnorr-wire-vectors.mjs',
+    const sourceNames = ['radix.mjs', 'radix-vectors.mjs', 'radix-query-profile.mjs', 'radix-proof-oracle.mjs', 'schnorr-wire-vectors.mjs',
       'artifacts.mjs', 'profile.mjs', '../../bench/minima-graph/measurement.mjs', '../../bench/minima/measurement.mjs',
       '../../bench/minima/pic-http.mjs', '../../cdk-rsx/ver1/tools/wire-client.mjs',
-      '../../tests/pocketic/node_modules/@noble/curves/package.json', '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js'];
+      '../../tests/pocketic/node_modules/@noble/curves/package.json', '../../tests/pocketic/node_modules/@noble/curves/secp256k1.js',
+      '../../tests/pocketic/node_modules/@noble/curves/abstract/weierstrass.js',
+      '../../tests/pocketic/node_modules/@noble/curves/abstract/modular.js',
+      '../../tests/pocketic/node_modules/@noble/curves/abstract/curve.js'];
     const sources = Object.fromEntries(await Promise.all(sourceNames.map(async name => {
       const path = resolve(HERE, name), bytes = await readFile(path);
       return [name, {path, bytes: bytes.length, sha256: sha(bytes)}];
     })));
     const noble = JSON.parse(await readFile(resolve(HERE, '../../tests/pocketic/node_modules/@noble/curves/package.json')));
     assert.equal(noble.version, '1.9.7');
-    await save(join(output, 'host-receipt.json'), {argv, options: opt, node: process.version, sources,
+    await save(join(output, 'host-receipt.json'), {argv, options: opt, node: process.version, openssl: process.versions.openssl, sources,
       corpusSha256: sha(corpusBytes), originalCorpusSha256: sourceBytes ? sha(sourceBytes) : null,
-      clientGenerationAndVerificationMillis, queryRecords: 105, acceptedRecords: 100,
+      clientGenerationAndVerificationMillis, independentProofOracleMillis,
+      independentProofOracle: proofOracle.receipt(), queryRecords: 105, acceptedRecords: 100,
       clientWork: 'Noble BIP340 independently verifies all 105 valid source records and all 105 actual query verdicts. New and extension records use the existing deterministic Noble signer. Actual query records 100..104 change only message[0]. Existing corpus first 100 records retain their exact bytes.',
       queryCacheControl: 'Each physical query uses a distinct fixed-length 29-byte self-authenticating synthetic caller. IC query cache keys include caller. Arguments remain identical; exactly one actual completed query row is required.',
       latencyScope: 'Host elapsed time includes local PocketIC execution, transport and host response decoding. It is diagnostic and makes no real-time IC latency promise.'});
@@ -142,6 +151,11 @@ export async function main(argv = process.argv.slice(2)) {
           response = query ? await session.pic.queryCall(requestArgs) : await session.pic.updateCall(requestArgs);
           return decodeWireResponse(artifact.iface, method, response);
         }});
+      // Outside both the complete guest trace and local invocation latency.
+      // Every successful proof reply is checked against independent Noble
+      // columns for the exact fixed accepted statement, including profiles.
+      const oracleCheck = query && capture.value.ok && !capture.value.filter_only ?
+        proofOracle.assertProof(capture.value.proof, capture.value.digit_bits) : null;
       const turn = query ? queryExecution(capture, method, artifact.receipt.wasmSha256) : execution(capture, method);
       assert.equal(turn.module_hash, artifact.receipt.wasmSha256);
       await writeFile(join(output, 'wire', `${label}.response.wire`), response, {flag: 'wx'});
@@ -151,6 +165,7 @@ export async function main(argv = process.argv.slice(2)) {
         responseSha256: sha(response), responsePath: join('wire', `${label}.response.wire`),
         instructions: turn.instructions, heapPageInstructions: turn.page_access_instructions,
         hostMillis: capture.hostMillis, cycleDebit: capture.metadata.cycleDebit,
+        independentProofOracle: oracleCheck,
         executionAccounting: turn.executionAccounting, attempt: turn.attempt,
         disposition: turn.disposition, tracePath: capture.tracePath};
       return {raw: capture, value};
@@ -242,6 +257,11 @@ export async function main(argv = process.argv.slice(2)) {
       }
     }
     await inspectCanister(session, id, {label: 'finished'});
+    const oracleReceipt = {...proofOracle.receipt(), canonicalWasmSha256: artifact.receipt.wasmSha256,
+      serverBinarySha256: session.receipt.binarySha256,
+      hostOracleModuleSha256: sources['radix-proof-oracle.mjs'].sha256,
+      hostRunnerModuleSha256: sources['radix.mjs'].sha256};
+    await save(join(output, 'proof-oracle.json'), oracleReceipt);
     const baselineSummary = summarizeCalls(baselineCalls), bestSummary = summarizeCalls(bestRows.map(row => row.update));
     const querySummaries = entries => Object.fromEntries(provers.filter(name => entries.some(row => row.queries.some(query => query.prover === name)))
       .map(name => [name, summarizeCalls(entries.flatMap(row => row.queries.filter(query => query.prover === name)))]));
@@ -257,14 +277,16 @@ export async function main(argv = process.argv.slice(2)) {
         updateInstructions: row.update.instructions, updateBodyInstructions: row.update.reply.body_instructions,
         proofBytes: row.queries[0].reply.proof_bytes})),
       completeUpdateMedianRatio: Number(BigInt(bestSummary.whole.median)) / Number(BigInt(baselineSummary.whole.median)),
-      proofBytes: bestQuery.reply.proof_bytes, rejectionChecks: diagnostics.map(row => ({scenario: row.scenario, ok: row.reply.ok, verified: row.reply.verified, error: row.reply.error})),
+      proofBytes: bestQuery.reply.proof_bytes, independentProofOracle: oracleReceipt,
+      rejectionChecks: diagnostics.map(row => ({scenario: row.scenario, ok: row.reply.ok, verified: row.reply.verified, error: row.reply.error})),
       scope: 'Query and replicated update instructions are distinct complete calls. Whole/body/page and filter/proof counters overlap; no costs are subtracted. Host timing is a local PocketIC diagnostic. The radix certificate is an experimental Fiat-Shamir batch check, not independently audited proof security.'};
     await save(join(output, 'summary.json'), summary);
     await save(join(output, 'profiles.json'), profiles);
     await save(join(output, 'results.json'), {status: 'PASS', summary, rows, diagnostics, profiles});
     console.log(`PASS query105/update100: baseline${baselineSummary.whole.median}, selected update${bestSummary.whole.median}; ${output}`);
   } catch (error) {
-    await save(join(output, 'failure.json'), {error: String(error.stack ?? error), rows, diagnostics, profiles});
+    await save(join(output, 'failure.json'), {error: String(error.stack ?? error), rows, diagnostics, profiles,
+      independentProofOracle: proofOracle?.receipt() ?? null});
     throw error;
   } finally {
     if (session) {
