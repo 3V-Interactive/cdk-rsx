@@ -155,7 +155,9 @@ the `reactor_cell` artifact stem consumed by the shared harness.
 
 HRRT uses [`hrrt/tools/build.py`](../hrrt/tools/build.py), which accepts `fourcans`
 or `chat`. It preserves ordinary Wasm startup and adds generated Wire metadata;
-never apply the retained `prepare` transform. The builder requires an explicit
+its linker reserves the SDK executor's transient control gap, and the packaging
+tool checks the actual stack, statics and heap placement before publication.
+It uses no Store or retained `prepare` transform. The builder requires an explicit
 leased target and artifacts beneath `rrt/tmp/hrrt`. Fourcans
 also requires an existing `--block-verifier` executable from
 [`rrt-fourcans-wire-verify`](../rrt/tests/fourcans-wire-verify/).

@@ -14,6 +14,11 @@ heap-only boundary. All three workspaces pass
 [locked offline Cargo resolution](source-review/metadata-receipt.json).
 [Copy identities](source-review/copy-index.json) preserve the exact receipts.
 
-These receipts establish source and dependency checks. They contain no measured
-IC performance result; runtime and Heavy16 evidence are separate qualification
-steps.
+The [integrated native record](native-integrated/README.md) verifies 140 passing
+checks after regenerating 26 fixture fingerprints through the real owner CLIs.
+It preserves the nine earlier fixture failures and their correction. Two UI
+compiler harnesses remain explicitly outside that completed scope.
+
+These receipts establish source, dependency and native checks. They contain no
+measured IC performance result; runtime and Heavy16 evidence are separate
+qualification steps.

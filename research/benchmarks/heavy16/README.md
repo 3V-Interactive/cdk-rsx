@@ -3,8 +3,10 @@
 The [benchmark catalog](../README.md) selects the latest recorded comparison.
 Its report owns the numbers; current guides own the measurement method.
 
-The [Showtime qualification](bench-2026-10-24-showtime.md) records the latest
-Nyxus RRT wasm64 main-image comparison and companion lifecycle probes. Its
+The [hash transition](bench-2026-10-26-hash-transition.md) records the latest
+matched Nyxus RRT wasm64 workload comparison. The
+[Showtime qualification](bench-2026-10-24-showtime.md) retains its separate
+SDK integration and companion lifecycle probes. Its
 [portable receipt index](../../experiments/2026-10-24-showtime-qualification/evidence/index.json)
 maps unchanged selected JSON copies to their original local evidence paths.
 The benchmark catalog retains the separate recorded Hylix qualification.
