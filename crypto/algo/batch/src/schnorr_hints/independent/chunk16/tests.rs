@@ -1,7 +1,7 @@
 use super::*;
 use crate::schnorr_hints::tests::{cohort, official};
 use crate::schnorr_hints::{IndependentSimdWorkspace, verify_independent};
-use k256::elliptic_curve::{bigint::U256, group::Group, ops::Reduce};
+use k256::elliptic_curve::{PrimeField, bigint::U256, group::Group, ops::Reduce};
 use k256::sha2::{Digest, Sha256};
 use k256::{AffinePoint, PublicSchnorrChunkWorkspace, Scalar};
 use std::{format, string::String, vec, vec::Vec};
@@ -237,5 +237,97 @@ fn capacity_is_atomic_and_repeated_chunk_prefixes_rebuild_every_row() {
     assert!(output.iter().all(|result| *result == sentinel));
     for count in [33, 1, 32, 17, 16, 15, 4, 3, 31, 5, 2, 33] {
         check(&items[..count], &mut workspace);
+    }
+}
+
+#[test]
+fn lazy_negated_typed_affines_preserve_exact_private_table_equations() {
+    let mut workspace = PublicSchnorrChunkWorkspace::default();
+    let mut equations = [PublicSchnorrSimdEquation::EMPTY; 16];
+    for group in 0..16u32 {
+        let mut expected = [false; 16];
+        for lane in 0..16 {
+            let index = group * 16 + lane as u32;
+            let original =
+                (ProjectivePoint::GENERATOR * Scalar::from(u64::from(index) + 1)).to_affine();
+            let public = if index % 2 == 0 {
+                -original
+            } else {
+                -(-original)
+            };
+            let s = <Scalar as Reduce<U256>>::reduce_bytes(&Sha256::digest(index.to_le_bytes()));
+            let challenge =
+                <Scalar as Reduce<U256>>::reduce_bytes(&Sha256::digest((index + 1).to_be_bytes()));
+            let sum = ProjectivePoint::GENERATOR * s - ProjectivePoint::from(public) * challenge;
+            let nonce = -(-sum.to_affine());
+            equations[lane] = PublicSchnorrSimdEquation {
+                public,
+                s,
+                challenge,
+                nonce,
+            };
+            expected[lane] = !bool::from(sum.is_identity());
+        }
+        let mut actual = [false; 16];
+        assert!(workspace.verify_fresh_g12(&equations, &mut actual));
+        assert_eq!(actual, expected, "group{group}");
+    }
+}
+
+#[test]
+fn rare_high_x_and_loose_endomorphism_tables_keep_full_xy_and_partial_lane_results() {
+    let order = [
+        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+        0xfe, 0xba, 0xae, 0xdc, 0xe6, 0xaf, 0x48, 0xa0, 0x3b, 0xbf, 0xd2, 0x5e, 0x8c, 0xd0, 0x36,
+        0x41, 0x41,
+    ];
+    let minus_lambda = Scalar::from_repr(
+        [
+            0xac, 0x9c, 0x52, 0xb3, 0x3f, 0xa3, 0xcf, 0x1f, 0x5a, 0xd9, 0xe3, 0xfd, 0x77, 0xed,
+            0x9b, 0xa4, 0xa8, 0x80, 0xb9, 0xfc, 0x8e, 0xc7, 0x39, 0xc2, 0xe0, 0xcf, 0xc8, 0x10,
+            0xb5, 0x12, 0x83, 0xcf,
+        ]
+        .into(),
+    )
+    .unwrap();
+    let mut points = Vec::new();
+    for offset in 0..128u32 {
+        let mut x = order;
+        x[28..].copy_from_slice(&(0xd0364141 + offset).to_be_bytes());
+        if let Some(point) = crate::lift_x(&x) {
+            let image = k256::public_msm_endomorphism(&point);
+            points.extend([point, -point, image, -image]);
+            if points.len() == 16 {
+                break;
+            }
+        }
+    }
+    assert_eq!(points.len(), 16);
+    let equations: Vec<_> = points
+        .iter()
+        .map(|public| PublicSchnorrSimdEquation {
+            public: *public,
+            s: Scalar::ZERO,
+            challenge: minus_lambda,
+            nonce: k256::public_msm_endomorphism(public),
+        })
+        .collect();
+    let mut workspace = PublicSchnorrChunkWorkspace::default();
+    for count in 1..=16 {
+        let mut actual = [false; 19];
+        assert!(workspace.verify_fresh_g12(&equations[..count], &mut actual));
+        assert!(actual[..count].iter().all(|result| *result));
+        assert!(actual[count..].iter().all(|result| !*result));
+    }
+    let mut wrong = equations;
+    for (i, equation) in wrong.iter_mut().enumerate() {
+        if i % 5 == 0 {
+            equation.nonce = -equation.nonce;
+        }
+    }
+    let mut actual = [false; 16];
+    assert!(workspace.verify_fresh_g12(&wrong, &mut actual));
+    for (i, result) in actual.iter().enumerate() {
+        assert_eq!(*result, i % 5 != 0);
     }
 }

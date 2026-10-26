@@ -170,6 +170,13 @@ validation and implicit-rejection behavior.
 - [x] Select actual whole-call wins with unchanged per-record validation.
 - [x] Qualify separate-call means, full errors/interop and dependent controls.
 
+## Independent Schnorr round (R13)
+
+- [x] Profile remaining scalar/SIMD costs and validate IC-specific assumptions.
+- [x] Screen transposed accumulators, public scalar preparation and scalar windows.
+- [x] Select measured full-call wins with every independent check preserved.
+- [x] Qualify matched calls/errors/interop, document tradeoffs and commit.
+
 ## Qualification matrix
 
 - [x] Published vectors plus independent reference comparisons pass.

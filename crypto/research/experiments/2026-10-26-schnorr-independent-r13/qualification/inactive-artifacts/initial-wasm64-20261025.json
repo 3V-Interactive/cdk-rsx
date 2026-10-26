@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/initial-wasm64-20261025.tar.zst",
+  "archiveSha256": "c942d3bab3e52485c2d7aaca2a6eb9dc21a06eedef7b6c5908e85058522b2da8",
+  "archiveBytes": 264,
+  "rawBytes": 0,
+  "verifiedMembers": [
+    {
+      "path": "initial-wasm64-20261025",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792947163
+    },
+    {
+      "path": "initial-wasm64-20261025/.cdk-rsx-build-locks",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792947112
+    },
+    {
+      "path": "initial-wasm64-20261025/.cdk-rsx-build-locks/adcc5fb309d0eee4096727235420dd1dcd5dd053ae9ca8bcb7b065f2fbcfda0e.lock",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792947112,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "freeBeforeBytes": 1568624640,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/initial-wasm64-20261025.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r13-unit-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "initial-wasm64-20261025"
+  ],
+  "freeAfterBytes": 1568620544,
+  "completedAt": "2026-10-26T18:42:33.679331+00:00"
+}

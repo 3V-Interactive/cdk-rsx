@@ -1,0 +1,1356 @@
+{
+  "baseline_prepared_sha256": "4c5fe56cefa64a2a58582f2b20b065508e99b038648cf870a194338334b80295",
+  "parent_HEAD": "f9892f331ff093f9cf934ec9d9491ce2c915e045",
+  "scope": "Complete recorded static block and dynamic bulk ledgers with exact function-entry counts. CSV selfInstructions already includes dynamic bulk lengths. Function self totals exclude callees; source top200 and bounded stacks are separately limited. Whole/body/pages overlap; controls not subtracted.",
+  "entry_csv_sha256": "d1e99837b9e8e55d09018277631053618ed685414eea25f9fa06747544f27bb3",
+  "profiles": [
+    {
+      "N": 1,
+      "result_path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-profile-independent1-20261026/results.json",
+      "result_sha256": "06a6af22409567d6b5a78ca14dd54a34e2f14fd1b26a99ef00ff17ad8eb20f9d",
+      "source_path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-profile-independent1-20261026/source-verify.json",
+      "source_sha256": "bb0ebc6e48d30d6ecbcbc557c6dab8f3d9bc925e48e5202d3704e040946b655c",
+      "whole": 2039363,
+      "ledger": {
+        "static_instructions": "1515422",
+        "dynamic_instructions": "39593",
+        "api_instructions": "4348",
+        "stable_api_instructions": "0",
+        "heap_page_instructions": "480000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "2039363",
+        "reported_instructions": "2039363",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "observer_delta": "0",
+      "profile_truncated": false,
+      "source_top_block_limit": 200,
+      "source_coverage": {
+        "queried_points": 431,
+        "points_with_source_line": 385,
+        "points_with_archived_source": 385
+      },
+      "bounded_physical_stacks_truncated": true,
+      "complete_functions": [
+        {
+          "function_index": 2075,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::mul",
+          "complete_entry_calls": 975,
+          "self_static_instructions": 698100,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 698100
+        },
+        {
+          "function_index": 2087,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::square",
+          "complete_entry_calls": 882,
+          "self_static_instructions": 475398,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 475398
+        },
+        {
+          "function_index": 1773,
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::schnorr_single::global_z::verify::<8: usize>",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 87098,
+          "self_dynamic_bulk_length_instructions": 33446,
+          "self_total": 120544
+        },
+        {
+          "function_index": 2091,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::public_jacobian::PublicJacobian>::double",
+          "complete_entry_calls": 130,
+          "self_static_instructions": 91105,
+          "self_dynamic_bulk_length_instructions": 620,
+          "self_total": 91725
+        },
+        {
+          "function_index": 2167,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::schnorr_single::global_z::Point>::add_generator",
+          "complete_entry_calls": 29,
+          "self_static_instructions": 18020,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 18020
+        },
+        {
+          "function_index": 2372,
+          "name": "__multi3",
+          "complete_entry_calls": 245,
+          "self_static_instructions": 15435,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 15435
+        },
+        {
+          "function_index": 2142,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::schnorr_single::global_z::Table>::new",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 9144,
+          "self_dynamic_bulk_length_instructions": 4840,
+          "self_total": 13984
+        },
+        {
+          "function_index": 2121,
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::pipeline::signed_wnaf_into",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 13676,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 13676
+        },
+        {
+          "function_index": 2097,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::negate",
+          "complete_entry_calls": 296,
+          "self_static_instructions": 13320,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 13320
+        },
+        {
+          "function_index": 99,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<u8>",
+          "complete_entry_calls": 104,
+          "self_static_instructions": 12792,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 12792
+        },
+        {
+          "function_index": 2226,
+          "name": "sha2[f8b65bd47af0a0a3]::sha256::compress256",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 9839,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 9839
+        },
+        {
+          "function_index": 2201,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement as core[23ba65e0649d823f]::ops::arith::Add>::add",
+          "complete_entry_calls": 276,
+          "self_static_instructions": 8556,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 8556
+        },
+        {
+          "function_index": 108,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<alloc[2519689bb586058]::vec::Vec<u8>>",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 7206,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 7206
+        },
+        {
+          "function_index": 2094,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::normalizes_to_zero",
+          "complete_entry_calls": 46,
+          "self_static_instructions": 6256,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 6256
+        },
+        {
+          "function_index": 98,
+          "name": "<[u8; 32: usize] as serde_core[604b6eca39be2759]::de::Deserialize>::deserialize::<ic_wire[cc69fc6ddf27d3cd]::native::decode::Bounded<&mut postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>>",
+          "complete_entry_calls": 4,
+          "self_static_instructions": 5224,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 5224
+        },
+        {
+          "function_index": 2101,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::wide::WideScalar>::reduce_impl",
+          "complete_entry_calls": 6,
+          "self_static_instructions": 4074,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 4074
+        },
+        {
+          "function_index": 1760,
+          "name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+          "complete_entry_calls": 24,
+          "self_static_instructions": 3923,
+          "self_dynamic_bulk_length_instructions": 25,
+          "self_total": 3948
+        },
+        {
+          "function_index": 1938,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+          "complete_entry_calls": 8,
+          "self_static_instructions": 3840,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 3840
+        },
+        {
+          "function_index": 2100,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar>::mul",
+          "complete_entry_calls": 6,
+          "self_static_instructions": 3486,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 3486
+        },
+        {
+          "function_index": 2216,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement as core[23ba65e0649d823f]::ops::arith::Mul>::mul",
+          "complete_entry_calls": 368,
+          "self_static_instructions": 3312,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 3312
+        },
+        {
+          "function_index": 1932,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+          "complete_entry_calls": 8,
+          "self_static_instructions": 3189,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 3189
+        },
+        {
+          "function_index": 2115,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::wide::WideScalar>::mul_shift_vartime",
+          "complete_entry_calls": 4,
+          "self_static_instructions": 2596,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 2596
+        },
+        {
+          "function_index": 220,
+          "name": "canister_update fresh_verify_schnorr",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 2173,
+          "self_dynamic_bulk_length_instructions": 256,
+          "self_total": 2429
+        },
+        {
+          "function_index": 2096,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::double",
+          "complete_entry_calls": 46,
+          "self_static_instructions": 1610,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1610
+        },
+        {
+          "function_index": 2243,
+          "name": "subtle[cc0e5142ba0169e8]::black_box::<u8>",
+          "complete_entry_calls": 131,
+          "self_static_instructions": 1572,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1572
+        },
+        {
+          "function_index": 2172,
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::schnorr_hints::public_schnorr_lift_even_with_y",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 1484,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1484
+        },
+        {
+          "function_index": 1935,
+          "name": "cdk_rsx_platform[a2afae959cc98898]::transient::slots",
+          "complete_entry_calls": 16,
+          "self_static_instructions": 1318,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1318
+        },
+        {
+          "function_index": 2084,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::from_bytes_unchecked",
+          "complete_entry_calls": 4,
+          "self_static_instructions": 1232,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1232
+        },
+        {
+          "function_index": 136,
+          "name": "cdk_rsx[4c4c2e39bac50248]::wasm::argument_with_limits::<(alloc[2519689bb586058]::vec::Vec<cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::api::FreshSchnorrItem>, u8, bool)>::{closure#1}",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 1211,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1211
+        },
+        {
+          "function_index": 2120,
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::mul::decompose_scalar",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 1034,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1034
+        },
+        {
+          "function_index": 1955,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::realloc",
+          "complete_entry_calls": 3,
+          "self_static_instructions": 849,
+          "self_dynamic_bulk_length_instructions": 56,
+          "self_total": 905
+        },
+        {
+          "function_index": 1936,
+          "name": "cdk_rsx_platform[a2afae959cc98898]::transient::clear_free",
+          "complete_entry_calls": 9,
+          "self_static_instructions": 825,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 825
+        },
+        {
+          "function_index": 1791,
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::verify_single_at",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 515,
+          "self_dynamic_bulk_length_instructions": 252,
+          "self_total": 767
+        },
+        {
+          "function_index": 2168,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::schnorr_single::global_z::Point>::matches_original",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 522,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 522
+        },
+        {
+          "function_index": 2105,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar>::to_bytes",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 394,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 394
+        },
+        {
+          "function_index": 101,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<alloc[2519689bb586058]::vec::Vec<bool>>",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 354,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 354
+        },
+        {
+          "function_index": 1896,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>::insert",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 199,
+          "self_dynamic_bulk_length_instructions": 96,
+          "self_total": 295
+        },
+        {
+          "function_index": 1761,
+          "name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_push",
+          "complete_entry_calls": 10,
+          "self_static_instructions": 290,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 290
+        },
+        {
+          "function_index": 2182,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as ff[8340485b3dd4c48]::PrimeField>::from_repr",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 273,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 273
+        },
+        {
+          "function_index": 1937,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::rebin_page",
+          "complete_entry_calls": 14,
+          "self_static_instructions": 266,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 266
+        },
+        {
+          "function_index": 1911,
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::cancel_all_tasks_attached_to_method",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 264,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 264
+        },
+        {
+          "function_index": 1792,
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::points",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 258,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 258
+        },
+        {
+          "function_index": 1953,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::alloc",
+          "complete_entry_calls": 5,
+          "self_static_instructions": 255,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 255
+        },
+        {
+          "function_index": 1714,
+          "name": "__rustc[f82961561223361d]::__rust_alloc_zeroed",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 242,
+          "self_dynamic_bulk_length_instructions": 2,
+          "self_total": 244
+        },
+        {
+          "function_index": 2293,
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVec<u8>>::grow_one",
+          "complete_entry_calls": 4,
+          "self_static_instructions": 228,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 228
+        },
+        {
+          "function_index": 1913,
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::poll_all",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 197,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 197
+        },
+        {
+          "function_index": 2290,
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "complete_entry_calls": 4,
+          "self_static_instructions": 186,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 186
+        },
+        {
+          "function_index": 1774,
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::challenge_fresh",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 161,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 161
+        },
+        {
+          "function_index": 102,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Checked<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::Serializer>::serialize_seq",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 154,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 154
+        },
+        {
+          "function_index": 59,
+          "name": "<u64 as serde_core[604b6eca39be2759]::ser::Serialize>::serialize::<ic_wire[cc69fc6ddf27d3cd]::native::encode::Checked<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>>>",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 148,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 148
+        },
+        {
+          "function_index": 160,
+          "name": "cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::fresh_schnorr::singles",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 145,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 145
+        },
+        {
+          "function_index": 2203,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as elliptic_curve[a6fe8543273f4c03]::ops::Reduce<crypto_bigint[802e5fc45535b931]::uint::Uint<4: usize>>>::reduce",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 144,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 144
+        },
+        {
+          "function_index": 58,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<alloc[2519689bb586058]::string::String>",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 125,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 125
+        },
+        {
+          "function_index": 159,
+          "name": "cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::fresh_schnorr::single",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 117,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 117
+        },
+        {
+          "function_index": 2218,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as core[23ba65e0649d823f]::ops::arith::Neg>::neg",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 97,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 97
+        },
+        {
+          "function_index": 97,
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 89,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 89
+        },
+        {
+          "function_index": 100,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<core[23ba65e0649d823f]::option::Option<u16>>",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 82,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 82
+        },
+        {
+          "function_index": 109,
+          "name": "<postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>::try_take_varint_u64",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 82,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 82
+        },
+        {
+          "function_index": 1941,
+          "name": "cdk_rsx_platform[a2afae959cc98898]::wasm::ensure_pool",
+          "complete_entry_calls": 5,
+          "self_static_instructions": 80,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 80
+        },
+        {
+          "function_index": 1898,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::MethodHandle>::for_method",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 74,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 74
+        },
+        {
+          "function_index": 1954,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::dealloc",
+          "complete_entry_calls": 5,
+          "self_static_instructions": 70,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 70
+        },
+        {
+          "function_index": 1917,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::MethodHandle as core[23ba65e0649d823f]::ops::drop::Drop>::drop",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 69,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 69
+        },
+        {
+          "function_index": 2212,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as elliptic_curve[a6fe8543273f4c03]::scalar::IsHigh>::is_high",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 68,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 68
+        },
+        {
+          "function_index": 137,
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVec<cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::api::FreshSchnorrItem>>::grow_one",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 59,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 59
+        },
+        {
+          "function_index": 1715,
+          "name": "cdk_rsx[4c4c2e39bac50248]::wasm::argument_bytes",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 58,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 58
+        },
+        {
+          "function_index": 1712,
+          "name": "__rustc[f82961561223361d]::__rust_dealloc",
+          "complete_entry_calls": 5,
+          "self_static_instructions": 50,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 50
+        },
+        {
+          "function_index": 2245,
+          "name": "<subtle[cc0e5142ba0169e8]::Choice as core[23ba65e0649d823f]::convert::From<crypto_bigint[802e5fc45535b931]::ct_choice::CtChoice>>::from",
+          "complete_entry_calls": 5,
+          "self_static_instructions": 50,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 50
+        },
+        {
+          "function_index": 1713,
+          "name": "__rustc[f82961561223361d]::__rust_realloc",
+          "complete_entry_calls": 3,
+          "self_static_instructions": 33,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 33
+        },
+        {
+          "function_index": 153,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::lifecycle::Reclaimable<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>>::borrow",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 31,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 31
+        },
+        {
+          "function_index": 1908,
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::setup_panic_hook",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 25,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 25
+        },
+        {
+          "function_index": 1711,
+          "name": "__rustc[f82961561223361d]::__rust_alloc",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 18,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 18
+        },
+        {
+          "function_index": 2177,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::affine::AffinePoint as group[c8ad5fb3cf849aa5]::prime::PrimeCurveAffine>::is_identity",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 18,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 18
+        },
+        {
+          "function_index": 1915,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::QueryExecutionGuard as core[23ba65e0649d823f]::ops::drop::Drop>::drop",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 14,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 14
+        },
+        {
+          "function_index": 1790,
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::verify_single",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 11,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 11
+        },
+        {
+          "function_index": 230,
+          "name": "__rustc[f82961561223361d]::__rust_no_alloc_shim_is_unstable_v2",
+          "complete_entry_calls": 5,
+          "self_static_instructions": 10,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 10
+        }
+      ]
+    },
+    {
+      "N": 100,
+      "result_path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-profile-independent100-20261026/results.json",
+      "result_sha256": "85451a4143380fe60861a37eaf0240b9362dfa758f9d165fc2cf9da566b08e3a",
+      "source_path": "/srv/shared/code/newstack/crypto/bench/results/r12-final-profile-independent100-20261026/source-verify.json",
+      "source_sha256": "db34440a649b1511ded98bbc8520faa048e9ab0ad68d593fad86e23f63b90dc0",
+      "whole": 111775874,
+      "ledger": {
+        "static_instructions": "106474593",
+        "dynamic_instructions": "3987578",
+        "api_instructions": "33703",
+        "stable_api_instructions": "0",
+        "heap_page_instructions": "1280000",
+        "stable_page_instructions": "0",
+        "other_known_instructions": "0",
+        "raw_instructions": "111775874",
+        "reported_instructions": "111775874",
+        "adjustment": "0",
+        "adjustment_reason": "",
+        "unexplained_instructions": "0",
+        "reconciled": true
+      },
+      "observer_delta": "0",
+      "profile_truncated": false,
+      "source_top_block_limit": 200,
+      "source_coverage": {
+        "queried_points": 563,
+        "points_with_source_line": 515,
+        "points_with_archived_source": 515
+      },
+      "bounded_physical_stacks_truncated": true,
+      "complete_functions": [
+        {
+          "function_index": 2130,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::mul",
+          "complete_entry_calls": 22713,
+          "self_static_instructions": 32661294,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 32661294
+        },
+        {
+          "function_index": 2134,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::square",
+          "complete_entry_calls": 22025,
+          "self_static_instructions": 25240650,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 25240650
+        },
+        {
+          "function_index": 2170,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::schnorr_independent::chunk16::PublicSchnorrChunkWorkspace>::verify_fresh_g12",
+          "complete_entry_calls": 7,
+          "self_static_instructions": 19733329,
+          "self_dynamic_bulk_length_instructions": 3557168,
+          "self_total": 23290497
+        },
+        {
+          "function_index": 2075,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::mul",
+          "complete_entry_calls": 13605,
+          "self_static_instructions": 9741180,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 9741180
+        },
+        {
+          "function_index": 2077,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::normalize",
+          "complete_entry_calls": 12956,
+          "self_static_instructions": 3355604,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 3355604
+        },
+        {
+          "function_index": 2372,
+          "name": "__multi3",
+          "complete_entry_calls": 24406,
+          "self_static_instructions": 1537578,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1537578
+        },
+        {
+          "function_index": 2121,
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::pipeline::signed_wnaf_into",
+          "complete_entry_calls": 200,
+          "self_static_instructions": 1325628,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1325628
+        },
+        {
+          "function_index": 2085,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::projective::ProjectivePoint>::add",
+          "complete_entry_calls": 700,
+          "self_static_instructions": 1293600,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1293600
+        },
+        {
+          "function_index": 2087,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::square",
+          "complete_entry_calls": 2385,
+          "self_static_instructions": 1285515,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1285515
+        },
+        {
+          "function_index": 99,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<u8>",
+          "complete_entry_calls": 10400,
+          "self_static_instructions": 1279200,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1279200
+        },
+        {
+          "function_index": 2161,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::schnorr_independent::Digits>::new",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 1036124,
+          "self_dynamic_bulk_length_instructions": 154800,
+          "self_total": 1190924
+        },
+        {
+          "function_index": 2064,
+          "name": "core[23ba65e0649d823f]::array::try_from_fn::<core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>, 10: usize, <core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>>::wrap_mut_1<usize, <k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::select_word::{closure#0}>::{closure#0}>",
+          "complete_entry_calls": 7082,
+          "self_static_instructions": 1118956,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1118956
+        },
+        {
+          "function_index": 2226,
+          "name": "sha2[f8b65bd47af0a0a3]::sha256::compress256",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 983900,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 983900
+        },
+        {
+          "function_index": 2067,
+          "name": "core[23ba65e0649d823f]::array::try_from_fn::<core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>, 10: usize, <core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>>::wrap_mut_1<usize, <k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::negate::{closure#0}>::{closure#0}>",
+          "complete_entry_calls": 4934,
+          "self_static_instructions": 897988,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 897988
+        },
+        {
+          "function_index": 108,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::decode::Access<postcard[c865df34fbdf7c71]::de::deserializer::SeqAccess<postcard[c865df34fbdf7c71]::de::flavors::Slice>> as serde_core[604b6eca39be2759]::de::SeqAccess>::next_element::<alloc[2519689bb586058]::vec::Vec<u8>>",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 720600,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 720600
+        },
+        {
+          "function_index": 2065,
+          "name": "core[23ba65e0649d823f]::array::try_from_fn::<core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>, 10: usize, <core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::lanes::Word>>::wrap_mut_1<usize, <k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::field::PublicField4>::from_lane_refs::{closure#0}>::{closure#0}>",
+          "complete_entry_calls": 3580,
+          "self_static_instructions": 647980,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 647980
+        },
+        {
+          "function_index": 98,
+          "name": "<[u8; 32: usize] as serde_core[604b6eca39be2759]::de::Deserialize>::deserialize::<ic_wire[cc69fc6ddf27d3cd]::native::decode::Bounded<&mut postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>>",
+          "complete_entry_calls": 400,
+          "self_static_instructions": 522400,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 522400
+        },
+        {
+          "function_index": 2101,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::wide::WideScalar>::reduce_impl",
+          "complete_entry_calls": 600,
+          "self_static_instructions": 407400,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 407400
+        },
+        {
+          "function_index": 2100,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar>::mul",
+          "complete_entry_calls": 600,
+          "self_static_instructions": 348600,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 348600
+        },
+        {
+          "function_index": 2138,
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::odd_multiples",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 156700,
+          "self_dynamic_bulk_length_instructions": 168000,
+          "self_total": 324700
+        },
+        {
+          "function_index": 2243,
+          "name": "subtle[cc0e5142ba0169e8]::black_box::<u8>",
+          "complete_entry_calls": 25848,
+          "self_static_instructions": 310176,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 310176
+        },
+        {
+          "function_index": 2115,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::wide::WideScalar>::mul_shift_vartime",
+          "complete_entry_calls": 400,
+          "self_static_instructions": 259600,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 259600
+        },
+        {
+          "function_index": 1938,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::allocate::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+          "complete_entry_calls": 412,
+          "self_static_instructions": 188269,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 188269
+        },
+        {
+          "function_index": 1932,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::release::<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimePages>",
+          "complete_entry_calls": 412,
+          "self_static_instructions": 156177,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 156177
+        },
+        {
+          "function_index": 2172,
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::prepared::schnorr_hints::public_schnorr_lift_even_with_y",
+          "complete_entry_calls": 200,
+          "self_static_instructions": 148400,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 148400
+        },
+        {
+          "function_index": 2084,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::field_10x26::FieldElement10x26>::from_bytes_unchecked",
+          "complete_entry_calls": 400,
+          "self_static_instructions": 123200,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 123200
+        },
+        {
+          "function_index": 1955,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::realloc",
+          "complete_entry_calls": 305,
+          "self_static_instructions": 86573,
+          "self_dynamic_bulk_length_instructions": 25440,
+          "self_total": 112013
+        },
+        {
+          "function_index": 2120,
+          "name": "k256[c5c50c8ac9178ed6]::arithmetic::mul::decompose_scalar",
+          "complete_entry_calls": 200,
+          "self_static_instructions": 103400,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 103400
+        },
+        {
+          "function_index": 2086,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::projective::ProjectivePoint>::double",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 91700,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 91700
+        },
+        {
+          "function_index": 136,
+          "name": "cdk_rsx[4c4c2e39bac50248]::wasm::argument_with_limits::<(alloc[2519689bb586058]::vec::Vec<cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::api::FreshSchnorrItem>, u8, bool)>::{closure#1}",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 84035,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 84035
+        },
+        {
+          "function_index": 2068,
+          "name": "core[23ba65e0649d823f]::array::try_from_fn::<core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<&k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint>, 4: usize, <core[23ba65e0649d823f]::ops::try_trait::NeverShortCircuit<&k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint>>::wrap_mut_1<usize, <k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::gather_masked::{closure#0}>::{closure#0}>",
+          "complete_entry_calls": 716,
+          "self_static_instructions": 67236,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 67236
+        },
+        {
+          "function_index": 2076,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::field::FieldElement>::invert",
+          "complete_entry_calls": 7,
+          "self_static_instructions": 64113,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 64113
+        },
+        {
+          "function_index": 1805,
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::independent::equation",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 41200,
+          "self_dynamic_bulk_length_instructions": 16800,
+          "self_total": 58000
+        },
+        {
+          "function_index": 1935,
+          "name": "cdk_rsx_platform[a2afae959cc98898]::transient::slots",
+          "complete_entry_calls": 820,
+          "self_static_instructions": 57748,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 57748
+        },
+        {
+          "function_index": 1806,
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::independent::chunk16::verify_independent_chunk16",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 20373,
+          "self_dynamic_bulk_length_instructions": 23328,
+          "self_total": 43701
+        },
+        {
+          "function_index": 2079,
+          "name": "<elliptic_curve[a6fe8543273f4c03]::public_key::PublicKey<k256[c5c50c8ac9178ed6]::Secp256k1>>::from_affine",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 33300,
+          "self_dynamic_bulk_length_instructions": 8400,
+          "self_total": 41700
+        },
+        {
+          "function_index": 1936,
+          "name": "cdk_rsx_platform[a2afae959cc98898]::transient::clear_free",
+          "complete_entry_calls": 477,
+          "self_static_instructions": 41056,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 41056
+        },
+        {
+          "function_index": 1760,
+          "name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+          "complete_entry_calls": 222,
+          "self_static_instructions": 29801,
+          "self_dynamic_bulk_length_instructions": 256,
+          "self_total": 30057
+        },
+        {
+          "function_index": 2175,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::schnorr_independent::chunk16::PublicSchnorrChunkWorkspace as core[23ba65e0649d823f]::default::Default>::default",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 3883,
+          "self_dynamic_bulk_length_instructions": 25312,
+          "self_total": 29195
+        },
+        {
+          "function_index": 2182,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as ff[8340485b3dd4c48]::PrimeField>::from_repr",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 27300,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 27300
+        },
+        {
+          "function_index": 1792,
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::points",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 25800,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 25800
+        },
+        {
+          "function_index": 2293,
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVec<u8>>::grow_one",
+          "complete_entry_calls": 400,
+          "self_static_instructions": 22800,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 22800
+        },
+        {
+          "function_index": 2162,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::prepared::simd4::msm_points::PublicSimdPoint4>::matches_nonces",
+          "complete_entry_calls": 25,
+          "self_static_instructions": 21525,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 21525
+        },
+        {
+          "function_index": 2080,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::projective::ProjectivePoint as subtle[cc0e5142ba0169e8]::ConditionallySelectable>::conditional_select",
+          "complete_entry_calls": 200,
+          "self_static_instructions": 20200,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 20200
+        },
+        {
+          "function_index": 2290,
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "complete_entry_calls": 400,
+          "self_static_instructions": 18600,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 18600
+        },
+        {
+          "function_index": 158,
+          "name": "cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::fresh_schnorr::independent_chunk16_singles",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 17735,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 17735
+        },
+        {
+          "function_index": 1759,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::GrowingOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_extend",
+          "complete_entry_calls": 93,
+          "self_static_instructions": 16275,
+          "self_dynamic_bulk_length_instructions": 98,
+          "self_total": 16373
+        },
+        {
+          "function_index": 1774,
+          "name": "cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::challenge_fresh",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 16100,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 16100
+        },
+        {
+          "function_index": 2203,
+          "name": "<k256[c5c50c8ac9178ed6]::arithmetic::scalar::Scalar as elliptic_curve[a6fe8543273f4c03]::ops::Reduce<crypto_bigint[802e5fc45535b931]::uint::Uint<4: usize>>>::reduce",
+          "complete_entry_calls": 100,
+          "self_static_instructions": 14400,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 14400
+        },
+        {
+          "function_index": 1937,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::transient::AllocatorHeap<2: usize, 1: usize>>::rebin_page",
+          "complete_entry_calls": 686,
+          "self_static_instructions": 13182,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 13182
+        },
+        {
+          "function_index": 101,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<alloc[2519689bb586058]::vec::Vec<bool>>",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 11244,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 11244
+        },
+        {
+          "function_index": 1808,
+          "name": "<cdk_rsx_crypto_batch[1a1c1fd4445e6a62]::schnorr_hints::independent::chunk16::IndependentChunkWorkspace as core[23ba65e0649d823f]::default::Default>::default",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 1802,
+          "self_dynamic_bulk_length_instructions": 7424,
+          "self_total": 9226
+        },
+        {
+          "function_index": 220,
+          "name": "canister_update fresh_verify_schnorr",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 6594,
+          "self_dynamic_bulk_length_instructions": 256,
+          "self_total": 6850
+        },
+        {
+          "function_index": 1761,
+          "name": "<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput as postcard[c865df34fbdf7c71]::ser::flavors::Flavor>::try_push",
+          "complete_entry_calls": 208,
+          "self_static_instructions": 6032,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 6032
+        },
+        {
+          "function_index": 1953,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::alloc",
+          "complete_entry_calls": 107,
+          "self_static_instructions": 5457,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 5457
+        },
+        {
+          "function_index": 2245,
+          "name": "<subtle[cc0e5142ba0169e8]::Choice as core[23ba65e0649d823f]::convert::From<crypto_bigint[802e5fc45535b931]::ct_choice::CtChoice>>::from",
+          "complete_entry_calls": 500,
+          "self_static_instructions": 5000,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 5000
+        },
+        {
+          "function_index": 109,
+          "name": "<postcard[c865df34fbdf7c71]::de::deserializer::Deserializer<postcard[c865df34fbdf7c71]::de::flavors::Slice>>::try_take_varint_u64",
+          "complete_entry_calls": 101,
+          "self_static_instructions": 4141,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 4141
+        },
+        {
+          "function_index": 1713,
+          "name": "__rustc[f82961561223361d]::__rust_realloc",
+          "complete_entry_calls": 305,
+          "self_static_instructions": 3355,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 3355
+        },
+        {
+          "function_index": 160,
+          "name": "cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::fresh_schnorr::singles",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 3035,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 3035
+        },
+        {
+          "function_index": 1941,
+          "name": "cdk_rsx_platform[a2afae959cc98898]::wasm::ensure_pool",
+          "complete_entry_calls": 107,
+          "self_static_instructions": 1712,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1712
+        },
+        {
+          "function_index": 1954,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::wasm::RuntimeAllocator as core[23ba65e0649d823f]::alloc::global::GlobalAlloc>::dealloc",
+          "complete_entry_calls": 107,
+          "self_static_instructions": 1498,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1498
+        },
+        {
+          "function_index": 1712,
+          "name": "__rustc[f82961561223361d]::__rust_dealloc",
+          "complete_entry_calls": 107,
+          "self_static_instructions": 1070,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 1070
+        },
+        {
+          "function_index": 1711,
+          "name": "__rustc[f82961561223361d]::__rust_alloc",
+          "complete_entry_calls": 104,
+          "self_static_instructions": 936,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 936
+        },
+        {
+          "function_index": 97,
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "complete_entry_calls": 6,
+          "self_static_instructions": 514,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 514
+        },
+        {
+          "function_index": 1933,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::release",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 472,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 472
+        },
+        {
+          "function_index": 1714,
+          "name": "__rustc[f82961561223361d]::__rust_alloc_zeroed",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 242,
+          "self_dynamic_bulk_length_instructions": 200,
+          "self_total": 442
+        },
+        {
+          "function_index": 1939,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::claim",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 428,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 428
+        },
+        {
+          "function_index": 137,
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVec<cdk_rsx_crypto_bench[a05a9367ed8d9ef1]::api::FreshSchnorrItem>>::grow_one",
+          "complete_entry_calls": 6,
+          "self_static_instructions": 354,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 354
+        },
+        {
+          "function_index": 1945,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::mark",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 352,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 352
+        },
+        {
+          "function_index": 1896,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>::insert",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 199,
+          "self_dynamic_bulk_length_instructions": 96,
+          "self_total": 295
+        },
+        {
+          "function_index": 1911,
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::cancel_all_tasks_attached_to_method",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 264,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 264
+        },
+        {
+          "function_index": 230,
+          "name": "__rustc[f82961561223361d]::__rust_no_alloc_shim_is_unstable_v2",
+          "complete_entry_calls": 107,
+          "self_static_instructions": 214,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 214
+        },
+        {
+          "function_index": 1943,
+          "name": "<cdk_rsx_platform[a2afae959cc98898]::memory::page_pool::Pool<cdk_rsx_platform[a2afae959cc98898]::wasm::WasmBacking>>::containing",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 210,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 210
+        },
+        {
+          "function_index": 59,
+          "name": "<u64 as serde_core[604b6eca39be2759]::ser::Serialize>::serialize::<ic_wire[cc69fc6ddf27d3cd]::native::encode::Checked<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>>>",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 205,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 205
+        },
+        {
+          "function_index": 1913,
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::poll_all",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 197,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 197
+        },
+        {
+          "function_index": 102,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Checked<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::Serializer>::serialize_seq",
+          "complete_entry_calls": 2,
+          "self_static_instructions": 154,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 154
+        },
+        {
+          "function_index": 58,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<alloc[2519689bb586058]::string::String>",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 125,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 125
+        },
+        {
+          "function_index": 100,
+          "name": "<ic_wire[cc69fc6ddf27d3cd]::native::encode::Compound<&mut postcard[c865df34fbdf7c71]::ser::serializer::Serializer<&mut ic_wire[cc69fc6ddf27d3cd]::native::InlineOutput>> as serde_core[604b6eca39be2759]::ser::SerializeStruct>::serialize_field::<core[23ba65e0649d823f]::option::Option<u16>>",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 82,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 82
+        },
+        {
+          "function_index": 1898,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::MethodHandle>::for_method",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 74,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 74
+        },
+        {
+          "function_index": 1917,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::MethodHandle as core[23ba65e0649d823f]::ops::drop::Drop>::drop",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 69,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 69
+        },
+        {
+          "function_index": 1715,
+          "name": "cdk_rsx[4c4c2e39bac50248]::wasm::argument_bytes",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 58,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 58
+        },
+        {
+          "function_index": 1754,
+          "name": "<alloc[2519689bb586058]::raw_vec::RawVecInner>::finish_grow",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 51,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 51
+        },
+        {
+          "function_index": 153,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::lifecycle::Reclaimable<cdk_rsx_executor[ee8162840fa16963]::method_registry::MethodRegistry>>::borrow",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 31,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 31
+        },
+        {
+          "function_index": 1908,
+          "name": "cdk_rsx_executor[ee8162840fa16963]::machinery::setup_panic_hook",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 25,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 25
+        },
+        {
+          "function_index": 1915,
+          "name": "<cdk_rsx_executor[ee8162840fa16963]::machinery::QueryExecutionGuard as core[23ba65e0649d823f]::ops::drop::Drop>::drop",
+          "complete_entry_calls": 1,
+          "self_static_instructions": 14,
+          "self_dynamic_bulk_length_instructions": 0,
+          "self_total": 14
+        }
+      ]
+    }
+  ]
+}

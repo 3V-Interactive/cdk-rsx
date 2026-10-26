@@ -1,0 +1,209 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-r11-baseline.tar.zst",
+  "archiveSha256": "094c7e3e0cdfd32d311459a0b53631cb2983b9d1f760bd560ab63e1564d2501e",
+  "archiveBytes": 98056227,
+  "rawBytes": 157864267,
+  "verifiedMembers": [
+    {
+      "path": "r11-interop-baseline-20261026",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1793005224
+    },
+    {
+      "path": "r11-interop-baseline-20261026/.cdk-rsx-build-locks",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1793005163
+    },
+    {
+      "path": "r11-interop-baseline-20261026/.cdk-rsx-build-locks/adcc5fb309d0eee4096727235420dd1dcd5dd053ae9ca8bcb7b065f2fbcfda0e.lock",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005163,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005224,
+      "bytes": 1672,
+      "sha256": "1f95f354dea6ac2f86ba463fae89cc0bea4802d3efdb40ab85fac704cf0f021d"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.build.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005223,
+      "bytes": 3983,
+      "sha256": "b221e78f0925e1e45796a8323552f463b1c55a5c9863f5a60d73be42904ed047"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.c-toolchains.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005224,
+      "bytes": 187,
+      "sha256": "04036359027267df516a0faa2cf2cf4d27465b8b8148a28e289dda5e49f81fc0"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.c-toolchains.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005224,
+      "bytes": 9531,
+      "sha256": "9a284299b0786f4c51f54cce2cdf86dd42bc1574dd28a4d99d9ff96efc2ca4b8"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.debug-sources.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005223,
+      "bytes": 44370944,
+      "sha256": "0ec1d9609cf66b80d9961f1d0531cd8178f00d17e5f3e6f4d1dfe16330ab3445"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.inspect.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005198,
+      "bytes": 157,
+      "sha256": "a9b0215b8e9365988367e4858b4673677be394ef2ba8bab168f1dfea4ab5846a"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.manifest.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005224,
+      "bytes": 2860667,
+      "sha256": "5ea549b345add8b537ede283875f0f394fd77b6e1ca50efe93abe0d0917eea20"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.memory.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005197,
+      "bytes": 1269,
+      "sha256": "bc03e08050407e9aaacb7d058c9803ef81aa5f5181ee92da82b223b620df4348"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.metadata.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005170,
+      "bytes": 87325,
+      "sha256": "73a5efcdf7965c31bd6ce9aa4b79289569412dd9a648bc8a0014c6da5209db2a"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.origin.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005198,
+      "bytes": 910737,
+      "sha256": "3365ea493dfacdb16659b719e8d9f905e83498adbc9e50670c86c9daa5913330"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1793005197,
+      "bytes": 50910667,
+      "sha256": "93b50ec788b1e504a850548f7479284ad0a73b043eefa232e1b6a8435e83e727"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.source-archive.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005213,
+      "bytes": 44224006,
+      "sha256": "478efe8157e4069638a681274355981129ba39b0519b93619c98ef6452ee003f"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.source-before.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005170,
+      "bytes": 2747542,
+      "sha256": "bbfa04af7abf29fc009bbf006e949145a3beb8211ccf0088fa48006ecdc548ed"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.stripped.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1793005197,
+      "bytes": 3641890,
+      "sha256": "3228903c5b89be604fd2cf7b719f34ece2d7b5f26421d6067ed4bed94af6b13b"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.toolchain.txt",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005198,
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.wasm",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005197,
+      "bytes": 3679208,
+      "sha256": "ebf6d34aa79eca8f9b0de9f2c12d6f90939033c70efe5a2b8a1104372eb0848b"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.wasm-tool",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792975815,
+      "bytes": 4310440,
+      "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.wire.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005181,
+      "bytes": 35626,
+      "sha256": "28a3944e69f322d8845c010678133ca1b2a682347f34e4985691ac44e707a079"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.wire.runtime.mjs",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005198,
+      "bytes": 17736,
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.wire.runtime.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005198,
+      "bytes": 16813,
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "path": "r11-interop-baseline-20261026/crypto-bench.wire.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1793005198,
+      "bytes": 33653,
+      "sha256": "1ae1994cb6be5d8a879e500011658e07f3de76bf3f31c289cc3b5d315720c842"
+    }
+  ],
+  "freeBeforeBytes": 739463168,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-r11-baseline.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r11-final-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "r11-interop-baseline-20261026"
+  ],
+  "freeAfterBytes": 799350784,
+  "completedAt": "2026-10-26T17:31:03.951933+00:00"
+}

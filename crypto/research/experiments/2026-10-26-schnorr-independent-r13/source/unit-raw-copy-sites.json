@@ -1,0 +1,344 @@
+[
+  {
+    "address": "287fcb",
+    "symbolizer": [
+      {
+        "Address": "0x28663e",
+        "ModuleName": "crypto/bench/artifacts/r13-unit-candidate-20261026/crypto-bench.raw.wasm",
+        "Symbol": [
+          {
+            "Column": 16,
+            "Discriminator": 0,
+            "FileName": "/rust-src/library/core/src/result.rs",
+            "FunctionName": "<core::result::Result<elliptic_curve::public_key::PublicKey<k256::Secp256k1>, elliptic_curve::error::Error>>::unwrap",
+            "Line": 1231,
+            "StartAddress": "",
+            "StartFileName": "/rust-src/library/core/src/result.rs",
+            "StartLine": 1226
+          },
+          {
+            "Column": 61,
+            "Discriminator": 0,
+            "FileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs",
+            "FunctionName": "<k256::arithmetic::prepared::schnorr_single::global_z::Point>::add_generator",
+            "Line": 90,
+            "StartAddress": "0x2863df",
+            "StartFileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs",
+            "StartLine": 67
+          }
+        ]
+      }
+    ],
+    "context": [
+      [
+        "287fbb",
+        "i32.const",
+        "1"
+      ],
+      [
+        "287fbd",
+        "i32.eq",
+        ""
+      ],
+      [
+        "287fbe",
+        "br_if",
+        "0                       # 0: down to label9"
+      ],
+      [
+        "287fc0",
+        "local.get",
+        "5"
+      ],
+      [
+        "287fc2",
+        "i64.const",
+        "2256"
+      ],
+      [
+        "287fc5",
+        "i64.add",
+        ""
+      ],
+      [
+        "287fc6",
+        "local.get",
+        "45"
+      ],
+      [
+        "287fc8",
+        "i64.const",
+        "80"
+      ],
+      [
+        "287fcb",
+        "memory.copy",
+        "0, 0"
+      ],
+      [
+        "287fcf",
+        "local.get",
+        "5"
+      ],
+      [
+        "287fd1",
+        "local.get",
+        "44"
+      ]
+    ]
+  },
+  {
+    "address": "288411",
+    "symbolizer": [
+      {
+        "Address": "0x286a84",
+        "ModuleName": "crypto/bench/artifacts/r13-unit-candidate-20261026/crypto-bench.raw.wasm",
+        "Symbol": [
+          {
+            "Column": 9,
+            "Discriminator": 0,
+            "FileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_packed.rs",
+            "FunctionName": "<k256::arithmetic::prepared::fresh_packed::PackedNativeVerificationBatchWorkspace<16>>::push_public_key",
+            "Line": 78,
+            "StartAddress": "",
+            "StartFileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_packed.rs",
+            "StartLine": 67
+          },
+          {
+            "Column": 29,
+            "Discriminator": 0,
+            "FileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs",
+            "FunctionName": "<k256::arithmetic::prepared::schnorr_single::global_z::Point>::add_generator",
+            "Line": 92,
+            "StartAddress": "0x2863df",
+            "StartFileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs",
+            "StartLine": 67
+          }
+        ]
+      }
+    ],
+    "context": [
+      [
+        "288400",
+        "i32.store",
+        "0"
+      ],
+      [
+        "288403",
+        "local.get",
+        "54"
+      ],
+      [
+        "288405",
+        "i64.const",
+        "4"
+      ],
+      [
+        "288407",
+        "i64.add",
+        ""
+      ],
+      [
+        "288408",
+        "local.get",
+        "5"
+      ],
+      [
+        "28840a",
+        "i64.const",
+        "2256"
+      ],
+      [
+        "28840d",
+        "i64.add",
+        ""
+      ],
+      [
+        "28840e",
+        "i64.const",
+        "80"
+      ],
+      [
+        "288411",
+        "memory.copy",
+        "0, 0"
+      ],
+      [
+        "288415",
+        "local.get",
+        "54"
+      ],
+      [
+        "288417",
+        "local.get",
+        "51"
+      ]
+    ]
+  },
+  {
+    "address": "288747",
+    "symbolizer": [
+      {
+        "Address": "0x286dba",
+        "ModuleName": "crypto/bench/artifacts/r13-unit-candidate-20261026/crypto-bench.raw.wasm",
+        "Symbol": [
+          {
+            "Column": 21,
+            "Discriminator": 0,
+            "FileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_packed.rs",
+            "FunctionName": "<k256::arithmetic::prepared::fresh_packed::PackedNativeVerificationBatchWorkspace<16>>::finish",
+            "Line": 103,
+            "StartAddress": "",
+            "StartFileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/fresh_packed.rs",
+            "StartLine": 90
+          },
+          {
+            "Column": 21,
+            "Discriminator": 0,
+            "FileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs",
+            "FunctionName": "<k256::arithmetic::prepared::schnorr_single::global_z::Point>::matches_original",
+            "Line": 97,
+            "StartAddress": "0x286bdb",
+            "StartFileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs",
+            "StartLine": 67
+          }
+        ]
+      }
+    ],
+    "context": [
+      [
+        "288732",
+        "local.get",
+        "42"
+      ],
+      [
+        "288734",
+        "v128.load",
+        "44:p2align=2"
+      ],
+      [
+        "288738",
+        "v128.store",
+        "0:p2align=2"
+      ],
+      [
+        "28873c",
+        "local.get",
+        "46"
+      ],
+      [
+        "28873e",
+        "local.get",
+        "5"
+      ],
+      [
+        "288740",
+        "i64.const",
+        "4400"
+      ],
+      [
+        "288743",
+        "i64.add",
+        ""
+      ],
+      [
+        "288744",
+        "i64.const",
+        "80"
+      ],
+      [
+        "288747",
+        "memory.copy",
+        "0, 0"
+      ],
+      [
+        "28874b",
+        "local.get",
+        "5"
+      ],
+      [
+        "28874d",
+        "i32.const",
+        "0"
+      ]
+    ]
+  },
+  {
+    "address": "290ad3",
+    "symbolizer": [
+      {
+        "Address": "0x28f146",
+        "ModuleName": "crypto/bench/artifacts/r13-unit-candidate-20261026/crypto-bench.raw.wasm",
+        "Symbol": [
+          {
+            "Column": 21,
+            "Discriminator": 0,
+            "FileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs",
+            "FunctionName": "<k256::arithmetic::prepared::simd4::msm_points::schnorr_independent::chunk16::PublicSchnorrChunkWorkspace>::verify_fresh_g12",
+            "Line": 129,
+            "StartAddress": "0x287c2d",
+            "StartFileName": "/srv/shared/code/newstack/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs",
+            "StartLine": 67
+          }
+        ]
+      }
+    ],
+    "context": [
+      [
+        "290ac3",
+        "i64.const",
+        "84"
+      ],
+      [
+        "290ac6",
+        "i64.mul",
+        ""
+      ],
+      [
+        "290ac7",
+        "i64.add",
+        ""
+      ],
+      [
+        "290ac8",
+        "local.tee",
+        "19"
+      ],
+      [
+        "290aca",
+        "local.get",
+        "5"
+      ],
+      [
+        "290acc",
+        "i64.const",
+        "3056"
+      ],
+      [
+        "290acf",
+        "i64.add",
+        ""
+      ],
+      [
+        "290ad0",
+        "i64.const",
+        "80"
+      ],
+      [
+        "290ad3",
+        "memory.copy",
+        "0, 0"
+      ],
+      [
+        "290ad7",
+        "local.get",
+        "19"
+      ],
+      [
+        "290ad9",
+        "i32.const",
+        "0"
+      ]
+    ]
+  }
+]

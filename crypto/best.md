@@ -22,10 +22,10 @@ primitives do not process the runner's nominal 256-byte message parameter; their
 
 ## Signature verification
 
-FULL ECDSA selects dense SIMD4 G12 at 113,218,950 instructions per 100.
-FULL BIP340 aggregate selects SIMD Jacobian/GLV W7 with P+R hints at 57,139,986;
-exact independent checks cost 111,775,874. The
-[R12 study](research/benchmarks/2026-10-26-schnorr-independent-r12.md) separates
+FULL ECDSA selects dense SIMD4 G12 at 113,219,850 instructions per 100.
+FULL BIP340 aggregate selects SIMD Jacobian/GLV W7 with P+R hints at 57,221,619;
+exact independent checks cost 100,700,230. The
+[R13 study](research/benchmarks/2026-10-26-schnorr-independent-r13.md) separates
 these acceptance contracts. The [preceding round](research/benchmarks/2026-10-26-crypto-r11.md)
 also covers X25519; the [Schnorr campaign](research/benchmarks/2026-10-26-schnorr-optimization.md)
 retains earlier window controls. Strict Ed25519 selects dense SIMD4 at
@@ -34,31 +34,31 @@ keeps that distinct input and validation policy.
 
 | Contract | Best measured case(s) | Whole instructions / 100 | Boundary and actual input → output |
 |---|---|---:|---|
-| ECDSA with checked client inverse | [fresh-ecdsa/packed-simd4-dense-g12](research/benchmarks/2026-10-26-crypto-r11.md) | 113,218,950 | FULL; 100 different SEC1-65 keys, prehash32, compact signature64 + checked inverse32; fresh parse/table/scratch preparation included. |
+| ECDSA with checked client inverse | [fresh-ecdsa/packed-simd4-dense-g12](research/benchmarks/2026-10-26-schnorr-independent-r13.md) | 113,219,850 | FULL; 100 different SEC1-65 keys, prehash32, compact signature64 + checked inverse32; fresh parse/table/scratch preparation included. |
 | ECDSA ordinary compact signatures | [fresh-ecdsa/direct](BENCHMARKS.md#full-incoming-request-ecdsa) | 216,915,273 | FULL; SEC1-65 + digest 32B + signature 64B; low-S, no client inverse. |
-| BIP340 aggregate: checked P+R-Y | [fresh-schnorr/simd-jacobian-glv-w7](research/benchmarks/2026-10-26-schnorr-independent-r12.md) | 57,139,986 | FULL; 100 distinct public-X32/message32/signature64 + checked public-Y32/nonce-Y32; fresh workspace, full-field coefficients; integrated artifact. |
+| BIP340 aggregate: checked P+R-Y | [fresh-schnorr/simd-jacobian-glv-w7](research/benchmarks/2026-10-26-schnorr-independent-r13.md) | 57,221,619 | FULL; 100 distinct public-X32/message32/signature64 + checked public-Y32/nonce-Y32; fresh workspace, full-field coefficients; integrated artifact. |
 | BIP340 aggregate: no hints / P-Y | [fresh-schnorr/simd-jacobian-glv-w7](research/benchmarks/2026-10-26-schnorr-optimization.md#hints-failures-and-qualification) | 93,549,350 / 78,352,031 | FULL; same distinct standard inputs; no/P-only hints measured on the separately pinned private clean artifact, three samples each. |
-| BIP340 exact singles: checked P+R-Y | [fresh-schnorr/individual](research/benchmarks/2026-10-26-schnorr-independent-r12.md) | 111,775,874 | FULL; 100 different 32-byte messages/signers; fresh G12 SIMD scratch in bounded groups, one exact independent equation per record. |
-| BIP340 exact singles: no hints / P-Y | [fresh-schnorr/individual](BENCHMARKS.md#full-incoming-request-schnorr) | 230,193,334 / 214,158,875 | FULL; selected R12 artifact, same standard inputs; one independent equation per record. |
+| BIP340 exact singles: checked P+R-Y | [fresh-schnorr/individual](research/benchmarks/2026-10-26-schnorr-independent-r13.md) | 100,700,230 | FULL; 100 different 32-byte messages/signers; fresh G12 SIMD scratch in bounded groups, one exact independent equation per record. |
+| BIP340 exact singles: no hints / P-Y | [fresh-schnorr/individual](BENCHMARKS.md#full-incoming-request-schnorr) | 230,193,334 / 214,158,875 | FULL; selected R13 artifact, same standard inputs; one independent equation per record. |
 | Ed25519 strict singles | [ed25519.verify.strict-fresh.simd128-dense](research/benchmarks/2026-10-26-best-picks.md) | 142,979,685 | STAGED; raw public 32B + message 256B + signature 64B → 100 verdicts; fresh key/R/S checks and dense SIMD scratch included, mixed-order points allowed. |
 | Ed25519 prime-subgroup aggregate | [ed25519.verify.batch-prime-order.fresh.affine-w5](BENCHMARKS.md#signatures-ecdsa-schnorr-ed25519-and-rsa) | 263,129,724 | STAGED; message 256B; fresh key/R/S/subgroup validation and affine W5 MSM; a stricter acceptance policy than singles. |
 | RSA-PSS-3072/e65537: digest / message | [rsa3072.public31.fresh.digest](BENCHMARKS.md#signatures-ecdsa-schnorr-ed25519-and-rsa) / [rsa3072.public31.fresh.message](BENCHMARKS.md#signatures-ecdsa-schnorr-ed25519-and-rsa) | 536,084,902 / 540,046,102 | STAGED; modulus 384B + signature 384B; digest 32B / message 256B → verdict; fresh modulus validation included. |
 
-The qualified R12 W7 Schnorr aggregate costs 164,451,436 / 164,443,907 on
+The qualified R13 W7 Schnorr aggregate costs 153,372,169 / 153,399,834 on
 invalid/mixed requests, one sample each, including all 100 fallback single
 checks. No earlier key, point or result cache contributes.
 
-At actual N500, explicitly choose SIMD GLV/W8: 218,016,599 whole / 200,066,790
-body / 2,160,000 page instructions, one capacity sample. N100 selects W7.
+At actual N500, explicitly choose SIMD GLV/W8: 218,104,610 whole / 200,154,801
+body / 2,240,000 page instructions, one capacity sample. N100 selects W7.
 The public density guard selects an affine or dense kernel within that window;
 it does not choose the window. Full coefficients and validation remain intact.
 
-For **one unbatched P/R-hinted Schnorr verification**, the mean is 2,022,248.14
-whole / 1,652,761.14 body / 480,000 page instructions across 100 separate
+For **one unbatched P/R-hinted Schnorr verification**, the mean is 1,954,577.69
+whole / 1,585,090.69 body / 480,000 page instructions across 100 separate
 updates with different signatures, after an unmeasured noop update. Every call
 checks one exact equation with fresh inputs and no key cache. The original
-one-signature fixture costs 2,039,363 whole instructions (three identical calls).
-See the [R12 report](research/benchmarks/2026-10-26-schnorr-independent-r12.md) and
+one-signature fixture costs 1,970,786 whole instructions (three identical calls).
+See the [R13 report](research/benchmarks/2026-10-26-schnorr-independent-r13.md) and
 [bidirectional interoperability runner](bench/interop-README.md).
 
 ## Key generation, signing and public-key processing

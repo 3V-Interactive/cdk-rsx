@@ -1,0 +1,242 @@
+{
+  "status": "PASS",
+  "completed": [
+    {
+      "artifact": "blake3-direct-r3-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/blake3-direct-r3-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/blake3-direct-r3-20261025.tar.zst",
+      "archiveSha256": "1d544531dc4198ae9f039b0ca9a99eca00066e622841a56555a83b3423c490ea",
+      "archiveBytes": 96248413,
+      "rawBytes": 150042836
+    },
+    {
+      "artifact": "blake3-final-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/blake3-final-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/blake3-final-20261025.tar.zst",
+      "archiveSha256": "d97a1772a85f4da4274034a973f527b60d59541655c5786e6b30c0e489576bd2",
+      "archiveBytes": 96212483,
+      "rawBytes": 149883396
+    },
+    {
+      "artifact": "bulk208-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/bulk208-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/bulk208-20261025.tar.zst",
+      "archiveSha256": "55c2b8992c1294090e7a8336034a8b73454213eb6312b069138c73b1e2238d0f",
+      "archiveBytes": 88545739,
+      "rawBytes": 127972953
+    },
+    {
+      "artifact": "fresh-wire-baseline-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/fresh-wire-baseline-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/fresh-wire-baseline-20261025.tar.zst",
+      "archiveSha256": "7789f0771b14183e170fbe7efdc18280b560f0e55b0a6d2da0f7275d0869aa22",
+      "archiveBytes": 88674523,
+      "rawBytes": 128358927
+    },
+    {
+      "artifact": "r11-final-candidate-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r11-final-candidate-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r11-final-candidate-20261026.tar.zst",
+      "archiveSha256": "a3daaf2252b8cb840f161c3907f5b720299eff28bb3ced4761ff2afd8d22fdce",
+      "archiveBytes": 99019402,
+      "rawBytes": 161942321
+    },
+    {
+      "artifact": "r4-all-curves-simd-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-all-curves-simd-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-all-curves-simd-20261026.tar.zst",
+      "archiveSha256": "93acdd9b0b24960558d6db7badcdc784bcc8dce73f1737df91a838a4f9ba118c",
+      "archiveBytes": 97147218,
+      "rawBytes": 153569991
+    },
+    {
+      "artifact": "r4-ec-simd-firstwave-r2-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-ec-simd-firstwave-r2-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-ec-simd-firstwave-r2-20261025.tar.zst",
+      "archiveSha256": "948ca1da6c0b78f2d00a841d425aebd977efe446fb284290a78f7eaeef4b0817",
+      "archiveBytes": 96972251,
+      "rawBytes": 152955715
+    },
+    {
+      "artifact": "r4-x25519-kernels-20261026-r3",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-x25519-kernels-20261026-r3.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-x25519-kernels-20261026-r3.tar.zst",
+      "archiveSha256": "cd87a5d25b0c0f4e6c5b48fbe5ee7820037fd9a9ba3e4132ab439ae66ca4fc75",
+      "archiveBytes": 96423905,
+      "rawBytes": 151073617
+    },
+    {
+      "artifact": "r5-combined-crypto-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r5-combined-crypto-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r5-combined-crypto-20261026.tar.zst",
+      "archiveSha256": "6d276123e8aab2ee688fe9b5cfd07aab07e6176550fa707597ba9ff13907e1d8",
+      "archiveBytes": 97662676,
+      "rawBytes": 154962073
+    },
+    {
+      "artifact": "r6-selected-x25519-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r6-selected-x25519-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r6-selected-x25519-20261026.tar.zst",
+      "archiveSha256": "17237bec0de7873874ce6bdcc8c79cdbad0102efbb8430dec8f88200a750f55e",
+      "archiveBytes": 97736619,
+      "rawBytes": 155132841
+    },
+    {
+      "artifact": "r7-schnorr-selected-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r7-schnorr-selected-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r7-schnorr-selected-20261026.tar.zst",
+      "archiveSha256": "2e7e1f4d004f7aaabbbaa5609c932fda7fb6a46b4c731d71bd1bc2f02a452edb",
+      "archiveBytes": 98056669,
+      "rawBytes": 155626874
+    },
+    {
+      "artifact": "r8-best-candidate2-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r8-best-candidate2-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r8-best-candidate2-20261026.tar.zst",
+      "archiveSha256": "5c64c8a30a48a40206b21f83a02dcfd3c9fa664ee449415a5af6b55027b00a19",
+      "archiveBytes": 98220583,
+      "rawBytes": 156243854
+    },
+    {
+      "artifact": "r8-best-qualified-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r8-best-qualified-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r8-best-qualified-20261026.tar.zst",
+      "archiveSha256": "b259c409e4eb63722dda7e2fd2f4f8f48834c9add97d434a432defe35a9b8771",
+      "archiveBytes": 98204661,
+      "rawBytes": 156390674
+    },
+    {
+      "artifact": "r8-best-selected-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r8-best-selected-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r8-best-selected-20261026.tar.zst",
+      "archiveSha256": "a7213fc15af0e7eb9a9f3f3aa72101479f7bcad95ef7b477e265da9413cbdb47",
+      "archiveBytes": 98171177,
+      "rawBytes": 156150159
+    },
+    {
+      "artifact": "round1-candidates-r2-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round1-candidates-r2-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round1-candidates-r2-20261025.tar.zst",
+      "archiveSha256": "4b1c76adeb83b5c59444e871ed8a3d8be5f1246fa3a109b491f184b5b0c2e9fa",
+      "archiveBytes": 90927529,
+      "rawBytes": 139803985
+    },
+    {
+      "artifact": "round2-baseline-user32-r2-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round2-baseline-user32-r2-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round2-baseline-user32-r2-20261025.tar.zst",
+      "archiveSha256": "af7f3978b2f89531376e513a0ad0d702828a3ccba1058790cf1b758f20873e89",
+      "archiveBytes": 96090047,
+      "rawBytes": 148606759
+    },
+    {
+      "artifact": "user32-hkdf-fast-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/user32-hkdf-fast-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/user32-hkdf-fast-20261025.tar.zst",
+      "archiveSha256": "2bba27a99ff180942187f11d55f369aeea8e1602eb5bc2c40fcd88ac8e07b005",
+      "archiveBytes": 96210694,
+      "rawBytes": 149648611
+    },
+    {
+      "artifact": "user32-hkdf-simd4-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/user32-hkdf-simd4-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/user32-hkdf-simd4-20261025.tar.zst",
+      "archiveSha256": "6845ef22dd61367b38dfe5e2b6a417cc5276d0e2d532eb7ef1e56c6c5255625f",
+      "archiveBytes": 96254178,
+      "rawBytes": 150499053
+    },
+    {
+      "artifact": "wasm64-clang21-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/wasm64-clang21-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/wasm64-clang21-20261025.tar.zst",
+      "archiveSha256": "6fa8e1f6eb6e6f524bb4f2e82e764fe6f624b54f821a8c5428a2549912efa9ec",
+      "archiveBytes": 87726839,
+      "rawBytes": 125251157
+    },
+    {
+      "artifact": "hss-rand-r1-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/hss-rand-r1-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/hss-rand-r1-20261025.tar.zst",
+      "archiveSha256": "8df0397b55b132f3d146207b44f496cd97fd04c2a1d9e898f98cd459ee30b6d0",
+      "archiveBytes": 74176816,
+      "rawBytes": 98790987
+    },
+    {
+      "artifact": "initial-wasm64-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/initial-wasm64-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/initial-wasm64-20261025.tar.zst",
+      "archiveSha256": "c942d3bab3e52485c2d7aaca2a6eb9dc21a06eedef7b6c5908e85058522b2da8",
+      "archiveBytes": 264,
+      "rawBytes": 0
+    },
+    {
+      "artifact": "modified-ecdsa-simd-r4-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/modified-ecdsa-simd-r4-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/modified-ecdsa-simd-r4-20261026.tar.zst",
+      "archiveSha256": "eb83911e07ac22a3c05e54477356db1c931008e1c9a9ae761c98280d9670e5a5",
+      "archiveBytes": 165141193,
+      "rawBytes": 193775569
+    },
+    {
+      "artifact": "r4-ec-simd-firstwave-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-ec-simd-firstwave-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-ec-simd-firstwave-20261025.tar.zst",
+      "archiveSha256": "0a615d1a227ea05433c75092de192ae8957f5699d0782bea81e8dcc06be2016c",
+      "archiveBytes": 268,
+      "rawBytes": 0
+    },
+    {
+      "artifact": "r4-x25519-kernels-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-x25519-kernels-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-x25519-kernels-20261026.tar.zst",
+      "archiveSha256": "5b3c0c066faeca44255005aff9162a097f5cc15985758e372c309900f705a76b",
+      "archiveBytes": 264,
+      "rawBytes": 0
+    },
+    {
+      "artifact": "r4-x25519-kernels-20261026-r2",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-x25519-kernels-20261026-r2.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r4-x25519-kernels-20261026-r2.tar.zst",
+      "archiveSha256": "47b3b63e58f7fb2eb06915f4bea25801e6bf5ecc21d96d93f8a927a2fd4d26a3",
+      "archiveBytes": 265,
+      "rawBytes": 0
+    },
+    {
+      "artifact": "r8-best-candidate-attempt1-failed-20261026",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r8-best-candidate-attempt1-failed-20261026.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/r8-best-candidate-attempt1-failed-20261026.tar.zst",
+      "archiveSha256": "f5c269295b0844008e6591a27e2ffb23d5f586304607f9802aa2d6aefe724c3a",
+      "archiveBytes": 278,
+      "rawBytes": 0
+    },
+    {
+      "artifact": "rejected-g14-static-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/rejected-g14-static-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/rejected-g14-static-20261025.tar.zst",
+      "archiveSha256": "e8b2e70e93d4f49a89486f25f231ed55e5b67d595603c6d7b4db68c888881982",
+      "archiveBytes": 9395210,
+      "rawBytes": 9519543
+    },
+    {
+      "artifact": "round1-candidates-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round1-candidates-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round1-candidates-20261025.tar.zst",
+      "archiveSha256": "7478a5d80bf2a51ac9849532ba775c50632026851f0fc20895f97b10cefc2cb2",
+      "archiveBytes": 265,
+      "rawBytes": 0
+    },
+    {
+      "artifact": "round2-baseline-user32-20261025",
+      "receipt": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round2-baseline-user32-20261025.json",
+      "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round2-baseline-user32-20261025.tar.zst",
+      "archiveSha256": "21681d43fe0ff5655728a6507bfda18586a1e7d596027ce6e4bb9c8d770abe9b",
+      "archiveBytes": 269,
+      "rawBytes": 0
+    }
+  ],
+  "freeBytes": 1464512512,
+  "minimumObservedBytes": 437911552,
+  "lastResumedLauncher": false,
+  "at": "2026-10-26T18:42:43.599891+00:00",
+  "scope": "All29authorizedinactivepreR12artifactdirs archivedoneatime; everymember/livehashverifiedbeforeremoval. Selected4c5f/dceexpanded; allresults/proofs/sourcearchivespreserved."
+}

@@ -203,7 +203,7 @@ fn verify_single_at(
         None => crate::challenge_fresh(public, r, item.item.message),
     };
     if let Some(r_point) = r_point {
-        return Ok(ProjectivePoint::verify_schnorr_equation_fresh_vartime::<8>(
+        return Ok(ProjectivePoint::verify_schnorr_equation_fresh_vartime::<10>(
             &s, &p, &e, &r_point,
         ));
     }

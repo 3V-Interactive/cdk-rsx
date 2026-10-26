@@ -1,0 +1,209 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/blake3-direct-r3-20261025.tar.zst",
+  "archiveSha256": "1d544531dc4198ae9f039b0ca9a99eca00066e622841a56555a83b3423c490ea",
+  "archiveBytes": 96248413,
+  "rawBytes": 150042836,
+  "verifiedMembers": [
+    {
+      "path": "blake3-direct-r3-20261025",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792967026
+    },
+    {
+      "path": "blake3-direct-r3-20261025/.cdk-rsx-build-locks",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792966941
+    },
+    {
+      "path": "blake3-direct-r3-20261025/.cdk-rsx-build-locks/adcc5fb309d0eee4096727235420dd1dcd5dd053ae9ca8bcb7b065f2fbcfda0e.lock",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792966941,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967026,
+      "bytes": 1672,
+      "sha256": "a8bf769f9b1bc0a66f6c54c4afacc656144474a0e6193d7bc980586c3f68b0f8"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.build.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967025,
+      "bytes": 3679,
+      "sha256": "2c71adf5c04eb0aebca5b5675458631c706d3658f7a8433ea58b2b6b9ea28ab7"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.c-toolchains.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967026,
+      "bytes": 187,
+      "sha256": "f0cc768683a2b9c5ec1435ef6c5dcff1422b146538c88a675be365ce76976182"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.c-toolchains.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967026,
+      "bytes": 9294,
+      "sha256": "e9762ce4c59f32b48b021279ef5b8a73453e01865fea57ab454936825c08b72c"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.debug-sources.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967025,
+      "bytes": 43748209,
+      "sha256": "f5391b5e0a95fc5ade7b2a7e2c61bba7bf1028d60da522e062aa7a6c76a1bd81"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.inspect.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967000,
+      "bytes": 156,
+      "sha256": "c38dabadc4c379666d5e21d5f56ba3029c5d01332963e8b35554942d0b1365a2"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.manifest.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967026,
+      "bytes": 2828327,
+      "sha256": "47eb4585ee1fd320e980953f9fb80855aaec5631ea9d67c2db6979b15783105c"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.memory.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967000,
+      "bytes": 1269,
+      "sha256": "ec66ac9e5de0146e5658d29f768b02252e4632ac0de4e770a910fb008d00de07"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.metadata.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792966947,
+      "bytes": 86628,
+      "sha256": "7cef439a7f3a7f565bbd4f1655e544577c7930de8a47d91950fb507d725aa591"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.origin.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967000,
+      "bytes": 822118,
+      "sha256": "1328eb60013c75fd47a6166fe3b047d6f9941c3dd28f0ac18feac0afdb3172c5"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792967000,
+      "bytes": 45461153,
+      "sha256": "b660595350d7fb7446f2432fcc424753126ee3052013211763a1b00d64bd768c"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.source-archive.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967015,
+      "bytes": 43601380,
+      "sha256": "f548f9b7025709f126f32ba494e2b92e88d6afab46102beb791ea353312cab8e"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.source-before.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792966947,
+      "bytes": 2717229,
+      "sha256": "e4052b31138602955536c1bd57a9039e3326d854b9aa90ebc674e93a2a9bca4c"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.stripped.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792967000,
+      "bytes": 3162547,
+      "sha256": "2287d07e184ecb9c0736eef4d9e2176f8d77ad1587f65eac7e473baf5a9818ab"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.toolchain.txt",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967000,
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.wasm",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967000,
+      "bytes": 3194647,
+      "sha256": "e9e12b526edd2426ea982aec7d9cceb5b8ab805d87c40063474fa9000882e4a5"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.wasm-tool",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792947142,
+      "bytes": 4310440,
+      "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.wire.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792966976,
+      "bytes": 30408,
+      "sha256": "73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.wire.runtime.mjs",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967000,
+      "bytes": 17736,
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.wire.runtime.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967000,
+      "bytes": 16813,
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "path": "blake3-direct-r3-20261025/crypto-bench.wire.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792967000,
+      "bytes": 28730,
+      "sha256": "0c3eea07e42ed08f84280b8aecef94e64db6753e31e14bdb4e498308a768e394"
+    }
+  ],
+  "freeBeforeBytes": 534167552,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/blake3-direct-r3-20261025.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r13-unit-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "blake3-direct-r3-20261025"
+  ],
+  "freeAfterBytes": 588017664,
+  "completedAt": "2026-10-26T18:41:55.937862+00:00"
+}

@@ -1,0 +1,51 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/rejected-g14-static-20261025.tar.zst",
+  "archiveSha256": "e8b2e70e93d4f49a89486f25f231ed55e5b67d595603c6d7b4db68c888881982",
+  "archiveBytes": 9395210,
+  "rawBytes": 9519543,
+  "verifiedMembers": [
+    {
+      "path": "rejected-g14-static-20261025",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792964899
+    },
+    {
+      "path": "rejected-g14-static-20261025/build.log",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792964899,
+      "bytes": 66368,
+      "sha256": "c5a8721176c5def0ebeaf9fcda770d994025eab9df2b2494a493cef4c21e7c2e"
+    },
+    {
+      "path": "rejected-g14-static-20261025/failure.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792964899,
+      "bytes": 636,
+      "sha256": "9c1ace83e7cc12df692dbd66cce1d90ff7420f40860a15a2bdbaef4fa75753ac"
+    },
+    {
+      "path": "rejected-g14-static-20261025/raw.failed.wasm.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792964899,
+      "bytes": 9452539,
+      "sha256": "99245b0fd8bb08b5bdd0ca1016070c8341bfa6e3ff5e22fc2c2aa98c2e278d75"
+    }
+  ],
+  "freeBeforeBytes": 1464426496,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/rejected-g14-static-20261025.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r13-unit-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "rejected-g14-static-20261025"
+  ],
+  "freeAfterBytes": 1464553472,
+  "completedAt": "2026-10-26T18:42:40.791033+00:00"
+}

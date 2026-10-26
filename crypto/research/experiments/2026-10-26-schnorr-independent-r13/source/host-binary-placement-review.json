@@ -1,0 +1,34 @@
+{
+  "status": "PASS_SCOPED_HOST_PLACEMENT_REVIEW",
+  "scope": "Read-only source/current cache check; no host test/server rerun. Owner must separately prove normal/profile instruction/catalog parity.",
+  "files": [
+    {
+      "path": "tests/pocketic/binary.mjs",
+      "sha256": "a982e660602f3aa36095ef725cf1abc8d9ffbf8ebc2c55f2b6209fad7b63a4da"
+    },
+    {
+      "path": "bench/minima/measurement.mjs",
+      "sha256": "47d7c4ae0d8f165aa5301e22dae0d26fefb5ad3a80f4108310360519fad0d6f6"
+    },
+    {
+      "path": "bench/minima-graph/measurement.mjs",
+      "sha256": "6f1583b14ca88d92517c6c472fbe7c5c5cf66f8d6201749aa56ddf29a7117b09"
+    }
+  ],
+  "frozen_cache": {
+    "path": "/srv/shared/code/newstack/playground/private-frozen-binaries/sha256/6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6/pocket-ic",
+    "sha256": "6a9a75ad9b4551d2b0f4a0d954ffb8bd5bbd0ebc44ac00290679b06ad0b2f8e6",
+    "regular_file": true,
+    "mode": "0555"
+  },
+  "checks": [
+    "Expected source hash verified first, optional frozen file hash and read-only executable mode checked before link.",
+    "Hardlink/copy do not overwrite existing destinations; only missing/cross-device errors trigger checked copy fallback.",
+    "Neither helper nor callers chmod/write the shared inode; session cleanup only unlinks its private target.",
+    "Version/explain/startup flags, request/trace functions and runtime settings remain separate and unchanged by placement.",
+    "binaryStorage identifies hardlink/copy mode and exact helper implementation hash.",
+    "Legacy minima installer preserves2e1 pin; current minima-graph installer preserves6a9 pin; helper is parameterized by the expected pin.",
+    "Copy fallback inherits source permissions; actual pinned sources are executable."
+  ],
+  "remaining_gate": "Owner actual session inode/storage receipts and exact normal/profile instruction/catalog parity."
+}

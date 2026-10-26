@@ -49,6 +49,12 @@ fn fresh_schnorr_jacobian_equation_all19_official_vectors_and_exact_signing() {
             fields[0]
         );
         assert_eq!(
+            verify::<10>(&public, &message, &signature),
+            expected,
+            "G10 vector {}",
+            fields[0]
+        );
+        assert_eq!(
             verify::<12>(&public, &message, &signature),
             expected,
             "G12 vector {}",
@@ -112,7 +118,7 @@ fn fresh_schnorr_jacobian_equations_zero_identity_full_width_and_split_carries()
         Scalar::from(u64::MAX)
     ];
     scalars.extend((3u64..16).step_by(2).map(Scalar::from));
-    for bit in [63usize, 64, 127, 128, 129, 191, 255] {
+    for bit in [8usize, 9, 10, 63, 64, 127, 128, 129, 191, 255] {
         let mut bytes = [0u8; 32];
         bytes[31 - bit / 8] = 1 << (bit % 8);
         let value = Option::<Scalar>::from(Scalar::from_repr(bytes.into())).unwrap();
@@ -128,6 +134,7 @@ fn fresh_schnorr_jacobian_equations_zero_identity_full_width_and_split_carries()
         for (i, s) in scalars.iter().enumerate() {
             for e in [scalars[(3 * i + 1) % scalars.len()], *s, -*s, Scalar::ZERO] {
                 check_equation::<8>(s, &public, &e);
+                check_equation::<10>(s, &public, &e);
                 check_equation::<12>(s, &public, &e);
             }
         }
@@ -140,6 +147,7 @@ fn fresh_schnorr_jacobian_equations_zero_identity_full_width_and_split_carries()
         (Scalar::ONE, Scalar::ONE),
     ] {
         check_equation::<8>(&s, &AffinePoint::GENERATOR, &e);
+        check_equation::<10>(&s, &AffinePoint::GENERATOR, &e);
         check_equation::<12>(&s, &AffinePoint::GENERATOR, &e);
     }
 }
@@ -166,22 +174,26 @@ fn fresh_global_z_matches_rare_nonce_x_above_scalar_order() {
             None
         })
         .expect("a nearby canonical field X has an even curve lift");
-    for w in [8, 12] {
-        let accepted = if w == 8 {
-            ProjectivePoint::verify_schnorr_equation_fresh_vartime::<8>(
-                &Scalar::ZERO,
-                &point,
-                &-Scalar::ONE,
-                &point,
-            )
-        } else {
-            ProjectivePoint::verify_schnorr_equation_fresh_vartime::<12>(
-                &Scalar::ZERO,
-                &point,
-                &-Scalar::ONE,
-                &point,
-            )
-        };
+    for accepted in [
+        ProjectivePoint::verify_schnorr_equation_fresh_vartime::<8>(
+            &Scalar::ZERO,
+            &point,
+            &-Scalar::ONE,
+            &point,
+        ),
+        ProjectivePoint::verify_schnorr_equation_fresh_vartime::<10>(
+            &Scalar::ZERO,
+            &point,
+            &-Scalar::ONE,
+            &point,
+        ),
+        ProjectivePoint::verify_schnorr_equation_fresh_vartime::<12>(
+            &Scalar::ZERO,
+            &point,
+            &-Scalar::ONE,
+            &point,
+        ),
+    ] {
         assert!(accepted, "R.x is a field element, never reduced modulo n");
     }
 }
@@ -201,6 +213,7 @@ fn fresh_global_z_covers_all_odd_signs_endomorphism_and_scalar_bits() {
         let scalar = Scalar::from(odd);
         for coefficient in [scalar, -scalar, scalar * lambda, -scalar * lambda] {
             check_equation::<8>(&Scalar::ZERO, &public, &-coefficient);
+            check_equation::<10>(&Scalar::ZERO, &public, &-coefficient);
             check_equation::<12>(&Scalar::ZERO, &public, &-coefficient);
         }
     }
@@ -209,6 +222,7 @@ fn fresh_global_z_covers_all_odd_signs_endomorphism_and_scalar_bits() {
         bytes[31 - bit / 8] = 1 << (bit % 8);
         let scalar = Option::<Scalar>::from(Scalar::from_repr(bytes.into())).unwrap();
         check_equation::<8>(&scalar, &public, &-scalar);
+        check_equation::<10>(&scalar, &public, &-scalar);
         check_equation::<12>(&scalar, &public, &-scalar);
     }
 }
@@ -225,17 +239,95 @@ fn fresh_schnorr_equations_hundred_unrelated_signers_variable_messages_and_recov
             .collect();
         let signature = schnorr_sign(&secret, &message, &[i as u8; 32]).unwrap();
         assert_eq!(verify::<8>(&public, &message, &signature), Ok(true));
+        assert_eq!(verify::<10>(&public, &message, &signature), Ok(true));
         assert_eq!(verify::<12>(&public, &message, &signature), Ok(true));
         let mut changed = message.clone();
         changed.push(1);
         assert_eq!(verify::<8>(&public, &changed, &signature), Ok(false));
+        assert_eq!(verify::<10>(&public, &changed, &signature), Ok(false));
         assert_eq!(verify::<12>(&public, &changed, &signature), Ok(false));
         // No successful result/table survives a call with a changed scalar.
         let mut bad = signature;
         bad[63] ^= 1;
         let expected = schnorr_verify(&public, &message, &bad);
         assert_eq!(verify::<8>(&public, &message, &bad), expected);
+        assert_eq!(verify::<10>(&public, &message, &bad), expected);
         assert_eq!(verify::<12>(&public, &message, &bad), expected);
         assert_eq!(verify::<8>(&public, &message, &signature), Ok(true));
     }
+}
+
+fn check_public_split(scalar: &Scalar) {
+    let actual = k256::public_verification_split_scalar(scalar);
+    for ((bytes, negative), (magnitude, reference_negative)) in
+        actual.into_iter().zip(k256::public_msm_split_scalar(scalar))
+    {
+        assert_eq!(negative, reference_negative);
+        assert_eq!(magnitude.to_bytes()[..16], [0; 16]);
+        assert_eq!(bytes, magnitude.to_bytes()[16..]);
+    }
+    let signed = actual.map(|(bytes, negative)| {
+        let mut full = [0u8; 32];
+        full[16..].copy_from_slice(&bytes);
+        let magnitude = Option::<Scalar>::from(Scalar::from_repr(full.into())).unwrap();
+        if negative { -magnitude } else { magnitude }
+    });
+    let lambda: [u8; 32] =
+        hex("5363AD4CC05C30E0A5261C028812645A122E22EA20816678DF02967C1B23BD72")
+            .try_into()
+            .unwrap();
+    let lambda = Option::<Scalar>::from(Scalar::from_repr(lambda.into())).unwrap();
+    assert_eq!(signed[0] + lambda * signed[1], *scalar);
+}
+
+#[test]
+fn public_verification_split_exact_signed_reference_and_full_width_boundaries() {
+    use k256::elliptic_curve::{bigint::U256, ops::Reduce};
+    for scalar in [Scalar::ZERO, Scalar::ONE, -Scalar::ONE] {
+        check_public_split(&scalar);
+    }
+    for bit in 0..256 {
+        let mut bytes = [0u8; 32];
+        bytes[31 - bit / 8] = 1 << (bit % 8);
+        let power = Option::<Scalar>::from(Scalar::from_repr(bytes.into())).unwrap();
+        for scalar in [power, power - Scalar::ONE, power + Scalar::ONE, -Scalar::ONE - power] {
+            check_public_split(&scalar);
+        }
+    }
+    let mut state = 0xb41a_2b17_765e_c087u64;
+    for _ in 0..4096 {
+        let mut bytes = [0u8; 32];
+        for chunk in bytes.chunks_exact_mut(8) {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            chunk.copy_from_slice(&state.to_be_bytes());
+        }
+        let scalar = <Scalar as Reduce<U256>>::reduce_bytes(&bytes.into());
+        check_public_split(&scalar);
+    }
+}
+
+#[test]
+fn public_verification_split_matches_independent_python_integer_vectors() {
+    let mut count = 0;
+    // Reuse the existing frozen independent-integer corpus, without another
+    // runtime implementation or a duplicated vector artifact.
+    for line in include_str!("../../../batch/tests/vectors/public-scalar.csv")
+        .lines()
+        .skip(1)
+    {
+        let fields: Vec<_> = line.split(',').collect();
+        let bytes: [u8; 32] = hex(fields[0]).try_into().unwrap();
+        let scalar = Option::<Scalar>::from(Scalar::from_repr(bytes.into())).unwrap();
+        for (i, (magnitude, negative)) in k256::public_verification_split_scalar(&scalar)
+            .into_iter()
+            .enumerate()
+        {
+            assert_eq!(negative, fields[3 + 2 * i] == "1");
+            assert_eq!(magnitude.as_slice(), hex(fields[4 + 2 * i]));
+        }
+        count += 1;
+    }
+    assert_eq!(count, 329);
 }

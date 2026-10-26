@@ -12,9 +12,9 @@ shows. Secret signing/key-agreement arithmetic is separate and unchanged.
 
 The [hinted individual Schnorr path](../batch/README.md) prepares a fresh key
 table per call using a shared denominator, avoiding its field inversion, and
-checks both Jacobian coordinates against the validated nonce point. A small G8
-prefix reduces single-call page admissions. The
-[latest qualification](../../research/benchmarks/2026-10-26-schnorr-independent-r12.md)
+checks both Jacobian coordinates against the validated nonce point. The selected G10
+prefix fits the same single-call generator region as G8. The
+[latest qualification](../../research/benchmarks/2026-10-26-schnorr-independent-r13.md)
 compares actual single updates with four-lane and denser independent verification.
 
 The [wide public-generator experiment](GENERATOR-WIDE.md) compares fresh-key

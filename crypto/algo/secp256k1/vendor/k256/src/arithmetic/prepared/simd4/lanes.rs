@@ -33,6 +33,30 @@ pub(super) struct SignedWide(
     #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))] [i64; 4],
 );
 impl Word {
+    // Exact existing SIMD128 byte swizzle. A u32 selector word contains the
+    // four little-endian byte indices for one output limb lane; indices >=16
+    // produce zero bytes. Verification callers use aligned whole-lane maps.
+    #[inline(always)]
+    pub(super) fn swizzle_lanes(self, selectors: Self) -> Self {
+        #[cfg(all(target_family = "wasm", target_feature = "simd128"))]
+        {
+            Self(i8x16_swizzle(self.0, selectors.0))
+        }
+        #[cfg(not(all(target_family = "wasm", target_feature = "simd128")))]
+        {
+            Self(core::array::from_fn(|lane| {
+                let bytes = selectors.0[lane].to_le_bytes().map(|index| {
+                    if index < 16 {
+                        self.0[usize::from(index / 4)].to_le_bytes()[usize::from(index % 4)]
+                    } else {
+                        0
+                    }
+                });
+                u32::from_le_bytes(bytes)
+            }))
+        }
+    }
+
     #[inline(always)]
     pub(super) fn signed_difference(self, b: Self) -> SignedWord {
         #[cfg(all(target_family = "wasm", target_feature = "simd128"))]

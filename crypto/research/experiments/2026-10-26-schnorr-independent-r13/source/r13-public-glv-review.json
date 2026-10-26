@@ -1,0 +1,27 @@
+{
+  "source_commit": "9b49b59787eeb5ed30401e30247e2cca48aee291",
+  "requires_original_helper": "3fa8619ce4e00faa0ae4dfbfb6d170cd34cc9791",
+  "scope": "One-file SIMD Digits::new consumer only; same exact signed split and existing G12/Q5 recoders. Magnitudes are16-byte big-endian; lowword=bytes8..16,highword=bytes0..8. Q delegates to existing signed_wnaf_128_into with freshlyzeroed rows. No table, equation, scheduler, challenge, validation or acceptance change.",
+  "source_sha256": "dbf66e6f4497aba0e8cc24cb890cbbc2761d8fcdc2a21fd8a9b86091d181146b",
+  "tests": [
+    {
+      "suite": "batch wasm-msm-simd",
+      "passed": 41,
+      "log": "crypto/tmp/r13-public-glv-native.log",
+      "sha256": "2ac425d1946ec249ba2e0a60362c5d616f207ebf574e41d25279f70498b364ba"
+    },
+    {
+      "suite": "secp256k1",
+      "passed": 62,
+      "log": "crypto/tmp/r13-public-glv-secp.log",
+      "sha256": "5fc101778160b7a0e6b500835574bf1b19d701c5086ad6f66a8111fa40c48973"
+    },
+    {
+      "oracle": "Noble1.9.7",
+      "rows": 100,
+      "receipt": "crypto/tmp/r13-public-glv-noble.json",
+      "sha256": "655b51253d81d2f8effe5b9b2a929d86fa7bc8e062877bbdafa73b332f40a364"
+    }
+  ],
+  "performance": "Pending actual IC. Independent of pure layout patch except private branch ancestry; root already owns helper imports."
+}

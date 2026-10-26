@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {once} from 'node:events';
-import {copyFile, mkdir, mkdtemp, open, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, open, readFile, rm, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {dirname, join, resolve} from 'node:path';
 import {performance} from 'node:perf_hooks';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
+import {installPinnedBinary} from '../../tests/pocketic/binary.mjs';
 import {PicHttp, exactCycles, traceCanister} from './pic-http.mjs';
 
 const require = createRequire(new URL('../../tests/pocketic/package.json', import.meta.url));
@@ -30,11 +31,9 @@ export async function createSession({outputDir, binaryPath = '/home/devbox/.loca
   await mkdir(output, {recursive: true});
   const owned = join(output, 'session');
   await mkdir(owned); // Refuse accidental reuse, preserving every prior receipt.
-  const source = await readFile(binaryPath);
-  assert.equal(sha(source), PINNED_POCKET_IC_SHA256, 'PocketIC binary differs from this experiment pin');
   const binary = join(owned, 'pocket-ic');
-  await copyFile(binaryPath, binary);
-  assert.equal(sha(await readFile(binary)), PINNED_POCKET_IC_SHA256);
+  const binaryStorage = await installPinnedBinary({source: binaryPath, target: binary,
+    expectedHash: PINNED_POCKET_IC_SHA256});
   const version = spawnSync(binary, ['--version'], {encoding: 'utf8'});
   assert.equal(version.status, 0, version.stderr);
   const catalog = spawnSync(binary, ['explain', '--compact'], {encoding: 'utf8', maxBuffer: 16 * 1024 * 1024});
@@ -115,7 +114,7 @@ export async function createSession({outputDir, binaryPath = '/home/devbox/.loca
     const packageInfo = require('@dfinity/pic/package.json');
     assert.equal(packageInfo.version, '0.16.1');
     const receipt = {started: new Date().toISOString(), serverUrl, instanceId, serverPid: child.pid,
-      binaryPath: binary, originalBinaryPath: resolve(binaryPath),
+      binaryPath: binary, originalBinaryPath: resolve(binaryPath), binaryStorage,
       binarySha256: PINNED_POCKET_IC_SHA256, binaryVersion: version.stdout.trim(),
       catalogSha256: sha(catalog.stdout), temporaryDirectory, settings, node: process.version,
       picPackage: {path: packagePath, version: packageInfo.version, sha256: sha(await readFile(packagePath))},

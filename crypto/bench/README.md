@@ -374,5 +374,5 @@ the input count. `workspace_bytes` includes explicitly borrowed independent
 scratch (plus aggregate backing when used by aggregate failure handling),
 excluding input/descriptor/output buffers, compiler frames and allocator state.
 Controls, N1 and P-only paths report zero independent scratch. The
-[R12 report](../research/benchmarks/2026-10-26-schnorr-independent-r12.md) separates
+[R13 report](../research/benchmarks/2026-10-26-schnorr-independent-r13.md) separates
 read-only generator-table admissions from writable stack pages.

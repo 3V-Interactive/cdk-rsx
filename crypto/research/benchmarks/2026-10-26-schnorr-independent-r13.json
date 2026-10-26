@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "base_commit": "f9892f331ff093f9cf934ec9d9491ce2c915e045",
+  "sdk_commit": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "baseline_wasm": "4c5fe56cefa64a2a58582f2b20b065508e99b038648cf870a194338334b80295",
+  "selected_wasm": "dceef71180ef7b6dc5b1035bc52ddb817f191c72857c8524b34377476c193f3b",
+  "rows": [
+    {
+      "operation": "Distinct signatures, separate updates",
+      "records_per_call": 1,
+      "physical_selected_calls": 100,
+      "before_whole": 2022248.14,
+      "selected_whole": 1954577.69,
+      "selected_body": 1585090.69,
+      "page_fees": 480000,
+      "reduction_percent": 3.3462980462921843
+    },
+    {
+      "operation": "Single fixture",
+      "records_per_call": 1,
+      "physical_selected_calls": 3,
+      "before_whole": 2039363,
+      "selected_whole": 1970786,
+      "selected_body": 1601299,
+      "page_fees": 480000,
+      "reduction_percent": 3.3626676565182367
+    },
+    {
+      "operation": "Independent N100",
+      "records_per_call": 100,
+      "physical_selected_calls": 3,
+      "before_whole": 111775874,
+      "selected_whole": 100700230,
+      "selected_body": 96483265,
+      "page_fees": 1280000,
+      "reduction_percent": 9.908796597734504
+    },
+    {
+      "operation": "Independent N500",
+      "records_per_call": 500,
+      "physical_selected_calls": 1,
+      "before_whole": 547276863,
+      "selected_whole": 494684171,
+      "selected_body": 476734814,
+      "page_fees": 1760000,
+      "reduction_percent": 9.609887710527975
+    }
+  ],
+  "workspace_bytes": {
+    "scalar": 0,
+    "quad": 10592,
+    "dense": 44192
+  },
+  "scope": "FULL incoming Wire requests, exact per-record checks, no randomized aggregate/prior-call signer or result cache. Whole/body/page views overlap.",
+  "counts": {
+    "closed_audited_servers": 18,
+    "comparison_complete_traces": 527,
+    "comparison_timed_core_calls": 298,
+    "selected_timed_calls": 198,
+    "interop_fixture_calls": 136
+  },
+  "qualification": "../experiments/2026-10-26-schnorr-independent-r13/qualification/qualification.json",
+  "qualification_sha256": "5e9bc98ddad5f5c03137e37d215ee0f50272c46fcf05f52af38525966f089b99",
+  "handoff_sha256": "af6a5ed2df25df9766e143897d1d074f6d79ffb21bdc2c1a33722c5f086544b6"
+}

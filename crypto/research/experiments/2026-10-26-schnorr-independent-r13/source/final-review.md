@@ -1,0 +1,5 @@
+The selected Schnorr source, final costs and updated report/best/readme claims pass this bounded review. All462 compiled-input hashes still match the selected `dceef711` publication, SDK33f is clean, and the337-pass/1-ignored native evidence hash is verified. Exact independent/fullXY validation, private raw-limb bounds, fresh workspaces and small-count routing match the frozen source/emitted reviews.
+
+Reported reductions recompute to3.35% across100 actual separate single updates,9.91% forN100 and9.61% for the actual matchedN500 call. Body/page overlap, sample counts, corpus scopes, attribution and collateral costs are stated accurately. The raw limb bound is described as an upper bound and HPKE controls are limited to the measured sender/receiver setup. No source blockers or remaining substantive prose findings were found.
+
+The root will insert the final frozen audit link/status after AES handoff. This private receipt pins the substantive report before that metadata-only update; it does not rerun tests or claim an exhaustive audit.

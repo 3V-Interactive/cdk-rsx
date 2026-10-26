@@ -1,0 +1,80 @@
+{
+  "source_commit": "31d49effe3eedc54127d5767166937b01a942349",
+  "base": "f9892f331ff093f9cf934ec9d9491ce2c915e045",
+  "sdk": "33f54b62b46a6693ff6e193a752e052eaa124884",
+  "status": "PASS_NATIVE_PENDING_CANONICAL_WASM_AND_IC",
+  "ranked_approaches": [
+    {
+      "rank": 1,
+      "chosen": true,
+      "approach": "Persist sixteen accumulators as four transposed Point4 blocks; direct per-bit doubling and SIMD byte-swizzle queue gather/scatter.",
+      "reason": "R12 selected profile attributes23.29M self charges to dense kernel and substantial data movement. Removes every per-bit scalar-row gather/scatter without changing M/S arithmetic or record order."
+    },
+    {
+      "rank": 2,
+      "chosen": false,
+      "approach": "Direct SIMD global-Z/factory preparation.",
+      "reason": "Current dense path already shares one inverse per16 keys; isomorphic G additions need an extra multiplication and preparation is a smaller measured target. Deferred this separate arithmetic experiment."
+    }
+  ],
+  "files": {
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/lanes.rs": "772982131cb6e4a629822ce40271292e3253a88e32f279370868350966ec806a",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16.rs": "ed6cd5ef560bbf79a784857b4ae3403eeb2e2c14b0c313723dcfb6d30e81e798",
+    "crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/schnorr_chunk16/transposed.rs": "b028d20744ad42614c11fda3a6371d576da52e48d5a0874600f74a951bd24608"
+  },
+  "scope": "Approved additive Word::swizzle_lanes and native byte model; private transposed row layout; kernel row dispatch only. No field formula, point formula, challenge, scalar, transcript, hint validation, queue policy, API/schema or secret-path change.",
+  "native": [
+    {
+      "suite": "batch wasm-msm-simd",
+      "pass": 41,
+      "fail": 0,
+      "log": "crypto/tmp/r13-transposed-native.log",
+      "sha256": "48b85da524683780ba5509027f9c15dda8c68cd3791dd851b4539c6a42b963fe"
+    },
+    {
+      "suite": "secp256k1",
+      "pass": 60,
+      "fail": 0,
+      "log": "crypto/tmp/r13-transposed-secp.log",
+      "sha256": "578f9fbcabb866a4564f7eae4cd7aad1075a5dd03f9b93e3b56d2fcb4792a893"
+    },
+    {
+      "suite": "exact-source layout structural oracle",
+      "pass": 2,
+      "fail": 0,
+      "ordered_distinct_plans": 47297,
+      "aligned_word_selectors": 625,
+      "source": "crypto/tmp/r13-layout-oracle.rs",
+      "source_sha256": "9123fc162625a0f955fd4ca3412d31ba128ce1fddcd554f9f03d3eea3b75e343",
+      "binary_sha256": "3015288cc48d2af021c3a7549fa64c1e44bdbf1a1bf64272dc189f76b9d02952",
+      "log": "crypto/tmp/r13-layout-oracle.log",
+      "log_sha256": "b476620f6cfd92ba258a6adba6234fa6ffda8f2109ce4fa9f8db8d2e833cb316"
+    }
+  ],
+  "structural_oracle_limit": "The standalone oracle includes exact field/lanes/transposed source and a mock point coordinate carrier. Its double panics and is never invoked: it tests layout/flags/bit copying only. Real point arithmetic uses the actual full batch/secp/group differential suites.",
+  "coverage": "19official BIP vectors,512complete group equations+136partial prefixes, all prior R12 masks/tails/cohorts through500, arbitrary message boundaries, malformed/invalid/mixed hints/scalars, exact per-row errors, capacity atomicity, untouched output suffixes and fresh scratch reuse.625word selections include high-bit limbs and zeroing;47,297plans exhaust every ordered distinct subset of0..4 record IDs among16, including ignored inactive indices, canonical identity padding, infinity flag mapping and untouched destinations.",
+  "noble": {
+    "receipt": "crypto/tmp/r13-transposed-noble.json",
+    "sha256": "ec40ca96640617ebbaf06488979c259fcc1e95375d759ab93e8b74d50f92256b",
+    "rows": 100,
+    "distinct_keys": 100,
+    "valid": 66,
+    "invalid": 34,
+    "raw_quad_input_output_parity": true
+  },
+  "layout_proof": "Each record r stays in block=r/4,lane=r%4. A pending group of distinct IDs builds one gather selector per source block and one inverse scatter selector per destination block. Selected u32 limbs use four consecutive byte indices; unselected controls are0xff, whose bytes swizzle tozero. For each output lane exactly one source block contributes, so OR copies bits rather than adding. Scatter bitselect updates only unique selected lanes. Packed infinity flags use the same inverse index map. Inactive gathered lanes have X/Z0,Y1 and infinity=true. Direct blocks double the same groups at each of129bits; the existing pending-ID collision/end-bit barriers and fullXY nonce comparison are unchanged.",
+  "bounds": "Selectors are0x03020100 +lane*0x04040404 forlane0..3, max0x0f0e0d0c; no overflow. Record IDs0..15 pack into four u16 nibbles. Limb contents are copied bit-for-bit, including high bits; no magnitude grows. Existing X<=6,Y<=3,Z<=2 and fullXY comparison bounds remain. All padded blocks reset every chunk and no key/result is reused.",
+  "intrinsics": {
+    "operation": "Existing SIMD128 i8x16_swizzle; no relaxed-SIMD/runtime/SDK changes.",
+    "primary_reference": "https://doc.rust-lang.org/stable/core/arch/wasm/fn.i8x16_swizzle.html",
+    "semantics": "Byte indices0..15 select input bytes; out-of-range indices producezero. The native implementation models this exact byte operation with explicit little-endian words."
+  },
+  "storage": {
+    "native_owned_workspace_bytes": 50736,
+    "baseline_native_bytes": 50784,
+    "target_bytes": "Use actual storage_bytes() from canonical target; SIMD alignment can change target padding.",
+    "private_cargo_target_mib": 33,
+    "standalone_oracle_binary_mib": 7.1
+  },
+  "actual_gate": "No performance win claimed. Root owns canonical target. Inspect swizzle count, Point4/field return copies, stack prologues, dynamic bulk charges and page admissions; compare full fresh100 and500 calls with unchanged N1 scalar frame. A pure layout candidate should preserve per-input SIMD M/S event counts while changing data-motion cost."
+}

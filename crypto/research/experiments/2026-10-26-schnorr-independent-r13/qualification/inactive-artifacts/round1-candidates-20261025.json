@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round1-candidates-20261025.tar.zst",
+  "archiveSha256": "7478a5d80bf2a51ac9849532ba775c50632026851f0fc20895f97b10cefc2cb2",
+  "archiveBytes": 265,
+  "rawBytes": 0,
+  "verifiedMembers": [
+    {
+      "path": "round1-candidates-20261025",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792956297
+    },
+    {
+      "path": "round1-candidates-20261025/.cdk-rsx-build-locks",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792956244
+    },
+    {
+      "path": "round1-candidates-20261025/.cdk-rsx-build-locks/adcc5fb309d0eee4096727235420dd1dcd5dd053ae9ca8bcb7b065f2fbcfda0e.lock",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792956244,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "freeBeforeBytes": 1464528896,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/round1-candidates-20261025.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r13-unit-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "round1-candidates-20261025"
+  ],
+  "freeAfterBytes": 1464524800,
+  "completedAt": "2026-10-26T18:42:41.686831+00:00"
+}

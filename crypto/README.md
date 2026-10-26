@@ -1,7 +1,7 @@
 # Crypto building blocks
 
 Start with the [preferred choices](best.md) and [current cost tables](BENCHMARKS.md).
-The [independent Schnorr round](research/benchmarks/2026-10-26-schnorr-independent-r12.md)
+The [independent Schnorr round](research/benchmarks/2026-10-26-schnorr-independent-r13.md)
 records the current exact single-verification and independent SIMD improvements.
 The [preceding crypto round](research/benchmarks/2026-10-26-crypto-r11.md)
 also covers aggregate batches and X25519, with live

@@ -1,0 +1,1160 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/old-clean-worktree-notes.tar.zst",
+  "archiveSha256": "e6f270ced4cc3c435ce0ad99d21f153693089c7333f0c8d5f2fa414ccea130e5",
+  "archiveBytes": 4820693,
+  "trees": [
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r9-20261026/secp-field",
+      "head": "561b9c101226750d1e68617c80886c6d704652e4",
+      "branch": "crypto-r9-secp-field-20261026",
+      "allocatedBytes": 41328640,
+      "trackedDifferences": [],
+      "untrackedOrIgnoredFiles": 41,
+      "untrackedOrIgnoredLogicalBytes": 14113224,
+      "status": "INVENTORY_ONLY_NOT_REMOVED"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r9-20261026/x-field",
+      "head": "5f872fbf7b4bc89b6765102b5bab38eda00c4e16",
+      "branch": "crypto-r9-x-field-20261026",
+      "allocatedBytes": 27172864,
+      "trackedDifferences": [],
+      "untrackedOrIgnoredFiles": 7,
+      "untrackedOrIgnoredLogicalBytes": 55691,
+      "status": "INVENTORY_ONLY_NOT_REMOVED"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r9-20261026/x-ladder",
+      "head": "f617aa17bd7f6cfdfef768d18932f5cead03635c",
+      "branch": "crypto-r9-x-ladder-20261026",
+      "allocatedBytes": 27086848,
+      "trackedDifferences": [],
+      "untrackedOrIgnoredFiles": 3,
+      "untrackedOrIgnoredLogicalBytes": 16056,
+      "status": "INVENTORY_ONLY_NOT_REMOVED"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm",
+      "head": "c5e8c835df163096b6dccab46e88aeb7eec2a293",
+      "branch": "crypto-r10-schnorr-msm-20261026",
+      "allocatedBytes": 28577792,
+      "trackedDifferences": [],
+      "untrackedOrIgnoredFiles": 10,
+      "untrackedOrIgnoredLogicalBytes": 248718,
+      "status": "INVENTORY_ONLY_NOT_REMOVED"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/secp-field",
+      "head": "9edaf2dfbb60a004442264dc3e3ea190c5c6debf",
+      "branch": "crypto-r10-secp-field-20261026",
+      "allocatedBytes": 33083392,
+      "trackedDifferences": [],
+      "untrackedOrIgnoredFiles": 19,
+      "untrackedOrIgnoredLogicalBytes": 4732960,
+      "status": "INVENTORY_ONLY_NOT_REMOVED"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/x-field",
+      "head": "cf33c24e7a09132df2b7f8c74de866229f337d0b",
+      "branch": "crypto-r10-x-field-20261026",
+      "allocatedBytes": 28442624,
+      "trackedDifferences": [],
+      "untrackedOrIgnoredFiles": 8,
+      "untrackedOrIgnoredLogicalBytes": 69795,
+      "status": "INVENTORY_ONLY_NOT_REMOVED"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/x-ladder",
+      "head": "a71a755d9414512ae77d21c4dd7028df9a1fe1c9",
+      "branch": "crypto-r10-x-ladder-20261026",
+      "allocatedBytes": 28303360,
+      "trackedDifferences": [],
+      "untrackedOrIgnoredFiles": 1,
+      "untrackedOrIgnoredLogicalBytes": 8043,
+      "status": "INVENTORY_ONLY_NOT_REMOVED"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/secp-field",
+      "head": "61d941e36b622725e37e2f1b86f7c1012bbb377d",
+      "branch": "crypto-r11-secp-field-20261026",
+      "allocatedBytes": 35033088,
+      "trackedDifferences": [],
+      "untrackedOrIgnoredFiles": 23,
+      "untrackedOrIgnoredLogicalBytes": 4807151,
+      "status": "INVENTORY_ONLY_NOT_REMOVED"
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/x-field",
+      "head": "065af1cc2e21a4043cbf495016d9c6ff1f4209e2",
+      "branch": "crypto-r11-x-field-20261026",
+      "allocatedBytes": 30285824,
+      "trackedDifferences": [],
+      "untrackedOrIgnoredFiles": 13,
+      "untrackedOrIgnoredLogicalBytes": 98728,
+      "status": "INVENTORY_ONLY_NOT_REMOVED"
+    }
+  ],
+  "verifiedUniqueFiles": [
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/algo/secp256k1/tools/__pycache__/public_fp4_karatsuba.cpython-312.pyc",
+      "mode": 420,
+      "mtime": 1792991802,
+      "kind": "file",
+      "bytes": 12653,
+      "sha256": "234000f54df7d4b852d255696e1ffcfa18ddcdb613380be37bd253f646a93cf2"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/NOTES.md",
+      "mode": 420,
+      "mtime": 1792992102,
+      "kind": "file",
+      "bytes": 1556,
+      "sha256": "e37014b60634929a65e9725456f637c74ca9949f613369d882cc2973dad3ca52"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/baseline-bound-tool.py",
+      "mode": 420,
+      "mtime": 1792991657,
+      "kind": "file",
+      "bytes": 4048,
+      "sha256": "b004c9da9b478d390aa0e0401ddd77d68a03904297f28569ba9c3dc797da34b5"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/baseline-field.rs",
+      "mode": 420,
+      "mtime": 1792991496,
+      "kind": "file",
+      "bytes": 15872,
+      "sha256": "a588d2f978d57ac6d2795bc9d4f4e7d479aa6f89d71fee4c244b7f6907adb8bc"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/bound-rewrite.py",
+      "mode": 420,
+      "mtime": 1792991657,
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "cf816db09c9138229731706672c7f18c81cca0377adee87954b71c6087668ede"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-bounds-final.json",
+      "mode": 420,
+      "mtime": 1792991905,
+      "kind": "file",
+      "bytes": 2653,
+      "sha256": "467d603ca76d20d1d35fef4cd1f4e698443e0baf6e379ce95586a778616d029e"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-bounds-final.log",
+      "mode": 420,
+      "mtime": 1792991905,
+      "kind": "file",
+      "bytes": 2653,
+      "sha256": "467d603ca76d20d1d35fef4cd1f4e698443e0baf6e379ce95586a778616d029e"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-bounds.json",
+      "mode": 420,
+      "mtime": 1792991802,
+      "kind": "file",
+      "bytes": 2653,
+      "sha256": "f7ae946f14134598b89819b21f83e9a4c8c7ff86cdd8b6a0595adcb7941ca210"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-bounds.log",
+      "mode": 420,
+      "mtime": 1792991802,
+      "kind": "file",
+      "bytes": 2653,
+      "sha256": "f7ae946f14134598b89819b21f83e9a4c8c7ff86cdd8b6a0595adcb7941ca210"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-final-oracle.log",
+      "mode": 420,
+      "mtime": 1792992032,
+      "kind": "file",
+      "bytes": 1567,
+      "sha256": "7c08299b1f752b4f351b51057bc1904908f223e14948be2469a5e671a8870956"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-final-oracle/compiler.stderr",
+      "mode": 420,
+      "mtime": 1792992031,
+      "kind": "file",
+      "bytes": 2686,
+      "sha256": "fd22426cb7441112f46caabb2ad2538b82cd2ab61403a3ca5eb046989292c7b2"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-final-oracle/probe",
+      "mode": 493,
+      "mtime": 1792992031,
+      "kind": "file",
+      "bytes": 4650744,
+      "sha256": "105be8787b985bc9ea504d25a04c0f2bb3f1bad3f821245afd3ec0e1580933af"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-final-oracle/probe.rs",
+      "mode": 420,
+      "mtime": 1792992030,
+      "kind": "file",
+      "bytes": 1400,
+      "sha256": "c1296ead0516b47bd6b8ac713be165e2f2e010c7de9ffc97e4996306420e7994"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-final-oracle/probe.stderr",
+      "mode": 420,
+      "mtime": 1792992032,
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-final-oracle/receipt.json",
+      "mode": 420,
+      "mtime": 1792992032,
+      "kind": "file",
+      "bytes": 1567,
+      "sha256": "7c08299b1f752b4f351b51057bc1904908f223e14948be2469a5e671a8870956"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-native.log",
+      "mode": 420,
+      "mtime": 1792991544,
+      "kind": "file",
+      "bytes": 20112,
+      "sha256": "cf387afa90edf9e1f721c17fedab8b14f37d7b1255a5265c9a731e25212ca722"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-oracle.log",
+      "mode": 420,
+      "mtime": 1792991525,
+      "kind": "file",
+      "bytes": 1555,
+      "sha256": "2c24f474b83ac0aa7eb906d708a2f51b53d78e21adbe3de677fe260099ce6280"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-oracle/compiler.stderr",
+      "mode": 420,
+      "mtime": 1792991524,
+      "kind": "file",
+      "bytes": 2686,
+      "sha256": "4682375401c2cf2b54521498866dd7a96dfeaeefe5d9f5214b140eef806b57e5"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-oracle/probe",
+      "mode": 493,
+      "mtime": 1792991524,
+      "kind": "file",
+      "bytes": 4650720,
+      "sha256": "105cbf5cdc7748a738a08adf6152d77ca2712fba2950b86ddbce698a8d684014"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-oracle/probe.rs",
+      "mode": 420,
+      "mtime": 1792991524,
+      "kind": "file",
+      "bytes": 1400,
+      "sha256": "c1296ead0516b47bd6b8ac713be165e2f2e010c7de9ffc97e4996306420e7994"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-oracle/probe.stderr",
+      "mode": 420,
+      "mtime": 1792991525,
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-oracle/receipt.json",
+      "mode": 420,
+      "mtime": 1792991525,
+      "kind": "file",
+      "bytes": 1555,
+      "sha256": "2c24f474b83ac0aa7eb906d708a2f51b53d78e21adbe3de677fe260099ce6280"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/karatsuba-sparse-native.log",
+      "mode": 420,
+      "mtime": 1792991909,
+      "kind": "file",
+      "bytes": 10029,
+      "sha256": "c50cb7caac723a4bdd7c588a6c1e0562cf2f1f2d3ef35b9e0373040c03a7e046"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/proof-mutations.txt",
+      "mode": 420,
+      "mtime": 1792991906,
+      "kind": "file",
+      "bytes": 86,
+      "sha256": "59115380450df239b9197a35ec267795e87e8bd63ade99e37dfab5f578ecb742"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/proof-tool-tests.log",
+      "mode": 420,
+      "mtime": 1792992030,
+      "kind": "file",
+      "bytes": 100,
+      "sha256": "cc4ce8d54ec0f6a2d972abf34157488e5e132e9d71efaebb422979f2bf3356f8"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-field/receipt.json",
+      "mode": 420,
+      "mtime": 1792992103,
+      "kind": "file",
+      "bytes": 5937,
+      "sha256": "fa1f63b7c39a4feed8585ad27e7c84c35e514602d21dedbc21ccee3578b8a470"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/NOTES.md",
+      "mode": 420,
+      "mtime": 1792993476,
+      "kind": "file",
+      "bytes": 485,
+      "sha256": "7d10ea602242492b72a0f8ed43ad1be272fecfaaaadd580c972962fd2e9ffe53"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/mul-bounds.json",
+      "mode": 420,
+      "mtime": 1792993365,
+      "kind": "file",
+      "bytes": 2812,
+      "sha256": "13b9949e2d76f8148f9c0b5c3a375a3f84881e3e36d1b2a516484abaf94e51d6"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/mul-bounds.log",
+      "mode": 420,
+      "mtime": 1792993365,
+      "kind": "file",
+      "bytes": 2812,
+      "sha256": "13b9949e2d76f8148f9c0b5c3a375a3f84881e3e36d1b2a516484abaf94e51d6"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/native.log",
+      "mode": 420,
+      "mtime": 1792993398,
+      "kind": "file",
+      "bytes": 19333,
+      "sha256": "3fbdb2c05dabc6e693928b2e40f98d7a2133ff1d514b8e27e86c0902f76facc8"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/oracle.log",
+      "mode": 420,
+      "mtime": 1792993385,
+      "kind": "file",
+      "bytes": 1537,
+      "sha256": "f67fdc801ac319b2cf4980365cebe3b81d4bc10667ed27bace10364ab9083da7"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/oracle/compiler.stderr",
+      "mode": 420,
+      "mtime": 1792993384,
+      "kind": "file",
+      "bytes": 2686,
+      "sha256": "382557caf1b2f4cdf5a2a945f99839e8adc515979c1ccb4746598a4fd6212e6a"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/oracle/probe",
+      "mode": 493,
+      "mtime": 1792993384,
+      "kind": "file",
+      "bytes": 4651672,
+      "sha256": "ce5451a72d1f04ba44ced594005eb5d2b19a7f1cbe1453da792884b1ea33f93f"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/oracle/probe.rs",
+      "mode": 420,
+      "mtime": 1792993383,
+      "kind": "file",
+      "bytes": 1400,
+      "sha256": "c1296ead0516b47bd6b8ac713be165e2f2e010c7de9ffc97e4996306420e7994"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/oracle/probe.stderr",
+      "mode": 420,
+      "mtime": 1792993385,
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/oracle/receipt.json",
+      "mode": 420,
+      "mtime": 1792993385,
+      "kind": "file",
+      "bytes": 1537,
+      "sha256": "f67fdc801ac319b2cf4980365cebe3b81d4bc10667ed27bace10364ab9083da7"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/paired-square-field.rs",
+      "mode": 420,
+      "mtime": 1792993365,
+      "kind": "file",
+      "bytes": 17203,
+      "sha256": "d993df75e94d1f876248e539787656ac2e2cae8b2c08eaa24a8960e92da6160f"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/proof-tests.log",
+      "mode": 420,
+      "mtime": 1792993384,
+      "kind": "file",
+      "bytes": 102,
+      "sha256": "5610bb341ae4df72930d9f88afd8d925eec567770a8ccf6387603ee214544c29"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/receipt.json",
+      "mode": 420,
+      "mtime": 1792993476,
+      "kind": "file",
+      "bytes": 9002,
+      "sha256": "95e3752ff3b3c8b2d08e2f2e831af224c75652695622ad9c98c871d9b2ab8f74"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/square-bounds.json",
+      "mode": 420,
+      "mtime": 1792993365,
+      "kind": "file",
+      "bytes": 2799,
+      "sha256": "002ebd5aa2d3dae06c57679991dd0192e62867335e819064f37dc62bee1514fd"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/secp-field/crypto/tmp/r9-square/square-bounds.log",
+      "mode": 420,
+      "mtime": 1792993365,
+      "kind": "file",
+      "bytes": 2799,
+      "sha256": "002ebd5aa2d3dae06c57679991dd0192e62867335e819064f37dc62bee1514fd"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-field/crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/__pycache__/probe.cpython-312.pyc",
+      "mode": 420,
+      "mtime": 1792992114,
+      "kind": "file",
+      "bytes": 16407,
+      "sha256": "961f3ee7501ea1264b2cc936379048b1731b50ac4788cb4daf32a6891f1b99e4"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-mul75-native.log",
+      "mode": 420,
+      "mtime": 1792991828,
+      "kind": "file",
+      "bytes": 14465,
+      "sha256": "e9b948a004bbbdf48da39e5d649d9073533faa46ec6018178edf2e5a06c9a062"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-mul75-proof.json",
+      "mode": 420,
+      "mtime": 1792991827,
+      "kind": "file",
+      "bytes": 2588,
+      "sha256": "095515a5528c81c17d9c91791699aaeda4c64ddbad462aa09fe8714c057c72aa"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-mul75-proof.log",
+      "mode": 420,
+      "mtime": 1792991894,
+      "kind": "file",
+      "bytes": 2588,
+      "sha256": "095515a5528c81c17d9c91791699aaeda4c64ddbad462aa09fe8714c057c72aa"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-square32-native.log",
+      "mode": 420,
+      "mtime": 1792992077,
+      "kind": "file",
+      "bytes": 12689,
+      "sha256": "e867969508440dea266841966621540694c8d8182788a44ff3c09f58e76bf85d"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-square32-proof.json",
+      "mode": 420,
+      "mtime": 1792992114,
+      "kind": "file",
+      "bytes": 3477,
+      "sha256": "b08ac16a126993917470ad4ca345531b72bcd45283774f82a7644e9977c89d65"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-field/crypto/tmp/r9-field-square32-proof.log",
+      "mode": 420,
+      "mtime": 1792992165,
+      "kind": "file",
+      "bytes": 3477,
+      "sha256": "5faa40234b86938a546593a9ee4207baad67072fe20702841f95104b01561c36"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-ladder/crypto/tmp/x-r9-tail-full-tests.log",
+      "mode": 420,
+      "mtime": 1792991864,
+      "kind": "file",
+      "bytes": 5655,
+      "sha256": "09e3b4cc59373001fee8a80916ef7441fde23f8f4227068426de849f47517409"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-ladder/crypto/tmp/x-r9-tail-tests.log",
+      "mode": 420,
+      "mtime": 1792991788,
+      "kind": "file",
+      "bytes": 4674,
+      "sha256": "6ff21de7a22ab8bb355a1b1c7b082155f7eb0bde24168347d4af3f6de850bb2a"
+    },
+    {
+      "path": "playground/crypto-r9-20261026/x-ladder/crypto/tmp/x-r9-top-tail-full-tests.log",
+      "mode": 420,
+      "mtime": 1792992108,
+      "kind": "file",
+      "bytes": 5727,
+      "sha256": "bff47789df8a9f3ed5bf70689d1ffe045686a5d8413bc9a92dac9fe7b441f509"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-batch-final.log",
+      "mode": 420,
+      "mtime": 1792996515,
+      "kind": "file",
+      "bytes": 18768,
+      "sha256": "115a8926897504647aa97a1494b61bcb67c7d04a182d0316f1fe3384dbcb32f0"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-batch.log",
+      "mode": 420,
+      "mtime": 1792996344,
+      "kind": "file",
+      "bytes": 19920,
+      "sha256": "3179ee29539f5007951a1a69866ff24328f4dd517b04c0aabc073b9b2573bcba"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-emitted-copy-sites.json",
+      "mode": 420,
+      "mtime": 1792997765,
+      "kind": "file",
+      "bytes": 11258,
+      "sha256": "d8dc5eadca7bef556bd946d1869bb4627224153209f12dd9060abffd0a7b30b2"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-emitted-kernel.txt",
+      "mode": 420,
+      "mtime": 1792997765,
+      "kind": "file",
+      "bytes": 138005,
+      "sha256": "e36944d0517b8d484f864dba042ac22b5ba86ffecc829f51265ee100f62ad9ef"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-native-review.json",
+      "mode": 420,
+      "mtime": 1792997017,
+      "kind": "file",
+      "bytes": 3731,
+      "sha256": "3e32395ae865c45ebc5293259d600688337b73eb3d39ef8078199433ed4402e5"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-chain-secp.log",
+      "mode": 420,
+      "mtime": 1792996718,
+      "kind": "file",
+      "bytes": 17766,
+      "sha256": "3665732f2320ede1836935fad506078bca32950a2ae778026a1be4e6cddf13d1"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-inline-batch.log",
+      "mode": 420,
+      "mtime": 1792997872,
+      "kind": "file",
+      "bytes": 19037,
+      "sha256": "2cff43e98316040afbcba161d27835807467c7c12012afe108984f756c033c0d"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-inline-native-review.json",
+      "mode": 420,
+      "mtime": 1792998186,
+      "kind": "file",
+      "bytes": 2109,
+      "sha256": "143c862504a78cc71f68cc4ca4d64984ec072e62df1ba0612714cd6d4933ca09"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-inline-secp.log",
+      "mode": 420,
+      "mtime": 1792997973,
+      "kind": "file",
+      "bytes": 17766,
+      "sha256": "112a5dc2c10a32d0752a463529099441db1429f4835386282c5ed4f46f5b5f03"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/schnorr-msm/crypto/tmp/r10-not-selected-notes.txt",
+      "mode": 420,
+      "mtime": 1792997017,
+      "kind": "file",
+      "bytes": 358,
+      "sha256": "952915cb0bbfc66da81c4a17237f92f272509d1968b80ea573e6054d455d6773"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/NOTES.md",
+      "mode": 420,
+      "mtime": 1792996271,
+      "kind": "file",
+      "bytes": 1458,
+      "sha256": "348b8737d1c1c062df04b2036f333f283955418b3ef801b31393228eb8768a8c"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/baseline-field.rs",
+      "mode": 420,
+      "mtime": 1792996007,
+      "kind": "file",
+      "bytes": 19618,
+      "sha256": "5321bc877862df353d0fbaeb4dc5cb6b15e08751ce774b1b40e67e241edd2b28"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/mul-bounds-final.json",
+      "mode": 420,
+      "mtime": 1792996207,
+      "kind": "file",
+      "bytes": 2932,
+      "sha256": "ce265c89800fcba8055a95df9f1301bcacdff349f0b107035bd4e70a369001aa"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/mul-bounds-final.log",
+      "mode": 420,
+      "mtime": 1792996207,
+      "kind": "file",
+      "bytes": 2932,
+      "sha256": "ce265c89800fcba8055a95df9f1301bcacdff349f0b107035bd4e70a369001aa"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/mul-bounds.json",
+      "mode": 420,
+      "mtime": 1792996007,
+      "kind": "file",
+      "bytes": 2932,
+      "sha256": "d979f543595215c880a8644fae3e9ae7a35de14515d1028a78d9f0a46c8a6892"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/mul-bounds.log",
+      "mode": 420,
+      "mtime": 1792996007,
+      "kind": "file",
+      "bytes": 2932,
+      "sha256": "d979f543595215c880a8644fae3e9ae7a35de14515d1028a78d9f0a46c8a6892"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/native.log",
+      "mode": 420,
+      "mtime": 1792996088,
+      "kind": "file",
+      "bytes": 20324,
+      "sha256": "0559fa98eb84fc3a6d4b8d256c5b8e2989939895344e791bbd627d1aa596cb80"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/oracle.log",
+      "mode": 420,
+      "mtime": 1792996069,
+      "kind": "file",
+      "bytes": 1537,
+      "sha256": "27c354d21f1c7ea20dc519c88f4c10571ef6eaff4b3108bc4c5281cc989be073"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/oracle/compiler.stderr",
+      "mode": 420,
+      "mtime": 1792996068,
+      "kind": "file",
+      "bytes": 2689,
+      "sha256": "fd3a5e77a012ad5e490a6e993ab2d3ed6c322202f52e289d441b492c01da8dfc"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/oracle/probe",
+      "mode": 493,
+      "mtime": 1792996068,
+      "kind": "file",
+      "bytes": 4651664,
+      "sha256": "2073789dc84dde4f565a9c3f46a7ebe453836b53c98ff238ae14870f35c10c83"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/oracle/probe.rs",
+      "mode": 420,
+      "mtime": 1792996068,
+      "kind": "file",
+      "bytes": 1402,
+      "sha256": "957033deb528a932fa85693fc367c3db205bcfb5b913f409c92fceee7a0d9569"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/oracle/probe.stderr",
+      "mode": 420,
+      "mtime": 1792996069,
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/oracle/receipt.json",
+      "mode": 420,
+      "mtime": 1792996069,
+      "kind": "file",
+      "bytes": 1537,
+      "sha256": "27c354d21f1c7ea20dc519c88f4c10571ef6eaff4b3108bc4c5281cc989be073"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/proof-tests.log",
+      "mode": 420,
+      "mtime": 1792996068,
+      "kind": "file",
+      "bytes": 103,
+      "sha256": "ff6ce01f479eed94ea519b980b6438b6cd3e3867d3a8780341d1d117833a917e"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/receipt.json",
+      "mode": 420,
+      "mtime": 1792996271,
+      "kind": "file",
+      "bytes": 9200,
+      "sha256": "4b5514d3f79b41547d84622a2c1a350ce1671ed6f4245fce9c75baffc576fe4c"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/square-bounds-final.json",
+      "mode": 420,
+      "mtime": 1792996207,
+      "kind": "file",
+      "bytes": 2925,
+      "sha256": "006315c8fd0dd639bcc6439666fb9d9e4bc47d38a43cf581fe1c352c246c3486"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/square-bounds-final.log",
+      "mode": 420,
+      "mtime": 1792996207,
+      "kind": "file",
+      "bytes": 2925,
+      "sha256": "006315c8fd0dd639bcc6439666fb9d9e4bc47d38a43cf581fe1c352c246c3486"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/square-bounds.json",
+      "mode": 420,
+      "mtime": 1792996007,
+      "kind": "file",
+      "bytes": 2925,
+      "sha256": "a59f316102305e99126bcf42edf1957efb8ad1e545b0ebf2bee1143b3f853d33"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/secp-field/crypto/tmp/r10-field/square-bounds.log",
+      "mode": 420,
+      "mtime": 1792996007,
+      "kind": "file",
+      "bytes": 2925,
+      "sha256": "a59f316102305e99126bcf42edf1957efb8ad1e545b0ebf2bee1143b3f853d33"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/x-field/crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/__pycache__/generate.cpython-312.pyc",
+      "mode": 420,
+      "mtime": 1792996708,
+      "kind": "file",
+      "bytes": 8846,
+      "sha256": "f77933c395a2b144ece0f92ae8a5f8c19cd9c8ff654db249bfd63140d0e8e19e"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/x-field/crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/__pycache__/probe.cpython-312.pyc",
+      "mode": 420,
+      "mtime": 1792996708,
+      "kind": "file",
+      "bytes": 19805,
+      "sha256": "c86aeb008de09a790566d0fd71d18799504a08b23a8dfcfffa0e791010ff14a8"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/x-field/crypto/tmp/r10-a24-native.log",
+      "mode": 420,
+      "mtime": 1792996646,
+      "kind": "file",
+      "bytes": 12913,
+      "sha256": "f634acf9ea5a2c9f96c592945ecd43f633afd01bc2912218ad50f5cad367213e"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/x-field/crypto/tmp/r10-a24-proof.log",
+      "mode": 420,
+      "mtime": 1792996708,
+      "kind": "file",
+      "bytes": 820,
+      "sha256": "3ab11b318d32acd62d1b23efdbce4972d4086bcd1194d2ef03e87462f2d2314f"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/x-field/crypto/tmp/r10-carry-native.log",
+      "mode": 420,
+      "mtime": 1792996222,
+      "kind": "file",
+      "bytes": 14691,
+      "sha256": "f1d2dfd0c674f3d6b713f9ac0ef524dec22baf70191dda1c7f10b53417e78bbf"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/x-field/crypto/tmp/r10-carry-proof.json",
+      "mode": 420,
+      "mtime": 1792996194,
+      "kind": "file",
+      "bytes": 4268,
+      "sha256": "a1328bad5f3a568b2d017d6b04b53ade2d513eca9cb19162397366244a395970"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/x-field/crypto/tmp/r10-carry-proof.log",
+      "mode": 420,
+      "mtime": 1792996439,
+      "kind": "file",
+      "bytes": 4268,
+      "sha256": "22497ff7a08f4d50a213e3bdc4744ae1d84ddc143b7078b1e113164b79532854"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/x-field/crypto/tmp/r10-final-proof.log",
+      "mode": 420,
+      "mtime": 1792996638,
+      "kind": "file",
+      "bytes": 4184,
+      "sha256": "c5ca02d0233e9d016d7a0ddf2dd96ae7b5667f8b408b469b130790e2fbe343d1"
+    },
+    {
+      "path": "playground/crypto-r10-20261026/x-ladder/crypto/tmp/x-r10-transitions-tests.log",
+      "mode": 420,
+      "mtime": 1792995953,
+      "kind": "file",
+      "bytes": 8043,
+      "sha256": "374b5c64fe461a6e304d199ad52f92c35827018d8e928708a4cd5c95b417042a"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/baseline-field.rs",
+      "mode": 420,
+      "mtime": 1793004206,
+      "kind": "file",
+      "bytes": 19504,
+      "sha256": "0fd190766276401a5336221d54631897614a5ed868c92f0fe5efd04da1ad64f6"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/individual-native-r2.log",
+      "mode": 420,
+      "mtime": 1793005083,
+      "kind": "file",
+      "bytes": 19782,
+      "sha256": "e61177cdbddc744b983d008cf8e88159a510a0881aa11d546d9a7cc33b3e824d"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/individual-native.log",
+      "mode": 420,
+      "mtime": 1793004897,
+      "kind": "file",
+      "bytes": 10663,
+      "sha256": "b751a4c8fe5b256337a6320f85af5c8fd84f784cf73c5550793dd5291ed00d26"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/mul-bounds.json",
+      "mode": 420,
+      "mtime": 1793004206,
+      "kind": "file",
+      "bytes": 2966,
+      "sha256": "466c6e287564b6eebc2c3becbe26a403eb1de067a0d9116c70961650d88310d2"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/mul-bounds.log",
+      "mode": 420,
+      "mtime": 1793004206,
+      "kind": "file",
+      "bytes": 2966,
+      "sha256": "466c6e287564b6eebc2c3becbe26a403eb1de067a0d9116c70961650d88310d2"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/native.log",
+      "mode": 420,
+      "mtime": 1793004227,
+      "kind": "file",
+      "bytes": 20324,
+      "sha256": "f71ef832023707f9a2ae52da01f79567b43acaa1dbc2da871868a3d4bc11b64c"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/oracle.log",
+      "mode": 420,
+      "mtime": 1793004208,
+      "kind": "file",
+      "bytes": 1537,
+      "sha256": "d93ff6baf6db5b9975f234f219c327310dcb860f36fd17d54308d9172bc6ae9b"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/oracle/compiler.stderr",
+      "mode": 420,
+      "mtime": 1793004207,
+      "kind": "file",
+      "bytes": 2689,
+      "sha256": "127bf38a5ecbcaa6ef7e803b24b7091ec43e788782c45dc1dcf8796b7e948535"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/oracle/probe",
+      "mode": 493,
+      "mtime": 1793004207,
+      "kind": "file",
+      "bytes": 4653280,
+      "sha256": "deeeeaee3ce7c94e0aeb808d39dc539b3cb113c61a6b4e66ce6aa3a87a0b4d09"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/oracle/probe.rs",
+      "mode": 420,
+      "mtime": 1793004206,
+      "kind": "file",
+      "bytes": 1402,
+      "sha256": "ea9509c0ac8064b62fb0e1742b3aee6433d4b896777478e86650b8622a490600"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/oracle/probe.stderr",
+      "mode": 420,
+      "mtime": 1793004208,
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/oracle/receipt.json",
+      "mode": 420,
+      "mtime": 1793004208,
+      "kind": "file",
+      "bytes": 1537,
+      "sha256": "d93ff6baf6db5b9975f234f219c327310dcb860f36fd17d54308d9172bc6ae9b"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/productsum-suspended.patch",
+      "mode": 420,
+      "mtime": 1793004375,
+      "kind": "file",
+      "bytes": 10430,
+      "sha256": "1393e84bee0df9701c3e77f7d633d10fd51b0bc3dcd806b68cbde1c1a0bc1df2"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/productsum-suspended/crypto/algo/secp256k1/tools/public_fp4_karatsuba.py",
+      "mode": 420,
+      "mtime": 1793004375,
+      "kind": "file",
+      "bytes": 11632,
+      "sha256": "0d29ab53b4ce564ec8da547489134e3b92416c113cc885bc7a0987dc2e9cc29c"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/productsum-suspended/crypto/algo/secp256k1/tools/test_public_fp4_karatsuba.py",
+      "mode": 420,
+      "mtime": 1793004375,
+      "kind": "file",
+      "bytes": 3044,
+      "sha256": "5d5830106cd1794c291948feb70ea7f5afeaf4dc78e384fc451b542b4a119b53"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/productsum-suspended/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/field.rs",
+      "mode": 420,
+      "mtime": 1793004375,
+      "kind": "file",
+      "bytes": 19827,
+      "sha256": "a2e7e8a16ff22c7c91eb40f45d56c7ad40e01df135a496029023226489313d77"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/productsum-suspended/crypto/algo/secp256k1/vendor/k256/src/arithmetic/prepared/simd4/lanes.rs",
+      "mode": 420,
+      "mtime": 1793004375,
+      "kind": "file",
+      "bytes": 14663,
+      "sha256": "f95621e7ebccf1a4d6637e8f771d9005d2fb8ba5c7fa628ae7d7c45fa6c9fa3e"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/productsum-suspended/receipt.json",
+      "mode": 420,
+      "mtime": 1793004375,
+      "kind": "file",
+      "bytes": 1077,
+      "sha256": "d357b99006151e2cc511faf277e24ad28b7aa4fda5061d85945850d00640b85a"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/proof-tests.log",
+      "mode": 420,
+      "mtime": 1793004206,
+      "kind": "file",
+      "bytes": 104,
+      "sha256": "f36e1d7c9fef0d8379f06c5a18f342fc336eddf4df0971de085f44eada61e9ae"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/schnorr-individual/NOTES.md",
+      "mode": 420,
+      "mtime": 1793005269,
+      "kind": "file",
+      "bytes": 1428,
+      "sha256": "cfb179defad5b7296d24211f305595dcba3dc3eb0103e4d1ebe7f77dc5cc7327"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/schnorr-individual/receipt.json",
+      "mode": 420,
+      "mtime": 1793005269,
+      "kind": "file",
+      "bytes": 2380,
+      "sha256": "347c97482104526efebb79d920bcef2aa6e45b6b5fa258ea409c5ab67cc0d116"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/square-bounds.json",
+      "mode": 420,
+      "mtime": 1793004206,
+      "kind": "file",
+      "bytes": 2958,
+      "sha256": "13e2ad9f656a41bb21dfafc76948c5e602bb25d54609543527ae0fc6155c16dc"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/secp-field/crypto/tmp/r11-field/square-bounds.log",
+      "mode": 420,
+      "mtime": 1793004206,
+      "kind": "file",
+      "bytes": 2958,
+      "sha256": "13e2ad9f656a41bb21dfafc76948c5e602bb25d54609543527ae0fc6155c16dc"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/__pycache__/generate.cpython-312.pyc",
+      "mode": 420,
+      "mtime": 1793003988,
+      "kind": "file",
+      "bytes": 8846,
+      "sha256": "d0a06aab99f3c917cfbbc65bd930549befe2cb446b2b86b40d960a8b26a11dc5"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/algo/curves/vendor/curve25519-dalek/tools/x25519-field/__pycache__/probe.cpython-312.pyc",
+      "mode": 420,
+      "mtime": 1793003988,
+      "kind": "file",
+      "bytes": 19805,
+      "sha256": "fa9f2e43bec863a6566f587b3a8a6d18ec4d0b92ee29d824f72a73970a843b89"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-inline-a24-proof.json",
+      "mode": 420,
+      "mtime": 1793004174,
+      "kind": "file",
+      "bytes": 820,
+      "sha256": "713a82c041ef01677f9a2946103bd27f83a2beccccbe4a208912c979f8eb5403"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-inline-a24-proof.log",
+      "mode": 420,
+      "mtime": 1793004174,
+      "kind": "file",
+      "bytes": 820,
+      "sha256": "713a82c041ef01677f9a2946103bd27f83a2beccccbe4a208912c979f8eb5403"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-inline-field-proof.json",
+      "mode": 420,
+      "mtime": 1793003988,
+      "kind": "file",
+      "bytes": 4184,
+      "sha256": "45dc338e33fc6722cbc48ec8cab685d939284b2cd1e71d61f3b56fbb8cbb0faa"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-inline-field-proof.log",
+      "mode": 420,
+      "mtime": 1793003988,
+      "kind": "file",
+      "bytes": 4184,
+      "sha256": "45dc338e33fc6722cbc48ec8cab685d939284b2cd1e71d61f3b56fbb8cbb0faa"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-inline-native.log",
+      "mode": 420,
+      "mtime": 1793004017,
+      "kind": "file",
+      "bytes": 14764,
+      "sha256": "acd0b428981472533f4e47451d93ab38a91f0ee1a8e6b7bee54bed961eb0e92b"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-inversion-native.log",
+      "mode": 420,
+      "mtime": 1793004306,
+      "kind": "file",
+      "bytes": 13065,
+      "sha256": "d165148a29b2ac2a33e57a8297334a2ce82486258c6b3ff22c0c309ad9e3c022"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-inversion-proof.json",
+      "mode": 420,
+      "mtime": 1793004383,
+      "kind": "file",
+      "bytes": 1434,
+      "sha256": "a6f3f6285c54f5b5bc2bf9d1e2cd308fc2554fac1a943cddc5a3aa4a7cab5698"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-output-inversion-proof.json",
+      "mode": 420,
+      "mtime": 1793006319,
+      "kind": "file",
+      "bytes": 1434,
+      "sha256": "a32554eafeab701d695186f285de0abb1ec7518861c5807efb43cc2b14828805"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-output-limbs-inversion-proof.json",
+      "mode": 420,
+      "mtime": 1793007226,
+      "kind": "file",
+      "bytes": 1434,
+      "sha256": "6896b7cfcd7efe4b12e09f0ebe1d7e6e8bcb87f7a17a64f0b766d0c86ca58016"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-output-limbs-native.log",
+      "mode": 420,
+      "mtime": 1793007255,
+      "kind": "file",
+      "bytes": 14873,
+      "sha256": "af2a33aeabbd98abe043d895cf6eee1c137bd139c33fe3f6e95905f65a148ff7"
+    },
+    {
+      "path": "playground/crypto-r11-20261026/x-field/crypto/tmp/r11-output-native.log",
+      "mode": 420,
+      "mtime": 1793006327,
+      "kind": "file",
+      "bytes": 13065,
+      "sha256": "1922a866959d26d3eced8ef29e2256cb3a91b19a7cd8c1f575e38c5c7ef2039a"
+    }
+  ],
+  "freeBeforeBytes": 655933440,
+  "restore": "Recreate listed branch worktrees at their original paths, restore the SDK read-only symlink, then zstd -dc ARCHIVE | tar -x -C /srv/shared/code/newstack",
+  "removals": [
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r9-20261026/secp-field",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r9-20261026/x-field",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r9-20261026/x-ladder",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/schnorr-msm",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/secp-field",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/x-field",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r10-20261026/x-ladder",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/secp-field",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "/srv/shared/code/newstack/playground/crypto-r11-20261026/x-field",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "freeAfterBytes": 984190976,
+  "completedAt": "2026-10-26T17:35:33.482112+00:00"
+}

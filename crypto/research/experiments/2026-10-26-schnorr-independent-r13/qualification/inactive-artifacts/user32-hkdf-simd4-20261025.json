@@ -1,0 +1,209 @@
+{
+  "status": "PASS",
+  "archive": "/srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/user32-hkdf-simd4-20261025.tar.zst",
+  "archiveSha256": "6845ef22dd61367b38dfe5e2b6a417cc5276d0e2d532eb7ef1e56c6c5255625f",
+  "archiveBytes": 96254178,
+  "rawBytes": 150499053,
+  "verifiedMembers": [
+    {
+      "path": "user32-hkdf-simd4-20261025",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792965850
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/.cdk-rsx-build-locks",
+      "kind": "directory",
+      "mode": 493,
+      "mtime": 1792965760
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/.cdk-rsx-build-locks/adcc5fb309d0eee4096727235420dd1dcd5dd053ae9ca8bcb7b065f2fbcfda0e.lock",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965760,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965850,
+      "bytes": 1672,
+      "sha256": "ee40ed980b8312fa5ff1d3f2027a0489608b546a59a201e85be79a7152fa34b3"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.build.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965849,
+      "bytes": 3680,
+      "sha256": "bd8d74f1e79a688d8970fc73f45fd4b80c4e54f8f95348226e07fa3fcd1ff1cf"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.c-toolchains.SHA256SUMS",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965850,
+      "bytes": 187,
+      "sha256": "51e880f53e13b8b037342178647fdc110f898e0e58d2e3b7f638a8491beb0287"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.c-toolchains.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965850,
+      "bytes": 9301,
+      "sha256": "8c703905b11585da7877cc210eacb2ff39e7faaf919adb95af5e84e3380dd5ab"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.debug-sources.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965849,
+      "bytes": 43751270,
+      "sha256": "7e5472de1da204901acace7e626ea18cddad4ac883ca57cf780cbed4c3211b2c"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.inspect.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965824,
+      "bytes": 156,
+      "sha256": "9a8a3a2e719b9bf2bc5e71ff3f3bb1803c4d78e737514651a2da801fc2969eb3"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.manifest.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965850,
+      "bytes": 2827865,
+      "sha256": "58f918aa4124bb289d31a17059b54a14cc256c1bc91516fd72f7d0b9957d99cf"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.memory.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965824,
+      "bytes": 1269,
+      "sha256": "fdb479484f9fc875ac100bdccf230992f5ce8415a378d93bff5ab65e60678efc"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.metadata.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965767,
+      "bytes": 86622,
+      "sha256": "f533b865862cf700a716e6374fbb7daa90360f8e616ee34791b9621fdba307c7"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.origin.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965824,
+      "bytes": 822501,
+      "sha256": "0539293018e620c381d413cdf7a16a5800f40e74c764f4f78923eef0b097743d"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792965823,
+      "bytes": 45866157,
+      "sha256": "32e235372232469f72cec5805dc4c02bdfc0049591bafb30a3f08b97e41950ac"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.source-archive.json.gz",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965839,
+      "bytes": 43604763,
+      "sha256": "f0243e236a0362fe8dbf5194c7f311c4b37f3ce4d4f33671714d98e7620574c3"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.source-before.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965767,
+      "bytes": 2716769,
+      "sha256": "2ec5271a381704d2c693d152eb12a139b48c2fd105dd5f25c89245cbf877d383"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.stripped.raw.wasm",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792965824,
+      "bytes": 3185200,
+      "sha256": "c180ce0329e4daceda21300e000bf5ef532e51fd5c0ac4bb575a1d45171e640d"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.toolchain.txt",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965824,
+      "bytes": 214,
+      "sha256": "b1e570b43f845b1731dff0f801ac4c5551acf60445e525bc2a5732a026a22451"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.wasm",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965824,
+      "bytes": 3217300,
+      "sha256": "161728c46330185eecc684b912820b0a2500a2c7b99464bc31251a8b303098c8"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.wasm-tool",
+      "kind": "file",
+      "mode": 493,
+      "mtime": 1792947142,
+      "bytes": 4310440,
+      "sha256": "d07efd76d920d25ab43f920c0605e377cc90d5bbbc1a7af91aded8223cd23763"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.wire.json",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965796,
+      "bytes": 30408,
+      "sha256": "73fa892b1562a883c8d31f6787306f3907ab36a0ab5d67ee1c954e534d1d019f"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.wire.runtime.mjs",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965824,
+      "bytes": 17736,
+      "sha256": "2011a4e4759f410ee9809588b750f144b688a3829061371c9429a35815101076"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.wire.runtime.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965824,
+      "bytes": 16813,
+      "sha256": "bf09555ef97ca8bc40ee7b844b0bcbb99aa0c91cc30416dd78836509b7cd2333"
+    },
+    {
+      "path": "user32-hkdf-simd4-20261025/crypto-bench.wire.ts",
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1792965824,
+      "bytes": 28730,
+      "sha256": "0c3eea07e42ed08f84280b8aecef94e64db6753e31e14bdb4e498308a768e394"
+    }
+  ],
+  "freeBeforeBytes": 1452093440,
+  "restore": "zstd --long=29 -dc /srv/shared/code/newstack/crypto/tmp/r13-20261026/inactive-artifacts/user32-hkdf-simd4-20261025.tar.zst | tar -x -C /srv/shared/code/newstack/crypto/bench/artifacts",
+  "preserved": [
+    "r12-dense-candidate-20261026",
+    "r13-unit-candidate-20261026",
+    "all results/source/proof receipts"
+  ],
+  "removedExpandedDirectories": [
+    "user32-hkdf-simd4-20261025"
+  ],
+  "freeAfterBytes": 1506385920,
+  "completedAt": "2026-10-26T18:42:30.027926+00:00"
+}
