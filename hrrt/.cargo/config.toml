@@ -5,7 +5,8 @@ target = "wasm64-unknown-unknown"
 rustflags = [
     "-Zcrate-attr=feature(must_not_suspend)", "-Dmust-not-suspend",
     "-Cpanic=abort", "-Ctarget-feature=+simd128",
-    "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1048576",
+    "-Clink-arg=--stack-first", "-Clink-arg=-zstack-size=1081344",
+    "-Clink-arg=--global-base=1085440",
     "-Clink-arg=--max-memory=6442450944",
     "-Clink-arg=--export=__stack_pointer", "-Clink-arg=--export=__heap_base",
     "-Clink-arg=--export=__data_end",
