@@ -1,5 +1,15 @@
 # Public-input weighted batch prototype
 
+The separate [`radix_certificate`](src/radix_certificate.rs) experiment lets an
+untrusted query or offchain producer attach compact column-point witnesses to
+the ordinary BIP340 batch equation. Its verifier independently reparses every
+record and checks both reconstruction and a transcript-bound SIMD MSM. It
+requires `wasm-msm-simd`, explicit borrowed scratch and caller-selected protocol
+parameters; it stores no query verdict or prepared key. See the
+[design and trust boundary](../../research/query-batch-hints.md) and the
+[complete query/update benchmark](../../bench/radix.md). This additional proof
+protocol remains experimental and separate from ordinary batch acceptance.
+
 This `no_std`, allocation-free crate provides exact independent BIP340
 verification, weighted aggregate verification and an experimental explicit-R
 ECDSA* control. The aggregate coefficient/API security policy remains under review. Native vector correctness

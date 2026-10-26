@@ -57,6 +57,16 @@ bytes stay identical across execution windows; each row reports `queryParams`
 and `updateParams` explicitly. `--profile-kinds update` retains only the matched
 update profile pair; the default profiles filter, query, update and baseline.
 
+After selecting the best parameters, the runner installs the same artifact in a
+fresh second canister and sends no query to it. An unmeasured noop precedes one
+direct update carrying the host's full 100-record population and a proof from
+the independent host oracle. Its complete request must match the latest selected
+query-backed update byte for byte, including the archived length and hash.
+`offchain-direct-update.json` records the two-call noop/update history, module
+identity, separate whole/body/page costs and comparison with the selected update.
+The normal session cleanup tears down both canisters. Proof construction stays
+outside every IC timing window.
+
 Every physical query uses a distinct synthetic 29-byte caller. The IC query cache
 keys include the caller; arguments and record bytes stay identical across trials.
 The runner requires one actual completed non-replicated query trace row, with
@@ -100,5 +110,5 @@ They do not establish an unconditional 128/160-bit noninteractive security claim
 or replace a cryptographic review. Host tests run without a server:
 
 ```sh
-node --test crypto/bench/radix-vectors.test.mjs crypto/bench/radix-query-profile.test.mjs crypto/bench/radix-proof-oracle.test.mjs
+node --test crypto/bench/radix-vectors.test.mjs crypto/bench/radix-query-profile.test.mjs crypto/bench/radix-proof-oracle.test.mjs crypto/bench/radix-offchain.test.mjs
 ```
