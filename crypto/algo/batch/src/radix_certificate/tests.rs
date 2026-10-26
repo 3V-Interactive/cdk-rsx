@@ -649,3 +649,61 @@ fn qualified_distinct_n100_roundtrip_includes_all_201_original_terms() {
         assert_eq!(workspace.terms[200].point, AffinePoint::GENERATOR);
     });
 }
+
+#[test]
+fn checkpoint_certificate_matches_exact_horner_and_rejects_untrusted_changes() {
+    let rows = cohort(8, 32);
+    let items: Vec<_> = rows.iter().map(|r| r.hinted(true)).collect();
+    for b in [8, 16, 32] {
+        for t in [128, 160] {
+            let params = Params::new(b, t).unwrap();
+            let mut proof = vec![0; checkpoints::proof_bytes(params)];
+            with_radix(items.len(), params, true, |workspace| {
+                let (prefix, suffix) = proof.split_at_mut(params.proof_bytes());
+                prove(&items, params, prefix, workspace, window(6)).unwrap();
+                checkpoints::extend(params, prefix, suffix).unwrap();
+            });
+            for w in [5, 6, 7, 8] {
+                with_radix(items.len(), params, false, |workspace| {
+                    assert_eq!(
+                        checkpoints::verify(&items, params, &proof, workspace, window(w)),
+                        Ok(true)
+                    )
+                });
+            }
+            let mut tampered = proof.clone();
+            tampered[params.proof_bytes() + 7] ^= 1;
+            with_radix(items.len(), params, false, |workspace| {
+                assert_ne!(
+                    checkpoints::verify(&items, params, &tampered, workspace, window(7)),
+                    Ok(true)
+                )
+            });
+            let mut reordered = items.clone();
+            reordered.swap(0, 1);
+            with_radix(items.len(), params, false, |workspace| {
+                assert_ne!(
+                    checkpoints::verify(&reordered, params, &proof, workspace, window(7)),
+                    Ok(true)
+                )
+            });
+            // Canonical but false checkpoints must fail an exact recurrence,
+            // independently of whether their column prefix is a valid proof.
+            let count = params.columns() - 2;
+            for p in
+                proof[params.proof_bytes()..params.proof_bytes() + 64 * count].chunks_exact_mut(64)
+            {
+                let g = AffinePoint::GENERATOR.to_encoded_point(false);
+                p[..32].copy_from_slice(g.x().unwrap());
+                p[32..].copy_from_slice(g.y().unwrap());
+            }
+            proof[params.proof_bytes() + 64 * count..].fill(0);
+            with_radix(items.len(), params, false, |workspace| {
+                assert_eq!(
+                    checkpoints::verify(&items, params, &proof, workspace, window(7)),
+                    Ok(false)
+                )
+            });
+        }
+    }
+}
